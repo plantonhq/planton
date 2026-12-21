@@ -144,12 +144,12 @@ spec:
 | `spec.istiod.autoscale.minReplicas` | `int32` |  | `1` |  |
 | `spec.istiod.autoscale.maxReplicas` | `int32` |  | `5` |  |
 | `spec.istiod.autoscale.targetCpuUtilizationPercent` | `int32` |  | `80` |  |
-| `spec.istiod.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.istiod.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.istiod.logLevel` | `string` |  | `default:info` |  |
 | `spec.istiod.podDisruptionBudget` | `bool` |  | `true` |  |
 | `spec.istiod.priorityClassName` | `string` |  |  |  |
 | `spec.istiod.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.istiod.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.istiod.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.meshConfig` | `KubernetesIstioMeshConfig` |  |  |  |
 | `spec.meshConfig.trustDomain` | `string` |  | `cluster.local` |  |
 | `spec.meshConfig.outboundTrafficPolicyMode` | `string` |  |  |  |
@@ -159,7 +159,7 @@ spec:
 | `spec.meshConfig.meshId` | `string` |  |  |  |
 | `spec.meshConfig.enablePrometheusMerge` | `bool` |  | `true` |  |
 | `spec.proxy` | `KubernetesIstioProxy` |  |  |  |
-| `spec.proxy.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.proxy.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.proxy.logLevel` | `string` |  |  |  |
 | `spec.proxy.autoInject` | `string` |  |  |  |
 | `spec.proxy.clusterDomain` | `string` |  | `cluster.local` |  |
@@ -173,7 +173,7 @@ spec:
 | `spec.cni.cniConfDir` | `string` |  |  |  |
 | `spec.cni.chained` | `bool` |  | `true` |  |
 | `spec.ztunnel` | `KubernetesIstioZtunnel` |  |  |  |
-| `spec.ztunnel.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.ztunnel.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.ztunnel.logLevel` | `string` |  |  |  |
 | `spec.gatewayDefaults` | `KubernetesIstioGatewayDefaults` |  |  |  |
 | `spec.gatewayDefaults.serviceType` | `string` |  |  |  |
@@ -327,12 +327,13 @@ Target average CPU utilization percentage. Chart default: 80.
 
 ### spec.istiod.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-istiod container CPU/memory requests and limits. Chart default request:
+istiod container requests and limits: cpu, memory, or any resource
+Kubernetes takes (e.g. ephemeral-storage). Chart default request:
 500m CPU / 2Gi memory.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.istiod.logLevel
 
@@ -368,11 +369,13 @@ Node selector for istiod pods.
 
 ### spec.istiod.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for istiod pods.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.meshConfig
 
@@ -452,13 +455,14 @@ and gateway proxies. Ignored by ambient ztunnel (size it via `ztunnel`).
 
 ### spec.proxy.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-Per-proxy container CPU/memory requests and limits. Chart default:
+Per-proxy container requests and limits: cpu, memory, or any resource
+Kubernetes takes (e.g. ephemeral-storage). Chart default:
 request 100m/128Mi, limit 2000m/1Gi. These multiply across every injected
 pod — size deliberately on large meshes.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.proxy.logLevel
 
@@ -570,13 +574,14 @@ ztunnel (ambient node proxy) tuning. Only meaningful in ambient mode.
 
 ### spec.ztunnel.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-ztunnel container CPU/memory requests and limits. Chart default request:
+ztunnel container requests and limits: cpu, memory, or any resource
+Kubernetes takes (e.g. ephemeral-storage). Chart default request:
 200m CPU / 512Mi memory (sized for ~200k-pod clusters; scale with cluster
 size and connection volume).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.ztunnel.logLevel
 

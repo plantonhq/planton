@@ -179,7 +179,7 @@ spec:
 | `spec.walStorage.size` | `string` | yes |  |  |
 | `spec.walStorage.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
 | `spec.walStorage.resizeInUseVolumes` | `bool` |  | `true` |  |
-| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.postgresql` | `KubernetesPostgresServerConfig` |  |  |  |
 | `spec.postgresql.parameters` | `map<string, string>` |  |  |  |
 | `spec.postgresql.pgHba` | `[]string` |  |  |  |
@@ -324,7 +324,7 @@ spec:
 | `spec.scheduling.antiAffinityType` | `string` |  | `preferred` |  |
 | `spec.scheduling.topologyKey` | `string` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.updateStrategy` | `KubernetesPostgresUpdateStrategy` |  |  |  |
 | `spec.updateStrategy.primaryUpdateStrategy` | `string` |  | `unsupervised` |  |
@@ -461,13 +461,14 @@ true. Disable for storage classes that cannot expand in-use volumes
 
 ### spec.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for every PostgreSQL instance pod. Empty = no
+Resources for every PostgreSQL instance pod: cpu, memory, or any other
+resource Kubernetes takes (ephemeral-storage, hugepages-2Mi). Empty = no
 requests/limits (fine for evaluation, not production — the operator
 derives PostgreSQL memory tuning hints from the limits).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.postgresql
 
@@ -1834,11 +1835,13 @@ Node selector for the instance pods.
 
 ### spec.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the instance pods.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.scheduling.priorityClassName
 

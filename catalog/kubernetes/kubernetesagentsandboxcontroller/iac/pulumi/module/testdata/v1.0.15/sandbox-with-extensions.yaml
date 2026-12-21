@@ -221,7 +221,7 @@ spec:
         - args:
             - --leader-elect=true
             - --extensions
-          image: registry.k8s.io/agent-sandbox/agent-sandbox-controller:v1.0.7
+          image: registry.k8s.io/agent-sandbox/agent-sandbox-controller:v1.0.15
           name: agent-sandbox-controller
           ports:
             - containerPort: 8080

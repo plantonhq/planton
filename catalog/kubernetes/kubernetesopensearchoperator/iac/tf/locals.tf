@@ -107,27 +107,14 @@ locals {
   # API server).
   deployment_name = "${local.release_name}-controller-manager"
 
-  # ---- operator manager container resources (shared ContainerResources) -----
-  # Twin of the Pulumi module's resourcesMap. The chart SHIPS default
-  # requests/limits (requests 100m/350Mi, limits 200m/500Mi) — the
-  # resources key renders only when the spec sets them, so the chart
-  # defaults survive an empty spec. Helm deep-merges per key, so a
-  # partial spec block overrides only the halves it carries.
+  # ---- operator manager container resources (Kubernetes' own keys) ---------
+  # Twin of the Pulumi module's specprojection.KubernetesValue. The chart
+  # SHIPS default requests/limits (requests 100m/350Mi, limits 200m/500Mi)
+  # — the resources key renders only when the spec sets them, so the chart
+  # defaults survive an empty spec. Helm deep-merges per key, so a partial
+  # spec block overrides only the halves it carries.
   manager_resources = try(var.spec.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.resources.limits.cpu, "") != "" ? var.spec.resources.limits.cpu : null
-          memory = try(var.spec.resources.limits.memory, "") != "" ? var.spec.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.resources.requests.cpu, "") != "" ? var.spec.resources.requests.cpu : null
-          memory = try(var.spec.resources.requests.memory, "") != "" ? var.spec.resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+    for k, v in var.spec.resources : k => v if v != null && length(v) > 0
   }
 
   # ---- manager.image (rendered per half — deep-merges over the chart
@@ -211,17 +198,9 @@ locals {
       useRoleBindings = try(var.spec.use_role_bindings, false) ? true : null
 
       nodeSelector = length(try(var.spec.node_selector, {})) > 0 ? var.spec.node_selector : null
-      tolerations = length(try(var.spec.tolerations, [])) > 0 ? [
-        for t in var.spec.tolerations : {
-          for tk, tv in {
-            key               = try(t.key, "") != "" ? t.key : null
-            operator          = try(t.operator, "") != "" ? t.operator : null
-            value             = try(t.value, "") != "" ? t.value : null
-            effect            = try(t.effect, "") != "" ? t.effect : null
-            tolerationSeconds = try(t.toleration_seconds, null)
-          } : tk => tv if tv != null
-        }
-      ] : null
+      tolerations = length(try(var.spec.tolerations, [])) == 0 ? null : [
+        for t in var.spec.tolerations : { for tk, tv in t : tk => tv if tv != null && tv != "" }
+      ]
     } : k => v if v != null
   }
 

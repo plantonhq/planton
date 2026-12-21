@@ -35,15 +35,6 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetesflinkdeploymentv1alpha1.
 			locals.ResourceName, len(locals.ResourceName), vars.NameBudget)
 	}
 
-	// FAIL LOUDLY on malformed CPU quantities BEFORE building the CR: the
-	// CR's resource.cpu is a NUMBER derived from the spec's quantity
-	// strings, and the Terraform twin's tonumber() fails its plan on a
-	// value like "abc" — this guard keeps the engines' failure semantics
-	// identical instead of silently rendering the default sizing.
-	if err := validateCpuQuantities(iacInput.Target.Spec); err != nil {
-		return err
-	}
-
 	kubernetesProvider, err := pulumikubernetesprovider.GetWithKubernetesProviderConfig(ctx,
 		iacInput.ProviderConfig, "kubernetes")
 	if err != nil {

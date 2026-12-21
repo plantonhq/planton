@@ -41,11 +41,12 @@ type controllerSettings struct {
 	image                   string
 	imagePullSecret         string
 	replicas                int32
-	resources               map[string]interface{}
+	resources               *kubernetes.KubernetesCoreV1ApiResourceRequirements
 	nodeSelector            map[string]string
-	tolerations             []interface{}
+	tolerations             []*kubernetes.KubernetesCoreV1ApiToleration
 	leaderElect             bool
 	leaderElectionNamespace string
+	watchNamespaces         []string
 	metricsPort             int32
 	restClientMetrics       bool
 	metricsTLS              *metricsTLSSettings
@@ -104,9 +105,9 @@ type routerSettings struct {
 	image                     string
 	imagePullSecret           string
 	replicas                  int32
-	resources                 map[string]interface{}
+	resources                 *kubernetes.KubernetesCoreV1ApiResourceRequirements
 	nodeSelector              map[string]string
-	tolerations               []interface{}
+	tolerations               []*kubernetes.KubernetesCoreV1ApiToleration
 	minAvailable              int32
 	authzMode                 string
 	tokenReviewTTL            string
@@ -128,6 +129,10 @@ type routerSettings struct {
 	maxRequestBodyBytes       int64
 	allowLoopbackPodIP        bool
 	pathRoutingPrefix         string
+	pathPreservePrefix        bool
+	pathRewriteResponses      bool
+	grpcTimeout               string
+	grpcWebAllowedOrigins     []string
 	upstreamMaxRetries        int32
 	upstreamRetryInitialDelay string
 	upstreamRetryMaxDelay     string
@@ -161,17 +166,18 @@ type routerTLSSettings struct {
 	clientCA          *secretKey
 	minVersion        string
 	cipherSuites      []string
+	// metrics serves the router's /metrics over TLS with the same
+	// certificate (--metrics-secure-serving).
+	metrics bool
 }
 
 type networkPolicySettings struct {
 	clientNamespaceLabels map[string]string
 	metricsNamespace      string
-	sandboxPorts          []int32
+	// sandboxPorts narrow the router's egress to sandbox pods; empty keeps
+	// upstream's rule, which opens every port to them.
+	sandboxPorts []int32
 }
-
-// defaultSandboxPort is upstream's default sandbox port, the one the router's
-// NetworkPolicy opens when the spec lists none.
-const defaultSandboxPort = 8888
 
 func resolveSettings(s *spec) *settings {
 	r := &settings{
@@ -213,11 +219,12 @@ func resolveSettings(s *spec) *settings {
 		image:                   imageOverride(c.GetImage()),
 		imagePullSecret:         c.GetImage().GetPullSecretName(),
 		replicas:                int32Or(c.Replicas, 1),
-		resources:               containerResources(c.GetResources()),
+		resources:               c.GetResources(),
 		nodeSelector:            c.GetNodeSelector(),
-		tolerations:             tolerations(c.GetTolerations()),
+		tolerations:             c.GetTolerations(),
 		leaderElect:             boolOr(leader.Enabled, true),
 		leaderElectionNamespace: leader.GetNamespace(),
+		watchNamespaces:         c.GetWatchNamespaces(),
 		metricsPort:             int32Or(metrics.Port, 8080),
 		restClientMetrics:       boolOr(metrics.RestClientMetricsEnabled, true),
 		healthProbePort:         int32Or(c.HealthProbePort, 8081),
@@ -268,9 +275,9 @@ func resolveRouter(rt *kubernetesagentsandboxcontrollerv1alpha1.KubernetesAgentS
 		image:                     imageOverride(rt.GetImage()),
 		imagePullSecret:           rt.GetImage().GetPullSecretName(),
 		replicas:                  int32Or(rt.Replicas, 2),
-		resources:                 containerResources(rt.GetResources()),
+		resources:                 rt.GetResources(),
 		nodeSelector:              rt.GetNodeSelector(),
-		tolerations:               tolerations(rt.GetTolerations()),
+		tolerations:               rt.GetTolerations(),
 		minAvailable:              int32Or(rt.MinAvailable, 1),
 		authzMode:                 "allow-all",
 		httpEnabled:               true,
@@ -283,6 +290,10 @@ func resolveRouter(rt *kubernetesagentsandboxcontrollerv1alpha1.KubernetesAgentS
 		maxRequestBodyBytes:       proxy.GetMaxRequestBodyBytes(),
 		allowLoopbackPodIP:        proxy.GetAllowLoopbackPodIp(),
 		pathRoutingPrefix:         proxy.GetPathRoutingPrefix(),
+		pathPreservePrefix:        proxy.GetPathRoutingPreservePrefix(),
+		pathRewriteResponses:      boolOr(proxy.PathRoutingRewriteResponses, true),
+		grpcTimeout:               stringOr(proxy.GrpcTimeout, "0s"),
+		grpcWebAllowedOrigins:     proxy.GetGrpcWebAllowedOrigins(),
 		upstreamMaxRetries:        int32Or(proxy.UpstreamMaxRetries, 3),
 		upstreamRetryInitialDelay: stringOr(proxy.UpstreamRetryInitialDelay, "200ms"),
 		upstreamRetryMaxDelay:     stringOr(proxy.UpstreamRetryMaxDelay, "800ms"),
@@ -327,6 +338,7 @@ func resolveRouter(rt *kubernetesagentsandboxcontrollerv1alpha1.KubernetesAgentS
 			clientCA:          toSecretKey(tls.GetClientCa()),
 			minVersion:        tlsVersion(tls.GetMinVersion()),
 			cipherSuites:      tls.GetCipherSuites(),
+			metrics:           tls.GetMetricsEnabled(),
 		}
 		if mode := tls.GetMtlsMode(); mode != 0 {
 			r.tls.mtlsMode = mode.String()
@@ -346,9 +358,6 @@ func resolveRouter(rt *kubernetesagentsandboxcontrollerv1alpha1.KubernetesAgentS
 			metricsNamespace:      stringOr(np.MetricsNamespace, "monitoring"),
 			sandboxPorts:          np.GetSandboxPorts(),
 		}
-		if len(r.networkPolicy.sandboxPorts) == 0 {
-			r.networkPolicy.sandboxPorts = []int32{defaultSandboxPort}
-		}
 	}
 	return r
 }
@@ -361,46 +370,6 @@ func imageOverride(image *kubernetes.ContainerImage) string {
 		return repo + ":" + tag
 	}
 	return repo + tag
-}
-
-func containerResources(res *kubernetes.ContainerResources) map[string]interface{} {
-	if res == nil {
-		return nil
-	}
-	out := map[string]interface{}{}
-	for name, cm := range map[string]*kubernetes.CpuMemory{"requests": res.GetRequests(), "limits": res.GetLimits()} {
-		values := map[string]interface{}{}
-		if cm.GetCpu() != "" {
-			values["cpu"] = cm.GetCpu()
-		}
-		if cm.GetMemory() != "" {
-			values["memory"] = cm.GetMemory()
-		}
-		if len(values) > 0 {
-			out[name] = values
-		}
-	}
-	if len(out) == 0 {
-		return nil
-	}
-	return out
-}
-
-func tolerations(in []*kubernetes.WorkloadToleration) []interface{} {
-	out := make([]interface{}, 0, len(in))
-	for _, t := range in {
-		toleration := map[string]interface{}{}
-		for key, value := range map[string]string{"key": t.GetKey(), "operator": t.GetOperator(), "value": t.GetValue(), "effect": t.GetEffect()} {
-			if value != "" {
-				toleration[key] = value
-			}
-		}
-		if t.TolerationSeconds != nil {
-			toleration["tolerationSeconds"] = int64(t.GetTolerationSeconds())
-		}
-		out = append(out, toleration)
-	}
-	return out
 }
 
 func telemetry(endpoint string, insecure bool, headers *kubernetesagentsandboxcontrollerv1alpha1.KubernetesAgentSandboxControllerSecretKey) *telemetrySettings {

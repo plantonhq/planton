@@ -16,10 +16,11 @@ instead of the time it takes to start a pod. The agent-sandbox controller
 gives a ready member to each claim, and replaces what it hands out.
 
 100% fidelity with the upstream SandboxWarmPool custom resource
-(extensions.agents.x-k8s.io/v1beta1), pinned to agent-sandbox v1.0.7 -- the
+(extensions.agents.x-k8s.io/v1beta1), pinned to agent-sandbox v1.0.15 -- the
 release KubernetesAgentSandboxController installs -- and held to its served
 definition by the mirror test. The upstream spec follows the Planton envelope
-directly: the size, the template, and how stale members are replaced.
+directly: the size, the template, how stale members are replaced, and how
+long a member may take to become ready.
 
 The pool is what a product claims from: its name and namespace are what
 agent-sandbox's SDKs take (`create_sandbox(warmpool=..., namespace=...)`).
@@ -50,6 +51,7 @@ spec:
       value: coding-agent
   updateStrategy:
     type: OnReplenish
+  readinessGracePeriodSeconds: 600
 ```
 
 ## Spec Fields
@@ -64,6 +66,7 @@ spec:
 | `spec.sandboxTemplateRef.name` | `string \| valueFrom` | yes |  | KubernetesAgentSandboxTemplate (`status.outputs.sandbox_template_name`) |
 | `spec.updateStrategy` | `KubernetesAgentSandboxWarmPoolUpdateStrategy` |  |  |  |
 | `spec.updateStrategy.type` | `string` |  |  |  |
+| `spec.readinessGracePeriodSeconds` | `int32` |  |  |  |
 
 ## Field Details
 
@@ -138,10 +141,10 @@ output), so the template is created first; pass the literal name with
 `KubernetesAgentSandboxWarmPoolUpdateStrategy`
 
 How the pool replaces members that no longer match their template (a
-change to the template's pod, volume claim templates or `service`, or to
-`sandbox_template_ref`). Labels, annotations and the template's claim
-and network policies never make a member stale. Claimed sandboxes are
-never touched: they belong to their claims.
+change to the template's pod, volume claim templates, `service` or
+failed-pod policy, or to `sandbox_template_ref`). Labels, annotations and
+the template's claim, retention and network policies never make a member
+stale. Claimed sandboxes are never touched: they belong to their claims.
 
 ### spec.updateStrategy.type
 
@@ -149,12 +152,32 @@ never touched: they belong to their claims.
 
 "Recreate" deletes stale unclaimed members at once, so the pool holds
 only sandboxes matching the current template (a rollout with a dip in
-ready members while replacements start). "OnReplenish" leaves stale
-members until each is claimed or deleted, and builds every replacement
-from the current template (no dip, but claims may get the old shape for
-a while). Unset, the cluster writes "OnReplenish".
+ready members while replacements start); it also applies a change to the
+template pod's labels and annotations to unclaimed members in place,
+without restarting their pods. "OnReplenish" leaves stale members, labels
+and annotations included, until each is claimed or deleted, and builds
+every replacement from the current template (no dip, but claims may get
+the old shape for a while). Unset, the cluster writes "OnReplenish".
 
 - rule: {"string":{"in":["Recreate","OnReplenish"]}}
+
+### spec.readinessGracePeriodSeconds
+
+`int32` · optional (explicit presence)
+
+How long, in seconds, a member may stay not ready before the controller
+treats it as stuck and replaces it. The time counts from the later of the
+member's creation and its pod being scheduled, so a member whose pod
+cannot be scheduled, or waits on scheduling gates, is held rather than
+replaced. Pools on slow-starting runtimes need a longer period than pools
+on fast ones. At least 30: a shorter period would delete members before
+they could start, and the pool would keep recreating them. A change never
+makes members stale, though a shorter period can replace a not-ready
+member already older than it. Unset, the controller's own setting
+applies (KubernetesAgentSandboxController's
+`extensions.warm_pool.readiness_grace_period`, 5 minutes unless changed).
+
+- rule: {"int32":{"gte":30}}
 
 ## Outputs
 

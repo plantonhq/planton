@@ -191,12 +191,12 @@ type KubernetesClickHouseSpec struct {
 	// loses that shard's data. Production: 2–3.
 	Replicas *int32 `protobuf:"varint,7,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// CPU and memory for each ClickHouse host container. Empty = no
+	// Resources for each ClickHouse host container. Empty = no
 	// requests/limits (schedulable anywhere, no protection). ClickHouse
 	// is memory-hungry under analytical load: give production hosts at
 	// least 4Gi and set `max_server_memory_usage_to_ram_ratio` (via
 	// `settings`) if the limit is tight.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,8,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,8,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Size of the persistent data volume for EACH host (e.g. "100Gi").
 	// Rendered as the data VolumeClaimTemplate mounted at
@@ -293,7 +293,7 @@ type KubernetesClickHouseSpec struct {
 	NodeSelector map[string]string `protobuf:"bytes,22,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for every ClickHouse host pod.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,23,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,23,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Annotations for the cluster-wide client Service `clickhouse-<name>`
 	// (internal LB or service-mesh annotations). The Service stays
@@ -392,7 +392,7 @@ func (x *KubernetesClickHouseSpec) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesClickHouseSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesClickHouseSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -497,7 +497,7 @@ func (x *KubernetesClickHouseSpec) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesClickHouseSpec) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesClickHouseSpec) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -610,10 +610,10 @@ type KubernetesClickHouseManagedKeeper struct {
 	// (survives two). Default 3.
 	Replicas *int32 `protobuf:"varint,1,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// CPU and memory per Keeper pod. Keeper is deliberately light
+	// Resources per Keeper pod. Keeper is deliberately light
 	// (C++, no JVM): 100m/256Mi requests with 500m/1Gi limits carry most
 	// clusters. Empty = operator defaults.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Persistent volume per Keeper pod for the coordination log and
 	// snapshots (metadata only, not table data). Default "10Gi".
@@ -663,7 +663,7 @@ func (x *KubernetesClickHouseManagedKeeper) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesClickHouseManagedKeeper) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesClickHouseManagedKeeper) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1038,7 +1038,7 @@ var File_catalog_kubernetes_kubernetesclickhouse_v1alpha1_spec_proto protoreflec
 
 const file_catalog_kubernetes_kubernetesclickhouse_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	";catalog/kubernetes/kubernetesclickhouse/v1alpha1/spec.proto\x124dev.planton.kubernetes.kubernetesclickhouse.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xeb\x18\n" +
+	";catalog/kubernetes/kubernetesclickhouse/v1alpha1/spec.proto\x124dev.planton.kubernetes.kubernetesclickhouse.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x8b\x19\n" +
 	"\x18KubernetesClickHouseSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12 \n" +
@@ -1046,8 +1046,8 @@ const file_catalog_kubernetes_kubernetesclickhouse_v1alpha1_spec_proto_rawDesc =
 	"\x05image\x18\x04 \x01(\v2&.dev.planton.kubernetes.ContainerImageR\x05image\x12[\n" +
 	"\fcluster_name\x18\x05 \x01(\tB3\xbaH(r&2$^[a-z0-9]([-a-z0-9]{0,13}[a-z0-9])?$\x8a\xa6\x1d\x04mainH\x00R\vclusterName\x88\x01\x01\x12)\n" +
 	"\x06shards\x18\x06 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\x06shards\x88\x01\x01\x12-\n" +
-	"\breplicas\x18\a \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x02R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\b \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12V\n" +
+	"\breplicas\x18\a \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x02R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\b \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12V\n" +
 	"\tdisk_size\x18\t \x01(\tB9\xbaH6\xc8\x01\x01r12/^\\d+(\\.\\d+)?\\s?(Ki|Mi|Gi|Ti|Pi|Ei|K|M|G|T|P|E)$R\bdiskSize\x12\x83\x01\n" +
 	"\rstorage_class\x18\n" +
 	" \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB*\x88\xd4a\xb0\x1f\x92\xd4a!status.outputs.storage_class_nameR\fstorageClass\x12\xdb\x01\n" +
@@ -1063,8 +1063,8 @@ const file_catalog_kubernetes_kubernetesclickhouse_v1alpha1_spec_proto_rawDesc =
 	"\x16auto_inter_node_secret\x18\x13 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x03R\x13autoInterNodeSecret\x88\x01\x01\x12?\n" +
 	"\x1cspread_replicas_across_nodes\x18\x14 \x01(\bR\x19spreadReplicasAcrossNodes\x12A\n" +
 	"\x13pdb_max_unavailable\x18\x15 \x01(\x05B\f\xbaH\x04\x1a\x02(\x00\x8a\xa6\x1d\x011H\x04R\x11pdbMaxUnavailable\x88\x01\x01\x12\x85\x01\n" +
-	"\rnode_selector\x18\x16 \x03(\v2`.dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x17 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12\x97\x01\n" +
+	"\rnode_selector\x18\x16 \x03(\v2`.dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x17 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12\x97\x01\n" +
 	"\x13service_annotations\x18\x18 \x03(\v2f.dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.ServiceAnnotationsEntryR\x12serviceAnnotations\x12\x18\n" +
 	"\astopped\x18\x19 \x01(\bR\astopped\x12x\n" +
 	"\x12image_pull_secrets\x18\x1a \x03(\tBJ\xaa\xa6\x1dFNames of existing Kubernetes Secrets (references), not secret materialR\x10imagePullSecrets\x1a;\n" +
@@ -1097,10 +1097,10 @@ const file_catalog_kubernetes_kubernetesclickhouse_v1alpha1_spec_proto_rawDesc =
 	"\x0fexternal_keeper\x10\x02\x12\x16\n" +
 	"\x12external_zookeeper\x10\x03\x12\b\n" +
 	"\x04none\x10\x04:\x83\x02\xbaH\xff\x01\x1a\xfc\x01\n" +
-	")spec.coordination.external.nodes_required\x12qexternal coordination (external_keeper / external_zookeeper) requires external.nodes with at least one host entry\x1a\\!(this.type == 2 || this.type == 3) || (has(this.external) && size(this.external.nodes) > 0)\"\xa3\x03\n" +
+	")spec.coordination.external.nodes_required\x12qexternal coordination (external_keeper / external_zookeeper) requires external.nodes with at least one host entry\x1a\\!(this.type == 2 || this.type == 3) || (has(this.external) && size(this.external.nodes) > 0)\"\xb8\x03\n" +
 	"!KubernetesClickHouseManagedKeeper\x121\n" +
-	"\breplicas\x18\x01 \x01(\x05B\x10\xbaH\b\x1a\x060\x010\x030\x05\x8a\xa6\x1d\x013H\x00R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12`\n" +
+	"\breplicas\x18\x01 \x01(\x05B\x10\xbaH\b\x1a\x060\x010\x030\x05\x8a\xa6\x1d\x013H\x00R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12`\n" +
 	"\tdisk_size\x18\x03 \x01(\tB>\xbaH3r12/^\\d+(\\.\\d+)?\\s?(Ki|Mi|Gi|Ti|Pi|Ei|K|M|G|T|P|E)$\x8a\xa6\x1d\x0410GiH\x01R\bdiskSize\x88\x01\x01\x12\x83\x01\n" +
 	"\rstorage_class\x18\x04 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB*\x88\xd4a\xb0\x1f\x92\xd4a!status.outputs.storage_class_nameR\fstorageClassB\v\n" +
 	"\t_replicasB\f\n" +
@@ -1157,21 +1157,21 @@ var file_catalog_kubernetes_kubernetesclickhouse_v1alpha1_spec_proto_goTypes = [
 	(*KubernetesClickHouseCoordinationNode)(nil),           // 5: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseCoordinationNode
 	(*KubernetesClickHouseUser)(nil),                       // 6: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseUser
 	(*KubernetesClickHouseNamedSettings)(nil),              // 7: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseNamedSettings
-	nil,                                   // 8: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.SettingsEntry
-	nil,                                   // 9: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.FilesEntry
-	nil,                                   // 10: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.NodeSelectorEntry
-	nil,                                   // 11: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.ServiceAnnotationsEntry
-	nil,                                   // 12: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseUser.SettingsEntry
-	nil,                                   // 13: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseNamedSettings.SettingsEntry
-	(*v1.StringValueOrRef)(nil),           // 14: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerImage)(nil),     // 15: dev.planton.kubernetes.ContainerImage
-	(*kubernetes.ContainerResources)(nil), // 16: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil), // 17: dev.planton.kubernetes.WorkloadToleration
+	nil,                               // 8: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.SettingsEntry
+	nil,                               // 9: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.FilesEntry
+	nil,                               // 10: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.NodeSelectorEntry
+	nil,                               // 11: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.ServiceAnnotationsEntry
+	nil,                               // 12: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseUser.SettingsEntry
+	nil,                               // 13: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseNamedSettings.SettingsEntry
+	(*v1.StringValueOrRef)(nil),       // 14: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.ContainerImage)(nil), // 15: dev.planton.kubernetes.ContainerImage
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 16: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 17: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesclickhouse_v1alpha1_spec_proto_depIdxs = []int32{
 	14, // 0: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	15, // 1: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.image:type_name -> dev.planton.kubernetes.ContainerImage
-	16, // 2: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	16, // 2: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	14, // 3: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.storage_class:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	2,  // 4: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.coordination:type_name -> dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseCoordination
 	6,  // 5: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.users:type_name -> dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseUser
@@ -1180,12 +1180,12 @@ var file_catalog_kubernetes_kubernetesclickhouse_v1alpha1_spec_proto_depIdxs = [
 	8,  // 8: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.settings:type_name -> dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.SettingsEntry
 	9,  // 9: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.files:type_name -> dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.FilesEntry
 	10, // 10: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.node_selector:type_name -> dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.NodeSelectorEntry
-	17, // 11: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	17, // 11: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	11, // 12: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.service_annotations:type_name -> dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseSpec.ServiceAnnotationsEntry
 	0,  // 13: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseCoordination.type:type_name -> dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseCoordination.CoordinationType
 	3,  // 14: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseCoordination.keeper:type_name -> dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseManagedKeeper
 	4,  // 15: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseCoordination.external:type_name -> dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseExternalCoordination
-	16, // 16: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseManagedKeeper.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	16, // 16: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseManagedKeeper.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	14, // 17: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseManagedKeeper.storage_class:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	5,  // 18: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseExternalCoordination.nodes:type_name -> dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseCoordinationNode
 	14, // 19: dev.planton.kubernetes.kubernetesclickhouse.v1alpha1.KubernetesClickHouseUser.password:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef

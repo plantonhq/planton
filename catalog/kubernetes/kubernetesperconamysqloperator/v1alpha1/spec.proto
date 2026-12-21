@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -129,7 +128,7 @@ message KubernetesPerconaMysqlOperatorSpec {
    * Operator container resources. Empty = the chart defaults (requests
    * 100m/20Mi, limits 200m/500Mi).
    */
-  dev.planton.kubernetes.ContainerResources resources = 12;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 12;
 
   /**
    * Node selector for the operator pod.
@@ -139,7 +138,7 @@ message KubernetesPerconaMysqlOperatorSpec {
   /**
    * Tolerations for the operator pod.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 14;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 14;
 
   /**
    * Names of image-pull secrets (in the installation namespace) for

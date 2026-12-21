@@ -32,15 +32,9 @@ var _ = ginkgo.Describe("KubernetesJenkins Custom Validation Tests", func() {
 						Value: "jenkins",
 					},
 				},
-				ContainerResources: &kubernetes.ContainerResources{
-					Limits: &kubernetes.CpuMemory{
-						Cpu:    "1000m",
-						Memory: "1Gi",
-					},
-					Requests: &kubernetes.CpuMemory{
-						Cpu:    "50m",
-						Memory: "100Mi",
-					},
+				ContainerResources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+					Limits:   map[string]string{"cpu": "1000m", "memory": "1Gi"},
+					Requests: map[string]string{"cpu": "50m", "memory": "100Mi", "ephemeral-storage": "1Gi"},
 				},
 				Ingress: &KubernetesJenkinsIngress{
 					Enabled:  true,

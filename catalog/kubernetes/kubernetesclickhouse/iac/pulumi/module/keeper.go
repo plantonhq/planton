@@ -1,6 +1,8 @@
 package module
 
 import (
+	"github.com/pkg/errors"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	clickhousekeeperv1 "github.com/plantonhq/planton/pkg/kubernetes/kubernetestypes/altinityoperator/kubernetes/clickhouse_keeper/v1"
 	kubernetesmeta "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/meta/v1"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
@@ -42,8 +44,12 @@ func keeper(ctx *pulumi.Context, locals *Locals,
 		"name":  pulumi.String("clickhouse-keeper"),
 		"image": pulumi.String(vars.KeeperImageRepo + ":" + locals.Spec.GetVersion()),
 	}
-	if resources := containerResourcesMap(keeperSpec.GetResources()); resources != nil {
-		container["resources"] = resources
+	resources, err := specprojection.KubernetesValue(keeperSpec.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "render keeper resources")
+	}
+	if resources != nil {
+		container["resources"] = pulumi.ToMap(resources)
 	}
 
 	return clickhousekeeperv1.NewClickHouseKeeperInstallation(ctx, locals.KeeperName,

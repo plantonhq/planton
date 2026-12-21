@@ -176,7 +176,7 @@ spec:
 | `spec.additionalPorts[].name` | `string` | yes |  |  |
 | `spec.additionalPorts[].port` | `int32` |  |  |  |
 | `spec.additionalPorts[].protocol` | `string` |  | `TCP` |  |
-| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.scheduling` | `KubernetesOtelCollectorScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
 | `spec.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
@@ -373,14 +373,14 @@ Protocol: "TCP" (default) or "UDP".
 
 ### spec.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the collector container. Empty = no
-requests/limits. Size memory with the memory_limiter processor's
+Resources for the collector container (cpu, memory, or any other
+resource Kubernetes takes). Empty = no requests/limits. Size memory with the memory_limiter processor's
 limit — the collector sheds load instead of OOMing when they
 agree.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.scheduling
 

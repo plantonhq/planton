@@ -1,6 +1,6 @@
 # KubernetesAgentSandboxTemplate
 
-Declares a Kubernetes SIG Apps agent-sandbox `SandboxTemplate`: the hardened blueprint of a sandbox, from which warm pools keep sandboxes ready and claims hand them out. The spec mirrors the upstream `extensions.agents.x-k8s.io/v1beta1` SandboxTemplate field for field (pinned to agent-sandbox v1.0.7, the release `KubernetesAgentSandboxController` installs), Kubernetes' full pod specification included, after a small Planton envelope: the namespace, and the object's own labels and annotations.
+Declares a Kubernetes SIG Apps agent-sandbox `SandboxTemplate`: the hardened blueprint of a sandbox, from which warm pools keep sandboxes ready and claims hand them out. The spec mirrors the upstream `extensions.agents.x-k8s.io/v1beta1` SandboxTemplate field for field (pinned to agent-sandbox v1.0.15, the release `KubernetesAgentSandboxController` installs), Kubernetes' full pod specification included, after a small Planton envelope: the namespace, and the object's own labels and annotations.
 
 ## What Gets Created
 

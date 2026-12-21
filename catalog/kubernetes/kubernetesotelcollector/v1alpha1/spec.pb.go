@@ -197,11 +197,11 @@ type KubernetesOtelCollectorSpec struct {
 	// operator cannot infer.
 	AdditionalPorts []*KubernetesOtelCollectorPort `protobuf:"bytes,12,rep,name=additional_ports,json=additionalPorts,proto3" json:"additional_ports,omitempty"`
 	// *
-	// CPU and memory for the collector container. Empty = no
-	// requests/limits. Size memory with the memory_limiter processor's
+	// Resources for the collector container (cpu, memory, or any other
+	// resource Kubernetes takes). Empty = no requests/limits. Size memory with the memory_limiter processor's
 	// limit — the collector sheds load instead of OOMing when they
 	// agree.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,13,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,13,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Scheduling for the collector pods (deployment/daemonset/
 	// statefulset modes). In sidecar mode the collector runs inside the
@@ -348,7 +348,7 @@ func (x *KubernetesOtelCollectorSpec) GetAdditionalPorts() []*KubernetesOtelColl
 	return nil
 }
 
-func (x *KubernetesOtelCollectorSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesOtelCollectorSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -600,7 +600,7 @@ var File_catalog_kubernetes_kubernetesotelcollector_v1alpha1_spec_proto protoref
 
 const file_catalog_kubernetes_kubernetesotelcollector_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	">catalog/kubernetes/kubernetesotelcollector/v1alpha1/spec.proto\x127dev.planton.kubernetes.kubernetesotelcollector.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/volume_mount.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xa8\x12\n" +
+	">catalog/kubernetes/kubernetesotelcollector/v1alpha1/spec.proto\x127dev.planton.kubernetes.kubernetesotelcollector.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a%catalog/kubernetes/volume_mount.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xbd\x12\n" +
 	"\x1bKubernetesOtelCollectorSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12\x85\x01\n" +
@@ -618,8 +618,8 @@ const file_catalog_kubernetes_kubernetesotelcollector_v1alpha1_spec_proto_rawDes
 	"\x10env_from_secrets\x18\n" +
 	" \x03(\tB?\xaa\xa6\x1d;Names of existing Secrets (references), not secret materialR\x0eenvFromSecrets\x12=\n" +
 	"\avolumes\x18\v \x03(\v2#.dev.planton.kubernetes.VolumeMountR\avolumes\x12\x7f\n" +
-	"\x10additional_ports\x18\f \x03(\v2T.dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorPortR\x0fadditionalPorts\x12H\n" +
-	"\tresources\x18\r \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12z\n" +
+	"\x10additional_ports\x18\f \x03(\v2T.dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorPortR\x0fadditionalPorts\x12]\n" +
+	"\tresources\x18\r \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12z\n" +
 	"\n" +
 	"scheduling\x18\x0e \x01(\v2Z.dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorSchedulingR\n" +
 	"scheduling\x12o\n" +
@@ -684,13 +684,13 @@ var file_catalog_kubernetes_kubernetesotelcollector_v1alpha1_spec_proto_goTypes 
 	(*KubernetesOtelCollectorAutoscaler)(nil), // 2: dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorAutoscaler
 	(*KubernetesOtelCollectorPort)(nil),       // 3: dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorPort
 	(*KubernetesOtelCollectorScheduling)(nil), // 4: dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorScheduling
-	nil,                                   // 5: dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorSpec.EnvEntry
-	nil,                                   // 6: dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),           // 7: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.VolumeMount)(nil),        // 8: dev.planton.kubernetes.VolumeMount
-	(*kubernetes.ContainerResources)(nil), // 9: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.KubernetesCoreV1ApiPodSecurityContext)(nil), // 10: dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
-	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),         // 11: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	nil,                            // 5: dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorSpec.EnvEntry
+	nil,                            // 6: dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),    // 7: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.VolumeMount)(nil), // 8: dev.planton.kubernetes.VolumeMount
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 9: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiPodSecurityContext)(nil),   // 10: dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 11: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesotelcollector_v1alpha1_spec_proto_depIdxs = []int32{
 	7,  // 0: dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -699,7 +699,7 @@ var file_catalog_kubernetes_kubernetesotelcollector_v1alpha1_spec_proto_depIdxs 
 	5,  // 3: dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorSpec.env:type_name -> dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorSpec.EnvEntry
 	8,  // 4: dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorSpec.volumes:type_name -> dev.planton.kubernetes.VolumeMount
 	3,  // 5: dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorSpec.additional_ports:type_name -> dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorPort
-	9,  // 6: dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	9,  // 6: dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	4,  // 7: dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorSpec.scheduling:type_name -> dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorScheduling
 	10, // 8: dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorSpec.pod_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
 	6,  // 9: dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorScheduling.NodeSelectorEntry

@@ -3,8 +3,8 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1;
 
 import "buf/validate/validate.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -130,14 +130,15 @@ message KubernetesRabbitMqSpec {
   bool ephemeral = 9;
 
   /**
-   * CPU and memory for each RabbitMQ node container. Empty = the
+   * Resources for each RabbitMQ node container: cpu, memory, or any other
+   * resource Kubernetes takes (ephemeral-storage). Empty = the
    * operator defaults (requests 1 CPU / 2Gi, limits 2 CPU / 2Gi).
    * KNOW THIS: RabbitMQ derives its memory high watermark from the
    * container memory LIMIT — always set requests and limits to the
    * SAME memory value, or the broker's flow control triggers at the
    * wrong threshold.
    */
-  dev.planton.kubernetes.ContainerResources resources = 10;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 10;
 
   /**
    * RabbitMQ server configuration — plugins, rabbitmq.conf /
@@ -154,7 +155,7 @@ message KubernetesRabbitMqSpec {
   /**
    * Tolerations for every RabbitMQ node pod.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 13;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 13;
 
   /**
    * Never schedule two RabbitMQ nodes on the same Kubernetes node

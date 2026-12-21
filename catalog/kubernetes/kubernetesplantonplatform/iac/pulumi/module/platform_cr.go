@@ -1,8 +1,10 @@
 package module
 
 import (
+	"github.com/pkg/errors"
 	"github.com/plantonhq/planton/catalog/kubernetes"
 	kubernetesplantonplatformv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesplantonplatform/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 )
 
 // platformSpecBody renders the typed spec into the PlantonPlatform CR's
@@ -17,8 +19,22 @@ import (
 // scalars) render exactly when the proto field is PRESENT — an explicit
 // `enabled: true` is faithfully forwarded even though it matches the
 // CRD default, because presence is the user's deliberate statement.
-func platformSpecBody(locals *Locals) map[string]interface{} {
+func platformSpecBody(locals *Locals) (map[string]interface{}, error) {
 	spec := locals.Spec
+
+	// resourcesMap renders a component's sizing in Kubernetes' own keys, only
+	// the quantities that are set: the operator merges each declared quantity
+	// over its own measured default, so an unset one must stay absent rather
+	// than arrive empty. Nil when nothing is set, so the key is left out
+	// entirely. The first rendering failure is returned with the body.
+	var renderErr error
+	resourcesMap := func(r *kubernetes.KubernetesCoreV1ApiResourceRequirements) map[string]interface{} {
+		value, err := specprojection.KubernetesValue(r)
+		if err != nil && renderErr == nil {
+			renderErr = errors.Wrap(err, "failed to render resources")
+		}
+		return value
+	}
 
 	out := map[string]interface{}{
 		// Required by the CRD and by this spec — the one field every
@@ -315,7 +331,11 @@ func platformSpecBody(locals *Locals) map[string]interface{} {
 		if b.Enabled != nil {
 			build["enabled"] = b.GetEnabled()
 		}
-		if scheduling := buildSchedulingMap(b.GetScheduling()); len(scheduling) > 0 {
+		scheduling, err := buildSchedulingMap(b.GetScheduling())
+		if err != nil {
+			return nil, err
+		}
+		if len(scheduling) > 0 {
 			build["scheduling"] = scheduling
 		}
 		if b.GetAllowPrivilegedSteps() {
@@ -584,44 +604,19 @@ func platformSpecBody(locals *Locals) map[string]interface{} {
 		out["observability"] = map[string]interface{}{"otlpHttpEndpoint": endpoint}
 	}
 
-	return out
-}
-
-// resourcesMap renders a component's sizing, only the quantities that are
-// set: the operator merges each declared quantity over its own measured
-// default, so an unset one must stay absent rather than arrive empty. Nil
-// when nothing is set, so the key is left out entirely.
-func resourcesMap(r *kubernetes.ContainerResources) map[string]interface{} {
-	half := func(cm *kubernetes.CpuMemory) map[string]interface{} {
-		out := map[string]interface{}{}
-		if cm.GetCpu() != "" {
-			out["cpu"] = cm.GetCpu()
-		}
-		if cm.GetMemory() != "" {
-			out["memory"] = cm.GetMemory()
-		}
-		return out
+	if renderErr != nil {
+		return nil, renderErr
 	}
-	out := map[string]interface{}{}
-	if requests := half(r.GetRequests()); len(requests) > 0 {
-		out["requests"] = requests
-	}
-	if limits := half(r.GetLimits()); len(limits) > 0 {
-		out["limits"] = limits
-	}
-	if len(out) == 0 {
-		return nil
-	}
-	return out
+	return out, nil
 }
 
 // buildSchedulingMap renders the nodes build pods may use in the CR's
 // vocabulary: a node selector and Kubernetes tolerations, each left out when
 // empty.
-func buildSchedulingMap(s *kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformBuildScheduling) map[string]interface{} {
+func buildSchedulingMap(s *kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformBuildScheduling) (map[string]interface{}, error) {
 	out := map[string]interface{}{}
 	if s == nil {
-		return out
+		return out, nil
 	}
 	if selector := s.GetNodeSelector(); len(selector) > 0 {
 		nodeSelector := make(map[string]interface{}, len(selector))
@@ -630,30 +625,14 @@ func buildSchedulingMap(s *kubernetesplantonplatformv1alpha1.KubernetesPlantonPl
 		}
 		out["nodeSelector"] = nodeSelector
 	}
-	if tolerations := s.GetTolerations(); len(tolerations) > 0 {
-		list := make([]interface{}, 0, len(tolerations))
-		for _, t := range tolerations {
-			tol := map[string]interface{}{}
-			if t.GetKey() != "" {
-				tol["key"] = t.GetKey()
-			}
-			if t.GetOperator() != "" {
-				tol["operator"] = t.GetOperator()
-			}
-			if t.GetValue() != "" {
-				tol["value"] = t.GetValue()
-			}
-			if t.GetEffect() != "" {
-				tol["effect"] = t.GetEffect()
-			}
-			if t.TolerationSeconds != nil {
-				tol["tolerationSeconds"] = t.GetTolerationSeconds()
-			}
-			list = append(list, tol)
-		}
-		out["tolerations"] = list
+	tolerations, err := specprojection.KubernetesValues(s.GetTolerations())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render tolerations")
 	}
-	return out
+	if tolerations != nil {
+		out["tolerations"] = tolerations
+	}
+	return out, nil
 }
 
 // imageMap renders an image override, only the halves that are set.

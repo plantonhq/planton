@@ -80,9 +80,13 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetestektonoperatorv1alpha1.K
 		}
 	}
 
+	deploymentOverrides, err := deploymentTransformation(locals.Spec, images)
+	if err != nil {
+		return err
+	}
 	transformations := []pulumiyaml.Transformation{
 		autoInstallTransformation(),
-		deploymentTransformation(locals.Spec, images),
+		deploymentOverrides,
 	}
 
 	namespaceGroup, err := pulumiyaml.NewConfigGroup(ctx, locals.ResourceName+"-namespace",

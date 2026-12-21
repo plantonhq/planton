@@ -125,7 +125,7 @@ spec:
 | `spec.crds` | `KubernetesCloudNativePgOperatorCrds` |  |  |  |
 | `spec.crds.install` | `bool` |  | `true` |  |
 | `spec.replicas` | `int32` |  | `1` |  |
-| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.watch` | `KubernetesCloudNativePgOperatorWatch` |  |  |  |
 | `spec.watch.clusterWide` | `bool` |  | `true` |  |
 | `spec.watch.namespaces` | `[]string` |  |  |  |
@@ -136,7 +136,7 @@ spec:
 | `spec.monitoring.grafanaDashboard` | `bool` |  |  |  |
 | `spec.priorityClassName` | `string` |  |  |  |
 | `spec.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.imagePullSecrets` | `[]string` |  |  |  |
 | `spec.image` | `KubernetesCloudNativePgOperatorImage` |  |  |  |
 | `spec.image.repository` | `string` |  |  |  |
@@ -211,12 +211,12 @@ itself — they add no reconciliation throughput.
 
 ### spec.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Operator container resources. Empty = no requests/limits (the chart
 ships none by default).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.watch
 
@@ -302,11 +302,13 @@ Node selector for the operator pod.
 
 ### spec.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the operator pod.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.imagePullSecrets
 

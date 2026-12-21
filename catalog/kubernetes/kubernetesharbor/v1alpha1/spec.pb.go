@@ -822,9 +822,11 @@ func (*KubernetesHarborDatabase_External) isKubernetesHarborDatabase_Engine() {}
 type KubernetesHarborInternalDatabase struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
-	// CPU/memory for the PostgreSQL container. The chart ships no
-	// defaults; these are modest laboratory defaults.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resource requests and limits for the PostgreSQL container: cpu,
+	// memory, or any resource Kubernetes takes (e.g.
+	// ephemeral-storage). The chart ships no defaults; these are modest
+	// laboratory defaults.
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Data volume size (StatefulSet template PVC — immutable after
 	// creation, and NEVER deleted by uninstall). Empty = "1Gi" (chart
@@ -871,7 +873,7 @@ func (*KubernetesHarborInternalDatabase) Descriptor() ([]byte, []int) {
 	return file_catalog_kubernetes_kubernetesharbor_v1alpha1_spec_proto_rawDescGZIP(), []int{6}
 }
 
-func (x *KubernetesHarborInternalDatabase) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesHarborInternalDatabase) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1105,9 +1107,11 @@ func (*KubernetesHarborCache_External) isKubernetesHarborCache_Engine() {}
 type KubernetesHarborInternalRedis struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
-	// CPU/memory for the Redis container. The chart ships no
-	// defaults; these are modest laboratory defaults.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resource requests and limits for the Redis container: cpu,
+	// memory, or any resource Kubernetes takes (e.g.
+	// ephemeral-storage). The chart ships no defaults; these are modest
+	// laboratory defaults.
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Data volume size (StatefulSet template PVC — never deleted by
 	// uninstall). Empty = "1Gi" (chart default).
@@ -1148,7 +1152,7 @@ func (*KubernetesHarborInternalRedis) Descriptor() ([]byte, []int) {
 	return file_catalog_kubernetes_kubernetesharbor_v1alpha1_spec_proto_rawDescGZIP(), []int{9}
 }
 
-func (x *KubernetesHarborInternalRedis) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesHarborInternalRedis) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1901,10 +1905,11 @@ type KubernetesHarborTrivy struct {
 	// * Trivy replicas. Empty = 1.
 	Replicas *int32 `protobuf:"varint,2,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// CPU/memory. Empty = the chart's own defaults (requests
-	// 200m/512Mi, limits 1/1Gi) — the one component the chart sizes
-	// itself.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resource requests and limits: cpu, memory, or any resource
+	// Kubernetes takes (e.g. ephemeral-storage). Empty = the chart's
+	// own defaults (requests 200m/512Mi, limits 1/1Gi) — the one
+	// component the chart sizes itself.
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Vulnerability-database cache volume size. Empty = "5Gi" (chart
 	// default).
@@ -2000,7 +2005,7 @@ func (x *KubernetesHarborTrivy) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesHarborTrivy) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesHarborTrivy) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -2085,8 +2090,11 @@ type KubernetesHarborComponent struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// * Pod replicas. Empty = 1.
 	Replicas *int32 `protobuf:"varint,1,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
-	// * CPU and memory for the component container.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	// *
+	// Resource requests and limits for the component container: cpu,
+	// memory, or any resource Kubernetes takes (e.g.
+	// ephemeral-storage).
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2128,7 +2136,7 @@ func (x *KubernetesHarborComponent) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesHarborComponent) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesHarborComponent) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -2140,8 +2148,11 @@ type KubernetesHarborJobservice struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// * Pod replicas. Empty = 1.
 	Replicas *int32 `protobuf:"varint,1,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
-	// * CPU and memory for the jobservice container.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	// *
+	// Resource requests and limits for the jobservice container: cpu,
+	// memory, or any resource Kubernetes takes (e.g.
+	// ephemeral-storage).
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Maximum concurrent job workers (replication, GC, scans). Empty
 	// = 10 (chart default).
@@ -2191,7 +2202,7 @@ func (x *KubernetesHarborJobservice) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesHarborJobservice) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesHarborJobservice) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -2571,7 +2582,7 @@ type KubernetesHarborScheduling struct {
 	// * Schedule onto nodes carrying these labels.
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// * Tolerations for tainted nodes.
-	Tolerations   []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations   []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2613,7 +2624,7 @@ func (x *KubernetesHarborScheduling) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesHarborScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesHarborScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -2624,7 +2635,7 @@ var File_catalog_kubernetes_kubernetesharbor_v1alpha1_spec_proto protoreflect.Fi
 
 const file_catalog_kubernetes_kubernetesharbor_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"7catalog/kubernetes/kubernetesharbor/v1alpha1/spec.proto\x120dev.planton.kubernetes.kubernetesharbor.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a catalog/kubernetes/options.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xfd\x1a\n" +
+	"7catalog/kubernetes/kubernetesharbor/v1alpha1/spec.proto\x120dev.planton.kubernetes.kubernetesharbor.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a catalog/kubernetes/options.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xfd\x1a\n" +
 	"\x14KubernetesHarborSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
@@ -2706,12 +2717,15 @@ const file_catalog_kubernetes_kubernetesharbor_v1alpha1_spec_proto_rawDesc = "" 
 	"\binternal\x18\x01 \x01(\v2R.dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborInternalDatabaseH\x00R\binternal\x12p\n" +
 	"\bexternal\x18\x02 \x01(\v2R.dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborExternalDatabaseH\x00R\bexternal:\x87\x01\xbaH\x83\x01\x1a\x80\x01\n" +
 	"\x14spec.database.engine\x12>Exactly one database engine is required: internal or external.\x1a(has(this.internal) || has(this.external)B\b\n" +
-	"\x06engine\"\xff\x03\n" +
-	" KubernetesHarborInternalDatabase\x12l\n" +
-	"\tresources\x18\x01 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB\"\xba\xfb\xa4\x02\x1d\n" +
+	"\x06engine\"\xb3\x04\n" +
+	" KubernetesHarborInternalDatabase\x12\x9f\x01\n" +
+	"\tresources\x18\x01 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsB@\xba\xfb\xa4\x02;\n" +
 	"\f\n" +
-	"\x051000m\x12\x031Gi\x12\r\n" +
-	"\x04100m\x12\x05256MiR\tresources\x12\xd9\x01\n" +
+	"\x03cpu\x12\x051000m\n" +
+	"\r\n" +
+	"\x06memory\x12\x031Gi\x12\v\n" +
+	"\x03cpu\x12\x04100m\x12\x0f\n" +
+	"\x06memory\x12\x05256MiR\tresources\x12\xd9\x01\n" +
 	"\tdisk_size\x18\x02 \x01(\tB\xb6\x01\xbaH\xab\x01\xba\x01\xa7\x01\n" +
 	" spec.database.internal.disk_size\x124disk_size must be a Kubernetes quantity (e.g. 10Gi).\x1aMthis == '' || this.matches('^\\\\d+(\\\\.\\\\d+)?(Ki|Mi|Gi|Ti|Pi|Ei|K|M|G|T|P|E)$')\x8a\xa6\x1d\x031GiH\x00R\bdiskSize\x88\x01\x01\x12(\n" +
 	"\rstorage_class\x18\x03 \x01(\tH\x01R\fstorageClass\x88\x01\x01\x124\n" +
@@ -2735,12 +2749,16 @@ const file_catalog_kubernetes_kubernetesharbor_v1alpha1_spec_proto_rawDesc = "" 
 	"\binternal\x18\x01 \x01(\v2O.dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborInternalRedisH\x00R\binternal\x12m\n" +
 	"\bexternal\x18\x02 \x01(\v2O.dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborExternalRedisH\x00R\bexternal:\x7f\xbaH|\x1az\n" +
 	"\x11spec.cache.engine\x12;Exactly one cache engine is required: internal or external.\x1a(has(this.internal) || has(this.external)B\b\n" +
-	"\x06engine\"\xaf\x03\n" +
-	"\x1dKubernetesHarborInternalRedis\x12l\n" +
-	"\tresources\x18\x01 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB\"\xba\xfb\xa4\x02\x1d\n" +
-	"\r\n" +
-	"\x04500m\x12\x05512Mi\x12\f\n" +
-	"\x0350m\x12\x05128MiR\tresources\x12\xd5\x01\n" +
+	"\x06engine\"\xe3\x03\n" +
+	"\x1dKubernetesHarborInternalRedis\x12\x9f\x01\n" +
+	"\tresources\x18\x01 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsB@\xba\xfb\xa4\x02;\n" +
+	"\v\n" +
+	"\x03cpu\x12\x04500m\n" +
+	"\x0f\n" +
+	"\x06memory\x12\x05512Mi\x12\n" +
+	"\n" +
+	"\x03cpu\x12\x0350m\x12\x0f\n" +
+	"\x06memory\x12\x05128MiR\tresources\x12\xd5\x01\n" +
 	"\tdisk_size\x18\x02 \x01(\tB\xb2\x01\xbaH\xa7\x01\xba\x01\xa3\x01\n" +
 	"\x1dspec.cache.internal.disk_size\x123disk_size must be a Kubernetes quantity (e.g. 1Gi).\x1aMthis == '' || this.matches('^\\\\d+(\\\\.\\\\d+)?(Ki|Mi|Gi|Ti|Pi|Ei|K|M|G|T|P|E)$')\x8a\xa6\x1d\x031GiH\x00R\bdiskSize\x88\x01\x01\x12(\n" +
 	"\rstorage_class\x18\x03 \x01(\tH\x01R\fstorageClass\x88\x01\x01B\f\n" +
@@ -2830,11 +2848,11 @@ const file_catalog_kubernetes_kubernetesharbor_v1alpha1_spec_proto_rawDesc = "" 
 	"\x17spec.storage.azure.auth\x12\xab\x01Declare EXACTLY one Azure credential arm: account_key (module-materialized Secret) or existing_secret_name — the registry's azure driver has no ambient credential chain.\x1ax(has(this.account_key) && this.account_key != '') != (has(this.existing_secret_name) && this.existing_secret_name != '')B\x0e\n" +
 	"\f_account_keyB\x17\n" +
 	"\x15_existing_secret_nameB\b\n" +
-	"\x06_realm\"\x98\x05\n" +
+	"\x06_realm\"\xad\x05\n" +
 	"\x15KubernetesHarborTrivy\x12'\n" +
 	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12-\n" +
-	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x03 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12)\n" +
+	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x03 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12)\n" +
 	"\tdisk_size\x18\x04 \x01(\tB\a\x8a\xa6\x1d\x035GiH\x02R\bdiskSize\x88\x01\x01\x12\x1f\n" +
 	"\vskip_update\x18\x05 \x01(\bR\n" +
 	"skipUpdate\x12-\n" +
@@ -2855,20 +2873,26 @@ const file_catalog_kubernetes_kubernetesharbor_v1alpha1_spec_proto_rawDesc = "" 
 	"\r_github_tokenB\v\n" +
 	"\t_severityB\n" +
 	"\n" +
-	"\b_timeout\"\xc5\x01\n" +
+	"\b_timeout\"\xf9\x01\n" +
 	"\x19KubernetesHarborComponent\x12-\n" +
-	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12l\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB\"\xba\xfb\xa4\x02\x1d\n" +
+	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12\x9f\x01\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsB@\xba\xfb\xa4\x02;\n" +
 	"\f\n" +
-	"\x051000m\x12\x031Gi\x12\r\n" +
-	"\x04100m\x12\x05256MiR\tresourcesB\v\n" +
-	"\t_replicas\"\xda\x02\n" +
+	"\x03cpu\x12\x051000m\n" +
+	"\r\n" +
+	"\x06memory\x12\x031Gi\x12\v\n" +
+	"\x03cpu\x12\x04100m\x12\x0f\n" +
+	"\x06memory\x12\x05256MiR\tresourcesB\v\n" +
+	"\t_replicas\"\x8e\x03\n" +
 	"\x1aKubernetesHarborJobservice\x12-\n" +
-	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12l\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB\"\xba\xfb\xa4\x02\x1d\n" +
+	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12\x9f\x01\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsB@\xba\xfb\xa4\x02;\n" +
 	"\f\n" +
-	"\x051000m\x12\x031Gi\x12\r\n" +
-	"\x04100m\x12\x05256MiR\tresources\x12:\n" +
+	"\x03cpu\x12\x051000m\n" +
+	"\r\n" +
+	"\x06memory\x12\x031Gi\x12\v\n" +
+	"\x03cpu\x12\x04100m\x12\x0f\n" +
+	"\x06memory\x12\x05256MiR\tresources\x12:\n" +
 	"\x0fmax_job_workers\x18\x03 \x01(\x05B\r\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x0210H\x01R\rmaxJobWorkers\x88\x01\x01\x120\n" +
 	"\rlog_disk_size\x18\x04 \x01(\tB\a\x8a\xa6\x1d\x031GiH\x02R\vlogDiskSize\x88\x01\x01B\v\n" +
 	"\t_replicasB\x12\n" +
@@ -2906,10 +2930,10 @@ const file_catalog_kubernetes_kubernetesharbor_v1alpha1_spec_proto_rawDesc = "" 
 	"\bno_proxy\x18\x03 \x01(\tH\x02R\anoProxy\x88\x01\x01B\r\n" +
 	"\v_http_proxyB\x0e\n" +
 	"\f_https_proxyB\v\n" +
-	"\t_no_proxy\"\xb1\x02\n" +
+	"\t_no_proxy\"\xbc\x02\n" +
 	"\x1aKubernetesHarborScheduling\x12\x83\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2^.dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x1a?\n" +
+	"\rnode_selector\x18\x01 \x03(\v2^.dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x8a\x03\n" +
@@ -2929,38 +2953,38 @@ func file_catalog_kubernetes_kubernetesharbor_v1alpha1_spec_proto_rawDescGZIP() 
 
 var file_catalog_kubernetes_kubernetesharbor_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
 var file_catalog_kubernetes_kubernetesharbor_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesHarborSpec)(nil),               // 0: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborSpec
-	(*KubernetesHarborExpose)(nil),             // 1: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborExpose
-	(*KubernetesHarborExposeTls)(nil),          // 2: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborExposeTls
-	(*KubernetesHarborNodePorts)(nil),          // 3: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborNodePorts
-	(*KubernetesHarborAdminAuth)(nil),          // 4: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborAdminAuth
-	(*KubernetesHarborDatabase)(nil),           // 5: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborDatabase
-	(*KubernetesHarborInternalDatabase)(nil),   // 6: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborInternalDatabase
-	(*KubernetesHarborExternalDatabase)(nil),   // 7: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborExternalDatabase
-	(*KubernetesHarborCache)(nil),              // 8: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborCache
-	(*KubernetesHarborInternalRedis)(nil),      // 9: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborInternalRedis
-	(*KubernetesHarborExternalRedis)(nil),      // 10: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborExternalRedis
-	(*KubernetesHarborArtifactStorage)(nil),    // 11: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborArtifactStorage
-	(*KubernetesHarborFilesystemStorage)(nil),  // 12: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborFilesystemStorage
-	(*KubernetesHarborS3Storage)(nil),          // 13: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborS3Storage
-	(*KubernetesHarborS3Credentials)(nil),      // 14: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborS3Credentials
-	(*KubernetesHarborGcsStorage)(nil),         // 15: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborGcsStorage
-	(*KubernetesHarborAzureStorage)(nil),       // 16: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborAzureStorage
-	(*KubernetesHarborTrivy)(nil),              // 17: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborTrivy
-	(*KubernetesHarborComponent)(nil),          // 18: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborComponent
-	(*KubernetesHarborJobservice)(nil),         // 19: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborJobservice
-	(*KubernetesHarborInternalTls)(nil),        // 20: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborInternalTls
-	(*KubernetesHarborInternalTlsSecrets)(nil), // 21: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborInternalTlsSecrets
-	(*KubernetesHarborMetrics)(nil),            // 22: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborMetrics
-	(*KubernetesHarborCacheLayer)(nil),         // 23: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborCacheLayer
-	(*KubernetesHarborOutboundProxy)(nil),      // 24: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborOutboundProxy
-	(*KubernetesHarborScheduling)(nil),         // 25: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborScheduling
-	nil,                                        // 26: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborExpose.ServiceAnnotationsEntry
-	nil,                                        // 27: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborMetrics.ServiceMonitorLabelsEntry
-	nil,                                        // 28: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),                // 29: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),      // 30: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),      // 31: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesHarborSpec)(nil),                               // 0: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborSpec
+	(*KubernetesHarborExpose)(nil),                             // 1: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborExpose
+	(*KubernetesHarborExposeTls)(nil),                          // 2: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborExposeTls
+	(*KubernetesHarborNodePorts)(nil),                          // 3: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborNodePorts
+	(*KubernetesHarborAdminAuth)(nil),                          // 4: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborAdminAuth
+	(*KubernetesHarborDatabase)(nil),                           // 5: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborDatabase
+	(*KubernetesHarborInternalDatabase)(nil),                   // 6: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborInternalDatabase
+	(*KubernetesHarborExternalDatabase)(nil),                   // 7: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborExternalDatabase
+	(*KubernetesHarborCache)(nil),                              // 8: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborCache
+	(*KubernetesHarborInternalRedis)(nil),                      // 9: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborInternalRedis
+	(*KubernetesHarborExternalRedis)(nil),                      // 10: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborExternalRedis
+	(*KubernetesHarborArtifactStorage)(nil),                    // 11: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborArtifactStorage
+	(*KubernetesHarborFilesystemStorage)(nil),                  // 12: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborFilesystemStorage
+	(*KubernetesHarborS3Storage)(nil),                          // 13: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborS3Storage
+	(*KubernetesHarborS3Credentials)(nil),                      // 14: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborS3Credentials
+	(*KubernetesHarborGcsStorage)(nil),                         // 15: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborGcsStorage
+	(*KubernetesHarborAzureStorage)(nil),                       // 16: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborAzureStorage
+	(*KubernetesHarborTrivy)(nil),                              // 17: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborTrivy
+	(*KubernetesHarborComponent)(nil),                          // 18: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborComponent
+	(*KubernetesHarborJobservice)(nil),                         // 19: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborJobservice
+	(*KubernetesHarborInternalTls)(nil),                        // 20: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborInternalTls
+	(*KubernetesHarborInternalTlsSecrets)(nil),                 // 21: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborInternalTlsSecrets
+	(*KubernetesHarborMetrics)(nil),                            // 22: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborMetrics
+	(*KubernetesHarborCacheLayer)(nil),                         // 23: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborCacheLayer
+	(*KubernetesHarborOutboundProxy)(nil),                      // 24: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborOutboundProxy
+	(*KubernetesHarborScheduling)(nil),                         // 25: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborScheduling
+	nil,                                                        // 26: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborExpose.ServiceAnnotationsEntry
+	nil,                                                        // 27: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborMetrics.ServiceMonitorLabelsEntry
+	nil,                                                        // 28: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),                                // 29: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 30: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 31: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesharbor_v1alpha1_spec_proto_depIdxs = []int32{
 	29, // 0: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -2986,12 +3010,12 @@ var file_catalog_kubernetes_kubernetesharbor_v1alpha1_spec_proto_depIdxs = []int
 	29, // 20: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborExposeTls.cert_secret_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	6,  // 21: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborDatabase.internal:type_name -> dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborInternalDatabase
 	7,  // 22: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborDatabase.external:type_name -> dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborExternalDatabase
-	30, // 23: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborInternalDatabase.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	30, // 23: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborInternalDatabase.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	29, // 24: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborExternalDatabase.host:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	29, // 25: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborExternalDatabase.password_secret_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	9,  // 26: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborCache.internal:type_name -> dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborInternalRedis
 	10, // 27: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborCache.external:type_name -> dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborExternalRedis
-	30, // 28: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborInternalRedis.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	30, // 28: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborInternalRedis.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	29, // 29: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborExternalRedis.addr:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	12, // 30: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborArtifactStorage.filesystem:type_name -> dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborFilesystemStorage
 	13, // 31: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborArtifactStorage.s3:type_name -> dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborS3Storage
@@ -2999,13 +3023,13 @@ var file_catalog_kubernetes_kubernetesharbor_v1alpha1_spec_proto_depIdxs = []int
 	16, // 33: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborArtifactStorage.azure:type_name -> dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborAzureStorage
 	29, // 34: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborS3Storage.endpoint:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	14, // 35: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborS3Storage.credentials:type_name -> dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborS3Credentials
-	30, // 36: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborTrivy.resources:type_name -> dev.planton.kubernetes.ContainerResources
-	30, // 37: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborComponent.resources:type_name -> dev.planton.kubernetes.ContainerResources
-	30, // 38: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborJobservice.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	30, // 36: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborTrivy.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	30, // 37: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborComponent.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	30, // 38: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborJobservice.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	21, // 39: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborInternalTls.cert_secrets:type_name -> dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborInternalTlsSecrets
 	27, // 40: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborMetrics.service_monitor_labels:type_name -> dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborMetrics.ServiceMonitorLabelsEntry
 	28, // 41: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborScheduling.NodeSelectorEntry
-	31, // 42: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	31, // 42: dev.planton.kubernetes.kubernetesharbor.v1alpha1.KubernetesHarborScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	43, // [43:43] is the sub-list for method output_type
 	43, // [43:43] is the sub-list for method input_type
 	43, // [43:43] is the sub-list for extension type_name

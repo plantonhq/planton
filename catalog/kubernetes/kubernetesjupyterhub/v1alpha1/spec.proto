@@ -3,7 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -221,11 +221,13 @@ message KubernetesJupyterHubHub {
   bool shutdown_on_logout = 6;
 
   /**
-   * CPU/memory for the hub container. Empty = the chart's defaults
+   * Resource requests and limits for the hub container: cpu, memory,
+   * or any resource Kubernetes takes (e.g. ephemeral-storage).
+   * Empty = the chart's defaults
    * (no requests). The hub is light — 512Mi/0.5cpu carries hundreds
    * of users.
    */
-  dev.planton.kubernetes.ContainerResources resources = 7;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 7;
 
   option (buf.validate.message).cel = {
     id: "hub.named_server_limit_needs_named_servers"
@@ -714,10 +716,12 @@ message KubernetesJupyterHubProxy {
   map<string, string> service_annotations = 2;
 
   /**
-   * CPU/memory for the CHP container. Empty = the chart's defaults
+   * Resource requests and limits for the CHP container: cpu, memory,
+   * or any resource Kubernetes takes (e.g. ephemeral-storage).
+   * Empty = the chart's defaults
    * (no requests).
    */
-  dev.planton.kubernetes.ContainerResources resources = 3;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 3;
 }
 
 /**

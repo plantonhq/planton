@@ -191,7 +191,7 @@ spec:
 | `spec.broker.bundledRedis` | `KubernetesAirflowBundledRedis` |  |  |  |
 | `spec.broker.bundledRedis.persistenceSize` | `string` |  | `1Gi` |  |
 | `spec.broker.bundledRedis.storageClass` | `string` |  |  |  |
-| `spec.broker.bundledRedis.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.broker.bundledRedis.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.broker.valkey` | `KubernetesAirflowValkeyBroker` |  |  |  |
 | `spec.broker.valkey.host` | `string \| valueFrom` | yes |  | KubernetesValkey (`status.outputs.service`) |
 | `spec.broker.valkey.port` | `int32` |  | `6379` |  |
@@ -212,7 +212,7 @@ spec:
 | `spec.dags.gitSync.credentialsSecret` | `string` |  |  |  |
 | `spec.dags.gitSync.sshKeySecret` | `string` |  |  |  |
 | `spec.dags.gitSync.knownHosts` | `string` |  |  |  |
-| `spec.dags.gitSync.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.dags.gitSync.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.dags.persistence` | `KubernetesAirflowDagsPersistence` |  |  |  |
 | `spec.dags.persistence.size` | `string` |  | `1Gi` |  |
 | `spec.dags.persistence.storageClass` | `string` |  |  |  |
@@ -220,21 +220,21 @@ spec:
 | `spec.components` | `KubernetesAirflowComponents` |  |  |  |
 | `spec.components.apiServer` | `KubernetesAirflowApiServer` |  |  |  |
 | `spec.components.apiServer.replicas` | `int32` |  | `1` |  |
-| `spec.components.apiServer.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.components.apiServer.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.components.scheduler` | `KubernetesAirflowScheduler` |  |  |  |
 | `spec.components.scheduler.replicas` | `int32` |  | `1` |  |
-| `spec.components.scheduler.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.components.scheduler.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.components.dagProcessor` | `KubernetesAirflowDagProcessor` |  |  |  |
 | `spec.components.dagProcessor.replicas` | `int32` |  | `1` |  |
-| `spec.components.dagProcessor.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.components.dagProcessor.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.components.triggerer` | `KubernetesAirflowTriggerer` |  |  |  |
 | `spec.components.triggerer.enabled` | `bool` |  | `true` |  |
 | `spec.components.triggerer.replicas` | `int32` |  | `1` |  |
 | `spec.components.triggerer.persistenceSize` | `string` |  | `100Gi` |  |
-| `spec.components.triggerer.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.components.triggerer.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.components.workers` | `KubernetesAirflowWorkers` |  |  |  |
 | `spec.components.workers.replicas` | `int32` |  | `1` |  |
-| `spec.components.workers.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.components.workers.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.components.workers.persistenceEnabled` | `bool` |  | `true` |  |
 | `spec.components.workers.persistenceSize` | `string` |  | `100Gi` |  |
 | `spec.components.workers.keda` | `KubernetesAirflowWorkersKeda` |  |  |  |
@@ -248,7 +248,7 @@ spec:
 | `spec.pgbouncer.metadataPoolSize` | `int32` |  | `10` |  |
 | `spec.pgbouncer.resultBackendPoolSize` | `int32` |  | `5` |  |
 | `spec.pgbouncer.maxClientConnections` | `int32` |  | `100` |  |
-| `spec.pgbouncer.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.pgbouncer.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.logging` | `KubernetesAirflowLogging` |  |  |  |
 | `spec.logging.persistence` | `KubernetesAirflowLogsPersistence` |  |  |  |
 | `spec.logging.persistence.enabled` | `bool` |  |  |  |
@@ -285,7 +285,7 @@ spec:
 | `spec.loadExamples` | `bool` |  |  |  |
 | `spec.scheduling` | `KubernetesAirflowScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.images` | `KubernetesAirflowImages` |  |  |  |
 | `spec.images.airflowRepository` | `string` |  |  |  |
 | `spec.images.airflowTag` | `string` |  |  |  |
@@ -600,12 +600,12 @@ Storage class for the Redis PVC. Empty = the cluster default.
 
 ### spec.broker.bundledRedis.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for the Redis container. Empty = the chart's defaults
+Resources for the Redis container. Empty = the chart's defaults
 (no requests).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.broker.valkey
 
@@ -810,12 +810,12 @@ recommended with `ssh_key_secret`.
 
 ### spec.dags.gitSync.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for the git-sync sidecar containers. Empty = the
+Resources for the git-sync sidecar containers. Empty = the
 chart's defaults (no requests).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.dags.persistence
 
@@ -879,12 +879,12 @@ database; sessions ride the shared API secret key.
 
 ### spec.components.apiServer.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for the API server container. Empty = the chart's
+Resources for the API server container. Empty = the chart's
 defaults.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.components.scheduler
 
@@ -905,12 +905,12 @@ recommended when running more than one).
 
 ### spec.components.scheduler.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for the scheduler container. Empty = the chart's
+Resources for the scheduler container. Empty = the chart's
 defaults.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.components.dagProcessor
 
@@ -930,12 +930,12 @@ Replicas. Empty = 1.
 
 ### spec.components.dagProcessor.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for the DAG processor container. Empty = the chart's
+Resources for the DAG processor container. Empty = the chart's
 defaults.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.components.triggerer
 
@@ -976,12 +976,12 @@ the chart default is 100Gi — far more than most installs need;
 
 ### spec.components.triggerer.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for the triggerer container. Empty = the chart's
+Resources for the triggerer container. Empty = the chart's
 defaults.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.components.workers
 
@@ -1003,13 +1003,13 @@ enabled (KEDA owns the replica count).
 
 ### spec.components.workers.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for the worker containers. Empty = the chart's
+Resources for the worker containers. Empty = the chart's
 defaults (no requests — size these for production; every Celery
 worker runs up to 16 tasks concurrently by default).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.components.workers.persistenceEnabled
 
@@ -1140,12 +1140,12 @@ chart default).
 
 ### spec.pgbouncer.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for the PgBouncer container. Empty = the chart's
+Resources for the PgBouncer container. Empty = the chart's
 defaults.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.logging
 
@@ -1494,11 +1494,13 @@ Node selector for all Airflow pods.
 
 ### spec.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for all Airflow pods.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.images
 

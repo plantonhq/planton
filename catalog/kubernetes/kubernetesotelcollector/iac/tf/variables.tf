@@ -100,25 +100,11 @@ variable "spec" {
       protocol = optional(string)
     })), [])
 
-    # CPU and memory for the collector container. Empty = no
-    # requests/limits. Size memory with the memory_limiter processor's
+    # Resources for the collector container (cpu, memory, or any other
+    # resource Kubernetes takes). Empty = no requests/limits. Size memory with the memory_limiter processor's
     # limit — the collector sheds load instead of OOMing when they
     # agree.
-    resources = optional(object({
-      # The resource limits for the container.
-      # Specify the maximum amount of CPU and memory that the container can use.
-      limits = optional(object({
-        cpu    = optional(string, "")
-        memory = optional(string, "")
-      }))
-
-      # The resource requests for the container.
-      # Specify the minimum amount of CPU and memory that the container is guaranteed.
-      requests = optional(object({
-        cpu    = optional(string, "")
-        memory = optional(string, "")
-      }))
-    }))
+    resources = optional(any)
 
     # Scheduling for the collector pods (deployment/daemonset/
     # statefulset modes). In sidecar mode the collector runs inside the

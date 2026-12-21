@@ -2,6 +2,7 @@ package module
 
 import (
 	"github.com/pkg/errors"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -70,9 +71,14 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	}
 	// The chart SHIPS default requests/limits (requests 100m/350Mi,
 	// limits 200m/500Mi) — the resources key renders only when the spec
-	// sets them.
-	if r := resourcesMap(spec.GetResources()); r != nil {
-		manager["resources"] = r
+	// sets them, in Kubernetes' own keys (every resource name reaches the
+	// pod).
+	resources, err := specprojection.KubernetesValue(spec.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render resources")
+	}
+	if resources != nil {
+		manager["resources"] = resources
 	}
 	// Pull secrets ride the chart's manager.imagePullSecrets list (raw
 	// Kubernetes object list, piped into the pod spec).
@@ -132,8 +138,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	if len(spec.GetNodeSelector()) > 0 {
 		values["nodeSelector"] = stringMapToInterface(spec.GetNodeSelector())
 	}
-	if len(spec.GetTolerations()) > 0 {
-		values["tolerations"] = tolerationsSlice(spec.GetTolerations())
+	tolerations, err := specprojection.KubernetesValues(spec.GetTolerations())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render tolerations")
+	}
+	if tolerations != nil {
+		values["tolerations"] = tolerations
 	}
 
 	// ---- escape hatch (merged LAST, helm -f semantics) --------------------------

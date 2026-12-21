@@ -112,21 +112,29 @@ locals {
     })
     spec = merge(local.router_upstream.spec, {
       replicas = local.r_replicas
-      template = merge(local.router_upstream.spec.template, {
-        spec = merge(
-          local.router_upstream.spec.template.spec,
-          {
-            containers = concat(
-              [for c in local.router_upstream.spec.template.spec.containers : c if c.name != local.router_container_name],
-              [local.router_container_patched],
-            )
-          },
-          length(local.router_volumes) > 0 ? { volumes = concat(try(local.router_upstream.spec.template.spec.volumes, []), local.router_volumes) } : {},
-          local.r_shutdown_timeout != "30s" ? { terminationGracePeriodSeconds = local.router_termination_grace } : {},
-          length(local.r_node_selector) > 0 ? { nodeSelector = local.r_node_selector } : {},
-          length(local.r_tolerations) > 0 ? { tolerations = local.r_tolerations } : {},
-          length(local.router_pull_secrets) > 0 ? { imagePullSecrets = local.router_pull_secrets } : {},
-        )
+      template = merge(local.router_upstream.spec.template,
+        # Metrics served over TLS: upstream's file asks for the scheme
+        # annotation so annotation-driven scrapers use HTTPS.
+        local.r_tls_metrics ? {
+          metadata = merge(try(local.router_upstream.spec.template.metadata, {}), {
+            annotations = merge(try(local.router_upstream.spec.template.metadata.annotations, {}), { (local.router_metrics_scheme_annotation) = "https" })
+          })
+        } : {},
+        {
+          spec = merge(
+            local.router_upstream.spec.template.spec,
+            {
+              containers = concat(
+                [for c in local.router_upstream.spec.template.spec.containers : c if c.name != local.router_container_name],
+                [local.router_container_patched],
+              )
+            },
+            length(local.router_volumes) > 0 ? { volumes = concat(try(local.router_upstream.spec.template.spec.volumes, []), local.router_volumes) } : {},
+            local.r_shutdown_timeout != "30s" ? { terminationGracePeriodSeconds = local.router_termination_grace } : {},
+            length(local.r_node_selector) > 0 ? { nodeSelector = local.r_node_selector } : {},
+            length(local.r_tolerations) > 0 ? { tolerations = local.r_tolerations } : {},
+            length(local.router_pull_secrets) > 0 ? { imagePullSecrets = local.router_pull_secrets } : {},
+          )
       })
     })
   })
@@ -147,9 +155,10 @@ locals {
   })
 
   # The router's NetworkPolicy: who may call it, which namespace scrapes it,
-  # which sandbox ports it may open, and the API-server rule without its peer
-  # (patchRouterNetworkPolicy, workloads.go, says why). The DNS and collector
-  # rules stay upstream's.
+  # and which sandbox ports it may open (patchRouterNetworkPolicy,
+  # workloads.go). Upstream's egress rules stay as published: DNS, sandbox
+  # pods only on every port unless ports are listed, the collector, and the
+  # API server's ports to any destination.
   router_netpol_patched = local.router_netpol_upstream == null ? null : merge(local.router_netpol_upstream, {
     spec = merge(local.router_netpol_upstream.spec, {
       ingress = [
@@ -170,11 +179,11 @@ locals {
       ]
       egress = [
         local.router_netpol_upstream.spec.egress[0],
-        merge(local.router_netpol_upstream.spec.egress[1], {
-          ports = [for p in local.r_sandbox_ports : { protocol = "TCP", port = p }]
-        }),
+        merge(local.router_netpol_upstream.spec.egress[1],
+          length(local.r_sandbox_ports) > 0 ? { ports = [for p in local.r_sandbox_ports : { protocol = "TCP", port = p }] } : {},
+        ),
         local.router_netpol_upstream.spec.egress[2],
-        { ports = local.router_netpol_upstream.spec.egress[3].ports },
+        local.router_netpol_upstream.spec.egress[3],
       ]
     })
   })

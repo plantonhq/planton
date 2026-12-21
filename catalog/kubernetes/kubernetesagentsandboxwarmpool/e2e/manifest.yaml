@@ -18,3 +18,4 @@ spec:
       value: coding-agent
   updateStrategy:
     type: OnReplenish
+  readinessGracePeriodSeconds: 600

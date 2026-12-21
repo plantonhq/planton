@@ -80,41 +80,21 @@ locals {
   ssd_disk_size      = coalesce(try(var.spec.simple_scalable.disk_size, null), "10Gi")
   ssd_storage_class  = try(var.spec.simple_scalable.storage_class, "")
 
-  # Per-scope resource maps. Inlined (HCL has no user functions) with the
-  # null-prune idiom; null when nothing is declared so the chart keeps its
-  # defaults (twin: the Pulumi module's resourcesMap).
-  mono_resources = local.is_ssd ? null : (try(var.spec.monolithic.resources, null) == null ? null : { for rk, rv in {
-    requests = try(var.spec.monolithic.resources.requests, null) == null ? null : { for qk, qv in {
-      cpu    = try(var.spec.monolithic.resources.requests.cpu, "") != "" ? var.spec.monolithic.resources.requests.cpu : null
-      memory = try(var.spec.monolithic.resources.requests.memory, "") != "" ? var.spec.monolithic.resources.requests.memory : null
-    } : qk => qv if qv != null }
-    limits = try(var.spec.monolithic.resources.limits, null) == null ? null : { for lk, lv in {
-      cpu    = try(var.spec.monolithic.resources.limits.cpu, "") != "" ? var.spec.monolithic.resources.limits.cpu : null
-      memory = try(var.spec.monolithic.resources.limits.memory, "") != "" ? var.spec.monolithic.resources.limits.memory : null
-    } : lk => lv if lv != null }
-  } : rk => rv if rv != null && rv != {} })
+  # Per-scope resource maps: Kubernetes' own ResourceRequirements, passed
+  # through as the tfvars hand them over (every resource name the user sets
+  # reaches the chart); null when nothing is declared so the chart keeps
+  # its defaults (twin: the Pulumi module's specprojection.KubernetesValue).
+  mono_resources = local.is_ssd ? null : (try(var.spec.monolithic.resources, null) == null ? null : {
+    for k, v in var.spec.monolithic.resources : k => v if v != null && length(v) > 0
+  })
 
-  ssd_resources = !local.is_ssd ? null : (try(var.spec.simple_scalable.resources, null) == null ? null : { for rk, rv in {
-    requests = try(var.spec.simple_scalable.resources.requests, null) == null ? null : { for qk, qv in {
-      cpu    = try(var.spec.simple_scalable.resources.requests.cpu, "") != "" ? var.spec.simple_scalable.resources.requests.cpu : null
-      memory = try(var.spec.simple_scalable.resources.requests.memory, "") != "" ? var.spec.simple_scalable.resources.requests.memory : null
-    } : qk => qv if qv != null }
-    limits = try(var.spec.simple_scalable.resources.limits, null) == null ? null : { for lk, lv in {
-      cpu    = try(var.spec.simple_scalable.resources.limits.cpu, "") != "" ? var.spec.simple_scalable.resources.limits.cpu : null
-      memory = try(var.spec.simple_scalable.resources.limits.memory, "") != "" ? var.spec.simple_scalable.resources.limits.memory : null
-    } : lk => lv if lv != null }
-  } : rk => rv if rv != null && rv != {} })
+  ssd_resources = !local.is_ssd ? null : (try(var.spec.simple_scalable.resources, null) == null ? null : {
+    for k, v in var.spec.simple_scalable.resources : k => v if v != null && length(v) > 0
+  })
 
-  gateway_resources = try(var.spec.gateway.resources, null) == null ? null : { for rk, rv in {
-    requests = try(var.spec.gateway.resources.requests, null) == null ? null : { for qk, qv in {
-      cpu    = try(var.spec.gateway.resources.requests.cpu, "") != "" ? var.spec.gateway.resources.requests.cpu : null
-      memory = try(var.spec.gateway.resources.requests.memory, "") != "" ? var.spec.gateway.resources.requests.memory : null
-    } : qk => qv if qv != null }
-    limits = try(var.spec.gateway.resources.limits, null) == null ? null : { for lk, lv in {
-      cpu    = try(var.spec.gateway.resources.limits.cpu, "") != "" ? var.spec.gateway.resources.limits.cpu : null
-      memory = try(var.spec.gateway.resources.limits.memory, "") != "" ? var.spec.gateway.resources.limits.memory : null
-    } : lk => lv if lv != null }
-  } : rk => rv if rv != null && rv != {} }
+  gateway_resources = try(var.spec.gateway.resources, null) == null ? null : {
+    for k, v in var.spec.gateway.resources : k => v if v != null && length(v) > 0
+  }
 
   # Persistence blocks (pruned) for each tier — computed once, referenced
   # conditionally below so the workload-block ternaries never put
@@ -384,17 +364,9 @@ locals {
     extraVolumes      = length(local.extra_volumes) > 0 ? local.extra_volumes : null
     extraVolumeMounts = length(local.extra_volume_mounts) > 0 ? local.extra_volume_mounts : null
     nodeSelector      = length(try(var.spec.scheduling.node_selector, {})) > 0 ? var.spec.scheduling.node_selector : null
-    tolerations = length(try(var.spec.scheduling.tolerations, [])) > 0 ? [
-      for t in var.spec.scheduling.tolerations : {
-        for tk, tv in {
-          key               = t.key != "" ? t.key : null
-          operator          = t.operator != "" ? t.operator : null
-          value             = t.value != "" ? t.value : null
-          effect            = t.effect != "" ? t.effect : null
-          tolerationSeconds = try(t.toleration_seconds, null)
-        } : tk => tv if tv != null
-      }
-    ] : null
+    tolerations = length(try(var.spec.scheduling.tolerations, [])) == 0 ? null : [
+      for t in var.spec.scheduling.tolerations : { for k, v in t : k => v if v != null && v != "" }
+    ]
     priorityClassName = try(var.spec.scheduling.priority_class_name, "") != "" ? var.spec.scheduling.priority_class_name : null
   } : k => v if v != null }
 

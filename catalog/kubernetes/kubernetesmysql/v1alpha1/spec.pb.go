@@ -93,9 +93,10 @@ type KubernetesMysqlSpec struct {
 	// one PVC per node and grows are applied in place (never shrinks).
 	Storage *KubernetesMysqlStorage `protobuf:"bytes,5,opt,name=storage,proto3" json:"storage,omitempty"`
 	// *
-	// CPU/memory for every database node pod. Empty = no requests/limits
-	// (fine for evaluation, not production).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,6,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resources for every database node pod (cpu, memory, and any other
+	// resource Kubernetes takes). Empty = no requests/limits (fine for
+	// evaluation, not production).
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,6,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Extra my.cnf configuration appended to the operator's defaults
 	// (`[mysqld]` sections and friends, verbatim). Galera/wsrep and SST
@@ -227,7 +228,7 @@ func (x *KubernetesMysqlSpec) GetStorage() *KubernetesMysqlStorage {
 	return nil
 }
 
-func (x *KubernetesMysqlSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesMysqlSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -487,8 +488,9 @@ type KubernetesMysqlHaproxy struct {
 	// write path). 1 REQUIRES unsafe.proxy_size.
 	Replicas *int32 `protobuf:"varint,1,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// CPU/memory for each HAProxy pod.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resources for each HAProxy pod (cpu, memory, and any other resource
+	// Kubernetes takes).
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Extra haproxy.cfg content replacing the operator's global/defaults
 	// sections (verbatim; the upstream default configuration is the
@@ -544,7 +546,7 @@ func (x *KubernetesMysqlHaproxy) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesMysqlHaproxy) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesMysqlHaproxy) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -660,8 +662,9 @@ type KubernetesMysqlProxysql struct {
 	// unsafe.proxy_size.
 	Replicas *int32 `protobuf:"varint,1,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// CPU/memory for each ProxySQL pod.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resources for each ProxySQL pod (cpu, memory, and any other
+	// resource Kubernetes takes).
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Storage for ProxySQL's own configuration database. Required —
 	// ProxySQL is stateful.
@@ -715,7 +718,7 @@ func (x *KubernetesMysqlProxysql) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesMysqlProxysql) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesMysqlProxysql) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1678,7 +1681,7 @@ type KubernetesMysqlScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,2,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the database pods.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,3,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,3,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// PriorityClass for the database pods — databases should outlive
 	// stateless workloads under node pressure.
@@ -1731,7 +1734,7 @@ func (x *KubernetesMysqlScheduling) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesMysqlScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesMysqlScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -1814,8 +1817,9 @@ type KubernetesMysqlLogCollector struct {
 	// Run the sidecar. Upstream default: true.
 	Enabled *bool `protobuf:"varint,1,opt,name=enabled,proto3,oneof" json:"enabled,omitempty"`
 	// *
-	// CPU/memory for the sidecar.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resources for the sidecar (cpu, memory, and any other resource
+	// Kubernetes takes).
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1857,7 +1861,7 @@ func (x *KubernetesMysqlLogCollector) GetEnabled() bool {
 	return false
 }
 
-func (x *KubernetesMysqlLogCollector) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesMysqlLogCollector) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1948,15 +1952,15 @@ var File_catalog_kubernetes_kubernetesmysql_v1alpha1_spec_proto protoreflect.Fil
 
 const file_catalog_kubernetes_kubernetesmysql_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"6catalog/kubernetes/kubernetesmysql/v1alpha1/spec.proto\x12/dev.planton.kubernetes.kubernetesmysql.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xce\x16\n" +
+	"6catalog/kubernetes/kubernetesmysql/v1alpha1/spec.proto\x12/dev.planton.kubernetes.kubernetesmysql.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xe3\x16\n" +
 	"\x13KubernetesMysqlSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12\x1d\n" +
 	"\n" +
 	"image_name\x18\x03 \x01(\tR\timageName\x12/\n" +
 	"\tinstances\x18\x04 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x013H\x00R\tinstances\x88\x01\x01\x12i\n" +
-	"\astorage\x18\x05 \x01(\v2G.dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlStorageB\x06\xbaH\x03\xc8\x01\x01R\astorage\x12H\n" +
-	"\tresources\x18\x06 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12!\n" +
+	"\astorage\x18\x05 \x01(\v2G.dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlStorageB\x06\xbaH\x03\xc8\x01\x01R\astorage\x12]\n" +
+	"\tresources\x18\x06 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12!\n" +
 	"\fmysql_config\x18\a \x01(\tR\vmysqlConfig\x122\n" +
 	"\rauto_recovery\x18\b \x01(\bB\b\x8a\xa6\x1d\x04trueH\x01R\fautoRecovery\x88\x01\x01\x12[\n" +
 	"\x05proxy\x18\t \x01(\v2E.dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlProxyR\x05proxy\x12U\n" +
@@ -1989,10 +1993,10 @@ const file_catalog_kubernetes_kubernetesmysql_v1alpha1_spec_proto_rawDesc = "" +
 	"\x14KubernetesMysqlProxy\x12c\n" +
 	"\ahaproxy\x18\x01 \x01(\v2G.dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlHaproxyH\x00R\ahaproxy\x12f\n" +
 	"\bproxysql\x18\x02 \x01(\v2H.dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlProxysqlH\x00R\bproxysqlB\x0f\n" +
-	"\x06flavor\x12\x05\xbaH\x02\b\x01\"\xac\x03\n" +
+	"\x06flavor\x12\x05\xbaH\x02\b\x01\"\xc1\x03\n" +
 	"\x16KubernetesMysqlHaproxy\x12-\n" +
-	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x013H\x00R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12\x16\n" +
+	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x013H\x00R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12\x16\n" +
 	"\x06config\x18\x03 \x01(\tR\x06config\x12s\n" +
 	"\x0eexpose_primary\x18\x04 \x01(\v2L.dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlProxyServiceR\rexposePrimary\x12\x7f\n" +
 	"\x0fexpose_replicas\x18\x05 \x01(\v2V.dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlHaproxyReplicasServiceR\x0eexposeReplicasB\v\n" +
@@ -2008,10 +2012,10 @@ const file_catalog_kubernetes_kubernetesmysql_v1alpha1_spec_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\n" +
 	"\n" +
 	"\b_enabledB\a\n" +
-	"\x05_type\"\x97\x03\n" +
+	"\x05_type\"\xac\x03\n" +
 	"\x17KubernetesMysqlProxysql\x12-\n" +
-	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x013H\x00R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12i\n" +
+	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x013H\x00R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12i\n" +
 	"\astorage\x18\x03 \x01(\v2G.dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlStorageB\x06\xbaH\x03\xc8\x01\x01R\astorage\x12\x16\n" +
 	"\x06config\x18\x04 \x01(\tR\x06config\x12s\n" +
 	"\x0eexpose_primary\x18\x05 \x01(\v2L.dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlProxyServiceR\rexposePrimaryB\v\n" +
@@ -2095,11 +2099,11 @@ const file_catalog_kubernetes_kubernetesmysql_v1alpha1_spec_proto_rawDesc = "" +
 	"\fstorage_name\x18\x02 \x01(\tR\vstorageName\x12D\n" +
 	"\x14time_between_uploads\x18\x03 \x01(\x05B\r\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x0260H\x00R\x12timeBetweenUploads\x88\x01\x01:\xa9\x01\xbaH\xa5\x01\x1a\xa2\x01\n" +
 	"&spec.backup.pitr.enabled_needs_storage\x12NPITR needs storage_name — the declared backup storage binlogs are shipped to\x1a(!this.enabled || this.storage_name != ''B\x17\n" +
-	"\x15_time_between_uploads\"\x9b\x03\n" +
+	"\x15_time_between_uploads\"\xa6\x03\n" +
 	"\x19KubernetesMysqlScheduling\x12;\n" +
 	"\x1aanti_affinity_topology_key\x18\x01 \x01(\tR\x17antiAffinityTopologyKey\x12\x81\x01\n" +
-	"\rnode_selector\x18\x02 \x03(\v2\\.dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x03 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12.\n" +
+	"\rnode_selector\x18\x02 \x03(\v2\\.dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x03 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12.\n" +
 	"\x13priority_class_name\x18\x04 \x01(\tR\x11priorityClassName\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -2107,10 +2111,10 @@ const file_catalog_kubernetes_kubernetesmysql_v1alpha1_spec_proto_rawDesc = "" +
 	"\"KubernetesMysqlPodDisruptionBudget\x120\n" +
 	"\x0fmax_unavailable\x18\x01 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x0emaxUnavailable\x12,\n" +
 	"\rmin_available\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\fminAvailable:\x99\x01\xbaH\x95\x01\x1a\x92\x01\n" +
-	"\x15spec.pdb.single_bound\x12Bdeclare at most one PDB bound — max_unavailable or min_available\x1a5!(this.max_unavailable > 0 && this.min_available > 0)\"\x9c\x01\n" +
+	"\x15spec.pdb.single_bound\x12Bdeclare at most one PDB bound — max_unavailable or min_available\x1a5!(this.max_unavailable > 0 && this.min_available > 0)\"\xb1\x01\n" +
 	"\x1bKubernetesMysqlLogCollector\x12'\n" +
-	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\n" +
+	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\n" +
 	"\n" +
 	"\b_enabled\"\x9b\x01\n" +
 	"\x15KubernetesMysqlUnsafe\x12!\n" +
@@ -2135,38 +2139,38 @@ func file_catalog_kubernetes_kubernetesmysql_v1alpha1_spec_proto_rawDescGZIP() [
 
 var file_catalog_kubernetes_kubernetesmysql_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
 var file_catalog_kubernetes_kubernetesmysql_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesMysqlSpec)(nil),                   // 0: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlSpec
-	(*KubernetesMysqlStorage)(nil),                // 1: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlStorage
-	(*KubernetesMysqlProxy)(nil),                  // 2: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlProxy
-	(*KubernetesMysqlHaproxy)(nil),                // 3: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlHaproxy
-	(*KubernetesMysqlHaproxyReplicasService)(nil), // 4: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlHaproxyReplicasService
-	(*KubernetesMysqlProxysql)(nil),               // 5: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlProxysql
-	(*KubernetesMysqlProxyService)(nil),           // 6: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlProxyService
-	(*KubernetesMysqlTls)(nil),                    // 7: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlTls
-	(*KubernetesMysqlUser)(nil),                   // 8: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlUser
-	(*KubernetesMysqlBackup)(nil),                 // 9: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlBackup
-	(*KubernetesMysqlBackupStorage)(nil),          // 10: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlBackupStorage
-	(*KubernetesMysqlS3Storage)(nil),              // 11: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlS3Storage
-	(*KubernetesMysqlS3AccessKeys)(nil),           // 12: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlS3AccessKeys
-	(*KubernetesMysqlAzureStorage)(nil),           // 13: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlAzureStorage
-	(*KubernetesMysqlPvcStorage)(nil),             // 14: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlPvcStorage
-	(*KubernetesMysqlBackupSchedule)(nil),         // 15: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlBackupSchedule
-	(*KubernetesMysqlPitr)(nil),                   // 16: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlPitr
-	(*KubernetesMysqlScheduling)(nil),             // 17: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlScheduling
-	(*KubernetesMysqlPodDisruptionBudget)(nil),    // 18: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlPodDisruptionBudget
-	(*KubernetesMysqlLogCollector)(nil),           // 19: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlLogCollector
-	(*KubernetesMysqlUnsafe)(nil),                 // 20: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlUnsafe
-	nil,                                           // 21: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlHaproxyReplicasService.AnnotationsEntry
-	nil,                                           // 22: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlProxyService.AnnotationsEntry
-	nil,                                           // 23: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),                   // 24: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),         // 25: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),         // 26: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesMysqlSpec)(nil),                                // 0: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlSpec
+	(*KubernetesMysqlStorage)(nil),                             // 1: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlStorage
+	(*KubernetesMysqlProxy)(nil),                               // 2: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlProxy
+	(*KubernetesMysqlHaproxy)(nil),                             // 3: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlHaproxy
+	(*KubernetesMysqlHaproxyReplicasService)(nil),              // 4: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlHaproxyReplicasService
+	(*KubernetesMysqlProxysql)(nil),                            // 5: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlProxysql
+	(*KubernetesMysqlProxyService)(nil),                        // 6: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlProxyService
+	(*KubernetesMysqlTls)(nil),                                 // 7: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlTls
+	(*KubernetesMysqlUser)(nil),                                // 8: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlUser
+	(*KubernetesMysqlBackup)(nil),                              // 9: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlBackup
+	(*KubernetesMysqlBackupStorage)(nil),                       // 10: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlBackupStorage
+	(*KubernetesMysqlS3Storage)(nil),                           // 11: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlS3Storage
+	(*KubernetesMysqlS3AccessKeys)(nil),                        // 12: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlS3AccessKeys
+	(*KubernetesMysqlAzureStorage)(nil),                        // 13: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlAzureStorage
+	(*KubernetesMysqlPvcStorage)(nil),                          // 14: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlPvcStorage
+	(*KubernetesMysqlBackupSchedule)(nil),                      // 15: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlBackupSchedule
+	(*KubernetesMysqlPitr)(nil),                                // 16: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlPitr
+	(*KubernetesMysqlScheduling)(nil),                          // 17: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlScheduling
+	(*KubernetesMysqlPodDisruptionBudget)(nil),                 // 18: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlPodDisruptionBudget
+	(*KubernetesMysqlLogCollector)(nil),                        // 19: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlLogCollector
+	(*KubernetesMysqlUnsafe)(nil),                              // 20: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlUnsafe
+	nil,                                                        // 21: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlHaproxyReplicasService.AnnotationsEntry
+	nil,                                                        // 22: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlProxyService.AnnotationsEntry
+	nil,                                                        // 23: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),                                // 24: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 25: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 26: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesmysql_v1alpha1_spec_proto_depIdxs = []int32{
 	24, // 0: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	1,  // 1: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlSpec.storage:type_name -> dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlStorage
-	25, // 2: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	25, // 2: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	2,  // 3: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlSpec.proxy:type_name -> dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlProxy
 	7,  // 4: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlSpec.tls:type_name -> dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlTls
 	8,  // 5: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlSpec.users:type_name -> dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlUser
@@ -2178,11 +2182,11 @@ var file_catalog_kubernetes_kubernetesmysql_v1alpha1_spec_proto_depIdxs = []int3
 	24, // 11: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlStorage.storage_class:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	3,  // 12: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlProxy.haproxy:type_name -> dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlHaproxy
 	5,  // 13: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlProxy.proxysql:type_name -> dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlProxysql
-	25, // 14: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlHaproxy.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	25, // 14: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlHaproxy.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	6,  // 15: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlHaproxy.expose_primary:type_name -> dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlProxyService
 	4,  // 16: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlHaproxy.expose_replicas:type_name -> dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlHaproxyReplicasService
 	21, // 17: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlHaproxyReplicasService.annotations:type_name -> dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlHaproxyReplicasService.AnnotationsEntry
-	25, // 18: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlProxysql.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	25, // 18: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlProxysql.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	1,  // 19: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlProxysql.storage:type_name -> dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlStorage
 	6,  // 20: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlProxysql.expose_primary:type_name -> dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlProxyService
 	22, // 21: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlProxyService.annotations:type_name -> dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlProxyService.AnnotationsEntry
@@ -2196,8 +2200,8 @@ var file_catalog_kubernetes_kubernetesmysql_v1alpha1_spec_proto_depIdxs = []int3
 	12, // 29: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlS3Storage.access_keys:type_name -> dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlS3AccessKeys
 	1,  // 30: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlPvcStorage.volume:type_name -> dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlStorage
 	23, // 31: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlScheduling.NodeSelectorEntry
-	26, // 32: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
-	25, // 33: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlLogCollector.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	26, // 32: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	25, // 33: dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlLogCollector.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	34, // [34:34] is the sub-list for method output_type
 	34, // [34:34] is the sub-list for method input_type
 	34, // [34:34] is the sub-list for extension type_name

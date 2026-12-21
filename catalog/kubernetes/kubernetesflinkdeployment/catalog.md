@@ -104,7 +104,7 @@ These are the most important decisions when configuring the Flink Deployment. Ex
 
 **The slot-sizing arithmetic** — Total task slots = TaskManager count × `taskmanager.numberOfTaskSlots` (a `flinkConfiguration` key, default 1), and a job needs `parallelism` slots to run. An under-slotted cluster holds the job in a scheduling wait, not an error. In `native` mode (the default) Flink requests TaskManagers on demand from the job's parallelism — leave `taskManager.replicas` empty there (setting it is ignored); in `standalone` mode it is the fixed worker count.
 
-**Sizing is JVM sizing** — JobManager and TaskManager default to 1 CPU / 2Gi each. Flink derives its JVM sizing from container memory — resize the containers instead of tuning JVM flags.
+**Sizing is JVM sizing** — JobManager and TaskManager default to 1 CPU / 2Gi each. A tier's `resources` takes Flink's own Resource shape — `cpu` as a number of cores, one `memory` size, an optional `ephemeralStorage` — and the operator derives the pods' requests and limits from it. Flink derives its JVM sizing from that memory — resize the tier instead of tuning JVM flags.
 
 **Config ownership** — `flinkConfiguration` is Flink's own key space (`taskmanager.numberOfTaskSlots`, restart strategies, state-backend tuning). The operator FORBIDS keys it owns (`kubernetes.cluster-id`, `kubernetes.namespace`, the HA cluster id) — setting them is rejected at admission. The state directories have first-class fields under `state` — prefer them; the module-rendered state keys merge last, so colliding entries lose deliberately. Never put credentials in it: it renders into a clear-text ConfigMap.
 

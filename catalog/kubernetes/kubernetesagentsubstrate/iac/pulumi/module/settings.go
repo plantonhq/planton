@@ -58,7 +58,7 @@ type databaseSettings struct {
 	poolMaxConns      int32  // 0 = unset
 	storageClass      string
 	volumeSize        string
-	resources         *kubernetesprovider.ContainerResources
+	resources         *kubernetesprovider.KubernetesCoreV1ApiResourceRequirements
 	readWrite         *secretKey
 	owner             *secretKey
 	roleReadWrite     string
@@ -100,7 +100,7 @@ func (s storageSettings) location() string {
 
 type apiServerSettings struct {
 	replicas        int32
-	resources       *kubernetesprovider.ContainerResources
+	resources       *kubernetesprovider.KubernetesCoreV1ApiResourceRequirements
 	logLevel        string
 	bootstrapOwners []string
 	jwtAlgorithm    string // ES256 | RS256
@@ -112,22 +112,22 @@ type apiServerSettings struct {
 
 type identityServerSettings struct {
 	replicas   int32
-	resources  *kubernetesprovider.ContainerResources
+	resources  *kubernetesprovider.KubernetesCoreV1ApiResourceRequirements
 	logLevel   string
 	drainGrace string
 }
 
 type controllerSettings struct {
-	resources  *kubernetesprovider.ContainerResources
+	resources  *kubernetesprovider.KubernetesCoreV1ApiResourceRequirements
 	logLevel   string
 	workerSync int32
 }
 
 type nodeAgentSettings struct {
-	resources    *kubernetesprovider.ContainerResources
+	resources    *kubernetesprovider.KubernetesCoreV1ApiResourceRequirements
 	logLevel     string
 	nodeSelector map[string]string
-	tolerations  []*kubernetesprovider.WorkloadToleration
+	tolerations  []*kubernetesprovider.KubernetesCoreV1ApiToleration
 	statsPoll    string
 	drainDelay   string
 	drainTimeout string
@@ -170,7 +170,7 @@ type fileCacheSettings struct {
 type routerSettings struct {
 	agentgateway      bool
 	replicas          int32
-	resources         *kubernetesprovider.ContainerResources
+	resources         *kubernetesprovider.KubernetesCoreV1ApiResourceRequirements
 	logLevel          string
 	spiffeIDs         []string
 	routeTimeout      string
@@ -194,13 +194,13 @@ type egressSettings struct {
 	providerName      string
 	providerAddress   string
 	grants            []namespaceGrant
-	providerResources *kubernetesprovider.ContainerResources
+	providerResources *kubernetesprovider.KubernetesCoreV1ApiResourceRequirements
 	providerLogLevel  string
 	providerQPS       float64
 	providerBurst     int32
 	providerDrain     string
 	replicas          int32
-	resources         *kubernetesprovider.ContainerResources
+	resources         *kubernetesprovider.KubernetesCoreV1ApiResourceRequirements
 	logLevel          string
 	policyTTL         string
 	interceptTTL      string
@@ -212,7 +212,7 @@ type egressSettings struct {
 }
 
 type podCertificateSettings struct {
-	resources        *kubernetesprovider.ContainerResources
+	resources        *kubernetesprovider.KubernetesCoreV1ApiResourceRequirements
 	workersPerSigner int32
 	qps              float64 // 0 = unset
 	burst            int32   // 0 = unset

@@ -4,8 +4,8 @@ import (
 	"fmt"
 
 	"github.com/pkg/errors"
-	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
 	kubernetesvelerov1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesvelero/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -302,11 +302,19 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 			configuration["defaultVolumesToFsBackup"] = true
 		}
 		nodeAgent := map[string]interface{}{}
-		if r := resourcesMap(fs.GetNodeAgentResources()); r != nil {
-			nodeAgent["resources"] = r
+		resources, err := specprojection.KubernetesValue(fs.GetNodeAgentResources())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render node_agent_resources")
 		}
-		if len(fs.GetNodeAgentTolerations()) > 0 {
-			nodeAgent["tolerations"] = tolerationsSlice(fs.GetNodeAgentTolerations())
+		if resources != nil {
+			nodeAgent["resources"] = resources
+		}
+		tolerations, err := specprojection.KubernetesValues(fs.GetNodeAgentTolerations())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render node_agent_tolerations")
+		}
+		if tolerations != nil {
+			nodeAgent["tolerations"] = tolerations
 		}
 		if len(nodeAgent) > 0 {
 			values["nodeAgent"] = nodeAgent
@@ -357,8 +365,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	// These are top-level chart keys applying to the Velero server
 	// Deployment (the node-agent has its own block, handled above).
 	if deployment := spec.GetDeployment(); deployment != nil {
-		if r := resourcesMap(deployment.GetResources()); r != nil {
-			values["resources"] = r
+		resources, err := specprojection.KubernetesValue(deployment.GetResources())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render resources")
+		}
+		if resources != nil {
+			values["resources"] = resources
 		}
 		if deployment.GetPriorityClassName() != "" {
 			values["priorityClassName"] = deployment.GetPriorityClassName()
@@ -366,8 +378,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if len(deployment.GetNodeSelector()) > 0 {
 			values["nodeSelector"] = stringMapToInterface(deployment.GetNodeSelector())
 		}
-		if len(deployment.GetTolerations()) > 0 {
-			values["tolerations"] = tolerationsSlice(deployment.GetTolerations())
+		tolerations, err := specprojection.KubernetesValues(deployment.GetTolerations())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render tolerations")
+		}
+		if tolerations != nil {
+			values["tolerations"] = tolerations
 		}
 	}
 
@@ -501,65 +517,6 @@ func scheduleMap(s *kubernetesvelerov1alpha1.KubernetesVeleroSchedule) map[strin
 	}
 
 	return entry
-}
-
-// resourcesMap renders the shared ContainerResources message into the
-// chart's resources shape. Returns nil when nothing is set.
-func resourcesMap(r *kubernetesprovider.ContainerResources) map[string]interface{} {
-	if r == nil {
-		return nil
-	}
-	out := map[string]interface{}{}
-	if l := r.GetLimits(); l != nil && (l.GetCpu() != "" || l.GetMemory() != "") {
-		limits := map[string]interface{}{}
-		if l.GetCpu() != "" {
-			limits["cpu"] = l.GetCpu()
-		}
-		if l.GetMemory() != "" {
-			limits["memory"] = l.GetMemory()
-		}
-		out["limits"] = limits
-	}
-	if q := r.GetRequests(); q != nil && (q.GetCpu() != "" || q.GetMemory() != "") {
-		requests := map[string]interface{}{}
-		if q.GetCpu() != "" {
-			requests["cpu"] = q.GetCpu()
-		}
-		if q.GetMemory() != "" {
-			requests["memory"] = q.GetMemory()
-		}
-		out["requests"] = requests
-	}
-	if len(out) == 0 {
-		return nil
-	}
-	return out
-}
-
-// tolerationsSlice renders the shared WorkloadToleration list into the
-// chart's tolerations shape.
-func tolerationsSlice(tolerations []*kubernetesprovider.WorkloadToleration) []interface{} {
-	out := make([]interface{}, 0, len(tolerations))
-	for _, t := range tolerations {
-		tol := map[string]interface{}{}
-		if t.GetKey() != "" {
-			tol["key"] = t.GetKey()
-		}
-		if t.GetOperator() != "" {
-			tol["operator"] = t.GetOperator()
-		}
-		if t.GetValue() != "" {
-			tol["value"] = t.GetValue()
-		}
-		if t.GetEffect() != "" {
-			tol["effect"] = t.GetEffect()
-		}
-		if t.TolerationSeconds != nil {
-			tol["tolerationSeconds"] = t.GetTolerationSeconds()
-		}
-		out = append(out, tol)
-	}
-	return out
 }
 
 // mergeMaps deep-merges b over a with Helm's `-f` semantics: nested maps

@@ -324,44 +324,37 @@ func secretEnvVar(name, secretName, secretKey string) *kubernetescorev1.EnvVarAr
 	}
 }
 
-// resourcesArgs renders ContainerResources into the k8s resources shape.
-func resourcesArgs(r *kubernetesv1.ContainerResources) *kubernetescorev1.ResourceRequirementsArgs {
-	if r == nil {
+// resourcesArgs maps Kubernetes' own ResourceRequirements straight onto
+// the container's resources: every resource name the manifest sets (a GPU,
+// ephemeral-storage) reaches the pod. Nil when nothing is set.
+func resourcesArgs(r *kubernetesv1.KubernetesCoreV1ApiResourceRequirements) *kubernetescorev1.ResourceRequirementsArgs {
+	if len(r.GetLimits()) == 0 && len(r.GetRequests()) == 0 && len(r.GetClaims()) == 0 {
 		return nil
 	}
 	requirements := &kubernetescorev1.ResourceRequirementsArgs{}
-	hasAny := false
-	if q := r.GetRequests(); q != nil && (q.GetCpu() != "" || q.GetMemory() != "") {
-		requests := pulumi.StringMap{}
-		if q.GetCpu() != "" {
-			requests["cpu"] = pulumi.String(q.GetCpu())
-		}
-		if q.GetMemory() != "" {
-			requests["memory"] = pulumi.String(q.GetMemory())
-		}
-		requirements.Requests = requests
-		hasAny = true
+	if len(r.GetLimits()) > 0 {
+		requirements.Limits = pulumi.ToStringMap(r.GetLimits())
 	}
-	if l := r.GetLimits(); l != nil && (l.GetCpu() != "" || l.GetMemory() != "") {
-		limits := pulumi.StringMap{}
-		if l.GetCpu() != "" {
-			limits["cpu"] = pulumi.String(l.GetCpu())
-		}
-		if l.GetMemory() != "" {
-			limits["memory"] = pulumi.String(l.GetMemory())
-		}
-		requirements.Limits = limits
-		hasAny = true
+	if len(r.GetRequests()) > 0 {
+		requirements.Requests = pulumi.ToStringMap(r.GetRequests())
 	}
-	if !hasAny {
-		return nil
+	if len(r.GetClaims()) > 0 {
+		claims := kubernetescorev1.ResourceClaimArray{}
+		for _, claim := range r.GetClaims() {
+			entry := &kubernetescorev1.ResourceClaimArgs{Name: pulumi.String(claim.GetName())}
+			if claim.GetRequest() != "" {
+				entry.Request = pulumi.String(claim.GetRequest())
+			}
+			claims = append(claims, entry)
+		}
+		requirements.Claims = claims
 	}
 	return requirements
 }
 
-// tolerationsArgs renders WorkloadTolerations into the k8s tolerations
-// shape.
-func tolerationsArgs(tolerations []*kubernetesv1.WorkloadToleration) kubernetescorev1.TolerationArray {
+// tolerationsArgs maps Kubernetes' own Tolerations straight onto the pod
+// spec, unset fields left out.
+func tolerationsArgs(tolerations []*kubernetesv1.KubernetesCoreV1ApiToleration) kubernetescorev1.TolerationArray {
 	out := kubernetescorev1.TolerationArray{}
 	for _, t := range tolerations {
 		entry := &kubernetescorev1.TolerationArgs{}

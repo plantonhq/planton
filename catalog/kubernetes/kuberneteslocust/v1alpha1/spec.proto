@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kuberneteslocust.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -325,11 +324,12 @@ message KubernetesLocustSecretEnv {
  */
 message KubernetesLocustMaster {
   /**
-   * CPU/memory for the master container. Empty = no requests (fine
-   * for trying it out; size for real tests — the master aggregates
+   * Resources for the master container (cpu, memory, and any other
+   * resource Kubernetes takes). Empty = no requests (fine for trying it
+   * out; size for real tests — the master aggregates
    * stats from every worker).
    */
-  dev.planton.kubernetes.ContainerResources resources = 1;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 1;
 
   /**
    * Log level. Empty = "INFO".
@@ -369,13 +369,14 @@ message KubernetesLocustWorkers {
   ];
 
   /**
-   * CPU/memory per worker container. Empty = no requests. KNOW
+   * Resources per worker container (cpu, memory, and any other resource
+   * Kubernetes takes). Empty = no requests. KNOW
    * THIS: a worker saturates around one CPU core — more load per
    * worker needs more CPU, more concurrent users need more memory;
    * HPA additionally requires CPU REQUESTS to compute utilization
    * against.
    */
-  dev.planton.kubernetes.ContainerResources resources = 2;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 2;
 
   /**
    * Log level. Empty = "INFO".
@@ -535,7 +536,7 @@ message KubernetesLocustScheduling {
   /**
    * Tolerations.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 2;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
 }
 
 /**

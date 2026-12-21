@@ -3,8 +3,8 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1;
 
 import "buf/validate/validate.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -126,11 +126,12 @@ message KubernetesGatekeeperSpec {
   KubernetesGatekeeperEngine engine = 10;
 
   /**
-   * CPU and memory for the webhook controller-manager containers.
-   * Empty = the chart defaults (512Mi memory limit, 100m CPU
-   * request).
+   * Resource requests and limits for the webhook controller-manager
+   * containers: cpu, memory, or any resource Kubernetes takes (e.g.
+   * ephemeral-storage). Empty = the chart defaults (512Mi memory
+   * limit, 100m CPU request).
    */
-  dev.planton.kubernetes.ContainerResources resources = 11;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 11;
 
   /**
    * Scheduling for the controller-manager pods (node selector +
@@ -190,7 +191,7 @@ message KubernetesGatekeeperScheduling {
   /**
    * Tolerations for the controller-manager and audit pods.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 2;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
 }
 
 /**
@@ -342,10 +343,11 @@ message KubernetesGatekeeperAudit {
   ];
 
   /**
-   * CPU and memory for the audit container. Empty = the chart
-   * defaults (512Mi memory limit, 100m CPU request).
+   * Resource requests and limits for the audit container: cpu,
+   * memory, or any resource Kubernetes takes (e.g. ephemeral-storage).
+   * Empty = the chart defaults (512Mi memory limit, 100m CPU request).
    */
-  dev.planton.kubernetes.ContainerResources resources = 6;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 6;
 }
 
 /**

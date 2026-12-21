@@ -8,11 +8,12 @@ import "catalog/kubernetes/core_v1_api.proto";
 // Shared Kubernetes SIG Apps agent-sandbox API types (agents.x-k8s.io/v1beta1)
 // used across the Planton kinds that mirror its custom resources:
 // KubernetesAgentSandbox, KubernetesAgentSandboxTemplate and
-// KubernetesAgentSandboxClaim. Translated from agent-sandbox v1.0.7
+// KubernetesAgentSandboxClaim. Translated from agent-sandbox v1.0.15
 // (api/v1beta1/sandbox_types.go): the pod template a sandbox runs, the pod
-// metadata it carries, and the PersistentVolumeClaim templates that give a
-// sandbox its own volumes. The pod and claim specifications themselves are
-// Kubernetes' own, from `core_v1_api.proto`.
+// metadata it carries, the PersistentVolumeClaim templates that give a
+// sandbox its own volumes, and whether those volumes outlive the sandbox. The
+// pod and claim specifications themselves are Kubernetes' own, from
+// `core_v1_api.proto`.
 //
 // Messages are named for their upstream type, prefixed
 // `KubernetesAgentSandboxApi*`; field JSON names are upstream's, so a projected
@@ -73,9 +74,10 @@ message KubernetesAgentSandboxApiPodMetadata {
 // KubernetesAgentSandboxApiPersistentVolumeClaimTemplate is a volume a sandbox
 // owns: the controller creates one PersistentVolumeClaim per template, named
 // `<template name>-<sandbox name>`, and the pod mounts it by the template's
-// name. The claim belongs to the sandbox, so it survives the pod (a suspended
-// sandbox keeps its files) and goes with the sandbox when the sandbox is
-// deleted. Faithful to upstream PersistentVolumeClaimTemplate.
+// name. The claim survives the pod, so a suspended sandbox keeps its files;
+// whether it also survives the sandbox is the sandbox's
+// `persistent_volume_claim_retention_policy`. Faithful to upstream
+// PersistentVolumeClaimTemplate.
 message KubernetesAgentSandboxApiPersistentVolumeClaimTemplate {
   // The claim's name, labels and annotations.
   KubernetesAgentSandboxApiEmbeddedObjectMetadata metadata = 1 [(buf.validate.field).required = true];
@@ -89,9 +91,9 @@ message KubernetesAgentSandboxApiPersistentVolumeClaimTemplate {
 // EmbeddedObjectMetadata.
 message KubernetesAgentSandboxApiEmbeddedObjectMetadata {
   // The template's name: the pod's volume name (a `volumeMounts` entry names
-  // it) and the first half of the claim's name. Upstream marks it optional,
-  // but the controller names the pod volume and the claim after it, so a
-  // template without one produces no usable volume; it is required here.
+  // it) and the first part of the claim's name, `<template name>-<sandbox
+  // name>`. At most 63 characters, the limit on a pod volume's name. Every
+  // template needs one, unique within its list.
   string name = 1 [(buf.validate.field).string = {
     min_len: 1
     max_len: 63
@@ -120,4 +122,28 @@ message KubernetesAgentSandboxApiEmbeddedObjectMetadata {
   // info:
   // https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations
   map<string, string> annotations = 3;
+}
+
+// KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy is what
+// happens to the PersistentVolumeClaims a sandbox's volume claim templates
+// created when the sandbox is deleted. Faithful to upstream
+// PersistentVolumeClaimRetentionPolicy.
+message KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy {
+  // "Delete" makes the sandbox own its claims, so they are deleted with it.
+  // "Retain" leaves them unowned, so they and their data outlive the sandbox,
+  // and deleting them is then yours. A retained claim keeps its name: a new
+  // sandbox with the same name, in the same namespace, with a volume claim
+  // template of the same name mounts it, data and all, instead of creating
+  // one, and the new sandbox's policy then applies to it. Delete a retained
+  // claim before reusing its sandbox's name if the new sandbox must not see
+  // the old data. A switch from "Delete" to "Retain" on an existing sandbox
+  // takes effect when the controller next reconciles it; deleting the sandbox
+  // before then can still delete its claims. Unset, the cluster writes
+  // "Delete".
+  optional string when_deleted = 1 [(buf.validate.field).string = {
+    in: [
+      "Delete",
+      "Retain"
+    ]
+  }];
 }

@@ -8,7 +8,7 @@
 
 - **Kubernetes-Native Integration:** The module follows a Kubernetes-native approach, using the `LocustKubernetes` API resource to manage all aspects of the deployment, including resource allocation, scaling, and ingress. It simplifies complex Kubernetes operations such as service creation, namespace management, and Helm-based deployments.
 
-- **Resource Management:** The module allows fine-grained control over CPU and memory resources for both master and worker Locust containers. This ensures that the Locust cluster is appropriately scaled for the desired load test and performance requirements.
+- **Resource Management:** The module allows fine-grained control over the resources of both master and worker Locust containers: cpu, memory, and any other resource Kubernetes takes (ephemeral-storage, a GPU). This ensures that the Locust cluster is appropriately scaled for the desired load test and performance requirements.
 
 - **Ingress and TLS Support:** The module provides optional ingress configuration, allowing you to expose Locust’s web UI and services either internally within the Kubernetes cluster or externally to users. TLS can be enabled for secure communication by integrating with Kubernetes’ certificate management features, making it suitable for production environments.
 
@@ -34,9 +34,9 @@ The following key inputs are supported by the module from the `LocustKubernetes`
 
 - **kubernetes_credential_id**: (Required) The Kubernetes cluster credentials used to authenticate and deploy resources on the target cluster.
   
-- **master_container**: (Required) Defines the resource configuration for the Locust master container, including CPU and memory limits, as well as the number of replicas.
+- **master_container**: (Required) Defines the resource configuration for the Locust master container, including resource requests and limits, as well as the number of replicas.
 
-- **worker_container**: (Required) Defines the resource configuration for Locust worker containers, including CPU and memory limits, as well as the number of replicas.
+- **worker_container**: (Required) Defines the resource configuration for Locust worker containers, including resource requests and limits, as well as the number of replicas.
 
 - **ingress**: (Optional) Configures ingress rules to expose the Locust web UI and APIs externally. This includes options for enabling TLS and routing settings for accessing Locust over the web.
 

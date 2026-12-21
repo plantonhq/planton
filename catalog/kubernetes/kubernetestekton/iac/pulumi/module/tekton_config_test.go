@@ -4,7 +4,9 @@ import (
 	"reflect"
 	"testing"
 
+	kubernetes "github.com/plantonhq/planton/catalog/kubernetes"
 	kubernetestektonv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetestekton/v1alpha1"
+	"google.golang.org/protobuf/proto"
 )
 
 // Tekton reads its CloudEvents sink from the config-events ConfigMap, whose
@@ -42,5 +44,31 @@ func TestPipelineBody_NoSinkRendersNoOptions(t *testing.T) {
 	body := pipelineBody(&kubernetestektonv1alpha1.KubernetesTektonPipeline{EnableApiFields: &beta})
 	if got, ok := body["options"]; ok {
 		t.Fatalf("pipeline body without a sink rendered options = %#v", got)
+	}
+}
+
+// Placement tolerations reach the TektonConfig in Kubernetes' own keys,
+// tolerationSeconds included, exactly as the Terraform module renders them
+// (iac/tf/locals.tf placement_tolerations).
+func TestPlacementBody_TolerationsKeepKubernetesKeys(t *testing.T) {
+	seconds := int64(300)
+	body, err := placementBody(&kubernetestektonv1alpha1.KubernetesTektonPlacement{
+		Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{{
+			Key:               "dedicated",
+			Operator:          proto.String("Equal"),
+			Value:             "ci",
+			Effect:            proto.String("NoExecute"),
+			TolerationSeconds: &seconds,
+		}},
+	})
+	if err != nil {
+		t.Fatalf("placementBody: %v", err)
+	}
+	want := []interface{}{map[string]interface{}{
+		"key": "dedicated", "operator": "Equal", "value": "ci", "effect": "NoExecute",
+		"tolerationSeconds": float64(300),
+	}}
+	if got := body["tolerations"]; !reflect.DeepEqual(got, want) {
+		t.Fatalf("tolerations = %#v, want %#v", got, want)
 	}
 }

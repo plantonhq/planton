@@ -60,8 +60,8 @@ func TestIsKubernetesAPIMessage(t *testing.T) {
 	if !IsKubernetesAPIMessage((&kubernetesv1.KubernetesCoreV1ApiAffinity{}).ProtoReflect().Descriptor()) {
 		t.Error("the exact library's Affinity is Kubernetes' own type")
 	}
-	if IsKubernetesAPIMessage((&kubernetesv1.WorkloadToleration{}).ProtoReflect().Descriptor()) {
-		t.Error("a curated message is not")
+	if IsKubernetesAPIMessage((&kubernetesv1.WorkloadPod{}).ProtoReflect().Descriptor()) {
+		t.Error("Planton's own workload pod envelope is not")
 	}
 }
 

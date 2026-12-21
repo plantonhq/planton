@@ -147,24 +147,11 @@ locals {
   ]
 
   # ---- spec.resources ----------------------------------------------------------------
-  resources_requests = {
-    for k, v in {
-      cpu    = try(var.spec.resources.requests.cpu, "") != "" ? var.spec.resources.requests.cpu : null
-      memory = try(var.spec.resources.requests.memory, "") != "" ? var.spec.resources.requests.memory : null
-    } : k => v if v != null
+  # Kubernetes' own ResourceRequirements, passed through as the tfvars hand
+  # them over: every resource name the user sets reaches the CR.
+  resources_block = try(var.spec.resources, null) == null ? null : {
+    for k, v in var.spec.resources : k => v if v != null && length(v) > 0
   }
-
-  resources_limits = {
-    for k, v in {
-      cpu    = try(var.spec.resources.limits.cpu, "") != "" ? var.spec.resources.limits.cpu : null
-      memory = try(var.spec.resources.limits.memory, "") != "" ? var.spec.resources.limits.memory : null
-    } : k => v if v != null
-  }
-
-  resources_block = merge(
-    length(local.resources_requests) > 0 ? { requests = local.resources_requests } : {},
-    length(local.resources_limits) > 0 ? { limits = local.resources_limits } : {}
-  )
 
   # ---- spec.scheduling ----------------------------------------------------------------
   # The Keycloak CR models affinity rather than nodeSelector, so
@@ -180,13 +167,7 @@ locals {
   ]
 
   scheduling_tolerations = [
-    for t in try(var.spec.scheduling.tolerations, []) : { for k, v in {
-      key               = t.key != "" ? t.key : null
-      operator          = t.operator != "" ? t.operator : null
-      value             = t.value != "" ? t.value : null
-      effect            = t.effect != "" ? t.effect : null
-      tolerationSeconds = t.toleration_seconds
-    } : k => v if v != null }
+    for t in try(var.spec.scheduling.tolerations, []) : { for k, v in t : k => v if v != null && v != "" }
   ]
 
   scheduling_block = merge(
@@ -284,7 +265,7 @@ locals {
     try(var.spec.bootstrap_admin_secret_name, "") != "" ? {
       bootstrapAdmin = { user = { secret = var.spec.bootstrap_admin_secret_name } }
     } : {},
-    length(local.resources_block) > 0 ? { resources = local.resources_block } : {},
+    try(length(local.resources_block), 0) > 0 ? { resources = local.resources_block } : {},
     length(local.scheduling_block) > 0 ? { scheduling = local.scheduling_block } : {},
     length(local.liveness_probe) > 0 ? { livenessProbe = local.liveness_probe } : {},
     length(local.readiness_probe) > 0 ? { readinessProbe = local.readiness_probe } : {},

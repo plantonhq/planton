@@ -106,7 +106,7 @@ spec:
 | `spec.chartVersion` | `string` |  | `0.30.2` |  |
 | `spec.replicas` | `int32` |  | `1` |  |
 | `spec.leaderElection` | `bool` |  | `true` |  |
-| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.serviceAccount` | `KubernetesPlantonOperatorServiceAccount` |  |  |  |
 | `spec.serviceAccount.create` | `bool` |  | `true` |  |
 | `spec.serviceAccount.name` | `string` |  |  |  |
@@ -114,7 +114,7 @@ spec:
 | `spec.commonLabels` | `map<string, string>` |  |  |  |
 | `spec.podAnnotations` | `map<string, string>` |  |  |  |
 | `spec.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.imagePullSecrets` | `[]string` |  |  |  |
 | `spec.image` | `KubernetesPlantonOperatorImage` |  |  |  |
 | `spec.image.repository` | `string` |  |  |  |
@@ -187,14 +187,14 @@ matters.
 
 ### spec.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Operator container resources. Empty = the chart's defaults (requests
 10m/256Mi, limits 500m/512Mi) — comfortable for the reconcile loops of
 several platforms; the heavy lifting happens in the platforms' own
 workloads, never in the operator.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.serviceAccount
 
@@ -248,11 +248,13 @@ Node selector for the operator pod.
 
 ### spec.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the operator pod.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.imagePullSecrets
 

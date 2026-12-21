@@ -89,20 +89,13 @@ spec:
   jobManager:
     replicas: 2
     resources:
-      requests:
-        cpu: "1"
-        memory: 2Gi
-      limits:
-        cpu: "1"
-        memory: 2Gi
+      cpu: 1
+      memory: 2Gi
   taskManager:
     resources:
-      requests:
-        cpu: "1"
-        memory: 2Gi
-      limits:
-        cpu: "2"
-        memory: 4Gi
+      cpu: 1
+      memory: 4Gi
+      ephemeralStorage: 1Gi
   flinkConfiguration:
     taskmanager.numberOfTaskSlots: "2"
     restart-strategy.type: exponential-delay
@@ -157,10 +150,16 @@ spec:
 | `spec.job.allowNonRestoredState` | `bool` |  |  |  |
 | `spec.job.savepointTriggerNonce` | `int64` |  |  |  |
 | `spec.jobManager` | `KubernetesFlinkDeploymentJobManager` |  |  |  |
-| `spec.jobManager.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.jobManager.resources` | `KubernetesFlinkDeploymentResource` |  |  |  |
+| `spec.jobManager.resources.cpu` | `double` |  | `1` |  |
+| `spec.jobManager.resources.memory` | `string` |  | `2Gi` |  |
+| `spec.jobManager.resources.ephemeralStorage` | `string` |  |  |  |
 | `spec.jobManager.replicas` | `int32` |  | `1` |  |
 | `spec.taskManager` | `KubernetesFlinkDeploymentTaskManager` |  |  |  |
-| `spec.taskManager.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.taskManager.resources` | `KubernetesFlinkDeploymentResource` |  |  |  |
+| `spec.taskManager.resources.cpu` | `double` |  | `1` |  |
+| `spec.taskManager.resources.memory` | `string` |  | `2Gi` |  |
+| `spec.taskManager.resources.ephemeralStorage` | `string` |  |  |  |
 | `spec.taskManager.replicas` | `int32` |  |  |  |
 | `spec.flinkConfiguration` | `map<string, string>` |  |  |  |
 | `spec.state` | `KubernetesFlinkDeploymentState` |  |  |  |
@@ -185,7 +184,7 @@ spec:
 | `spec.imagePullSecrets` | `[]string` |  |  |  |
 | `spec.scheduling` | `KubernetesFlinkDeploymentScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.restartNonce` | `int64` |  |  |  |
 
@@ -344,13 +343,38 @@ validator).
 
 ### spec.jobManager.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+`KubernetesFlinkDeploymentResource`
 
-CPU and memory for the JobManager. Empty = 1 CPU / 2Gi (the
-upstream example sizing). Flink derives its JVM sizing from the
-container memory — resize instead of tuning JVM flags.
+The JobManager pod's size, in Flink's own resource terms. Empty =
+1 CPU / 2Gi (the upstream example sizing). Flink derives its JVM
+sizing from the memory — resize instead of tuning JVM flags.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+### spec.jobManager.resources.cpu
+
+`double` · optional (explicit presence)
+
+CPU cores for each pod, as a number (0.5 = half a core, 2 = two
+cores). Empty = 1.
+
+- default: `1`
+- rule: {"double":{"gt":0}}
+
+### spec.jobManager.resources.memory
+
+`string` · optional (explicit presence)
+
+Memory for each pod: a Kubernetes quantity ("2Gi", "1536Mi") or a
+Flink memory size ("2048m", "2g"). Empty = "2Gi". Flink sizes its
+JVM and memory pools from it.
+
+- default: `2Gi`
+
+### spec.jobManager.resources.ephemeralStorage
+
+`string`
+
+Ephemeral storage for each pod: a Kubernetes quantity ("10Gi") or a
+Flink memory size ("10g"). Empty = none requested.
 
 ### spec.jobManager.replicas
 
@@ -374,13 +398,38 @@ job in a scheduling wait, not an error.
 
 ### spec.taskManager.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+`KubernetesFlinkDeploymentResource`
 
-CPU and memory for each TaskManager. Empty = 1 CPU / 2Gi. Flink
-derives managed/network memory from the container memory —
-resize instead of tuning JVM flags.
+Each TaskManager pod's size, in Flink's own resource terms. Empty
+= 1 CPU / 2Gi. Flink derives managed/network memory from the
+memory — resize instead of tuning JVM flags.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+### spec.taskManager.resources.cpu
+
+`double` · optional (explicit presence)
+
+CPU cores for each pod, as a number (0.5 = half a core, 2 = two
+cores). Empty = 1.
+
+- default: `1`
+- rule: {"double":{"gt":0}}
+
+### spec.taskManager.resources.memory
+
+`string` · optional (explicit presence)
+
+Memory for each pod: a Kubernetes quantity ("2Gi", "1536Mi") or a
+Flink memory size ("2048m", "2g"). Empty = "2Gi". Flink sizes its
+JVM and memory pools from it.
+
+- default: `2Gi`
+
+### spec.taskManager.resources.ephemeralStorage
+
+`string`
+
+Ephemeral storage for each pod: a Kubernetes quantity ("10Gi") or a
+Flink memory size ("10g"). Empty = none requested.
 
 ### spec.taskManager.replicas
 
@@ -614,11 +663,13 @@ Node selector for the pods.
 
 ### spec.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for tainted nodes.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.scheduling.priorityClassName
 

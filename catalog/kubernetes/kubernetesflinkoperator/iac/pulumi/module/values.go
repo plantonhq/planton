@@ -2,6 +2,7 @@ package module
 
 import (
 	"github.com/pkg/errors"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -122,15 +123,19 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	// The chart ships NO default requests/limits for the operator
 	// container — the resources key renders only when the spec sets
 	// them. Helm deep-merges per key.
-	if r := resourcesMap(spec.GetResources()); r != nil {
+	if r, err := specprojection.KubernetesValue(spec.GetResources()); err != nil {
+		return nil, errors.Wrap(err, "render spec resources")
+	} else if r != nil {
 		operatorPod["resources"] = r
 	}
 	if sched := spec.GetScheduling(); sched != nil {
 		if len(sched.GetNodeSelector()) > 0 {
 			operatorPod["nodeSelector"] = stringMapToInterface(sched.GetNodeSelector())
 		}
-		if len(sched.GetTolerations()) > 0 {
-			operatorPod["tolerations"] = tolerationsSlice(sched.GetTolerations())
+		if tolerations, err := specprojection.KubernetesValues(sched.GetTolerations()); err != nil {
+			return nil, errors.Wrap(err, "render tolerations")
+		} else if len(tolerations) > 0 {
+			operatorPod["tolerations"] = tolerations
 		}
 		if sched.GetPriorityClassName() != "" {
 			operatorPod["priorityClassName"] = sched.GetPriorityClassName()

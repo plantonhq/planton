@@ -7,6 +7,7 @@ import (
 	"github.com/pkg/errors"
 	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
 	kubernetestrinov1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetestrino/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -331,7 +332,7 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	}
 
 	// -------------------- coordinator / worker blocks ---------------------
-	values["coordinator"] = buildNodeBlock(
+	coordinator, err := buildNodeBlock(
 		spec.GetCoordinator().GetJvm(),
 		defaultString(spec.GetCoordinator().GetMaxQueryMemoryPerNode(), "1GB"),
 		spec.GetCoordinator().GetHeapHeadroomPerNode(),
@@ -344,6 +345,10 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 				},
 			},
 		})
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render the coordinator")
+	}
+	values["coordinator"] = coordinator
 
 	workerExtras := map[string]interface{}{}
 	if shutdown := spec.GetWorkers().GetGracefulShutdown(); shutdown.GetEnabled() {
@@ -360,13 +365,17 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		// fits.
 		workerExtras["terminationGracePeriodSeconds"] = gracePeriod * 2
 	}
-	values["worker"] = buildNodeBlock(
+	worker, err := buildNodeBlock(
 		spec.GetWorkers().GetJvm(),
 		defaultString(spec.GetWorkers().GetMaxQueryMemoryPerNode(), "1GB"),
 		spec.GetWorkers().GetHeapHeadroomPerNode(),
 		spec.GetWorkers().GetResources(),
 		spec.GetWorkers().GetScheduling(),
 		workerExtras)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render the workers")
+	}
+	values["worker"] = worker
 
 	// --------------------------- config documents -------------------------
 	if rules := spec.GetAccessControlRules(); rules != "" {
@@ -491,10 +500,10 @@ func buildNodeBlock(
 	jvm *kubernetestrinov1alpha1.KubernetesTrinoJvm,
 	maxQueryMemoryPerNode string,
 	heapHeadroom string,
-	resources *kubernetesprovider.ContainerResources,
+	resources *kubernetesprovider.KubernetesCoreV1ApiResourceRequirements,
 	scheduling *kubernetestrinov1alpha1.KubernetesTrinoScheduling,
 	extras map[string]interface{},
-) map[string]interface{} {
+) (map[string]interface{}, error) {
 	block := map[string]interface{}{}
 
 	// JVM heap: percent-based sizing only works when the fixed -Xmx is
@@ -530,17 +539,25 @@ func buildNodeBlock(
 	}
 	block["config"] = configBlock
 
-	if resourcesValues := resourcesBlock(resources); resourcesValues != nil {
+	resourcesValues, err := specprojection.KubernetesValue(resources)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render resources")
+	}
+	if resourcesValues != nil {
 		block["resources"] = resourcesValues
 	}
 	if scheduling != nil {
 		if len(scheduling.GetNodeSelector()) > 0 {
 			block["nodeSelector"] = toInterfaceMap(scheduling.GetNodeSelector())
 		}
-		if tolerations := tolerationsBlock(scheduling.GetTolerations()); tolerations != nil {
+		tolerations, err := specprojection.KubernetesValues(scheduling.GetTolerations())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render tolerations")
+		}
+		if tolerations != nil {
 			block["tolerations"] = tolerations
 		}
 	}
 
-	return mergeMaps(block, extras)
+	return mergeMaps(block, extras), nil
 }

@@ -7,6 +7,7 @@ import (
 	"sort"
 
 	"github.com/pkg/errors"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	helmv3 "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/helm/v3"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 	"sigs.k8s.io/yaml"
@@ -169,21 +170,25 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	if len(spec.GetCommonLabels()) > 0 {
 		values["commonLabels"] = stringMap(spec.GetCommonLabels())
 	}
-	psc, err := projected(spec.GetPodSecurityContext())
+	psc, err := specprojection.KubernetesValue(spec.GetPodSecurityContext())
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to render pod_security_context")
 	}
 	if psc != nil {
 		values["podSecurityContext"] = psc
 	}
-	csc, err := projected(spec.GetContainerSecurityContext())
+	csc, err := specprojection.KubernetesValue(spec.GetContainerSecurityContext())
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to render container_security_context")
 	}
 	if csc != nil {
 		values["securityContext"] = csc
 	}
-	if resources := resourcesBody(spec.GetResources()); resources != nil {
+	resources, err := specprojection.KubernetesValue(spec.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render resources")
+	}
+	if resources != nil {
 		values["resources"] = resources
 	}
 
@@ -233,14 +238,14 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if len(s.GetNodeSelector()) > 0 {
 			values["nodeSelector"] = stringMap(s.GetNodeSelector())
 		}
-		tolerations, err := projectedList(s.GetTolerations())
+		tolerations, err := specprojection.KubernetesValues(s.GetTolerations())
 		if err != nil {
 			return nil, errors.Wrap(err, "failed to render scheduling.tolerations")
 		}
 		if tolerations != nil {
 			values["tolerations"] = tolerations
 		}
-		affinity, err := projected(s.GetAffinity())
+		affinity, err := specprojection.KubernetesValue(s.GetAffinity())
 		if err != nil {
 			return nil, errors.Wrap(err, "failed to render scheduling.affinity")
 		}

@@ -66,13 +66,14 @@ head is the only capacity — and pin production heads to stable nodes,
 because without GCS fault tolerance losing the head's node loses the
 cluster's state.
 
-## Accelerators ride `extra_resource_limits` — limits only
+## Accelerators ride the container limits
 
-Worker groups declare accelerators through `extra_resource_limits`
-(`nvidia.com/gpu: "1"`, `amd.com/gpu`, TPU keys), which land in the
-container LIMITS only: Kubernetes rejects requests-without-limits for
-extended resources, and Ray discovers accelerators from the container
-limits. Pair the group's node selector and tolerations so the pods
+A worker group's `resources` takes any resource Kubernetes takes, so
+accelerators (`nvidia.com/gpu: "1"`, `amd.com/gpu`, TPU keys) sit in
+`resources.limits`; `extra_resource_limits` carries the same keys and
+merges over those limits. Either way they land in the container LIMITS:
+Kubernetes rejects requests-without-limits for extended resources, and
+Ray discovers accelerators from the container limits. Pair the group's node selector and tolerations so the pods
 land on accelerator nodes. With autoscaling enabled, a GPU group can
 start at zero and materialize only when a task asks for GPUs — Ray's
 own autoscaler scales each group between its bounds on the

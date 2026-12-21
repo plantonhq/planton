@@ -127,20 +127,7 @@ locals {
       replicaCount = try(coalesce(var.spec.replicas), null) != null ? var.spec.replicas : 1
 
       resources = try(var.spec.resources, null) == null ? null : {
-        for rk, rv in {
-          requests = try(var.spec.resources.requests, null) == null ? null : {
-            for qk, qv in {
-              cpu    = var.spec.resources.requests.cpu != "" ? var.spec.resources.requests.cpu : null
-              memory = var.spec.resources.requests.memory != "" ? var.spec.resources.requests.memory : null
-            } : qk => qv if qv != null
-          }
-          limits = try(var.spec.resources.limits, null) == null ? null : {
-            for lk, lv in {
-              cpu    = var.spec.resources.limits.cpu != "" ? var.spec.resources.limits.cpu : null
-              memory = var.spec.resources.limits.memory != "" ? var.spec.resources.limits.memory : null
-            } : lk => lv if lv != null
-          }
-        } : rk => rv if rv != null && rv != {}
+        for rk, rv in var.spec.resources : rk => rv if rv != null && length(rv) > 0
       }
 
       # The chart's persistence block always renders a PVC; size resolved
@@ -192,17 +179,9 @@ locals {
 
       nodeSelector = length(try(var.spec.scheduling.node_selector, {})) > 0 ? var.spec.scheduling.node_selector : null
 
-      tolerations = length(try(var.spec.scheduling.tolerations, [])) > 0 ? [
-        for t in var.spec.scheduling.tolerations : {
-          for tk, tv in {
-            key               = t.key != "" ? t.key : null
-            operator          = t.operator != "" ? t.operator : null
-            value             = t.value != "" ? t.value : null
-            effect            = t.effect != "" ? t.effect : null
-            tolerationSeconds = try(t.toleration_seconds, null)
-          } : tk => tv if tv != null
-        }
-      ] : null
+      tolerations = length(try(var.spec.scheduling.tolerations, [])) == 0 ? null : [
+        for t in var.spec.scheduling.tolerations : { for tk, tv in t : tk => tv if tv != null && tv != "" }
+      ]
 
       # The chart's affinity value is a raw PodSpec affinity object; the
       # typed flag renders the chart's own documented anti-affinity

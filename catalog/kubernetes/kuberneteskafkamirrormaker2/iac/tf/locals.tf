@@ -216,36 +216,8 @@ locals {
 
   # ---- worker resources / JVM ------------------------------------------------
   resources_body = try(var.spec.resources, null) == null ? null : (
-    length({
-      for k, v in {
-        limits = try(var.spec.resources.limits, null) == null ? null : {
-          for lk, lv in {
-            cpu    = try(var.spec.resources.limits.cpu, "") != "" ? var.spec.resources.limits.cpu : null
-            memory = try(var.spec.resources.limits.memory, "") != "" ? var.spec.resources.limits.memory : null
-          } : lk => lv if lv != null
-        }
-        requests = try(var.spec.resources.requests, null) == null ? null : {
-          for rk, rv in {
-            cpu    = try(var.spec.resources.requests.cpu, "") != "" ? var.spec.resources.requests.cpu : null
-            memory = try(var.spec.resources.requests.memory, "") != "" ? var.spec.resources.requests.memory : null
-          } : rk => rv if rv != null
-        }
-      } : k => v if v != null && length(v) > 0
-    }) > 0 ? {
-      for k, v in {
-        limits = try(var.spec.resources.limits, null) == null ? null : {
-          for lk, lv in {
-            cpu    = try(var.spec.resources.limits.cpu, "") != "" ? var.spec.resources.limits.cpu : null
-            memory = try(var.spec.resources.limits.memory, "") != "" ? var.spec.resources.limits.memory : null
-          } : lk => lv if lv != null
-        }
-        requests = try(var.spec.resources.requests, null) == null ? null : {
-          for rk, rv in {
-            cpu    = try(var.spec.resources.requests.cpu, "") != "" ? var.spec.resources.requests.cpu : null
-            memory = try(var.spec.resources.requests.memory, "") != "" ? var.spec.resources.requests.memory : null
-          } : rk => rv if rv != null
-        }
-      } : k => v if v != null && length(v) > 0
+    length({ for k, v in var.spec.resources : k => v if v != null && length(v) > 0 }) > 0 ? {
+      for k, v in var.spec.resources : k => v if v != null && length(v) > 0
     } : null
   )
 
@@ -274,15 +246,7 @@ locals {
     pod = {
       for pk, pv in {
         tolerations = length(try(var.spec.tolerations, [])) > 0 ? [
-          for t in var.spec.tolerations : {
-            for tk, tv in {
-              key               = try(t.key, "") != "" ? t.key : null
-              operator          = try(t.operator, "") != "" ? t.operator : null
-              value             = try(t.value, "") != "" ? t.value : null
-              effect            = try(t.effect, "") != "" ? t.effect : null
-              tolerationSeconds = try(t.toleration_seconds, null)
-            } : tk => tv if tv != null
-          }
+          for t in var.spec.tolerations : { for tk, tv in t : tk => tv if tv != null && tv != "" }
         ] : null
         affinity = length(try(var.spec.node_selector, {})) > 0 ? {
           nodeAffinity = {

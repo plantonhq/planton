@@ -261,15 +261,7 @@ locals {
   # per-component placement rides helm_values.
   sched_node_selector = length(try(var.spec.scheduling.node_selector, {})) > 0 ? var.spec.scheduling.node_selector : null
   sched_tolerations = length(try(var.spec.scheduling.tolerations, [])) > 0 ? [
-    for t in var.spec.scheduling.tolerations : {
-      for k, v in {
-        key               = try(coalesce(t.key), "")
-        operator          = try(coalesce(t.operator), "")
-        value             = try(coalesce(t.value), "")
-        effect            = try(coalesce(t.effect), "")
-        tolerationSeconds = try(t.toleration_seconds, null)
-      } : k => v if v != "" && v != null
-    }
+    for t in var.spec.scheduling.tolerations : { for k, v in t : k => v if v != null && v != "" }
   ] : null
 
   # --------------------------- component sizing --------------------------
@@ -284,23 +276,14 @@ locals {
     redis_internal    = try(var.spec.cache.internal.resources, null)
   }
 
-  component_resources_by_name = { for name, r in local.component_resources_specs : name => (
-    r != null ? {
-      for k, v in {
-        requests = try(r.requests, null) != null ? {
-          for k2, v2 in {
-            cpu    = try(coalesce(r.requests.cpu), "")
-            memory = try(coalesce(r.requests.memory), "")
-          } : k2 => v2 if v2 != ""
-        } : null
-        limits = try(r.limits, null) != null ? {
-          for k2, v2 in {
-            cpu    = try(coalesce(r.limits.cpu), "")
-            memory = try(coalesce(r.limits.memory), "")
-          } : k2 => v2 if v2 != ""
-        } : null
-      } : k => v if v != null && v != {}
-    } : null
+  # Kubernetes' own ResourceRequirements, spelled as Kubernetes spells
+  # it; unset keys drop out, and a block left empty renders nothing.
+  component_resources_pruned = { for name, r in local.component_resources_specs : name => (
+    r == null ? null : { for k, v in r : k => v if v != null && length(v) > 0 }
+  ) }
+
+  component_resources_by_name = { for name, r in local.component_resources_pruned : name => (
+    try(length(r), 0) > 0 ? r : null
   ) }
 
   core_block = { for k, v in {

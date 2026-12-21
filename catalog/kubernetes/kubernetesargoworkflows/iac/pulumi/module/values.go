@@ -3,6 +3,7 @@ package module
 import (
 	"github.com/pkg/errors"
 	kubernetesargoworkflowsv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesargoworkflows/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -91,8 +92,10 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if len(sched.GetNodeSelector()) > 0 {
 			scheduling["nodeSelector"] = stringMapToInterface(sched.GetNodeSelector())
 		}
-		if len(sched.GetTolerations()) > 0 {
-			scheduling["tolerations"] = tolerationsSlice(sched.GetTolerations())
+		if tolerations, err := specprojection.KubernetesValues(sched.GetTolerations()); err != nil {
+			return nil, errors.Wrap(err, "render tolerations")
+		} else if len(tolerations) > 0 {
+			scheduling["tolerations"] = tolerations
 		}
 		if sched.GetPriorityClassName() != "" {
 			scheduling["priorityClassName"] = sched.GetPriorityClassName()
@@ -113,7 +116,9 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if c.Replicas != nil {
 			controller["replicas"] = int(c.GetReplicas())
 		}
-		if resources := resourcesBlock(c.GetResources()); resources != nil {
+		if resources, err := specprojection.KubernetesValue(c.GetResources()); err != nil {
+			return nil, errors.Wrap(err, "render c resources")
+		} else if resources != nil {
 			controller["resources"] = resources
 		}
 		for _, ns := range c.GetWorkflowNamespaces() {
@@ -229,7 +234,9 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 			if s.Replicas != nil {
 				server["replicas"] = int(s.GetReplicas())
 			}
-			if resources := resourcesBlock(s.GetResources()); resources != nil {
+			if resources, err := specprojection.KubernetesValue(s.GetResources()); err != nil {
+				return nil, errors.Wrap(err, "render s resources")
+			} else if resources != nil {
 				server["resources"] = resources
 			}
 			if len(s.GetAuthModes()) > 0 {

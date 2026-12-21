@@ -161,20 +161,7 @@ locals {
       }
 
       resources = try(var.spec.prometheus.resources, null) == null ? null : {
-        for rk, rv in {
-          requests = try(var.spec.prometheus.resources.requests, null) == null ? null : {
-            for qk, qv in {
-              cpu    = var.spec.prometheus.resources.requests.cpu != "" ? var.spec.prometheus.resources.requests.cpu : null
-              memory = var.spec.prometheus.resources.requests.memory != "" ? var.spec.prometheus.resources.requests.memory : null
-            } : qk => qv if qv != null
-          }
-          limits = try(var.spec.prometheus.resources.limits, null) == null ? null : {
-            for lk, lv in {
-              cpu    = var.spec.prometheus.resources.limits.cpu != "" ? var.spec.prometheus.resources.limits.cpu : null
-              memory = var.spec.prometheus.resources.limits.memory != "" ? var.spec.prometheus.resources.limits.memory : null
-            } : lk => lv if lv != null
-          }
-        } : rk => rv if rv != null && rv != {}
+        for k, v in var.spec.prometheus.resources : k => v if v != null && length(v) > 0
       }
 
       externalLabels     = length(try(var.spec.prometheus.external_labels, {})) > 0 ? var.spec.prometheus.external_labels : null
@@ -199,17 +186,9 @@ locals {
       additionalScrapeConfigs = try(var.spec.prometheus.additional_scrape_configs, "") != "" ? yamldecode(var.spec.prometheus.additional_scrape_configs) : null
 
       nodeSelector = length(try(var.spec.prometheus.scheduling.node_selector, {})) > 0 ? var.spec.prometheus.scheduling.node_selector : null
-      tolerations = length(try(var.spec.prometheus.scheduling.tolerations, [])) > 0 ? [
-        for t in var.spec.prometheus.scheduling.tolerations : {
-          for tk, tv in {
-            key               = t.key != "" ? t.key : null
-            operator          = t.operator != "" ? t.operator : null
-            value             = t.value != "" ? t.value : null
-            effect            = t.effect != "" ? t.effect : null
-            tolerationSeconds = try(t.toleration_seconds, null)
-          } : tk => tv if tv != null
-        }
-      ] : null
+      tolerations = length(try(var.spec.prometheus.scheduling.tolerations, [])) == 0 ? null : [
+        for t in var.spec.prometheus.scheduling.tolerations : { for k, v in t : k => v if v != null && v != "" }
+      ]
       priorityClassName = try(var.spec.prometheus.scheduling.priority_class_name, "") != "" ? var.spec.prometheus.scheduling.priority_class_name : null
     } : k => v if v != null
   }
@@ -242,34 +221,13 @@ locals {
       }
 
       resources = try(var.spec.alertmanager.resources, null) == null ? null : {
-        for rk, rv in {
-          requests = try(var.spec.alertmanager.resources.requests, null) == null ? null : {
-            for qk, qv in {
-              cpu    = var.spec.alertmanager.resources.requests.cpu != "" ? var.spec.alertmanager.resources.requests.cpu : null
-              memory = var.spec.alertmanager.resources.requests.memory != "" ? var.spec.alertmanager.resources.requests.memory : null
-            } : qk => qv if qv != null
-          }
-          limits = try(var.spec.alertmanager.resources.limits, null) == null ? null : {
-            for lk, lv in {
-              cpu    = var.spec.alertmanager.resources.limits.cpu != "" ? var.spec.alertmanager.resources.limits.cpu : null
-              memory = var.spec.alertmanager.resources.limits.memory != "" ? var.spec.alertmanager.resources.limits.memory : null
-            } : lk => lv if lv != null
-          }
-        } : rk => rv if rv != null && rv != {}
+        for k, v in var.spec.alertmanager.resources : k => v if v != null && length(v) > 0
       }
 
       nodeSelector = length(try(var.spec.alertmanager.scheduling.node_selector, {})) > 0 ? var.spec.alertmanager.scheduling.node_selector : null
-      tolerations = length(try(var.spec.alertmanager.scheduling.tolerations, [])) > 0 ? [
-        for t in var.spec.alertmanager.scheduling.tolerations : {
-          for tk, tv in {
-            key               = t.key != "" ? t.key : null
-            operator          = t.operator != "" ? t.operator : null
-            value             = t.value != "" ? t.value : null
-            effect            = t.effect != "" ? t.effect : null
-            tolerationSeconds = try(t.toleration_seconds, null)
-          } : tk => tv if tv != null
-        }
-      ] : null
+      tolerations = length(try(var.spec.alertmanager.scheduling.tolerations, [])) == 0 ? null : [
+        for t in var.spec.alertmanager.scheduling.tolerations : { for k, v in t : k => v if v != null && v != "" }
+      ]
       priorityClassName = try(var.spec.alertmanager.scheduling.priority_class_name, "") != "" ? var.spec.alertmanager.scheduling.priority_class_name : null
 
       # The notification credentials Secret, mounted by the operator at
@@ -500,20 +458,7 @@ EOT
       } : null
 
       resources = local.grafana_enabled && try(var.spec.grafana.resources, null) != null ? {
-        for rk, rv in {
-          requests = try(var.spec.grafana.resources.requests, null) == null ? null : {
-            for qk, qv in {
-              cpu    = var.spec.grafana.resources.requests.cpu != "" ? var.spec.grafana.resources.requests.cpu : null
-              memory = var.spec.grafana.resources.requests.memory != "" ? var.spec.grafana.resources.requests.memory : null
-            } : qk => qv if qv != null
-          }
-          limits = try(var.spec.grafana.resources.limits, null) == null ? null : {
-            for lk, lv in {
-              cpu    = var.spec.grafana.resources.limits.cpu != "" ? var.spec.grafana.resources.limits.cpu : null
-              memory = var.spec.grafana.resources.limits.memory != "" ? var.spec.grafana.resources.limits.memory : null
-            } : lk => lv if lv != null
-          }
-        } : rk => rv if rv != null && rv != {}
+        for k, v in var.spec.grafana.resources : k => v if v != null && length(v) > 0
       } : null
     } : k => v if v != null
   }
@@ -529,20 +474,7 @@ EOT
   operator_values = {
     for k, v in {
       resources = try(var.spec.operator.resources, null) == null ? null : {
-        for rk, rv in {
-          requests = try(var.spec.operator.resources.requests, null) == null ? null : {
-            for qk, qv in {
-              cpu    = var.spec.operator.resources.requests.cpu != "" ? var.spec.operator.resources.requests.cpu : null
-              memory = var.spec.operator.resources.requests.memory != "" ? var.spec.operator.resources.requests.memory : null
-            } : qk => qv if qv != null
-          }
-          limits = try(var.spec.operator.resources.limits, null) == null ? null : {
-            for lk, lv in {
-              cpu    = var.spec.operator.resources.limits.cpu != "" ? var.spec.operator.resources.limits.cpu : null
-              memory = var.spec.operator.resources.limits.memory != "" ? var.spec.operator.resources.limits.memory : null
-            } : lk => lv if lv != null
-          }
-        } : rk => rv if rv != null && rv != {}
+        for k, v in var.spec.operator.resources : k => v if v != null && length(v) > 0
       }
 
       admissionWebhooks = (local.admission_webhooks_disabled || local.admission_webhooks_cert_manager) ? {
@@ -554,17 +486,9 @@ EOT
       } : null
 
       nodeSelector = length(try(var.spec.operator.scheduling.node_selector, {})) > 0 ? var.spec.operator.scheduling.node_selector : null
-      tolerations = length(try(var.spec.operator.scheduling.tolerations, [])) > 0 ? [
-        for t in var.spec.operator.scheduling.tolerations : {
-          for tk, tv in {
-            key               = t.key != "" ? t.key : null
-            operator          = t.operator != "" ? t.operator : null
-            value             = t.value != "" ? t.value : null
-            effect            = t.effect != "" ? t.effect : null
-            tolerationSeconds = try(t.toleration_seconds, null)
-          } : tk => tv if tv != null
-        }
-      ] : null
+      tolerations = length(try(var.spec.operator.scheduling.tolerations, [])) == 0 ? null : [
+        for t in var.spec.operator.scheduling.tolerations : { for k, v in t : k => v if v != null && v != "" }
+      ]
       priorityClassName = try(var.spec.operator.scheduling.priority_class_name, "") != "" ? var.spec.operator.scheduling.priority_class_name : null
     } : k => v if v != null
   }
@@ -574,37 +498,11 @@ EOT
   node_exporter_enabled      = try(coalesce(var.spec.exporters.node_exporter_enabled), null) != null ? var.spec.exporters.node_exporter_enabled : true
 
   kube_state_metrics_resources = try(var.spec.exporters.kube_state_metrics_resources, null) == null ? null : {
-    for rk, rv in {
-      requests = try(var.spec.exporters.kube_state_metrics_resources.requests, null) == null ? null : {
-        for qk, qv in {
-          cpu    = var.spec.exporters.kube_state_metrics_resources.requests.cpu != "" ? var.spec.exporters.kube_state_metrics_resources.requests.cpu : null
-          memory = var.spec.exporters.kube_state_metrics_resources.requests.memory != "" ? var.spec.exporters.kube_state_metrics_resources.requests.memory : null
-        } : qk => qv if qv != null
-      }
-      limits = try(var.spec.exporters.kube_state_metrics_resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = var.spec.exporters.kube_state_metrics_resources.limits.cpu != "" ? var.spec.exporters.kube_state_metrics_resources.limits.cpu : null
-          memory = var.spec.exporters.kube_state_metrics_resources.limits.memory != "" ? var.spec.exporters.kube_state_metrics_resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-    } : rk => rv if rv != null && rv != {}
+    for k, v in var.spec.exporters.kube_state_metrics_resources : k => v if v != null && length(v) > 0
   }
 
   node_exporter_resources = try(var.spec.exporters.node_exporter_resources, null) == null ? null : {
-    for rk, rv in {
-      requests = try(var.spec.exporters.node_exporter_resources.requests, null) == null ? null : {
-        for qk, qv in {
-          cpu    = var.spec.exporters.node_exporter_resources.requests.cpu != "" ? var.spec.exporters.node_exporter_resources.requests.cpu : null
-          memory = var.spec.exporters.node_exporter_resources.requests.memory != "" ? var.spec.exporters.node_exporter_resources.requests.memory : null
-        } : qk => qv if qv != null
-      }
-      limits = try(var.spec.exporters.node_exporter_resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = var.spec.exporters.node_exporter_resources.limits.cpu != "" ? var.spec.exporters.node_exporter_resources.limits.cpu : null
-          memory = var.spec.exporters.node_exporter_resources.limits.memory != "" ? var.spec.exporters.node_exporter_resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-    } : rk => rv if rv != null && rv != {}
+    for k, v in var.spec.exporters.node_exporter_resources : k => v if v != null && length(v) > 0
   }
 
   # ---- control-plane scrapers ------------------------------------------------------------------

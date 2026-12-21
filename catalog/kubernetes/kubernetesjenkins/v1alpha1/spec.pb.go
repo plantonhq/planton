@@ -39,8 +39,9 @@ type KubernetesJenkinsSpec struct {
 	Namespace *v1.StringValueOrRef `protobuf:"bytes,2,opt,name=namespace,proto3" json:"namespace,omitempty"`
 	// flag to indicate if the namespace should be created
 	CreateNamespace bool `protobuf:"varint,3,opt,name=create_namespace,json=createNamespace,proto3" json:"create_namespace,omitempty"`
-	// The CPU and memory resources allocated to the Jenkins container.
-	ContainerResources *kubernetes.ContainerResources `protobuf:"bytes,4,opt,name=container_resources,json=containerResources,proto3" json:"container_resources,omitempty"`
+	// The resource requests and limits of the Jenkins container: cpu, memory, or
+	// any resource Kubernetes takes (e.g. ephemeral-storage).
+	ContainerResources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,4,opt,name=container_resources,json=containerResources,proto3" json:"container_resources,omitempty"`
 	// A map of key-value pairs that provide additional customization options for the Helm chart used to deploy Jenkins.
 	// These values allow for further refinement of the deployment, such as customizing resource limits, setting environment variables,
 	// or specifying version tags. For detailed information on the available options, refer to the Helm chart documentation at:
@@ -96,7 +97,7 @@ func (x *KubernetesJenkinsSpec) GetCreateNamespace() bool {
 	return false
 }
 
-func (x *KubernetesJenkinsSpec) GetContainerResources() *kubernetes.ContainerResources {
+func (x *KubernetesJenkinsSpec) GetContainerResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.ContainerResources
 	}
@@ -178,14 +179,18 @@ var File_catalog_kubernetes_kubernetesjenkins_v1alpha1_spec_proto protoreflect.F
 
 const file_catalog_kubernetes_kubernetesjenkins_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"8catalog/kubernetes/kubernetesjenkins/v1alpha1/spec.proto\x121dev.planton.kubernetes.kubernetesjenkins.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a catalog/kubernetes/options.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xcf\x04\n" +
+	"8catalog/kubernetes/kubernetesjenkins/v1alpha1/spec.proto\x121dev.planton.kubernetes.kubernetesjenkins.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a catalog/kubernetes/options.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\x83\x05\n" +
 	"\x15KubernetesJenkinsSpec\x12j\n" +
 	"\tnamespace\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
-	"\x10create_namespace\x18\x03 \x01(\bR\x0fcreateNamespace\x12~\n" +
-	"\x13container_resources\x18\x04 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB!\xba\xfb\xa4\x02\x1c\n" +
+	"\x10create_namespace\x18\x03 \x01(\bR\x0fcreateNamespace\x12\xb1\x01\n" +
+	"\x13container_resources\x18\x04 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsB?\xba\xfb\xa4\x02:\n" +
 	"\f\n" +
-	"\x051000m\x12\x031Gi\x12\f\n" +
-	"\x0350m\x12\x05100MiR\x12containerResources\x12y\n" +
+	"\x03cpu\x12\x051000m\n" +
+	"\r\n" +
+	"\x06memory\x12\x031Gi\x12\n" +
+	"\n" +
+	"\x03cpu\x12\x0350m\x12\x0f\n" +
+	"\x06memory\x12\x05100MiR\x12containerResources\x12y\n" +
 	"\vhelm_values\x18\x05 \x03(\v2X.dev.planton.kubernetes.kubernetesjenkins.v1alpha1.KubernetesJenkinsSpec.HelmValuesEntryR\n" +
 	"helmValues\x12e\n" +
 	"\aingress\x18\x06 \x01(\v2K.dev.planton.kubernetes.kubernetesjenkins.v1alpha1.KubernetesJenkinsIngressR\aingress\x1a=\n" +
@@ -212,15 +217,15 @@ func file_catalog_kubernetes_kubernetesjenkins_v1alpha1_spec_proto_rawDescGZIP()
 
 var file_catalog_kubernetes_kubernetesjenkins_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_catalog_kubernetes_kubernetesjenkins_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesJenkinsSpec)(nil),         // 0: dev.planton.kubernetes.kubernetesjenkins.v1alpha1.KubernetesJenkinsSpec
-	(*KubernetesJenkinsIngress)(nil),      // 1: dev.planton.kubernetes.kubernetesjenkins.v1alpha1.KubernetesJenkinsIngress
-	nil,                                   // 2: dev.planton.kubernetes.kubernetesjenkins.v1alpha1.KubernetesJenkinsSpec.HelmValuesEntry
-	(*v1.StringValueOrRef)(nil),           // 3: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil), // 4: dev.planton.kubernetes.ContainerResources
+	(*KubernetesJenkinsSpec)(nil),    // 0: dev.planton.kubernetes.kubernetesjenkins.v1alpha1.KubernetesJenkinsSpec
+	(*KubernetesJenkinsIngress)(nil), // 1: dev.planton.kubernetes.kubernetesjenkins.v1alpha1.KubernetesJenkinsIngress
+	nil,                              // 2: dev.planton.kubernetes.kubernetesjenkins.v1alpha1.KubernetesJenkinsSpec.HelmValuesEntry
+	(*v1.StringValueOrRef)(nil),      // 3: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 4: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 }
 var file_catalog_kubernetes_kubernetesjenkins_v1alpha1_spec_proto_depIdxs = []int32{
 	3, // 0: dev.planton.kubernetes.kubernetesjenkins.v1alpha1.KubernetesJenkinsSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	4, // 1: dev.planton.kubernetes.kubernetesjenkins.v1alpha1.KubernetesJenkinsSpec.container_resources:type_name -> dev.planton.kubernetes.ContainerResources
+	4, // 1: dev.planton.kubernetes.kubernetesjenkins.v1alpha1.KubernetesJenkinsSpec.container_resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	2, // 2: dev.planton.kubernetes.kubernetesjenkins.v1alpha1.KubernetesJenkinsSpec.helm_values:type_name -> dev.planton.kubernetes.kubernetesjenkins.v1alpha1.KubernetesJenkinsSpec.HelmValuesEntry
 	1, // 3: dev.planton.kubernetes.kubernetesjenkins.v1alpha1.KubernetesJenkinsSpec.ingress:type_name -> dev.planton.kubernetes.kubernetesjenkins.v1alpha1.KubernetesJenkinsIngress
 	4, // [4:4] is the sub-list for method output_type

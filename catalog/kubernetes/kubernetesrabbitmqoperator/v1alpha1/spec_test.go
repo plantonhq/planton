@@ -7,6 +7,7 @@ import (
 	"github.com/onsi/ginkgo/v2"
 	"github.com/onsi/gomega"
 	kubernetes "github.com/plantonhq/planton/catalog/kubernetes"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestKubernetesRabbitMqOperatorSpec(t *testing.T) {
@@ -43,13 +44,13 @@ var _ = ginkgo.Describe("KubernetesRabbitMqOperatorSpec validations", func() {
 		})
 
 		ginkgo.It("accepts sizing and placement", func() {
-			spec.Resources = &kubernetes.ContainerResources{
-				Requests: &kubernetes.CpuMemory{Cpu: "200m", Memory: "500Mi"},
-				Limits:   &kubernetes.CpuMemory{Cpu: "500m", Memory: "1Gi"},
+			spec.Resources = &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+				Requests: map[string]string{"cpu": "200m", "memory": "500Mi"},
+				Limits:   map[string]string{"cpu": "500m", "memory": "1Gi"},
 			}
 			spec.NodeSelector = map[string]string{"workload": "system"}
-			spec.Tolerations = []*kubernetes.WorkloadToleration{
-				{Key: "system", Operator: "Exists", Effect: "NoSchedule"},
+			spec.Tolerations = []*kubernetes.KubernetesCoreV1ApiToleration{
+				{Key: "system", Operator: proto.String("Exists"), Effect: proto.String("NoSchedule")},
 			}
 			gomega.Expect(protovalidate.Validate(spec)).To(gomega.BeNil())
 		})

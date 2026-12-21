@@ -125,9 +125,10 @@ renders no headless Service).
   every handshake)
 - **`spec.service`**: the write Service — type (ClusterIP default),
   port (6379 default), per-cloud LoadBalancer annotations
-- **`spec.resources`**: CPU/memory for the Valkey container — size
-  memory ABOVE `config.max_memory`; Valkey needs headroom for
-  replication buffers and fork-based persistence
+- **`spec.resources`**: Kubernetes requests and limits for the Valkey
+  container (cpu, memory, or any other resource name) — size memory
+  ABOVE `config.max_memory`; Valkey needs headroom for replication
+  buffers and fork-based persistence
 - **`spec.metrics`**: the redis_exporter sidecar the chart ships;
   `service_monitor_enabled` additionally renders a ServiceMonitor
   (requires the Prometheus operator CRDs — the release fails to

@@ -105,8 +105,8 @@ var _ = ginkgo.Describe("KubernetesSeaweedFs Validation Tests", func() {
 				Replicas:          int32Ptr(3),
 				DataVolume:        &KubernetesSeaweedFsDataVolume{Size: "5Gi", StorageClass: literal("gp3")},
 				VolumeSizeLimitMb: int32Ptr(1000),
-				Resources: &kubernetes.ContainerResources{
-					Requests: &kubernetes.CpuMemory{Cpu: "100m", Memory: "256Mi"},
+				Resources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+					Requests: map[string]string{"cpu": "100m", "memory": "256Mi"},
 				},
 			}
 			input.Spec.Volume = &KubernetesSeaweedFsVolume{

@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/pkg/errors"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -141,7 +142,11 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 			"replicaCount": replicas,
 		}
 	}
-	if resources := resourcesBlock(web.GetResources()); resources != nil {
+	resources, err := specprojection.KubernetesValue(web.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render resources")
+	}
+	if resources != nil {
 		webBlock["resources"] = resources
 	}
 	values["supersetNode"] = webBlock
@@ -171,7 +176,11 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 				"replicaCount": replicas,
 			}
 		}
-		if resources := resourcesBlock(worker.GetResources()); resources != nil {
+		resources, err := specprojection.KubernetesValue(worker.GetResources())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render resources")
+		}
+		if resources != nil {
 			workerBlock["resources"] = resources
 		}
 	} else {
@@ -299,7 +308,11 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if len(scheduling.GetNodeSelector()) > 0 {
 			values["nodeSelector"] = toInterfaceMap(scheduling.GetNodeSelector())
 		}
-		if tolerations := tolerationsBlock(scheduling.GetTolerations()); tolerations != nil {
+		tolerations, err := specprojection.KubernetesValues(scheduling.GetTolerations())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render tolerations")
+		}
+		if tolerations != nil {
 			values["tolerations"] = tolerations
 		}
 	}

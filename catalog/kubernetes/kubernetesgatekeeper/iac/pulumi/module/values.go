@@ -2,6 +2,7 @@ package module
 
 import (
 	"github.com/pkg/errors"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -80,7 +81,11 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if a.ChunkSize != nil {
 			values["auditChunkSize"] = int(a.GetChunkSize())
 		}
-		if resources := resourcesBlock(a.GetResources()); resources != nil {
+		resources, err := specprojection.KubernetesValue(a.GetResources())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render audit resources")
+		}
+		if resources != nil {
 			audit["resources"] = resources
 		}
 	}
@@ -120,7 +125,11 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	// The scheduling entries apply to BOTH deployments (controller-manager
 	// and audit) — placing an engine on dedicated nodes must move the
 	// audit loop with it, or audit findings and enforcement diverge.
-	if resources := resourcesBlock(spec.GetResources()); resources != nil {
+	resources, err := specprojection.KubernetesValue(spec.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render controller-manager resources")
+	}
+	if resources != nil {
 		controllerManager["resources"] = resources
 	}
 	if scheduling := spec.GetScheduling(); scheduling != nil {
@@ -129,8 +138,11 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 			controllerManager["nodeSelector"] = nodeSelector
 			audit["nodeSelector"] = nodeSelector
 		}
-		if len(scheduling.GetTolerations()) > 0 {
-			tolerations := tolerationsSlice(scheduling.GetTolerations())
+		tolerations, err := specprojection.KubernetesValues(scheduling.GetTolerations())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render tolerations")
+		}
+		if tolerations != nil {
 			controllerManager["tolerations"] = tolerations
 			audit["tolerations"] = tolerations
 		}

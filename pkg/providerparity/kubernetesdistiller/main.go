@@ -87,6 +87,7 @@ func main() {
 	flag.Parse()
 
 	stored := map[string]bool{}
+	storedPins := map[string]upstreamschemas.Pin{}
 	if _, err := os.Stat(outDir); err == nil {
 		existing, err := upstreamschemas.Load(outDir)
 		if err != nil {
@@ -95,6 +96,7 @@ func main() {
 		for _, doc := range existing.Documents {
 			if doc.Type == upstreamschemas.CRD {
 				stored[doc.Group+"/"+doc.Kind] = true
+				storedPins[doc.Group+"/"+doc.Kind] = doc.Pin
 			}
 		}
 	}
@@ -104,15 +106,16 @@ func main() {
 		fatal("reading what each Kubernetes module installs: %v", err)
 	}
 	d := &distiller{
-		ctx:      context.Background(),
-		outDir:   outDir,
-		files:    map[string][]byte{},
-		charts:   map[string]*loadedChart{},
-		bundles:  map[string]bundleResult{},
-		keepPins: map[string]bool{},
-		keepCRDs: map[string]bool{},
-		stored:   stored,
-		toAdd:    map[string]bool{},
+		ctx:        context.Background(),
+		outDir:     outDir,
+		files:      map[string][]byte{},
+		charts:     map[string]*loadedChart{},
+		bundles:    map[string]bundleResult{},
+		keepPins:   map[string]bool{},
+		keepCRDs:   map[string]bool{},
+		stored:     stored,
+		storedPins: storedPins,
+		toAdd:      map[string]bool{},
 	}
 	for _, kind := range add {
 		d.toAdd[kind] = true
@@ -178,6 +181,10 @@ type distiller struct {
 	stored    map[string]bool
 	toAdd     map[string]bool
 	notStored []string
+	// storedPins ("<group>/<Kind>") is the pin each stored projection
+	// definition names, for a definition its installer ships in a release
+	// asset it applies only when a setting turns it on (see releaseSibling).
+	storedPins map[string]upstreamschemas.Pin
 }
 
 // kindList is a repeatable flag of kind names.
@@ -253,6 +260,13 @@ func (d *distiller) projections(census []providerparity.KindSource) {
 			continue
 		}
 		if found == nil {
+			found, err = d.releaseSibling(installer, d.storedPins[gk], p.Group, p.Kind)
+			if err != nil {
+				d.fail("", gk, fmt.Sprintf("%s (%s): %v", ks.Kind, gk, err))
+				continue
+			}
+		}
+		if found == nil {
 			d.keepCRDs[gk] = true
 			d.kept = append(d.kept, fmt.Sprintf("%s: %s installs no %s with its spec left unset; the stored definition, if any, is left as it is", ks.Kind, p.Installer, gk))
 			continue
@@ -263,6 +277,57 @@ func (d *distiller) projections(census []providerparity.KindSource) {
 		d.add(filepath.Join("crds", p.Group+"_"+found.plural+".yaml"),
 			upstreamschemas.Header(found.pin, upstreamschemas.CRD, note), found.body)
 	}
+}
+
+// releaseSibling refreshes a stored definition its installer does not apply
+// with the spec left unset, but ships in a sibling asset of a release it
+// does apply: agent-sandbox publishes sandbox.yaml and, beside it,
+// sandbox-with-extensions.yaml, applied only when the extensions are turned
+// on. The stored definition's own asset is fetched at the release the
+// installer's applied asset resolves to, so moving the installer's pin moves
+// every definition of that release together. It returns nil, nil when the
+// stored pin is not a bundle, or no applied bundle shares its release.
+func (d *distiller) releaseSibling(installer providerparity.KindSource, stored upstreamschemas.Pin, group, kind string) (*foundCRD, error) {
+	if stored.Kind != upstreamschemas.PinBundle {
+		return nil, nil
+	}
+	release, ok := releasePrefix(stored.Source)
+	if !ok {
+		return nil, nil
+	}
+	for _, c := range installer.CRDInstalls {
+		if c.Unresolved != "" || c.Pin.Kind != upstreamschemas.PinBundle {
+			continue
+		}
+		if prefix, ok := releasePrefix(c.Pin.Source); !ok || prefix != release {
+			continue
+		}
+		pin := upstreamschemas.Pin{Kind: upstreamschemas.PinBundle, Source: stored.Source, Version: c.Pin.Version}
+		crds, err := d.bundle(installer.Kind, pin)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %v", pin, err)
+		}
+		for _, crd := range crds {
+			id, err := identify(crd.YAML)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %s: %v", pin, crd.Name, err)
+			}
+			if id.group == group && id.kind == kind {
+				return &foundCRD{pin: pin, origin: "the manifest " + pin.BundleURL(), plural: id.plural, body: []byte(upstreamBody(crd.YAML))}, nil
+			}
+		}
+	}
+	return nil, nil
+}
+
+// releasePrefix is a bundle URL template up to and including its version
+// segment: two assets of one release share it.
+func releasePrefix(template string) (string, bool) {
+	i := strings.Index(template, "{{version}}")
+	if i < 0 {
+		return "", false
+	}
+	return template[:i+len("{{version}}")], true
 }
 
 // foundCRD is a projection kind's definition, where it was found.

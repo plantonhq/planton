@@ -33,11 +33,12 @@ const (
 // sandbox expires.
 //
 // 100% fidelity with the upstream Sandbox custom resource
-// (agents.x-k8s.io/v1beta1), pinned to agent-sandbox v1.0.7 -- the release
+// (agents.x-k8s.io/v1beta1), pinned to agent-sandbox v1.0.15 -- the release
 // KubernetesAgentSandboxController installs -- and held to its served
 // definition by the mirror test. The upstream spec follows the Planton envelope
-// directly: the pod template, the volume claim templates and `service` (the
-// blueprint a SandboxTemplate shares), the lifecycle, and the operating mode.
+// directly: the pod template, the volume claim templates and their retention,
+// `service` and the failed-pod policy (the blueprint a SandboxTemplate
+// shares), the lifecycle, and the operating mode.
 //
 // Declare a Sandbox for a sandbox that should exist as long as the declaration
 // does: an always-on agent, a long-lived dev box, a service an agent hosts.
@@ -69,15 +70,17 @@ type KubernetesAgentSandboxSpec struct {
 	// The pod the sandbox runs: Kubernetes' full pod specification, and the
 	// labels and annotations the pod carries. The controller names the pod
 	// after the sandbox and recreates it if it is deleted while the sandbox is
-	// Running.
+	// Running. A change to the pod's labels and annotations reaches the running
+	// pod; any other change takes effect the next time the controller creates
+	// the pod (after it is deleted, or when a suspended sandbox resumes).
 	PodTemplate *kubernetes.KubernetesAgentSandboxApiPodTemplate `protobuf:"bytes,4,opt,name=pod_template,json=podTemplate,proto3" json:"pod_template,omitempty"`
 	// Volumes the sandbox owns. The controller creates one
 	// PersistentVolumeClaim per template, named `<template name>-<sandbox
 	// name>`, and the pod mounts it by the template's name (a volume with that
 	// name is added to the pod; mount it with a `volumeMounts` entry). The
-	// claims belong to the sandbox: they outlive its pod, so a suspended or
-	// restarted sandbox keeps its files, and they go when the sandbox is
-	// deleted.
+	// claims outlive the pod, so a suspended or restarted sandbox keeps its
+	// files; when the sandbox is deleted they go with it, unless
+	// `persistent_volume_claim_retention_policy` retains them. At most 128.
 	//
 	// Fixed once the sandbox exists: the API server refuses any change to this
 	// list (add, remove or edit), so changing a sandbox's volumes means
@@ -105,11 +108,25 @@ type KubernetesAgentSandboxSpec struct {
 	// The state the sandbox should be in: "Running" keeps its pod running, and
 	// "Suspended" deletes the pod while keeping the Sandbox object, its claims
 	// (and so its files) and its Service, so a later "Running" brings it back
-	// where it left off. The Ready and Suspended conditions report what the
-	// controller has reached. Unset, the cluster writes "Running".
+	// where it left off. Resuming creates a new pod from the current
+	// `pod_template`, which mounts the same claims. The Ready and Suspended
+	// conditions report what the controller has reached. Unset, the cluster
+	// writes "Running".
 	OperatingMode *string `protobuf:"bytes,9,opt,name=operating_mode,json=operatingMode,proto3,oneof" json:"operating_mode,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// What happens to the claims `volume_claim_templates` created when the
+	// sandbox is deleted: deleted with it, or kept with their data. Unset, they
+	// are deleted with it.
+	PersistentVolumeClaimRetentionPolicy *kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy `protobuf:"bytes,10,opt,name=persistent_volume_claim_retention_policy,json=persistentVolumeClaimRetentionPolicy,proto3" json:"persistent_volume_claim_retention_policy,omitempty"`
+	// What happens when the sandbox's pod fails (its phase becomes Failed):
+	// "Retain" leaves the failed pod in place and reports Finished=True, and
+	// "Recreate" deletes it so the controller starts a new one, keeping the
+	// sandbox's name and its claims. A pod that keeps failing is recreated with
+	// a growing wait (5 seconds, doubling up to 5 minutes, reset once a pod has
+	// run for 10 minutes), so a crash loop cannot flood the API server. Unset,
+	// the cluster writes "Retain".
+	FailedPodPolicy *string `protobuf:"bytes,11,opt,name=failed_pod_policy,json=failedPodPolicy,proto3,oneof" json:"failed_pod_policy,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *KubernetesAgentSandboxSpec) Reset() {
@@ -205,22 +222,39 @@ func (x *KubernetesAgentSandboxSpec) GetOperatingMode() string {
 	return ""
 }
 
+func (x *KubernetesAgentSandboxSpec) GetPersistentVolumeClaimRetentionPolicy() *kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy {
+	if x != nil {
+		return x.PersistentVolumeClaimRetentionPolicy
+	}
+	return nil
+}
+
+func (x *KubernetesAgentSandboxSpec) GetFailedPodPolicy() string {
+	if x != nil && x.FailedPodPolicy != nil {
+		return *x.FailedPodPolicy
+	}
+	return ""
+}
+
 var File_catalog_kubernetes_kubernetesagentsandbox_v1alpha1_spec_proto protoreflect.FileDescriptor
 
 const file_catalog_kubernetes_kubernetesagentsandbox_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"=catalog/kubernetes/kubernetesagentsandbox/v1alpha1/spec.proto\x126dev.planton.kubernetes.kubernetesagentsandbox.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a*catalog/kubernetes/agent_sandbox_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xfe\v\n" +
+	"=catalog/kubernetes/kubernetesagentsandbox/v1alpha1/spec.proto\x126dev.planton.kubernetes.kubernetesagentsandbox.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a*catalog/kubernetes/agent_sandbox_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x94\x0e\n" +
 	"\x1aKubernetesAgentSandboxSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12\xbc\x02\n" +
 	"\x06labels\x18\x02 \x03(\v2^.dev.planton.kubernetes.kubernetesagentsandbox.v1alpha1.KubernetesAgentSandboxSpec.LabelsEntryB\xc3\x01\xbaH\xbb\x01\x9a\x01\xb7\x01\"{ry\x10\x01\x18\xbd\x022r^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$*8r6\x18?22^([A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?)?$ئ\x1d\x01R\x06labels\x12\x8b\x01\n" +
 	"\vannotations\x18\x03 \x03(\v2c.dev.planton.kubernetes.kubernetesagentsandbox.v1alpha1.KubernetesAgentSandboxSpec.AnnotationsEntryB\x04ئ\x1d\x02R\vannotations\x12g\n" +
-	"\fpod_template\x18\x04 \x01(\v2<.dev.planton.kubernetes.KubernetesAgentSandboxApiPodTemplateB\x06\xbaH\x03\xc8\x01\x01R\vpodTemplate\x12\xbd\x02\n" +
-	"\x16volume_claim_templates\x18\x05 \x03(\v2N.dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplateB\xb6\x01\xbaH\xb2\x01\xba\x01\xae\x01\n" +
-	"#volume_claim_templates.unique_names\x12`Each volume claim template needs a unique name: the pod mounts each claim by its template's name\x1a%this.map(t, t.metadata.name).unique()R\x14volumeClaimTemplates\x12\x1d\n" +
+	"\fpod_template\x18\x04 \x01(\v2<.dev.planton.kubernetes.KubernetesAgentSandboxApiPodTemplateB\x06\xbaH\x03\xc8\x01\x01R\vpodTemplate\x12\xc3\x02\n" +
+	"\x16volume_claim_templates\x18\x05 \x03(\v2N.dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplateB\xbc\x01\xbaH\xb8\x01\xba\x01\xae\x01\n" +
+	"#volume_claim_templates.unique_names\x12`Each volume claim template needs a unique name: the pod mounts each claim by its template's name\x1a%this.map(t, t.metadata.name).unique()\x92\x01\x03\x10\x80\x01R\x14volumeClaimTemplates\x12\x1d\n" +
 	"\aservice\x18\x06 \x01(\bH\x00R\aservice\x88\x01\x01\x12\x92\x01\n" +
 	"\rshutdown_time\x18\a \x01(\tBh\xbaHerc2a^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?([Zz]|[+-][0-9]{2}:[0-9]{2})$H\x01R\fshutdownTime\x88\x01\x01\x12C\n" +
 	"\x0fshutdown_policy\x18\b \x01(\tB\x15\xbaH\x12r\x10R\x06DeleteR\x06RetainH\x02R\x0eshutdownPolicy\x88\x01\x01\x12E\n" +
-	"\x0eoperating_mode\x18\t \x01(\tB\x19\xbaH\x16r\x14R\aRunningR\tSuspendedH\x03R\roperatingMode\x88\x01\x01\x1a9\n" +
+	"\x0eoperating_mode\x18\t \x01(\tB\x19\xbaH\x16r\x14R\aRunningR\tSuspendedH\x03R\roperatingMode\x88\x01\x01\x12\xad\x01\n" +
+	"(persistent_volume_claim_retention_policy\x18\n" +
+	" \x01(\v2U.dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicyR$persistentVolumeClaimRetentionPolicy\x12H\n" +
+	"\x11failed_pod_policy\x18\v \x01(\tB\x17\xbaH\x14r\x12R\x06RetainR\bRecreateH\x04R\x0ffailedPodPolicy\x88\x01\x01\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a>\n" +
@@ -231,7 +265,8 @@ const file_catalog_kubernetes_kubernetesagentsandbox_v1alpha1_spec_proto_rawDesc
 	"\b_serviceB\x10\n" +
 	"\x0e_shutdown_timeB\x12\n" +
 	"\x10_shutdown_policyB\x11\n" +
-	"\x0f_operating_modeB\xb4\x03\n" +
+	"\x0f_operating_modeB\x14\n" +
+	"\x12_failed_pod_policyB\xb4\x03\n" +
 	":com.dev.planton.kubernetes.kubernetesagentsandbox.v1alpha1B\tSpecProtoP\x01Zngithub.com/plantonhq/planton/catalog/kubernetes/kubernetesagentsandbox/v1alpha1;kubernetesagentsandboxv1alpha1\xa2\x02\x04DPKK\xaa\x026Dev.Planton.Kubernetes.Kubernetesagentsandbox.V1alpha1\xca\x026Dev\\Planton\\Kubernetes\\Kubernetesagentsandbox\\V1alpha1\xe2\x02BDev\\Planton\\Kubernetes\\Kubernetesagentsandbox\\V1alpha1\\GPBMetadata\xea\x02:Dev::Planton::Kubernetes::Kubernetesagentsandbox::V1alpha1b\x06proto3"
 
 var (
@@ -252,8 +287,9 @@ var file_catalog_kubernetes_kubernetesagentsandbox_v1alpha1_spec_proto_goTypes =
 	nil,                                // 1: dev.planton.kubernetes.kubernetesagentsandbox.v1alpha1.KubernetesAgentSandboxSpec.LabelsEntry
 	nil,                                // 2: dev.planton.kubernetes.kubernetesagentsandbox.v1alpha1.KubernetesAgentSandboxSpec.AnnotationsEntry
 	(*v1.StringValueOrRef)(nil),        // 3: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.KubernetesAgentSandboxApiPodTemplate)(nil),                   // 4: dev.planton.kubernetes.KubernetesAgentSandboxApiPodTemplate
-	(*kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplate)(nil), // 5: dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplate
+	(*kubernetes.KubernetesAgentSandboxApiPodTemplate)(nil),                          // 4: dev.planton.kubernetes.KubernetesAgentSandboxApiPodTemplate
+	(*kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplate)(nil),        // 5: dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplate
+	(*kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy)(nil), // 6: dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy
 }
 var file_catalog_kubernetes_kubernetesagentsandbox_v1alpha1_spec_proto_depIdxs = []int32{
 	3, // 0: dev.planton.kubernetes.kubernetesagentsandbox.v1alpha1.KubernetesAgentSandboxSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -261,11 +297,12 @@ var file_catalog_kubernetes_kubernetesagentsandbox_v1alpha1_spec_proto_depIdxs =
 	2, // 2: dev.planton.kubernetes.kubernetesagentsandbox.v1alpha1.KubernetesAgentSandboxSpec.annotations:type_name -> dev.planton.kubernetes.kubernetesagentsandbox.v1alpha1.KubernetesAgentSandboxSpec.AnnotationsEntry
 	4, // 3: dev.planton.kubernetes.kubernetesagentsandbox.v1alpha1.KubernetesAgentSandboxSpec.pod_template:type_name -> dev.planton.kubernetes.KubernetesAgentSandboxApiPodTemplate
 	5, // 4: dev.planton.kubernetes.kubernetesagentsandbox.v1alpha1.KubernetesAgentSandboxSpec.volume_claim_templates:type_name -> dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplate
-	5, // [5:5] is the sub-list for method output_type
-	5, // [5:5] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	6, // 5: dev.planton.kubernetes.kubernetesagentsandbox.v1alpha1.KubernetesAgentSandboxSpec.persistent_volume_claim_retention_policy:type_name -> dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy
+	6, // [6:6] is the sub-list for method output_type
+	6, // [6:6] is the sub-list for method input_type
+	6, // [6:6] is the sub-list for extension type_name
+	6, // [6:6] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_catalog_kubernetes_kubernetesagentsandbox_v1alpha1_spec_proto_init() }

@@ -1,6 +1,6 @@
 # Agent Sandbox
 
-Declares an agent-sandbox Sandbox: one isolated, stateful pod with a stable name, its own volumes and an optional headless Service, run by the agent-sandbox controller for an AI agent, a notebook or a dev environment. The controller keeps the pod running, suspends it on request while keeping its files, and tears it down when it expires. The spec is faithful to the upstream `agents.x-k8s.io/v1beta1` Sandbox (pinned to agent-sandbox v1.0.7), Kubernetes' full pod specification included, after a Planton envelope that places the object and sets its own labels — this is how you declare a sandbox that should exist as long as its declaration does.
+Declares an agent-sandbox Sandbox: one isolated, stateful pod with a stable name, its own volumes and an optional headless Service, run by the agent-sandbox controller for an AI agent, a notebook or a dev environment. The controller keeps the pod running, suspends it on request while keeping its files, and tears it down when it expires. The spec is faithful to the upstream `agents.x-k8s.io/v1beta1` Sandbox (pinned to agent-sandbox v1.0.15), Kubernetes' full pod specification included, after a Planton envelope that places the object and sets its own labels — this is how you declare a sandbox that should exist as long as its declaration does.
 
 ## What Gets Created
 

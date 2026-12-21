@@ -2,8 +2,8 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
 	kubernetesrayclusterv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesraycluster/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/apiextensions"
 	kubernetesmeta "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/meta/v1"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
@@ -34,7 +34,12 @@ func rayClusterCR(ctx *pulumi.Context, locals *Locals,
 	kubernetesProvider pulumi.ProviderResource,
 	dependencies []pulumi.ResourceOption,
 ) error {
-	_, err := apiextensions.NewCustomResource(ctx, locals.ResourceName,
+	specBody, err := rayClusterSpecBody(locals)
+	if err != nil {
+		return errors.Wrap(err, "failed to render the RayCluster spec")
+	}
+
+	_, err = apiextensions.NewCustomResource(ctx, locals.ResourceName,
 		&apiextensions.CustomResourceArgs{
 			ApiVersion: pulumi.String(vars.ApiVersion),
 			Kind:       pulumi.String(vars.Kind),
@@ -54,7 +59,7 @@ func rayClusterCR(ctx *pulumi.Context, locals *Locals,
 				},
 			},
 			OtherFields: map[string]interface{}{
-				"spec": rayClusterSpecBody(locals),
+				"spec": specBody,
 			},
 		},
 		append([]pulumi.ResourceOption{pulumi.Provider(kubernetesProvider)}, dependencies...)...)
@@ -70,7 +75,7 @@ func rayClusterCR(ctx *pulumi.Context, locals *Locals,
 // (locals.tf `raycluster_spec`) renders the identical body — keep them
 // in byte lockstep. No upgradeStrategy, no managedBy, no
 // headServiceAnnotations — unmodeled.
-func rayClusterSpecBody(locals *Locals) map[string]interface{} {
+func rayClusterSpecBody(locals *Locals) (map[string]interface{}, error) {
 	spec := locals.Spec
 
 	body := map[string]interface{}{
@@ -85,7 +90,11 @@ func rayClusterSpecBody(locals *Locals) map[string]interface{} {
 
 	if spec.GetAutoscaling().GetEnabled() {
 		body["enableInTreeAutoscaling"] = true
-		if options := autoscalerOptionsBody(spec.GetAutoscaling()); len(options) > 0 {
+		options, err := autoscalerOptionsBody(spec.GetAutoscaling())
+		if err != nil {
+			return nil, err
+		}
+		if len(options) > 0 {
 			body["autoscalerOptions"] = options
 		}
 	}
@@ -96,17 +105,25 @@ func rayClusterSpecBody(locals *Locals) map[string]interface{} {
 
 	body["authOptions"] = authOptionsBody(locals)
 
-	body["headGroupSpec"] = headGroupSpecBody(locals)
+	headGroupSpec, err := headGroupSpecBody(locals)
+	if err != nil {
+		return nil, err
+	}
+	body["headGroupSpec"] = headGroupSpec
 
 	if workerGroups := spec.GetWorkerGroups(); len(workerGroups) > 0 {
 		specs := []interface{}{}
 		for _, group := range workerGroups {
-			specs = append(specs, workerGroupSpecBody(locals, group))
+			groupSpec, err := workerGroupSpecBody(locals, group)
+			if err != nil {
+				return nil, err
+			}
+			specs = append(specs, groupSpec)
 		}
 		body["workerGroupSpecs"] = specs
 	}
 
-	return body
+	return body, nil
 }
 
 // authOptionsBody renders spec.auth → authOptions. This catalog's
@@ -132,7 +149,7 @@ func authOptionsBody(locals *Locals) map[string]interface{} {
 // autoscalerOptionsBody renders spec.autoscaling → autoscalerOptions.
 // Keys render only when declared — the operator's defaults (60s idle
 // timeout, Default upscaling) stay authoritative otherwise.
-func autoscalerOptionsBody(autoscaling *kubernetesrayclusterv1alpha1.KubernetesRayClusterAutoscaling) map[string]interface{} {
+func autoscalerOptionsBody(autoscaling *kubernetesrayclusterv1alpha1.KubernetesRayClusterAutoscaling) (map[string]interface{}, error) {
 	out := map[string]interface{}{}
 	if autoscaling.IdleTimeoutSeconds != nil {
 		out["idleTimeoutSeconds"] = int(autoscaling.GetIdleTimeoutSeconds())
@@ -140,10 +157,14 @@ func autoscalerOptionsBody(autoscaling *kubernetesrayclusterv1alpha1.KubernetesR
 	if autoscaling.GetUpscalingMode() != "" {
 		out["upscalingMode"] = autoscaling.GetUpscalingMode()
 	}
-	if resources := resourcesBody(autoscaling.GetResources()); len(resources) > 0 {
+	resources, err := specprojection.KubernetesValue(autoscaling.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render the autoscaler resources")
+	}
+	if resources != nil {
 		out["resources"] = resources
 	}
-	return out
+	return out, nil
 }
 
 // gcsFaultToleranceBody renders spec.gcs_fault_tolerance →
@@ -189,7 +210,7 @@ func gcsFaultToleranceBody(gcsFt *kubernetesrayclusterv1alpha1.KubernetesRayClus
 //	num-cpus "0" (unless schedule_tasks_on_head) — keeps the Ray
 //	  scheduler from placing application work on the head (a
 //	  task-loaded head starves the GCS).
-func headGroupSpecBody(locals *Locals) map[string]interface{} {
+func headGroupSpecBody(locals *Locals) (map[string]interface{}, error) {
 	head := locals.Spec.GetHead()
 
 	rayStartParams := map[string]interface{}{}
@@ -205,21 +226,27 @@ func headGroupSpecBody(locals *Locals) map[string]interface{} {
 		"name":  "ray-head",
 		"image": locals.Image,
 	}
-	if resources := resourcesBody(head.GetResources()); len(resources) > 0 {
+	resources, err := specprojection.KubernetesValue(head.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render the head resources")
+	}
+	if resources != nil {
 		container["resources"] = resources
 	}
 
 	podSpec := map[string]interface{}{
 		"containers": []interface{}{container},
 	}
-	schedulingEntries(podSpec, head.GetScheduling())
+	if err := schedulingEntries(podSpec, head.GetScheduling()); err != nil {
+		return nil, err
+	}
 
 	return map[string]interface{}{
 		"rayStartParams": rayStartParams,
 		"template": map[string]interface{}{
 			"spec": podSpec,
 		},
-	}
+	}, nil
 }
 
 // workerGroupSpecBody renders one spec.worker_groups entry →
@@ -235,7 +262,7 @@ func headGroupSpecBody(locals *Locals) map[string]interface{} {
 // serializes it unconditionally and every upstream sample renders
 // `rayStartParams: {}` explicitly — matching that keeps SSA diffs
 // quiet.
-func workerGroupSpecBody(locals *Locals, group *kubernetesrayclusterv1alpha1.KubernetesRayClusterWorkerGroup) map[string]interface{} {
+func workerGroupSpecBody(locals *Locals, group *kubernetesrayclusterv1alpha1.KubernetesRayClusterWorkerGroup) (map[string]interface{}, error) {
 	out := map[string]interface{}{
 		"groupName": group.GetName(),
 	}
@@ -255,49 +282,57 @@ func workerGroupSpecBody(locals *Locals, group *kubernetesrayclusterv1alpha1.Kub
 	}
 	out["rayStartParams"] = rayStartParams
 
-	// extra_resource_limits land in LIMITS ONLY: extended resources
-	// (nvidia.com/gpu and friends) must not be requested without limits
-	// — Kubernetes rejects requests-without-limits for extended
-	// resources, and Ray discovers accelerators from the container
-	// LIMITS.
-	limits := cpuMemoryBody(group.GetResources().GetLimits())
-	for key, value := range group.GetExtraResourceLimits() {
-		limits[key] = value
+	// resources render in Kubernetes' own keys, every resource name the
+	// spec sets included. extra_resource_limits land in LIMITS ONLY, over
+	// resources.limits: extended resources (nvidia.com/gpu and friends)
+	// must not be requested without limits — Kubernetes rejects
+	// requests-without-limits for extended resources, and Ray discovers
+	// accelerators from the container LIMITS.
+	resources, err := specprojection.KubernetesValue(group.GetResources())
+	if err != nil {
+		return nil, errors.Wrapf(err, "failed to render worker group %q resources", group.GetName())
 	}
-	requests := cpuMemoryBody(group.GetResources().GetRequests())
+	if extra := group.GetExtraResourceLimits(); len(extra) > 0 {
+		if resources == nil {
+			resources = map[string]interface{}{}
+		}
+		limits, _ := resources["limits"].(map[string]interface{})
+		if limits == nil {
+			limits = map[string]interface{}{}
+		}
+		for key, value := range extra {
+			limits[key] = value
+		}
+		resources["limits"] = limits
+	}
 
 	container := map[string]interface{}{
 		"name":  "ray-worker",
 		"image": locals.Image,
 	}
-	if len(limits) > 0 || len(requests) > 0 {
-		resources := map[string]interface{}{}
-		if len(limits) > 0 {
-			resources["limits"] = limits
-		}
-		if len(requests) > 0 {
-			resources["requests"] = requests
-		}
+	if resources != nil {
 		container["resources"] = resources
 	}
 
 	podSpec := map[string]interface{}{
 		"containers": []interface{}{container},
 	}
-	schedulingEntries(podSpec, group.GetScheduling())
+	if err := schedulingEntries(podSpec, group.GetScheduling()); err != nil {
+		return nil, err
+	}
 
 	out["template"] = map[string]interface{}{
 		"spec": podSpec,
 	}
-	return out
+	return out, nil
 }
 
 // schedulingEntries contributes spec scheduling onto a pod-template
 // spec. Unlike CRs that model only affinity, the RayCluster embeds a
 // full corev1 pod template — nodeSelector renders verbatim.
-func schedulingEntries(podSpec map[string]interface{}, scheduling *kubernetesrayclusterv1alpha1.KubernetesRayClusterScheduling) {
+func schedulingEntries(podSpec map[string]interface{}, scheduling *kubernetesrayclusterv1alpha1.KubernetesRayClusterScheduling) error {
 	if scheduling == nil {
-		return
+		return nil
 	}
 
 	if nodeSelector := scheduling.GetNodeSelector(); len(nodeSelector) > 0 {
@@ -308,59 +343,16 @@ func schedulingEntries(podSpec map[string]interface{}, scheduling *kubernetesray
 		podSpec["nodeSelector"] = entries
 	}
 
-	if tolerations := scheduling.GetTolerations(); len(tolerations) > 0 {
-		entries := []interface{}{}
-		for _, toleration := range tolerations {
-			entry := map[string]interface{}{}
-			if toleration.GetKey() != "" {
-				entry["key"] = toleration.GetKey()
-			}
-			if toleration.GetOperator() != "" {
-				entry["operator"] = toleration.GetOperator()
-			}
-			if toleration.GetValue() != "" {
-				entry["value"] = toleration.GetValue()
-			}
-			if toleration.GetEffect() != "" {
-				entry["effect"] = toleration.GetEffect()
-			}
-			if toleration.TolerationSeconds != nil {
-				entry["tolerationSeconds"] = int(toleration.GetTolerationSeconds())
-			}
-			entries = append(entries, entry)
-		}
-		podSpec["tolerations"] = entries
+	tolerations, err := specprojection.KubernetesValues(scheduling.GetTolerations())
+	if err != nil {
+		return errors.Wrap(err, "failed to render tolerations")
+	}
+	if tolerations != nil {
+		podSpec["tolerations"] = tolerations
 	}
 
 	if scheduling.GetPriorityClassName() != "" {
 		podSpec["priorityClassName"] = scheduling.GetPriorityClassName()
 	}
-}
-
-func resourcesBody(resources *kubernetesprovider.ContainerResources) map[string]interface{} {
-	if resources == nil {
-		return nil
-	}
-	out := map[string]interface{}{}
-	if limits := cpuMemoryBody(resources.GetLimits()); len(limits) > 0 {
-		out["limits"] = limits
-	}
-	if requests := cpuMemoryBody(resources.GetRequests()); len(requests) > 0 {
-		out["requests"] = requests
-	}
-	return out
-}
-
-func cpuMemoryBody(cpuMemory *kubernetesprovider.CpuMemory) map[string]interface{} {
-	out := map[string]interface{}{}
-	if cpuMemory == nil {
-		return out
-	}
-	if cpuMemory.GetCpu() != "" {
-		out["cpu"] = cpuMemory.GetCpu()
-	}
-	if cpuMemory.GetMemory() != "" {
-		out["memory"] = cpuMemory.GetMemory()
-	}
-	return out
+	return nil
 }

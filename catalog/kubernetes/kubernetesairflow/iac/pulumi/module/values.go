@@ -4,6 +4,7 @@ import (
 	"strconv"
 
 	"github.com/pkg/errors"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -84,7 +85,9 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if len(persistence) > 0 {
 			redisBlock["persistence"] = persistence
 		}
-		if resources := resourcesBlock(bundled.GetResources()); resources != nil {
+		if resources, err := specprojection.KubernetesValue(bundled.GetResources()); err != nil {
+			return nil, errors.Wrap(err, "render bundled resources")
+		} else if resources != nil {
 			redisBlock["resources"] = resources
 		}
 		values["redis"] = redisBlock
@@ -102,7 +105,9 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if c.Replicas != nil {
 			apiServer["replicas"] = int(c.GetReplicas())
 		}
-		if resources := resourcesBlock(c.GetResources()); resources != nil {
+		if resources, err := specprojection.KubernetesValue(c.GetResources()); err != nil {
+			return nil, errors.Wrap(err, "render c resources")
+		} else if resources != nil {
 			apiServer["resources"] = resources
 		}
 	}
@@ -115,7 +120,9 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if c.Replicas != nil {
 			scheduler["replicas"] = int(c.GetReplicas())
 		}
-		if resources := resourcesBlock(c.GetResources()); resources != nil {
+		if resources, err := specprojection.KubernetesValue(c.GetResources()); err != nil {
+			return nil, errors.Wrap(err, "render c resources")
+		} else if resources != nil {
 			scheduler["resources"] = resources
 		}
 	}
@@ -128,7 +135,9 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if c.Replicas != nil {
 			dagProcessor["replicas"] = int(c.GetReplicas())
 		}
-		if resources := resourcesBlock(c.GetResources()); resources != nil {
+		if resources, err := specprojection.KubernetesValue(c.GetResources()); err != nil {
+			return nil, errors.Wrap(err, "render c resources")
+		} else if resources != nil {
 			dagProcessor["resources"] = resources
 		}
 	}
@@ -147,7 +156,9 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if c.GetPersistenceSize() != "" {
 			triggerer["persistence"] = map[string]interface{}{"size": c.GetPersistenceSize()}
 		}
-		if resources := resourcesBlock(c.GetResources()); resources != nil {
+		if resources, err := specprojection.KubernetesValue(c.GetResources()); err != nil {
+			return nil, errors.Wrap(err, "render c resources")
+		} else if resources != nil {
 			triggerer["resources"] = resources
 		}
 	}
@@ -163,7 +174,9 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if c.Replicas != nil {
 			workers["replicas"] = int(c.GetReplicas())
 		}
-		if resources := resourcesBlock(c.GetResources()); resources != nil {
+		if resources, err := specprojection.KubernetesValue(c.GetResources()); err != nil {
+			return nil, errors.Wrap(err, "render c resources")
+		} else if resources != nil {
 			workers["resources"] = resources
 		}
 		persistence := map[string]interface{}{}
@@ -231,7 +244,9 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if gitSync.GetKnownHosts() != "" {
 			gitSyncBlock["knownHosts"] = gitSync.GetKnownHosts()
 		}
-		if resources := resourcesBlock(gitSync.GetResources()); resources != nil {
+		if resources, err := specprojection.KubernetesValue(gitSync.GetResources()); err != nil {
+			return nil, errors.Wrap(err, "render gitsync resources")
+		} else if resources != nil {
 			gitSyncBlock["resources"] = resources
 		}
 		values["dags"] = map[string]interface{}{"gitSync": gitSyncBlock}
@@ -292,7 +307,9 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if pgb.MaxClientConnections != nil {
 			pgbouncerBlock["maxClientConn"] = int(pgb.GetMaxClientConnections())
 		}
-		if resources := resourcesBlock(pgb.GetResources()); resources != nil {
+		if resources, err := specprojection.KubernetesValue(pgb.GetResources()); err != nil {
+			return nil, errors.Wrap(err, "render pgb resources")
+		} else if resources != nil {
 			pgbouncerBlock["resources"] = resources
 		}
 		values["pgbouncer"] = pgbouncerBlock
@@ -336,8 +353,10 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if len(scheduling.GetNodeSelector()) > 0 {
 			values["nodeSelector"] = toInterfaceMap(scheduling.GetNodeSelector())
 		}
-		if len(scheduling.GetTolerations()) > 0 {
-			values["tolerations"] = tolerationsBlock(scheduling.GetTolerations())
+		if tolerations, err := specprojection.KubernetesValues(scheduling.GetTolerations()); err != nil {
+			return nil, errors.Wrap(err, "render scheduling tolerations")
+		} else if len(tolerations) > 0 {
+			values["tolerations"] = tolerations
 		}
 	}
 

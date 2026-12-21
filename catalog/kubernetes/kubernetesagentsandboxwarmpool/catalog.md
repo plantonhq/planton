@@ -1,6 +1,6 @@
 # Agent Sandbox Warm Pool
 
-Declares an agent-sandbox SandboxWarmPool: a number of sandboxes, built from one template, kept running and ready so a claim gets one in the time it takes to hand it over instead of the time it takes to start a pod. The agent-sandbox controller keeps the pool filled, gives a ready member to each claim, and replaces what it hands out. The spec is faithful to the upstream `extensions.agents.x-k8s.io/v1beta1` SandboxWarmPool (pinned to agent-sandbox v1.0.7) — this is what a product claims from, and the dial that sets how many idle sandboxes you pay for.
+Declares an agent-sandbox SandboxWarmPool: a number of sandboxes, built from one template, kept running and ready so a claim gets one in the time it takes to hand it over instead of the time it takes to start a pod. The agent-sandbox controller keeps the pool filled, gives a ready member to each claim, and replaces what it hands out. The spec is faithful to the upstream `extensions.agents.x-k8s.io/v1beta1` SandboxWarmPool (pinned to agent-sandbox v1.0.15) — this is what a product claims from, and the dial that sets how many idle sandboxes you pay for.
 
 ## What Gets Created
 

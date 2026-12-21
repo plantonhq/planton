@@ -6,6 +6,7 @@ import (
 	"github.com/pkg/errors"
 	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
 	kubernetesnatsv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesnats/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -193,7 +194,11 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		}
 		container["env"] = env
 	}
-	if resources := resourcesBlock(spec.GetResources()); resources != nil {
+	resources, err := specprojection.KubernetesValue(spec.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "render resources")
+	}
+	if resources != nil {
 		container["resources"] = resources
 	}
 	if img := imageBlock(spec.GetImages().GetNats()); img != nil {
@@ -261,8 +266,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if len(sched.GetNodeSelector()) > 0 {
 			podSpec["nodeSelector"] = stringMapToInterface(sched.GetNodeSelector())
 		}
-		if len(sched.GetTolerations()) > 0 {
-			podSpec["tolerations"] = tolerationsSlice(sched.GetTolerations())
+		tolerations, err := specprojection.KubernetesValues(sched.GetTolerations())
+		if err != nil {
+			return nil, errors.Wrap(err, "render scheduling tolerations")
+		}
+		if tolerations != nil {
+			podSpec["tolerations"] = tolerations
 		}
 		if len(podSpec) > 0 {
 			values["podTemplate"] = map[string]interface{}{

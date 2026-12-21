@@ -130,7 +130,7 @@ spec:
 | `spec.containerMode.kubernetesWorkVolume.size` | `string` | yes |  |  |
 | `spec.runner` | `KubernetesGhaRunnerScaleSetRunner` |  |  |  |
 | `spec.runner.image` | `string` |  |  |  |
-| `spec.runner.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.runner.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.proxy` | `KubernetesGhaRunnerScaleSetProxy` |  |  |  |
 | `spec.proxy.http` | `KubernetesGhaRunnerScaleSetProxyServer` |  |  |  |
 | `spec.proxy.http.url` | `string` | yes |  |  |
@@ -369,13 +369,15 @@ pin a tag on production fleets; "latest" changes under you).
 
 ### spec.runner.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the runner container — sized for the JOBS the
-fleet runs, not for the runner agent (builds inherit these
-limits). Empty = no requests/limits.
+Resource requests and limits for the runner container (cpu,
+memory, or any resource Kubernetes takes, e.g. ephemeral-storage
+or nvidia.com/gpu) — sized for the JOBS the fleet runs, not for
+the runner agent (builds inherit these limits). Empty = no
+requests/limits.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.proxy
 

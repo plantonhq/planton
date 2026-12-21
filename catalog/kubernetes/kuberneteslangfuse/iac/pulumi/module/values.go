@@ -2,7 +2,9 @@ package module
 
 import (
 	"github.com/pkg/errors"
+	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
 	kuberneteslangfusev1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kuberneteslangfuse/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 )
 
 // buildTypedValues renders the typed spec into the chart's values. The
@@ -76,21 +78,21 @@ func buildTypedValues(locals *Locals) (map[string]interface{}, error) {
 	if spec.GetAuth().GetDisablePasswordSignIn() {
 		app["auth"] = map[string]interface{}{"disableUsernamePassword": true}
 	}
-	psc, err := projected(spec.GetPodSecurityContext())
+	psc, err := specprojection.KubernetesValue(spec.GetPodSecurityContext())
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to render pod_security_context")
 	}
 	if psc != nil {
 		app["podSecurityContext"] = psc
 	}
-	csc, err := projected(spec.GetContainerSecurityContext())
+	csc, err := specprojection.KubernetesValue(spec.GetContainerSecurityContext())
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to render container_security_context")
 	}
 	if csc != nil {
 		app["securityContext"] = csc
 	}
-	dns, err := projected(spec.GetDnsConfig())
+	dns, err := specprojection.KubernetesValue(spec.GetDnsConfig())
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to render dns_config")
 	}
@@ -326,7 +328,7 @@ func blobValues(locals *Locals) map[string]interface{} {
 func componentValues(locals *Locals, component string,
 	image *kuberneteslangfusev1alpha1.KubernetesLangfuseImage,
 	replicas *int32,
-	resources map[string]interface{},
+	resources *kubernetesprovider.KubernetesCoreV1ApiResourceRequirements,
 	autoscaling *kuberneteslangfusev1alpha1.KubernetesLangfuseAutoscaling,
 	pdb *kuberneteslangfusev1alpha1.KubernetesLangfusePdb,
 	scheduling *kuberneteslangfusev1alpha1.KubernetesLangfuseScheduling,
@@ -343,8 +345,12 @@ func componentValues(locals *Locals, component string,
 	if img := imageValues(image); len(img) > 0 {
 		out["image"] = img
 	}
-	if resources != nil {
-		out["resources"] = resources
+	resourcesValues, err := specprojection.KubernetesValue(resources)
+	if err != nil {
+		return nil, errors.Wrapf(err, "failed to render %s resources", component)
+	}
+	if resourcesValues != nil {
+		out["resources"] = resourcesValues
 	}
 	if hpa := autoscaling.GetHpa(); hpa != nil {
 		h := map[string]interface{}{
@@ -386,10 +392,10 @@ func componentValues(locals *Locals, component string,
 		if len(vpa.GetControlledResources()) > 0 {
 			v["controlledResources"] = stringSlice(vpa.GetControlledResources())
 		}
-		if m := cpuMemory(vpa.GetMaxAllowed()); m != nil {
+		if m := resourceList(vpa.GetMaxAllowed()); m != nil {
 			v["maxAllowed"] = m
 		}
-		if m := cpuMemory(vpa.GetMinAllowed()); m != nil {
+		if m := resourceList(vpa.GetMinAllowed()); m != nil {
 			v["minAllowed"] = m
 		}
 		out["vpa"] = v
@@ -410,14 +416,14 @@ func componentValues(locals *Locals, component string,
 	if len(scheduling.GetNodeSelector()) > 0 {
 		pod["nodeSelector"] = stringMap(scheduling.GetNodeSelector())
 	}
-	tolerations, err := projectedList(scheduling.GetTolerations())
+	tolerations, err := specprojection.KubernetesValues(scheduling.GetTolerations())
 	if err != nil {
 		return nil, errors.Wrapf(err, "failed to render %s scheduling.tolerations", component)
 	}
 	if tolerations != nil {
 		pod["tolerations"] = tolerations
 	}
-	affinity, err := projected(scheduling.GetAffinity())
+	affinity, err := specprojection.KubernetesValue(scheduling.GetAffinity())
 	if err != nil {
 		return nil, errors.Wrapf(err, "failed to render %s scheduling.affinity", component)
 	}
@@ -426,7 +432,7 @@ func componentValues(locals *Locals, component string,
 	}
 	if len(scheduling.GetTopologySpreadConstraints()) > 0 {
 		// Kubernetes' own TopologySpreadConstraint, passed through as written.
-		constraints, err := projectedList(scheduling.GetTopologySpreadConstraints())
+		constraints, err := specprojection.KubernetesValues(scheduling.GetTopologySpreadConstraints())
 		if err != nil {
 			return nil, errors.Wrapf(err, "failed to render %s scheduling.topology_spread_constraints", component)
 		}
@@ -452,7 +458,7 @@ func componentValues(locals *Locals, component string,
 		out["deployment"] = deployment
 	}
 	setInt(out, "revisionHistoryLimit", workload.RevisionHistoryLimit)
-	hostAliases, err := projectedList(workload.GetHostAliases())
+	hostAliases, err := specprojection.KubernetesValues(workload.GetHostAliases())
 	if err != nil {
 		return nil, errors.Wrapf(err, "failed to render %s workload.host_aliases", component)
 	}
@@ -467,7 +473,7 @@ func webValues(locals *Locals) (map[string]interface{}, error) {
 	if web == nil {
 		web = &kuberneteslangfusev1alpha1.KubernetesLangfuseWeb{}
 	}
-	out, err := componentValues(locals, "web", web.GetImage(), web.Replicas, resourcesBody(web.GetResources()),
+	out, err := componentValues(locals, "web", web.GetImage(), web.Replicas, web.GetResources(),
 		web.GetAutoscaling(), web.GetPdb(), web.GetScheduling(), web.GetWorkload(), locals.WebEnv)
 	if err != nil {
 		return nil, err
@@ -503,7 +509,7 @@ func workerValues(locals *Locals) (map[string]interface{}, error) {
 	if worker == nil {
 		worker = &kuberneteslangfusev1alpha1.KubernetesLangfuseWorker{}
 	}
-	out, err := componentValues(locals, "worker", worker.GetImage(), worker.Replicas, resourcesBody(worker.GetResources()),
+	out, err := componentValues(locals, "worker", worker.GetImage(), worker.Replicas, worker.GetResources(),
 		worker.GetAutoscaling(), worker.GetPdb(), worker.GetScheduling(), worker.GetWorkload(), locals.WorkerEnv)
 	if err != nil {
 		return nil, err

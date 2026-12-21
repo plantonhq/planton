@@ -21,118 +21,6 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// **ContainerResources** specifies the CPU and memory resources for a container.
-// It allows you to define resource limits and requests to manage resource allocation and ensure optimal performance.
-type ContainerResources struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The resource limits for the container.
-	// Specify the maximum amount of CPU and memory that the container can use.
-	Limits *CpuMemory `protobuf:"bytes,1,opt,name=limits,proto3" json:"limits,omitempty"`
-	// The resource requests for the container.
-	// Specify the minimum amount of CPU and memory that the container is guaranteed.
-	Requests      *CpuMemory `protobuf:"bytes,2,opt,name=requests,proto3" json:"requests,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ContainerResources) Reset() {
-	*x = ContainerResources{}
-	mi := &file_catalog_kubernetes_kubernetes_proto_msgTypes[0]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ContainerResources) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ContainerResources) ProtoMessage() {}
-
-func (x *ContainerResources) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetes_proto_msgTypes[0]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ContainerResources.ProtoReflect.Descriptor instead.
-func (*ContainerResources) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetes_proto_rawDescGZIP(), []int{0}
-}
-
-func (x *ContainerResources) GetLimits() *CpuMemory {
-	if x != nil {
-		return x.Limits
-	}
-	return nil
-}
-
-func (x *ContainerResources) GetRequests() *CpuMemory {
-	if x != nil {
-		return x.Requests
-	}
-	return nil
-}
-
-// **CpuMemory** defines CPU and memory resource quantities for a container.
-// It is used to specify the limits and requests for CPU and memory resources.
-type CpuMemory struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Cpu           string                 `protobuf:"bytes,1,opt,name=cpu,proto3" json:"cpu,omitempty"`
-	Memory        string                 `protobuf:"bytes,2,opt,name=memory,proto3" json:"memory,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CpuMemory) Reset() {
-	*x = CpuMemory{}
-	mi := &file_catalog_kubernetes_kubernetes_proto_msgTypes[1]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CpuMemory) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CpuMemory) ProtoMessage() {}
-
-func (x *CpuMemory) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetes_proto_msgTypes[1]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CpuMemory.ProtoReflect.Descriptor instead.
-func (*CpuMemory) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetes_proto_rawDescGZIP(), []int{1}
-}
-
-func (x *CpuMemory) GetCpu() string {
-	if x != nil {
-		return x.Cpu
-	}
-	return ""
-}
-
-func (x *CpuMemory) GetMemory() string {
-	if x != nil {
-		return x.Memory
-	}
-	return ""
-}
-
 // **ContainerImage** represents the container image information.
 // It includes the repository, tag, and optional image pull secret for private registries.
 type ContainerImage struct {
@@ -149,7 +37,7 @@ type ContainerImage struct {
 
 func (x *ContainerImage) Reset() {
 	*x = ContainerImage{}
-	mi := &file_catalog_kubernetes_kubernetes_proto_msgTypes[2]
+	mi := &file_catalog_kubernetes_kubernetes_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -161,7 +49,7 @@ func (x *ContainerImage) String() string {
 func (*ContainerImage) ProtoMessage() {}
 
 func (x *ContainerImage) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetes_proto_msgTypes[2]
+	mi := &file_catalog_kubernetes_kubernetes_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -174,7 +62,7 @@ func (x *ContainerImage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerImage.ProtoReflect.Descriptor instead.
 func (*ContainerImage) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetes_proto_rawDescGZIP(), []int{2}
+	return file_catalog_kubernetes_kubernetes_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *ContainerImage) GetRepo() string {
@@ -212,7 +100,7 @@ type KubernetesSecretKey struct {
 
 func (x *KubernetesSecretKey) Reset() {
 	*x = KubernetesSecretKey{}
-	mi := &file_catalog_kubernetes_kubernetes_proto_msgTypes[3]
+	mi := &file_catalog_kubernetes_kubernetes_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -224,7 +112,7 @@ func (x *KubernetesSecretKey) String() string {
 func (*KubernetesSecretKey) ProtoMessage() {}
 
 func (x *KubernetesSecretKey) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetes_proto_msgTypes[3]
+	mi := &file_catalog_kubernetes_kubernetes_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -237,7 +125,7 @@ func (x *KubernetesSecretKey) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesSecretKey.ProtoReflect.Descriptor instead.
 func (*KubernetesSecretKey) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetes_proto_rawDescGZIP(), []int{3}
+	return file_catalog_kubernetes_kubernetes_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *KubernetesSecretKey) GetName() string {
@@ -258,13 +146,7 @@ var File_catalog_kubernetes_kubernetes_proto protoreflect.FileDescriptor
 
 const file_catalog_kubernetes_kubernetes_proto_rawDesc = "" +
 	"\n" +
-	"#catalog/kubernetes/kubernetes.proto\x12\x16dev.planton.kubernetes\"\x8e\x01\n" +
-	"\x12ContainerResources\x129\n" +
-	"\x06limits\x18\x01 \x01(\v2!.dev.planton.kubernetes.CpuMemoryR\x06limits\x12=\n" +
-	"\brequests\x18\x02 \x01(\v2!.dev.planton.kubernetes.CpuMemoryR\brequests\"5\n" +
-	"\tCpuMemory\x12\x10\n" +
-	"\x03cpu\x18\x01 \x01(\tR\x03cpu\x12\x16\n" +
-	"\x06memory\x18\x02 \x01(\tR\x06memory\"`\n" +
+	"#catalog/kubernetes/kubernetes.proto\x12\x16dev.planton.kubernetes\"`\n" +
 	"\x0eContainerImage\x12\x12\n" +
 	"\x04repo\x18\x01 \x01(\tR\x04repo\x12\x10\n" +
 	"\x03tag\x18\x02 \x01(\tR\x03tag\x12(\n" +
@@ -286,21 +168,17 @@ func file_catalog_kubernetes_kubernetes_proto_rawDescGZIP() []byte {
 	return file_catalog_kubernetes_kubernetes_proto_rawDescData
 }
 
-var file_catalog_kubernetes_kubernetes_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_catalog_kubernetes_kubernetes_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_catalog_kubernetes_kubernetes_proto_goTypes = []any{
-	(*ContainerResources)(nil),  // 0: dev.planton.kubernetes.ContainerResources
-	(*CpuMemory)(nil),           // 1: dev.planton.kubernetes.CpuMemory
-	(*ContainerImage)(nil),      // 2: dev.planton.kubernetes.ContainerImage
-	(*KubernetesSecretKey)(nil), // 3: dev.planton.kubernetes.KubernetesSecretKey
+	(*ContainerImage)(nil),      // 0: dev.planton.kubernetes.ContainerImage
+	(*KubernetesSecretKey)(nil), // 1: dev.planton.kubernetes.KubernetesSecretKey
 }
 var file_catalog_kubernetes_kubernetes_proto_depIdxs = []int32{
-	1, // 0: dev.planton.kubernetes.ContainerResources.limits:type_name -> dev.planton.kubernetes.CpuMemory
-	1, // 1: dev.planton.kubernetes.ContainerResources.requests:type_name -> dev.planton.kubernetes.CpuMemory
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	0, // [0:0] is the sub-list for method output_type
+	0, // [0:0] is the sub-list for method input_type
+	0, // [0:0] is the sub-list for extension type_name
+	0, // [0:0] is the sub-list for extension extendee
+	0, // [0:0] is the sub-list for field type_name
 }
 
 func init() { file_catalog_kubernetes_kubernetes_proto_init() }
@@ -314,7 +192,7 @@ func file_catalog_kubernetes_kubernetes_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_kubernetes_kubernetes_proto_rawDesc), len(file_catalog_kubernetes_kubernetes_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   2,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

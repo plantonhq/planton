@@ -205,13 +205,13 @@ spec:
 | `spec.service.type` | `string` |  | `ClusterIP` |  |
 | `spec.service.port` | `int32` |  | `6379` |  |
 | `spec.service.annotations` | `map<string, string>` |  |  |  |
-| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.metrics` | `KubernetesValkeyMetrics` |  |  |  |
 | `spec.metrics.enabled` | `bool` |  |  |  |
 | `spec.metrics.serviceMonitorEnabled` | `bool` |  |  |  |
 | `spec.scheduling` | `KubernetesValkeyScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.podDisruptionBudget` | `KubernetesValkeyPodDisruptionBudget` |  |  |  |
 | `spec.podDisruptionBudget.enabled` | `bool` |  |  |  |
@@ -646,14 +646,15 @@ Service annotations — the per-cloud LoadBalancer recipe surface
 
 ### spec.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for the Valkey container. Empty = no requests/limits
-(the chart default — fine for evaluation, not production). Size
+Resources for the Valkey container (cpu, memory, or any other
+resource Kubernetes takes). Empty = no requests/limits (the chart
+default — fine for evaluation, not production). Size
 memory ABOVE `config.max_memory`: Valkey needs headroom for
 replication buffers and fork-based persistence.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.metrics
 
@@ -692,11 +693,13 @@ Node selector for the pods.
 
 ### spec.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the pods.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.scheduling.priorityClassName
 

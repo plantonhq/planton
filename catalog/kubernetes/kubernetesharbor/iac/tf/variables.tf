@@ -39,14 +39,12 @@ variable "spec" {
     database = object({
       internal = optional(object({
         resources = optional(object({
-          limits = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
-          requests = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
+          limits   = optional(map(string))
+          requests = optional(map(string))
+          claims = optional(list(object({
+            name    = string
+            request = optional(string)
+          })))
         }))
         disk_size      = optional(string, "")
         storage_class  = optional(string, "")
@@ -64,14 +62,12 @@ variable "spec" {
     cache = object({
       internal = optional(object({
         resources = optional(object({
-          limits = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
-          requests = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
+          limits   = optional(map(string))
+          requests = optional(map(string))
+          claims = optional(list(object({
+            name    = string
+            request = optional(string)
+          })))
         }))
         disk_size     = optional(string, "")
         storage_class = optional(string, "")
@@ -127,14 +123,12 @@ variable "spec" {
       enabled  = optional(bool)
       replicas = optional(number)
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       disk_size            = optional(string, "")
       skip_update          = optional(bool, false)
@@ -150,53 +144,45 @@ variable "spec" {
     core = optional(object({
       replicas = optional(number)
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
     portal = optional(object({
       replicas = optional(number)
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
     registry = optional(object({
       replicas = optional(number)
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
     jobservice = optional(object({
       replicas = optional(number)
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       max_job_workers = optional(number)
       log_disk_size   = optional(string, "")
@@ -204,14 +190,12 @@ variable "spec" {
     nginx = optional(object({
       replicas = optional(number)
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
     internal_tls = optional(object({
@@ -249,11 +233,11 @@ variable "spec" {
     scheduling = optional(object({
       node_selector = optional(map(string), {})
       tolerations = optional(list(object({
-        key                = optional(string, "")
-        operator           = optional(string, "")
-        value              = optional(string, "")
-        effect             = optional(string, "")
-        toleration_seconds = optional(number)
+        key               = optional(string)
+        operator          = optional(string)
+        value             = optional(string)
+        effect            = optional(string)
+        tolerationSeconds = optional(number)
       })), [])
     }))
     helm_values = optional(string, "")

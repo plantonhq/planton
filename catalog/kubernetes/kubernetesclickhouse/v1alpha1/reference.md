@@ -87,7 +87,7 @@ spec:
 | `spec.clusterName` | `string` |  | `main` |  |
 | `spec.shards` | `int32` |  | `1` |  |
 | `spec.replicas` | `int32` |  | `1` |  |
-| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.diskSize` | `string` | yes |  |  |
 | `spec.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
 | `spec.logDiskSize` | `string` |  |  |  |
@@ -96,7 +96,7 @@ spec:
 | `spec.coordination.type` | `enum` |  |  |  |
 | `spec.coordination.keeper` | `KubernetesClickHouseManagedKeeper` |  |  |  |
 | `spec.coordination.keeper.replicas` | `int32` |  | `3` |  |
-| `spec.coordination.keeper.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.coordination.keeper.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.coordination.keeper.diskSize` | `string` |  | `10Gi` |  |
 | `spec.coordination.keeper.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
 | `spec.coordination.external` | `KubernetesClickHouseExternalCoordination` |  |  |  |
@@ -126,7 +126,7 @@ spec:
 | `spec.spreadReplicasAcrossNodes` | `bool` |  |  |  |
 | `spec.pdbMaxUnavailable` | `int32` |  | `1` |  |
 | `spec.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.serviceAnnotations` | `map<string, string>` |  |  |  |
 | `spec.stopped` | `bool` |  |  |  |
 | `spec.imagePullSecrets` | `[]string` |  |  |  |
@@ -224,15 +224,15 @@ loses that shard's data. Production: 2–3.
 
 ### spec.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for each ClickHouse host container. Empty = no
+Resources for each ClickHouse host container. Empty = no
 requests/limits (schedulable anywhere, no protection). ClickHouse
 is memory-hungry under analytical load: give production hosts at
 least 4Gi and set `max_server_memory_usage_to_ram_ratio` (via
 `settings`) if the limit is tight.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.diskSize
 
@@ -326,13 +326,13 @@ fault tolerance), 3 (production — survives one node loss), or 5
 
 ### spec.coordination.keeper.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory per Keeper pod. Keeper is deliberately light
+Resources per Keeper pod. Keeper is deliberately light
 (C++, no JVM): 100m/256Mi requests with 500m/1Gi limits carry most
 clusters. Empty = operator defaults.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.coordination.keeper.diskSize
 
@@ -612,11 +612,13 @@ Node selector for every ClickHouse host pod.
 
 ### spec.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for every ClickHouse host pod.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.serviceAnnotations
 

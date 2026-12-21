@@ -69,13 +69,13 @@ spec:
 | `spec.runnerVersion` | `string` |  | `latest` |  |
 | `spec.imageRepository` | `string` |  | `ghcr.io/plantonhq/planton/runner` |  |
 | `spec.chartVersion` | `string` |  |  |  |
-| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.build` | `KubernetesPlantonRunnerBuild` |  |  |  |
 | `spec.build.enabled` | `bool` |  |  |  |
 | `spec.build.tektonNamespace` | `string` |  |  |  |
 | `spec.build.scheduling` | `KubernetesPlantonRunnerBuildScheduling` |  |  |  |
 | `spec.build.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.build.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.build.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.build.allowPrivilegedSteps` | `bool` |  |  |  |
 | `spec.build.largestSize` | `string` |  |  |  |
 | `spec.helmValues` | `string` |  |  |  |
@@ -185,15 +185,16 @@ enrollment and are refused by the module.
 
 ### spec.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for the runner container. When omitted, the chart's own
+Resources for the runner container: cpu, memory, or any other resource
+Kubernetes takes (ephemeral-storage, nvidia.com/gpu). When omitted, the chart's own
 defaults apply (requests 100m/2Gi, limits 1/2Gi). The runner starts an
 IaC operation only when it fits under the memory limit and queues the
 rest; raise the memory limit to run more at once, and keep the memory
 request equal to it, so the node reserves what the runner counts on.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.build
 
@@ -245,12 +246,14 @@ Every listed label must match the node (e.g.
 
 ### spec.build.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations that let build pods onto tainted nodes. A toleration only
 permits; pair it with `node_selector` so builds go nowhere else.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.build.allowPrivilegedSteps
 

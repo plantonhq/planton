@@ -8,6 +8,7 @@ import (
 	"github.com/onsi/gomega"
 	kubernetes "github.com/plantonhq/planton/catalog/kubernetes"
 	"github.com/plantonhq/planton/shared"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestKubernetesTektonOperator(t *testing.T) {
@@ -43,20 +44,20 @@ var _ = ginkgo.Describe("KubernetesTektonOperator Validation Tests", func() {
 				Repo: "mirror.example.com/tektoncd/operator-webhook",
 				Tag:  "v0.81.5",
 			}
-			input.Spec.OperatorResources = &kubernetes.ContainerResources{
-				Requests: &kubernetes.CpuMemory{Cpu: "100m", Memory: "128Mi"},
-				Limits:   &kubernetes.CpuMemory{Cpu: "500m", Memory: "512Mi"},
+			input.Spec.OperatorResources = &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+				Requests: map[string]string{"cpu": "100m", "memory": "128Mi"},
+				Limits:   map[string]string{"cpu": "500m", "memory": "512Mi"},
 			}
-			input.Spec.WebhookResources = &kubernetes.ContainerResources{
-				Requests: &kubernetes.CpuMemory{Cpu: "50m", Memory: "64Mi"},
+			input.Spec.WebhookResources = &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+				Requests: map[string]string{"cpu": "50m", "memory": "64Mi"},
 			}
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
 		})
 
 		ginkgo.It("scheduling and pull secrets should be valid", func() {
 			input.Spec.NodeSelector = map[string]string{"role": "platform"}
-			input.Spec.Tolerations = []*kubernetes.WorkloadToleration{
-				{Key: "platform", Operator: "Exists", Effect: "NoSchedule"},
+			input.Spec.Tolerations = []*kubernetes.KubernetesCoreV1ApiToleration{
+				{Key: "platform", Operator: proto.String("Exists"), Effect: proto.String("NoSchedule")},
 			}
 			input.Spec.ImagePullSecrets = []string{"mirror-pull"}
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())

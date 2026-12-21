@@ -171,18 +171,19 @@ type KubernetesMetricsServerSpec struct {
 	// verifies when calling the APIService) is provisioned.
 	Tls *KubernetesMetricsServerTls `protobuf:"bytes,10,opt,name=tls,proto3" json:"tls,omitempty"`
 	// *
-	// Container CPU/memory requests and limits. Chart default: requests
+	// Container requests and limits: cpu, memory, and any other resource
+	// Kubernetes takes. Chart default: requests
 	// cpu=100m memory=200Mi, no limits — upstream's envelope for clusters
 	// up to 100 nodes (≤70 pods/node). Beyond 100 nodes, upstream guidance
 	// is +1m CPU and +2Mi memory per additional node.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,11,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,11,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Node selector for the metrics-server pods.
 	NodeSelector map[string]string `protobuf:"bytes,12,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the metrics-server pods (e.g. to run on control-plane
 	// nodes).
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,13,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,13,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// PriorityClass for the metrics-server pods. Chart default:
 	// system-cluster-critical — the metrics pipeline should outlive workload
@@ -313,7 +314,7 @@ func (x *KubernetesMetricsServerSpec) GetTls() *KubernetesMetricsServerTls {
 	return nil
 }
 
-func (x *KubernetesMetricsServerSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesMetricsServerSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -327,7 +328,7 @@ func (x *KubernetesMetricsServerSpec) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesMetricsServerSpec) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesMetricsServerSpec) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -668,7 +669,7 @@ var File_catalog_kubernetes_kubernetesmetricsserver_v1alpha1_spec_proto protoref
 
 const file_catalog_kubernetes_kubernetesmetricsserver_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	">catalog/kubernetes/kubernetesmetricsserver/v1alpha1/spec.proto\x127dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a,catalog/kubernetes/cert_manager_issuer.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x88\x0e\n" +
+	">catalog/kubernetes/kubernetesmetricsserver/v1alpha1/spec.proto\x127dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a,catalog/kubernetes/cert_manager_issuer.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xa8\x0e\n" +
 	"\x1bKubernetesMetricsServerSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
@@ -683,10 +684,10 @@ const file_catalog_kubernetes_kubernetesmetricsserver_v1alpha1_spec_proto_rawDes
 	"\vapi_service\x18\t \x01(\v2Z.dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1.KubernetesMetricsServerApiServiceR\n" +
 	"apiService\x12e\n" +
 	"\x03tls\x18\n" +
-	" \x01(\v2S.dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1.KubernetesMetricsServerTlsR\x03tls\x12H\n" +
-	"\tresources\x18\v \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12\x8b\x01\n" +
-	"\rnode_selector\x18\f \x03(\v2f.dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1.KubernetesMetricsServerSpec.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\r \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12P\n" +
+	" \x01(\v2S.dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1.KubernetesMetricsServerTlsR\x03tls\x12]\n" +
+	"\tresources\x18\v \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12\x8b\x01\n" +
+	"\rnode_selector\x18\f \x03(\v2f.dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1.KubernetesMetricsServerSpec.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\r \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12P\n" +
 	"\x13priority_class_name\x18\x0e \x01(\tB\x1b\x8a\xa6\x1d\x17system-cluster-criticalH\x03R\x11priorityClassName\x88\x01\x01\x122\n" +
 	"\x15pod_disruption_budget\x18\x0f \x01(\bR\x13podDisruptionBudget\x12z\n" +
 	"\n" +
@@ -762,17 +763,17 @@ var file_catalog_kubernetes_kubernetesmetricsserver_v1alpha1_spec_proto_goTypes 
 	nil,                                       // 6: dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1.KubernetesMetricsServerSpec.NodeSelectorEntry
 	nil,                                       // 7: dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1.KubernetesMetricsServerPrometheus.ServiceMonitorLabelsEntry
 	(*v1.StringValueOrRef)(nil),               // 8: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),     // 9: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),     // 10: dev.planton.kubernetes.WorkloadToleration
-	(*kubernetes.CertManagerIssuerRef)(nil),   // 11: dev.planton.kubernetes.CertManagerIssuerRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 9: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 10: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	(*kubernetes.CertManagerIssuerRef)(nil),                    // 11: dev.planton.kubernetes.CertManagerIssuerRef
 }
 var file_catalog_kubernetes_kubernetesmetricsserver_v1alpha1_spec_proto_depIdxs = []int32{
 	8,  // 0: dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1.KubernetesMetricsServerSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	2,  // 1: dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1.KubernetesMetricsServerSpec.api_service:type_name -> dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1.KubernetesMetricsServerApiService
 	3,  // 2: dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1.KubernetesMetricsServerSpec.tls:type_name -> dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1.KubernetesMetricsServerTls
-	9,  // 3: dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1.KubernetesMetricsServerSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	9,  // 3: dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1.KubernetesMetricsServerSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	6,  // 4: dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1.KubernetesMetricsServerSpec.node_selector:type_name -> dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1.KubernetesMetricsServerSpec.NodeSelectorEntry
-	10, // 5: dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1.KubernetesMetricsServerSpec.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	10, // 5: dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1.KubernetesMetricsServerSpec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	4,  // 6: dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1.KubernetesMetricsServerSpec.prometheus:type_name -> dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1.KubernetesMetricsServerPrometheus
 	5,  // 7: dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1.KubernetesMetricsServerSpec.image:type_name -> dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1.KubernetesMetricsServerImage
 	0,  // 8: dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1.KubernetesMetricsServerTls.type:type_name -> dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1.KubernetesMetricsServerTlsType

@@ -3,9 +3,8 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/workload_identity.proto";
-import "catalog/kubernetes/workload_pod.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -139,10 +138,10 @@ message KubernetesExternalSecretsOperatorSpec {
   ];
 
   /**
-   * Controller container CPU/memory requests and limits. Empty = chart
+   * Controller container resource requests and limits. Empty = chart
    * defaults (no explicit resources).
    */
-  dev.planton.kubernetes.ContainerResources resources = 12;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 12;
 
   /**
    * Binds the CONTROLLER ServiceAccount to a cloud identity for keyless
@@ -166,7 +165,7 @@ message KubernetesExternalSecretsOperatorSpec {
    * their own chart defaults; set component-level tolerations via
    * helm_values when they must differ).
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 15;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 15;
 
   /**
    * PriorityClass for the controller pod.
@@ -293,9 +292,9 @@ message KubernetesExternalSecretsOperatorWebhook {
   ];
 
   /**
-   * Webhook container CPU/memory requests and limits.
+   * Webhook container resource requests and limits.
    */
-  dev.planton.kubernetes.ContainerResources resources = 3;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 3;
 }
 
 /**
@@ -319,7 +318,7 @@ message KubernetesExternalSecretsOperatorCertController {
   ];
 
   /**
-   * cert-controller container CPU/memory requests and limits.
+   * cert-controller container resource requests and limits.
    */
-  dev.planton.kubernetes.ContainerResources resources = 3;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 3;
 }

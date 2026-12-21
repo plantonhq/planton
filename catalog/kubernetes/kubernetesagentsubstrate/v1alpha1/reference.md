@@ -318,7 +318,7 @@ spec:
 | `spec.database.bundled` | `KubernetesAgentSubstrateBundledDatabase` |  |  |  |
 | `spec.database.bundled.storageClass` | `string` |  |  |  |
 | `spec.database.bundled.volumeSize` | `string` |  | `500Gi` |  |
-| `spec.database.bundled.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.database.bundled.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.database.external` | `KubernetesAgentSubstrateExternalDatabase` |  |  |  |
 | `spec.database.external.readWriteConnectionString` | `KubernetesAgentSubstrateSecretKeyRef` | yes |  |  |
 | `spec.database.external.readWriteConnectionString.name` | `string \| valueFrom` | yes |  | KubernetesSecret (`status.outputs.secret_name`) |
@@ -361,7 +361,7 @@ spec:
 | `spec.storage.snapshotPrefix` | `string` |  |  |  |
 | `spec.apiServer` | `KubernetesAgentSubstrateApiServer` |  |  |  |
 | `spec.apiServer.replicas` | `int32` |  | `2` |  |
-| `spec.apiServer.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.apiServer.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.apiServer.logLevel` | `enum` |  |  |  |
 | `spec.apiServer.authorization` | `KubernetesAgentSubstrateAuthorization` |  |  |  |
 | `spec.apiServer.authorization.bootstrapOwners` | `[]string` |  |  |  |
@@ -372,14 +372,14 @@ spec:
 | `spec.apiServer.drainTimeout` | `string` |  | `15s` |  |
 | `spec.apiServer.templateResyncInterval` | `string` |  | `20s` |  |
 | `spec.controller` | `KubernetesAgentSubstrateController` |  |  |  |
-| `spec.controller.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.controller.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.controller.logLevel` | `enum` |  |  |  |
 | `spec.controller.workerSyncConcurrency` | `int32` |  | `2` |  |
 | `spec.nodeAgent` | `KubernetesAgentSubstrateNodeAgent` |  |  |  |
-| `spec.nodeAgent.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.nodeAgent.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.nodeAgent.logLevel` | `enum` |  |  |  |
 | `spec.nodeAgent.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.nodeAgent.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.nodeAgent.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.nodeAgent.actorStatsPollInterval` | `string` |  | `1m` |  |
 | `spec.nodeAgent.drainDelay` | `string` |  | `0s` |  |
 | `spec.nodeAgent.drainTimeout` | `string` |  | `5m` |  |
@@ -419,7 +419,7 @@ spec:
 | `spec.router` | `KubernetesAgentSubstrateRouter` |  |  |  |
 | `spec.router.dataplane` | `enum` |  |  |  |
 | `spec.router.replicas` | `int32` |  | `1` |  |
-| `spec.router.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.router.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.router.logLevel` | `enum` |  |  |  |
 | `spec.router.allowedClientSpiffeIds` | `[]string` |  |  |  |
 | `spec.router.routeTimeout` | `string` |  | `5m` |  |
@@ -439,7 +439,7 @@ spec:
 | `spec.egress.credentialProvider.kubernetesSecrets.grants` | `[]KubernetesAgentSubstrateNamespaceGrant` |  |  |  |
 | `spec.egress.credentialProvider.kubernetesSecrets.grants[].atespace` | `string` | yes |  |  |
 | `spec.egress.credentialProvider.kubernetesSecrets.grants[].allowedNamespaces` | `[]string` | yes |  |  |
-| `spec.egress.credentialProvider.kubernetesSecrets.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.egress.credentialProvider.kubernetesSecrets.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.egress.credentialProvider.kubernetesSecrets.logLevel` | `enum` |  |  |  |
 | `spec.egress.credentialProvider.kubernetesSecrets.kubeApiQps` | `double` |  | `50` |  |
 | `spec.egress.credentialProvider.kubernetesSecrets.kubeApiBurst` | `int32` |  | `100` |  |
@@ -448,7 +448,7 @@ spec:
 | `spec.egress.credentialProvider.external.name` | `string` | yes |  |  |
 | `spec.egress.credentialProvider.external.address` | `string` | yes |  |  |
 | `spec.egress.replicas` | `int32` |  | `1` |  |
-| `spec.egress.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.egress.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.egress.logLevel` | `enum` |  |  |  |
 | `spec.egress.policyCacheTtl` | `string` |  | `10s` |  |
 | `spec.egress.interceptCertificateTtl` | `string` |  | `15m` |  |
@@ -459,7 +459,7 @@ spec:
 | `spec.egress.additionalExtProcService.port` | `int32` |  |  |  |
 | `spec.egress.drainDelay` | `string` |  | `13s` |  |
 | `spec.podCertificates` | `KubernetesAgentSubstratePodCertificates` |  |  |  |
-| `spec.podCertificates.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.podCertificates.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.podCertificates.workersPerSigner` | `int32` |  | `1` |  |
 | `spec.podCertificates.kubeApiQps` | `double` |  |  |  |
 | `spec.podCertificates.kubeApiBurst` | `int32` |  |  |  |
@@ -483,7 +483,7 @@ spec:
 | `spec.previewGates` | `[]string` |  |  |  |
 | `spec.identityServer` | `KubernetesAgentSubstrateIdentityServer` |  |  |  |
 | `spec.identityServer.replicas` | `int32` |  | `2` |  |
-| `spec.identityServer.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.identityServer.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.identityServer.logLevel` | `enum` |  |  |  |
 | `spec.identityServer.drainGrace` | `string` |  | `5s` |  |
 
@@ -682,13 +682,13 @@ install: a volume claim template cannot change.
 
 ### spec.database.bundled.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Resources for the database container. Empty = upstream's (2 CPUs and 1Gi
 requested; 16 CPUs and 2Gi limits), or size10's. Not settable with
 cluster_size size10, whose postgresql.conf assumes its own sizing.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.database.external
 
@@ -1074,12 +1074,12 @@ keeps all but one up during node drains.
 
 ### spec.apiServer.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Resources for the API server container. Empty = none set (upstream's
 manifest sets none).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.apiServer.logLevel
 
@@ -1196,11 +1196,11 @@ The controller (`ate-controller`).
 
 ### spec.controller.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Resources for the controller container. Empty = none set.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.controller.logLevel
 
@@ -1233,11 +1233,11 @@ nodes.
 
 ### spec.nodeAgent.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Resources for the node agent container. Empty = none set.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.nodeAgent.logLevel
 
@@ -1262,12 +1262,14 @@ a pod per node).
 
 ### spec.nodeAgent.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the node agent, beyond upstream's own (any
 `ate.dev/sandboxClass` taint, the taint worker nodes carry).
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.nodeAgent.actorStatsPollInterval
 
@@ -1622,11 +1624,11 @@ Router pods; requests spread across them.
 
 ### spec.router.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Resources for the router container. Empty = none set.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.router.logLevel
 
@@ -1809,11 +1811,11 @@ Namespaces whose Secrets its actors may have injected.
 
 ### spec.egress.credentialProvider.kubernetesSecrets.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Resources for the provider container. Empty = none set.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.egress.credentialProvider.kubernetesSecrets.logLevel
 
@@ -1896,12 +1898,12 @@ Gateway pods.
 
 ### spec.egress.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Resources for the gateway's policy container (ext-proc). Empty = none
 set.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.egress.logLevel
 
@@ -1998,11 +2000,11 @@ certificates.
 
 ### spec.podCertificates.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Resources for the controller container. Empty = none set.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.podCertificates.workersPerSigner
 
@@ -2250,11 +2252,11 @@ node drains.
 
 ### spec.identityServer.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Resources for the identity server container. Empty = none set.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.identityServer.logLevel
 

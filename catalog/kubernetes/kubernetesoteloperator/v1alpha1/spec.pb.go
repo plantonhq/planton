@@ -123,9 +123,10 @@ type KubernetesOtelOperatorSpec struct {
 	// election picks one active reconciler).
 	Replicas *int32 `protobuf:"varint,7,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// CPU and memory for the operator container. Empty = the chart
-	// defaults.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,8,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Compute resources for the operator container: cpu, memory, or any
+	// other resource name Kubernetes takes (ephemeral-storage,
+	// nvidia.com/gpu). Empty = the chart defaults.
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,8,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Render a ServiceMonitor for Prometheus discovery of the operator's
 	// own metrics. Requires the monitoring.coreos.com CRDs on the
@@ -233,7 +234,7 @@ func (x *KubernetesOtelOperatorSpec) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesOtelOperatorSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesOtelOperatorSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -469,7 +470,7 @@ type KubernetesOtelOperatorScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the operator pods.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Priority class name for the operator pods.
 	PriorityClassName string `protobuf:"bytes,3,opt,name=priority_class_name,json=priorityClassName,proto3" json:"priority_class_name,omitempty"`
@@ -514,7 +515,7 @@ func (x *KubernetesOtelOperatorScheduling) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesOtelOperatorScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesOtelOperatorScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -532,15 +533,15 @@ var File_catalog_kubernetes_kubernetesoteloperator_v1alpha1_spec_proto protorefl
 
 const file_catalog_kubernetes_kubernetesoteloperator_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"=catalog/kubernetes/kubernetesoteloperator/v1alpha1/spec.proto\x126dev.planton.kubernetes.kubernetesoteloperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x8d\b\n" +
+	"=catalog/kubernetes/kubernetesoteloperator/v1alpha1/spec.proto\x126dev.planton.kubernetes.kubernetesoteloperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xa2\b\n" +
 	"\x1aKubernetesOtelOperatorSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x125\n" +
 	"\rchart_version\x18\x03 \x01(\tB\v\x8a\xa6\x1d\a0.120.0H\x00R\fchartVersion\x88\x01\x01\x12o\n" +
 	"\awebhook\x18\x05 \x01(\v2U.dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorWebhookR\awebhook\x126\n" +
 	"\x17default_collector_image\x18\x06 \x01(\tR\x15defaultCollectorImage\x12-\n" +
-	"\breplicas\x18\a \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\b \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x126\n" +
+	"\breplicas\x18\a \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\b \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x126\n" +
 	"\x17service_monitor_enabled\x18\t \x01(\bR\x15serviceMonitorEnabled\x12%\n" +
 	"\x0eimage_registry\x18\n" +
 	" \x01(\tR\rimageRegistry\x12x\n" +
@@ -564,10 +565,10 @@ const file_catalog_kubernetes_kubernetesoteloperator_v1alpha1_spec_proto_rawDesc
 	"issuer_ref\x18\x01 \x01(\v2W.dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorIssuerRefR\tissuerRef\"o\n" +
 	"\x1fKubernetesOtelOperatorIssuerRef\x120\n" +
 	"\x04kind\x18\x01 \x01(\tB\x1c\xbaH\x19r\x17R\x06IssuerR\rClusterIssuerR\x04kind\x12\x1a\n" +
-	"\x04name\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04name\"\xf3\x02\n" +
+	"\x04name\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04name\"\xfe\x02\n" +
 	" KubernetesOtelOperatorScheduling\x12\x8f\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2j.dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12.\n" +
+	"\rnode_selector\x18\x01 \x03(\v2j.dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12.\n" +
 	"\x13priority_class_name\x18\x03 \x01(\tR\x11priorityClassName\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -588,25 +589,25 @@ func file_catalog_kubernetes_kubernetesoteloperator_v1alpha1_spec_proto_rawDescG
 
 var file_catalog_kubernetes_kubernetesoteloperator_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_catalog_kubernetes_kubernetesoteloperator_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesOtelOperatorSpec)(nil),       // 0: dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorSpec
-	(*KubernetesOtelOperatorCrds)(nil),       // 1: dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorCrds
-	(*KubernetesOtelOperatorWebhook)(nil),    // 2: dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorWebhook
-	(*KubernetesOtelOperatorIssuerRef)(nil),  // 3: dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorIssuerRef
-	(*KubernetesOtelOperatorScheduling)(nil), // 4: dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorScheduling
-	nil,                                      // 5: dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),              // 6: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),    // 7: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),    // 8: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesOtelOperatorSpec)(nil),                         // 0: dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorSpec
+	(*KubernetesOtelOperatorCrds)(nil),                         // 1: dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorCrds
+	(*KubernetesOtelOperatorWebhook)(nil),                      // 2: dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorWebhook
+	(*KubernetesOtelOperatorIssuerRef)(nil),                    // 3: dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorIssuerRef
+	(*KubernetesOtelOperatorScheduling)(nil),                   // 4: dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorScheduling
+	nil,                                                        // 5: dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),                                // 6: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 7: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 8: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesoteloperator_v1alpha1_spec_proto_depIdxs = []int32{
 	6, // 0: dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	2, // 1: dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorSpec.webhook:type_name -> dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorWebhook
-	7, // 2: dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	7, // 2: dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	4, // 3: dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorSpec.scheduling:type_name -> dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorScheduling
 	1, // 4: dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorSpec.crds:type_name -> dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorCrds
 	3, // 5: dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorWebhook.issuer_ref:type_name -> dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorIssuerRef
 	5, // 6: dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorScheduling.NodeSelectorEntry
-	8, // 7: dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	8, // 7: dev.planton.kubernetes.kubernetesoteloperator.v1alpha1.KubernetesOtelOperatorScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	8, // [8:8] is the sub-list for method output_type
 	8, // [8:8] is the sub-list for method input_type
 	8, // [8:8] is the sub-list for extension type_name

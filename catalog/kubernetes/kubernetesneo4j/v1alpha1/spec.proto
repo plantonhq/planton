@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesneo4j.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -106,9 +105,11 @@ message KubernetesNeo4jSpec {
 
   /**
    * Container resources. Chart minimum: 500m CPU / 2Gi memory —
-   * the chart REJECTS installs below its floor.
+   * the chart REJECTS installs below its floor. The chart builds the
+   * container's requests from cpu and memory alone; limits and claims
+   * take any resource Kubernetes takes (a GPU, ephemeral-storage).
    */
-  dev.planton.kubernetes.ContainerResources resources = 8;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 8;
 
   /**
    * Data volume. Empty = a 10Gi PVC on the cluster's default
@@ -341,7 +342,7 @@ message KubernetesNeo4jScheduling {
   /**
    * Tolerations for the server pod.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 2;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
 
   /**
    * Pod anti-affinity against other Neo4j pods. Chart default: true

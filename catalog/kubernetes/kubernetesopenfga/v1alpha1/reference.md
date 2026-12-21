@@ -191,7 +191,7 @@ spec:
 | `spec.tuning.checkQueryCache.limit` | `int32` |  |  |  |
 | `spec.tuning.checkQueryCache.ttl` | `string` |  |  |  |
 | `spec.tuning.experimentals` | `[]string` |  |  |  |
-| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.hpa` | `KubernetesOpenFgaHpa` |  |  |  |
 | `spec.hpa.enabled` | `bool` |  |  |  |
 | `spec.hpa.minReplicas` | `int32` |  | `1` |  |
@@ -200,7 +200,7 @@ spec:
 | `spec.hpa.targetMemoryUtilizationPercent` | `int32` |  | `80` |  |
 | `spec.scheduling` | `KubernetesOpenFgaScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.serviceAccountAnnotations` | `map<string, string>` |  |  |  |
 | `spec.helmValues` | `string` |  |  |  |
 
@@ -742,13 +742,14 @@ the defaults unless you re-list them.
 
 ### spec.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the server container. The chart ships NO
-defaults at all; these are modest laboratory defaults — size
-real installs to check volume.
+Resources for the server container (cpu, memory, and any other
+resource Kubernetes takes). The chart ships NO defaults at all;
+these are modest laboratory defaults — size real installs to check
+volume.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.hpa
 
@@ -819,11 +820,13 @@ Schedule onto nodes carrying these labels.
 
 ### spec.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for tainted nodes.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.serviceAccountAnnotations
 

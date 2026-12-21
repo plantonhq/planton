@@ -113,7 +113,7 @@ resource "kubernetes_cron_job_v1" "backup" {
                 operator           = try(coalesce(toleration.value.operator), "") != "" ? toleration.value.operator : null
                 value              = try(coalesce(toleration.value.value), "") != "" ? toleration.value.value : null
                 effect             = try(coalesce(toleration.value.effect), "") != "" ? toleration.value.effect : null
-                toleration_seconds = try(toleration.value.toleration_seconds, null)
+                toleration_seconds = try(toleration.value.tolerationSeconds, null)
               }
             }
 
@@ -324,7 +324,7 @@ resource "kubernetes_job_v1" "restore" {
             operator           = try(coalesce(toleration.value.operator), "") != "" ? toleration.value.operator : null
             value              = try(coalesce(toleration.value.value), "") != "" ? toleration.value.value : null
             effect             = try(coalesce(toleration.value.effect), "") != "" ? toleration.value.effect : null
-            toleration_seconds = try(toleration.value.toleration_seconds, null)
+            toleration_seconds = try(toleration.value.tolerationSeconds, null)
           }
         }
 

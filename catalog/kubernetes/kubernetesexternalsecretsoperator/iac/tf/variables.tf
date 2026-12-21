@@ -29,14 +29,13 @@ variable "spec" {
     scoped_rbac      = optional(bool, false)
     log_level        = optional(string)
     resources = optional(object({
-      limits = optional(object({
-        cpu    = optional(string, "")
-        memory = optional(string, "")
-      }))
-      requests = optional(object({
-        cpu    = optional(string, "")
-        memory = optional(string, "")
-      }))
+      limits   = optional(map(string))
+      requests = optional(map(string))
+      # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+      claims = optional(list(object({
+        name    = string
+        request = optional(string)
+      })))
     }))
     workload_identity = optional(object({
       gke = optional(object({
@@ -52,11 +51,11 @@ variable "spec" {
     }))
     node_selector = optional(map(string), {})
     tolerations = optional(list(object({
-      key                = optional(string, "")
-      operator           = optional(string, "")
-      value              = optional(string, "")
-      effect             = optional(string, "")
-      toleration_seconds = optional(number)
+      key               = optional(string)
+      operator          = optional(string)
+      value             = optional(string)
+      effect            = optional(string)
+      tolerationSeconds = optional(number)
     })), [])
     priority_class_name   = optional(string, "")
     pod_disruption_budget = optional(bool, false)
@@ -69,28 +68,26 @@ variable "spec" {
       enabled  = optional(bool)
       replicas = optional(number)
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
     cert_controller = optional(object({
       enabled  = optional(bool)
       replicas = optional(number)
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
     image_repository = optional(string, "")

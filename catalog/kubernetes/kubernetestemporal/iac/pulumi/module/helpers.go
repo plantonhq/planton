@@ -6,39 +6,6 @@ import (
 	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
 )
 
-// resourcesBlock renders a ContainerResources into the chart's resources
-// shape (nil when nothing is declared).
-func resourcesBlock(r *kubernetesprovider.ContainerResources) map[string]interface{} {
-	if r == nil {
-		return nil
-	}
-	resources := map[string]interface{}{}
-	if q := r.GetRequests(); q != nil && (q.GetCpu() != "" || q.GetMemory() != "") {
-		requests := map[string]interface{}{}
-		if q.GetCpu() != "" {
-			requests["cpu"] = q.GetCpu()
-		}
-		if q.GetMemory() != "" {
-			requests["memory"] = q.GetMemory()
-		}
-		resources["requests"] = requests
-	}
-	if l := r.GetLimits(); l != nil && (l.GetCpu() != "" || l.GetMemory() != "") {
-		limits := map[string]interface{}{}
-		if l.GetCpu() != "" {
-			limits["cpu"] = l.GetCpu()
-		}
-		if l.GetMemory() != "" {
-			limits["memory"] = l.GetMemory()
-		}
-		resources["limits"] = limits
-	}
-	if len(resources) == 0 {
-		return nil
-	}
-	return resources
-}
-
 // imageBlock renders a ContainerImage override into the chart's per-
 // component image shape ({repository, tag} — the chart's images are the
 // COMBINED form: the repository value may carry a registry host). Nil
@@ -70,32 +37,6 @@ func mergeInto(dst, src map[string]interface{}) {
 	for k, v := range src {
 		dst[k] = v
 	}
-}
-
-// tolerationsSlice renders the shared WorkloadToleration list into the
-// chart's tolerations shape.
-func tolerationsSlice(tolerations []*kubernetesprovider.WorkloadToleration) []interface{} {
-	out := make([]interface{}, 0, len(tolerations))
-	for _, t := range tolerations {
-		tol := map[string]interface{}{}
-		if t.GetKey() != "" {
-			tol["key"] = t.GetKey()
-		}
-		if t.GetOperator() != "" {
-			tol["operator"] = t.GetOperator()
-		}
-		if t.GetValue() != "" {
-			tol["value"] = t.GetValue()
-		}
-		if t.GetEffect() != "" {
-			tol["effect"] = t.GetEffect()
-		}
-		if t.TolerationSeconds != nil {
-			tol["tolerationSeconds"] = t.GetTolerationSeconds()
-		}
-		out = append(out, tol)
-	}
-	return out
 }
 
 // mergeMaps deep-merges b over a with Helm's `-f` semantics: nested maps

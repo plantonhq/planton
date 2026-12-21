@@ -313,10 +313,12 @@ type KubernetesJupyterHubHub struct {
 	// abandonment better than logout does.
 	ShutdownOnLogout bool `protobuf:"varint,6,opt,name=shutdown_on_logout,json=shutdownOnLogout,proto3" json:"shutdown_on_logout,omitempty"`
 	// *
-	// CPU/memory for the hub container. Empty = the chart's defaults
+	// Resource requests and limits for the hub container: cpu, memory,
+	// or any resource Kubernetes takes (e.g. ephemeral-storage).
+	// Empty = the chart's defaults
 	// (no requests). The hub is light — 512Mi/0.5cpu carries hundreds
 	// of users.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,7,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,7,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -393,7 +395,7 @@ func (x *KubernetesJupyterHubHub) GetShutdownOnLogout() bool {
 	return false
 }
 
-func (x *KubernetesJupyterHubHub) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesJupyterHubHub) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1577,9 +1579,11 @@ type KubernetesJupyterHubProxy struct {
 	// static IPs) when `service_type` is LoadBalancer.
 	ServiceAnnotations map[string]string `protobuf:"bytes,2,rep,name=service_annotations,json=serviceAnnotations,proto3" json:"service_annotations,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
-	// CPU/memory for the CHP container. Empty = the chart's defaults
+	// Resource requests and limits for the CHP container: cpu, memory,
+	// or any resource Kubernetes takes (e.g. ephemeral-storage).
+	// Empty = the chart's defaults
 	// (no requests).
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1628,7 +1632,7 @@ func (x *KubernetesJupyterHubProxy) GetServiceAnnotations() map[string]string {
 	return nil
 }
 
-func (x *KubernetesJupyterHubProxy) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesJupyterHubProxy) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -2498,7 +2502,7 @@ var File_catalog_kubernetes_kubernetesjupyterhub_v1alpha1_spec_proto protoreflec
 
 const file_catalog_kubernetes_kubernetesjupyterhub_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	";catalog/kubernetes/kubernetesjupyterhub/v1alpha1/spec.proto\x124dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x87\t\n" +
+	";catalog/kubernetes/kubernetesjupyterhub/v1alpha1/spec.proto\x124dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x87\t\n" +
 	"\x18KubernetesJupyterHubSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x123\n" +
@@ -2519,15 +2523,15 @@ const file_catalog_kubernetes_kubernetesjupyterhub_v1alpha1_spec_proto_rawDesc =
 	"\vhelm_values\x18\f \x01(\tR\n" +
 	"helmValuesB\x10\n" +
 	"\x0e_chart_versionB\x19\n" +
-	"\x17_network_policy_enabled\"\xcb\x06\n" +
+	"\x17_network_policy_enabled\"\xe0\x06\n" +
 	"\x17KubernetesJupyterHubHub\x12n\n" +
 	"\bdatabase\x18\x01 \x01(\v2R.dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubDatabaseR\bdatabase\x12H\n" +
 	"\x16concurrent_spawn_limit\x18\x02 \x01(\x05B\r\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x0264H\x00R\x14concurrentSpawnLimit\x88\x01\x01\x12<\n" +
 	"\x13active_server_limit\x18\x03 \x01(\x05B\a\xbaH\x04\x1a\x02(\x01H\x01R\x11activeServerLimit\x88\x01\x01\x12.\n" +
 	"\x13allow_named_servers\x18\x04 \x01(\bR\x11allowNamedServers\x12J\n" +
 	"\x1bnamed_server_limit_per_user\x18\x05 \x01(\x05B\a\xbaH\x04\x1a\x02(\x01H\x02R\x17namedServerLimitPerUser\x88\x01\x01\x12,\n" +
-	"\x12shutdown_on_logout\x18\x06 \x01(\bR\x10shutdownOnLogout\x12H\n" +
-	"\tresources\x18\a \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources:\xf0\x01\xbaH\xec\x01\x1a\xe9\x01\n" +
+	"\x12shutdown_on_logout\x18\x06 \x01(\bR\x10shutdownOnLogout\x12]\n" +
+	"\tresources\x18\a \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources:\xf0\x01\xbaH\xec\x01\x1a\xe9\x01\n" +
 	"*hub.named_server_limit_needs_named_servers\x12wnamed_server_limit_per_user only applies when allow_named_servers is true — enable named servers or remove the limit.\x1aB!has(this.named_server_limit_per_user) || this.allow_named_serversB\x19\n" +
 	"\x17_concurrent_spawn_limitB\x16\n" +
 	"\x14_active_server_limitB\x1e\n" +
@@ -2620,11 +2624,11 @@ const file_catalog_kubernetes_kubernetesjupyterhub_v1alpha1_spec_proto_rawDesc =
 	"secretName\x12y\n" +
 	"\n" +
 	"secret_key\x18\x02 \x01(\tBU\x8a\xa6\x1d\bpassword\xaa\xa6\x1dEKey NAME within an existing Secret (a reference), not secret materialH\x00R\tsecretKey\x88\x01\x01B\r\n" +
-	"\v_secret_key\"\xb7\x03\n" +
+	"\v_secret_key\"\xcc\x03\n" +
 	"\x19KubernetesJupyterHubProxy\x12]\n" +
 	"\fservice_type\x18\x01 \x01(\tB5\xbaH%r#R\tClusterIPR\fLoadBalancerR\bNodePort\x8a\xa6\x1d\tClusterIPH\x00R\vserviceType\x88\x01\x01\x12\x98\x01\n" +
-	"\x13service_annotations\x18\x02 \x03(\v2g.dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubProxy.ServiceAnnotationsEntryR\x12serviceAnnotations\x12H\n" +
-	"\tresources\x18\x03 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x1aE\n" +
+	"\x13service_annotations\x18\x02 \x03(\v2g.dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubProxy.ServiceAnnotationsEntryR\x12serviceAnnotations\x12]\n" +
+	"\tresources\x18\x03 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x1aE\n" +
 	"\x17ServiceAnnotationsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x0f\n" +
@@ -2722,38 +2726,38 @@ func file_catalog_kubernetes_kubernetesjupyterhub_v1alpha1_spec_proto_rawDescGZI
 
 var file_catalog_kubernetes_kubernetesjupyterhub_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
 var file_catalog_kubernetes_kubernetesjupyterhub_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesJupyterHubSpec)(nil),                // 0: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubSpec
-	(*KubernetesJupyterHubHub)(nil),                 // 1: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubHub
-	(*KubernetesJupyterHubDatabase)(nil),            // 2: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubDatabase
-	(*KubernetesJupyterHubSqlitePvc)(nil),           // 3: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubSqlitePvc
-	(*KubernetesJupyterHubPostgres)(nil),            // 4: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubPostgres
-	(*KubernetesJupyterHubMysql)(nil),               // 5: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubMysql
-	(*KubernetesJupyterHubPasswordSecret)(nil),      // 6: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubPasswordSecret
-	(*KubernetesJupyterHubMysqlPasswordSecret)(nil), // 7: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubMysqlPasswordSecret
-	(*KubernetesJupyterHubAuth)(nil),                // 8: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubAuth
-	(*KubernetesJupyterHubDummyAuth)(nil),           // 9: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubDummyAuth
-	(*KubernetesJupyterHubNativeAuth)(nil),          // 10: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubNativeAuth
-	(*KubernetesJupyterHubGithubAuth)(nil),          // 11: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubGithubAuth
-	(*KubernetesJupyterHubGoogleAuth)(nil),          // 12: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubGoogleAuth
-	(*KubernetesJupyterHubOidcAuth)(nil),            // 13: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubOidcAuth
-	(*KubernetesJupyterHubExistingSecretRef)(nil),   // 14: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubExistingSecretRef
-	(*KubernetesJupyterHubProxy)(nil),               // 15: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubProxy
-	(*KubernetesJupyterHubSingleUser)(nil),          // 16: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubSingleUser
-	(*KubernetesJupyterHubImage)(nil),               // 17: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubImage
-	(*KubernetesJupyterHubUserStorage)(nil),         // 18: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubUserStorage
-	(*KubernetesJupyterHubDynamicStorage)(nil),      // 19: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubDynamicStorage
-	(*KubernetesJupyterHubStaticStorage)(nil),       // 20: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubStaticStorage
-	(*KubernetesJupyterHubNoStorage)(nil),           // 21: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubNoStorage
-	(*KubernetesJupyterHubProfile)(nil),             // 22: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubProfile
-	(*KubernetesJupyterHubScheduling)(nil),          // 23: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubScheduling
-	(*KubernetesJupyterHubCulling)(nil),             // 24: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubCulling
-	(*KubernetesJupyterHubPrePuller)(nil),           // 25: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubPrePuller
-	nil,                                             // 26: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubProxy.ServiceAnnotationsEntry
-	nil,                                             // 27: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubSingleUser.ExtraEnvEntry
-	nil,                                             // 28: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubScheduling.CoreNodeSelectorEntry
-	nil,                                             // 29: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubScheduling.UserNodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),                     // 30: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),           // 31: dev.planton.kubernetes.ContainerResources
+	(*KubernetesJupyterHubSpec)(nil),                           // 0: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubSpec
+	(*KubernetesJupyterHubHub)(nil),                            // 1: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubHub
+	(*KubernetesJupyterHubDatabase)(nil),                       // 2: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubDatabase
+	(*KubernetesJupyterHubSqlitePvc)(nil),                      // 3: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubSqlitePvc
+	(*KubernetesJupyterHubPostgres)(nil),                       // 4: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubPostgres
+	(*KubernetesJupyterHubMysql)(nil),                          // 5: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubMysql
+	(*KubernetesJupyterHubPasswordSecret)(nil),                 // 6: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubPasswordSecret
+	(*KubernetesJupyterHubMysqlPasswordSecret)(nil),            // 7: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubMysqlPasswordSecret
+	(*KubernetesJupyterHubAuth)(nil),                           // 8: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubAuth
+	(*KubernetesJupyterHubDummyAuth)(nil),                      // 9: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubDummyAuth
+	(*KubernetesJupyterHubNativeAuth)(nil),                     // 10: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubNativeAuth
+	(*KubernetesJupyterHubGithubAuth)(nil),                     // 11: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubGithubAuth
+	(*KubernetesJupyterHubGoogleAuth)(nil),                     // 12: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubGoogleAuth
+	(*KubernetesJupyterHubOidcAuth)(nil),                       // 13: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubOidcAuth
+	(*KubernetesJupyterHubExistingSecretRef)(nil),              // 14: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubExistingSecretRef
+	(*KubernetesJupyterHubProxy)(nil),                          // 15: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubProxy
+	(*KubernetesJupyterHubSingleUser)(nil),                     // 16: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubSingleUser
+	(*KubernetesJupyterHubImage)(nil),                          // 17: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubImage
+	(*KubernetesJupyterHubUserStorage)(nil),                    // 18: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubUserStorage
+	(*KubernetesJupyterHubDynamicStorage)(nil),                 // 19: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubDynamicStorage
+	(*KubernetesJupyterHubStaticStorage)(nil),                  // 20: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubStaticStorage
+	(*KubernetesJupyterHubNoStorage)(nil),                      // 21: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubNoStorage
+	(*KubernetesJupyterHubProfile)(nil),                        // 22: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubProfile
+	(*KubernetesJupyterHubScheduling)(nil),                     // 23: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubScheduling
+	(*KubernetesJupyterHubCulling)(nil),                        // 24: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubCulling
+	(*KubernetesJupyterHubPrePuller)(nil),                      // 25: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubPrePuller
+	nil,                                                        // 26: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubProxy.ServiceAnnotationsEntry
+	nil,                                                        // 27: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubSingleUser.ExtraEnvEntry
+	nil,                                                        // 28: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubScheduling.CoreNodeSelectorEntry
+	nil,                                                        // 29: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubScheduling.UserNodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),                                // 30: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 31: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 }
 var file_catalog_kubernetes_kubernetesjupyterhub_v1alpha1_spec_proto_depIdxs = []int32{
 	30, // 0: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -2765,7 +2769,7 @@ var file_catalog_kubernetes_kubernetesjupyterhub_v1alpha1_spec_proto_depIdxs = [
 	24, // 6: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubSpec.culling:type_name -> dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubCulling
 	25, // 7: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubSpec.pre_puller:type_name -> dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubPrePuller
 	2,  // 8: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubHub.database:type_name -> dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubDatabase
-	31, // 9: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubHub.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	31, // 9: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubHub.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	3,  // 10: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubDatabase.sqlite_pvc:type_name -> dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubSqlitePvc
 	4,  // 11: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubDatabase.postgres:type_name -> dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubPostgres
 	5,  // 12: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubDatabase.mysql:type_name -> dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubMysql
@@ -2785,7 +2789,7 @@ var file_catalog_kubernetes_kubernetesjupyterhub_v1alpha1_spec_proto_depIdxs = [
 	14, // 26: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubGoogleAuth.client_secret_secret:type_name -> dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubExistingSecretRef
 	14, // 27: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubOidcAuth.client_secret_secret:type_name -> dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubExistingSecretRef
 	26, // 28: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubProxy.service_annotations:type_name -> dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubProxy.ServiceAnnotationsEntry
-	31, // 29: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubProxy.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	31, // 29: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubProxy.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	17, // 30: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubSingleUser.image:type_name -> dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubImage
 	18, // 31: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubSingleUser.storage:type_name -> dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubUserStorage
 	27, // 32: dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubSingleUser.extra_env:type_name -> dev.planton.kubernetes.kubernetesjupyterhub.v1alpha1.KubernetesJupyterHubSingleUser.ExtraEnvEntry

@@ -444,10 +444,11 @@ type KubernetesLokiMonolithic struct {
 	// cluster's default class.
 	StorageClass *v1.StringValueOrRef `protobuf:"bytes,3,opt,name=storage_class,json=storageClass,proto3" json:"storage_class,omitempty"`
 	// *
-	// CPU and memory for the Loki container. Empty = no requests/limits
-	// (the chart default). Loki's memory scales with active streams and
+	// Resources for the Loki container (cpu, memory, and any other
+	// resource Kubernetes takes). Empty = no requests/limits (the chart
+	// default). Loki's memory scales with active streams and
 	// query concurrency.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -503,7 +504,7 @@ func (x *KubernetesLokiMonolithic) GetStorageClass() *v1.StringValueOrRef {
 	return nil
 }
 
-func (x *KubernetesLokiMonolithic) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesLokiMonolithic) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -537,10 +538,10 @@ type KubernetesLokiSimpleScalable struct {
 	// default class.
 	StorageClass *v1.StringValueOrRef `protobuf:"bytes,5,opt,name=storage_class,json=storageClass,proto3" json:"storage_class,omitempty"`
 	// *
-	// CPU and memory applied to each tier's containers. Empty = no
-	// requests/limits (the chart default). Size the write tier first —
+	// Resources applied to each tier's containers (cpu, memory, and any
+	// other resource Kubernetes takes). Empty = no requests/limits (the chart default). Size the write tier first —
 	// it holds the ingest path's memory.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,6,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,6,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -610,7 +611,7 @@ func (x *KubernetesLokiSimpleScalable) GetStorageClass() *v1.StringValueOrRef {
 	return nil
 }
 
-func (x *KubernetesLokiSimpleScalable) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesLokiSimpleScalable) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1599,9 +1600,10 @@ type KubernetesLokiGateway struct {
 	// Number of gateway replicas.
 	Replicas *int32 `protobuf:"varint,2,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// CPU and memory for the gateway container. Empty = no
-	// requests/limits (nginx is light).
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resources for the gateway container (cpu, memory, and any other
+	// resource Kubernetes takes). Empty = no requests/limits (nginx is
+	// light).
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1650,7 +1652,7 @@ func (x *KubernetesLokiGateway) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesLokiGateway) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesLokiGateway) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1818,7 +1820,7 @@ type KubernetesLokiScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the Loki pods.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Priority class name for the Loki pods.
 	PriorityClassName string `protobuf:"bytes,3,opt,name=priority_class_name,json=priorityClassName,proto3" json:"priority_class_name,omitempty"`
@@ -1863,7 +1865,7 @@ func (x *KubernetesLokiScheduling) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesLokiScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesLokiScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -1881,7 +1883,7 @@ var File_catalog_kubernetes_kubernetesloki_v1alpha1_spec_proto protoreflect.File
 
 const file_catalog_kubernetes_kubernetesloki_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"5catalog/kubernetes/kubernetesloki/v1alpha1/spec.proto\x12.dev.planton.kubernetes.kubernetesloki.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xa9\x16\n" +
+	"5catalog/kubernetes/kubernetesloki/v1alpha1/spec.proto\x12.dev.planton.kubernetes.kubernetesloki.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xa9\x16\n" +
 	"\x12KubernetesLokiSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
@@ -1917,22 +1919,22 @@ const file_catalog_kubernetes_kubernetesloki_v1alpha1_spec_proto_rawDesc = "" +
 	"\x04modeB\x10\n" +
 	"\x0e_chart_versionB\x11\n" +
 	"\x0f_canary_enabledB\x12\n" +
-	"\x10_usage_reporting\"\x96\x03\n" +
+	"\x10_usage_reporting\"\xab\x03\n" +
 	"\x18KubernetesLokiMonolithic\x12-\n" +
 	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12`\n" +
 	"\tdisk_size\x18\x02 \x01(\tB>\xbaH3r12/^\\d+(\\.\\d+)?\\s?(Ki|Mi|Gi|Ti|Pi|Ei|K|M|G|T|P|E)$\x8a\xa6\x1d\x0410GiH\x01R\bdiskSize\x88\x01\x01\x12\x83\x01\n" +
-	"\rstorage_class\x18\x03 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB*\x88\xd4a\xb0\x1f\x92\xd4a!status.outputs.storage_class_nameR\fstorageClass\x12H\n" +
-	"\tresources\x18\x04 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\v\n" +
+	"\rstorage_class\x18\x03 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB*\x88\xd4a\xb0\x1f\x92\xd4a!status.outputs.storage_class_nameR\fstorageClass\x12]\n" +
+	"\tresources\x18\x04 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\v\n" +
 	"\t_replicasB\f\n" +
 	"\n" +
-	"_disk_size\"\xc8\x04\n" +
+	"_disk_size\"\xdd\x04\n" +
 	"\x1cKubernetesLokiSimpleScalable\x128\n" +
 	"\x0ewrite_replicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x013H\x00R\rwriteReplicas\x88\x01\x01\x126\n" +
 	"\rread_replicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x013H\x01R\freadReplicas\x88\x01\x01\x12<\n" +
 	"\x10backend_replicas\x18\x03 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x013H\x02R\x0fbackendReplicas\x88\x01\x01\x12`\n" +
 	"\tdisk_size\x18\x04 \x01(\tB>\xbaH3r12/^\\d+(\\.\\d+)?\\s?(Ki|Mi|Gi|Ti|Pi|Ei|K|M|G|T|P|E)$\x8a\xa6\x1d\x0410GiH\x03R\bdiskSize\x88\x01\x01\x12\x83\x01\n" +
-	"\rstorage_class\x18\x05 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB*\x88\xd4a\xb0\x1f\x92\xd4a!status.outputs.storage_class_nameR\fstorageClass\x12H\n" +
-	"\tresources\x18\x06 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\x11\n" +
+	"\rstorage_class\x18\x05 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB*\x88\xd4a\xb0\x1f\x92\xd4a!status.outputs.storage_class_nameR\fstorageClass\x12]\n" +
+	"\tresources\x18\x06 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\x11\n" +
 	"\x0f_write_replicasB\x10\n" +
 	"\x0e_read_replicasB\x13\n" +
 	"\x11_backend_replicasB\f\n" +
@@ -2000,11 +2002,11 @@ const file_catalog_kubernetes_kubernetesloki_v1alpha1_spec_proto_rawDesc = "" +
 	"\x14KubernetesLokiTenant\x12\x1a\n" +
 	"\x04name\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04name\x12\xb2\x03\n" +
 	"\rpassword_hash\x18\x02 \x01(\tB\x8c\x03\xbaH\x9d\x02\xba\x01\x96\x02\n" +
-	"(spec.multi_tenancy.tenants.password_hash\x12\x9a\x01password_hash must be a bcrypt htpasswd hash (starts with $2y$ or $2b$ — generate with `htpasswd -nbBC10 <name> <password>`), never a plaintext password\x1aMthis.startsWith('$2y$') || this.startsWith('$2b$') || this.startsWith('$2a$')\xc8\x01\x01\xaa\xa6\x1dgbcrypt htpasswd hash — a one-way hash, not usable secret material; the chart's own documented patternR\fpasswordHash\"\xd2\x01\n" +
+	"(spec.multi_tenancy.tenants.password_hash\x12\x9a\x01password_hash must be a bcrypt htpasswd hash (starts with $2y$ or $2b$ — generate with `htpasswd -nbBC10 <name> <password>`), never a plaintext password\x1aMthis.startsWith('$2y$') || this.startsWith('$2b$') || this.startsWith('$2a$')\xc8\x01\x01\xaa\xa6\x1dgbcrypt htpasswd hash — a one-way hash, not usable secret material; the chart's own documented patternR\fpasswordHash\"\xe7\x01\n" +
 	"\x15KubernetesLokiGateway\x12'\n" +
 	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12-\n" +
-	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x03 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\n" +
+	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x03 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\n" +
 	"\n" +
 	"\b_enabledB\v\n" +
 	"\t_replicas\"\x8d\x03\n" +
@@ -2019,10 +2021,10 @@ const file_catalog_kubernetes_kubernetesloki_v1alpha1_spec_proto_rawDesc = "" +
 	"\x18_results_cache_memory_mb\"\xbe\x01\n" +
 	"\x13KubernetesLokiRuler\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x8c\x01\n" +
-	"\x10alertmanager_url\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB-\x88\xd4a\xe6\x1f\x92\xd4a$status.outputs.alertmanager_endpointR\x0falertmanagerUrl\"\xda\x02\n" +
+	"\x10alertmanager_url\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB-\x88\xd4a\xe6\x1f\x92\xd4a$status.outputs.alertmanager_endpointR\x0falertmanagerUrl\"\xe5\x02\n" +
 	"\x18KubernetesLokiScheduling\x12\x7f\n" +
-	"\rnode_selector\x18\x01 \x03(\v2Z.dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12.\n" +
+	"\rnode_selector\x18\x01 \x03(\v2Z.dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12.\n" +
 	"\x13priority_class_name\x18\x03 \x01(\tR\x11priorityClassName\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -2043,29 +2045,29 @@ func file_catalog_kubernetes_kubernetesloki_v1alpha1_spec_proto_rawDescGZIP() []
 
 var file_catalog_kubernetes_kubernetesloki_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_catalog_kubernetes_kubernetesloki_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesLokiSpec)(nil),                   // 0: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiSpec
-	(*KubernetesLokiMonolithic)(nil),             // 1: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiMonolithic
-	(*KubernetesLokiSimpleScalable)(nil),         // 2: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiSimpleScalable
-	(*KubernetesLokiStorage)(nil),                // 3: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiStorage
-	(*KubernetesLokiFilesystemStorage)(nil),      // 4: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiFilesystemStorage
-	(*KubernetesLokiS3Storage)(nil),              // 5: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiS3Storage
-	(*KubernetesLokiR2Storage)(nil),              // 6: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiR2Storage
-	(*KubernetesLokiR2Credentials)(nil),          // 7: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiR2Credentials
-	(*KubernetesLokiGcsStorage)(nil),             // 8: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiGcsStorage
-	(*KubernetesLokiAzureStorage)(nil),           // 9: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiAzureStorage
-	(*KubernetesLokiObjectStoreCredentials)(nil), // 10: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiObjectStoreCredentials
-	(*KubernetesLokiSecretKeyRef)(nil),           // 11: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiSecretKeyRef
-	(*KubernetesLokiLimits)(nil),                 // 12: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiLimits
-	(*KubernetesLokiMultiTenancy)(nil),           // 13: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiMultiTenancy
-	(*KubernetesLokiTenant)(nil),                 // 14: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiTenant
-	(*KubernetesLokiGateway)(nil),                // 15: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiGateway
-	(*KubernetesLokiCaching)(nil),                // 16: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiCaching
-	(*KubernetesLokiRuler)(nil),                  // 17: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiRuler
-	(*KubernetesLokiScheduling)(nil),             // 18: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiScheduling
-	nil,                                          // 19: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),                  // 20: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),        // 21: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),        // 22: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesLokiSpec)(nil),                                 // 0: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiSpec
+	(*KubernetesLokiMonolithic)(nil),                           // 1: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiMonolithic
+	(*KubernetesLokiSimpleScalable)(nil),                       // 2: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiSimpleScalable
+	(*KubernetesLokiStorage)(nil),                              // 3: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiStorage
+	(*KubernetesLokiFilesystemStorage)(nil),                    // 4: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiFilesystemStorage
+	(*KubernetesLokiS3Storage)(nil),                            // 5: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiS3Storage
+	(*KubernetesLokiR2Storage)(nil),                            // 6: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiR2Storage
+	(*KubernetesLokiR2Credentials)(nil),                        // 7: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiR2Credentials
+	(*KubernetesLokiGcsStorage)(nil),                           // 8: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiGcsStorage
+	(*KubernetesLokiAzureStorage)(nil),                         // 9: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiAzureStorage
+	(*KubernetesLokiObjectStoreCredentials)(nil),               // 10: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiObjectStoreCredentials
+	(*KubernetesLokiSecretKeyRef)(nil),                         // 11: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiSecretKeyRef
+	(*KubernetesLokiLimits)(nil),                               // 12: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiLimits
+	(*KubernetesLokiMultiTenancy)(nil),                         // 13: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiMultiTenancy
+	(*KubernetesLokiTenant)(nil),                               // 14: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiTenant
+	(*KubernetesLokiGateway)(nil),                              // 15: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiGateway
+	(*KubernetesLokiCaching)(nil),                              // 16: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiCaching
+	(*KubernetesLokiRuler)(nil),                                // 17: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiRuler
+	(*KubernetesLokiScheduling)(nil),                           // 18: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiScheduling
+	nil,                                                        // 19: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),                                // 20: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 21: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 22: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesloki_v1alpha1_spec_proto_depIdxs = []int32{
 	20, // 0: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -2079,9 +2081,9 @@ var file_catalog_kubernetes_kubernetesloki_v1alpha1_spec_proto_depIdxs = []int32
 	17, // 8: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiSpec.ruler:type_name -> dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiRuler
 	18, // 9: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiSpec.scheduling:type_name -> dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiScheduling
 	20, // 10: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiMonolithic.storage_class:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	21, // 11: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiMonolithic.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	21, // 11: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiMonolithic.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	20, // 12: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiSimpleScalable.storage_class:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	21, // 13: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiSimpleScalable.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	21, // 13: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiSimpleScalable.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	4,  // 14: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiStorage.filesystem:type_name -> dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiFilesystemStorage
 	5,  // 15: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiStorage.s3:type_name -> dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiS3Storage
 	8,  // 16: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiStorage.gcs:type_name -> dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiGcsStorage
@@ -2099,10 +2101,10 @@ var file_catalog_kubernetes_kubernetesloki_v1alpha1_spec_proto_depIdxs = []int32
 	11, // 28: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiObjectStoreCredentials.access_key_id_secret:type_name -> dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiSecretKeyRef
 	11, // 29: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiObjectStoreCredentials.secret_access_key_secret:type_name -> dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiSecretKeyRef
 	14, // 30: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiMultiTenancy.tenants:type_name -> dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiTenant
-	21, // 31: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiGateway.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	21, // 31: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiGateway.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	20, // 32: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiRuler.alertmanager_url:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	19, // 33: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiScheduling.NodeSelectorEntry
-	22, // 34: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	22, // 34: dev.planton.kubernetes.kubernetesloki.v1alpha1.KubernetesLokiScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	35, // [35:35] is the sub-list for method output_type
 	35, // [35:35] is the sub-list for method input_type
 	35, // [35:35] is the sub-list for extension type_name

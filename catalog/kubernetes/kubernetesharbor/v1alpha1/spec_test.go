@@ -10,6 +10,7 @@ import (
 	"github.com/plantonhq/planton/shared"
 	"github.com/plantonhq/planton/shared/catalogkind"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestKubernetesHarbor(t *testing.T) {
@@ -161,6 +162,10 @@ var _ = ginkgo.Describe("KubernetesHarbor Validation Tests", func() {
 				Replicas:      int32Ptr(2),
 				MaxJobWorkers: int32Ptr(20),
 				LogDiskSize:   strPtr("2Gi"),
+				Resources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+					Requests: map[string]string{"cpu": "100m", "ephemeral-storage": "2Gi"},
+					Limits:   map[string]string{"memory": "1Gi", "ephemeral-storage": "4Gi"},
+				},
 			}
 			input.Spec.Nginx = &KubernetesHarborComponent{Replicas: int32Ptr(2)}
 			input.Spec.Metrics = &KubernetesHarborMetrics{
@@ -181,8 +186,8 @@ var _ = ginkgo.Describe("KubernetesHarbor Validation Tests", func() {
 			input.Spec.UpdateStrategy = strPtr("Recreate")
 			input.Spec.Scheduling = &KubernetesHarborScheduling{
 				NodeSelector: map[string]string{"pool": "apps"},
-				Tolerations: []*kubernetes.WorkloadToleration{
-					{Key: "dedicated", Operator: "Equal", Value: "harbor", Effect: "NoSchedule"},
+				Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{
+					{Key: "dedicated", Operator: proto.String("Equal"), Value: "harbor", Effect: proto.String("NoSchedule")},
 				},
 			}
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())

@@ -113,12 +113,13 @@ type KubernetesPlantonRunnerSpec struct {
 	// enrollment and are refused by the module.
 	ChartVersion string `protobuf:"bytes,8,opt,name=chart_version,json=chartVersion,proto3" json:"chart_version,omitempty"`
 	// *
-	// CPU/memory for the runner container. When omitted, the chart's own
+	// Resources for the runner container: cpu, memory, or any other resource
+	// Kubernetes takes (ephemeral-storage, nvidia.com/gpu). When omitted, the chart's own
 	// defaults apply (requests 100m/2Gi, limits 1/2Gi). The runner starts an
 	// IaC operation only when it fits under the memory limit and queues the
 	// rest; raise the memory limit to run more at once, and keep the memory
 	// request equal to it, so the node reserves what the runner counts on.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,9,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,9,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Enables the runner's build worker: the runner then also executes
 	// container-image build pipelines through Tekton on this cluster.
@@ -230,7 +231,7 @@ func (x *KubernetesPlantonRunnerSpec) GetChartVersion() string {
 	return ""
 }
 
-func (x *KubernetesPlantonRunnerSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesPlantonRunnerSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -388,7 +389,7 @@ type KubernetesPlantonRunnerBuildScheduling struct {
 	// *
 	// Tolerations that let build pods onto tainted nodes. A toleration only
 	// permits; pair it with `node_selector` so builds go nowhere else.
-	Tolerations   []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations   []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -430,7 +431,7 @@ func (x *KubernetesPlantonRunnerBuildScheduling) GetNodeSelector() map[string]st
 	return nil
 }
 
-func (x *KubernetesPlantonRunnerBuildScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesPlantonRunnerBuildScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -441,7 +442,7 @@ var File_catalog_kubernetes_kubernetesplantonrunner_v1alpha1_spec_proto protoref
 
 const file_catalog_kubernetes_kubernetesplantonrunner_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	">catalog/kubernetes/kubernetesplantonrunner/v1alpha1/spec.proto\x127dev.planton.kubernetes.kubernetesplantonrunner.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xdc\f\n" +
+	">catalog/kubernetes/kubernetesplantonrunner/v1alpha1/spec.proto\x127dev.planton.kubernetes.kubernetesplantonrunner.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xf1\f\n" +
 	"\x1bKubernetesPlantonRunnerSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12 \n" +
@@ -456,8 +457,8 @@ const file_catalog_kubernetes_kubernetesplantonrunner_v1alpha1_spec_proto_rawDes
 	"\x8a\xa6\x1d\x06latestH\x00R\rrunnerVersion\x88\x01\x01\x12T\n" +
 	"\x10image_repository\x18\a \x01(\tB$\x8a\xa6\x1d ghcr.io/plantonhq/planton/runnerH\x01R\x0fimageRepository\x88\x01\x01\x12\xc7\x01\n" +
 	"\rchart_version\x18\b \x01(\tB\xa1\x01\xbaH\x9d\x01\xba\x01\x96\x01\n" +
-	"\x14chart_version_format\x12Rchart version must be an exact semver like \"0.4.0\" — ranges are not reproducible\x1a*this.matches('^[0-9]+\\\\.[0-9]+\\\\.[0-9]+$')\xd8\x01\x01R\fchartVersion\x12H\n" +
-	"\tresources\x18\t \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12k\n" +
+	"\x14chart_version_format\x12Rchart version must be an exact semver like \"0.4.0\" — ranges are not reproducible\x1a*this.matches('^[0-9]+\\\\.[0-9]+\\\\.[0-9]+$')\xd8\x01\x01R\fchartVersion\x12]\n" +
+	"\tresources\x18\t \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12k\n" +
 	"\x05build\x18\n" +
 	" \x01(\v2U.dev.planton.kubernetes.kubernetesplantonrunner.v1alpha1.KubernetesPlantonRunnerBuildR\x05build\x12\x1f\n" +
 	"\vhelm_values\x18\v \x01(\tR\n" +
@@ -478,10 +479,10 @@ const file_catalog_kubernetes_kubernetesplantonrunner_v1alpha1_spec_proto_rawDes
 	"\flargest_size\x18\x05 \x01(\tB&\xbaH#\xd8\x01\x01r\x1eR\x05smallR\x06mediumR\x05largeR\x06xlargeR\vlargestSize:\xed\x04\xbaH\xe9\x04\x1a\xb3\x01\n" +
 	"!build.scheduling_requires_enabled\x12gbuild.scheduling places build pods, so it needs build.enabled: true; without builds it would do nothing\x1a%!has(this.scheduling) || this.enabled\x1a\xe1\x01\n" +
 	"-build.allow_privileged_steps_requires_enabled\x12\x81\x01build.allow_privileged_steps lets build steps run privileged, so it needs build.enabled: true; without builds it would do nothing\x1a,!this.allow_privileged_steps || this.enabled\x1a\xcc\x01\n" +
-	"#build.largest_size_requires_enabled\x12|build.largest_size describes the machines builds run on, so it needs build.enabled: true; without builds it would do nothing\x1a'this.largest_size == '' || this.enabled\"\xd0\x02\n" +
+	"#build.largest_size_requires_enabled\x12|build.largest_size describes the machines builds run on, so it needs build.enabled: true; without builds it would do nothing\x1a'this.largest_size == '' || this.enabled\"\xdb\x02\n" +
 	"&KubernetesPlantonRunnerBuildScheduling\x12\x96\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2q.dev.planton.kubernetes.kubernetesplantonrunner.v1alpha1.KubernetesPlantonRunnerBuildScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x1a?\n" +
+	"\rnode_selector\x18\x01 \x03(\v2q.dev.planton.kubernetes.kubernetesplantonrunner.v1alpha1.KubernetesPlantonRunnerBuildScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\xbb\x03\n" +
@@ -504,18 +505,18 @@ var file_catalog_kubernetes_kubernetesplantonrunner_v1alpha1_spec_proto_goTypes 
 	(*KubernetesPlantonRunnerSpec)(nil),            // 0: dev.planton.kubernetes.kubernetesplantonrunner.v1alpha1.KubernetesPlantonRunnerSpec
 	(*KubernetesPlantonRunnerBuild)(nil),           // 1: dev.planton.kubernetes.kubernetesplantonrunner.v1alpha1.KubernetesPlantonRunnerBuild
 	(*KubernetesPlantonRunnerBuildScheduling)(nil), // 2: dev.planton.kubernetes.kubernetesplantonrunner.v1alpha1.KubernetesPlantonRunnerBuildScheduling
-	nil,                                   // 3: dev.planton.kubernetes.kubernetesplantonrunner.v1alpha1.KubernetesPlantonRunnerBuildScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),           // 4: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil), // 5: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil), // 6: dev.planton.kubernetes.WorkloadToleration
+	nil,                         // 3: dev.planton.kubernetes.kubernetesplantonrunner.v1alpha1.KubernetesPlantonRunnerBuildScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil), // 4: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 5: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 6: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesplantonrunner_v1alpha1_spec_proto_depIdxs = []int32{
 	4, // 0: dev.planton.kubernetes.kubernetesplantonrunner.v1alpha1.KubernetesPlantonRunnerSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	5, // 1: dev.planton.kubernetes.kubernetesplantonrunner.v1alpha1.KubernetesPlantonRunnerSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	5, // 1: dev.planton.kubernetes.kubernetesplantonrunner.v1alpha1.KubernetesPlantonRunnerSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	1, // 2: dev.planton.kubernetes.kubernetesplantonrunner.v1alpha1.KubernetesPlantonRunnerSpec.build:type_name -> dev.planton.kubernetes.kubernetesplantonrunner.v1alpha1.KubernetesPlantonRunnerBuild
 	2, // 3: dev.planton.kubernetes.kubernetesplantonrunner.v1alpha1.KubernetesPlantonRunnerBuild.scheduling:type_name -> dev.planton.kubernetes.kubernetesplantonrunner.v1alpha1.KubernetesPlantonRunnerBuildScheduling
 	3, // 4: dev.planton.kubernetes.kubernetesplantonrunner.v1alpha1.KubernetesPlantonRunnerBuildScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesplantonrunner.v1alpha1.KubernetesPlantonRunnerBuildScheduling.NodeSelectorEntry
-	6, // 5: dev.planton.kubernetes.kubernetesplantonrunner.v1alpha1.KubernetesPlantonRunnerBuildScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	6, // 5: dev.planton.kubernetes.kubernetesplantonrunner.v1alpha1.KubernetesPlantonRunnerBuildScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	6, // [6:6] is the sub-list for method output_type
 	6, // [6:6] is the sub-list for method input_type
 	6, // [6:6] is the sub-list for extension type_name

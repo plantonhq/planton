@@ -209,33 +209,12 @@ locals {
 
   # ---- deployment sizing and scheduling --------------------------------------
   deployment_resources = try(var.spec.deployment.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.deployment.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.deployment.resources.limits.cpu, "") != "" ? var.spec.deployment.resources.limits.cpu : null
-          memory = try(var.spec.deployment.resources.limits.memory, "") != "" ? var.spec.deployment.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.deployment.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.deployment.resources.requests.cpu, "") != "" ? var.spec.deployment.resources.requests.cpu : null
-          memory = try(var.spec.deployment.resources.requests.memory, "") != "" ? var.spec.deployment.resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+    for k, v in var.spec.deployment.resources : k => v if v != null && length(v) > 0
   }
 
-  tolerations_values = length(try(var.spec.deployment.tolerations, [])) > 0 ? [
-    for t in var.spec.deployment.tolerations : {
-      for tk, tv in {
-        key               = try(t.key, "") != "" ? t.key : null
-        operator          = try(t.operator, "") != "" ? t.operator : null
-        value             = try(t.value, "") != "" ? t.value : null
-        effect            = try(t.effect, "") != "" ? t.effect : null
-        tolerationSeconds = try(t.toleration_seconds, null)
-      } : tk => tv if tv != null
-    }
-  ] : null
+  tolerations_values = length(try(var.spec.deployment.tolerations, [])) == 0 ? null : [
+    for t in var.spec.deployment.tolerations : { for k, v in t : k => v if v != null && v != "" }
+  ]
 
   # ---- own telemetry -----------------------------------------------------------
   # serviceMonitor.selector is a plain label map rendered onto the

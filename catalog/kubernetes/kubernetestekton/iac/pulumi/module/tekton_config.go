@@ -1,7 +1,9 @@
 package module
 
 import (
+	"github.com/pkg/errors"
 	kubernetestektonv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetestekton/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 )
 
 // tektonConfigSpecBody renders the TektonConfig CR spec from the typed
@@ -11,7 +13,7 @@ import (
 // authoritative for everything the manifest leaves unsaid. The Terraform
 // twin (locals.tf `tekton_config_spec`) renders the identical body —
 // keep them in byte lockstep.
-func tektonConfigSpecBody(locals *Locals) map[string]interface{} {
+func tektonConfigSpecBody(locals *Locals) (map[string]interface{}, error) {
 	spec := locals.Spec
 
 	body := map[string]interface{}{
@@ -22,7 +24,11 @@ func tektonConfigSpecBody(locals *Locals) map[string]interface{} {
 	if metadata := namespaceMetadataBody(spec.GetTargetNamespaceMetadata()); metadata != nil {
 		body["targetNamespaceMetadata"] = metadata
 	}
-	if config := placementBody(spec.GetPlacement()); config != nil {
+	config, err := placementBody(spec.GetPlacement())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render spec.config")
+	}
+	if config != nil {
 		body["config"] = config
 	}
 	if pipeline := pipelineBody(spec.GetPipeline()); pipeline != nil {
@@ -44,7 +50,7 @@ func tektonConfigSpecBody(locals *Locals) map[string]interface{} {
 		body["params"] = params
 	}
 
-	return body
+	return body, nil
 }
 
 func namespaceMetadataBody(metadata *kubernetestektonv1alpha1.KubernetesTektonNamespaceMetadata) map[string]interface{} {
@@ -66,44 +72,28 @@ func namespaceMetadataBody(metadata *kubernetestektonv1alpha1.KubernetesTektonNa
 
 // placementBody renders spec.config — scheduling applied to every Tekton
 // component pod the operator deploys.
-func placementBody(placement *kubernetestektonv1alpha1.KubernetesTektonPlacement) map[string]interface{} {
+func placementBody(placement *kubernetestektonv1alpha1.KubernetesTektonPlacement) (map[string]interface{}, error) {
 	if placement == nil {
-		return nil
+		return nil, nil
 	}
 	out := map[string]interface{}{}
 	if len(placement.GetNodeSelector()) > 0 {
 		out["nodeSelector"] = stringMapToInterface(placement.GetNodeSelector())
 	}
-	if len(placement.GetTolerations()) > 0 {
-		tolerations := []interface{}{}
-		for _, toleration := range placement.GetTolerations() {
-			entry := map[string]interface{}{}
-			if toleration.GetKey() != "" {
-				entry["key"] = toleration.GetKey()
-			}
-			if toleration.GetOperator() != "" {
-				entry["operator"] = toleration.GetOperator()
-			}
-			if toleration.GetValue() != "" {
-				entry["value"] = toleration.GetValue()
-			}
-			if toleration.GetEffect() != "" {
-				entry["effect"] = toleration.GetEffect()
-			}
-			if toleration.TolerationSeconds != nil {
-				entry["tolerationSeconds"] = int(toleration.GetTolerationSeconds())
-			}
-			tolerations = append(tolerations, entry)
-		}
+	tolerations, err := specprojection.KubernetesValues(placement.GetTolerations())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render tolerations")
+	}
+	if tolerations != nil {
 		out["tolerations"] = tolerations
 	}
 	if placement.GetPriorityClassName() != "" {
 		out["priorityClassName"] = placement.GetPriorityClassName()
 	}
 	if len(out) == 0 {
-		return nil
+		return nil, nil
 	}
-	return out
+	return out, nil
 }
 
 // pipelineBody renders spec.pipeline — the feature flags, defaults,

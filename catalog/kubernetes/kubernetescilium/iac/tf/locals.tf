@@ -118,40 +118,14 @@ locals {
     } : k => v if v != null
   } : null
 
-  # ---- shared ContainerResources shape --------------------------------------
+  # ---- Kubernetes ResourceRequirements, passed through -----------------------
   # Top-level resources = the agent container (the cilium DaemonSet).
   agent_resources = try(var.spec.agent_resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.agent_resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.agent_resources.limits.cpu, "") != "" ? var.spec.agent_resources.limits.cpu : null
-          memory = try(var.spec.agent_resources.limits.memory, "") != "" ? var.spec.agent_resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.agent_resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.agent_resources.requests.cpu, "") != "" ? var.spec.agent_resources.requests.cpu : null
-          memory = try(var.spec.agent_resources.requests.memory, "") != "" ? var.spec.agent_resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+    for k, v in var.spec.agent_resources : k => v if v != null && length(v) > 0
   }
 
   operator_resources = try(var.spec.operator.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.operator.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.operator.resources.limits.cpu, "") != "" ? var.spec.operator.resources.limits.cpu : null
-          memory = try(var.spec.operator.resources.limits.memory, "") != "" ? var.spec.operator.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.operator.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.operator.resources.requests.cpu, "") != "" ? var.spec.operator.resources.requests.cpu : null
-          memory = try(var.spec.operator.resources.requests.memory, "") != "" ? var.spec.operator.resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+    for k, v in var.spec.operator.resources : k => v if v != null && length(v) > 0
   }
 
   # ---- operator (sizing + telemetry merged into ONE map) --------------------------------

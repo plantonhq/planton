@@ -227,8 +227,10 @@ cluster without a word, and that list is where it shows (as the default).
 - **CPU limits are yours to add.** The operator never sets one (a limit
   throttles cold starts into failing their probes), but a cluster policy
   that requires one is satisfied by `limits.cpu`.
-- The catalog carries CPU and memory; ephemeral storage and any other
-  resource stay reachable on the `PlantonPlatform` resource itself.
+- **Any resource Kubernetes takes is sizable,** not only CPU and memory:
+  `ephemeral-storage` or an extended resource such as `nvidia.com/gpu`
+  rides the same `requests` and `limits` maps to the `PlantonPlatform`
+  resource.
 
 ## Watch your Planton: metrics need nothing, traces need an address
 

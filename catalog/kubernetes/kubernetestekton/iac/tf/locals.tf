@@ -42,20 +42,14 @@ locals {
   }
 
   # ---- spec.config (placement for every Tekton component pod) --------------------
-  placement_tolerations = [
-    for t in try(var.spec.placement.tolerations, []) : { for k, v in {
-      key               = t.key != "" ? t.key : null
-      operator          = t.operator != "" ? t.operator : null
-      value             = t.value != "" ? t.value : null
-      effect            = t.effect != "" ? t.effect : null
-      tolerationSeconds = t.toleration_seconds
-    } : k => v if v != null }
+  placement_tolerations = length(try(var.spec.placement.tolerations, [])) == 0 ? null : [
+    for t in var.spec.placement.tolerations : { for k, v in t : k => v if v != null && v != "" }
   ]
 
   placement_config = {
     for k, v in {
       nodeSelector      = length(try(var.spec.placement.node_selector, {})) > 0 ? var.spec.placement.node_selector : null
-      tolerations       = length(local.placement_tolerations) > 0 ? local.placement_tolerations : null
+      tolerations       = local.placement_tolerations
       priorityClassName = try(var.spec.placement.priority_class_name, "") != "" ? var.spec.placement.priority_class_name : null
     } : k => v if v != null
   }

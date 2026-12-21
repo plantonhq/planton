@@ -82,69 +82,26 @@ locals {
 
   # ---- shared renderings --------------------------------------------------
 
-  # ContainerResources -> chart resources shape (null when nothing set).
-  istiod_resources = try(var.spec.istiod.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.istiod.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.istiod.resources.limits.cpu, "") != "" ? var.spec.istiod.resources.limits.cpu : null
-          memory = try(var.spec.istiod.resources.limits.memory, "") != "" ? var.spec.istiod.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.istiod.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.istiod.resources.requests.cpu, "") != "" ? var.spec.istiod.resources.requests.cpu : null
-          memory = try(var.spec.istiod.resources.requests.memory, "") != "" ? var.spec.istiod.resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+  # Kubernetes' own ResourceRequirements, spelled as Kubernetes spells it;
+  # unset keys drop out (null when nothing is set).
+  istiod_resources_set = try(var.spec.istiod.resources, null) == null ? null : {
+    for k, v in var.spec.istiod.resources : k => v if v != null && length(v) > 0
   }
+  istiod_resources = try(length(local.istiod_resources_set), 0) > 0 ? local.istiod_resources_set : null
 
-  proxy_resources = try(var.spec.proxy.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.proxy.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.proxy.resources.limits.cpu, "") != "" ? var.spec.proxy.resources.limits.cpu : null
-          memory = try(var.spec.proxy.resources.limits.memory, "") != "" ? var.spec.proxy.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.proxy.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.proxy.resources.requests.cpu, "") != "" ? var.spec.proxy.resources.requests.cpu : null
-          memory = try(var.spec.proxy.resources.requests.memory, "") != "" ? var.spec.proxy.resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+  proxy_resources_set = try(var.spec.proxy.resources, null) == null ? null : {
+    for k, v in var.spec.proxy.resources : k => v if v != null && length(v) > 0
   }
+  proxy_resources = try(length(local.proxy_resources_set), 0) > 0 ? local.proxy_resources_set : null
 
-  ztunnel_resources = try(var.spec.ztunnel.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.ztunnel.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.ztunnel.resources.limits.cpu, "") != "" ? var.spec.ztunnel.resources.limits.cpu : null
-          memory = try(var.spec.ztunnel.resources.limits.memory, "") != "" ? var.spec.ztunnel.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.ztunnel.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.ztunnel.resources.requests.cpu, "") != "" ? var.spec.ztunnel.resources.requests.cpu : null
-          memory = try(var.spec.ztunnel.resources.requests.memory, "") != "" ? var.spec.ztunnel.resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+  ztunnel_resources_set = try(var.spec.ztunnel.resources, null) == null ? null : {
+    for k, v in var.spec.ztunnel.resources : k => v if v != null && length(v) > 0
   }
+  ztunnel_resources = try(length(local.ztunnel_resources_set), 0) > 0 ? local.ztunnel_resources_set : null
 
-  # Tolerations pass through with null-pruned optional keys.
+  # Kubernetes' own Tolerations pass through with unset keys dropped.
   istiod_tolerations = length(try(var.spec.istiod.tolerations, [])) == 0 ? null : [
-    for t in var.spec.istiod.tolerations : {
-      for k, v in {
-        key               = try(t.key, "") != "" ? t.key : null
-        operator          = try(t.operator, "") != "" ? t.operator : null
-        value             = try(t.value, "") != "" ? t.value : null
-        effect            = try(t.effect, "") != "" ? t.effect : null
-        tolerationSeconds = try(t.toleration_seconds, null)
-      } : k => v if v != null
-    }
+    for t in var.spec.istiod.tolerations : { for k, v in t : k => v if v != null && v != "" }
   ]
 
   # Shared image-source knobs (base/istiod/cni read them under global.*;

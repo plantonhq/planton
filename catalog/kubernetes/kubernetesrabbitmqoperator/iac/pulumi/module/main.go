@@ -40,11 +40,16 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetesrabbitmqoperatorv1alpha1
 		return errors.Wrap(err, "failed to set up kubernetes provider")
 	}
 
+	patchDeployment, err := deploymentTransformation(locals.Spec)
+	if err != nil {
+		return errors.Wrap(err, "failed to render the operator Deployment overrides")
+	}
+
 	manifest, err := pulumiyaml.NewConfigFile(ctx, locals.ResourceName,
 		&pulumiyaml.ConfigFileArgs{
 			File: ManifestURL(),
 			Transformations: []pulumiyaml.Transformation{
-				deploymentTransformation(locals.Spec),
+				patchDeployment,
 			},
 		},
 		pulumi.Provider(kubernetesProvider))

@@ -58,15 +58,15 @@ locals {
   default_proxy_replicas   = 3
   default_pitr_upload_secs = 60
 
-  finalizers            = ["percona.com/delete-pxc-pods-in-order"]
-  users_secret_name     = "${local.cluster_name}-secrets"
-  is_haproxy            = try(var.spec.proxy.proxysql, null) == null
-  primary_service_name  = local.is_haproxy ? "${local.cluster_name}-haproxy" : "${local.cluster_name}-proxysql"
+  finalizers           = ["percona.com/delete-pxc-pods-in-order"]
+  users_secret_name    = "${local.cluster_name}-secrets"
+  is_haproxy           = try(var.spec.proxy.proxysql, null) == null
+  primary_service_name = local.is_haproxy ? "${local.cluster_name}-haproxy" : "${local.cluster_name}-proxysql"
   replicas_service_name = (
     local.is_haproxy &&
     !(try(var.spec.proxy.haproxy.expose_replicas.enabled, null) != null && try(var.spec.proxy.haproxy.expose_replicas.enabled, true) == false)
   ) ? "${local.cluster_name}-haproxy-replicas" : ""
-  kube_endpoint         = "${local.primary_service_name}.${local.namespace}.svc.cluster.local:3306"
+  kube_endpoint = "${local.primary_service_name}.${local.namespace}.svc.cluster.local:3306"
 
   backup = try(var.spec.backup, null)
 
@@ -121,20 +121,7 @@ locals {
       )
 
       resources = try(var.spec.resources, null) == null ? null : {
-        for rk, rv in {
-          limits = try(var.spec.resources.limits, null) == null ? null : {
-            for lk, lv in {
-              cpu    = try(var.spec.resources.limits.cpu, "") != "" ? var.spec.resources.limits.cpu : null
-              memory = try(var.spec.resources.limits.memory, "") != "" ? var.spec.resources.limits.memory : null
-            } : lk => lv if lv != null
-          }
-          requests = try(var.spec.resources.requests, null) == null ? null : {
-            for rk2, rv2 in {
-              cpu    = try(var.spec.resources.requests.cpu, "") != "" ? var.spec.resources.requests.cpu : null
-              memory = try(var.spec.resources.requests.memory, "") != "" ? var.spec.resources.requests.memory : null
-            } : rk2 => rv2 if rv2 != null
-          }
-        } : rk => rv if rv != null
+        for k, v in var.spec.resources : k => v if v != null && length(v) > 0
       }
 
       volumeSpec = {
@@ -152,17 +139,9 @@ locals {
 
       nodeSelector = length(try(var.spec.scheduling.node_selector, {})) > 0 ? var.spec.scheduling.node_selector : null
 
-      tolerations = length(try(var.spec.scheduling.tolerations, [])) > 0 ? [
-        for t in var.spec.scheduling.tolerations : {
-          for tk, tv in {
-            key               = try(t.key, "") != "" ? t.key : null
-            operator          = try(t.operator, "") != "" ? t.operator : null
-            value             = try(t.value, "") != "" ? t.value : null
-            effect            = try(t.effect, "") != "" ? t.effect : null
-            tolerationSeconds = try(t.toleration_seconds, null)
-          } : tk => tv if tv != null
-        }
-      ] : null
+      tolerations = length(try(var.spec.scheduling.tolerations, [])) == 0 ? null : [
+        for t in var.spec.scheduling.tolerations : { for k, v in t : k => v if v != null && v != "" }
+      ]
 
       priorityClassName = try(var.spec.scheduling.priority_class_name, "") != "" ? var.spec.scheduling.priority_class_name : null
 
@@ -194,20 +173,7 @@ locals {
       configuration = local.is_haproxy && try(var.spec.proxy.haproxy.config, "") != "" ? var.spec.proxy.haproxy.config : null
 
       resources = !local.is_haproxy || try(var.spec.proxy.haproxy.resources, null) == null ? null : {
-        for rk, rv in {
-          limits = try(var.spec.proxy.haproxy.resources.limits, null) == null ? null : {
-            for lk, lv in {
-              cpu    = try(var.spec.proxy.haproxy.resources.limits.cpu, "") != "" ? var.spec.proxy.haproxy.resources.limits.cpu : null
-              memory = try(var.spec.proxy.haproxy.resources.limits.memory, "") != "" ? var.spec.proxy.haproxy.resources.limits.memory : null
-            } : lk => lv if lv != null
-          }
-          requests = try(var.spec.proxy.haproxy.resources.requests, null) == null ? null : {
-            for rk2, rv2 in {
-              cpu    = try(var.spec.proxy.haproxy.resources.requests.cpu, "") != "" ? var.spec.proxy.haproxy.resources.requests.cpu : null
-              memory = try(var.spec.proxy.haproxy.resources.requests.memory, "") != "" ? var.spec.proxy.haproxy.resources.requests.memory : null
-            } : rk2 => rv2 if rv2 != null
-          }
-        } : rk => rv if rv != null
+        for k, v in var.spec.proxy.haproxy.resources : k => v if v != null && length(v) > 0
       }
 
       exposePrimary = local.is_haproxy && try(var.spec.proxy.haproxy.expose_primary, null) != null ? {
@@ -244,20 +210,7 @@ locals {
       configuration = !local.is_haproxy && try(var.spec.proxy.proxysql.config, "") != "" ? var.spec.proxy.proxysql.config : null
 
       resources = local.is_haproxy || try(var.spec.proxy.proxysql.resources, null) == null ? null : {
-        for rk, rv in {
-          limits = try(var.spec.proxy.proxysql.resources.limits, null) == null ? null : {
-            for lk, lv in {
-              cpu    = try(var.spec.proxy.proxysql.resources.limits.cpu, "") != "" ? var.spec.proxy.proxysql.resources.limits.cpu : null
-              memory = try(var.spec.proxy.proxysql.resources.limits.memory, "") != "" ? var.spec.proxy.proxysql.resources.limits.memory : null
-            } : lk => lv if lv != null
-          }
-          requests = try(var.spec.proxy.proxysql.resources.requests, null) == null ? null : {
-            for rk2, rv2 in {
-              cpu    = try(var.spec.proxy.proxysql.resources.requests.cpu, "") != "" ? var.spec.proxy.proxysql.resources.requests.cpu : null
-              memory = try(var.spec.proxy.proxysql.resources.requests.memory, "") != "" ? var.spec.proxy.proxysql.resources.requests.memory : null
-            } : rk2 => rv2 if rv2 != null
-          }
-        } : rk => rv if rv != null
+        for k, v in var.spec.proxy.proxysql.resources : k => v if v != null && length(v) > 0
       }
 
       volumeSpec = local.is_haproxy ? null : {
@@ -285,10 +238,10 @@ locals {
   users = [
     for u in var.spec.users : {
       for k, v in {
-        name  = u.name
-        dbs   = length(try(u.dbs, [])) > 0 ? u.dbs : null
-        hosts = length(try(u.hosts, [])) > 0 ? u.hosts : null
-        grants = length(try(u.grants, [])) > 0 ? u.grants : null
+        name            = u.name
+        dbs             = length(try(u.dbs, [])) > 0 ? u.dbs : null
+        hosts           = length(try(u.hosts, [])) > 0 ? u.hosts : null
+        grants          = length(try(u.grants, [])) > 0 ? u.grants : null
         withGrantOption = try(u.with_grant_option, false) ? true : null
         passwordSecretRef = try(u.password, "") != "" ? {
           name = "${local.cluster_name}-user-${u.name}"
@@ -301,7 +254,7 @@ locals {
   backup_storages = local.backup == null ? null : {
     for s in local.backup.storages : s.name => {
       for k, v in {
-        type = try(s.s3, null) != null ? "s3" : try(s.azure, null) != null ? "azure" : "filesystem"
+        type      = try(s.s3, null) != null ? "s3" : try(s.azure, null) != null ? "azure" : "filesystem"
         verifyTLS = try(s.verify_tls, null) == null ? null : s.verify_tls
 
         s3 = try(s.s3, null) == null ? null : {
@@ -381,20 +334,7 @@ locals {
       enabled = try(var.spec.log_collector.enabled, null) == null ? true : var.spec.log_collector.enabled
       image   = local.logcollector_image
       resources = try(var.spec.log_collector.resources, null) == null ? null : {
-        for rk, rv in {
-          limits = try(var.spec.log_collector.resources.limits, null) == null ? null : {
-            for lk, lv in {
-              cpu    = try(var.spec.log_collector.resources.limits.cpu, "") != "" ? var.spec.log_collector.resources.limits.cpu : null
-              memory = try(var.spec.log_collector.resources.limits.memory, "") != "" ? var.spec.log_collector.resources.limits.memory : null
-            } : lk => lv if lv != null
-          }
-          requests = try(var.spec.log_collector.resources.requests, null) == null ? null : {
-            for rk2, rv2 in {
-              cpu    = try(var.spec.log_collector.resources.requests.cpu, "") != "" ? var.spec.log_collector.resources.requests.cpu : null
-              memory = try(var.spec.log_collector.resources.requests.memory, "") != "" ? var.spec.log_collector.resources.requests.memory : null
-            } : rk2 => rv2 if rv2 != null
-          }
-        } : rk => rv if rv != null
+        for k, v in var.spec.log_collector.resources : k => v if v != null && length(v) > 0
       }
     } : k => v if v != null
   }
@@ -410,8 +350,8 @@ locals {
     }
     spec = {
       for k, v in {
-        crVersion    = local.cr_version
-        secretsName  = local.users_secret_name
+        crVersion      = local.cr_version
+        secretsName    = local.users_secret_name
         updateStrategy = coalesce(try(var.spec.update_strategy, null), local.default_update_strategy)
         upgradeOptions = {
           versionServiceEndpoint = local.version_service_endpoint

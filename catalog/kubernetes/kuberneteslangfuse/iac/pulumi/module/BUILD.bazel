@@ -33,6 +33,5 @@ go_library(
         "@com_github_pulumi_pulumi_random_sdk_v4//go/random",
         "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
         "@io_k8s_sigs_yaml//:yaml",
-        "@org_golang_google_protobuf//proto",
     ],
 )

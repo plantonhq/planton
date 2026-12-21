@@ -104,51 +104,17 @@ locals {
     if try(coalesce(u.password), "") != ""
   }
 
-  # ---- shared resources body (requests/limits) ----------------------------
+  # ---- resources (Kubernetes ResourceRequirements, passed through) --------
   server_resources = try(var.spec.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.resources.limits, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.resources.limits.cpu
-          memory = var.spec.resources.limits.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-      requests = try(var.spec.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.resources.requests.cpu
-          memory = var.spec.resources.requests.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-    } : k => v if v != null
+    for k, v in var.spec.resources : k => v if v != null && length(v) > 0
   }
 
   keeper_resources = try(var.spec.coordination.keeper.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.coordination.keeper.resources.limits, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.coordination.keeper.resources.limits.cpu
-          memory = var.spec.coordination.keeper.resources.limits.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-      requests = try(var.spec.coordination.keeper.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.coordination.keeper.resources.requests.cpu
-          memory = var.spec.coordination.keeper.resources.requests.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-    } : k => v if v != null
+    for k, v in var.spec.coordination.keeper.resources : k => v if v != null && length(v) > 0
   }
 
   tolerations_body = [
-    for t in try(var.spec.tolerations, []) : {
-      for tk, tv in {
-        key               = try(t.key, "") != "" ? t.key : null
-        operator          = try(t.operator, "") != "" ? t.operator : null
-        value             = try(t.value, "") != "" ? t.value : null
-        effect            = try(t.effect, "") != "" ? t.effect : null
-        tolerationSeconds = try(t.toleration_seconds, null)
-      } : tk => tv if tv != null
-    }
+    for t in try(var.spec.tolerations, []) : { for tk, tv in t : tk => tv if tv != null && tv != "" }
   ]
 
   # ---- configuration.zookeeper --------------------------------------------

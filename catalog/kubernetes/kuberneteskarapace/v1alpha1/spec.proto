@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kuberneteskarapace.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -127,10 +126,11 @@ message KubernetesKarapaceSpec {
   string image = 11;
 
   /**
-   * CPU/memory for each registry pod. Karapace is deliberately
-   * lightweight — modest requests go far.
+   * Resource requests and limits for each registry pod: cpu, memory,
+   * or any resource Kubernetes takes (e.g. ephemeral-storage).
+   * Karapace is deliberately lightweight — modest requests go far.
    */
-  dev.planton.kubernetes.ContainerResources resources = 12;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 12;
 
   /**
    * Node selector for the registry pods.
@@ -140,7 +140,7 @@ message KubernetesKarapaceSpec {
   /**
    * Tolerations for the registry pods.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 14;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 14;
 }
 
 /**
@@ -416,9 +416,10 @@ message KubernetesKarapaceRestProxy {
   ];
 
   /**
-   * CPU/memory for the proxy pods.
+   * Resource requests and limits for the proxy pods: cpu, memory, or
+   * any resource Kubernetes takes (e.g. ephemeral-storage).
    */
-  dev.planton.kubernetes.ContainerResources resources = 4;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 4;
 }
 
 /**

@@ -2,6 +2,7 @@ package kubernetesagentsandboxclaimv1alpha1
 
 import (
 	"errors"
+	"fmt"
 	"testing"
 
 	"buf.build/go/protovalidate"
@@ -156,6 +157,18 @@ var _ = ginkgo.Describe("KubernetesAgentSandboxClaim Validation Tests", func() {
 	ginkgo.It("refuses two volume claim templates with one name", func() {
 		input.Spec.VolumeClaimTemplates = append(input.Spec.VolumeClaimTemplates, input.Spec.VolumeClaimTemplates[0])
 		expectViolation(protovalidate.Validate(input), "volume_claim_templates.unique_names")
+	})
+
+	ginkgo.It("refuses more than 128 volume claim templates", func() {
+		first := input.Spec.VolumeClaimTemplates[0]
+		input.Spec.VolumeClaimTemplates = nil
+		for i := 0; i < 129; i++ {
+			input.Spec.VolumeClaimTemplates = append(input.Spec.VolumeClaimTemplates, &kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplate{
+				Metadata: &kubernetes.KubernetesAgentSandboxApiEmbeddedObjectMetadata{Name: fmt.Sprintf("volume-%d", i)},
+				Spec:     first.Spec,
+			})
+		}
+		expectViolation(protovalidate.Validate(input), "repeated.max_items")
 	})
 
 	ginkgo.It("refuses an invalid pod label", func() {

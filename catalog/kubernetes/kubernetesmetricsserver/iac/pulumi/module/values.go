@@ -6,6 +6,7 @@ import (
 
 	"github.com/pkg/errors"
 	kubernetesmetricsserverv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesmetricsserver/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -80,14 +81,22 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	}
 
 	// ---- sizing / scheduling ---------------------------------------------------
-	if r := resourcesMap(spec.GetResources()); r != nil {
-		values["resources"] = r
+	resources, err := specprojection.KubernetesValue(spec.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "render resources")
+	}
+	if resources != nil {
+		values["resources"] = resources
 	}
 	if len(spec.GetNodeSelector()) > 0 {
 		values["nodeSelector"] = stringMapToInterface(spec.GetNodeSelector())
 	}
-	if len(spec.GetTolerations()) > 0 {
-		values["tolerations"] = tolerationsSlice(spec.GetTolerations())
+	tolerations, err := specprojection.KubernetesValues(spec.GetTolerations())
+	if err != nil {
+		return nil, errors.Wrap(err, "render tolerations")
+	}
+	if tolerations != nil {
+		values["tolerations"] = tolerations
 	}
 	if spec.PriorityClassName != nil && spec.GetPriorityClassName() != "" {
 		values["priorityClassName"] = spec.GetPriorityClassName()

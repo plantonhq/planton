@@ -102,7 +102,7 @@ type KubernetesCloudNativePgOperatorSpec struct {
 	// *
 	// Operator container resources. Empty = no requests/limits (the chart
 	// ships none by default).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,6,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,6,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// What the operator watches: the whole cluster (chart default) or a
 	// fenced set of namespaces.
@@ -131,7 +131,7 @@ type KubernetesCloudNativePgOperatorSpec struct {
 	NodeSelector map[string]string `protobuf:"bytes,12,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the operator pod.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,13,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,13,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Names of image-pull secrets (in the installation namespace) for
 	// pulling the operator image from a private mirror.
@@ -218,7 +218,7 @@ func (x *KubernetesCloudNativePgOperatorSpec) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesCloudNativePgOperatorSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesCloudNativePgOperatorSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -267,7 +267,7 @@ func (x *KubernetesCloudNativePgOperatorSpec) GetNodeSelector() map[string]strin
 	return nil
 }
 
-func (x *KubernetesCloudNativePgOperatorSpec) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesCloudNativePgOperatorSpec) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -531,15 +531,15 @@ var File_catalog_kubernetes_kubernetescloudnativepgoperator_v1alpha1_spec_proto 
 
 const file_catalog_kubernetes_kubernetescloudnativepgoperator_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Fcatalog/kubernetes/kubernetescloudnativepgoperator/v1alpha1/spec.proto\x12?dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xd8\r\n" +
+	"Fcatalog/kubernetes/kubernetescloudnativepgoperator/v1alpha1/spec.proto\x12?dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xf8\r\n" +
 	"#KubernetesCloudNativePgOperatorSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
 	"\rchart_version\x18\x03 \x01(\tB\n" +
 	"\x8a\xa6\x1d\x060.29.0H\x00R\fchartVersion\x88\x01\x01\x12x\n" +
 	"\x04crds\x18\x04 \x01(\v2d.dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorCrdsR\x04crds\x12-\n" +
-	"\breplicas\x18\x05 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x06 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12{\n" +
+	"\breplicas\x18\x05 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x06 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12{\n" +
 	"\x05watch\x18\a \x01(\v2e.dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorWatchR\x05watch\x12\xa1\x01\n" +
 	"\x0foperator_config\x18\b \x03(\v2x.dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorSpec.OperatorConfigEntryR\x0eoperatorConfig\x12N\n" +
 	"\x19max_concurrent_reconciles\x18\t \x01(\x05B\r\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x0210H\x02R\x17maxConcurrentReconciles\x88\x01\x01\x12\x8a\x01\n" +
@@ -548,8 +548,8 @@ const file_catalog_kubernetes_kubernetescloudnativepgoperator_v1alpha1_spec_prot
 	" \x01(\v2j.dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorMonitoringR\n" +
 	"monitoring\x12.\n" +
 	"\x13priority_class_name\x18\v \x01(\tR\x11priorityClassName\x12\x9b\x01\n" +
-	"\rnode_selector\x18\f \x03(\v2v.dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorSpec.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\r \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12x\n" +
+	"\rnode_selector\x18\f \x03(\v2v.dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorSpec.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\r \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12x\n" +
 	"\x12image_pull_secrets\x18\x0e \x03(\tBJ\xaa\xa6\x1dFNames of existing Kubernetes Secrets (references), not secret materialR\x10imagePullSecrets\x12{\n" +
 	"\x05image\x18\x0f \x01(\v2e.dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorImageR\x05image\x12\x1f\n" +
 	"\vhelm_values\x18\x10 \x01(\tR\n" +
@@ -604,21 +604,21 @@ var file_catalog_kubernetes_kubernetescloudnativepgoperator_v1alpha1_spec_proto_
 	(*KubernetesCloudNativePgOperatorWatch)(nil),      // 2: dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorWatch
 	(*KubernetesCloudNativePgOperatorMonitoring)(nil), // 3: dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorMonitoring
 	(*KubernetesCloudNativePgOperatorImage)(nil),      // 4: dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorImage
-	nil,                                   // 5: dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorSpec.OperatorConfigEntry
-	nil,                                   // 6: dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorSpec.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),           // 7: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil), // 8: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil), // 9: dev.planton.kubernetes.WorkloadToleration
+	nil,                         // 5: dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorSpec.OperatorConfigEntry
+	nil,                         // 6: dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorSpec.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil), // 7: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 8: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 9: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetescloudnativepgoperator_v1alpha1_spec_proto_depIdxs = []int32{
 	7, // 0: dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	1, // 1: dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorSpec.crds:type_name -> dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorCrds
-	8, // 2: dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	8, // 2: dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	2, // 3: dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorSpec.watch:type_name -> dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorWatch
 	5, // 4: dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorSpec.operator_config:type_name -> dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorSpec.OperatorConfigEntry
 	3, // 5: dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorSpec.monitoring:type_name -> dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorMonitoring
 	6, // 6: dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorSpec.node_selector:type_name -> dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorSpec.NodeSelectorEntry
-	9, // 7: dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorSpec.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	9, // 7: dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorSpec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	4, // 8: dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorSpec.image:type_name -> dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1.KubernetesCloudNativePgOperatorImage
 	9, // [9:9] is the sub-list for method output_type
 	9, // [9:9] is the sub-list for method input_type

@@ -39,14 +39,12 @@ variable "spec" {
       }))
       replicas = optional(number)
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       audit_storage = optional(object({
         size          = optional(string)
@@ -61,11 +59,11 @@ variable "spec" {
       scheduling = optional(object({
         node_selector = optional(map(string), {})
         tolerations = optional(list(object({
-          key                = optional(string, "")
-          operator           = optional(string, "")
-          value              = optional(string, "")
-          effect             = optional(string, "")
-          toleration_seconds = optional(number)
+          key               = optional(string)
+          operator          = optional(string)
+          value             = optional(string)
+          effect            = optional(string)
+          tolerationSeconds = optional(number)
         })), [])
       }))
     }))
@@ -106,14 +104,12 @@ variable "spec" {
       replicas       = optional(number)
       failure_policy = optional(string)
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
     ui_enabled             = optional(bool)
@@ -195,14 +191,12 @@ variable "spec" {
         }))
       }))
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
     restore = optional(object({

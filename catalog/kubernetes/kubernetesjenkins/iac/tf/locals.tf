@@ -31,6 +31,12 @@ locals {
   } : {}
   final_labels = merge(local.base_labels, local.org_label, local.env_label)
 
+  # Kubernetes' own ResourceRequirements, spelled as Kubernetes spells it;
+  # unset keys drop out.
+  container_resources = try(var.spec.container_resources, null) == null ? null : {
+    for k, v in var.spec.container_resources : k => v if v != null && length(v) > 0
+  }
+
   # Use namespace from spec with fallback to resource_id
   namespace = (
     var.spec.namespace != null && var.spec.namespace != ""

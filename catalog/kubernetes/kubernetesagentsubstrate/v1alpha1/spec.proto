@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -527,7 +526,7 @@ message KubernetesAgentSubstrateBundledDatabase {
    * requested; 16 CPUs and 2Gi limits), or size10's. Not settable with
    * cluster_size size10, whose postgresql.conf assumes its own sizing.
    */
-  dev.planton.kubernetes.ContainerResources resources = 3;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 3;
 }
 
 /**
@@ -840,7 +839,7 @@ message KubernetesAgentSubstrateApiServer {
    * Resources for the API server container. Empty = none set (upstream's
    * manifest sets none).
    */
-  dev.planton.kubernetes.ContainerResources resources = 2;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 2;
 
   /**
    * Minimum log level. The API server reads it from its configuration file
@@ -974,7 +973,7 @@ message KubernetesAgentSubstrateController {
   /**
    * Resources for the controller container. Empty = none set.
    */
-  dev.planton.kubernetes.ContainerResources resources = 1;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 1;
 
   /**
    * Minimum log level.
@@ -997,7 +996,7 @@ message KubernetesAgentSubstrateNodeAgent {
   /**
    * Resources for the node agent container. Empty = none set.
    */
-  dev.planton.kubernetes.ContainerResources resources = 1;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 1;
 
   /**
    * Minimum log level.
@@ -1015,7 +1014,7 @@ message KubernetesAgentSubstrateNodeAgent {
    * Tolerations for the node agent, beyond upstream's own (any
    * `ate.dev/sandboxClass` taint, the taint worker nodes carry).
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 4;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 4;
 
   /**
    * How often per-actor resource statistics are polled (Go duration).
@@ -1416,7 +1415,7 @@ message KubernetesAgentSubstrateRouter {
   /**
    * Resources for the router container. Empty = none set.
    */
-  dev.planton.kubernetes.ContainerResources resources = 3;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 3;
 
   /**
    * Minimum log level.
@@ -1609,7 +1608,7 @@ message KubernetesAgentSubstrateEgress {
    * Resources for the gateway's policy container (ext-proc). Empty = none
    * set.
    */
-  dev.planton.kubernetes.ContainerResources resources = 3;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 3;
 
   /**
    * Minimum log level of the policy container and the certificate minter.
@@ -1718,7 +1717,7 @@ message KubernetesAgentSubstrateKubernetesSecretsProvider {
   /**
    * Resources for the provider container. Empty = none set.
    */
-  dev.planton.kubernetes.ContainerResources resources = 2;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 2;
 
   /**
    * Minimum log level.
@@ -1838,7 +1837,7 @@ message KubernetesAgentSubstratePodCertificates {
   /**
    * Resources for the controller container. Empty = none set.
    */
-  dev.planton.kubernetes.ContainerResources resources = 1;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 1;
 
   /**
    * Certificate requests signed at once per signer.
@@ -2043,7 +2042,7 @@ message KubernetesAgentSubstrateIdentityServer {
   /**
    * Resources for the identity server container. Empty = none set.
    */
-  dev.planton.kubernetes.ContainerResources resources = 2;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 2;
 
   /**
    * Minimum log level.

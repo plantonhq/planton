@@ -6,6 +6,7 @@ import (
 
 	"github.com/pkg/errors"
 	kuberneteslocustv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kuberneteslocust/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -74,8 +75,16 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	}
 
 	values["loadtest"] = loadtestBlock(locals, loadTest)
-	values["master"] = masterBlock(locals, spec.GetMaster())
-	values["worker"] = workerBlock(locals, spec.GetWorkers())
+	master, err := masterBlock(locals, spec.GetMaster())
+	if err != nil {
+		return nil, errors.Wrap(err, "master")
+	}
+	values["master"] = master
+	worker, err := workerBlock(locals, spec.GetWorkers())
+	if err != nil {
+		return nil, errors.Wrap(err, "workers")
+	}
+	values["worker"] = worker
 
 	// ------------------------------ service -------------------------------
 	// Ports pinned to the chart defaults so the rendered Service (and
@@ -201,7 +210,7 @@ func loadtestBlock(locals *Locals, loadTest *kuberneteslocustv1alpha1.Kubernetes
 // locustfile — command-line -f overrides the LOCUST_LOCUSTFILE env, so
 // the master loads BOTH files while workers (default env) load the
 // locustfile alone.
-func masterBlock(locals *Locals, master *kuberneteslocustv1alpha1.KubernetesLocustMaster) map[string]interface{} {
+func masterBlock(locals *Locals, master *kuberneteslocustv1alpha1.KubernetesLocustMaster) (map[string]interface{}, error) {
 	block := map[string]interface{}{
 		"logLevel": defaultString(master.GetLogLevel(), "INFO"),
 		// The module's content hash — pod-template annotation; see
@@ -214,7 +223,11 @@ func masterBlock(locals *Locals, master *kuberneteslocustv1alpha1.KubernetesLocu
 			"enabled": locals.WebLoginEnabled,
 		},
 	}
-	if resources := resourcesBlock(master.GetResources()); resources != nil {
+	resources, err := specprojection.KubernetesValue(master.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "render resources")
+	}
+	if resources != nil {
 		block["resources"] = resources
 	}
 	if master.GetPdbEnabled() {
@@ -227,11 +240,15 @@ func masterBlock(locals *Locals, master *kuberneteslocustv1alpha1.KubernetesLocu
 		if len(scheduling.GetNodeSelector()) > 0 {
 			block["nodeSelector"] = toInterfaceMap(scheduling.GetNodeSelector())
 		}
-		if tolerations := tolerationsBlock(scheduling.GetTolerations()); tolerations != nil {
+		tolerations, err := specprojection.KubernetesValues(scheduling.GetTolerations())
+		if err != nil {
+			return nil, errors.Wrap(err, "render tolerations")
+		}
+		if tolerations != nil {
 			block["tolerations"] = tolerations
 		}
 	}
-	return block
+	return block, nil
 }
 
 // workerBlock renders the worker surface, including the autoscaling
@@ -241,14 +258,18 @@ func masterBlock(locals *Locals, master *kuberneteslocustv1alpha1.KubernetesLocu
 // arm (the template gates it on hpa.enabled only) — the module pins
 // replicas to the KEDA floor so a Helm upgrade resets scaling to the
 // floor, not to an unrelated count.
-func workerBlock(locals *Locals, workers *kuberneteslocustv1alpha1.KubernetesLocustWorkers) map[string]interface{} {
+func workerBlock(locals *Locals, workers *kuberneteslocustv1alpha1.KubernetesLocustWorkers) (map[string]interface{}, error) {
 	block := map[string]interface{}{
 		"logLevel": defaultString(workers.GetLogLevel(), "INFO"),
 		"annotations": map[string]interface{}{
 			vars.ChecksumAnnotation: locals.ConfigChecksum,
 		},
 	}
-	if resources := resourcesBlock(workers.GetResources()); resources != nil {
+	resources, err := specprojection.KubernetesValue(workers.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "render resources")
+	}
+	if resources != nil {
 		block["resources"] = resources
 	}
 	if workers.GetPdbEnabled() {
@@ -258,7 +279,11 @@ func workerBlock(locals *Locals, workers *kuberneteslocustv1alpha1.KubernetesLoc
 		if len(scheduling.GetNodeSelector()) > 0 {
 			block["nodeSelector"] = toInterfaceMap(scheduling.GetNodeSelector())
 		}
-		if tolerations := tolerationsBlock(scheduling.GetTolerations()); tolerations != nil {
+		tolerations, err := specprojection.KubernetesValues(scheduling.GetTolerations())
+		if err != nil {
+			return nil, errors.Wrap(err, "render tolerations")
+		}
+		if tolerations != nil {
 			block["tolerations"] = tolerations
 		}
 	}
@@ -316,7 +341,7 @@ func workerBlock(locals *Locals, workers *kuberneteslocustv1alpha1.KubernetesLoc
 		block["replicas"] = replicas
 	}
 
-	return block
+	return block, nil
 }
 
 // kedaTriggers renders the trigger list the ScaledObject scales on. The

@@ -24,7 +24,7 @@ const (
 var file_catalog_kubernetes_options_proto_extTypes = []protoimpl.ExtensionInfo{
 	{
 		ExtendedType:  (*descriptorpb.FieldOptions)(nil),
-		ExtensionType: (*ContainerResources)(nil),
+		ExtensionType: (*KubernetesCoreV1ApiResourceRequirements)(nil),
 		Field:         599991,
 		Name:          "dev.planton.kubernetes.default_container_resources",
 		Tag:           "bytes,599991,opt,name=default_container_resources",
@@ -34,7 +34,13 @@ var file_catalog_kubernetes_options_proto_extTypes = []protoimpl.ExtensionInfo{
 
 // Extension fields to descriptorpb.FieldOptions.
 var (
-	// optional dev.planton.kubernetes.ContainerResources default_container_resources = 599991;
+	// The size a resources field's modules apply when a manifest leaves it
+	// unset, in Kubernetes' own ResourceRequirements shape (limits and requests
+	// keyed by resource name). Read by the capacity estimator, so a footprint
+	// states what the modules deploy, and by the console, which shows it on
+	// the field before anything is set.
+	//
+	// optional dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements default_container_resources = 599991;
 	E_DefaultContainerResources = &file_catalog_kubernetes_options_proto_extTypes[0]
 )
 
@@ -42,17 +48,17 @@ var File_catalog_kubernetes_options_proto protoreflect.FileDescriptor
 
 const file_catalog_kubernetes_options_proto_rawDesc = "" +
 	"\n" +
-	" catalog/kubernetes/options.proto\x12\x16dev.planton.kubernetes\x1a#catalog/kubernetes/kubernetes.proto\x1a google/protobuf/descriptor.proto:\x8b\x01\n" +
-	"\x1bdefault_container_resources\x12\x1d.google.protobuf.FieldOptions\x18\xb7\xcf$ \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\x19defaultContainerResourcesB\xd5\x01\n" +
+	" catalog/kubernetes/options.proto\x12\x16dev.planton.kubernetes\x1a$catalog/kubernetes/core_v1_api.proto\x1a google/protobuf/descriptor.proto:\xa0\x01\n" +
+	"\x1bdefault_container_resources\x12\x1d.google.protobuf.FieldOptions\x18\xb7\xcf$ \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\x19defaultContainerResourcesB\xd5\x01\n" +
 	"\x1acom.dev.planton.kubernetesB\fOptionsProtoP\x01Z/github.com/plantonhq/planton/catalog/kubernetes\xa2\x02\x03DPK\xaa\x02\x16Dev.Planton.Kubernetes\xca\x02\x16Dev\\Planton\\Kubernetes\xe2\x02\"Dev\\Planton\\Kubernetes\\GPBMetadata\xea\x02\x18Dev::Planton::Kubernetesb\x06proto3"
 
 var file_catalog_kubernetes_options_proto_goTypes = []any{
-	(*descriptorpb.FieldOptions)(nil), // 0: google.protobuf.FieldOptions
-	(*ContainerResources)(nil),        // 1: dev.planton.kubernetes.ContainerResources
+	(*descriptorpb.FieldOptions)(nil),               // 0: google.protobuf.FieldOptions
+	(*KubernetesCoreV1ApiResourceRequirements)(nil), // 1: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 }
 var file_catalog_kubernetes_options_proto_depIdxs = []int32{
 	0, // 0: dev.planton.kubernetes.default_container_resources:extendee -> google.protobuf.FieldOptions
-	1, // 1: dev.planton.kubernetes.default_container_resources:type_name -> dev.planton.kubernetes.ContainerResources
+	1, // 1: dev.planton.kubernetes.default_container_resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	2, // [2:2] is the sub-list for method output_type
 	2, // [2:2] is the sub-list for method input_type
 	1, // [1:2] is the sub-list for extension type_name
@@ -65,7 +71,7 @@ func file_catalog_kubernetes_options_proto_init() {
 	if File_catalog_kubernetes_options_proto != nil {
 		return
 	}
-	file_catalog_kubernetes_kubernetes_proto_init()
+	file_catalog_kubernetes_core_v1_api_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

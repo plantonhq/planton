@@ -322,21 +322,14 @@ resource "kubernetes_deployment_v1" "mlflow" {
             period_seconds        = 10
           }
 
+          # Kubernetes' own ResourceRequirements: every resource name the
+          # manifest sets reaches the container. The provider's typed
+          # resources block carries limits and requests only (no claims).
           dynamic "resources" {
             for_each = try(var.spec.server.resources, null) != null ? [var.spec.server.resources] : []
             content {
-              requests = {
-                for k, v in {
-                  cpu    = try(resources.value.requests.cpu, "")
-                  memory = try(resources.value.requests.memory, "")
-                } : k => v if v != ""
-              }
-              limits = {
-                for k, v in {
-                  cpu    = try(resources.value.limits.cpu, "")
-                  memory = try(resources.value.limits.memory, "")
-                } : k => v if v != ""
-              }
+              requests = try(resources.value.requests, null) == null ? {} : resources.value.requests
+              limits   = try(resources.value.limits, null) == null ? {} : resources.value.limits
             }
           }
 
@@ -424,11 +417,11 @@ resource "kubernetes_deployment_v1" "mlflow" {
         dynamic "toleration" {
           for_each = try(var.spec.scheduling.tolerations, [])
           content {
-            key                = toleration.value.key != "" ? toleration.value.key : null
-            operator           = toleration.value.operator != "" ? toleration.value.operator : null
-            value              = toleration.value.value != "" ? toleration.value.value : null
-            effect             = toleration.value.effect != "" ? toleration.value.effect : null
-            toleration_seconds = try(toleration.value.toleration_seconds, null)
+            key                = try(toleration.value.key, "") != "" ? toleration.value.key : null
+            operator           = try(toleration.value.operator, "") != "" ? toleration.value.operator : null
+            value              = try(toleration.value.value, "") != "" ? toleration.value.value : null
+            effect             = try(toleration.value.effect, "") != "" ? toleration.value.effect : null
+            toleration_seconds = try(toleration.value.tolerationSeconds, null)
           }
         }
 

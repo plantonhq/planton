@@ -17,7 +17,7 @@ template when none is ready or the claim asks for something a running pod
 cannot take. The claimed sandbox then belongs to the claim, and goes with it.
 
 100% fidelity with the upstream SandboxClaim custom resource
-(extensions.agents.x-k8s.io/v1beta1), pinned to agent-sandbox v1.0.7 -- the
+(extensions.agents.x-k8s.io/v1beta1), pinned to agent-sandbox v1.0.15 -- the
 release KubernetesAgentSandboxController installs -- and held to its served
 definition by the mirror test. The upstream spec follows the Planton envelope
 directly: the pool, the lifecycle, the pod metadata, and the environment
@@ -168,8 +168,8 @@ expires.
 When the claim expires, as an RFC 3339 time ("2026-12-31T18:00:00Z"). At
 that moment the controller deletes the claim's sandbox (pod, Service and
 claims) and applies `shutdown_policy` to the claim. The time is the
-claim's own and is not copied to the sandbox. Unset, the claim never
-expires.
+claim's own and is not copied to the sandbox. Unset, the claim expires at
+no set time, though `ttl_seconds_after_finished` can still expire it.
 
 - rule: {"string":{"pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?([Zz]|[+-][0-9]{2}:[0-9]{2})$"}}
 
@@ -177,9 +177,11 @@ expires.
 
 `int32` · optional (explicit presence)
 
-How long a finished claim is kept, in seconds, counted from when its
-sandbox's pod finished (succeeded or failed) -- for sandboxes that run a
-task to completion. Unset, a finished claim is kept.
+How long after its sandbox's pod finishes (succeeds or fails) the claim
+expires, in seconds -- for sandboxes that run a task to completion. On
+expiry the sandbox is deleted, and `shutdown_policy` decides what happens
+to the claim. Whichever of this and `shutdown_time` comes first expires
+the claim. Unset, a finished claim does not expire.
 
 - rule: {"int32":{"gte":0}}
 
@@ -188,10 +190,10 @@ task to completion. Unset, a finished claim is kept.
 `string` · optional (explicit presence)
 
 What happens to the claim when it expires (its sandbox is deleted
-either way): "Retain" keeps the claim, marked expired; "Delete" deletes
-it; "DeleteForeground" deletes it but keeps it visible, with a deletion
-timestamp, until its sandbox and pod are gone, so a watcher can follow
-the shutdown. Unset, the cluster writes "Retain". "Delete" and
+either way): "Retain" keeps the claim, with a Ready=False condition
+whose reason is ClaimExpired; "Delete" deletes it; "DeleteForeground"
+deletes it but keeps it visible, with a deletion timestamp, until its
+sandbox and pod are gone, so a watcher can follow the shutdown. Unset, the cluster writes "Retain". "Delete" and
 "DeleteForeground" remove an object Planton still declares, so the next
 apply recreates it; keep "Retain" for a declared claim.
 
@@ -260,11 +262,12 @@ instead of) the template's: one PersistentVolumeClaim per template,
 named `<template name>-<sandbox name>`. Any template forces a cold start,
 and the pool's template must allow it through its
 `volume_claim_templates_policy`; otherwise the claim reports Ready=False
-with reason VolumeClaimTemplatesError.
+with reason VolumeClaimTemplatesError. At most 128.
 
 Its fields are described once, on the [[]KubernetesAgentSandboxApiPersistentVolumeClaimTemplate](../../../_docs/types/dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplate.md) page.
 
 - rule: Each volume claim template needs a unique name: the pod mounts each claim by its template's name
+- rule: {"repeated":{"maxItems":"128"}}
 
 ## Outputs
 

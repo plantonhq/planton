@@ -3,6 +3,7 @@ package module
 import (
 	"github.com/pkg/errors"
 	kubernetesplantonrunnerv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesplantonrunner/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -41,18 +42,14 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	// ---- container sizing --------------------------------------------------------
 	// Rendered ONLY when customized: the chart's own defaults (requests
 	// 100m/2Gi, limits 1/2Gi) are the documented baseline, and an empty
-	// requests/limits map would REPLACE them with nothing.
-	if resources := spec.GetResources(); resources != nil {
-		resourcesBlock := map[string]interface{}{}
-		if requests := resources.GetRequests(); requests != nil {
-			resourcesBlock["requests"] = cpuMemoryBlock(requests.GetCpu(), requests.GetMemory())
-		}
-		if limits := resources.GetLimits(); limits != nil {
-			resourcesBlock["limits"] = cpuMemoryBlock(limits.GetCpu(), limits.GetMemory())
-		}
-		if len(resourcesBlock) > 0 {
-			values["resources"] = resourcesBlock
-		}
+	// requests/limits map would REPLACE them with nothing. Kubernetes' own
+	// keys, so every resource name the spec sets reaches the pod.
+	resources, err := specprojection.KubernetesValue(spec.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render resources")
+	}
+	if resources != nil {
+		values["resources"] = resources
 	}
 
 	// ---- build worker ------------------------------------------------------------
@@ -63,7 +60,11 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if build.GetTektonNamespace() != "" {
 			buildBlock["tektonNamespace"] = build.GetTektonNamespace()
 		}
-		if scheduling := buildSchedulingBlock(build.GetScheduling()); len(scheduling) > 0 {
+		scheduling, err := buildSchedulingBlock(build.GetScheduling())
+		if err != nil {
+			return nil, err
+		}
+		if len(scheduling) > 0 {
 			buildBlock["scheduling"] = scheduling
 		}
 		if build.GetAllowPrivilegedSteps() {
@@ -115,10 +116,10 @@ func enrollmentBlock(locals *Locals) map[string]interface{} {
 // build.scheduling values, which the chart hands the runner in Kubernetes'
 // own shapes. Empty parts are left out, so an unset block leaves builds
 // wherever the scheduler puts them.
-func buildSchedulingBlock(scheduling *kubernetesplantonrunnerv1alpha1.KubernetesPlantonRunnerBuildScheduling) map[string]interface{} {
+func buildSchedulingBlock(scheduling *kubernetesplantonrunnerv1alpha1.KubernetesPlantonRunnerBuildScheduling) (map[string]interface{}, error) {
 	block := map[string]interface{}{}
 	if scheduling == nil {
-		return block
+		return block, nil
 	}
 	if selector := scheduling.GetNodeSelector(); len(selector) > 0 {
 		nodeSelector := make(map[string]interface{}, len(selector))
@@ -127,39 +128,12 @@ func buildSchedulingBlock(scheduling *kubernetesplantonrunnerv1alpha1.Kubernetes
 		}
 		block["nodeSelector"] = nodeSelector
 	}
-	if tolerations := scheduling.GetTolerations(); len(tolerations) > 0 {
-		out := make([]interface{}, 0, len(tolerations))
-		for _, t := range tolerations {
-			tol := map[string]interface{}{}
-			if t.GetKey() != "" {
-				tol["key"] = t.GetKey()
-			}
-			if t.GetOperator() != "" {
-				tol["operator"] = t.GetOperator()
-			}
-			if t.GetValue() != "" {
-				tol["value"] = t.GetValue()
-			}
-			if t.GetEffect() != "" {
-				tol["effect"] = t.GetEffect()
-			}
-			if t.TolerationSeconds != nil {
-				tol["tolerationSeconds"] = t.GetTolerationSeconds()
-			}
-			out = append(out, tol)
-		}
-		block["tolerations"] = out
+	tolerations, err := specprojection.KubernetesValues(scheduling.GetTolerations())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render build tolerations")
 	}
-	return block
-}
-
-func cpuMemoryBlock(cpu string, memory string) map[string]interface{} {
-	block := map[string]interface{}{}
-	if cpu != "" {
-		block["cpu"] = cpu
+	if tolerations != nil {
+		block["tolerations"] = tolerations
 	}
-	if memory != "" {
-		block["memory"] = memory
-	}
-	return block
+	return block, nil
 }

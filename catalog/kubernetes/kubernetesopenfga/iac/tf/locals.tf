@@ -216,31 +216,15 @@ locals {
   } : null
 
   # ---- shared renderers ---------------------------------------------------------------------------
-  resources_block = {
-    for k, v in {
-      requests = try(var.spec.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.resources.requests.cpu
-          memory = var.spec.resources.requests.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-      limits = try(var.spec.resources.limits, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.resources.limits.cpu
-          memory = var.spec.resources.limits.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-    } : k => v if v != null
+  # Kubernetes' own ResourceRequirements and Tolerations, passed through as
+  # the tfvars hand them over: every resource name the user sets reaches
+  # the chart.
+  resources_block = try(var.spec.resources, null) == null ? null : {
+    for k, v in var.spec.resources : k => v if v != null && length(v) > 0
   }
 
   scheduling_tolerations = [
-    for t in try(var.spec.scheduling.tolerations, []) : { for k, v in {
-      key               = t.key != "" ? t.key : null
-      operator          = t.operator != "" ? t.operator : null
-      value             = t.value != "" ? t.value : null
-      effect            = t.effect != "" ? t.effect : null
-      tolerationSeconds = t.toleration_seconds
-    } : k => v if v != null }
+    for t in try(var.spec.scheduling.tolerations, []) : { for k, v in t : k => v if v != null && v != "" }
   ]
 
   # ---- typed chart values (Pulumi twin: buildHelmValues) --------------------------------------------
@@ -288,7 +272,7 @@ locals {
       checkQueryCache               = local.check_query_cache_block
       experimentals                 = length(try(var.spec.tuning.experimentals, [])) > 0 ? var.spec.tuning.experimentals : null
 
-      resources    = length(local.resources_block) > 0 ? local.resources_block : null
+      resources    = try(length(local.resources_block), 0) > 0 ? local.resources_block : null
       autoscaling  = local.autoscaling_block
       nodeSelector = length(try(var.spec.scheduling.node_selector, {})) > 0 ? var.spec.scheduling.node_selector : null
       tolerations  = length(local.scheduling_tolerations) > 0 ? local.scheduling_tolerations : null

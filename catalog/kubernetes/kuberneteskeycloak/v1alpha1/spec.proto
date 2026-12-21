@@ -3,9 +3,8 @@ syntax = "proto3";
 package dev.planton.kubernetes.kuberneteskeycloak.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/options.proto";
-import "catalog/kubernetes/workload_pod.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -182,19 +181,32 @@ message KubernetesKeycloakSpec {
   string bootstrap_admin_secret_name = 15;
 
   /**
-   * CPU and memory for the server container. Keycloak is a JVM:
-   * give it real memory (these defaults suit labs; production
-   * typically runs 1-2Gi).
+   * Resources for the server container: cpu and memory, plus any other
+   * resource Kubernetes takes (ephemeral-storage, an extended resource).
+   * Keycloak is a JVM: give it real memory (these defaults suit labs;
+   * production typically runs 1-2Gi).
    */
-  dev.planton.kubernetes.ContainerResources resources = 16 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {
-      cpu: "1000m"
-      memory: "1Gi"
-    }
-    requests: {
-      cpu: "250m"
-      memory: "768Mi"
-    }
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 16 [(dev.planton.kubernetes.default_container_resources) = {
+    limits: [
+      {
+        key: "cpu"
+        value: "1000m"
+      },
+      {
+        key: "memory"
+        value: "1Gi"
+      }
+    ]
+    requests: [
+      {
+        key: "cpu"
+        value: "250m"
+      },
+      {
+        key: "memory"
+        value: "768Mi"
+      }
+    ]
   }];
 
   /**
@@ -554,7 +566,7 @@ message KubernetesKeycloakScheduling {
   /**
    * Tolerations for tainted nodes.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 2;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
 
   /**
    * PriorityClass for the server pods.

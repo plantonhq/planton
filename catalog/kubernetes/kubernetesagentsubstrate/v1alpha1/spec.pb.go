@@ -1104,7 +1104,7 @@ type KubernetesAgentSubstrateBundledDatabase struct {
 	// Resources for the database container. Empty = upstream's (2 CPUs and 1Gi
 	// requested; 16 CPUs and 2Gi limits), or size10's. Not settable with
 	// cluster_size size10, whose postgresql.conf assumes its own sizing.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1153,7 +1153,7 @@ func (x *KubernetesAgentSubstrateBundledDatabase) GetVolumeSize() string {
 	return ""
 }
 
-func (x *KubernetesAgentSubstrateBundledDatabase) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesAgentSubstrateBundledDatabase) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1805,7 +1805,7 @@ type KubernetesAgentSubstrateApiServer struct {
 	// *
 	// Resources for the API server container. Empty = none set (upstream's
 	// manifest sets none).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Minimum log level. The API server reads it from its configuration file
 	// at start, so a new level rolls the API server.
@@ -1874,7 +1874,7 @@ func (x *KubernetesAgentSubstrateApiServer) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesAgentSubstrateApiServer) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesAgentSubstrateApiServer) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -2054,7 +2054,7 @@ type KubernetesAgentSubstrateController struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
 	// Resources for the controller container. Empty = none set.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Minimum log level.
 	LogLevel LogLevel `protobuf:"varint,2,opt,name=log_level,json=logLevel,proto3,enum=dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.LogLevel" json:"log_level,omitempty"`
@@ -2095,7 +2095,7 @@ func (*KubernetesAgentSubstrateController) Descriptor() ([]byte, []int) {
 	return file_catalog_kubernetes_kubernetesagentsubstrate_v1alpha1_spec_proto_rawDescGZIP(), []int{18}
 }
 
-func (x *KubernetesAgentSubstrateController) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesAgentSubstrateController) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -2122,7 +2122,7 @@ type KubernetesAgentSubstrateNodeAgent struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
 	// Resources for the node agent container. Empty = none set.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Minimum log level.
 	LogLevel LogLevel `protobuf:"varint,2,opt,name=log_level,json=logLevel,proto3,enum=dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.LogLevel" json:"log_level,omitempty"`
@@ -2134,7 +2134,7 @@ type KubernetesAgentSubstrateNodeAgent struct {
 	// *
 	// Tolerations for the node agent, beyond upstream's own (any
 	// `ate.dev/sandboxClass` taint, the taint worker nodes carry).
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,4,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,4,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// How often per-actor resource statistics are polled (Go duration).
 	ActorStatsPollInterval *string `protobuf:"bytes,5,opt,name=actor_stats_poll_interval,json=actorStatsPollInterval,proto3,oneof" json:"actor_stats_poll_interval,omitempty"`
@@ -2201,7 +2201,7 @@ func (*KubernetesAgentSubstrateNodeAgent) Descriptor() ([]byte, []int) {
 	return file_catalog_kubernetes_kubernetesagentsubstrate_v1alpha1_spec_proto_rawDescGZIP(), []int{19}
 }
 
-func (x *KubernetesAgentSubstrateNodeAgent) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesAgentSubstrateNodeAgent) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -2222,7 +2222,7 @@ func (x *KubernetesAgentSubstrateNodeAgent) GetNodeSelector() map[string]string 
 	return nil
 }
 
-func (x *KubernetesAgentSubstrateNodeAgent) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesAgentSubstrateNodeAgent) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -2761,7 +2761,7 @@ type KubernetesAgentSubstrateRouter struct {
 	Replicas *int32 `protobuf:"varint,2,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
 	// Resources for the router container. Empty = none set.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Minimum log level.
 	LogLevel LogLevel `protobuf:"varint,4,opt,name=log_level,json=logLevel,proto3,enum=dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.LogLevel" json:"log_level,omitempty"`
@@ -2848,7 +2848,7 @@ func (x *KubernetesAgentSubstrateRouter) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesAgentSubstrateRouter) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesAgentSubstrateRouter) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -3011,7 +3011,7 @@ type KubernetesAgentSubstrateEgress struct {
 	// *
 	// Resources for the gateway's policy container (ext-proc). Empty = none
 	// set.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Minimum log level of the policy container and the certificate minter.
 	LogLevel LogLevel `protobuf:"varint,4,opt,name=log_level,json=logLevel,proto3,enum=dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.LogLevel" json:"log_level,omitempty"`
@@ -3086,7 +3086,7 @@ func (x *KubernetesAgentSubstrateEgress) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesAgentSubstrateEgress) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesAgentSubstrateEgress) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -3297,7 +3297,7 @@ type KubernetesAgentSubstrateKubernetesSecretsProvider struct {
 	Grants []*KubernetesAgentSubstrateNamespaceGrant `protobuf:"bytes,1,rep,name=grants,proto3" json:"grants,omitempty"`
 	// *
 	// Resources for the provider container. Empty = none set.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Minimum log level.
 	LogLevel LogLevel `protobuf:"varint,3,opt,name=log_level,json=logLevel,proto3,enum=dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.LogLevel" json:"log_level,omitempty"`
@@ -3351,7 +3351,7 @@ func (x *KubernetesAgentSubstrateKubernetesSecretsProvider) GetGrants() []*Kuber
 	return nil
 }
 
-func (x *KubernetesAgentSubstrateKubernetesSecretsProvider) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesAgentSubstrateKubernetesSecretsProvider) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -3580,7 +3580,7 @@ type KubernetesAgentSubstratePodCertificates struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
 	// Resources for the controller container. Empty = none set.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Certificate requests signed at once per signer.
 	WorkersPerSigner *int32 `protobuf:"varint,2,opt,name=workers_per_signer,json=workersPerSigner,proto3,oneof" json:"workers_per_signer,omitempty"`
@@ -3626,7 +3626,7 @@ func (*KubernetesAgentSubstratePodCertificates) Descriptor() ([]byte, []int) {
 	return file_catalog_kubernetes_kubernetesagentsubstrate_v1alpha1_spec_proto_rawDescGZIP(), []int{34}
 }
 
-func (x *KubernetesAgentSubstratePodCertificates) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesAgentSubstratePodCertificates) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -3826,7 +3826,7 @@ type KubernetesAgentSubstrateIdentityServer struct {
 	Replicas *int32 `protobuf:"varint,1,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
 	// Resources for the identity server container. Empty = none set.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Minimum log level.
 	LogLevel LogLevel `protobuf:"varint,3,opt,name=log_level,json=logLevel,proto3,enum=dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.LogLevel" json:"log_level,omitempty"`
@@ -3874,7 +3874,7 @@ func (x *KubernetesAgentSubstrateIdentityServer) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesAgentSubstrateIdentityServer) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesAgentSubstrateIdentityServer) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -3899,7 +3899,7 @@ var File_catalog_kubernetes_kubernetesagentsubstrate_v1alpha1_spec_proto protore
 
 const file_catalog_kubernetes_kubernetesagentsubstrate_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"?catalog/kubernetes/kubernetesagentsubstrate/v1alpha1/spec.proto\x128dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x9c&\n" +
+	"?catalog/kubernetes/kubernetesagentsubstrate/v1alpha1/spec.proto\x128dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x9c&\n" +
 	"\x1cKubernetesAgentSubstrateSpec\x12\xc4\x02\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\xf1\x01\xbaH\xdb\x01\xba\x01\xd4\x01\n" +
 	"\x0fnamespace_fixed\x12\x90\x01namespace must be \"ate-system\": upstream's manifests, the API's server name and its token audience name it, so Agent Substrate runs nowhere else\x1a.!has(this.value) || this.value == 'ate-system'\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
@@ -3967,13 +3967,13 @@ const file_catalog_kubernetes_kubernetesagentsubstrate_v1alpha1_spec_proto_rawDe
 	"\tcloud_sql\x18\x03 \x01(\v2b.dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateCloudSqlDatabaseH\x00R\bcloudSql\x12>\n" +
 	"\x14pool_max_connections\x18\x04 \x01(\x05B\a\xbaH\x04\x1a\x02 \x00H\x01R\x12poolMaxConnections\x88\x01\x01B\r\n" +
 	"\x04kind\x12\x05\xbaH\x02\b\x01B\x17\n" +
-	"\x15_pool_max_connections\"\x8c\x03\n" +
+	"\x15_pool_max_connections\"\xa1\x03\n" +
 	"'KubernetesAgentSubstrateBundledDatabase\x12#\n" +
 	"\rstorage_class\x18\x01 \x01(\tR\fstorageClass\x12\xe1\x01\n" +
 	"\vvolume_size\x18\x02 \x01(\tB\xba\x01\xbaH\xad\x01\xba\x01\xa9\x01\n" +
 	"\x1cbundled_volume_size_quantity\x12Cvolume_size must be a Kubernetes quantity such as \"20Gi\" or \"500Gi\"\x1aDthis.matches('^[0-9]+(\\\\.[0-9]+)?(Ki|Mi|Gi|Ti|Pi|Ei|k|M|G|T|P|E)?$')\x8a\xa6\x1d\x05500GiH\x00R\n" +
-	"volumeSize\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x03 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\x0e\n" +
+	"volumeSize\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x03 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\x0e\n" +
 	"\f_volume_size\"\xbf\x05\n" +
 	"(KubernetesAgentSubstrateExternalDatabase\x12\xa7\x01\n" +
 	"\x1cread_write_connection_string\x18\x01 \x01(\v2^.dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateSecretKeyRefB\x06\xbaH\x03\xc8\x01\x01R\x19readWriteConnectionString\x12\x96\x01\n" +
@@ -4031,11 +4031,11 @@ const file_catalog_kubernetes_kubernetesagentsubstrate_v1alpha1_spec_proto_rawDe
 	"\x11access_key_id_key\x18\x02 \x01(\tB\x18\xbaH\x04r\x02\x10\x01\x8a\xa6\x1d\raccess_key_idH\x00R\x0eaccessKeyIdKey\x88\x01\x01\x12\x91\x01\n" +
 	"\x15secret_access_key_key\x18\x03 \x01(\tBY\xbaH\x04r\x02\x10\x01\x8a\xa6\x1d\x11secret_access_key\xaa\xa6\x1d9Key NAME inside a Secret (reference), not secret materialH\x01R\x12secretAccessKeyKey\x88\x01\x01B\x14\n" +
 	"\x12_access_key_id_keyB\x18\n" +
-	"\x16_secret_access_key_key\"\xad\n" +
+	"\x16_secret_access_key_key\"\xc2\n" +
 	"\n" +
 	"!KubernetesAgentSubstrateApiServer\x12-\n" +
-	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x012H\x00R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12_\n" +
+	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x012H\x00R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12_\n" +
 	"\tlog_level\x18\x03 \x01(\x0e2B.dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.LogLevelR\blogLevel\x12\x85\x01\n" +
 	"\rauthorization\x18\x04 \x01(\v2_.dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateAuthorizationR\rauthorization\x12w\n" +
 	"\tactor_jwt\x18\x05 \x01(\v2Z.dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateActorJwtR\bactorJwt\x12\xbf\x01\n" +
@@ -4058,17 +4058,17 @@ const file_catalog_kubernetes_kubernetesagentsubstrate_v1alpha1_spec_proto_rawDe
 	"\x16actor_jwt_issuer_https\x12`actor_jwt.issuer is https://<host>, optionally with a port: no path, userinfo, query or fragment\x1a\"this.matches('^https://[^/?#@]+$')\xd8\x01\x01R\x06issuer\"!\n" +
 	"\tAlgorithm\x12\t\n" +
 	"\x05es256\x10\x00\x12\t\n" +
-	"\x05rs256\x10\x01\"\xb6\x02\n" +
-	"\"KubernetesAgentSubstrateController\x12H\n" +
-	"\tresources\x18\x01 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12_\n" +
+	"\x05rs256\x10\x01\"\xcb\x02\n" +
+	"\"KubernetesAgentSubstrateController\x12]\n" +
+	"\tresources\x18\x01 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12_\n" +
 	"\tlog_level\x18\x02 \x01(\x0e2B.dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.LogLevelR\blogLevel\x12I\n" +
 	"\x17worker_sync_concurrency\x18\x03 \x01(\x05B\f\xbaH\x04\x1a\x02 \x00\x8a\xa6\x1d\x012H\x00R\x15workerSyncConcurrency\x88\x01\x01B\x1a\n" +
-	"\x18_worker_sync_concurrency\"\xf1\x0e\n" +
-	"!KubernetesAgentSubstrateNodeAgent\x12H\n" +
-	"\tresources\x18\x01 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12_\n" +
+	"\x18_worker_sync_concurrency\"\x91\x0f\n" +
+	"!KubernetesAgentSubstrateNodeAgent\x12]\n" +
+	"\tresources\x18\x01 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12_\n" +
 	"\tlog_level\x18\x02 \x01(\x0e2B.dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.LogLevelR\blogLevel\x12\x92\x01\n" +
-	"\rnode_selector\x18\x03 \x03(\v2m.dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateNodeAgent.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x04 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12\xa5\x02\n" +
+	"\rnode_selector\x18\x03 \x03(\v2m.dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateNodeAgent.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x04 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12\xa5\x02\n" +
 	"\x19actor_stats_poll_interval\x18\x05 \x01(\tB\xe4\x01\xbaH\xda\x01\xba\x01\xd6\x01\n" +
 	" actor_stats_poll_interval_format\x12Eactor_stats_poll_interval must be a positive Go duration such as \"1m\"\x1akthis.matches('^([0-9]+(\\\\.[0-9]+)?(ns|us|ms|s|m|h))+$') && !this.matches('^(0+(\\\\.0+)?(ns|us|ms|s|m|h))+$')\x8a\xa6\x1d\x021mH\x00R\x16actorStatsPollInterval\x88\x01\x01\x12\xbd\x01\n" +
 	"\vdrain_delay\x18\x06 \x01(\tB\x96\x01\xbaH\x8c\x01\xba\x01\x88\x01\n" +
@@ -4161,11 +4161,11 @@ const file_catalog_kubernetes_kubernetesagentsubstrate_v1alpha1_spec_proto_rawDe
 	"\n" +
 	"_max_bytesB\n" +
 	"\n" +
-	"\b_min_age\"\xe1\x13\n" +
+	"\b_min_age\"\xf6\x13\n" +
 	"\x1eKubernetesAgentSubstrateRouter\x12\x80\x01\n" +
 	"\tdataplane\x18\x01 \x01(\x0e2b.dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateRouter.DataplaneR\tdataplane\x12-\n" +
-	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x03 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12_\n" +
+	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x03 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12_\n" +
 	"\tlog_level\x18\x04 \x01(\x0e2B.dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.LogLevelR\blogLevel\x12\xfa\x01\n" +
 	"\x19allowed_client_spiffe_ids\x18\x05 \x03(\tB\xbe\x01\xbaH\xba\x01\x92\x01\xb6\x01\x18\x01\"\xb1\x01\xba\x01\xad\x01\n" +
 	"\x1fallowed_client_spiffe_id_format\x12eeach allowed client SPIFFE ID looks like \"spiffe://cluster.local/ns/<namespace>/sa/<service-account>\"\x1a#this.matches('^spiffe://[^/]+/.+$')R\x16allowedClientSpiffeIds\x12\xf7\x01\n" +
@@ -4200,11 +4200,11 @@ const file_catalog_kubernetes_kubernetesagentsubstrate_v1alpha1_spec_proto_rawDe
 	"\x04_maxB\x11\n" +
 	"\x0f_retry_intervalB\x0f\n" +
 	"\r_retry_factorB\x0f\n" +
-	"\r_retry_jitter\"\xaa\v\n" +
+	"\r_retry_jitter\"\xbf\v\n" +
 	"\x1eKubernetesAgentSubstrateEgress\x12\x9d\x01\n" +
 	"\x13credential_provider\x18\x01 \x01(\v2d.dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateCredentialProviderB\x06\xbaH\x03\xc8\x01\x01R\x12credentialProvider\x12-\n" +
-	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x03 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12_\n" +
+	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x03 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12_\n" +
 	"\tlog_level\x18\x04 \x01(\x0e2B.dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.LogLevelR\blogLevel\x12\xe1\x01\n" +
 	"\x10policy_cache_ttl\x18\x05 \x01(\tB\xb1\x01\xbaH\xa6\x01\xba\x01\xa2\x01\n" +
 	"\x17policy_cache_ttl_format\x12Npolicy_cache_ttl must be a Go duration such as \"10s\" (\"0s\" disables the cache)\x1a7this.matches('^([0-9]+(\\\\.[0-9]+)?(ns|us|ms|s|m|h))+$')\x8a\xa6\x1d\x0310sH\x01R\x0epolicyCacheTtl\x88\x01\x01\x12\xa8\x02\n" +
@@ -4225,10 +4225,10 @@ const file_catalog_kubernetes_kubernetesagentsubstrate_v1alpha1_spec_proto_rawDe
 	"\x12kubernetes_secrets\x18\x02 \x01(\v2k.dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateKubernetesSecretsProviderH\x00R\x11kubernetesSecrets\x12\x8a\x01\n" +
 	"\bexternal\x18\x03 \x01(\v2l.dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateExternalCredentialProviderH\x00R\bexternalB\r\n" +
 	"\x04kind\x12\x05\xbaH\x02\b\x01\"4\n" +
-	"2KubernetesAgentSubstrateCredentialProviderDisabled\"\xc2\x05\n" +
+	"2KubernetesAgentSubstrateCredentialProviderDisabled\"\xd7\x05\n" +
 	"1KubernetesAgentSubstrateKubernetesSecretsProvider\x12x\n" +
-	"\x06grants\x18\x01 \x03(\v2`.dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateNamespaceGrantR\x06grants\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12_\n" +
+	"\x06grants\x18\x01 \x03(\v2`.dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateNamespaceGrantR\x06grants\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12_\n" +
 	"\tlog_level\x18\x03 \x01(\x0e2B.dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.LogLevelR\blogLevel\x12;\n" +
 	"\fkube_api_qps\x18\x04 \x01(\x01B\x14\xbaH\v\x12\t!\x00\x00\x00\x00\x00\x00\x00\x00\x8a\xa6\x1d\x0250H\x00R\n" +
 	"kubeApiQps\x88\x01\x01\x129\n" +
@@ -4251,9 +4251,9 @@ const file_catalog_kubernetes_kubernetesagentsubstrate_v1alpha1_spec_proto_rawDe
 	"&KubernetesAgentSubstrateExtProcService\x12%\n" +
 	"\tnamespace\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\tnamespace\x12!\n" +
 	"\aservice\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\aservice\x12\x1f\n" +
-	"\x04port\x18\x03 \x01(\x05B\v\xbaH\b\x1a\x06\x18\xff\xff\x03(\x01R\x04port\"\xda\x02\n" +
-	"'KubernetesAgentSubstratePodCertificates\x12H\n" +
-	"\tresources\x18\x01 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12?\n" +
+	"\x04port\x18\x03 \x01(\x05B\v\xbaH\b\x1a\x06\x18\xff\xff\x03(\x01R\x04port\"\xef\x02\n" +
+	"'KubernetesAgentSubstratePodCertificates\x12]\n" +
+	"\tresources\x18\x01 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12?\n" +
 	"\x12workers_per_signer\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02 \x00\x8a\xa6\x1d\x011H\x00R\x10workersPerSigner\x88\x01\x01\x125\n" +
 	"\fkube_api_qps\x18\x03 \x01(\x01B\x0e\xbaH\v\x12\t!\x00\x00\x00\x00\x00\x00\x00\x00H\x01R\n" +
 	"kubeApiQps\x88\x01\x01\x122\n" +
@@ -4281,10 +4281,10 @@ const file_catalog_kubernetes_kubernetesagentsubstrate_v1alpha1_spec_proto_rawDe
 	"(traces_sampler_ratio_needs_ratio_sampler\x12Ntraces_sampler_ratio applies to traceidratio and parentbased_traceidratio only\x1af!has(this.traces_sampler_ratio) || this.traces_sampler in ['traceidratio', 'parentbased_traceidratio']B\x17\n" +
 	"\x15_traces_sampler_ratioB\x1c\n" +
 	"\x1a_metric_export_interval_msB\x1b\n" +
-	"\x19_metric_export_timeout_ms\"\xe4\x03\n" +
+	"\x19_metric_export_timeout_ms\"\xf9\x03\n" +
 	"&KubernetesAgentSubstrateIdentityServer\x12-\n" +
-	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x012H\x00R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12_\n" +
+	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x012H\x00R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12_\n" +
 	"\tlog_level\x18\x03 \x01(\x0e2B.dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.LogLevelR\blogLevel\x12\xc2\x01\n" +
 	"\vdrain_grace\x18\x04 \x01(\tB\x9b\x01\xbaH\x91\x01\xba\x01\x8d\x01\n" +
 	"\"identity_server_drain_grace_format\x12.drain_grace must be a Go duration such as \"5s\"\x1a7this.matches('^([0-9]+(\\\\.[0-9]+)?(ns|us|ms|s|m|h))+$')\x8a\xa6\x1d\x025sH\x01R\n" +
@@ -4355,10 +4355,10 @@ var file_catalog_kubernetes_kubernetesagentsubstrate_v1alpha1_spec_proto_goTypes
 	(*KubernetesAgentSubstratePodCertificates)(nil),            // 39: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstratePodCertificates
 	(*KubernetesAgentSubstrateTelemetry)(nil),                  // 40: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateTelemetry
 	(*KubernetesAgentSubstrateIdentityServer)(nil),             // 41: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateIdentityServer
-	nil,                                   // 42: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateNodeAgent.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),           // 43: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil), // 44: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil), // 45: dev.planton.kubernetes.WorkloadToleration
+	nil,                         // 42: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateNodeAgent.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil), // 43: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 44: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 45: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesagentsubstrate_v1alpha1_spec_proto_depIdxs = []int32{
 	43, // 0: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -4384,7 +4384,7 @@ var file_catalog_kubernetes_kubernetesagentsubstrate_v1alpha1_spec_proto_depIdxs
 	11, // 20: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateDatabase.bundled:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateBundledDatabase
 	12, // 21: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateDatabase.external:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateExternalDatabase
 	13, // 22: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateDatabase.cloud_sql:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateCloudSqlDatabase
-	44, // 23: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateBundledDatabase.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	44, // 23: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateBundledDatabase.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	15, // 24: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateExternalDatabase.read_write_connection_string:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateSecretKeyRef
 	15, // 25: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateExternalDatabase.owner_connection_string:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateSecretKeyRef
 	14, // 26: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateExternalDatabase.roles:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateDatabaseRoles
@@ -4400,17 +4400,17 @@ var file_catalog_kubernetes_kubernetesagentsubstrate_v1alpha1_spec_proto_depIdxs
 	43, // 36: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateS3Storage.endpoint:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	19, // 37: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateS3Storage.credentials:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateS3Credentials
 	43, // 38: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateS3Credentials.secret_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	44, // 39: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateApiServer.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	44, // 39: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateApiServer.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	0,  // 40: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateApiServer.log_level:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.LogLevel
 	21, // 41: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateApiServer.authorization:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateAuthorization
 	22, // 42: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateApiServer.actor_jwt:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateActorJwt
 	3,  // 43: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateActorJwt.algorithm:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateActorJwt.Algorithm
-	44, // 44: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateController.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	44, // 44: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateController.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	0,  // 45: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateController.log_level:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.LogLevel
-	44, // 46: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateNodeAgent.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	44, // 46: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateNodeAgent.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	0,  // 47: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateNodeAgent.log_level:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.LogLevel
 	42, // 48: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateNodeAgent.node_selector:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateNodeAgent.NodeSelectorEntry
-	45, // 49: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateNodeAgent.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	45, // 49: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateNodeAgent.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	29, // 50: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateNodeAgent.image_cache:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateImageCache
 	25, // 51: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateNodeAgent.snapshots:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateNodeSnapshots
 	26, // 52: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateNodeAgent.sandbox_asset_cache:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateSandboxAssetCache
@@ -4418,21 +4418,21 @@ var file_catalog_kubernetes_kubernetesagentsubstrate_v1alpha1_spec_proto_depIdxs
 	28, // 54: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateSandboxAssetCache.eviction:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateFileCacheEviction
 	28, // 55: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateSnapshotCache.eviction:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateFileCacheEviction
 	4,  // 56: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateRouter.dataplane:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateRouter.Dataplane
-	44, // 57: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateRouter.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	44, // 57: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateRouter.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	0,  // 58: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateRouter.log_level:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.LogLevel
 	31, // 59: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateRouter.parked_requests:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateParkedRequests
 	33, // 60: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateEgress.credential_provider:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateCredentialProvider
-	44, // 61: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateEgress.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	44, // 61: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateEgress.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	0,  // 62: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateEgress.log_level:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.LogLevel
 	38, // 63: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateEgress.additional_ext_proc_service:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateExtProcService
 	34, // 64: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateCredentialProvider.disabled:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateCredentialProviderDisabled
 	35, // 65: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateCredentialProvider.kubernetes_secrets:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateKubernetesSecretsProvider
 	37, // 66: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateCredentialProvider.external:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateExternalCredentialProvider
 	36, // 67: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateKubernetesSecretsProvider.grants:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateNamespaceGrant
-	44, // 68: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateKubernetesSecretsProvider.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	44, // 68: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateKubernetesSecretsProvider.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	0,  // 69: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateKubernetesSecretsProvider.log_level:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.LogLevel
-	44, // 70: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstratePodCertificates.resources:type_name -> dev.planton.kubernetes.ContainerResources
-	44, // 71: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateIdentityServer.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	44, // 70: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstratePodCertificates.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	44, // 71: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateIdentityServer.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	0,  // 72: dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateIdentityServer.log_level:type_name -> dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.LogLevel
 	73, // [73:73] is the sub-list for method output_type
 	73, // [73:73] is the sub-list for method input_type

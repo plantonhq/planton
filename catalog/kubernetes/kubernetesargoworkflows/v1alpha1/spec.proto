@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -170,10 +169,10 @@ message KubernetesArgoWorkflowsController {
   ];
 
   /**
-   * CPU and memory for the controller container. Empty = no
+   * Resources for the controller container. Empty = no
    * requests/limits (the chart default).
    */
-  dev.planton.kubernetes.ContainerResources resources = 2;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 2;
 
   /**
    * Additional namespaces workflows will run in. The chart creates the
@@ -227,10 +226,10 @@ message KubernetesArgoWorkflowsServer {
   ];
 
   /**
-   * CPU and memory for the server container. Empty = no requests/limits
+   * Resources for the server container. Empty = no requests/limits
    * (the chart default).
    */
-  dev.planton.kubernetes.ContainerResources resources = 3;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 3;
 
   /**
    * Authentication modes the server accepts. Empty = ["client"] (the
@@ -643,7 +642,7 @@ message KubernetesArgoWorkflowsScheduling {
   /**
    * Tolerations for the controller and server pods.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 2;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
 
   /**
    * Priority class name for the controller and server pods.

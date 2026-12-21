@@ -41,6 +41,11 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetestektonv1alpha1.Kubernete
 		return errors.Wrap(err, "failed to set up kubernetes provider")
 	}
 
+	specBody, err := tektonConfigSpecBody(locals)
+	if err != nil {
+		return errors.Wrap(err, "failed to render the TektonConfig spec")
+	}
+
 	_, err = apiextensions.NewCustomResource(ctx, locals.ResourceName,
 		&apiextensions.CustomResourceArgs{
 			ApiVersion: pulumi.String(vars.ApiVersion),
@@ -51,7 +56,7 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetestektonv1alpha1.Kubernete
 				Labels: pulumi.ToStringMap(locals.Labels),
 			},
 			OtherFields: map[string]interface{}{
-				"spec": tektonConfigSpecBody(locals),
+				"spec": specBody,
 			},
 		},
 		pulumi.Provider(kubernetesProvider),

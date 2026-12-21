@@ -31,27 +31,17 @@ variable "spec" {
     }))
     job_manager = optional(object({
       resources = optional(object({
-        limits = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
+        cpu               = optional(number)
+        memory            = optional(string)
+        ephemeral_storage = optional(string)
       }))
       replicas = optional(number)
     }))
     task_manager = optional(object({
       resources = optional(object({
-        limits = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
+        cpu               = optional(number)
+        memory            = optional(string)
+        ephemeral_storage = optional(string)
       }))
       replicas = optional(number)
     }))
@@ -87,11 +77,11 @@ variable "spec" {
     scheduling = optional(object({
       node_selector = optional(map(string), {})
       tolerations = optional(list(object({
-        key = optional(string, "")
-        operator = optional(string, "")
-        value = optional(string, "")
-        effect = optional(string, "")
-        toleration_seconds = optional(number)
+        key = optional(string)
+        operator = optional(string)
+        value = optional(string)
+        effect = optional(string)
+        tolerationSeconds = optional(number)
       })), [])
       priority_class_name = optional(string, "")
     }))

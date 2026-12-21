@@ -174,7 +174,7 @@ spec:
 | `spec.server.postgresql.sslMode` | `string` |  | `require` |  |
 | `spec.server.postgresql.maxParallel` | `int32` |  |  |  |
 | `spec.server.replicas` | `int32` |  | `1` |  |
-| `spec.server.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.server.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.server.auditStorage` | `KubernetesOpenBaoVolume` |  |  |  |
 | `spec.server.auditStorage.size` | `string` |  | `10Gi` |  |
 | `spec.server.auditStorage.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
@@ -185,7 +185,7 @@ spec:
 | `spec.server.logFormat` | `string` |  | `standard` |  |
 | `spec.server.scheduling` | `KubernetesOpenBaoScheduling` |  |  |  |
 | `spec.server.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.server.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.server.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.tls` | `KubernetesOpenBaoTls` |  |  |  |
 | `spec.tls.enabled` | `bool` |  |  |  |
 | `spec.tls.certSecretName` | `string \| valueFrom` |  |  | KubernetesCertificate (`status.outputs.secret_name`) |
@@ -216,7 +216,7 @@ spec:
 | `spec.injector.enabled` | `bool` |  |  |  |
 | `spec.injector.replicas` | `int32` |  | `1` |  |
 | `spec.injector.failurePolicy` | `string` |  | `Ignore` |  |
-| `spec.injector.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.injector.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.uiEnabled` | `bool` |  | `true` |  |
 | `spec.networkPolicyEnabled` | `bool` |  |  |  |
 | `spec.metrics` | `KubernetesOpenBaoMetrics` |  |  |  |
@@ -265,7 +265,7 @@ spec:
 | `spec.backup.images` | `KubernetesOpenBaoBackupImages` |  |  |  |
 | `spec.backup.images.openbao` | [`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) |  |  |  |
 | `spec.backup.images.rclone` | [`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) |  |  |  |
-| `spec.backup.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.backup.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.restore` | `KubernetesOpenBaoRestore` |  |  |  |
 | `spec.restore.snapshotKey` | `string` |  |  |  |
 | `spec.restore.latest` | `bool` |  |  |  |
@@ -516,13 +516,13 @@ With `dev` only 1 is accepted (dev is one in-memory server).
 
 ### spec.server.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the server container. The chart ships no
-defaults; these are modest laboratory defaults — size real
-installs to the workload.
+Resources for the server container (cpu, memory, and any other
+resource Kubernetes takes). The chart ships no defaults; these are
+modest laboratory defaults — size real installs to the workload.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.server.auditStorage
 
@@ -636,11 +636,13 @@ Schedule onto nodes carrying these labels.
 
 ### spec.server.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for tainted nodes.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.tls
 
@@ -950,11 +952,12 @@ missing secrets as worse than blocked deploys).
 
 ### spec.injector.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the injector container.
+Resources for the injector container (cpu, memory, and any other
+resource Kubernetes takes).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.uiEnabled
 
@@ -1483,13 +1486,14 @@ Its fields are described once, on the [ContainerImage](../../../_docs/types/dev.
 
 ### spec.backup.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the job's containers. A snapshot streams to a
+Resources for the job's containers (cpu, memory, and any other
+resource Kubernetes takes). A snapshot streams to a
 scratch volume, so memory does not scale with vault size; these
 laboratory defaults suit vaults up to a few hundred megabytes.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.restore
 

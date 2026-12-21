@@ -25,7 +25,7 @@ GKE's managed Agent Sandbox add-on (the `GcpGkeCluster` addon `agent_sandbox_ena
 On a cluster that already carries the definitions, from the add-on or anyone else, the deploy stops before it changes anything:
 
 - **Observed:** CRD sandboxes.agents.x-k8s.io already exists on the cluster and was not applied by this module (and who did apply it, as the cluster records it).
-- **Meaning:** two owners would write one schema, and the module cannot tell whether the existing definition is newer or older than agent-sandbox release v1.0.7, so it stops before changing it.
+- **Meaning:** two owners would write one schema, and the module cannot tell whether the existing definition is newer or older than agent-sandbox release v1.0.15, so it stops before changing it.
 - **Next step:** remove the other installation (turn the add-on off), or keep it and do not install this kind. `crds.install: false` is only for a GitOps repository that applies upstream's definitions while this kind runs the one controller.
 
 A controller Deployment someone else created gets the same refusal, so the kind never takes over another installation's workloads and never deletes them on destroy.
@@ -57,7 +57,7 @@ Turning `extensions.enabled` off removes the extension controllers. Their defini
 
 ## Done means serving
 
-At v1.0.7 the controller registers no webhooks and puts no finalizers on anything, so no object waits on it to be admitted or deleted. The deploy waits for the controller and the router to roll out with every pod ready. The router's deployment file probes its health endpoints already; the controller's release manifest declares no probes, so the module adds them on the controller's own health endpoints (`/healthz` for liveness, `/readyz` for readiness), with controller-runtime's usual timings. Without them, a finished rollout would only mean the process started.
+At v1.0.15 the controller registers no webhooks and puts no finalizers on anything, so no object waits on it to be admitted or deleted. The deploy waits for the controller and the router to roll out with every pod ready. The router's deployment file probes its health endpoints already; the controller's release manifest declares no probes, so the module adds them on the controller's own health endpoints (`/healthz` for liveness, `/readyz` for readiness), with controller-runtime's usual timings. Without them, a finished rollout would only mean the process started.
 
 ## Pulling from a mirror
 
@@ -65,7 +65,7 @@ At v1.0.7 the controller registers no webhooks and puts no finalizers on anythin
 
 ## Parity accounting
 
-Built for 100% parity with every setting upstream's controller and router offer at v1.0.7. Every flag, file and manifest setting is accounted for below; a setting left unset keeps upstream's value, because the module writes a flag only when it differs from upstream's default.
+Built for 100% parity with every setting upstream's controller and router offer at v1.0.15. Every flag, file and manifest setting is accounted for below; a setting left unset keeps upstream's value, because the module writes a flag only when it differs from upstream's default.
 
 ### The controller
 
@@ -74,6 +74,7 @@ Built for 100% parity with every setting upstream's controller and router offer 
 | `--extensions` | `extensions.enabled` (selects `sandbox-with-extensions.yaml`, which passes it) |
 | `--cluster-domain` | `clusterDomain` |
 | `--leader-elect`, `--leader-election-namespace` | `controller.leaderElection.enabled`, `.namespace` |
+| `--namespace` (the namespaces the controller runs objects in) | `controller.watchNamespaces` |
 | `--metrics-bind-address`, `--enable-rest-client-metrics` | `controller.metrics.port`, `.restClientMetricsEnabled` |
 | `--metrics-secure-serving`, `--metrics-cert-dir`, `--tls-min-version`, `--tls-cipher-suites` | `controller.metrics.tls` (`enabled`, `certificateSecret` mounted as the cert directory, `minVersion`, `cipherSuites`) |
 | `--health-probe-bind-address` | `controller.healthProbePort` |
@@ -87,7 +88,7 @@ Built for 100% parity with every setting upstream's controller and router offer 
 | `--sandbox-warm-pool-concurrent-workers`, `-max-batch-size`, `-replenish-delay`, `-max-refill-rate`, `-readiness-grace-period`, `-unschedulable-recheck-interval`, `--enable-warm-pool-eviction` | `extensions.warmPool.concurrentWorkers`, `.maxBatchSize`, `.replenishDelay`, `.maxRefillRate`, `.readinessGracePeriod`, `.unschedulableRecheckInterval`, `.evictionEnabled` |
 | `--sandbox-template-concurrent-workers` | `extensions.template.concurrentWorkers` |
 | The `agent-sandbox-config` ConfigMap (allowed label domains) | `extensions.allowedLabelDomains`; the pod template carries the ConfigMap's checksum, so a change restarts the controller, which reads it at startup |
-| Image, replicas, resources, node selector, tolerations | `controller.image`, `.replicas`, `.resources`, `.nodeSelector`, `.tolerations`; `imageRegistry`, `imagePullSecrets` |
+| Image, replicas, resources, node selector, tolerations | `controller.image`, `.replicas`, `.resources` and `.tolerations` (Kubernetes' own ResourceRequirements and Toleration, in Kubernetes' keys), `.nodeSelector`; `imageRegistry`, `imagePullSecrets` |
 | The four definitions | `crds.install`, `crds.keepOnUninstall` |
 
 ### The router
@@ -98,27 +99,32 @@ Built for 100% parity with every setting upstream's controller and router offer 
 | `--http-bind-address`, `--metrics-bind-address`, `--health-probe-bind-address` | `router.ports.http` (or `router.tls.httpEnabled: false` to close it), `.metrics`, `.healthProbe` |
 | `--https-bind-address`, `--tls-cert-file`, `--tls-key-file` | `router.tls.port`, `router.tls.certificateSecret` (mounted, Service and policy ports opened) |
 | `--mtls-mode`, `--tls-client-ca-file`, `--tls-min-version`, `--tls-cipher-suites` | `router.tls.mtlsMode`, `.clientCa`, `.minVersion`, `.cipherSuites` |
+| `--metrics-secure-serving`, and the `prometheus.io/scheme: https` pod annotation upstream's file asks for with it | `router.tls.metricsEnabled` |
 | `--cluster-domain` | `clusterDomain` |
 | `--proxy-timeout`, `--response-header-timeout`, `--shutdown-timeout`, `--max-request-body-bytes`, `--allow-loopback-pod-ip`, `--path-routing-prefix` | `router.proxy.timeout`, `.responseHeaderTimeout`, `.shutdownTimeout` (also sets the pod's termination grace), `.maxRequestBodyBytes`, `.allowLoopbackPodIp`, `.pathRoutingPrefix` |
+| `--path-routing-preserve-prefix`, `--path-routing-rewrite-responses` | `router.proxy.pathRoutingPreservePrefix`, `.pathRoutingRewriteResponses` |
+| `--grpc-proxy-timeout`, `--grpc-web-allowed-origins` | `router.proxy.grpcTimeout`, `.grpcWebAllowedOrigins` |
 | `--upstream-max-retries`, `--upstream-retry-initial-delay`, `--upstream-retry-max-delay` | `router.proxy.upstreamMaxRetries`, `.upstreamRetryInitialDelay`, `.upstreamRetryMaxDelay` |
 | `--enable-tracing`, `--enable-otel-metrics` and the OTLP environment | `router.telemetry` (`otlpEndpoint`, `insecure`, `tracesEnabled`, `metricsEnabled`, `headers` from a Secret) |
 | `--access-log` | `router.accessLogEnabled` |
 | `--authz-mode` and every `--authz-tokenreview-*`, `--authz-scoped-token-*` and `--authz-cookie-*` flag, `--authz-trust-forwarded-proto` | `router.authorization` (`allowAll`, `tokenReview`, `scopedToken`, `cookie`); the TokenReview RBAC follows the mode |
 | `--cache-enabled`, `--cache-namespace` | `router.cache.enabled`, `.namespace`; the cache's RBAC follows the switch |
-| The NetworkPolicy's placeholders (client namespaces, metrics namespace, sandbox port) | `router.networkPolicy.enabled`, `.clientNamespaceLabels`, `.metricsNamespace`, `.sandboxPorts` |
-| Image, replicas, resources, node selector, tolerations, PodDisruptionBudget | `router.image`, `.replicas`, `.resources`, `.nodeSelector`, `.tolerations`, `.minAvailable` |
+| The NetworkPolicy's placeholders (client namespaces, metrics namespace) and its sandbox egress (sandbox pods only, every port unless narrowed) | `router.networkPolicy.enabled`, `.clientNamespaceLabels`, `.metricsNamespace`, `.sandboxPorts` |
+| Image, replicas, resources, node selector, tolerations, PodDisruptionBudget | `router.image`, `.replicas`, `.resources` and `.tolerations` (Kubernetes' own types), `.nodeSelector`, `.minAvailable` |
 
 ### What the module adds
 
 - Liveness and readiness probes on the controller, on its own health endpoints (the router's deployment file has them already).
 - The `planton.ai/kind` label on the workloads, which is how a later deploy knows the installation is this kind's.
 - The `planton.ai/config-sha256` pod annotation on the controller, so a change to the allowed label domains restarts it.
-- An API-server rule in the router's NetworkPolicy that every cluster honors. Upstream's file allows the router's API traffic (its pod cache, and TokenReview) only toward pods in the `default` namespace, which no API server is on Cilium (GKE Dataplane V2, most EKS clusters) or on any cluster whose API server sits on a node or behind a load balancer. There the router could never sync its cache, and would crash-loop behind its own policy. The module keeps upstream's ports (443 and 6443) and allows them to any destination, because a NetworkPolicy cannot name the API server. The router reaches its upstreams over plain HTTP only, so a TLS endpoint on those ports refuses it.
 
 ### Not modeled, and why
 
 - **`--version`** on both binaries prints a version and exits; it deploys nothing.
 - **`--kubeconfig`** on both binaries points at a cluster from outside it. Inside the cluster both use their ServiceAccount, which is the only configuration that makes sense for an installed controller.
+- **The controller's `WATCH_NAMESPACE` variable** is a second way to set `--namespace`; `controller.watchNamespaces` types it once.
+- **Tuning keys in the `agent-sandbox-config` ConfigMap** (worker counts, warm pool timings, API client limits, event switches) carry the same settings as the controller's flags, which win when both are set. Every one is typed above as a flag, so a second way to set them would only let the two disagree; the module's ConfigMap carries only the allowed label domains.
+- **The router's `ROUTER_AUTH_TOKEN` variable** belongs to the retired Python router. The Go router never reads it and refuses to start while it is set without an authorizer that rejects tokenless requests; the module never sets it.
 - **The router's `--config` file** carries the same settings as its flags; every one of them is typed above, so a second way to set them would only let the two disagree.
 - **Other `OTEL_*` variables** (sampler, resource attributes, protocol) belong to the OpenTelemetry SDK, not to agent-sandbox. Upstream reads the endpoint, the insecure switch and the headers, and this kind types exactly those; the collector is where sampling and resource attributes are decided.
 

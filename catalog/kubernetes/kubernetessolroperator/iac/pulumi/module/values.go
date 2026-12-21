@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/pkg/errors"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -38,8 +39,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	// The chart ships NO default resources (`resources: {}` — the
 	// operator is lightweight); the key renders only when the spec sets
 	// it.
-	if r := resourcesMap(spec.GetResources()); r != nil {
-		values["resources"] = r
+	resources, err := specprojection.KubernetesValue(spec.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render resources")
+	}
+	if resources != nil {
+		values["resources"] = resources
 	}
 
 	// ---- watch scope -----------------------------------------------------
@@ -118,8 +123,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	if len(spec.GetNodeSelector()) > 0 {
 		values["nodeSelector"] = stringMapToInterface(spec.GetNodeSelector())
 	}
-	if len(spec.GetTolerations()) > 0 {
-		values["tolerations"] = tolerationsSlice(spec.GetTolerations())
+	tolerations, err := specprojection.KubernetesValues(spec.GetTolerations())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render tolerations")
+	}
+	if tolerations != nil {
+		values["tolerations"] = tolerations
 	}
 
 	// ---- image source ----------------------------------------------------------

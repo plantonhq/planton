@@ -273,20 +273,7 @@ locals {
       for k, v in {
         replicaCount = try(coalesce(s.replicas), null)
         resources = try(s.resources, null) == null ? null : {
-          for rk, rv in {
-            requests = try(s.resources.requests, null) == null ? null : {
-              for qk, qv in {
-                cpu    = s.resources.requests.cpu != "" ? s.resources.requests.cpu : null
-                memory = s.resources.requests.memory != "" ? s.resources.requests.memory : null
-              } : qk => qv if qv != null
-            }
-            limits = try(s.resources.limits, null) == null ? null : {
-              for lk, lv in {
-                cpu    = s.resources.limits.cpu != "" ? s.resources.limits.cpu : null
-                memory = s.resources.limits.memory != "" ? s.resources.limits.memory : null
-              } : lk => lv if lv != null
-            }
-          } : rk => rv if rv != null && rv != {}
+          for k, v in s.resources : k => v if v != null && length(v) > 0
         }
       } : k => v if v != null && v != {}
     }
@@ -294,20 +281,7 @@ locals {
 
   # ---- web UI / admin-tools resources ----------------------------------------------
   web_resources = try(var.spec.web_ui.resources, null) == null ? null : {
-    for rk, rv in {
-      requests = try(var.spec.web_ui.resources.requests, null) == null ? null : {
-        for qk, qv in {
-          cpu    = var.spec.web_ui.resources.requests.cpu != "" ? var.spec.web_ui.resources.requests.cpu : null
-          memory = var.spec.web_ui.resources.requests.memory != "" ? var.spec.web_ui.resources.requests.memory : null
-        } : qk => qv if qv != null
-      }
-      limits = try(var.spec.web_ui.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = var.spec.web_ui.resources.limits.cpu != "" ? var.spec.web_ui.resources.limits.cpu : null
-          memory = var.spec.web_ui.resources.limits.memory != "" ? var.spec.web_ui.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-    } : rk => rv if rv != null && rv != {}
+    for k, v in var.spec.web_ui.resources : k => v if v != null && length(v) > 0
   }
 
   # ---- declarative Temporal namespaces ----------------------------------------------
@@ -389,17 +363,9 @@ locals {
   scheduling_block = {
     for k, v in {
       nodeSelector = length(try(var.spec.scheduling.node_selector, {})) > 0 ? var.spec.scheduling.node_selector : null
-      tolerations = length(try(var.spec.scheduling.tolerations, [])) > 0 ? [
-        for t in var.spec.scheduling.tolerations : {
-          for tk, tv in {
-            key               = t.key != "" ? t.key : null
-            operator          = t.operator != "" ? t.operator : null
-            value             = t.value != "" ? t.value : null
-            effect            = t.effect != "" ? t.effect : null
-            tolerationSeconds = try(t.toleration_seconds, null)
-          } : tk => tv if tv != null
-        }
-      ] : null
+      tolerations = length(try(var.spec.scheduling.tolerations, [])) == 0 ? null : [
+        for t in var.spec.scheduling.tolerations : { for tk, tv in t : tk => tv if tv != null && tv != "" }
+      ]
     } : k => v if v != null
   }
 

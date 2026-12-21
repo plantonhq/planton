@@ -510,7 +510,7 @@ func backupCronJob(ctx *pulumi.Context, locals *Locals, kubernetesProvider pulum
 	snapshotEnv["BACKUP_NAMESPACE"] = locals.Namespace
 	snapshotEnv["SNAPSHOT_PREFIX"] = locals.ReleaseName
 
-	resources := resourcesBlock(backup.GetResources())
+	resources := resourceRequirements(backup.GetResources())
 
 	podSpec := &kubernetescorev1.PodSpecArgs{
 		ServiceAccountName: pulumi.String(locals.BackupName),
@@ -524,7 +524,7 @@ func backupCronJob(ctx *pulumi.Context, locals *Locals, kubernetesProvider pulum
 				Env:             plainEnv(snapshotEnv),
 				VolumeMounts:    baoContainerMounts(locals),
 				SecurityContext: jobContainerSecurityContext(),
-				Resources:       resourceRequirements(resources),
+				Resources:       resources,
 			},
 		},
 		Containers: kubernetescorev1.ContainerArray{
@@ -537,7 +537,7 @@ func backupCronJob(ctx *pulumi.Context, locals *Locals, kubernetesProvider pulum
 				}),
 				VolumeMounts:    rcloneContainerMounts(credentials),
 				SecurityContext: jobContainerSecurityContext(),
-				Resources:       resourceRequirements(resources),
+				Resources:       resources,
 			},
 		},
 		Volumes: jobVolumes(locals, credentials),
@@ -587,36 +587,37 @@ func backupCronJob(ctx *pulumi.Context, locals *Locals, kubernetesProvider pulum
 	return nil
 }
 
-// resourceRequirements renders the chart-shaped resources map (from
-// resourcesBlock) as a core/v1 ResourceRequirements; nil stays nil.
-func resourceRequirements(block map[string]interface{}) kubernetescorev1.ResourceRequirementsPtrInput {
-	if block == nil {
+// resourceRequirements maps Kubernetes' own ResourceRequirements straight
+// onto a job container: every resource name the manifest sets (a GPU,
+// ephemeral-storage) reaches the pod. Nil when nothing is set.
+func resourceRequirements(r *kubernetesprovider.KubernetesCoreV1ApiResourceRequirements) kubernetescorev1.ResourceRequirementsPtrInput {
+	if len(r.GetLimits()) == 0 && len(r.GetRequests()) == 0 && len(r.GetClaims()) == 0 {
 		return nil
 	}
 	args := &kubernetescorev1.ResourceRequirementsArgs{}
-	if requests, ok := block["requests"].(map[string]interface{}); ok {
-		args.Requests = pulumi.ToStringMap(interfaceMapToString(requests))
+	if len(r.GetRequests()) > 0 {
+		args.Requests = pulumi.ToStringMap(r.GetRequests())
 	}
-	if limits, ok := block["limits"].(map[string]interface{}); ok {
-		args.Limits = pulumi.ToStringMap(interfaceMapToString(limits))
+	if len(r.GetLimits()) > 0 {
+		args.Limits = pulumi.ToStringMap(r.GetLimits())
+	}
+	if len(r.GetClaims()) > 0 {
+		claims := kubernetescorev1.ResourceClaimArray{}
+		for _, claim := range r.GetClaims() {
+			entry := &kubernetescorev1.ResourceClaimArgs{Name: pulumi.String(claim.GetName())}
+			if claim.GetRequest() != "" {
+				entry.Request = pulumi.String(claim.GetRequest())
+			}
+			claims = append(claims, entry)
+		}
+		args.Claims = claims
 	}
 	return args
 }
 
-func interfaceMapToString(in map[string]interface{}) map[string]string {
-	out := make(map[string]string, len(in))
-	for k, v := range in {
-		if s, ok := v.(string); ok {
-			out[k] = s
-		}
-	}
-	return out
-}
-
-// tolerationArray renders the shared WorkloadToleration list for a pod
-// spec (the jobs inherit server.scheduling, so they land where the
+// tolerationArray maps Kubernetes' own Tolerations onto a pod spec (the jobs inherit server.scheduling, so they land where the
 // servers may).
-func tolerationArray(tolerations []*kubernetesprovider.WorkloadToleration) kubernetescorev1.TolerationArray {
+func tolerationArray(tolerations []*kubernetesprovider.KubernetesCoreV1ApiToleration) kubernetescorev1.TolerationArray {
 	out := kubernetescorev1.TolerationArray{}
 	for _, t := range tolerations {
 		tol := &kubernetescorev1.TolerationArgs{}

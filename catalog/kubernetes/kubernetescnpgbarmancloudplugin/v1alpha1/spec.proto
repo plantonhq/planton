@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetescnpgbarmancloudplugin.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -117,7 +116,7 @@ message KubernetesCnpgBarmanCloudPluginSpec {
    * backup work runs in a sidecar the plugin injects into each PostgreSQL
    * instance pod, sized by the database's own resources.
    */
-  dev.planton.kubernetes.ContainerResources resources = 6;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 6;
 
   /**
    * Override the plugin image (registry mirrors, air-gapped clusters).
@@ -161,7 +160,7 @@ message KubernetesCnpgBarmanCloudPluginSpec {
   /**
    * Tolerations for the plugin pod.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 12;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 12;
 
   /**
    * Escape hatch: additional chart values as a YAML document, merged LAST

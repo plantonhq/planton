@@ -69,60 +69,23 @@ locals {
     } : k => v if v != null
   }
 
-  # ---- shared ContainerResources shape (per component) ----------------------
-  # The chart groups resources under ONE top-level block keyed per component
+  # ---- resources (per component) --------------------------------------------
+  # Kubernetes' own ResourceRequirements, passed through as the tfvars hand
+  # them over (every resource name the user sets reaches the chart). The
+  # chart groups resources under ONE top-level block keyed per component
   # — and the metrics server's key there is "metricServer" (SINGULAR),
   # unlike the "metricsServer" component block. Trap; twin of the Pulumi
-  # module's resourcesMap call sites.
+  # module's specprojection.KubernetesValue call sites.
   operator_resources = try(var.spec.operator.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.operator.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.operator.resources.limits.cpu, "") != "" ? var.spec.operator.resources.limits.cpu : null
-          memory = try(var.spec.operator.resources.limits.memory, "") != "" ? var.spec.operator.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.operator.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.operator.resources.requests.cpu, "") != "" ? var.spec.operator.resources.requests.cpu : null
-          memory = try(var.spec.operator.resources.requests.memory, "") != "" ? var.spec.operator.resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+    for k, v in var.spec.operator.resources : k => v if v != null && length(v) > 0
   }
 
   metrics_server_resources = try(var.spec.metrics_server.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.metrics_server.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.metrics_server.resources.limits.cpu, "") != "" ? var.spec.metrics_server.resources.limits.cpu : null
-          memory = try(var.spec.metrics_server.resources.limits.memory, "") != "" ? var.spec.metrics_server.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.metrics_server.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.metrics_server.resources.requests.cpu, "") != "" ? var.spec.metrics_server.resources.requests.cpu : null
-          memory = try(var.spec.metrics_server.resources.requests.memory, "") != "" ? var.spec.metrics_server.resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+    for k, v in var.spec.metrics_server.resources : k => v if v != null && length(v) > 0
   }
 
   webhooks_resources = try(var.spec.webhooks.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.webhooks.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.webhooks.resources.limits.cpu, "") != "" ? var.spec.webhooks.resources.limits.cpu : null
-          memory = try(var.spec.webhooks.resources.limits.memory, "") != "" ? var.spec.webhooks.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.webhooks.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.webhooks.resources.requests.cpu, "") != "" ? var.spec.webhooks.resources.requests.cpu : null
-          memory = try(var.spec.webhooks.resources.requests.memory, "") != "" ? var.spec.webhooks.resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+    for k, v in var.spec.webhooks.resources : k => v if v != null && length(v) > 0
   }
 
   resources_values = {
@@ -237,17 +200,9 @@ locals {
 
       priorityClassName = try(var.spec.priority_class_name, "") != "" ? var.spec.priority_class_name : null
       nodeSelector      = length(try(var.spec.node_selector, {})) > 0 ? var.spec.node_selector : null
-      tolerations = length(try(var.spec.tolerations, [])) > 0 ? [
-        for t in var.spec.tolerations : {
-          for tk, tv in {
-            key               = try(t.key, "") != "" ? t.key : null
-            operator          = try(t.operator, "") != "" ? t.operator : null
-            value             = try(t.value, "") != "" ? t.value : null
-            effect            = try(t.effect, "") != "" ? t.effect : null
-            tolerationSeconds = try(t.toleration_seconds, null)
-          } : tk => tv if tv != null
-        }
-      ] : null
+      tolerations = length(try(var.spec.tolerations, [])) == 0 ? null : [
+        for t in var.spec.tolerations : { for k, v in t : k => v if v != null && v != "" }
+      ]
 
       prometheus = local.prometheus_values
     } : k => v if v != null

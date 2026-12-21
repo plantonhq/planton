@@ -6,7 +6,7 @@ This kind installs the **engine**, once per cluster. Sandboxes themselves are de
 
 ## What Gets Created
 
-When you deploy this Infra Component, the IaC module provisions, from upstream's own v1.0.7 release:
+When you deploy this Infra Component, the IaC module provisions, from upstream's own v1.0.15 release:
 
 - **The `agent-sandbox-system` namespace** (with `createNamespace: true`) — the name is fixed by upstream: its manifests, and the network policy every SandboxTemplate gets, name it. Exactly one installation per cluster. Leave `createNamespace` off when a **Kubernetes Namespace** resource owns it.
 - **The resource definitions** — `Sandbox`, and with extensions on also `SandboxTemplate`, `SandboxWarmPool` and `SandboxClaim`. They are applied as kept, ownership-checked resources before anything else, so destroying the controller never deletes a sandbox, its pod or its volume, a reinstall adopts them again, and an older release than the one that wrote them is refused as a downgrade.
@@ -90,7 +90,7 @@ These are the decisions that matter most. Explore the full field reference in th
 
 **Who owns the namespace** — the name is always `agent-sandbox-system`; what you choose is its owner. `createNamespace: true` lets this resource create it and delete it on destroy, the right shape when nothing else lives there. Reference a **Kubernetes Namespace** instead the moment anything this kind reads must be there first: the router's TLS Secret, scoped-token keys, a client CA, image pull secrets. The deploy refuses a namespace that is missing while another resource owns it, and one someone else created while this resource would create it.
 
-**No version field, on purpose** — the kind installs agent-sandbox **v1.0.7**. The catalog's Agent Sandbox, Agent Sandbox Template, Agent Sandbox Warm Pool and Agent Sandbox Claim kinds mirror these definitions field for field, so the controller version and the typed resources move together, in a deliberate catalog update.
+**No version field, on purpose** — the kind installs agent-sandbox **v1.0.15**. The catalog's Agent Sandbox, Agent Sandbox Template, Agent Sandbox Warm Pool and Agent Sandbox Claim kinds mirror these definitions field for field, so the controller version and the typed resources move together, in a deliberate catalog update.
 
 **Extensions** — absent means core only: `Sandbox` alone, which is upstream's default and all a product needs when it creates sandboxes directly. Set `extensions: {}` for templates, warm pools and claims. `allowedLabelDomains` decides which labels a claim may put on its sandbox's pod; the list replaces upstream's `sandbox.users.io`, so include it to keep it.
 
@@ -98,7 +98,7 @@ These are the decisions that matter most. Explore the full field reference in th
 
 **Router TLS** — `tls.certificateSecret` names a TLS Secret in `agent-sandbox-system`, typically from a **Kubernetes Certificate**. The router then serves HTTPS on 8443; set `httpEnabled: false` to close the plain listener, and `mtlsMode` with `clientCa` to require client certificates.
 
-**Reaching your sandboxes** — the router's NetworkPolicy is on by default and opens only port 8888 to sandboxes. List every port your sandboxes serve in `networkPolicy.sandboxPorts`, and narrow callers with `clientNamespaceLabels`. The policy only takes effect on a cluster whose network enforces NetworkPolicy.
+**Reaching your sandboxes** — the router's NetworkPolicy is on by default and lets the router reach sandbox pods only, on any port, because a caller picks the port per request. List ports in `networkPolicy.sandboxPorts` to narrow it, and narrow callers with `clientNamespaceLabels`. The policy only takes effect on a cluster whose network enforces NetworkPolicy.
 
 **Running more than a demo** — `controller.replicas` adds leader-elected standbys for failover, not throughput; throughput comes from the concurrency settings under `extensions.claim`, `extensions.warmPool` and `controller.kubeApi`. The router defaults to two replicas with a disruption budget of one.
 

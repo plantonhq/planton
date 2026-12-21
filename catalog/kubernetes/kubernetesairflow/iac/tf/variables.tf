@@ -49,14 +49,13 @@ variable "spec" {
         persistence_size = optional(string)
         storage_class    = optional(string)
         resources = optional(object({
-          requests = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
-          limits = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
+          requests = optional(map(string))
+          limits   = optional(map(string))
+          # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+          claims = optional(list(object({
+            name    = string
+            request = optional(string)
+          })))
         }))
       }))
       valkey = optional(object({
@@ -85,14 +84,13 @@ variable "spec" {
         ssh_key_secret     = optional(string, "")
         known_hosts        = optional(string, "")
         resources = optional(object({
-          requests = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
-          limits = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
+          requests = optional(map(string))
+          limits   = optional(map(string))
+          # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+          claims = optional(list(object({
+            name    = string
+            request = optional(string)
+          })))
         }))
       }))
       persistence = optional(object({
@@ -106,40 +104,37 @@ variable "spec" {
       api_server = optional(object({
         replicas = optional(number)
         resources = optional(object({
-          requests = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
-          limits = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
+          requests = optional(map(string))
+          limits   = optional(map(string))
+          # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+          claims = optional(list(object({
+            name    = string
+            request = optional(string)
+          })))
         }))
       }))
       scheduler = optional(object({
         replicas = optional(number)
         resources = optional(object({
-          requests = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
-          limits = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
+          requests = optional(map(string))
+          limits   = optional(map(string))
+          # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+          claims = optional(list(object({
+            name    = string
+            request = optional(string)
+          })))
         }))
       }))
       dag_processor = optional(object({
         replicas = optional(number)
         resources = optional(object({
-          requests = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
-          limits = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
+          requests = optional(map(string))
+          limits   = optional(map(string))
+          # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+          claims = optional(list(object({
+            name    = string
+            request = optional(string)
+          })))
         }))
       }))
       triggerer = optional(object({
@@ -147,27 +142,25 @@ variable "spec" {
         replicas         = optional(number)
         persistence_size = optional(string)
         resources = optional(object({
-          requests = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
-          limits = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
+          requests = optional(map(string))
+          limits   = optional(map(string))
+          # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+          claims = optional(list(object({
+            name    = string
+            request = optional(string)
+          })))
         }))
       }))
       workers = optional(object({
         replicas = optional(number)
         resources = optional(object({
-          requests = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
-          limits = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
+          requests = optional(map(string))
+          limits   = optional(map(string))
+          # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+          claims = optional(list(object({
+            name    = string
+            request = optional(string)
+          })))
         }))
         persistence_enabled = optional(bool)
         persistence_size    = optional(string)
@@ -187,14 +180,13 @@ variable "spec" {
       result_backend_pool_size = optional(number)
       max_client_connections   = optional(number)
       resources = optional(object({
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        requests = optional(map(string))
+        limits   = optional(map(string))
+        # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
 
@@ -248,11 +240,11 @@ variable "spec" {
     scheduling = optional(object({
       node_selector = optional(map(string), {})
       tolerations = optional(list(object({
-        key                = optional(string, "")
-        operator           = optional(string, "")
-        value              = optional(string, "")
-        effect             = optional(string, "")
-        toleration_seconds = optional(number)
+        key               = optional(string)
+        operator          = optional(string)
+        value             = optional(string)
+        effect            = optional(string)
+        tolerationSeconds = optional(number)
       })), [])
     }))
 

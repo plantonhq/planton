@@ -19,7 +19,7 @@ locals {
   # resource definitions field for field, so moving it is a deliberate
   # catalog update. MUST equal the Pulumi module's vars.Release (a test holds
   # them equal).
-  release           = "v1.0.7"
+  release           = "v1.0.15"
   bundle_name       = "agent-sandbox"
   namespace         = "agent-sandbox-system"
   upstream_registry = "registry.k8s.io"
@@ -63,6 +63,10 @@ locals {
   router_scoped_v1_mount = "/etc/sandbox-router/scoped-token-v1"
   router_scoped_v2_mount = "/etc/sandbox-router/scoped-token-v2"
 
+  # Upstream's deployment file asks for this pod annotation once the router
+  # serves its metrics over TLS, so annotation-driven scrapers use HTTPS.
+  router_metrics_scheme_annotation = "prometheus.io/scheme"
+
   release_asset_base_url = "https://github.com/kubernetes-sigs/agent-sandbox/releases/download/"
   router_files_base_url  = "https://raw.githubusercontent.com/kubernetes-sigs/agent-sandbox/${local.release}/sandbox-router/deploy/"
   release_asset          = local.extensions ? "sandbox-with-extensions.yaml" : "sandbox.yaml"
@@ -99,6 +103,7 @@ locals {
   c_tolerations       = local.tolerations.controller
   c_leader_elect      = coalesce(try(var.spec.controller.leader_election.enabled, null), true)
   c_leader_namespace  = try(var.spec.controller.leader_election.namespace, "")
+  c_watch_namespaces  = try(var.spec.controller.watch_namespaces, [])
   c_metrics_port      = coalesce(try(var.spec.controller.metrics.port, null), 8080)
   c_rest_metrics      = coalesce(try(var.spec.controller.metrics.rest_client_metrics_enabled, null), true)
   c_metrics_tls_on    = try(var.spec.controller.metrics.tls, null) != null ? coalesce(try(var.spec.controller.metrics.tls.enabled, null), true) : false
@@ -152,6 +157,7 @@ locals {
   r_client_ca         = local.r_tls_on ? try(var.spec.router.tls.client_ca, null) : null
   r_tls_min           = local.r_tls_on ? lookup(local.tls_versions, try(var.spec.router.tls.min_version, ""), "") : ""
   r_tls_ciphers       = local.r_tls_on ? try(var.spec.router.tls.cipher_suites, []) : []
+  r_tls_metrics       = local.r_tls_on ? try(var.spec.router.tls.metrics_enabled, false) : false
   r_http_enabled      = local.r_tls_on ? coalesce(try(var.spec.router.tls.http_enabled, null), true) : true
   r_http_port         = coalesce(try(var.spec.router.ports.http, null), 8080)
   r_metrics_port      = coalesce(try(var.spec.router.ports.metrics, null), 9090)
@@ -162,6 +168,10 @@ locals {
   r_max_body_bytes    = try(var.spec.router.proxy.max_request_body_bytes, 0)
   r_allow_loopback    = try(var.spec.router.proxy.allow_loopback_pod_ip, false)
   r_path_prefix       = try(var.spec.router.proxy.path_routing_prefix, "")
+  r_preserve_prefix   = try(var.spec.router.proxy.path_routing_preserve_prefix, false)
+  r_rewrite_responses = coalesce(try(var.spec.router.proxy.path_routing_rewrite_responses, null), true)
+  r_grpc_timeout      = coalesce(try(var.spec.router.proxy.grpc_timeout, null), "0s")
+  r_grpc_web_origins  = try(var.spec.router.proxy.grpc_web_allowed_origins, [])
   r_max_retries       = coalesce(try(var.spec.router.proxy.upstream_max_retries, null), 3)
   r_retry_initial     = coalesce(try(var.spec.router.proxy.upstream_retry_initial_delay, null), "200ms")
   r_retry_max         = coalesce(try(var.spec.router.proxy.upstream_retry_max_delay, null), "800ms")
@@ -174,34 +184,29 @@ locals {
   r_netpol_on         = coalesce(try(var.spec.router.network_policy.enabled, null), true)
   r_client_ns_labels  = try(var.spec.router.network_policy.client_namespace_labels, {})
   r_metrics_namespace = coalesce(try(var.spec.router.network_policy.metrics_namespace, null), "monitoring")
-  r_sandbox_ports     = length(try(var.spec.router.network_policy.sandbox_ports, [])) > 0 ? var.spec.router.network_policy.sandbox_ports : [8888]
+  r_sandbox_ports     = try(var.spec.router.network_policy.sandbox_ports, [])
 
-  # Image overrides fold repo:tag; resources and tolerations drop empty keys
-  # (settings.go imageOverride, containerResources, tolerations).
+  # Image overrides fold repo:tag (settings.go imageOverride). Resources and
+  # tolerations are Kubernetes' own ResourceRequirements and Toleration,
+  # spelled as Kubernetes spells them; each passes through with its unset
+  # keys dropped, and an empty resources block keeps upstream's
+  # (workloads.go applyResources, applyPodPlacement).
   folded_images = {
     for name, image in { controller = try(var.spec.controller.image, null), router = try(var.spec.router.image, null) } :
     name => (try(image.repo, "") != "" && try(image.tag, "") != "" ? "${image.repo}:${image.tag}" : "${try(image.repo, "")}${try(image.tag, "")}")
   }
-  resources = {
-    for name, res in { controller = try(var.spec.controller.resources, null), router = try(var.spec.router.resources, null) } :
-    name => res == null ? null : (length(local.resource_parts[name]) == 0 ? null : local.resource_parts[name])
-  }
+  resources = { for name, parts in local.resource_parts : name => try(length(parts), 0) > 0 ? parts : null }
   resource_parts = {
     for name, res in { controller = try(var.spec.controller.resources, null), router = try(var.spec.router.resources, null) } :
-    name => { for part, values in {
-      requests = { for k, v in { cpu = try(res.requests.cpu, ""), memory = try(res.requests.memory, "") } : k => v if v != "" }
-      limits   = { for k, v in { cpu = try(res.limits.cpu, ""), memory = try(res.limits.memory, "") } : k => v if v != "" }
-    } : part => values if length(values) > 0 }
+    name => res == null ? null : merge(
+      length(coalesce(res.limits, {})) > 0 ? { limits = res.limits } : {},
+      length(coalesce(res.requests, {})) > 0 ? { requests = res.requests } : {},
+      length(coalesce(res.claims, [])) > 0 ? { claims = [for c in res.claims : { for k, v in c : k => v if v != null && v != "" }] } : {},
+    )
   }
   tolerations = {
     for name, list in { controller = try(var.spec.controller.tolerations, []), router = try(var.spec.router.tolerations, []) } :
-    name => [for t in list : { for k, v in {
-      key               = t.key != "" ? t.key : null
-      operator          = t.operator != "" ? t.operator : null
-      value             = t.value != "" ? t.value : null
-      effect            = t.effect != "" ? t.effect : null
-      tolerationSeconds = t.toleration_seconds
-    } : k => v if v != null }]
+    name => [for t in list : { for k, v in t : k => v if v != null && v != "" }]
   }
 
   # ---- controller flags (flags.go controllerFlags) ------------------------------
@@ -209,6 +214,7 @@ locals {
     [
       { on = !local.c_leader_elect, name = "leader-elect", value = "false" },
       { on = local.c_leader_namespace != "", name = "leader-election-namespace", value = local.c_leader_namespace },
+      { on = length(local.c_watch_namespaces) > 0, name = "namespace", value = join(",", local.c_watch_namespaces) },
       { on = local.cluster_domain != "cluster.local", name = "cluster-domain", value = local.cluster_domain },
       { on = local.c_metrics_port != 8080, name = "metrics-bind-address", value = ":${local.c_metrics_port}" },
       { on = local.c_health_port != 8081, name = "health-probe-bind-address", value = ":${local.c_health_port}" },
@@ -267,15 +273,19 @@ locals {
     { on = local.r_tls_on, name = "https-bind-address", value = ":${local.r_tls_port}" },
     { on = local.r_tls_on, name = "tls-cert-file", value = "${local.router_tls_mount}/tls.crt" },
     { on = local.r_tls_on, name = "tls-key-file", value = "${local.router_tls_mount}/tls.key" },
+    { on = local.r_tls_metrics, name = "metrics-secure-serving", value = "true" },
     { on = local.r_mtls_mode != "" && local.r_mtls_mode != "off", name = "mtls-mode", value = local.r_mtls_mode },
     { on = local.r_client_ca != null, name = "tls-client-ca-file", value = local.r_client_ca != null ? "${local.router_client_ca_mount}/${local.r_client_ca.key}" : "" },
     { on = local.r_tls_min != "", name = "tls-min-version", value = local.r_tls_min },
     { on = length(local.r_tls_ciphers) > 0, name = "tls-cipher-suites", value = join(",", local.r_tls_ciphers) },
     { on = local.r_header_timeout != "30s", name = "response-header-timeout", value = local.r_header_timeout },
+    { on = local.r_grpc_timeout != "0s", name = "grpc-proxy-timeout", value = local.r_grpc_timeout },
     { on = local.r_shutdown_timeout != "30s", name = "shutdown-timeout", value = local.r_shutdown_timeout },
     { on = local.r_max_body_bytes != 0, name = "max-request-body-bytes", value = tostring(local.r_max_body_bytes) },
     { on = local.r_allow_loopback, name = "allow-loopback-pod-ip", value = "true" },
     { on = local.r_path_prefix != "", name = "path-routing-prefix", value = local.r_path_prefix },
+    { on = local.r_preserve_prefix, name = "path-routing-preserve-prefix", value = "true" },
+    { on = !local.r_rewrite_responses, name = "path-routing-rewrite-responses", value = "false" },
     { on = local.r_retry_initial != "200ms", name = "upstream-retry-initial-delay", value = local.r_retry_initial },
     { on = local.r_retry_max != "800ms", name = "upstream-retry-max-delay", value = local.r_retry_max },
     # Both are stated whenever telemetry is configured: upstream turns them
@@ -297,6 +307,7 @@ locals {
     { on = try(local.r_cookie.insecure, false), name = "authz-cookie-insecure", value = "true" },
     { on = length(try(local.r_cookie.allowed_origins, [])) > 0, name = "authz-cookie-allowed-origins", value = join(",", try(local.r_cookie.allowed_origins, [])) },
     { on = try(local.r_cookie.trust_forwarded_proto, false), name = "authz-trust-forwarded-proto", value = "true" },
+    { on = length(local.r_grpc_web_origins) > 0, name = "grpc-web-allowed-origins", value = join(",", local.r_grpc_web_origins) },
     { on = local.r_cache_namespace != "", name = "cache-namespace", value = local.r_cache_namespace },
   ] : []
   router_flags = [for f in local.router_flag_candidates : f if f.on]
@@ -325,8 +336,25 @@ locals {
   # ---- upstream documents -------------------------------------------------------
   # Split on separator lines only, keyed by composed identity
   # (apiVersion//kind//name[//namespace]), the kubectl importer's ID form.
+  #
+  # Upstream's files are YAML 1.1, as kubectl and the Pulumi module read them,
+  # where an unquoted 0-led integer is octal (the router's projected token
+  # volume has `defaultMode: 0444`, file mode r--r--r--). yamldecode reads
+  # YAML 1.2, which would take it as decimal 444, so every such value is
+  # rewritten in decimal before decoding.
+  yaml11_octal = "^(\\s*(?:-\\s+)?[A-Za-z0-9_.-]+:\\s+)0([0-7]+)(\\s+#.*)?\\s*$"
+  upstream_texts = merge(
+    { (local.release_asset) = data.http.release_asset.response_body },
+    { for file in local.router_files : "router/${file}" => data.http.router_file[file].response_body },
+  )
+  upstream_yaml = {
+    for name, text in local.upstream_texts : name => join("\n", [
+      for line in split("\n", text) :
+      can(regex(local.yaml11_octal, line)) ? "${regex(local.yaml11_octal, line)[0]}${parseint(regex(local.yaml11_octal, line)[1], 8)}" : line
+    ])
+  }
   release_documents = [
-    for doc in split("\n---", "\n${data.http.release_asset.response_body}") : yamldecode(doc)
+    for doc in split("\n---", "\n${local.upstream_yaml[local.release_asset]}") : yamldecode(doc)
     if trimspace(doc) != "" && can(yamldecode(doc).kind)
   ]
   router_files = local.router_on ? concat(
@@ -339,7 +367,7 @@ locals {
   ) : []
   router_documents = flatten([
     for file in local.router_files : [
-      for doc in split("\n---", "\n${data.http.router_file[file].response_body}") : yamldecode(doc)
+      for doc in split("\n---", "\n${local.upstream_yaml["router/${file}"]}") : yamldecode(doc)
       if trimspace(doc) != "" && can(yamldecode(doc).kind)
     ]
   ])
@@ -358,13 +386,22 @@ locals {
   router_pdb_id            = "policy/v1//PodDisruptionBudget//${local.router_deployment_name}//${local.namespace}"
   router_netpol_id         = "networking.k8s.io/v1//NetworkPolicy//${local.router_deployment_name}//${local.namespace}"
 
-  controller_upstream             = try(local.documents[local.controller_deployment_id], null)
-  controller_upstream_container   = try(one([for c in local.controller_upstream.spec.template.spec.containers : c if c.name == local.controller_container_name]), null)
-  router_upstream                 = try(local.documents[local.router_deployment_id], null)
-  router_upstream_container       = try(one([for c in local.router_upstream.spec.template.spec.containers : c if c.name == local.router_container_name]), null)
-  router_upstream_image_repo      = local.router_upstream_container == null ? "" : split(":", local.router_upstream_container.image)[0]
-  router_netpol_upstream          = try(local.documents[local.router_netpol_id], null)
-  router_netpol_shape_as_expected = local.router_netpol_upstream == null ? true : (length(local.router_netpol_upstream.spec.ingress) == 3 && length(local.router_netpol_upstream.spec.egress) == 4 && try(local.router_netpol_upstream.spec.ingress[0].ports[0].port, 0) == 8080 && try(local.router_netpol_upstream.spec.ingress[1].ports[0].port, 0) == 9090 && try(local.router_netpol_upstream.spec.ingress[2].ports[0].port, 0) == 8081 && try(local.router_netpol_upstream.spec.egress[1].ports[0].port, 0) == 8888 && try(local.router_netpol_upstream.spec.egress[3].ports[0].port, 0) == 443)
+  controller_upstream           = try(local.documents[local.controller_deployment_id], null)
+  controller_upstream_container = try(one([for c in local.controller_upstream.spec.template.spec.containers : c if c.name == local.controller_container_name]), null)
+  router_upstream               = try(local.documents[local.router_deployment_id], null)
+  router_upstream_container     = try(one([for c in local.router_upstream.spec.template.spec.containers : c if c.name == local.router_container_name]), null)
+  router_upstream_image_repo    = local.router_upstream_container == null ? "" : split(":", local.router_upstream_container.image)[0]
+  router_netpol_upstream        = try(local.documents[local.router_netpol_id], null)
+  router_netpol_shape_as_expected = local.router_netpol_upstream == null ? true : (
+    length(local.router_netpol_upstream.spec.ingress) == 3 && length(local.router_netpol_upstream.spec.egress) == 4 &&
+    try(local.router_netpol_upstream.spec.ingress[0].ports[0].port, 0) == 8080 &&
+    try(local.router_netpol_upstream.spec.ingress[1].ports[0].port, 0) == 9090 &&
+    try(local.router_netpol_upstream.spec.ingress[2].ports[0].port, 0) == 8081 &&
+    try(local.router_netpol_upstream.spec.egress[0].ports[0].port, 0) == 53 &&
+    try(local.router_netpol_upstream.spec.egress[1].to, null) != null && try(local.router_netpol_upstream.spec.egress[1].ports[0].port, 0) == 0 &&
+    try(local.router_netpol_upstream.spec.egress[2].ports[0].port, 0) == 4317 &&
+    try(local.router_netpol_upstream.spec.egress[3].ports[0].port, 0) == 443 && try(local.router_netpol_upstream.spec.egress[3].to, null) == null
+  )
 
   # resolveImage (workloads.go): an override wins, then the mirror moves an
   # upstream image, else upstream's stays.

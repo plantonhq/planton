@@ -9,6 +9,7 @@ import (
 	kubernetes "github.com/plantonhq/planton/catalog/kubernetes"
 	"github.com/plantonhq/planton/shared"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestKubernetesPlantonRunnerSpec(t *testing.T) {
@@ -82,9 +83,9 @@ var _ = ginkgo.Describe("KubernetesPlantonRunnerSpec Validation Tests", func() {
 
 			ginkgo.It("should accept container sizing overrides", func() {
 				input := minimalValidRunner()
-				input.Spec.Resources = &kubernetes.ContainerResources{
-					Requests: &kubernetes.CpuMemory{Cpu: "250m", Memory: "512Mi"},
-					Limits:   &kubernetes.CpuMemory{Cpu: "2", Memory: "2Gi"},
+				input.Spec.Resources = &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+					Requests: map[string]string{"cpu": "250m", "memory": "512Mi"},
+					Limits:   map[string]string{"cpu": "2", "memory": "2Gi"},
 				}
 				err := protovalidate.Validate(input)
 				gomega.Expect(err).To(gomega.BeNil())
@@ -106,8 +107,8 @@ var _ = ginkgo.Describe("KubernetesPlantonRunnerSpec Validation Tests", func() {
 					Enabled: true,
 					Scheduling: &KubernetesPlantonRunnerBuildScheduling{
 						NodeSelector: map[string]string{"planton.ai/workload": "build"},
-						Tolerations: []*kubernetes.WorkloadToleration{{
-							Key: "planton.ai/workload", Operator: "Equal", Value: "build", Effect: "NoSchedule",
+						Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{{
+							Key: "planton.ai/workload", Operator: proto.String("Equal"), Value: "build", Effect: proto.String("NoSchedule"),
 						}},
 					},
 				}
@@ -233,7 +234,7 @@ var _ = ginkgo.Describe("KubernetesPlantonRunnerSpec Validation Tests", func() {
 				input.Spec.Build = &KubernetesPlantonRunnerBuild{
 					Enabled: true,
 					Scheduling: &KubernetesPlantonRunnerBuildScheduling{
-						Tolerations: []*kubernetes.WorkloadToleration{{Key: "planton.ai/workload", Effect: "NoSchedul"}},
+						Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{{Key: "planton.ai/workload", Effect: proto.String("NoSchedul")}},
 					},
 				}
 				err := protovalidate.Validate(input)

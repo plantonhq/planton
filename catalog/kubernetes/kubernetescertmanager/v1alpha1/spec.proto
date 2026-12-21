@@ -3,9 +3,8 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetescertmanager.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/workload_identity.proto";
-import "catalog/kubernetes/workload_pod.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -81,10 +80,10 @@ message KubernetesCertManagerSpec {
   ];
 
   /**
-   * Controller container CPU/memory requests and limits. Empty = chart
+   * Controller container resource requests and limits. Empty = chart
    * defaults (no explicit resources).
    */
-  dev.planton.kubernetes.ContainerResources resources = 6;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 6;
 
   /**
    * Log verbosity, 0 (errors only) to 6 (trace). Chart default: 2.
@@ -175,7 +174,7 @@ message KubernetesCertManagerSpec {
    * own chart defaults; set component-level tolerations via helm_values when
    * they must differ).
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 18;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 18;
 
   /**
    * When true, a PodDisruptionBudget guards each cert-manager component
@@ -330,9 +329,9 @@ message KubernetesCertManagerWebhook {
   ];
 
   /**
-   * Webhook container CPU/memory requests and limits.
+   * Webhook container resource requests and limits.
    */
-  dev.planton.kubernetes.ContainerResources resources = 5;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 5;
 }
 
 /**
@@ -354,9 +353,9 @@ message KubernetesCertManagerCainjector {
   ];
 
   /**
-   * cainjector container CPU/memory requests and limits.
+   * cainjector container resource requests and limits.
    */
-  dev.planton.kubernetes.ContainerResources resources = 3;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 3;
 }
 
 /**

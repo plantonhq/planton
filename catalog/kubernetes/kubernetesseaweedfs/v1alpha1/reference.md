@@ -165,7 +165,7 @@ spec:
 | `spec.master.dataVolume.size` | `string` |  |  |  |
 | `spec.master.dataVolume.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
 | `spec.master.volumeSizeLimitMb` | `int32` |  | `1000` |  |
-| `spec.master.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.master.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.volume` | `KubernetesSeaweedFsVolume` |  |  |  |
 | `spec.volume.replicas` | `int32` |  | `1` |  |
 | `spec.volume.dataVolume` | `KubernetesSeaweedFsDataVolume` |  |  |  |
@@ -174,7 +174,7 @@ spec:
 | `spec.volume.maxVolumes` | `int32` |  |  |  |
 | `spec.volume.indexMode` | `string` |  |  |  |
 | `spec.volume.minFreeSpacePercent` | `int32` |  | `1` |  |
-| `spec.volume.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.volume.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.filer` | `KubernetesSeaweedFsFiler` |  |  |  |
 | `spec.filer.replicas` | `int32` |  | `1` |  |
 | `spec.filer.dataVolume` | `KubernetesSeaweedFsDataVolume` |  |  |  |
@@ -182,7 +182,7 @@ spec:
 | `spec.filer.dataVolume.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
 | `spec.filer.encryptVolumeData` | `bool` |  |  |  |
 | `spec.filer.extraEnvironmentVars` | `map<string, string>` |  |  |  |
-| `spec.filer.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.filer.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.s3` | `KubernetesSeaweedFsS3` |  |  |  |
 | `spec.s3.enabled` | `bool` |  | `true` |  |
 | `spec.s3.enableAuth` | `bool` |  | `true` |  |
@@ -196,7 +196,7 @@ spec:
 | `spec.s3.domainName` | `string` |  |  |  |
 | `spec.s3.dedicated` | `KubernetesSeaweedFsS3Dedicated` |  |  |  |
 | `spec.s3.dedicated.replicas` | `int32` |  | `1` |  |
-| `spec.s3.dedicated.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.s3.dedicated.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.replication` | `string` |  |  |  |
 | `spec.admin` | `KubernetesSeaweedFsAdmin` |  |  |  |
 | `spec.admin.enabled` | `bool` |  |  |  |
@@ -204,7 +204,7 @@ spec:
 | `spec.admin.dataVolume` | `KubernetesSeaweedFsDataVolume` |  |  |  |
 | `spec.admin.dataVolume.size` | `string` |  |  |  |
 | `spec.admin.dataVolume.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
-| `spec.admin.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.admin.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.serviceMonitorEnabled` | `bool` |  |  |  |
 | `spec.image` | `KubernetesSeaweedFsImage` |  |  |  |
 | `spec.image.registry` | `string` |  |  |  |
@@ -303,11 +303,11 @@ raise for large-object stores).
 
 ### spec.master.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Container resources for master pods.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.volume
 
@@ -387,11 +387,11 @@ percentage (upstream default 1).
 
 ### spec.volume.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Container resources for volume-server pods.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.filer
 
@@ -463,11 +463,11 @@ wired through `filer.secretExtraEnvironmentVars` in
 
 ### spec.filer.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Container resources for filer pods.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.s3
 
@@ -584,11 +584,11 @@ Gateway replicas.
 
 ### spec.s3.dedicated.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Container resources for gateway pods.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.replication
 
@@ -660,11 +660,11 @@ cluster's default class.
 
 ### spec.admin.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Container resources for the console pod.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.serviceMonitorEnabled
 

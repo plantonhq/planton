@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetessignoz.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -307,10 +306,11 @@ message KubernetesSignozServer {
   ];
 
   /**
-   * CPU and memory for the server container. Empty = the chart's
+   * Resources for the server container: cpu, memory, or any other
+   * resource Kubernetes takes. Empty = the chart's
    * defaults (requests only).
    */
-  dev.planton.kubernetes.ContainerResources resources = 3;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 3;
 
   /**
    * The URL under which the SigNoz UI is externally reachable (e.g.
@@ -415,11 +415,12 @@ message KubernetesSignozOtelCollector {
   ];
 
   /**
-   * CPU and memory for each collector container. Empty = the chart's
+   * Resources for each collector container: cpu, memory, or any other
+   * resource Kubernetes takes. Empty = the chart's
    * defaults. The collector's memory limiter derives from the limit —
    * set limits in production.
    */
-  dev.planton.kubernetes.ContainerResources resources = 2;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 2;
 
   /**
    * Horizontal autoscaling for the collector (a standard HPA on
@@ -517,7 +518,7 @@ message KubernetesSignozScheduling {
   /**
    * Tolerations for the pods.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 2;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
 
   /**
    * Priority class name for the pods.

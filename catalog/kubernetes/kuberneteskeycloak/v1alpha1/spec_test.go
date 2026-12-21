@@ -131,9 +131,9 @@ var _ = ginkgo.Describe("KubernetesKeycloak Validation Tests", func() {
 				}},
 			}
 			input.Spec.BootstrapAdminSecretName = "keycloak-bootstrap-admin"
-			input.Spec.Resources = &kubernetes.ContainerResources{
-				Requests: &kubernetes.CpuMemory{Cpu: "250m", Memory: "768Mi"},
-				Limits:   &kubernetes.CpuMemory{Cpu: "2", Memory: "2Gi"},
+			input.Spec.Resources = &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+				Requests: map[string]string{"cpu": "250m", "memory": "768Mi"},
+				Limits:   map[string]string{"cpu": "2", "memory": "2Gi"},
 			}
 			input.Spec.Scheduling = &KubernetesKeycloakScheduling{
 				NodeSelector:      map[string]string{"workload": "identity"},

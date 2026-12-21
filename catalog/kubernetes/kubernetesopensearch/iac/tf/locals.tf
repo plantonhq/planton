@@ -175,17 +175,10 @@ locals {
     } : k => v if v != null
   }
 
+  # Resources arrive in Kubernetes' own keys (limits, requests, claims) and
+  # pass through, so every resource name the user sets reaches the pod.
   bootstrap_resources = try(var.spec.bootstrap.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.bootstrap.resources.limits, null) == null ? null : {
-        cpu    = var.spec.bootstrap.resources.limits.cpu
-        memory = var.spec.bootstrap.resources.limits.memory
-      }
-      requests = try(var.spec.bootstrap.resources.requests, null) == null ? null : {
-        cpu    = var.spec.bootstrap.resources.requests.cpu
-        memory = var.spec.bootstrap.resources.requests.memory
-      }
-    } : k => v if v != null
+    for k, v in var.spec.bootstrap.resources : k => v if v != null && length(v) > 0
   }
 
   # ---- spec.nodePools ----------------------------------------------------
@@ -202,16 +195,7 @@ locals {
         roles     = pool.roles
 
         resources = try(pool.resources, null) == null ? null : {
-          for rk, rv in {
-            limits = try(pool.resources.limits, null) == null ? null : {
-              cpu    = pool.resources.limits.cpu
-              memory = pool.resources.limits.memory
-            }
-            requests = try(pool.resources.requests, null) == null ? null : {
-              cpu    = pool.resources.requests.cpu
-              memory = pool.resources.requests.memory
-            }
-          } : rk => rv if rv != null
+          for rk, rv in pool.resources : rk => rv if rv != null && length(rv) > 0
         }
 
         jvm      = try(pool.jvm, "") != "" ? pool.jvm : null
@@ -240,17 +224,9 @@ locals {
         additionalConfig = length(try(pool.additional_config, {})) > 0 ? pool.additional_config : null
         nodeSelector     = length(try(pool.node_selector, {})) > 0 ? pool.node_selector : null
 
-        tolerations = length(try(pool.tolerations, [])) > 0 ? [
-          for t in pool.tolerations : {
-            for tk, tv in {
-              key               = try(t.key, "") != "" ? t.key : null
-              operator          = try(t.operator, "") != "" ? t.operator : null
-              value             = try(t.value, "") != "" ? t.value : null
-              effect            = try(t.effect, "") != "" ? t.effect : null
-              tolerationSeconds = try(t.toleration_seconds, null)
-            } : tk => tv if tv != null
-          }
-        ] : null
+        tolerations = length(try(pool.tolerations, [])) == 0 ? null : [
+          for t in pool.tolerations : { for tk, tv in t : tk => tv if tv != null && tv != "" }
+        ]
 
         # try(tonumber(v), v) — NOT the `can() ? tonumber() : v` ternary:
         # a conditional UNIFIES its number/string branches to string and
@@ -322,16 +298,7 @@ locals {
       version  = try(var.spec.dashboards.version, "") != "" ? var.spec.dashboards.version : var.spec.version
 
       resources = try(var.spec.dashboards.resources, null) == null ? null : {
-        for rk, rv in {
-          limits = try(var.spec.dashboards.resources.limits, null) == null ? null : {
-            cpu    = var.spec.dashboards.resources.limits.cpu
-            memory = var.spec.dashboards.resources.limits.memory
-          }
-          requests = try(var.spec.dashboards.resources.requests, null) == null ? null : {
-            cpu    = var.spec.dashboards.resources.requests.cpu
-            memory = var.spec.dashboards.resources.requests.memory
-          }
-        } : rk => rv if rv != null
+        for rk, rv in var.spec.dashboards.resources : rk => rv if rv != null && length(rv) > 0
       }
 
       tls = try(var.spec.dashboards.tls.enable, false) ? {

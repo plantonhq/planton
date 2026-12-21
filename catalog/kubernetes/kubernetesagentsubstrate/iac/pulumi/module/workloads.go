@@ -7,6 +7,7 @@ import (
 	"github.com/pkg/errors"
 	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
 	"github.com/plantonhq/planton/pkg/failure"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"github.com/plantonhq/planton/shared/catalogkind"
 )
 
@@ -74,27 +75,18 @@ func itoa(i int32) string { return strconv.Itoa(int(i)) }
 
 func formatFloat(f float64) string { return strconv.FormatFloat(f, 'f', -1, 64) }
 
-// setResources writes a container's resources when the spec gives any.
-func setResources(container document, r *kubernetesprovider.ContainerResources) {
-	if r == nil {
-		return
+// setResources writes a container's resources when the spec gives any, under
+// Kubernetes' own keys, so every resource name the user sets (cpu, memory,
+// nvidia.com/gpu, ephemeral-storage, claims) reaches the container.
+func setResources(container document, r *kubernetesprovider.KubernetesCoreV1ApiResourceRequirements) error {
+	resources, err := specprojection.KubernetesValue(r)
+	if err != nil {
+		return errors.Wrap(err, "render container resources")
 	}
-	resources := document{}
-	for field, cm := range map[string]*kubernetesprovider.CpuMemory{"requests": r.GetRequests(), "limits": r.GetLimits()} {
-		values := document{}
-		if cm.GetCpu() != "" {
-			values["cpu"] = cm.GetCpu()
-		}
-		if cm.GetMemory() != "" {
-			values["memory"] = cm.GetMemory()
-		}
-		if len(values) > 0 {
-			resources[field] = values
-		}
-	}
-	if len(resources) > 0 {
+	if resources != nil {
 		container["resources"] = resources
 	}
+	return nil
 }
 
 // setEnv sets (or replaces) one environment entry.
@@ -148,7 +140,9 @@ func patchPodCertificates(d document, s *settings) error {
 	l.add(s.podCerts.qps > 0, "kube-api-qps", formatFloat(s.podCerts.qps))
 	l.add(s.podCerts.burst > 0, "kube-api-burst", itoa(s.podCerts.burst))
 	applyFlags(container, l)
-	setResources(container, s.podCerts.resources)
+	if err := setResources(container, s.podCerts.resources); err != nil {
+		return err
+	}
 	return nil
 }
 
@@ -188,7 +182,9 @@ func patchPostgres(d document, s *settings) error {
 		child(resources, "requests")["memory"] = "140Gi"
 		child(resources, "limits")["memory"] = "140Gi"
 	}
-	setResources(container, s.database.resources)
+	if err := setResources(container, s.database.resources); err != nil {
+		return err
+	}
 
 	// The installer runs upstream's setup script by exec after every deploy.
 	// The database's own start hook runs it instead, as the local superuser
@@ -279,7 +275,9 @@ func patchAPIServer(d document, s *settings) error {
 	l.add(a.drainTimeout != "15s", "drain-timeout", a.drainTimeout)
 	l.add(a.resyncInterval != "20s", "template-resync-interval", a.resyncInterval)
 	applyFlags(container, l)
-	setResources(container, a.resources)
+	if err := setResources(container, a.resources); err != nil {
+		return err
+	}
 	if s.database.externalPasswords {
 		setEnv(container, envSecret("ATE_API_POSTGRES_READ_WRITE_CONNECTION_STRING", s.database.readWrite))
 		setEnv(container, envSecret("ATE_API_POSTGRES_OWNER_CONNECTION_STRING", s.database.owner))
@@ -307,7 +305,9 @@ func patchIdentityServer(d document, s *settings) error {
 	l.add(id.logLevel != "info", "log-level", id.logLevel)
 	l.add(id.drainGrace != "5s", "drain-grace", id.drainGrace)
 	applyFlags(container, l)
-	setResources(container, id.resources)
+	if err := setResources(container, id.resources); err != nil {
+		return err
+	}
 	return nil
 }
 
@@ -320,7 +320,9 @@ func patchController(d document, s *settings) error {
 	l.add(s.controller.logLevel != "info", "log-level", s.controller.logLevel)
 	l.add(s.controller.workerSync != 2, "worker-sync-concurrency", itoa(s.controller.workerSync))
 	applyFlags(container, l)
-	setResources(container, s.controller.resources)
+	if err := setResources(container, s.controller.resources); err != nil {
+		return err
+	}
 	return nil
 }
 
@@ -356,7 +358,9 @@ func patchNodeAgent(d document, s *settings) error {
 	// An empty cache directory turns the snapshot cache off.
 	l.add(n.snapCache.disabled, "snapshot-cache-dir", "")
 	applyFlags(container, l)
-	setResources(container, n.resources)
+	if err := setResources(container, n.resources); err != nil {
+		return err
+	}
 
 	if !s.gke {
 		// Upstream's kind overlay: no node image credential provider off GKE,
@@ -390,12 +394,13 @@ func patchNodeAgent(d document, s *settings) error {
 			selector[k] = v
 		}
 	}
-	if len(n.tolerations) > 0 {
+	tolerations, err := specprojection.KubernetesValues(n.tolerations)
+	if err != nil {
+		return errors.Wrap(err, "render node agent tolerations")
+	}
+	if len(tolerations) > 0 {
 		existing, _ := spec["tolerations"].([]interface{})
-		for _, t := range n.tolerations {
-			existing = append(existing, toleration(t))
-		}
-		spec["tolerations"] = existing
+		spec["tolerations"] = append(existing, tolerations...)
 	}
 	return nil
 }
@@ -409,27 +414,6 @@ func (l *flagList) addFileCache(prefix, fetchTimeoutFlag string, c fileCacheSett
 	l.add(c.gcPeriod != "5m", prefix+"-gc-period", c.gcPeriod)
 	l.add(c.maxBytes != 0, prefix+"-max-bytes", strconv.FormatInt(c.maxBytes, 10))
 	l.add(c.gcDryRun, prefix+"-gc-dry-run", "true")
-}
-
-// toleration renders a WorkloadToleration as Kubernetes writes it.
-func toleration(t *kubernetesprovider.WorkloadToleration) document {
-	out := document{}
-	if t.GetKey() != "" {
-		out["key"] = t.GetKey()
-	}
-	if t.GetOperator() != "" {
-		out["operator"] = t.GetOperator()
-	}
-	if t.GetValue() != "" {
-		out["value"] = t.GetValue()
-	}
-	if t.GetEffect() != "" {
-		out["effect"] = t.GetEffect()
-	}
-	if t.TolerationSeconds != nil {
-		out["tolerationSeconds"] = t.GetTolerationSeconds()
-	}
-	return out
 }
 
 // withoutItems drops the list items whose key field is one of values.
@@ -461,7 +445,9 @@ func patchRouter(d document, s *settings) error {
 	if r.agentgateway {
 		// agentgateway replaced the router binary; its configuration is
 		// upstream's static one.
-		setResources(containers[0].(map[string]interface{}), r.resources)
+		if err := setResources(containers[0].(map[string]interface{}), r.resources); err != nil {
+			return err
+		}
 		return nil
 	}
 	container, err := containerNamed(podSpec(d), vars.RouterName, false)
@@ -481,7 +467,9 @@ func patchRouter(d document, s *settings) error {
 	l.add(r.drainDelay != "13s", "drain-delay", r.drainDelay)
 	l.add(r.drainTimeout != "", "drain-timeout", r.drainTimeout)
 	applyFlags(container, l)
-	setResources(container, r.resources)
+	if err := setResources(container, r.resources); err != nil {
+		return err
+	}
 	return nil
 }
 
@@ -491,7 +479,9 @@ func patchEgress(d document, s *settings) error {
 	if s.router.agentgateway {
 		containers, _ := podSpec(d)["containers"].([]interface{})
 		if len(containers) > 0 {
-			setResources(containers[0].(map[string]interface{}), e.resources)
+			if err := setResources(containers[0].(map[string]interface{}), e.resources); err != nil {
+				return err
+			}
 		}
 		return nil
 	}
@@ -513,7 +503,9 @@ func patchEgress(d document, s *settings) error {
 		l.add(true, "credential-provider-server-name", e.providerServerName())
 	}
 	applyFlags(extProc, l)
-	setResources(extProc, e.resources)
+	if err := setResources(extProc, e.resources); err != nil {
+		return err
+	}
 
 	minter, err := containerNamed(spec, "sdsmint", true)
 	if err != nil {
@@ -547,7 +539,9 @@ func patchCredentialProvider(d document, s *settings) error {
 	l.add(e.providerBurst != 100, "kube-api-burst", itoa(e.providerBurst))
 	l.add(e.providerDrain != "5s", "drain-grace", e.providerDrain)
 	applyFlags(container, l)
-	setResources(container, e.providerResources)
+	if err := setResources(container, e.providerResources); err != nil {
+		return err
+	}
 	return nil
 }
 

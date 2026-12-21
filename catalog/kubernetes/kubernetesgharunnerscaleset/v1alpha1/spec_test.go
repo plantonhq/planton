@@ -130,9 +130,9 @@ var _ = ginkgo.Describe("KubernetesGhaRunnerScaleSet Validation Tests", func() {
 		ginkgo.It("runner, proxy, TLS and controller reference should be valid", func() {
 			input.Spec.Runner = &KubernetesGhaRunnerScaleSetRunner{
 				Image: "ghcr.io/actions/actions-runner:2.321.0",
-				Resources: &kubernetes.ContainerResources{
-					Requests: &kubernetes.CpuMemory{Cpu: "500m", Memory: "1Gi"},
-					Limits:   &kubernetes.CpuMemory{Cpu: "2000m", Memory: "4Gi"},
+				Resources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+					Requests: map[string]string{"cpu": "500m", "memory": "1Gi", "ephemeral-storage": "10Gi"},
+					Limits:   map[string]string{"cpu": "2000m", "memory": "4Gi", "nvidia.com/gpu": "1"},
 				},
 			}
 			input.Spec.Proxy = &KubernetesGhaRunnerScaleSetProxy{

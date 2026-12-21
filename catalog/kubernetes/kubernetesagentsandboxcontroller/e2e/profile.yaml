@@ -4,7 +4,7 @@ metadata:
   name: kubernetesagentsandboxcontroller
 spec:
   tier: 4
-  # agent-sandbox v1.0.7 from upstream's own release manifest and the
+  # agent-sandbox v1.0.15 from upstream's own release manifest and the
   # router's deployment files at the same tag, the resource definitions
   # kept and ownership-checked. Every lane proves what the user is promised,
   # not only what runs: a Sandbox becomes Ready, a claim binds a warm pool

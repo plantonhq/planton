@@ -182,16 +182,9 @@ locals {
   ] : ["service-graphs", "span-metrics"]
 
   # ---- resources ---------------------------------------------------------
-  tempo_resources = try(var.spec.resources, null) == null ? null : { for rk, rv in {
-    requests = try(var.spec.resources.requests, null) == null ? null : { for qk, qv in {
-      cpu    = try(var.spec.resources.requests.cpu, "") != "" ? var.spec.resources.requests.cpu : null
-      memory = try(var.spec.resources.requests.memory, "") != "" ? var.spec.resources.requests.memory : null
-    } : qk => qv if qv != null }
-    limits = try(var.spec.resources.limits, null) == null ? null : { for lk, lv in {
-      cpu    = try(var.spec.resources.limits.cpu, "") != "" ? var.spec.resources.limits.cpu : null
-      memory = try(var.spec.resources.limits.memory, "") != "" ? var.spec.resources.limits.memory : null
-    } : lk => lv if lv != null }
-  } : rk => rv if rv != null && rv != {} }
+  tempo_resources = try(var.spec.resources, null) == null ? null : {
+    for k, v in var.spec.resources : k => v if v != null && length(v) > 0
+  }
 
   # ---- the tempo block ---------------------------------------------------
   tempo_block = { for k, v in {
@@ -200,7 +193,7 @@ locals {
     multitenancyEnabled = var.spec.multi_tenancy_enabled ? true : null
     receivers           = local.receivers
     storage             = { trace = local.trace_block }
-    resources           = local.tempo_resources
+    resources           = try(length(local.tempo_resources), 0) > 0 ? local.tempo_resources : null
     metricsGenerator = local.mg_enabled ? {
       enabled        = true
       remoteWriteUrl = local.mg_remote_write_url
@@ -241,17 +234,9 @@ locals {
     serviceMonitor = var.spec.service_monitor_enabled ? { enabled = true } : null
     global         = var.spec.image_registry != "" ? { imageRegistry = var.spec.image_registry } : null
     nodeSelector   = length(try(var.spec.scheduling.node_selector, {})) > 0 ? var.spec.scheduling.node_selector : null
-    tolerations = length(try(var.spec.scheduling.tolerations, [])) > 0 ? [
-      for t in var.spec.scheduling.tolerations : {
-        for tk, tv in {
-          key               = t.key != "" ? t.key : null
-          operator          = t.operator != "" ? t.operator : null
-          value             = t.value != "" ? t.value : null
-          effect            = t.effect != "" ? t.effect : null
-          tolerationSeconds = try(t.toleration_seconds, null)
-        } : tk => tv if tv != null
-      }
-    ] : null
+    tolerations = length(try(var.spec.scheduling.tolerations, [])) == 0 ? null : [
+      for t in var.spec.scheduling.tolerations : { for tk, tv in t : tk => tv if tv != null && tv != "" }
+    ]
     priorityClassName = try(var.spec.scheduling.priority_class_name, "") != "" ? var.spec.scheduling.priority_class_name : null
     extraVolumes      = length(local.extra_volumes) > 0 ? local.extra_volumes : null
   } : k => v if v != null }

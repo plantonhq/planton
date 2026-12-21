@@ -194,11 +194,25 @@ func buildBootstrap(bootstrap *kubernetesopensearchv1alpha1.KubernetesOpenSearch
 	bootstrapArgs := opensearchv1.OpenSearchClusterSpecBootstrapArgs{}
 	hasAny := false
 
-	if limits, requests := resourceMaps(bootstrap.GetResources()); limits != nil || requests != nil {
-		bootstrapArgs.Resources = opensearchv1.OpenSearchClusterSpecBootstrapResourcesArgs{
-			Limits:   limits,
-			Requests: requests,
+	if resources := bootstrap.GetResources(); hasResources(resources) {
+		resourcesArgs := opensearchv1.OpenSearchClusterSpecBootstrapResourcesArgs{}
+		if limits := quantityMap(resources.GetLimits()); limits != nil {
+			resourcesArgs.Limits = limits
 		}
+		if requests := quantityMap(resources.GetRequests()); requests != nil {
+			resourcesArgs.Requests = requests
+		}
+		if len(resources.GetClaims()) > 0 {
+			claims := opensearchv1.OpenSearchClusterSpecBootstrapResourcesClaimsArray{}
+			for _, claim := range resources.GetClaims() {
+				claims = append(claims, opensearchv1.OpenSearchClusterSpecBootstrapResourcesClaimsArgs{
+					Name:    pulumi.String(claim.GetName()),
+					Request: optionalString(claim.GetRequest()),
+				})
+			}
+			resourcesArgs.Claims = claims
+		}
+		bootstrapArgs.Resources = resourcesArgs
 		hasAny = true
 	}
 	if bootstrap.GetJvm() != "" {
@@ -227,11 +241,25 @@ func buildNodePools(pools []*kubernetesopensearchv1alpha1.KubernetesOpenSearchNo
 			Roles:     pulumi.ToStringArray(pool.GetRoles()),
 		}
 
-		if limits, requests := resourceMaps(pool.GetResources()); limits != nil || requests != nil {
-			poolArgs.Resources = opensearchv1.OpenSearchClusterSpecNodePoolsResourcesArgs{
-				Limits:   limits,
-				Requests: requests,
+		if resources := pool.GetResources(); hasResources(resources) {
+			resourcesArgs := opensearchv1.OpenSearchClusterSpecNodePoolsResourcesArgs{}
+			if limits := quantityMap(resources.GetLimits()); limits != nil {
+				resourcesArgs.Limits = limits
 			}
+			if requests := quantityMap(resources.GetRequests()); requests != nil {
+				resourcesArgs.Requests = requests
+			}
+			if len(resources.GetClaims()) > 0 {
+				claims := opensearchv1.OpenSearchClusterSpecNodePoolsResourcesClaimsArray{}
+				for _, claim := range resources.GetClaims() {
+					claims = append(claims, opensearchv1.OpenSearchClusterSpecNodePoolsResourcesClaimsArgs{
+						Name:    pulumi.String(claim.GetName()),
+						Request: optionalString(claim.GetRequest()),
+					})
+				}
+				resourcesArgs.Claims = claims
+			}
+			poolArgs.Resources = resourcesArgs
 		}
 		if pool.GetJvm() != "" {
 			poolArgs.Jvm = pulumi.String(pool.GetJvm())
@@ -411,11 +439,25 @@ func buildDashboards(locals *Locals) opensearchv1.OpenSearchClusterSpecDashboard
 		Version:  pulumi.String(version),
 	}
 
-	if limits, requests := resourceMaps(dashboards.GetResources()); limits != nil || requests != nil {
-		dashboardsArgs.Resources = opensearchv1.OpenSearchClusterSpecDashboardsResourcesArgs{
-			Limits:   limits,
-			Requests: requests,
+	if resources := dashboards.GetResources(); hasResources(resources) {
+		resourcesArgs := opensearchv1.OpenSearchClusterSpecDashboardsResourcesArgs{}
+		if limits := quantityMap(resources.GetLimits()); limits != nil {
+			resourcesArgs.Limits = limits
 		}
+		if requests := quantityMap(resources.GetRequests()); requests != nil {
+			resourcesArgs.Requests = requests
+		}
+		if len(resources.GetClaims()) > 0 {
+			claims := opensearchv1.OpenSearchClusterSpecDashboardsResourcesClaimsArray{}
+			for _, claim := range resources.GetClaims() {
+				claims = append(claims, opensearchv1.OpenSearchClusterSpecDashboardsResourcesClaimsArgs{
+					Name:    pulumi.String(claim.GetName()),
+					Request: optionalString(claim.GetRequest()),
+				})
+			}
+			resourcesArgs.Claims = claims
+		}
+		dashboardsArgs.Resources = resourcesArgs
 	}
 
 	if tls := dashboards.GetTls(); tls.GetEnable() {
@@ -466,30 +508,35 @@ func buildDashboards(locals *Locals) opensearchv1.OpenSearchClusterSpecDashboard
 	return dashboardsArgs
 }
 
-// resourceMaps translates the shared ContainerResources into the CRD's
-// limits/requests quantity maps; empty arms return nil so the rendered CR
-// omits them.
-func resourceMaps(resources *kubernetesprovider.ContainerResources) (pulumi.Map, pulumi.Map) {
-	if resources == nil {
-		return nil, nil
+// quantityMap hands one of Kubernetes' own limits or requests maps to the
+// CRD unchanged, so every resource name the user sets (cpu, memory,
+// ephemeral-storage, nvidia.com/gpu) reaches the pod; an empty map returns
+// nil so the rendered CR omits it.
+func quantityMap(quantities map[string]string) pulumi.Map {
+	if len(quantities) == 0 {
+		return nil
 	}
-	var limits, requests pulumi.Map
-	if l := resources.GetLimits(); l != nil {
-		limits = pulumi.Map{
-			"cpu":    pulumi.String(l.GetCpu()),
-			"memory": pulumi.String(l.GetMemory()),
-		}
+	out := pulumi.Map{}
+	for name, quantity := range quantities {
+		out[name] = pulumi.String(quantity)
 	}
-	if r := resources.GetRequests(); r != nil {
-		requests = pulumi.Map{
-			"cpu":    pulumi.String(r.GetCpu()),
-			"memory": pulumi.String(r.GetMemory()),
-		}
-	}
-	return limits, requests
+	return out
 }
 
-func buildTolerations(tolerations []*kubernetesprovider.WorkloadToleration) opensearchv1.OpenSearchClusterSpecNodePoolsTolerationsArray {
+// optionalString renders an empty string as unset.
+func optionalString(value string) pulumi.StringPtrInput {
+	if value == "" {
+		return nil
+	}
+	return pulumi.String(value)
+}
+
+// hasResources reports whether a resources block carries anything to render.
+func hasResources(resources *kubernetesprovider.KubernetesCoreV1ApiResourceRequirements) bool {
+	return len(resources.GetLimits()) > 0 || len(resources.GetRequests()) > 0 || len(resources.GetClaims()) > 0
+}
+
+func buildTolerations(tolerations []*kubernetesprovider.KubernetesCoreV1ApiToleration) opensearchv1.OpenSearchClusterSpecNodePoolsTolerationsArray {
 	out := opensearchv1.OpenSearchClusterSpecNodePoolsTolerationsArray{}
 	for _, toleration := range tolerations {
 		tolerationArgs := opensearchv1.OpenSearchClusterSpecNodePoolsTolerationsArgs{}

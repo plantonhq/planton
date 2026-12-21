@@ -17,12 +17,13 @@ gives it a shared NetworkPolicy, and every sandbox a pool or a claim creates
 from it runs its pod.
 
 100% fidelity with the upstream SandboxTemplate custom resource
-(extensions.agents.x-k8s.io/v1beta1), pinned to agent-sandbox v1.0.7 -- the
+(extensions.agents.x-k8s.io/v1beta1), pinned to agent-sandbox v1.0.15 -- the
 release KubernetesAgentSandboxController installs -- and held to its served
 definition by the mirror test. The upstream spec follows the Planton envelope
 directly: the blueprint a Sandbox shares (the pod template, the volume claim
-templates, `service`), the network policy and how it is managed, and the two
-policies that govern claims.
+templates and their retention, `service`, the failed-pod policy), the
+network policy and how it is managed, and the two policies that govern
+claims.
 
 A template is the node a platform team owns and hardens once: the runtime
 class that isolates every sandbox, the security context, the egress fence,
@@ -172,6 +173,9 @@ spec:
   networkPolicyManagement: Managed
   envVarsInjectionPolicy: Overrides
   volumeClaimTemplatesPolicy: Allowed
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+  failedPodPolicy: Recreate
 ```
 
 ## Spec Fields
@@ -190,6 +194,8 @@ spec:
 | `spec.networkPolicyManagement` | `string` |  |  |  |
 | `spec.envVarsInjectionPolicy` | `string` |  |  |  |
 | `spec.volumeClaimTemplatesPolicy` | `string` |  |  |  |
+| `spec.persistentVolumeClaimRetentionPolicy` | [`KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy`](../../../_docs/types/dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy.md) |  |  |  |
+| `spec.failedPodPolicy` | `string` |  |  |  |
 
 ## Field Details
 
@@ -228,9 +234,11 @@ metadata.annotations).
 [`KubernetesAgentSandboxApiPodTemplate`](../../../_docs/types/dev.planton.kubernetes.KubernetesAgentSandboxApiPodTemplate.md) · required
 
 The pod every sandbox from this template runs: Kubernetes' full pod
-specification, and the labels and annotations the pod carries. A warm
-pool rolls its members to a changed template according to its update
-strategy.
+specification, and the labels and annotations the pod carries. A change
+never edits an existing sandbox's pod spec: a warm pool rolls its
+unclaimed members to it according to its update strategy ("Recreate"
+replaces them, and also applies a change to the pod's labels and
+annotations to them in place), and claimed sandboxes are never touched.
 
 Its fields are described once, on the [KubernetesAgentSandboxApiPodTemplate](../../../_docs/types/dev.planton.kubernetes.KubernetesAgentSandboxApiPodTemplate.md) page.
 
@@ -244,10 +252,12 @@ Volumes every sandbox from this template owns: one PersistentVolumeClaim
 per template, named `<template name>-<sandbox name>`, mounted by the
 template's name and kept for the sandbox's life (suspended included).
 Whether a claim may add or replace them is `volume_claim_templates_policy`.
+At most 128.
 
 Its fields are described once, on the [[]KubernetesAgentSandboxApiPersistentVolumeClaimTemplate](../../../_docs/types/dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplate.md) page.
 
 - rule: Each volume claim template needs a unique name: the pod mounts each claim by its template's name
+- rule: {"repeated":{"maxItems":"128"}}
 
 ### spec.service
 
@@ -339,6 +349,34 @@ template's own by name. Like environment variables, a claim that sets
 any starts a cold sandbox. Unset, the cluster writes "Disallowed".
 
 - rule: {"string":{"in":["Disallowed","Allowed","Overrides"]}}
+
+### spec.persistentVolumeClaimRetentionPolicy
+
+[`KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy`](../../../_docs/types/dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy.md)
+
+What happens to a sandbox's claims (from `volume_claim_templates`) when
+the sandbox is deleted: deleted with it, or kept with their data. A warm
+pool's members carry no policy while they wait, so the claims of a member
+the pool removes before any claim takes it are deleted. A member a
+SandboxClaim takes gets this policy at handover ("Retain" if the template
+cannot be read then); a later change here never reaches a claimed
+sandbox. Unset, the claims are deleted with their sandbox.
+
+Its fields are described once, on the [KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy](../../../_docs/types/dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy.md) page.
+
+### spec.failedPodPolicy
+
+`string` · optional (explicit presence)
+
+What happens when a sandbox's pod fails (its phase becomes Failed):
+"Retain" leaves the failed pod in place and reports Finished=True, and
+"Recreate" deletes it so the controller starts a new one, keeping the
+sandbox's name and its claims. A pod that keeps failing is recreated with
+a growing wait (5 seconds, doubling up to 5 minutes, reset once a pod has
+run for 10 minutes), so a crash loop cannot flood the API server. Unset,
+the cluster writes "Retain".
+
+- rule: {"string":{"in":["Retain","Recreate"]}}
 
 ## Outputs
 

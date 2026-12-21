@@ -130,90 +130,25 @@ locals {
     } : k => v if v != null
   }
 
-  # ---- container resources (shared shape renderer, per tier) ---------------------
+  # ---- container resources (Kubernetes' own keys, per tier) ----------------------
   master_resources = try(var.spec.master.resources, null) == null ? null : {
-    for k, v in {
-      requests = try(var.spec.master.resources.requests, null) == null ? null : {
-        for qk, qv in {
-          cpu    = var.spec.master.resources.requests.cpu != "" ? var.spec.master.resources.requests.cpu : null
-          memory = var.spec.master.resources.requests.memory != "" ? var.spec.master.resources.requests.memory : null
-        } : qk => qv if qv != null
-      }
-      limits = try(var.spec.master.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = var.spec.master.resources.limits.cpu != "" ? var.spec.master.resources.limits.cpu : null
-          memory = var.spec.master.resources.limits.memory != "" ? var.spec.master.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-    } : k => v if v != null && v != {}
+    for k, v in var.spec.master.resources : k => v if v != null && length(v) > 0
   }
 
   volume_resources = try(var.spec.volume.resources, null) == null ? null : {
-    for k, v in {
-      requests = try(var.spec.volume.resources.requests, null) == null ? null : {
-        for qk, qv in {
-          cpu    = var.spec.volume.resources.requests.cpu != "" ? var.spec.volume.resources.requests.cpu : null
-          memory = var.spec.volume.resources.requests.memory != "" ? var.spec.volume.resources.requests.memory : null
-        } : qk => qv if qv != null
-      }
-      limits = try(var.spec.volume.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = var.spec.volume.resources.limits.cpu != "" ? var.spec.volume.resources.limits.cpu : null
-          memory = var.spec.volume.resources.limits.memory != "" ? var.spec.volume.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-    } : k => v if v != null && v != {}
+    for k, v in var.spec.volume.resources : k => v if v != null && length(v) > 0
   }
 
   filer_resources = try(var.spec.filer.resources, null) == null ? null : {
-    for k, v in {
-      requests = try(var.spec.filer.resources.requests, null) == null ? null : {
-        for qk, qv in {
-          cpu    = var.spec.filer.resources.requests.cpu != "" ? var.spec.filer.resources.requests.cpu : null
-          memory = var.spec.filer.resources.requests.memory != "" ? var.spec.filer.resources.requests.memory : null
-        } : qk => qv if qv != null
-      }
-      limits = try(var.spec.filer.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = var.spec.filer.resources.limits.cpu != "" ? var.spec.filer.resources.limits.cpu : null
-          memory = var.spec.filer.resources.limits.memory != "" ? var.spec.filer.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-    } : k => v if v != null && v != {}
+    for k, v in var.spec.filer.resources : k => v if v != null && length(v) > 0
   }
 
   s3_dedicated_resources = try(var.spec.s3.dedicated.resources, null) == null ? null : {
-    for k, v in {
-      requests = try(var.spec.s3.dedicated.resources.requests, null) == null ? null : {
-        for qk, qv in {
-          cpu    = var.spec.s3.dedicated.resources.requests.cpu != "" ? var.spec.s3.dedicated.resources.requests.cpu : null
-          memory = var.spec.s3.dedicated.resources.requests.memory != "" ? var.spec.s3.dedicated.resources.requests.memory : null
-        } : qk => qv if qv != null
-      }
-      limits = try(var.spec.s3.dedicated.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = var.spec.s3.dedicated.resources.limits.cpu != "" ? var.spec.s3.dedicated.resources.limits.cpu : null
-          memory = var.spec.s3.dedicated.resources.limits.memory != "" ? var.spec.s3.dedicated.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-    } : k => v if v != null && v != {}
+    for k, v in var.spec.s3.dedicated.resources : k => v if v != null && length(v) > 0
   }
 
   admin_resources = try(var.spec.admin.resources, null) == null ? null : {
-    for k, v in {
-      requests = try(var.spec.admin.resources.requests, null) == null ? null : {
-        for qk, qv in {
-          cpu    = var.spec.admin.resources.requests.cpu != "" ? var.spec.admin.resources.requests.cpu : null
-          memory = var.spec.admin.resources.requests.memory != "" ? var.spec.admin.resources.requests.memory : null
-        } : qk => qv if qv != null
-      }
-      limits = try(var.spec.admin.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = var.spec.admin.resources.limits.cpu != "" ? var.spec.admin.resources.limits.cpu : null
-          memory = var.spec.admin.resources.limits.memory != "" ? var.spec.admin.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-    } : k => v if v != null && v != {}
+    for k, v in var.spec.admin.resources : k => v if v != null && length(v) > 0
   }
 
   # ---- s3 buckets (the chart's createBuckets shape, hook-consumed) ------------------

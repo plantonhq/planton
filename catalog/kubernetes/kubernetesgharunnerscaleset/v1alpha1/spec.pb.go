@@ -651,10 +651,12 @@ type KubernetesGhaRunnerScaleSetRunner struct {
 	// pin a tag on production fleets; "latest" changes under you).
 	Image string `protobuf:"bytes,1,opt,name=image,proto3" json:"image,omitempty"`
 	// *
-	// CPU and memory for the runner container — sized for the JOBS the
-	// fleet runs, not for the runner agent (builds inherit these
-	// limits). Empty = no requests/limits.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resource requests and limits for the runner container (cpu,
+	// memory, or any resource Kubernetes takes, e.g. ephemeral-storage
+	// or nvidia.com/gpu) — sized for the JOBS the fleet runs, not for
+	// the runner agent (builds inherit these limits). Empty = no
+	// requests/limits.
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -696,7 +698,7 @@ func (x *KubernetesGhaRunnerScaleSetRunner) GetImage() string {
 	return ""
 }
 
-func (x *KubernetesGhaRunnerScaleSetRunner) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesGhaRunnerScaleSetRunner) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -967,7 +969,7 @@ var File_catalog_kubernetes_kubernetesgharunnerscaleset_v1alpha1_spec_proto prot
 
 const file_catalog_kubernetes_kubernetesgharunnerscaleset_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Bcatalog/kubernetes/kubernetesgharunnerscaleset/v1alpha1/spec.proto\x12;dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xc6\r\n" +
+	"Bcatalog/kubernetes/kubernetesgharunnerscaleset/v1alpha1/spec.proto\x12;dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xc6\r\n" +
 	"\x1fKubernetesGhaRunnerScaleSetSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
@@ -1017,10 +1019,10 @@ const file_catalog_kubernetes_kubernetesgharunnerscaleset_v1alpha1_spec_proto_ra
 	"\x1fspec.container_mode.work_volume\x12lkubernetes container mode requires kubernetes_work_volume (dind and kubernetes-novolume must not declare it)\x1a`this.mode == 'kubernetes' ? has(this.kubernetes_work_volume) : !has(this.kubernetes_work_volume)\"\x88\x02\n" +
 	"%KubernetesGhaRunnerScaleSetWorkVolume\x12\x89\x01\n" +
 	"\rstorage_class\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB0\xbaH\x03\xc8\x01\x01\x88\xd4a\xb0\x1f\x92\xd4a!status.outputs.storage_class_nameR\fstorageClass\x12S\n" +
-	"\x04size\x18\x02 \x01(\tB?\xbaH<\xc8\x01\x01r725^[0-9]+(\\.[0-9]+)?(Ei|Pi|Ti|Gi|Mi|Ki|E|P|T|G|M|k|m)?$R\x04size\"\x83\x01\n" +
+	"\x04size\x18\x02 \x01(\tB?\xbaH<\xc8\x01\x01r725^[0-9]+(\\.[0-9]+)?(Ei|Pi|Ti|Gi|Mi|Ki|E|P|T|G|M|k|m)?$R\x04size\"\x98\x01\n" +
 	"!KubernetesGhaRunnerScaleSetRunner\x12\x14\n" +
-	"\x05image\x18\x01 \x01(\tR\x05image\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\"\xb1\x02\n" +
+	"\x05image\x18\x01 \x01(\tR\x05image\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\"\xb1\x02\n" +
 	" KubernetesGhaRunnerScaleSetProxy\x12w\n" +
 	"\x04http\x18\x01 \x01(\v2c.dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetProxyServerR\x04http\x12y\n" +
 	"\x05https\x18\x02 \x01(\v2c.dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetProxyServerR\x05https\x12\x19\n" +
@@ -1053,19 +1055,19 @@ func file_catalog_kubernetes_kubernetesgharunnerscaleset_v1alpha1_spec_proto_raw
 
 var file_catalog_kubernetes_kubernetesgharunnerscaleset_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_catalog_kubernetes_kubernetesgharunnerscaleset_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesGhaRunnerScaleSetSpec)(nil),            // 0: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetSpec
-	(*KubernetesGhaRunnerScaleSetAuth)(nil),            // 1: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetAuth
-	(*KubernetesGhaRunnerScaleSetAuthPat)(nil),         // 2: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetAuthPat
-	(*KubernetesGhaRunnerScaleSetAuthGithubApp)(nil),   // 3: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetAuthGithubApp
-	(*KubernetesGhaRunnerScaleSetContainerMode)(nil),   // 4: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetContainerMode
-	(*KubernetesGhaRunnerScaleSetWorkVolume)(nil),      // 5: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetWorkVolume
-	(*KubernetesGhaRunnerScaleSetRunner)(nil),          // 6: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetRunner
-	(*KubernetesGhaRunnerScaleSetProxy)(nil),           // 7: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetProxy
-	(*KubernetesGhaRunnerScaleSetProxyServer)(nil),     // 8: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetProxyServer
-	(*KubernetesGhaRunnerScaleSetGithubServerTls)(nil), // 9: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetGithubServerTls
-	(*KubernetesGhaRunnerScaleSetControllerRef)(nil),   // 10: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetControllerRef
-	(*v1.StringValueOrRef)(nil),                        // 11: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),              // 12: dev.planton.kubernetes.ContainerResources
+	(*KubernetesGhaRunnerScaleSetSpec)(nil),                    // 0: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetSpec
+	(*KubernetesGhaRunnerScaleSetAuth)(nil),                    // 1: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetAuth
+	(*KubernetesGhaRunnerScaleSetAuthPat)(nil),                 // 2: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetAuthPat
+	(*KubernetesGhaRunnerScaleSetAuthGithubApp)(nil),           // 3: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetAuthGithubApp
+	(*KubernetesGhaRunnerScaleSetContainerMode)(nil),           // 4: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetContainerMode
+	(*KubernetesGhaRunnerScaleSetWorkVolume)(nil),              // 5: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetWorkVolume
+	(*KubernetesGhaRunnerScaleSetRunner)(nil),                  // 6: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetRunner
+	(*KubernetesGhaRunnerScaleSetProxy)(nil),                   // 7: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetProxy
+	(*KubernetesGhaRunnerScaleSetProxyServer)(nil),             // 8: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetProxyServer
+	(*KubernetesGhaRunnerScaleSetGithubServerTls)(nil),         // 9: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetGithubServerTls
+	(*KubernetesGhaRunnerScaleSetControllerRef)(nil),           // 10: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetControllerRef
+	(*v1.StringValueOrRef)(nil),                                // 11: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 12: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 }
 var file_catalog_kubernetes_kubernetesgharunnerscaleset_v1alpha1_spec_proto_depIdxs = []int32{
 	11, // 0: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -1079,7 +1081,7 @@ var file_catalog_kubernetes_kubernetesgharunnerscaleset_v1alpha1_spec_proto_depI
 	3,  // 8: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetAuth.github_app:type_name -> dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetAuthGithubApp
 	5,  // 9: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetContainerMode.kubernetes_work_volume:type_name -> dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetWorkVolume
 	11, // 10: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetWorkVolume.storage_class:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	12, // 11: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetRunner.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	12, // 11: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetRunner.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	8,  // 12: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetProxy.http:type_name -> dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetProxyServer
 	8,  // 13: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetProxy.https:type_name -> dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetProxyServer
 	11, // 14: dev.planton.kubernetes.kubernetesgharunnerscaleset.v1alpha1.KubernetesGhaRunnerScaleSetGithubServerTls.config_map_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef

@@ -187,7 +187,7 @@ spec:
 | `spec.web.hpa.minReplicas` | `int32` |  |  |  |
 | `spec.web.hpa.maxReplicas` | `int32` |  |  |  |
 | `spec.web.hpa.targetCpuUtilizationPercent` | `int32` |  |  |  |
-| `spec.web.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.web.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.worker` | `KubernetesSupersetWorker` |  |  |  |
 | `spec.worker.enabled` | `bool` |  | `true` |  |
 | `spec.worker.replicas` | `int32` |  | `1` |  |
@@ -195,7 +195,7 @@ spec:
 | `spec.worker.hpa.minReplicas` | `int32` |  |  |  |
 | `spec.worker.hpa.maxReplicas` | `int32` |  |  |  |
 | `spec.worker.hpa.targetCpuUtilizationPercent` | `int32` |  |  |  |
-| `spec.worker.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.worker.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.beat` | `KubernetesSupersetBeat` |  |  |  |
 | `spec.beat.enabled` | `bool` |  |  |  |
 | `spec.flower` | `KubernetesSupersetFlower` |  |  |  |
@@ -228,7 +228,7 @@ spec:
 | `spec.service.annotations` | `map<string, string>` |  |  |  |
 | `spec.scheduling` | `KubernetesSupersetScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.helmValues` | `string` |  |  |  |
 
 ## Field Details
@@ -571,13 +571,14 @@ CPU requests). Empty = 80 (the chart default).
 
 ### spec.web.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for the web container. Empty = no requests (fine
-for dev; size for production — chart rendering and SQL Lab are
+Resources for the web container (cpu, memory, or any other
+resource Kubernetes takes). Empty = no requests (fine for dev;
+size for production — chart rendering and SQL Lab are
 memory-hungry).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.worker
 
@@ -638,11 +639,12 @@ CPU requests). Empty = 80 (the chart default).
 
 ### spec.worker.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory per worker container.
+Resources per worker container (cpu, memory, or any other
+resource Kubernetes takes).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.beat
 
@@ -928,11 +930,13 @@ Node selector.
 
 ### spec.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.helmValues
 

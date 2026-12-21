@@ -30,7 +30,7 @@ const (
 // reflection) without depending on volatile production catalog kind shapes or
 // Kubernetes-specific types.
 //
-// For Kubernetes-specific test fields (ContainerResources, ContainerEnv, etc.),
+// For Kubernetes-specific test fields (resources, ContainerEnv, etc.),
 // use TestCatalogKindKubernetes instead.
 //
 // Field coverage:

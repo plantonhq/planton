@@ -968,9 +968,9 @@ type KubernetesAirflowBundledRedis struct {
 	// Storage class for the Redis PVC. Empty = the cluster default.
 	StorageClass string `protobuf:"bytes,2,opt,name=storage_class,json=storageClass,proto3" json:"storage_class,omitempty"`
 	// *
-	// CPU/memory for the Redis container. Empty = the chart's defaults
+	// Resources for the Redis container. Empty = the chart's defaults
 	// (no requests).
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1019,7 +1019,7 @@ func (x *KubernetesAirflowBundledRedis) GetStorageClass() string {
 	return ""
 }
 
-func (x *KubernetesAirflowBundledRedis) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesAirflowBundledRedis) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1388,9 +1388,9 @@ type KubernetesAirflowGitSync struct {
 	// recommended with `ssh_key_secret`.
 	KnownHosts string `protobuf:"bytes,8,opt,name=known_hosts,json=knownHosts,proto3" json:"known_hosts,omitempty"`
 	// *
-	// CPU/memory for the git-sync sidecar containers. Empty = the
+	// Resources for the git-sync sidecar containers. Empty = the
 	// chart's defaults (no requests).
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,9,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,9,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1481,7 +1481,7 @@ func (x *KubernetesAirflowGitSync) GetKnownHosts() string {
 	return ""
 }
 
-func (x *KubernetesAirflowGitSync) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesAirflowGitSync) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1661,9 +1661,9 @@ type KubernetesAirflowApiServer struct {
 	// database; sessions ride the shared API secret key.
 	Replicas *int32 `protobuf:"varint,1,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// CPU/memory for the API server container. Empty = the chart's
+	// Resources for the API server container. Empty = the chart's
 	// defaults.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1705,7 +1705,7 @@ func (x *KubernetesAirflowApiServer) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesAirflowApiServer) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesAirflowApiServer) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1722,9 +1722,9 @@ type KubernetesAirflowScheduler struct {
 	// recommended when running more than one).
 	Replicas *int32 `protobuf:"varint,1,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// CPU/memory for the scheduler container. Empty = the chart's
+	// Resources for the scheduler container. Empty = the chart's
 	// defaults.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1766,7 +1766,7 @@ func (x *KubernetesAirflowScheduler) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesAirflowScheduler) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesAirflowScheduler) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1781,9 +1781,9 @@ type KubernetesAirflowDagProcessor struct {
 	// Replicas. Empty = 1.
 	Replicas *int32 `protobuf:"varint,1,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// CPU/memory for the DAG processor container. Empty = the chart's
+	// Resources for the DAG processor container. Empty = the chart's
 	// defaults.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1825,7 +1825,7 @@ func (x *KubernetesAirflowDagProcessor) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesAirflowDagProcessor) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesAirflowDagProcessor) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1850,9 +1850,9 @@ type KubernetesAirflowTriggerer struct {
 	// "1Gi" is plenty for the triggerer's local state on dev clusters.
 	PersistenceSize *string `protobuf:"bytes,3,opt,name=persistence_size,json=persistenceSize,proto3,oneof" json:"persistence_size,omitempty"`
 	// *
-	// CPU/memory for the triggerer container. Empty = the chart's
+	// Resources for the triggerer container. Empty = the chart's
 	// defaults.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1908,7 +1908,7 @@ func (x *KubernetesAirflowTriggerer) GetPersistenceSize() string {
 	return ""
 }
 
-func (x *KubernetesAirflowTriggerer) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesAirflowTriggerer) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1924,10 +1924,10 @@ type KubernetesAirflowWorkers struct {
 	// enabled (KEDA owns the replica count).
 	Replicas *int32 `protobuf:"varint,1,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// CPU/memory for the worker containers. Empty = the chart's
+	// Resources for the worker containers. Empty = the chart's
 	// defaults (no requests — size these for production; every Celery
 	// worker runs up to 16 tasks concurrently by default).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Persist worker-local task logs on a PVC per worker (the workers
 	// run as a StatefulSet). Empty = true (the chart default, 100Gi
@@ -1987,7 +1987,7 @@ func (x *KubernetesAirflowWorkers) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesAirflowWorkers) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesAirflowWorkers) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -2129,9 +2129,9 @@ type KubernetesAirflowPgBouncer struct {
 	// chart default).
 	MaxClientConnections *int32 `protobuf:"varint,4,opt,name=max_client_connections,json=maxClientConnections,proto3,oneof" json:"max_client_connections,omitempty"`
 	// *
-	// CPU/memory for the PgBouncer container. Empty = the chart's
+	// Resources for the PgBouncer container. Empty = the chart's
 	// defaults.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,5,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,5,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2194,7 +2194,7 @@ func (x *KubernetesAirflowPgBouncer) GetMaxClientConnections() int32 {
 	return 0
 }
 
-func (x *KubernetesAirflowPgBouncer) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesAirflowPgBouncer) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -2779,7 +2779,7 @@ type KubernetesAirflowScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for all Airflow pods.
-	Tolerations   []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations   []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2821,7 +2821,7 @@ func (x *KubernetesAirflowScheduling) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesAirflowScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesAirflowScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -2953,7 +2953,7 @@ var File_catalog_kubernetes_kubernetesairflow_v1alpha1_spec_proto protoreflect.F
 
 const file_catalog_kubernetes_kubernetesairflow_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"8catalog/kubernetes/kubernetesairflow/v1alpha1/spec.proto\x121dev.planton.kubernetes.kubernetesairflow.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xee\x17\n" +
+	"8catalog/kubernetes/kubernetesairflow/v1alpha1/spec.proto\x121dev.planton.kubernetes.kubernetesairflow.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xee\x17\n" +
 	"\x15KubernetesAirflowSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
@@ -3031,11 +3031,11 @@ const file_catalog_kubernetes_kubernetesairflow_v1alpha1_spec_proto_rawDesc = ""
 	"\rbundled_redis\x18\x01 \x01(\v2P.dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowBundledRedisH\x00R\fbundledRedis\x12j\n" +
 	"\x06valkey\x18\x02 \x01(\v2P.dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowValkeyBrokerH\x00R\x06valkey\x12\x92\x01\n" +
 	"\x1aexisting_broker_url_secret\x18\x03 \x01(\v2S.dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowBrokerUrlSecretH\x00R\x17existingBrokerUrlSecretB\x10\n" +
-	"\abackend\x12\x05\xbaH\x02\b\x01\"\x98\x02\n" +
+	"\abackend\x12\x05\xbaH\x02\b\x01\"\xad\x02\n" +
 	"\x1dKubernetesAirflowBundledRedis\x12s\n" +
 	"\x10persistence_size\x18\x01 \x01(\tBC\xbaH9r725^[0-9]+(\\.[0-9]+)?(Ei|Pi|Ti|Gi|Mi|Ki|E|P|T|G|M|k|m)?$\x8a\xa6\x1d\x031GiH\x00R\x0fpersistenceSize\x88\x01\x01\x12#\n" +
-	"\rstorage_class\x18\x02 \x01(\tR\fstorageClass\x12H\n" +
-	"\tresources\x18\x03 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\x13\n" +
+	"\rstorage_class\x18\x02 \x01(\tR\fstorageClass\x12]\n" +
+	"\tresources\x18\x03 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\x13\n" +
 	"\x11_persistence_size\"\xb7\x03\n" +
 	"\x1dKubernetesAirflowValkeyBroker\x12m\n" +
 	"\x04host\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB%\xbaH\x03\xc8\x01\x01\x88\xd4a\x86 \x92\xd4a\x16status.outputs.serviceR\x04host\x12,\n" +
@@ -3057,7 +3057,7 @@ const file_catalog_kubernetes_kubernetesairflow_v1alpha1_spec_proto_rawDesc = ""
 	"\x15KubernetesAirflowDags\x12h\n" +
 	"\bgit_sync\x18\x01 \x01(\v2K.dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowGitSyncH\x00R\agitSync\x12w\n" +
 	"\vpersistence\x18\x02 \x01(\v2S.dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowDagsPersistenceH\x00R\vpersistenceB\x0f\n" +
-	"\x06source\x12\x05\xbaH\x02\b\x01\"\xd3\n" +
+	"\x06source\x12\x05\xbaH\x02\b\x01\"\xe8\n" +
 	"\n" +
 	"\x18KubernetesAirflowGitSync\x12\x1a\n" +
 	"\x04repo\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04repo\x12\x10\n" +
@@ -3068,8 +3068,8 @@ const file_catalog_kubernetes_kubernetesairflow_v1alpha1_spec_proto_rawDesc = ""
 	"\x12credentials_secret\x18\x06 \x01(\tBR\xaa\xa6\x1dNNAME of an existing Secret (a reference the chart mounts), not secret materialR\x11credentialsSecret\x12x\n" +
 	"\x0essh_key_secret\x18\a \x01(\tBR\xaa\xa6\x1dNNAME of an existing Secret (a reference the chart mounts), not secret materialR\fsshKeySecret\x12\x1f\n" +
 	"\vknown_hosts\x18\b \x01(\tR\n" +
-	"knownHosts\x12H\n" +
-	"\tresources\x18\t \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources:\x81\x06\xbaH\xfd\x05\x1a\x9f\x02\n" +
+	"knownHosts\x12]\n" +
+	"\tresources\x18\t \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources:\x81\x06\xbaH\xfd\x05\x1a\x9f\x02\n" +
 	"\x1fgit_sync.ssh_key_needs_ssh_repo\x12\xbf\x01ssh_key_secret pairs with an SSH clone URL (git@host:org/repo.git or ssh://...) — git-sync ignores SSH keys for https:// repositories. Switch repo to the SSH form or use credentials_secret.\x1a:this.ssh_key_secret == '' || !this.repo.startsWith('http')\x1a\xfe\x01\n" +
 	"$git_sync.credentials_need_https_repo\x12\x96\x01credentials_secret (GITSYNC_USERNAME/GITSYNC_PASSWORD) pairs with an https:// clone URL — SSH repositories authenticate with ssh_key_secret instead.\x1a=this.credentials_secret == '' || this.repo.startsWith('http')\x1a\xd7\x01\n" +
 	"!git_sync.one_credential_mechanism\x12vDeclare at most one of credentials_secret and ssh_key_secret — a repository is cloned over HTTPS or SSH, never both.\x1a:this.credentials_secret == '' || this.ssh_key_secret == ''B\x11\n" +
@@ -3086,31 +3086,31 @@ const file_catalog_kubernetes_kubernetesairflow_v1alpha1_spec_proto_rawDesc = ""
 	"\tscheduler\x18\x02 \x01(\v2M.dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowSchedulerR\tscheduler\x12u\n" +
 	"\rdag_processor\x18\x03 \x01(\v2P.dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowDagProcessorR\fdagProcessor\x12k\n" +
 	"\ttriggerer\x18\x04 \x01(\v2M.dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowTriggererR\ttriggerer\x12e\n" +
-	"\aworkers\x18\x05 \x01(\v2K.dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowWorkersR\aworkers\"\xa2\x01\n" +
+	"\aworkers\x18\x05 \x01(\v2K.dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowWorkersR\aworkers\"\xb7\x01\n" +
 	"\x1aKubernetesAirflowApiServer\x12-\n" +
-	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\v\n" +
-	"\t_replicas\"\xa2\x01\n" +
+	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\v\n" +
+	"\t_replicas\"\xb7\x01\n" +
 	"\x1aKubernetesAirflowScheduler\x12-\n" +
-	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\v\n" +
-	"\t_replicas\"\xa5\x01\n" +
+	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\v\n" +
+	"\t_replicas\"\xba\x01\n" +
 	"\x1dKubernetesAirflowDagProcessor\x12-\n" +
-	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\v\n" +
-	"\t_replicas\"\xe3\x02\n" +
+	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\v\n" +
+	"\t_replicas\"\xf8\x02\n" +
 	"\x1aKubernetesAirflowTriggerer\x12'\n" +
 	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12-\n" +
 	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12u\n" +
-	"\x10persistence_size\x18\x03 \x01(\tBE\xbaH9r725^[0-9]+(\\.[0-9]+)?(Ei|Pi|Ti|Gi|Mi|Ki|E|P|T|G|M|k|m)?$\x8a\xa6\x1d\x05100GiH\x02R\x0fpersistenceSize\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x04 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\n" +
+	"\x10persistence_size\x18\x03 \x01(\tBE\xbaH9r725^[0-9]+(\\.[0-9]+)?(Ei|Pi|Ti|Gi|Mi|Ki|E|P|T|G|M|k|m)?$\x8a\xa6\x1d\x05100GiH\x02R\x0fpersistenceSize\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x04 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\n" +
 	"\n" +
 	"\b_enabledB\v\n" +
 	"\t_replicasB\x13\n" +
-	"\x11_persistence_size\"\xe9\x03\n" +
+	"\x11_persistence_size\"\xfe\x03\n" +
 	"\x18KubernetesAirflowWorkers\x12-\n" +
-	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x00\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12>\n" +
+	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x00\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12>\n" +
 	"\x13persistence_enabled\x18\x03 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x01R\x12persistenceEnabled\x88\x01\x01\x12u\n" +
 	"\x10persistence_size\x18\x04 \x01(\tBE\xbaH9r725^[0-9]+(\\.[0-9]+)?(Ei|Pi|Ti|Gi|Mi|Ki|E|P|T|G|M|k|m)?$\x8a\xa6\x1d\x05100GiH\x02R\x0fpersistenceSize\x88\x01\x01\x12c\n" +
 	"\x04keda\x18\x05 \x01(\v2O.dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowWorkersKedaR\x04kedaB\v\n" +
@@ -3127,13 +3127,13 @@ const file_catalog_kubernetes_kubernetesairflow_v1alpha1_spec_proto_rawDesc = ""
 	"\r_min_replicasB\x0f\n" +
 	"\r_max_replicasB\x1b\n" +
 	"\x19_polling_interval_secondsB\x1a\n" +
-	"\x18_cooldown_period_seconds\"\xa8\x03\n" +
+	"\x18_cooldown_period_seconds\"\xbd\x03\n" +
 	"\x1aKubernetesAirflowPgBouncer\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12@\n" +
 	"\x12metadata_pool_size\x18\x02 \x01(\x05B\r\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x0210H\x00R\x10metadataPoolSize\x88\x01\x01\x12J\n" +
 	"\x18result_backend_pool_size\x18\x03 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x015H\x01R\x15resultBackendPoolSize\x88\x01\x01\x12I\n" +
-	"\x16max_client_connections\x18\x04 \x01(\x05B\x0e\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x03100H\x02R\x14maxClientConnections\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x05 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\x15\n" +
+	"\x16max_client_connections\x18\x04 \x01(\x05B\x0e\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x03100H\x02R\x14maxClientConnections\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x05 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\x15\n" +
 	"\x13_metadata_pool_sizeB\x1b\n" +
 	"\x19_result_backend_pool_sizeB\x19\n" +
 	"\x17_max_client_connections\"\x96\x03\n" +
@@ -3181,10 +3181,10 @@ const file_catalog_kubernetes_kubernetesairflow_v1alpha1_spec_proto_rawDesc = ""
 	"\x19KubernetesAirflowSecurity\x123\n" +
 	"\x16fernet_key_secret_name\x18\x01 \x01(\tR\x13fernetKeySecretName\x12:\n" +
 	"\x1aapi_secret_key_secret_name\x18\x02 \x01(\tR\x16apiSecretKeySecretName\x12&\n" +
-	"\x0fjwt_secret_name\x18\x03 \x01(\tR\rjwtSecretName\"\xb4\x02\n" +
+	"\x0fjwt_secret_name\x18\x03 \x01(\tR\rjwtSecretName\"\xbf\x02\n" +
 	"\x1bKubernetesAirflowScheduling\x12\x85\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2`.dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x1a?\n" +
+	"\rnode_selector\x18\x01 \x03(\v2`.dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xcb\x02\n" +
@@ -3213,41 +3213,41 @@ func file_catalog_kubernetes_kubernetesairflow_v1alpha1_spec_proto_rawDescGZIP()
 
 var file_catalog_kubernetes_kubernetesairflow_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
 var file_catalog_kubernetes_kubernetesairflow_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesAirflowSpec)(nil),                     // 0: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowSpec
-	(*KubernetesAirflowDatabase)(nil),                 // 1: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowDatabase
-	(*KubernetesAirflowPostgres)(nil),                 // 2: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowPostgres
-	(*KubernetesAirflowMysql)(nil),                    // 3: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowMysql
-	(*KubernetesAirflowMysqlPasswordSecret)(nil),      // 4: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowMysqlPasswordSecret
-	(*KubernetesAirflowPasswordSecret)(nil),           // 5: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowPasswordSecret
-	(*KubernetesAirflowBroker)(nil),                   // 6: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowBroker
-	(*KubernetesAirflowBundledRedis)(nil),             // 7: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowBundledRedis
-	(*KubernetesAirflowValkeyBroker)(nil),             // 8: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowValkeyBroker
-	(*KubernetesAirflowBrokerPasswordSecret)(nil),     // 9: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowBrokerPasswordSecret
-	(*KubernetesAirflowBrokerUrlSecret)(nil),          // 10: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowBrokerUrlSecret
-	(*KubernetesAirflowDags)(nil),                     // 11: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowDags
-	(*KubernetesAirflowGitSync)(nil),                  // 12: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowGitSync
-	(*KubernetesAirflowDagsPersistence)(nil),          // 13: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowDagsPersistence
-	(*KubernetesAirflowComponents)(nil),               // 14: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowComponents
-	(*KubernetesAirflowApiServer)(nil),                // 15: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowApiServer
-	(*KubernetesAirflowScheduler)(nil),                // 16: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowScheduler
-	(*KubernetesAirflowDagProcessor)(nil),             // 17: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowDagProcessor
-	(*KubernetesAirflowTriggerer)(nil),                // 18: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowTriggerer
-	(*KubernetesAirflowWorkers)(nil),                  // 19: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowWorkers
-	(*KubernetesAirflowWorkersKeda)(nil),              // 20: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowWorkersKeda
-	(*KubernetesAirflowPgBouncer)(nil),                // 21: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowPgBouncer
-	(*KubernetesAirflowLogging)(nil),                  // 22: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowLogging
-	(*KubernetesAirflowLogsPersistence)(nil),          // 23: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowLogsPersistence
-	(*KubernetesAirflowLogSearchBackend)(nil),         // 24: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowLogSearchBackend
-	(*KubernetesAirflowLogBackendPasswordSecret)(nil), // 25: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowLogBackendPasswordSecret
-	(*KubernetesAirflowAdminUser)(nil),                // 26: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowAdminUser
-	(*KubernetesAirflowExistingSecretRef)(nil),        // 27: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowExistingSecretRef
-	(*KubernetesAirflowSecurity)(nil),                 // 28: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowSecurity
-	(*KubernetesAirflowScheduling)(nil),               // 29: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowScheduling
-	(*KubernetesAirflowImages)(nil),                   // 30: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowImages
-	nil,                                               // 31: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),                       // 32: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),             // 33: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),             // 34: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesAirflowSpec)(nil),                              // 0: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowSpec
+	(*KubernetesAirflowDatabase)(nil),                          // 1: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowDatabase
+	(*KubernetesAirflowPostgres)(nil),                          // 2: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowPostgres
+	(*KubernetesAirflowMysql)(nil),                             // 3: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowMysql
+	(*KubernetesAirflowMysqlPasswordSecret)(nil),               // 4: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowMysqlPasswordSecret
+	(*KubernetesAirflowPasswordSecret)(nil),                    // 5: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowPasswordSecret
+	(*KubernetesAirflowBroker)(nil),                            // 6: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowBroker
+	(*KubernetesAirflowBundledRedis)(nil),                      // 7: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowBundledRedis
+	(*KubernetesAirflowValkeyBroker)(nil),                      // 8: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowValkeyBroker
+	(*KubernetesAirflowBrokerPasswordSecret)(nil),              // 9: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowBrokerPasswordSecret
+	(*KubernetesAirflowBrokerUrlSecret)(nil),                   // 10: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowBrokerUrlSecret
+	(*KubernetesAirflowDags)(nil),                              // 11: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowDags
+	(*KubernetesAirflowGitSync)(nil),                           // 12: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowGitSync
+	(*KubernetesAirflowDagsPersistence)(nil),                   // 13: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowDagsPersistence
+	(*KubernetesAirflowComponents)(nil),                        // 14: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowComponents
+	(*KubernetesAirflowApiServer)(nil),                         // 15: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowApiServer
+	(*KubernetesAirflowScheduler)(nil),                         // 16: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowScheduler
+	(*KubernetesAirflowDagProcessor)(nil),                      // 17: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowDagProcessor
+	(*KubernetesAirflowTriggerer)(nil),                         // 18: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowTriggerer
+	(*KubernetesAirflowWorkers)(nil),                           // 19: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowWorkers
+	(*KubernetesAirflowWorkersKeda)(nil),                       // 20: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowWorkersKeda
+	(*KubernetesAirflowPgBouncer)(nil),                         // 21: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowPgBouncer
+	(*KubernetesAirflowLogging)(nil),                           // 22: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowLogging
+	(*KubernetesAirflowLogsPersistence)(nil),                   // 23: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowLogsPersistence
+	(*KubernetesAirflowLogSearchBackend)(nil),                  // 24: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowLogSearchBackend
+	(*KubernetesAirflowLogBackendPasswordSecret)(nil),          // 25: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowLogBackendPasswordSecret
+	(*KubernetesAirflowAdminUser)(nil),                         // 26: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowAdminUser
+	(*KubernetesAirflowExistingSecretRef)(nil),                 // 27: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowExistingSecretRef
+	(*KubernetesAirflowSecurity)(nil),                          // 28: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowSecurity
+	(*KubernetesAirflowScheduling)(nil),                        // 29: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowScheduling
+	(*KubernetesAirflowImages)(nil),                            // 30: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowImages
+	nil,                                                        // 31: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),                                // 32: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 33: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 34: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesairflow_v1alpha1_spec_proto_depIdxs = []int32{
 	32, // 0: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -3272,25 +3272,25 @@ var file_catalog_kubernetes_kubernetesairflow_v1alpha1_spec_proto_depIdxs = []in
 	7,  // 19: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowBroker.bundled_redis:type_name -> dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowBundledRedis
 	8,  // 20: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowBroker.valkey:type_name -> dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowValkeyBroker
 	10, // 21: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowBroker.existing_broker_url_secret:type_name -> dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowBrokerUrlSecret
-	33, // 22: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowBundledRedis.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	33, // 22: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowBundledRedis.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	32, // 23: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowValkeyBroker.host:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	9,  // 24: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowValkeyBroker.password_secret:type_name -> dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowBrokerPasswordSecret
 	32, // 25: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowBrokerPasswordSecret.secret_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	12, // 26: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowDags.git_sync:type_name -> dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowGitSync
 	13, // 27: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowDags.persistence:type_name -> dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowDagsPersistence
-	33, // 28: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowGitSync.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	33, // 28: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowGitSync.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	15, // 29: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowComponents.api_server:type_name -> dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowApiServer
 	16, // 30: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowComponents.scheduler:type_name -> dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowScheduler
 	17, // 31: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowComponents.dag_processor:type_name -> dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowDagProcessor
 	18, // 32: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowComponents.triggerer:type_name -> dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowTriggerer
 	19, // 33: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowComponents.workers:type_name -> dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowWorkers
-	33, // 34: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowApiServer.resources:type_name -> dev.planton.kubernetes.ContainerResources
-	33, // 35: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowScheduler.resources:type_name -> dev.planton.kubernetes.ContainerResources
-	33, // 36: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowDagProcessor.resources:type_name -> dev.planton.kubernetes.ContainerResources
-	33, // 37: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowTriggerer.resources:type_name -> dev.planton.kubernetes.ContainerResources
-	33, // 38: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowWorkers.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	33, // 34: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowApiServer.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	33, // 35: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowScheduler.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	33, // 36: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowDagProcessor.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	33, // 37: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowTriggerer.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	33, // 38: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowWorkers.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	20, // 39: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowWorkers.keda:type_name -> dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowWorkersKeda
-	33, // 40: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowPgBouncer.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	33, // 40: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowPgBouncer.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	23, // 41: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowLogging.persistence:type_name -> dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowLogsPersistence
 	24, // 42: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowLogging.elasticsearch:type_name -> dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowLogSearchBackend
 	24, // 43: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowLogging.opensearch:type_name -> dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowLogSearchBackend
@@ -3299,7 +3299,7 @@ var file_catalog_kubernetes_kubernetesairflow_v1alpha1_spec_proto_depIdxs = []in
 	32, // 46: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowLogBackendPasswordSecret.secret_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	27, // 47: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowAdminUser.password_secret:type_name -> dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowExistingSecretRef
 	31, // 48: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowScheduling.NodeSelectorEntry
-	34, // 49: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	34, // 49: dev.planton.kubernetes.kubernetesairflow.v1alpha1.KubernetesAirflowScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	50, // [50:50] is the sub-list for method output_type
 	50, // [50:50] is the sub-list for method input_type
 	50, // [50:50] is the sub-list for extension type_name

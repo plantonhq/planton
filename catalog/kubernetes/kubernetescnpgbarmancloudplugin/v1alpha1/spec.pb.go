@@ -116,7 +116,7 @@ type KubernetesCnpgBarmanCloudPluginSpec struct {
 	// ships none by default). The plugin process itself is light; the
 	// backup work runs in a sidecar the plugin injects into each PostgreSQL
 	// instance pod, sized by the database's own resources.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,6,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,6,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Override the plugin image (registry mirrors, air-gapped clusters).
 	// Empty = the chart default (ghcr.io/cloudnative-pg/plugin-barman-cloud
@@ -148,7 +148,7 @@ type KubernetesCnpgBarmanCloudPluginSpec struct {
 	NodeSelector map[string]string `protobuf:"bytes,11,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the plugin pod.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,12,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,12,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Escape hatch: additional chart values as a YAML document, merged LAST
 	// over everything the typed fields render (Helm `-f` semantics,
@@ -232,7 +232,7 @@ func (x *KubernetesCnpgBarmanCloudPluginSpec) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesCnpgBarmanCloudPluginSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesCnpgBarmanCloudPluginSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -274,7 +274,7 @@ func (x *KubernetesCnpgBarmanCloudPluginSpec) GetNodeSelector() map[string]strin
 	return nil
 }
 
-func (x *KubernetesCnpgBarmanCloudPluginSpec) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesCnpgBarmanCloudPluginSpec) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -409,22 +409,22 @@ var File_catalog_kubernetes_kubernetescnpgbarmancloudplugin_v1alpha1_spec_proto 
 
 const file_catalog_kubernetes_kubernetescnpgbarmancloudplugin_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Fcatalog/kubernetes/kubernetescnpgbarmancloudplugin/v1alpha1/spec.proto\x12?dev.planton.kubernetes.kubernetescnpgbarmancloudplugin.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x94\n" +
+	"Fcatalog/kubernetes/kubernetescnpgbarmancloudplugin/v1alpha1/spec.proto\x12?dev.planton.kubernetes.kubernetescnpgbarmancloudplugin.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xb4\n" +
 	"\n" +
 	"#KubernetesCnpgBarmanCloudPluginSpec\x12y\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB'\xbaH\x03\xc8\x01\x01\x88\xd4a\x84 \x92\xd4a\x18status.outputs.namespaceR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x123\n" +
 	"\rchart_version\x18\x03 \x01(\tB\t\x8a\xa6\x1d\x050.9.0H\x00R\fchartVersion\x88\x01\x01\x12x\n" +
 	"\x04crds\x18\x04 \x01(\v2d.dev.planton.kubernetes.kubernetescnpgbarmancloudplugin.v1alpha1.KubernetesCnpgBarmanCloudPluginCrdsR\x04crds\x12-\n" +
-	"\breplicas\x18\x05 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x06 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12{\n" +
+	"\breplicas\x18\x05 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x06 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12{\n" +
 	"\x05image\x18\a \x01(\v2e.dev.planton.kubernetes.kubernetescnpgbarmancloudplugin.v1alpha1.KubernetesCnpgBarmanCloudPluginImageR\x05image\x12\x8a\x01\n" +
 	"\rsidecar_image\x18\b \x01(\v2e.dev.planton.kubernetes.kubernetescnpgbarmancloudplugin.v1alpha1.KubernetesCnpgBarmanCloudPluginImageR\fsidecarImage\x12x\n" +
 	"\x12image_pull_secrets\x18\t \x03(\tBJ\xaa\xa6\x1dFNames of existing Kubernetes Secrets (references), not secret materialR\x10imagePullSecrets\x12.\n" +
 	"\x13priority_class_name\x18\n" +
 	" \x01(\tR\x11priorityClassName\x12\x9b\x01\n" +
-	"\rnode_selector\x18\v \x03(\v2v.dev.planton.kubernetes.kubernetescnpgbarmancloudplugin.v1alpha1.KubernetesCnpgBarmanCloudPluginSpec.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\f \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12\x1f\n" +
+	"\rnode_selector\x18\v \x03(\v2v.dev.planton.kubernetes.kubernetescnpgbarmancloudplugin.v1alpha1.KubernetesCnpgBarmanCloudPluginSpec.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\f \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12\x1f\n" +
 	"\vhelm_values\x18\r \x01(\tR\n" +
 	"helmValues\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
@@ -460,19 +460,19 @@ var file_catalog_kubernetes_kubernetescnpgbarmancloudplugin_v1alpha1_spec_proto_
 	(*KubernetesCnpgBarmanCloudPluginSpec)(nil),  // 0: dev.planton.kubernetes.kubernetescnpgbarmancloudplugin.v1alpha1.KubernetesCnpgBarmanCloudPluginSpec
 	(*KubernetesCnpgBarmanCloudPluginCrds)(nil),  // 1: dev.planton.kubernetes.kubernetescnpgbarmancloudplugin.v1alpha1.KubernetesCnpgBarmanCloudPluginCrds
 	(*KubernetesCnpgBarmanCloudPluginImage)(nil), // 2: dev.planton.kubernetes.kubernetescnpgbarmancloudplugin.v1alpha1.KubernetesCnpgBarmanCloudPluginImage
-	nil,                                   // 3: dev.planton.kubernetes.kubernetescnpgbarmancloudplugin.v1alpha1.KubernetesCnpgBarmanCloudPluginSpec.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),           // 4: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil), // 5: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil), // 6: dev.planton.kubernetes.WorkloadToleration
+	nil,                         // 3: dev.planton.kubernetes.kubernetescnpgbarmancloudplugin.v1alpha1.KubernetesCnpgBarmanCloudPluginSpec.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil), // 4: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 5: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 6: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetescnpgbarmancloudplugin_v1alpha1_spec_proto_depIdxs = []int32{
 	4, // 0: dev.planton.kubernetes.kubernetescnpgbarmancloudplugin.v1alpha1.KubernetesCnpgBarmanCloudPluginSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	1, // 1: dev.planton.kubernetes.kubernetescnpgbarmancloudplugin.v1alpha1.KubernetesCnpgBarmanCloudPluginSpec.crds:type_name -> dev.planton.kubernetes.kubernetescnpgbarmancloudplugin.v1alpha1.KubernetesCnpgBarmanCloudPluginCrds
-	5, // 2: dev.planton.kubernetes.kubernetescnpgbarmancloudplugin.v1alpha1.KubernetesCnpgBarmanCloudPluginSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	5, // 2: dev.planton.kubernetes.kubernetescnpgbarmancloudplugin.v1alpha1.KubernetesCnpgBarmanCloudPluginSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	2, // 3: dev.planton.kubernetes.kubernetescnpgbarmancloudplugin.v1alpha1.KubernetesCnpgBarmanCloudPluginSpec.image:type_name -> dev.planton.kubernetes.kubernetescnpgbarmancloudplugin.v1alpha1.KubernetesCnpgBarmanCloudPluginImage
 	2, // 4: dev.planton.kubernetes.kubernetescnpgbarmancloudplugin.v1alpha1.KubernetesCnpgBarmanCloudPluginSpec.sidecar_image:type_name -> dev.planton.kubernetes.kubernetescnpgbarmancloudplugin.v1alpha1.KubernetesCnpgBarmanCloudPluginImage
 	3, // 5: dev.planton.kubernetes.kubernetescnpgbarmancloudplugin.v1alpha1.KubernetesCnpgBarmanCloudPluginSpec.node_selector:type_name -> dev.planton.kubernetes.kubernetescnpgbarmancloudplugin.v1alpha1.KubernetesCnpgBarmanCloudPluginSpec.NodeSelectorEntry
-	6, // 6: dev.planton.kubernetes.kubernetescnpgbarmancloudplugin.v1alpha1.KubernetesCnpgBarmanCloudPluginSpec.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	6, // 6: dev.planton.kubernetes.kubernetescnpgbarmancloudplugin.v1alpha1.KubernetesCnpgBarmanCloudPluginSpec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	7, // [7:7] is the sub-list for method output_type
 	7, // [7:7] is the sub-list for method input_type
 	7, // [7:7] is the sub-list for extension type_name

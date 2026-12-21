@@ -997,12 +997,13 @@ type KubernetesVeleroFsBackup struct {
 	// get fs-backup.
 	DefaultVolumesToFsBackup bool `protobuf:"varint,2,opt,name=default_volumes_to_fs_backup,json=defaultVolumesToFsBackup,proto3" json:"default_volumes_to_fs_backup,omitempty"`
 	// *
-	// Node-agent container resources.
-	NodeAgentResources *kubernetes.ContainerResources `protobuf:"bytes,3,opt,name=node_agent_resources,json=nodeAgentResources,proto3" json:"node_agent_resources,omitempty"`
+	// Node-agent container resources (cpu, memory, or any other
+	// resource Kubernetes takes).
+	NodeAgentResources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,3,opt,name=node_agent_resources,json=nodeAgentResources,proto3" json:"node_agent_resources,omitempty"`
 	// *
 	// Node-agent tolerations (the agent must run on EVERY node whose
 	// volumes need backup — tolerate dedicated-pool taints here).
-	NodeAgentTolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,4,rep,name=node_agent_tolerations,json=nodeAgentTolerations,proto3" json:"node_agent_tolerations,omitempty"`
+	NodeAgentTolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,4,rep,name=node_agent_tolerations,json=nodeAgentTolerations,proto3" json:"node_agent_tolerations,omitempty"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -1051,14 +1052,14 @@ func (x *KubernetesVeleroFsBackup) GetDefaultVolumesToFsBackup() bool {
 	return false
 }
 
-func (x *KubernetesVeleroFsBackup) GetNodeAgentResources() *kubernetes.ContainerResources {
+func (x *KubernetesVeleroFsBackup) GetNodeAgentResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.NodeAgentResources
 	}
 	return nil
 }
 
-func (x *KubernetesVeleroFsBackup) GetNodeAgentTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesVeleroFsBackup) GetNodeAgentTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.NodeAgentTolerations
 	}
@@ -1353,7 +1354,7 @@ type KubernetesVeleroDeployment struct {
 	// Velero server container resources. Empty = chart defaults (no
 	// requests/limits; upstream's documented starting point is 500m/128Mi
 	// requests).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// PriorityClass for the server pod.
 	PriorityClassName string `protobuf:"bytes,2,opt,name=priority_class_name,json=priorityClassName,proto3" json:"priority_class_name,omitempty"`
@@ -1362,7 +1363,7 @@ type KubernetesVeleroDeployment struct {
 	NodeSelector map[string]string `protobuf:"bytes,3,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the server pod.
-	Tolerations   []*kubernetes.WorkloadToleration `protobuf:"bytes,4,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations   []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,4,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1397,7 +1398,7 @@ func (*KubernetesVeleroDeployment) Descriptor() ([]byte, []int) {
 	return file_catalog_kubernetes_kubernetesvelero_v1alpha1_spec_proto_rawDescGZIP(), []int{12}
 }
 
-func (x *KubernetesVeleroDeployment) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesVeleroDeployment) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1418,7 +1419,7 @@ func (x *KubernetesVeleroDeployment) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesVeleroDeployment) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesVeleroDeployment) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -1491,7 +1492,7 @@ var File_catalog_kubernetes_kubernetesvelero_v1alpha1_spec_proto protoreflect.Fi
 
 const file_catalog_kubernetes_kubernetesvelero_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"7catalog/kubernetes/kubernetesvelero/v1alpha1/spec.proto\x120dev.planton.kubernetes.kubernetesvelero.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x83\n" +
+	"7catalog/kubernetes/kubernetesvelero/v1alpha1/spec.proto\x120dev.planton.kubernetes.kubernetesvelero.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x83\n" +
 	"\n" +
 	"\x14KubernetesVeleroSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
@@ -1570,12 +1571,12 @@ const file_catalog_kubernetes_kubernetesvelero_v1alpha1_spec_proto_rawDesc = "" 
 	"\x1adefault_snapshot_move_data\x18\x03 \x01(\bR\x17defaultSnapshotMoveData:\xa9\x01\xbaH\xa5\x01\x1a\xa2\x01\n" +
 	"$spec.volume_snapshots.move_needs_csi\x12Edefault_snapshot_move_data rides CSI snapshots — set enable_csi too\x1a3!this.default_snapshot_move_data || this.enable_csiB\n" +
 	"\n" +
-	"\b_enabled\"\x98\x04\n" +
+	"\b_enabled\"\xb8\x04\n" +
 	"\x18KubernetesVeleroFsBackup\x12*\n" +
 	"\x11deploy_node_agent\x18\x01 \x01(\bR\x0fdeployNodeAgent\x12>\n" +
-	"\x1cdefault_volumes_to_fs_backup\x18\x02 \x01(\bR\x18defaultVolumesToFsBackup\x12\\\n" +
-	"\x14node_agent_resources\x18\x03 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\x12nodeAgentResources\x12`\n" +
-	"\x16node_agent_tolerations\x18\x04 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\x14nodeAgentTolerations:\xcf\x01\xbaH\xcb\x01\x1a\xc8\x01\n" +
+	"\x1cdefault_volumes_to_fs_backup\x18\x02 \x01(\bR\x18defaultVolumesToFsBackup\x12q\n" +
+	"\x14node_agent_resources\x18\x03 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\x12nodeAgentResources\x12k\n" +
+	"\x16node_agent_tolerations\x18\x04 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\x14nodeAgentTolerations:\xcf\x01\xbaH\xcb\x01\x1a\xc8\x01\n" +
 	"\"spec.fs_backup.defaults_need_agent\x12ddefault_volumes_to_fs_backup requires deploy_node_agent — the node-agent is what reads volume data\x1a<!this.default_volumes_to_fs_backup || this.deploy_node_agent\"\xc5\b\n" +
 	"\x18KubernetesVeleroSchedule\x12?\n" +
 	"\x04name\x18\x01 \x01(\tB+\xbaH(\xc8\x01\x01r#\x18?2\x1f^[a-z0-9]([-a-z0-9]*[a-z0-9])?$R\x04name\x12\x80\x01\n" +
@@ -1614,12 +1615,12 @@ const file_catalog_kubernetes_kubernetesvelero_v1alpha1_spec_proto_rawDesc = "" 
 	"\x1bspec.server.log_format_enum\x12#log_format must be 'text' or 'json'\x1a&this == '' || this in ['text', 'json']\x8a\xa6\x1d\x04textH\x01R\tlogFormat\x88\x01\x01B\f\n" +
 	"\n" +
 	"_log_levelB\r\n" +
-	"\v_log_format\"\xab\x03\n" +
-	"\x1aKubernetesVeleroDeployment\x12H\n" +
-	"\tresources\x18\x01 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12.\n" +
+	"\v_log_format\"\xcb\x03\n" +
+	"\x1aKubernetesVeleroDeployment\x12]\n" +
+	"\tresources\x18\x01 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12.\n" +
 	"\x13priority_class_name\x18\x02 \x01(\tR\x11priorityClassName\x12\x83\x01\n" +
-	"\rnode_selector\x18\x03 \x03(\v2^.dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroDeployment.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x04 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x1a?\n" +
+	"\rnode_selector\x18\x03 \x03(\v2^.dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroDeployment.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x04 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xf1\x02\n" +
@@ -1645,25 +1646,25 @@ func file_catalog_kubernetes_kubernetesvelero_v1alpha1_spec_proto_rawDescGZIP() 
 
 var file_catalog_kubernetes_kubernetesvelero_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_catalog_kubernetes_kubernetesvelero_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesVeleroSpec)(nil),                  // 0: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroSpec
-	(*KubernetesVeleroCrds)(nil),                  // 1: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroCrds
-	(*KubernetesVeleroBackupStorage)(nil),         // 2: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroBackupStorage
-	(*KubernetesVeleroS3Backend)(nil),             // 3: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroS3Backend
-	(*KubernetesVeleroS3AccessKeys)(nil),          // 4: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroS3AccessKeys
-	(*KubernetesVeleroGcsBackend)(nil),            // 5: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroGcsBackend
-	(*KubernetesVeleroAzureBlobBackend)(nil),      // 6: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroAzureBlobBackend
-	(*KubernetesVeleroAzureServicePrincipal)(nil), // 7: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroAzureServicePrincipal
-	(*KubernetesVeleroVolumeSnapshots)(nil),       // 8: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroVolumeSnapshots
-	(*KubernetesVeleroFsBackup)(nil),              // 9: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroFsBackup
-	(*KubernetesVeleroSchedule)(nil),              // 10: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroSchedule
-	(*KubernetesVeleroServer)(nil),                // 11: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroServer
-	(*KubernetesVeleroDeployment)(nil),            // 12: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroDeployment
-	(*KubernetesVeleroPrometheus)(nil),            // 13: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroPrometheus
-	nil,                                           // 14: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroSchedule.LabelSelectorEntry
-	nil,                                           // 15: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroDeployment.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),                   // 16: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),         // 17: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),         // 18: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesVeleroSpec)(nil),                               // 0: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroSpec
+	(*KubernetesVeleroCrds)(nil),                               // 1: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroCrds
+	(*KubernetesVeleroBackupStorage)(nil),                      // 2: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroBackupStorage
+	(*KubernetesVeleroS3Backend)(nil),                          // 3: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroS3Backend
+	(*KubernetesVeleroS3AccessKeys)(nil),                       // 4: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroS3AccessKeys
+	(*KubernetesVeleroGcsBackend)(nil),                         // 5: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroGcsBackend
+	(*KubernetesVeleroAzureBlobBackend)(nil),                   // 6: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroAzureBlobBackend
+	(*KubernetesVeleroAzureServicePrincipal)(nil),              // 7: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroAzureServicePrincipal
+	(*KubernetesVeleroVolumeSnapshots)(nil),                    // 8: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroVolumeSnapshots
+	(*KubernetesVeleroFsBackup)(nil),                           // 9: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroFsBackup
+	(*KubernetesVeleroSchedule)(nil),                           // 10: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroSchedule
+	(*KubernetesVeleroServer)(nil),                             // 11: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroServer
+	(*KubernetesVeleroDeployment)(nil),                         // 12: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroDeployment
+	(*KubernetesVeleroPrometheus)(nil),                         // 13: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroPrometheus
+	nil,                                                        // 14: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroSchedule.LabelSelectorEntry
+	nil,                                                        // 15: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroDeployment.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),                                // 16: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 17: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 18: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesvelero_v1alpha1_spec_proto_depIdxs = []int32{
 	16, // 0: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -1683,12 +1684,12 @@ var file_catalog_kubernetes_kubernetesvelero_v1alpha1_spec_proto_depIdxs = []int
 	16, // 14: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroGcsBackend.workload_identity_service_account_email:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	16, // 15: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroAzureBlobBackend.workload_identity_client_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	7,  // 16: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroAzureBlobBackend.service_principal:type_name -> dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroAzureServicePrincipal
-	17, // 17: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroFsBackup.node_agent_resources:type_name -> dev.planton.kubernetes.ContainerResources
-	18, // 18: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroFsBackup.node_agent_tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	17, // 17: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroFsBackup.node_agent_resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	18, // 18: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroFsBackup.node_agent_tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	14, // 19: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroSchedule.label_selector:type_name -> dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroSchedule.LabelSelectorEntry
-	17, // 20: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroDeployment.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	17, // 20: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroDeployment.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	15, // 21: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroDeployment.node_selector:type_name -> dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroDeployment.NodeSelectorEntry
-	18, // 22: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroDeployment.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	18, // 22: dev.planton.kubernetes.kubernetesvelero.v1alpha1.KubernetesVeleroDeployment.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	23, // [23:23] is the sub-list for method output_type
 	23, // [23:23] is the sub-list for method input_type
 	23, // [23:23] is the sub-list for extension type_name

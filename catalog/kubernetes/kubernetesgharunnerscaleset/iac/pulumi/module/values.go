@@ -2,6 +2,7 @@ package module
 
 import (
 	"github.com/pkg/errors"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -76,7 +77,11 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 			"image":   image,
 			"command": []interface{}{vars.RunnerCommand},
 		}
-		if resources := resourcesBlock(runner.GetResources()); resources != nil {
+		resources, err := specprojection.KubernetesValue(runner.GetResources())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render runner resources")
+		}
+		if resources != nil {
 			container["resources"] = resources
 		}
 		values["template"] = map[string]interface{}{

@@ -282,81 +282,23 @@ locals {
       }
   } : {})
 
-  coordinator_resources = {
-    requests = {
-      cpu    = try(var.spec.coordinator.resources.requests.cpu, "")
-      memory = try(var.spec.coordinator.resources.requests.memory, "")
-    }
-    limits = {
-      cpu    = try(var.spec.coordinator.resources.limits.cpu, "")
-      memory = try(var.spec.coordinator.resources.limits.memory, "")
-    }
+  coordinator_resources = try(var.spec.coordinator.resources, null) == null ? null : {
+    for k, v in var.spec.coordinator.resources : k => v if v != null && length(v) > 0
   }
-  coordinator_resources_block = (
-    local.coordinator_resources.requests.cpu != "" || local.coordinator_resources.requests.memory != "" ||
-    local.coordinator_resources.limits.cpu != "" || local.coordinator_resources.limits.memory != ""
-    ) ? {
-    resources = merge(
-      local.coordinator_resources.requests.cpu != "" || local.coordinator_resources.requests.memory != "" ? {
-        requests = merge(
-          local.coordinator_resources.requests.cpu != "" ? { cpu = local.coordinator_resources.requests.cpu } : {},
-          local.coordinator_resources.requests.memory != "" ? { memory = local.coordinator_resources.requests.memory } : {},
-        )
-      } : {},
-      local.coordinator_resources.limits.cpu != "" || local.coordinator_resources.limits.memory != "" ? {
-        limits = merge(
-          local.coordinator_resources.limits.cpu != "" ? { cpu = local.coordinator_resources.limits.cpu } : {},
-          local.coordinator_resources.limits.memory != "" ? { memory = local.coordinator_resources.limits.memory } : {},
-        )
-      } : {},
-    )
-  } : {}
+  coordinator_resources_block = try(length(local.coordinator_resources), 0) > 0 ? { resources = local.coordinator_resources } : {}
 
-  worker_resources = {
-    requests = {
-      cpu    = try(var.spec.workers.resources.requests.cpu, "")
-      memory = try(var.spec.workers.resources.requests.memory, "")
-    }
-    limits = {
-      cpu    = try(var.spec.workers.resources.limits.cpu, "")
-      memory = try(var.spec.workers.resources.limits.memory, "")
-    }
+  worker_resources = try(var.spec.workers.resources, null) == null ? null : {
+    for k, v in var.spec.workers.resources : k => v if v != null && length(v) > 0
   }
-  worker_resources_block = (
-    local.worker_resources.requests.cpu != "" || local.worker_resources.requests.memory != "" ||
-    local.worker_resources.limits.cpu != "" || local.worker_resources.limits.memory != ""
-    ) ? {
-    resources = merge(
-      local.worker_resources.requests.cpu != "" || local.worker_resources.requests.memory != "" ? {
-        requests = merge(
-          local.worker_resources.requests.cpu != "" ? { cpu = local.worker_resources.requests.cpu } : {},
-          local.worker_resources.requests.memory != "" ? { memory = local.worker_resources.requests.memory } : {},
-        )
-      } : {},
-      local.worker_resources.limits.cpu != "" || local.worker_resources.limits.memory != "" ? {
-        limits = merge(
-          local.worker_resources.limits.cpu != "" ? { cpu = local.worker_resources.limits.cpu } : {},
-          local.worker_resources.limits.memory != "" ? { memory = local.worker_resources.limits.memory } : {},
-        )
-      } : {},
-    )
-  } : {}
+  worker_resources_block = try(length(local.worker_resources), 0) > 0 ? { resources = local.worker_resources } : {}
 
-  coordinator_tolerations = [for t in try(var.spec.coordinator.scheduling.tolerations, []) : jsondecode(jsonencode(merge(
-    t.key != "" ? { key = t.key } : {},
-    t.operator != "" ? { operator = t.operator } : {},
-    t.value != "" ? { value = t.value } : {},
-    t.effect != "" ? { effect = t.effect } : {},
-    try(t.toleration_seconds, null) != null ? { tolerationSeconds = t.toleration_seconds } : {},
-  )))]
+  coordinator_tolerations = length(try(var.spec.coordinator.scheduling.tolerations, [])) == 0 ? null : [
+    for t in var.spec.coordinator.scheduling.tolerations : { for k, v in t : k => v if v != null && v != "" }
+  ]
 
-  worker_tolerations = [for t in try(var.spec.workers.scheduling.tolerations, []) : jsondecode(jsonencode(merge(
-    t.key != "" ? { key = t.key } : {},
-    t.operator != "" ? { operator = t.operator } : {},
-    t.value != "" ? { value = t.value } : {},
-    t.effect != "" ? { effect = t.effect } : {},
-    try(t.toleration_seconds, null) != null ? { tolerationSeconds = t.toleration_seconds } : {},
-  )))]
+  worker_tolerations = length(try(var.spec.workers.scheduling.tolerations, [])) == 0 ? null : [
+    for t in var.spec.workers.scheduling.tolerations : { for k, v in t : k => v if v != null && v != "" }
+  ]
 
   coordinator_block = merge(
     {
@@ -377,7 +319,7 @@ locals {
     local.coordinator_jvm_block,
     local.coordinator_resources_block,
     length(try(var.spec.coordinator.scheduling.node_selector, {})) > 0 ? { nodeSelector = var.spec.coordinator.scheduling.node_selector } : {},
-    length(local.coordinator_tolerations) > 0 ? { tolerations = local.coordinator_tolerations } : {},
+    local.coordinator_tolerations != null ? { tolerations = local.coordinator_tolerations } : {},
   )
 
   # Chart rule: the pod termination budget must be at least TWICE the
@@ -400,7 +342,7 @@ locals {
     local.worker_jvm_block,
     local.worker_resources_block,
     length(try(var.spec.workers.scheduling.node_selector, {})) > 0 ? { nodeSelector = var.spec.workers.scheduling.node_selector } : {},
-    length(local.worker_tolerations) > 0 ? { tolerations = local.worker_tolerations } : {},
+    local.worker_tolerations != null ? { tolerations = local.worker_tolerations } : {},
     try(var.spec.workers.graceful_shutdown.enabled, false) ? {
       gracefulShutdown = {
         enabled            = true

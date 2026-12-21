@@ -44,10 +44,20 @@ func postgres(spec *kpgv1.KubernetesPostgresSpec) *kpgv1.KubernetesPostgres {
 	return &kpgv1.KubernetesPostgres{Spec: spec}
 }
 
-func resources(requestsCpu, requestsMemory, limitsCpu, limitsMemory string) *kubernetes.ContainerResources {
-	return &kubernetes.ContainerResources{
-		Requests: &kubernetes.CpuMemory{Cpu: requestsCpu, Memory: requestsMemory},
-		Limits:   &kubernetes.CpuMemory{Cpu: limitsCpu, Memory: limitsMemory},
+func resources(requestsCpu, requestsMemory, limitsCpu, limitsMemory string) *kubernetes.KubernetesCoreV1ApiResourceRequirements {
+	list := func(cpu, memory string) map[string]string {
+		out := map[string]string{}
+		if cpu != "" {
+			out["cpu"] = cpu
+		}
+		if memory != "" {
+			out["memory"] = memory
+		}
+		return out
+	}
+	return &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+		Requests: list(requestsCpu, requestsMemory),
+		Limits:   list(limitsCpu, limitsMemory),
 	}
 }
 
@@ -341,9 +351,8 @@ func workerPool(replicas int32, requirements *kubernetes.KubernetesCoreV1ApiReso
 	}}
 }
 
-// TestKubernetesResourceRequirements pins the full Kubernetes type: the cpu
-// and memory entries of each resource list are summed exactly like a
-// ContainerResources pair, every other entry (GPUs, ephemeral storage)
+// TestKubernetesResourceRequirements pins Kubernetes' own type: the cpu
+// and memory entries of each resource list are summed, every other entry (GPUs, ephemeral storage)
 // reserves nothing this footprint states, and a block that declares only
 // limits totals only limits -- the engine reports what the manifest says,
 // never what a scheduler or an operator would fill in.
@@ -418,14 +427,14 @@ func TestKubernetesResourceRequirements(t *testing.T) {
 		}
 	})
 
-	t.Run("both shared types are resources messages", func(t *testing.T) {
-		for _, message := range []proto.Message{&kubernetes.ContainerResources{}, &kubernetes.KubernetesCoreV1ApiResourceRequirements{}} {
+	t.Run("Kubernetes' ResourceRequirements is a resources message", func(t *testing.T) {
+		for _, message := range []proto.Message{&kubernetes.KubernetesCoreV1ApiResourceRequirements{}} {
 			if !IsResourcesMessage(message.ProtoReflect().Descriptor()) {
 				t.Errorf("%s is not a resources message", message.ProtoReflect().Descriptor().FullName())
 			}
 		}
-		if IsResourcesMessage((&kubernetes.CpuMemory{}).ProtoReflect().Descriptor()) {
-			t.Error("CpuMemory is a resources message -- only the two shared requests/limits types are")
+		if IsResourcesMessage((&kubernetes.KubernetesCoreV1ApiToleration{}).ProtoReflect().Descriptor()) {
+			t.Error("a Toleration is a resources message -- only requests/limits types are")
 		}
 	})
 }

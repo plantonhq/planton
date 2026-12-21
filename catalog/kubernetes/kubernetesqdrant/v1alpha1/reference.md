@@ -117,7 +117,7 @@ spec:
 | `spec.createNamespace` | `bool` |  |  |  |
 | `spec.chartVersion` | `string` |  | `1.18.2` |  |
 | `spec.replicas` | `int32` |  | `1` |  |
-| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.storage` | `KubernetesQdrantDataVolume` |  |  |  |
 | `spec.storage.size` | `string` |  | `10Gi` |  |
 | `spec.storage.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
@@ -138,7 +138,7 @@ spec:
 | `spec.tls.secret` | `string \| valueFrom` | yes |  | KubernetesCertificate (`status.outputs.secret_name`) |
 | `spec.scheduling` | `KubernetesQdrantScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.scheduling.podAntiAffinity` | `bool` |  |  |  |
 | `spec.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.serviceMonitorEnabled` | `bool` |  |  |  |
@@ -194,12 +194,12 @@ copy data.
 
 ### spec.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Container resources. Size memory for the vectors you plan to
 hold — Qdrant keeps hot segments and indexes in RAM.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.storage
 
@@ -378,11 +378,13 @@ Node selector for the Qdrant pods.
 
 ### spec.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the Qdrant pods.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.scheduling.podAntiAffinity
 

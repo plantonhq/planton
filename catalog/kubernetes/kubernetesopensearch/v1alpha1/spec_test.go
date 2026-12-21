@@ -10,6 +10,7 @@ import (
 	"github.com/plantonhq/planton/shared"
 	"github.com/plantonhq/planton/shared/catalogkind"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestKubernetesOpenSearch(t *testing.T) {
@@ -143,16 +144,16 @@ var _ = ginkgo.Describe("KubernetesOpenSearch Validation Tests", func() {
 		ginkgo.It("full surface (security, dashboards, monitoring, keystore, snapshots, image) should be valid", func() {
 			input.Spec.CreateNamespace = true
 			input.Spec.HttpPort = int32Ptr(9201)
-			input.Spec.NodePools[0].Resources = &kubernetes.ContainerResources{
-				Requests: &kubernetes.CpuMemory{Cpu: "1", Memory: "2Gi"},
-				Limits:   &kubernetes.CpuMemory{Cpu: "2", Memory: "4Gi"},
+			input.Spec.NodePools[0].Resources = &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+				Requests: map[string]string{"cpu": "1", "memory": "2Gi", "ephemeral-storage": "10Gi"},
+				Limits:   map[string]string{"cpu": "2", "memory": "4Gi", "nvidia.com/gpu": "1"},
 			}
 			input.Spec.NodePools[0].Jvm = "-Xmx1G -Xms1G"
 			input.Spec.NodePools[0].DiskSize = "30Gi"
 			input.Spec.NodePools[0].AdditionalConfig = map[string]string{"indices.query.bool.max_clause_count": "2048"}
 			input.Spec.NodePools[0].NodeSelector = map[string]string{"kubernetes.io/os": "linux"}
-			input.Spec.NodePools[0].Tolerations = []*kubernetes.WorkloadToleration{
-				{Key: "dedicated", Operator: "Equal", Value: "search", Effect: "NoSchedule"},
+			input.Spec.NodePools[0].Tolerations = []*kubernetes.KubernetesCoreV1ApiToleration{
+				{Key: "dedicated", Operator: proto.String("Equal"), Value: "search", Effect: proto.String("NoSchedule")},
 			}
 			input.Spec.NodePools[0].Pdb = &KubernetesOpenSearchPdb{Enable: true, MinAvailable: "1"}
 			input.Spec.AdditionalConfig = map[string]string{"action.auto_create_index": "false"}

@@ -507,12 +507,13 @@ type KubernetesTrinoCoordinator struct {
 	// stay dedicated to planning and scheduling.
 	IncludeInScheduling bool `protobuf:"varint,4,opt,name=include_in_scheduling,json=includeInScheduling,proto3" json:"include_in_scheduling,omitempty"`
 	// *
-	// CPU/memory for the coordinator container. Empty = no requests
-	// (fine for dev; size for production). KNOW THIS: the chart's JVM
+	// Resources for the coordinator container (cpu, memory, or any
+	// other resource Kubernetes takes). Empty = no requests (fine for
+	// dev; size for production). KNOW THIS: the chart's JVM
 	// default is an 8G max heap — when setting container limits,
 	// either size them above the heap or switch to
 	// `jvm.max_heap_percent` so the heap follows the limit.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,5,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,5,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Pod scheduling for the coordinator.
 	Scheduling    *KubernetesTrinoScheduling `protobuf:"bytes,6,opt,name=scheduling,proto3" json:"scheduling,omitempty"`
@@ -578,7 +579,7 @@ func (x *KubernetesTrinoCoordinator) GetIncludeInScheduling() bool {
 	return false
 }
 
-func (x *KubernetesTrinoCoordinator) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesTrinoCoordinator) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -621,9 +622,10 @@ type KubernetesTrinoWorkers struct {
 	// default.
 	HeapHeadroomPerNode string `protobuf:"bytes,4,opt,name=heap_headroom_per_node,json=heapHeadroomPerNode,proto3" json:"heap_headroom_per_node,omitempty"`
 	// *
-	// CPU/memory per worker container. Empty = no requests. The same
+	// Resources per worker container (cpu, memory, or any other
+	// resource Kubernetes takes). Empty = no requests. The same
 	// heap-vs-limit rule as the coordinator applies.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,5,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,5,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Pod scheduling for workers.
 	Scheduling *KubernetesTrinoScheduling `protobuf:"bytes,6,opt,name=scheduling,proto3" json:"scheduling,omitempty"`
@@ -702,7 +704,7 @@ func (x *KubernetesTrinoWorkers) GetHeapHeadroomPerNode() string {
 	return ""
 }
 
-func (x *KubernetesTrinoWorkers) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesTrinoWorkers) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -2038,7 +2040,7 @@ type KubernetesTrinoScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations.
-	Tolerations   []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations   []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2080,7 +2082,7 @@ func (x *KubernetesTrinoScheduling) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesTrinoScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesTrinoScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -2151,7 +2153,7 @@ var File_catalog_kubernetes_kubernetestrino_v1alpha1_spec_proto protoreflect.Fil
 
 const file_catalog_kubernetes_kubernetestrino_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"6catalog/kubernetes/kubernetestrino/v1alpha1/spec.proto\x12/dev.planton.kubernetes.kubernetestrino.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xd7\x14\n" +
+	"6catalog/kubernetes/kubernetestrino/v1alpha1/spec.proto\x12/dev.planton.kubernetes.kubernetestrino.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xd7\x14\n" +
 	"\x13KubernetesTrinoSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12[\n" +
@@ -2198,23 +2200,23 @@ const file_catalog_kubernetes_kubernetestrino_v1alpha1_spec_proto_rawDesc = "" +
 	"repository\x88\x01\x01\x12\x1e\n" +
 	"\x03tag\x18\x03 \x01(\tB\a\x8a\xa6\x1d\x03480H\x01R\x03tag\x88\x01\x01B\r\n" +
 	"\v_repositoryB\x06\n" +
-	"\x04_tag\"\xa1\x04\n" +
+	"\x04_tag\"\xb6\x04\n" +
 	"\x1aKubernetesTrinoCoordinator\x12U\n" +
 	"\x03jvm\x18\x01 \x01(\v2C.dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoJvmR\x03jvm\x12o\n" +
 	"\x19max_query_memory_per_node\x18\x02 \x01(\tB0\xbaH&r$2\"^[0-9]+(\\.[0-9]+)?(B|kB|MB|GB|TB)$\x8a\xa6\x1d\x031GBH\x00R\x15maxQueryMemoryPerNode\x88\x01\x01\x123\n" +
 	"\x16heap_headroom_per_node\x18\x03 \x01(\tR\x13heapHeadroomPerNode\x122\n" +
-	"\x15include_in_scheduling\x18\x04 \x01(\bR\x13includeInScheduling\x12H\n" +
-	"\tresources\x18\x05 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12j\n" +
+	"\x15include_in_scheduling\x18\x04 \x01(\bR\x13includeInScheduling\x12]\n" +
+	"\tresources\x18\x05 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12j\n" +
 	"\n" +
 	"scheduling\x18\x06 \x01(\v2J.dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoSchedulingR\n" +
 	"schedulingB\x1c\n" +
-	"\x1a_max_query_memory_per_node\"\xf4\x06\n" +
+	"\x1a_max_query_memory_per_node\"\x89\a\n" +
 	"\x16KubernetesTrinoWorkers\x12-\n" +
 	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x00\x8a\xa6\x1d\x012H\x01R\breplicas\x88\x01\x01\x12U\n" +
 	"\x03jvm\x18\x02 \x01(\v2C.dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoJvmR\x03jvm\x12o\n" +
 	"\x19max_query_memory_per_node\x18\x03 \x01(\tB0\xbaH&r$2\"^[0-9]+(\\.[0-9]+)?(B|kB|MB|GB|TB)$\x8a\xa6\x1d\x031GBH\x02R\x15maxQueryMemoryPerNode\x88\x01\x01\x123\n" +
-	"\x16heap_headroom_per_node\x18\x04 \x01(\tR\x13heapHeadroomPerNode\x12H\n" +
-	"\tresources\x18\x05 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12j\n" +
+	"\x16heap_headroom_per_node\x18\x04 \x01(\tR\x13heapHeadroomPerNode\x12]\n" +
+	"\tresources\x18\x05 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12j\n" +
 	"\n" +
 	"scheduling\x18\x06 \x01(\v2J.dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoSchedulingR\n" +
 	"scheduling\x12}\n" +
@@ -2328,10 +2330,10 @@ const file_catalog_kubernetes_kubernetestrino_v1alpha1_spec_proto_rawDesc = "" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x126\n" +
 	"\x17service_monitor_enabled\x18\x02 \x01(\bR\x15serviceMonitorEnabled\x12%\n" +
 	"\x0eexporter_image\x18\x03 \x01(\tR\rexporterImage:\xc9\x01\xbaH\xc5\x01\x1a\xc2\x01\n" +
-	"%metrics.service_monitor_needs_metrics\x12jServiceMonitors scrape the JMX exporter — enable metrics.enabled too, or remove service_monitor_enabled.\x1a-!this.service_monitor_enabled || this.enabled\"\xae\x02\n" +
+	"%metrics.service_monitor_needs_metrics\x12jServiceMonitors scrape the JMX exporter — enable metrics.enabled too, or remove service_monitor_enabled.\x1a-!this.service_monitor_enabled || this.enabled\"\xb9\x02\n" +
 	"\x19KubernetesTrinoScheduling\x12\x81\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2\\.dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x1a?\n" +
+	"\rnode_selector\x18\x01 \x03(\v2\\.dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xad\x02\n" +
@@ -2387,8 +2389,8 @@ var file_catalog_kubernetes_kubernetestrino_v1alpha1_spec_proto_goTypes = []any{
 	nil,                                           // 26: dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoScheduling.NodeSelectorEntry
 	nil,                                           // 27: dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoService.AnnotationsEntry
 	(*v1.StringValueOrRef)(nil),                   // 28: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),         // 29: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),         // 30: dev.planton.kubernetes.WorkloadToleration
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 29: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 30: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetestrino_v1alpha1_spec_proto_depIdxs = []int32{
 	28, // 0: dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -2404,10 +2406,10 @@ var file_catalog_kubernetes_kubernetestrino_v1alpha1_spec_proto_depIdxs = []int3
 	20, // 10: dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoSpec.metrics:type_name -> dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoMetrics
 	22, // 11: dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoSpec.service:type_name -> dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoService
 	4,  // 12: dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoCoordinator.jvm:type_name -> dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoJvm
-	29, // 13: dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoCoordinator.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	29, // 13: dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoCoordinator.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	21, // 14: dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoCoordinator.scheduling:type_name -> dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoScheduling
 	4,  // 15: dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoWorkers.jvm:type_name -> dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoJvm
-	29, // 16: dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoWorkers.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	29, // 16: dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoWorkers.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	21, // 17: dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoWorkers.scheduling:type_name -> dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoScheduling
 	5,  // 18: dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoWorkers.graceful_shutdown:type_name -> dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoGracefulShutdown
 	6,  // 19: dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoWorkers.hpa:type_name -> dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoWorkerHpa
@@ -2426,7 +2428,7 @@ var file_catalog_kubernetes_kubernetestrino_v1alpha1_spec_proto_depIdxs = []int3
 	28, // 32: dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoMysqlPasswordSecret.secret_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	18, // 33: dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoFaultTolerantExecution.exchange_manager:type_name -> dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoExchangeManager
 	26, // 34: dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoScheduling.NodeSelectorEntry
-	30, // 35: dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	30, // 35: dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	27, // 36: dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoService.annotations:type_name -> dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoService.AnnotationsEntry
 	19, // 37: dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoSpec.ExtraEnvFromSecretEntry.value:type_name -> dev.planton.kubernetes.kubernetestrino.v1alpha1.KubernetesTrinoSecretKeyRef
 	38, // [38:38] is the sub-list for method output_type

@@ -230,23 +230,16 @@ locals {
     git_sync      = try(var.spec.dags.git_sync.resources, null)
   }
 
+  # Kubernetes' own keys pass through as given (any resource name: cpu,
+  # memory, nvidia.com/gpu, ephemeral-storage; claims); unset or empty
+  # fields drop, and a block with nothing set renders nothing.
+  declared_resources = {
+    for name, r in local.component_resources : name => try({
+      for k, v in r : k => v if v != null && length(v) > 0
+    }, {})
+  }
   rendered_resources = {
-    for name, r in local.component_resources : name => r == null ? null : {
-      for rk, rv in {
-        requests = try(r.requests, null) == null ? null : {
-          for qk, qv in {
-            cpu    = r.requests.cpu != "" ? r.requests.cpu : null
-            memory = r.requests.memory != "" ? r.requests.memory : null
-          } : qk => qv if qv != null
-        }
-        limits = try(r.limits, null) == null ? null : {
-          for lk, lv in {
-            cpu    = r.limits.cpu != "" ? r.limits.cpu : null
-            memory = r.limits.memory != "" ? r.limits.memory : null
-          } : lk => lv if lv != null
-        }
-      } : rk => rv if rv != null && rv != {}
-    }
+    for name, r in local.declared_resources : name => length(r) > 0 ? r : null
   }
 
   # ---- component blocks ---------------------------------------------------------------
@@ -452,17 +445,9 @@ locals {
   scheduling_block = {
     for k, v in {
       nodeSelector = length(try(var.spec.scheduling.node_selector, {})) > 0 ? var.spec.scheduling.node_selector : null
-      tolerations = length(try(var.spec.scheduling.tolerations, [])) > 0 ? [
-        for t in var.spec.scheduling.tolerations : {
-          for tk, tv in {
-            key               = t.key != "" ? t.key : null
-            operator          = t.operator != "" ? t.operator : null
-            value             = t.value != "" ? t.value : null
-            effect            = t.effect != "" ? t.effect : null
-            tolerationSeconds = try(t.toleration_seconds, null)
-          } : tk => tv if tv != null
-        }
-      ] : null
+      tolerations = length(try(var.spec.scheduling.tolerations, [])) == 0 ? null : [
+        for t in var.spec.scheduling.tolerations : { for tk, tv in t : tk => tv if tv != null && tv != "" }
+      ]
     } : k => v if v != null
   }
 

@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesraycluster.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -155,12 +154,13 @@ message KubernetesRayClusterSpec {
  */
 message KubernetesRayClusterHead {
   /**
-   * CPU and memory for the head container. REQUIRED: an unsized head
+   * Resources for the head container: cpu, memory, or any other resource
+   * Kubernetes takes. REQUIRED: an unsized head
    * is the classic Ray outage (GCS + dashboard + scheduler share it;
    * upstream guidance starts production heads at 4 CPU / 8Gi —
    * scale with cluster size; labs run smaller consciously).
    */
-  dev.planton.kubernetes.ContainerResources resources = 1 [(buf.validate.field).required = true];
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 1 [(buf.validate.field).required = true];
 
   /**
    * Schedule Ray TASKS onto the head? Empty = false: the modules
@@ -224,12 +224,13 @@ message KubernetesRayClusterWorkerGroup {
   optional int32 max_replicas = 4 [(buf.validate.field).int32.gte = 0];
 
   /**
-   * CPU and memory for each worker container — REQUIRED (Ray
-   * schedules against declared capacity; unsized workers make its
-   * scheduler blind). Accelerators are declared separately in
-   * extra_resource_limits.
+   * Resources for each worker container — REQUIRED (Ray schedules
+   * against declared capacity; unsized workers make its scheduler
+   * blind). Any resource Kubernetes takes is accepted, accelerators
+   * included ("nvidia.com/gpu" in limits); extra_resource_limits
+   * merges over these limits.
    */
-  dev.planton.kubernetes.ContainerResources resources = 5 [(buf.validate.field).required = true];
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 5 [(buf.validate.field).required = true];
 
   /**
    * Extra `ray start` parameters for this group's workers, by flag
@@ -288,10 +289,10 @@ message KubernetesRayClusterAutoscaling {
   }];
 
   /**
-   * CPU and memory for the autoscaler sidecar container. Empty = the
+   * Resources for the autoscaler sidecar container. Empty = the
    * operator defaults.
    */
-  dev.planton.kubernetes.ContainerResources resources = 4;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 4;
 }
 
 /**
@@ -402,7 +403,7 @@ message KubernetesRayClusterScheduling {
   /**
    * Tolerations for tainted nodes (GPU taints live here).
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 2;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
 
   /**
    * Priority class name for the pods.

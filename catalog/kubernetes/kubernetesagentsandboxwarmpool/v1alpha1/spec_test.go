@@ -15,8 +15,8 @@ import (
 // The validation suite pins what the spec refuses before the API server sees
 // the SandboxWarmPool: the envelope (a namespace, label grammar), the template
 // reference (required, literal or by reference), a non-negative size (unset
-// left to the cluster, so an autoscaler can own it), and the closed set of
-// update strategies.
+// left to the cluster, so an autoscaler can own it), the closed set of update
+// strategies, and the floor on a readiness grace period.
 
 func TestKubernetesAgentSandboxWarmPool(t *testing.T) {
 	gomega.RegisterFailHandler(ginkgo.Fail)
@@ -103,6 +103,16 @@ var _ = ginkgo.Describe("KubernetesAgentSandboxWarmPool Validation Tests", func(
 
 	ginkgo.It("refuses a negative size", func() {
 		input.Spec.Replicas = ptr(int32(-1))
+		expectViolation(protovalidate.Validate(input), "int32.gte")
+	})
+
+	ginkgo.It("accepts a readiness grace period of its own", func() {
+		input.Spec.ReadinessGracePeriodSeconds = ptr(int32(600))
+		gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+	})
+
+	ginkgo.It("refuses a readiness grace period under 30 seconds", func() {
+		input.Spec.ReadinessGracePeriodSeconds = ptr(int32(29))
 		expectViolation(protovalidate.Validate(input), "int32.gte")
 	})
 

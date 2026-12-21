@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetestrino.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -322,13 +321,14 @@ message KubernetesTrinoCoordinator {
   bool include_in_scheduling = 4;
 
   /**
-   * CPU/memory for the coordinator container. Empty = no requests
-   * (fine for dev; size for production). KNOW THIS: the chart's JVM
+   * Resources for the coordinator container (cpu, memory, or any
+   * other resource Kubernetes takes). Empty = no requests (fine for
+   * dev; size for production). KNOW THIS: the chart's JVM
    * default is an 8G max heap — when setting container limits,
    * either size them above the heap or switch to
    * `jvm.max_heap_percent` so the heap follows the limit.
    */
-  dev.planton.kubernetes.ContainerResources resources = 5;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 5;
 
   /**
    * Pod scheduling for the coordinator.
@@ -379,10 +379,11 @@ message KubernetesTrinoWorkers {
   string heap_headroom_per_node = 4;
 
   /**
-   * CPU/memory per worker container. Empty = no requests. The same
+   * Resources per worker container (cpu, memory, or any other
+   * resource Kubernetes takes). Empty = no requests. The same
    * heap-vs-limit rule as the coordinator applies.
    */
-  dev.planton.kubernetes.ContainerResources resources = 5;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 5;
 
   /**
    * Pod scheduling for workers.
@@ -959,7 +960,7 @@ message KubernetesTrinoScheduling {
   /**
    * Tolerations.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 2;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
 }
 
 /**

@@ -99,20 +99,33 @@ message KubernetesGoFeatureFlagSpec {
   ];
 
   /**
-   * CPU and memory for the relay container. The relay holds every flag in
-   * memory and evaluates in-process; these defaults suit hundreds of flags
-   * at moderate traffic - raise memory for very large flag files and CPU
-   * for heavy evaluation volume.
+   * Resources for the relay container (cpu, memory, or any other resource
+   * Kubernetes takes). The relay holds every flag in memory and evaluates
+   * in-process; these defaults suit hundreds of flags at moderate traffic -
+   * raise memory for very large flag files and CPU for heavy evaluation
+   * volume.
    */
-  dev.planton.kubernetes.ContainerResources resources = 6 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {
-      cpu: "1000m"
-      memory: "512Mi"
-    }
-    requests: {
-      cpu: "100m"
-      memory: "128Mi"
-    }
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 6 [(dev.planton.kubernetes.default_container_resources) = {
+    limits: [
+      {
+        key: "cpu"
+        value: "1000m"
+      },
+      {
+        key: "memory"
+        value: "512Mi"
+      }
+    ]
+    requests: [
+      {
+        key: "cpu"
+        value: "100m"
+      },
+      {
+        key: "memory"
+        value: "128Mi"
+      }
+    ]
   }];
 
   /**

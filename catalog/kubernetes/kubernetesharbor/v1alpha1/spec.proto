@@ -3,9 +3,8 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesharbor.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/options.proto";
-import "catalog/kubernetes/workload_pod.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -424,18 +423,32 @@ message KubernetesHarborDatabase {
 /** In-cluster PostgreSQL (evaluation-grade). */
 message KubernetesHarborInternalDatabase {
   /**
-   * CPU/memory for the PostgreSQL container. The chart ships no
-   * defaults; these are modest laboratory defaults.
+   * Resource requests and limits for the PostgreSQL container: cpu,
+   * memory, or any resource Kubernetes takes (e.g.
+   * ephemeral-storage). The chart ships no defaults; these are modest
+   * laboratory defaults.
    */
-  dev.planton.kubernetes.ContainerResources resources = 1 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {
-      cpu: "1000m"
-      memory: "1Gi"
-    }
-    requests: {
-      cpu: "100m"
-      memory: "256Mi"
-    }
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 1 [(dev.planton.kubernetes.default_container_resources) = {
+    limits: [
+      {
+        key: "cpu"
+        value: "1000m"
+      },
+      {
+        key: "memory"
+        value: "1Gi"
+      }
+    ]
+    requests: [
+      {
+        key: "cpu"
+        value: "100m"
+      },
+      {
+        key: "memory"
+        value: "256Mi"
+      }
+    ]
   }];
 
   /**
@@ -557,18 +570,32 @@ message KubernetesHarborCache {
 /** In-cluster Redis (evaluation-grade). */
 message KubernetesHarborInternalRedis {
   /**
-   * CPU/memory for the Redis container. The chart ships no
-   * defaults; these are modest laboratory defaults.
+   * Resource requests and limits for the Redis container: cpu,
+   * memory, or any resource Kubernetes takes (e.g.
+   * ephemeral-storage). The chart ships no defaults; these are modest
+   * laboratory defaults.
    */
-  dev.planton.kubernetes.ContainerResources resources = 1 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {
-      cpu: "500m"
-      memory: "512Mi"
-    }
-    requests: {
-      cpu: "50m"
-      memory: "128Mi"
-    }
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 1 [(dev.planton.kubernetes.default_container_resources) = {
+    limits: [
+      {
+        key: "cpu"
+        value: "500m"
+      },
+      {
+        key: "memory"
+        value: "512Mi"
+      }
+    ]
+    requests: [
+      {
+        key: "cpu"
+        value: "50m"
+      },
+      {
+        key: "memory"
+        value: "128Mi"
+      }
+    ]
   }];
 
   /**
@@ -901,11 +928,12 @@ message KubernetesHarborTrivy {
   ];
 
   /**
-   * CPU/memory. Empty = the chart's own defaults (requests
-   * 200m/512Mi, limits 1/1Gi) — the one component the chart sizes
-   * itself.
+   * Resource requests and limits: cpu, memory, or any resource
+   * Kubernetes takes (e.g. ephemeral-storage). Empty = the chart's
+   * own defaults (requests 200m/512Mi, limits 1/1Gi) — the one
+   * component the chart sizes itself.
    */
-  dev.planton.kubernetes.ContainerResources resources = 3;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 3;
 
   /**
    * Vulnerability-database cache volume size. Empty = "5Gi" (chart
@@ -984,16 +1012,32 @@ message KubernetesHarborComponent {
     (buf.validate.field).int32.gte = 1
   ];
 
-  /** CPU and memory for the component container. */
-  dev.planton.kubernetes.ContainerResources resources = 2 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {
-      cpu: "1000m"
-      memory: "1Gi"
-    }
-    requests: {
-      cpu: "100m"
-      memory: "256Mi"
-    }
+  /**
+   * Resource requests and limits for the component container: cpu,
+   * memory, or any resource Kubernetes takes (e.g.
+   * ephemeral-storage).
+   */
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 2 [(dev.planton.kubernetes.default_container_resources) = {
+    limits: [
+      {
+        key: "cpu"
+        value: "1000m"
+      },
+      {
+        key: "memory"
+        value: "1Gi"
+      }
+    ]
+    requests: [
+      {
+        key: "cpu"
+        value: "100m"
+      },
+      {
+        key: "memory"
+        value: "256Mi"
+      }
+    ]
   }];
 }
 
@@ -1005,16 +1049,32 @@ message KubernetesHarborJobservice {
     (buf.validate.field).int32.gte = 1
   ];
 
-  /** CPU and memory for the jobservice container. */
-  dev.planton.kubernetes.ContainerResources resources = 2 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {
-      cpu: "1000m"
-      memory: "1Gi"
-    }
-    requests: {
-      cpu: "100m"
-      memory: "256Mi"
-    }
+  /**
+   * Resource requests and limits for the jobservice container: cpu,
+   * memory, or any resource Kubernetes takes (e.g.
+   * ephemeral-storage).
+   */
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 2 [(dev.planton.kubernetes.default_container_resources) = {
+    limits: [
+      {
+        key: "cpu"
+        value: "1000m"
+      },
+      {
+        key: "memory"
+        value: "1Gi"
+      }
+    ]
+    requests: [
+      {
+        key: "cpu"
+        value: "100m"
+      },
+      {
+        key: "memory"
+        value: "256Mi"
+      }
+    ]
   }];
 
   /**
@@ -1126,5 +1186,5 @@ message KubernetesHarborScheduling {
   map<string, string> node_selector = 1;
 
   /** Tolerations for tainted nodes. */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 2;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
 }

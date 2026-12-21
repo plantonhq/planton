@@ -209,7 +209,7 @@ spec:
 | `spec.createNamespace` | `bool` |  |  |  |
 | `spec.chartVersion` | `string` |  | `12.8.0` |  |
 | `spec.replicas` | `int32` |  | `1` |  |
-| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.adminSecret` | `KubernetesGrafanaAdminSecret` |  |  |  |
 | `spec.adminSecret.name` | `string` | yes |  |  |
 | `spec.adminSecret.userKey` | `string` |  | `admin-user` |  |
@@ -291,7 +291,7 @@ spec:
 | `spec.image.pullSecretName` | `string` |  |  |  |
 | `spec.scheduling` | `KubernetesGrafanaScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.helmValues` | `string` |  |  |  |
 | `spec.agentReader` | `KubernetesGrafanaAgentReader` |  |  |  |
@@ -346,12 +346,14 @@ below). With a database, replicas serve behind one Service for HA.
 
 ### spec.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the Grafana container. Empty = no requests/limits
-(the chart default).
+Resource requests and limits for the Grafana container: cpu,
+memory, or any resource Kubernetes takes (e.g.
+ephemeral-storage). Empty = no requests/limits (the chart
+default).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.adminSecret
 
@@ -1046,11 +1048,13 @@ Node selector for the Grafana pods.
 
 ### spec.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the Grafana pods.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.scheduling.priorityClassName
 

@@ -54,14 +54,13 @@ variable "spec" {
       args             = optional(list(string), [])
       env              = optional(map(string), {})
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
     in_memory = optional(object({
@@ -99,22 +98,21 @@ variable "spec" {
     log_level             = optional(string)
     log_format            = optional(string)
     resources = optional(object({
-      limits = optional(object({
-        cpu    = optional(string, "")
-        memory = optional(string, "")
-      }))
-      requests = optional(object({
-        cpu    = optional(string, "")
-        memory = optional(string, "")
-      }))
+      limits   = optional(map(string))
+      requests = optional(map(string))
+      # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+      claims = optional(list(object({
+        name    = string
+        request = optional(string)
+      })))
     }))
     node_selector = optional(map(string), {})
     tolerations = optional(list(object({
-      key                = optional(string, "")
-      operator           = optional(string, "")
-      value              = optional(string, "")
-      effect             = optional(string, "")
-      toleration_seconds = optional(number)
+      key               = optional(string)
+      operator          = optional(string)
+      value             = optional(string)
+      effect            = optional(string)
+      tolerationSeconds = optional(number)
     })), [])
     priority_class_name = optional(string, "")
     prometheus = optional(object({

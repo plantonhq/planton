@@ -6,6 +6,7 @@ import (
 
 	"github.com/pkg/errors"
 	kubernetesjupyterhubv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesjupyterhub/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -75,7 +76,11 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	if hubSpec.GetShutdownOnLogout() {
 		hubBlock["shutdownOnLogout"] = true
 	}
-	if resources := resourcesBlock(hubSpec.GetResources()); resources != nil {
+	resources, err := specprojection.KubernetesValue(hubSpec.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render hub resources")
+	}
+	if resources != nil {
 		hubBlock["resources"] = resources
 	}
 
@@ -108,8 +113,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		proxyService["annotations"] = toInterfaceMap(proxySpec.GetServiceAnnotations())
 	}
 	proxyBlock := map[string]interface{}{"service": proxyService}
-	if resources := resourcesBlock(proxySpec.GetResources()); resources != nil {
-		proxyBlock["chp"] = map[string]interface{}{"resources": resources}
+	proxyResources, err := specprojection.KubernetesValue(proxySpec.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render proxy resources")
+	}
+	if proxyResources != nil {
+		proxyBlock["chp"] = map[string]interface{}{"resources": proxyResources}
 	}
 	values["proxy"] = proxyBlock
 

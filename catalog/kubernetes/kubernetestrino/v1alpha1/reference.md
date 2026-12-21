@@ -189,10 +189,10 @@ spec:
 | `spec.coordinator.maxQueryMemoryPerNode` | `string` |  | `1GB` |  |
 | `spec.coordinator.heapHeadroomPerNode` | `string` |  |  |  |
 | `spec.coordinator.includeInScheduling` | `bool` |  |  |  |
-| `spec.coordinator.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.coordinator.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.coordinator.scheduling` | `KubernetesTrinoScheduling` |  |  |  |
 | `spec.coordinator.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.coordinator.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.coordinator.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.workers` | `KubernetesTrinoWorkers` |  |  |  |
 | `spec.workers.replicas` | `int32` |  | `2` |  |
 | `spec.workers.jvm` | `KubernetesTrinoJvm` |  |  |  |
@@ -200,10 +200,10 @@ spec:
 | `spec.workers.jvm.maxHeapPercent` | `int32` |  |  |  |
 | `spec.workers.maxQueryMemoryPerNode` | `string` |  | `1GB` |  |
 | `spec.workers.heapHeadroomPerNode` | `string` |  |  |  |
-| `spec.workers.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.workers.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.workers.scheduling` | `KubernetesTrinoScheduling` |  |  |  |
 | `spec.workers.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.workers.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.workers.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.workers.gracefulShutdown` | `KubernetesTrinoGracefulShutdown` |  |  |  |
 | `spec.workers.gracefulShutdown.enabled` | `bool` |  |  |  |
 | `spec.workers.gracefulShutdown.gracePeriodSeconds` | `int32` |  | `120` |  |
@@ -431,15 +431,16 @@ stay dedicated to planning and scheduling.
 
 ### spec.coordinator.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for the coordinator container. Empty = no requests
-(fine for dev; size for production). KNOW THIS: the chart's JVM
+Resources for the coordinator container (cpu, memory, or any
+other resource Kubernetes takes). Empty = no requests (fine for
+dev; size for production). KNOW THIS: the chart's JVM
 default is an 8G max heap — when setting container limits,
 either size them above the heap or switch to
 `jvm.max_heap_percent` so the heap follows the limit.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.coordinator.scheduling
 
@@ -455,11 +456,13 @@ Node selector.
 
 ### spec.coordinator.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.workers
 
@@ -529,12 +532,13 @@ default.
 
 ### spec.workers.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory per worker container. Empty = no requests. The same
+Resources per worker container (cpu, memory, or any other
+resource Kubernetes takes). Empty = no requests. The same
 heap-vs-limit rule as the coordinator applies.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.workers.scheduling
 
@@ -550,11 +554,13 @@ Node selector.
 
 ### spec.workers.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.workers.gracefulShutdown
 

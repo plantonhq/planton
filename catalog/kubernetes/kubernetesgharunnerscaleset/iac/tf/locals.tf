@@ -86,21 +86,10 @@ locals {
   # container with exactly that name) and the run.sh command.
   runner_customized = try(var.spec.runner, null) != null && (try(var.spec.runner.image, "") != "" || try(var.spec.runner.resources, null) != null)
 
+  # Kubernetes' own ResourceRequirements, spelled as Kubernetes spells
+  # it; unset keys drop out.
   runner_resources = try(var.spec.runner.resources, null) == null ? null : {
-    for k, v in {
-      requests = try(var.spec.runner.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.runner.resources.requests.cpu
-          memory = var.spec.runner.resources.requests.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-      limits = try(var.spec.runner.resources.limits, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.runner.resources.limits.cpu
-          memory = var.spec.runner.resources.limits.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-    } : k => v if v != null
+    for k, v in var.spec.runner.resources : k => v if v != null && length(v) > 0
   }
 
   runner_template_block = !local.runner_customized ? null : {
@@ -112,7 +101,7 @@ locals {
             image   = try(var.spec.runner.image, "") != "" ? var.spec.runner.image : "ghcr.io/actions/actions-runner:latest"
             command = ["/home/runner/run.sh"]
           },
-          local.runner_resources != null ? { resources = local.runner_resources } : {}
+          try(length(local.runner_resources), 0) > 0 ? { resources = local.runner_resources } : {}
         )
       ]
     }

@@ -97,28 +97,16 @@ locals {
     } : k => v if v != null
   }
 
-  # ---- operator container resources (shared ContainerResources) --------------
-  # Twin of the Pulumi module's resourcesMap. The chart ships REAL
-  # defaults here (100m CPU / 512Mi limits — upstream sizes ~500MB per
-  # 500 managed Ray pods) — the resources key renders only when the spec
-  # sets them, so the upstream-tested sizing stands otherwise. Helm
-  # deep-merges per key: a partial block overrides only the halves it
-  # carries.
+  # ---- operator container resources (Kubernetes ResourceRequirements) -------
+  # Twin of the Pulumi module's specprojection.KubernetesValue: passed
+  # through as the tfvars hand it over, so every resource name the user
+  # sets reaches the chart. The chart ships REAL defaults here (100m CPU /
+  # 512Mi limits — upstream sizes ~500MB per 500 managed Ray pods) — the
+  # resources key renders only when the spec sets them, so the
+  # upstream-tested sizing stands otherwise. Helm deep-merges per key: a
+  # partial block overrides only the halves it carries.
   operator_resources = try(var.spec.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.resources.limits.cpu, "") != "" ? var.spec.resources.limits.cpu : null
-          memory = try(var.spec.resources.limits.memory, "") != "" ? var.spec.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.resources.requests.cpu, "") != "" ? var.spec.resources.requests.cpu : null
-          memory = try(var.spec.resources.requests.memory, "") != "" ? var.spec.resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+    for k, v in var.spec.resources : k => v if v != null && length(v) > 0
   }
 
   # ---- operator image (air-gap/private-mirror registry replacement) ----------

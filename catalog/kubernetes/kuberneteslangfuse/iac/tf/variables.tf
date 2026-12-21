@@ -2009,23 +2009,10 @@ variable "spec" {
       # owns the count.
       replicas = optional(number)
 
-      # CPU and memory. Langfuse recommends 2 CPU and 4 GiB per web pod for
-      # production; the defaults suit evaluation.
-      resources = optional(object({
-        # The resource limits for the container.
-        # Specify the maximum amount of CPU and memory that the container can use.
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-
-        # The resource requests for the container.
-        # Specify the minimum amount of CPU and memory that the container is guaranteed.
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-      }))
+      # Resources (cpu, memory, or any other resource Kubernetes takes).
+      # Langfuse recommends 2 CPU and 4 GiB per web pod for production; the
+      # defaults suit evaluation.
+      resources = optional(any)
 
       # Autoscaling. One mechanism at most.
       autoscaling = optional(object({
@@ -2080,17 +2067,13 @@ variable "spec" {
           # Resources the VPA controls, e.g. "cpu", "memory". Empty = both.
           controlled_resources = optional(list(string), [])
 
-          # Upper bounds for recommendations.
-          max_allowed = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
+          # Upper bounds for recommendations, by resource name ("cpu", "memory"),
+          # each a Kubernetes quantity: the VPA never recommends more.
+          max_allowed = optional(map(string), {})
 
-          # Lower bounds for recommendations.
-          min_allowed = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
+          # Lower bounds for recommendations, by resource name ("cpu", "memory"),
+          # each a Kubernetes quantity: the VPA never recommends less.
+          min_allowed = optional(map(string), {})
 
           # How recommendations are applied: Off, Initial, Recreate or Auto.
           update_mode = optional(string)
@@ -2266,23 +2249,10 @@ variable "spec" {
       # Ignored while an autoscaler owns the count.
       replicas = optional(number)
 
-      # CPU and memory. Langfuse recommends 2 CPU and 4 GiB per worker for
-      # production; the defaults suit evaluation.
-      resources = optional(object({
-        # The resource limits for the container.
-        # Specify the maximum amount of CPU and memory that the container can use.
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-
-        # The resource requests for the container.
-        # Specify the minimum amount of CPU and memory that the container is guaranteed.
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-      }))
+      # Resources (cpu, memory, or any other resource Kubernetes takes).
+      # Langfuse recommends 2 CPU and 4 GiB per worker for production; the
+      # defaults suit evaluation.
+      resources = optional(any)
 
       # Autoscaling. One mechanism at most.
       autoscaling = optional(object({
@@ -2337,17 +2307,13 @@ variable "spec" {
           # Resources the VPA controls, e.g. "cpu", "memory". Empty = both.
           controlled_resources = optional(list(string), [])
 
-          # Upper bounds for recommendations.
-          max_allowed = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
+          # Upper bounds for recommendations, by resource name ("cpu", "memory"),
+          # each a Kubernetes quantity: the VPA never recommends more.
+          max_allowed = optional(map(string), {})
 
-          # Lower bounds for recommendations.
-          min_allowed = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
+          # Lower bounds for recommendations, by resource name ("cpu", "memory"),
+          # each a Kubernetes quantity: the VPA never recommends less.
+          min_allowed = optional(map(string), {})
 
           # How recommendations are applied: Off, Initial, Recreate or Auto.
           update_mode = optional(string)

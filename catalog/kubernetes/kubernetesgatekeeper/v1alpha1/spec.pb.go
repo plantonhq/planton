@@ -116,10 +116,11 @@ type KubernetesGatekeeperSpec struct {
 	// Policy-engine capabilities. Omit for the chart defaults.
 	Engine *KubernetesGatekeeperEngine `protobuf:"bytes,10,opt,name=engine,proto3" json:"engine,omitempty"`
 	// *
-	// CPU and memory for the webhook controller-manager containers.
-	// Empty = the chart defaults (512Mi memory limit, 100m CPU
-	// request).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,11,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resource requests and limits for the webhook controller-manager
+	// containers: cpu, memory, or any resource Kubernetes takes (e.g.
+	// ephemeral-storage). Empty = the chart defaults (512Mi memory
+	// limit, 100m CPU request).
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,11,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Scheduling for the controller-manager pods (node selector +
 	// tolerations; affinity and spread ride `helm_values`). Empty =
@@ -258,7 +259,7 @@ func (x *KubernetesGatekeeperSpec) GetEngine() *KubernetesGatekeeperEngine {
 	return nil
 }
 
-func (x *KubernetesGatekeeperSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesGatekeeperSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -310,7 +311,7 @@ type KubernetesGatekeeperScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the controller-manager and audit pods.
-	Tolerations   []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations   []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -352,7 +353,7 @@ func (x *KubernetesGatekeeperScheduling) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesGatekeeperScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesGatekeeperScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -574,9 +575,10 @@ type KubernetesGatekeeperAudit struct {
 	// disables chunking.
 	ChunkSize *int32 `protobuf:"varint,5,opt,name=chunk_size,json=chunkSize,proto3,oneof" json:"chunk_size,omitempty"`
 	// *
-	// CPU and memory for the audit container. Empty = the chart
-	// defaults (512Mi memory limit, 100m CPU request).
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,6,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resource requests and limits for the audit container: cpu,
+	// memory, or any resource Kubernetes takes (e.g. ephemeral-storage).
+	// Empty = the chart defaults (512Mi memory limit, 100m CPU request).
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,6,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -646,7 +648,7 @@ func (x *KubernetesGatekeeperAudit) GetChunkSize() int32 {
 	return 0
 }
 
-func (x *KubernetesGatekeeperAudit) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesGatekeeperAudit) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -920,7 +922,7 @@ var File_catalog_kubernetes_kubernetesgatekeeper_v1alpha1_spec_proto protoreflec
 
 const file_catalog_kubernetes_kubernetesgatekeeper_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	";catalog/kubernetes/kubernetesgatekeeper/v1alpha1/spec.proto\x124dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xb3\v\n" +
+	";catalog/kubernetes/kubernetesgatekeeper/v1alpha1/spec.proto\x124dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xc8\v\n" +
 	"\x18KubernetesGatekeeperSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
@@ -933,8 +935,8 @@ const file_catalog_kubernetes_kubernetesgatekeeper_v1alpha1_spec_proto_rawDesc =
 	"\x11exempt_namespaces\x18\b \x03(\tB+\xbaH(\x92\x01%\"#r!2\x1f^[a-z0-9]([-a-z0-9]*[a-z0-9])?$R\x10exemptNamespaces\x12:\n" +
 	"\x19exempt_namespace_prefixes\x18\t \x03(\tR\x17exemptNamespacePrefixes\x12h\n" +
 	"\x06engine\x18\n" +
-	" \x01(\v2P.dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperEngineR\x06engine\x12H\n" +
-	"\tresources\x18\v \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12t\n" +
+	" \x01(\v2P.dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperEngineR\x06engine\x12]\n" +
+	"\tresources\x18\v \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12t\n" +
 	"\n" +
 	"scheduling\x18\f \x01(\v2T.dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperSchedulingR\n" +
 	"scheduling\x12{\n" +
@@ -944,10 +946,10 @@ const file_catalog_kubernetes_kubernetesgatekeeper_v1alpha1_spec_proto_rawDesc =
 	"\vhelm_values\x18\x10 \x01(\tR\n" +
 	"helmValuesB\x10\n" +
 	"\x0e_chart_versionB\v\n" +
-	"\t_replicas\"\xbd\x02\n" +
+	"\t_replicas\"\xc8\x02\n" +
 	"\x1eKubernetesGatekeeperScheduling\x12\x8b\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2f.dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x1a?\n" +
+	"\rnode_selector\x18\x01 \x03(\v2f.dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb9\x03\n" +
@@ -970,7 +972,7 @@ const file_catalog_kubernetes_kubernetesgatekeeper_v1alpha1_spec_proto_rawDesc =
 	"\n" +
 	"\b_enabledB\x11\n" +
 	"\x0f_failure_policyB\x12\n" +
-	"\x10_timeout_seconds\"\xb7\x03\n" +
+	"\x10_timeout_seconds\"\xcc\x03\n" +
 	"\x19KubernetesGatekeeperAudit\x12=\n" +
 	"\x10interval_seconds\x18\x01 \x01(\x05B\r\xbaH\x04\x1a\x02(\x00\x8a\xa6\x1d\x0260H\x00R\x0fintervalSeconds\x88\x01\x01\x12R\n" +
 	"\x1bconstraint_violations_limit\x18\x02 \x01(\x05B\r\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x0220H\x01R\x19constraintViolationsLimit\x88\x01\x01\x12\x1d\n" +
@@ -978,8 +980,8 @@ const file_catalog_kubernetes_kubernetesgatekeeper_v1alpha1_spec_proto_rawDesc =
 	"from_cache\x18\x03 \x01(\bR\tfromCache\x12&\n" +
 	"\x0fmatch_kind_only\x18\x04 \x01(\bR\rmatchKindOnly\x122\n" +
 	"\n" +
-	"chunk_size\x18\x05 \x01(\x05B\x0e\xbaH\x04\x1a\x02(\x00\x8a\xa6\x1d\x03500H\x02R\tchunkSize\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x06 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\x13\n" +
+	"chunk_size\x18\x05 \x01(\x05B\x0e\xbaH\x04\x1a\x02(\x00\x8a\xa6\x1d\x03500H\x02R\tchunkSize\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x06 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\x13\n" +
 	"\x11_interval_secondsB\x1e\n" +
 	"\x1c_constraint_violations_limitB\r\n" +
 	"\v_chunk_size\"\x8f\x04\n" +
@@ -1023,19 +1025,19 @@ func file_catalog_kubernetes_kubernetesgatekeeper_v1alpha1_spec_proto_rawDescGZI
 
 var file_catalog_kubernetes_kubernetesgatekeeper_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_catalog_kubernetes_kubernetesgatekeeper_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesGatekeeperSpec)(nil),              // 0: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperSpec
-	(*KubernetesGatekeeperScheduling)(nil),        // 1: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperScheduling
-	(*KubernetesGatekeeperValidatingWebhook)(nil), // 2: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperValidatingWebhook
-	(*KubernetesGatekeeperMutatingWebhook)(nil),   // 3: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperMutatingWebhook
-	(*KubernetesGatekeeperAudit)(nil),             // 4: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperAudit
-	(*KubernetesGatekeeperEngine)(nil),            // 5: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperEngine
-	(*KubernetesGatekeeperExternalCert)(nil),      // 6: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperExternalCert
-	(*KubernetesGatekeeperHooks)(nil),             // 7: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperHooks
-	nil,                                           // 8: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),                   // 9: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),         // 10: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.ContainerImage)(nil),             // 11: dev.planton.kubernetes.ContainerImage
-	(*kubernetes.WorkloadToleration)(nil),         // 12: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesGatekeeperSpec)(nil),                           // 0: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperSpec
+	(*KubernetesGatekeeperScheduling)(nil),                     // 1: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperScheduling
+	(*KubernetesGatekeeperValidatingWebhook)(nil),              // 2: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperValidatingWebhook
+	(*KubernetesGatekeeperMutatingWebhook)(nil),                // 3: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperMutatingWebhook
+	(*KubernetesGatekeeperAudit)(nil),                          // 4: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperAudit
+	(*KubernetesGatekeeperEngine)(nil),                         // 5: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperEngine
+	(*KubernetesGatekeeperExternalCert)(nil),                   // 6: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperExternalCert
+	(*KubernetesGatekeeperHooks)(nil),                          // 7: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperHooks
+	nil,                                                        // 8: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),                                // 9: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 10: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.ContainerImage)(nil),                          // 11: dev.planton.kubernetes.ContainerImage
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 12: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesgatekeeper_v1alpha1_spec_proto_depIdxs = []int32{
 	9,  // 0: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -1043,14 +1045,14 @@ var file_catalog_kubernetes_kubernetesgatekeeper_v1alpha1_spec_proto_depIdxs = [
 	3,  // 2: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperSpec.mutating_webhook:type_name -> dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperMutatingWebhook
 	4,  // 3: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperSpec.audit:type_name -> dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperAudit
 	5,  // 4: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperSpec.engine:type_name -> dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperEngine
-	10, // 5: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	10, // 5: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	1,  // 6: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperSpec.scheduling:type_name -> dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperScheduling
 	6,  // 7: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperSpec.external_cert:type_name -> dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperExternalCert
 	7,  // 8: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperSpec.hooks:type_name -> dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperHooks
 	11, // 9: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperSpec.image:type_name -> dev.planton.kubernetes.ContainerImage
 	8,  // 10: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperScheduling.NodeSelectorEntry
-	12, // 11: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
-	10, // 12: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperAudit.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	12, // 11: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	10, // 12: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperAudit.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	9,  // 13: dev.planton.kubernetes.kubernetesgatekeeper.v1alpha1.KubernetesGatekeeperExternalCert.secret_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	14, // [14:14] is the sub-list for method output_type
 	14, // [14:14] is the sub-list for method input_type

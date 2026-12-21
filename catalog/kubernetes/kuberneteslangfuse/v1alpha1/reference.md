@@ -655,7 +655,7 @@ spec:
 | `spec.web.image.pullPolicy` | `string` |  |  |  |
 | `spec.web.image.pullSecretNames` | `[]string` |  |  |  |
 | `spec.web.replicas` | `int32` |  | `1` |  |
-| `spec.web.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.web.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.web.autoscaling` | `KubernetesLangfuseAutoscaling` |  |  |  |
 | `spec.web.autoscaling.hpa` | `KubernetesLangfuseHpa` |  |  |  |
 | `spec.web.autoscaling.hpa.minReplicas` | `int32` |  | `1` |  |
@@ -673,8 +673,8 @@ spec:
 | `spec.web.autoscaling.keda.containerName` | `string` |  |  |  |
 | `spec.web.autoscaling.vpa` | `KubernetesLangfuseVpa` |  |  |  |
 | `spec.web.autoscaling.vpa.controlledResources` | `[]string` |  |  |  |
-| `spec.web.autoscaling.vpa.maxAllowed` | [`CpuMemory`](../../../_docs/types/dev.planton.kubernetes.CpuMemory.md) |  |  |  |
-| `spec.web.autoscaling.vpa.minAllowed` | [`CpuMemory`](../../../_docs/types/dev.planton.kubernetes.CpuMemory.md) |  |  |  |
+| `spec.web.autoscaling.vpa.maxAllowed` | `map<string, string>` |  |  |  |
+| `spec.web.autoscaling.vpa.minAllowed` | `map<string, string>` |  |  |  |
 | `spec.web.autoscaling.vpa.updateMode` | `string` |  | `Auto` |  |
 | `spec.web.pdb` | `KubernetesLangfusePdb` |  |  |  |
 | `spec.web.pdb.enabled` | `bool` |  | `true` |  |
@@ -725,7 +725,7 @@ spec:
 | `spec.worker.image.pullPolicy` | `string` |  |  |  |
 | `spec.worker.image.pullSecretNames` | `[]string` |  |  |  |
 | `spec.worker.replicas` | `int32` |  | `1` |  |
-| `spec.worker.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.worker.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.worker.autoscaling` | `KubernetesLangfuseAutoscaling` |  |  |  |
 | `spec.worker.autoscaling.hpa` | `KubernetesLangfuseHpa` |  |  |  |
 | `spec.worker.autoscaling.hpa.minReplicas` | `int32` |  | `1` |  |
@@ -743,8 +743,8 @@ spec:
 | `spec.worker.autoscaling.keda.containerName` | `string` |  |  |  |
 | `spec.worker.autoscaling.vpa` | `KubernetesLangfuseVpa` |  |  |  |
 | `spec.worker.autoscaling.vpa.controlledResources` | `[]string` |  |  |  |
-| `spec.worker.autoscaling.vpa.maxAllowed` | [`CpuMemory`](../../../_docs/types/dev.planton.kubernetes.CpuMemory.md) |  |  |  |
-| `spec.worker.autoscaling.vpa.minAllowed` | [`CpuMemory`](../../../_docs/types/dev.planton.kubernetes.CpuMemory.md) |  |  |  |
+| `spec.worker.autoscaling.vpa.maxAllowed` | `map<string, string>` |  |  |  |
+| `spec.worker.autoscaling.vpa.minAllowed` | `map<string, string>` |  |  |  |
 | `spec.worker.autoscaling.vpa.updateMode` | `string` |  | `Auto` |  |
 | `spec.worker.pdb` | `KubernetesLangfusePdb` |  |  |  |
 | `spec.worker.pdb.enabled` | `bool` |  | `true` |  |
@@ -5528,12 +5528,13 @@ owns the count.
 
 ### spec.web.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory. Langfuse recommends 2 CPU and 4 GiB per web pod for
-production; the defaults suit evaluation.
+Resources (cpu, memory, or any other resource Kubernetes takes).
+Langfuse recommends 2 CPU and 4 GiB per web pod for production; the
+defaults suit evaluation.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.web.autoscaling
 
@@ -5683,19 +5684,21 @@ Resources the VPA controls, e.g. "cpu", "memory". Empty = both.
 
 ### spec.web.autoscaling.vpa.maxAllowed
 
-[`CpuMemory`](../../../_docs/types/dev.planton.kubernetes.CpuMemory.md)
+`map<string, string>`
 
-Upper bounds for recommendations.
+Upper bounds for recommendations, by resource name ("cpu", "memory"),
+each a Kubernetes quantity: the VPA never recommends more.
 
-Its fields are described once, on the [CpuMemory](../../../_docs/types/dev.planton.kubernetes.CpuMemory.md) page.
+- rule: {"map":{"values":{"string":{"pattern":"^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$"}}}}
 
 ### spec.web.autoscaling.vpa.minAllowed
 
-[`CpuMemory`](../../../_docs/types/dev.planton.kubernetes.CpuMemory.md)
+`map<string, string>`
 
-Lower bounds for recommendations.
+Lower bounds for recommendations, by resource name ("cpu", "memory"),
+each a Kubernetes quantity: the VPA never recommends less.
 
-Its fields are described once, on the [CpuMemory](../../../_docs/types/dev.planton.kubernetes.CpuMemory.md) page.
+- rule: {"map":{"values":{"string":{"pattern":"^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$"}}}}
 
 ### spec.web.autoscaling.vpa.updateMode
 
@@ -6082,12 +6085,13 @@ Ignored while an autoscaler owns the count.
 
 ### spec.worker.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory. Langfuse recommends 2 CPU and 4 GiB per worker for
-production; the defaults suit evaluation.
+Resources (cpu, memory, or any other resource Kubernetes takes).
+Langfuse recommends 2 CPU and 4 GiB per worker for production; the
+defaults suit evaluation.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.worker.autoscaling
 
@@ -6237,19 +6241,21 @@ Resources the VPA controls, e.g. "cpu", "memory". Empty = both.
 
 ### spec.worker.autoscaling.vpa.maxAllowed
 
-[`CpuMemory`](../../../_docs/types/dev.planton.kubernetes.CpuMemory.md)
+`map<string, string>`
 
-Upper bounds for recommendations.
+Upper bounds for recommendations, by resource name ("cpu", "memory"),
+each a Kubernetes quantity: the VPA never recommends more.
 
-Its fields are described once, on the [CpuMemory](../../../_docs/types/dev.planton.kubernetes.CpuMemory.md) page.
+- rule: {"map":{"values":{"string":{"pattern":"^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$"}}}}
 
 ### spec.worker.autoscaling.vpa.minAllowed
 
-[`CpuMemory`](../../../_docs/types/dev.planton.kubernetes.CpuMemory.md)
+`map<string, string>`
 
-Lower bounds for recommendations.
+Lower bounds for recommendations, by resource name ("cpu", "memory"),
+each a Kubernetes quantity: the VPA never recommends less.
 
-Its fields are described once, on the [CpuMemory](../../../_docs/types/dev.planton.kubernetes.CpuMemory.md) page.
+- rule: {"map":{"values":{"string":{"pattern":"^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$"}}}}
 
 ### spec.worker.autoscaling.vpa.updateMode
 

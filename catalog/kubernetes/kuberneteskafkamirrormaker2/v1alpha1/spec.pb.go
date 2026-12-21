@@ -85,9 +85,11 @@ type KubernetesKafkaMirrorMaker2Spec struct {
 	// replication policy) and must differ from the target's alias.
 	Mirrors []*KubernetesKafkaMirrorMaker2Mirror `protobuf:"bytes,6,rep,name=mirrors,proto3" json:"mirrors,omitempty"`
 	// *
-	// CPU/memory for each worker pod. Empty = no requests/limits
+	// Resource requests and limits for each worker pod: cpu, memory,
+	// or any resource Kubernetes takes (e.g. ephemeral-storage).
+	// Empty = no requests/limits
 	// (fine for kind/dev; always set for production).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,7,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,7,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// JVM heap for the workers (rendered as -Xms/-Xmx). Empty =
 	// Strimzi's dynamic default. Set both to the SAME value for
@@ -109,7 +111,7 @@ type KubernetesKafkaMirrorMaker2Spec struct {
 	NodeSelector map[string]string `protobuf:"bytes,11,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the worker pods.
-	Tolerations   []*kubernetes.WorkloadToleration `protobuf:"bytes,12,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations   []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,12,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -186,7 +188,7 @@ func (x *KubernetesKafkaMirrorMaker2Spec) GetMirrors() []*KubernetesKafkaMirrorM
 	return nil
 }
 
-func (x *KubernetesKafkaMirrorMaker2Spec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesKafkaMirrorMaker2Spec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -221,7 +223,7 @@ func (x *KubernetesKafkaMirrorMaker2Spec) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesKafkaMirrorMaker2Spec) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesKafkaMirrorMaker2Spec) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -883,7 +885,7 @@ var File_catalog_kubernetes_kuberneteskafkamirrormaker2_v1alpha1_spec_proto prot
 
 const file_catalog_kubernetes_kuberneteskafkamirrormaker2_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Bcatalog/kubernetes/kuberneteskafkamirrormaker2/v1alpha1/spec.proto\x12;dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a-catalog/kubernetes/strimzi_kafka_client.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xe6\x0e\n" +
+	"Bcatalog/kubernetes/kuberneteskafkamirrormaker2/v1alpha1/spec.proto\x12;dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a-catalog/kubernetes/strimzi_kafka_client.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x86\x0f\n" +
 	"\x1fKubernetesKafkaMirrorMaker2Spec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12\x18\n" +
@@ -891,14 +893,14 @@ const file_catalog_kubernetes_kuberneteskafkamirrormaker2_v1alpha1_spec_proto_ra
 	"\breplicas\x18\x04 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12~\n" +
 	"\x06target\x18\x05 \x01(\v2^.dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2TargetB\x06\xbaH\x03\xc8\x01\x01R\x06target\x12\xcc\x02\n" +
 	"\amirrors\x18\x06 \x03(\v2^.dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2MirrorB\xd1\x01\xbaH\xcd\x01\xba\x01\xc4\x01\n" +
-	"\x1bspec.mirrors.unique_aliases\x12\x7feach mirror's source alias must be unique — aliases identify clusters in the replication flow and prefix mirrored topic names\x1a$this.map(m, m.source.alias).unique()\x92\x01\x02\b\x01R\amirrors\x12H\n" +
-	"\tresources\x18\a \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12m\n" +
+	"\x1bspec.mirrors.unique_aliases\x12\x7feach mirror's source alias must be unique — aliases identify clusters in the replication flow and prefix mirrored topic names\x1a$this.map(m, m.source.alias).unique()\x92\x01\x02\b\x01R\amirrors\x12]\n" +
+	"\tresources\x18\a \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12m\n" +
 	"\x03jvm\x18\b \x01(\v2[.dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2JvmR\x03jvm\x12p\n" +
 	"\x04rack\x18\t \x01(\v2\\.dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2RackR\x04rack\x12y\n" +
 	"\ametrics\x18\n" +
 	" \x01(\v2_.dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2MetricsR\ametrics\x12\x93\x01\n" +
-	"\rnode_selector\x18\v \x03(\v2n.dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Spec.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\f \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x1a?\n" +
+	"\rnode_selector\x18\v \x03(\v2n.dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Spec.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\f \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xbb\x03\xbaH\xb7\x03\x1a\xb4\x03\n" +
@@ -986,26 +988,26 @@ var file_catalog_kubernetes_kuberneteskafkamirrormaker2_v1alpha1_spec_proto_goTy
 	(*KubernetesKafkaMirrorMaker2Jvm)(nil),         // 6: dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Jvm
 	(*KubernetesKafkaMirrorMaker2Rack)(nil),        // 7: dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Rack
 	(*KubernetesKafkaMirrorMaker2Metrics)(nil),     // 8: dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Metrics
-	nil,                                      // 9: dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Spec.NodeSelectorEntry
-	nil,                                      // 10: dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Target.ConfigEntry
-	nil,                                      // 11: dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Source.ConfigEntry
-	nil,                                      // 12: dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Connector.ConfigEntry
-	(*v1.StringValueOrRef)(nil),              // 13: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),    // 14: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),    // 15: dev.planton.kubernetes.WorkloadToleration
-	(*kubernetes.StrimziKafkaClientTls)(nil), // 16: dev.planton.kubernetes.StrimziKafkaClientTls
-	(*kubernetes.StrimziKafkaClientAuthentication)(nil), // 17: dev.planton.kubernetes.StrimziKafkaClientAuthentication
+	nil,                         // 9: dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Spec.NodeSelectorEntry
+	nil,                         // 10: dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Target.ConfigEntry
+	nil,                         // 11: dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Source.ConfigEntry
+	nil,                         // 12: dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Connector.ConfigEntry
+	(*v1.StringValueOrRef)(nil), // 13: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 14: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 15: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	(*kubernetes.StrimziKafkaClientTls)(nil),                   // 16: dev.planton.kubernetes.StrimziKafkaClientTls
+	(*kubernetes.StrimziKafkaClientAuthentication)(nil),        // 17: dev.planton.kubernetes.StrimziKafkaClientAuthentication
 }
 var file_catalog_kubernetes_kuberneteskafkamirrormaker2_v1alpha1_spec_proto_depIdxs = []int32{
 	13, // 0: dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Spec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	1,  // 1: dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Spec.target:type_name -> dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Target
 	2,  // 2: dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Spec.mirrors:type_name -> dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Mirror
-	14, // 3: dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Spec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	14, // 3: dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Spec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	6,  // 4: dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Spec.jvm:type_name -> dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Jvm
 	7,  // 5: dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Spec.rack:type_name -> dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Rack
 	8,  // 6: dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Spec.metrics:type_name -> dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Metrics
 	9,  // 7: dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Spec.node_selector:type_name -> dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Spec.NodeSelectorEntry
-	15, // 8: dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Spec.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	15, // 8: dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Spec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	13, // 9: dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Target.bootstrap_servers:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	16, // 10: dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Target.tls:type_name -> dev.planton.kubernetes.StrimziKafkaClientTls
 	17, // 11: dev.planton.kubernetes.kuberneteskafkamirrormaker2.v1alpha1.KubernetesKafkaMirrorMaker2Target.authentication:type_name -> dev.planton.kubernetes.StrimziKafkaClientAuthentication

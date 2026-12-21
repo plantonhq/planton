@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesqdrant.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -88,7 +87,7 @@ message KubernetesQdrantSpec {
    * Container resources. Size memory for the vectors you plan to
    * hold — Qdrant keeps hot segments and indexes in RAM.
    */
-  dev.planton.kubernetes.ContainerResources resources = 5;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 5;
 
   /**
    * Storage volume PER pod (vectors, payloads, WAL). Empty = 10Gi on
@@ -284,7 +283,7 @@ message KubernetesQdrantScheduling {
   /**
    * Tolerations for the Qdrant pods.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 2;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
 
   /**
    * Spread pods across nodes with required pod anti-affinity —

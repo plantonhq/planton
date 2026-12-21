@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kuberneteskarpenter.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -313,11 +312,13 @@ message KubernetesKarpenterController {
   ];
 
   /**
-   * Container resources. Empty = no requests/limits (upstream leaves the
-   * choice to the operator; 1 CPU / 1Gi is the commonly documented
-   * starting point for large clusters).
+   * Container resource requests and limits: cpu, memory, or any resource
+   * Kubernetes takes (e.g. ephemeral-storage). Empty = no
+   * requests/limits (upstream leaves the choice to the operator;
+   * 1 CPU / 1Gi is the commonly documented starting point for large
+   * clusters).
    */
-  dev.planton.kubernetes.ContainerResources resources = 2;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 2;
 
   /**
    * Global log level. Chart default: "info".
@@ -462,7 +463,7 @@ message KubernetesKarpenterControllerScheduling {
    * Tolerations for the controller pods. Chart default tolerates
    * CriticalAddonsOnly.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 3;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 3;
 
   /**
    * Run the controller on the host network — required when the cluster's

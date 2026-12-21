@@ -78,9 +78,9 @@ var _ = ginkgo.Describe("KubernetesOpenBao Validation Tests", func() {
 					},
 				}},
 				Replicas: int32Ptr(3),
-				Resources: &kubernetes.ContainerResources{
-					Requests: &kubernetes.CpuMemory{Cpu: "100m", Memory: "256Mi"},
-					Limits:   &kubernetes.CpuMemory{Cpu: "1", Memory: "1Gi"},
+				Resources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+					Requests: map[string]string{"cpu": "100m", "memory": "256Mi"},
+					Limits:   map[string]string{"cpu": "1", "memory": "1Gi"},
 				},
 				AuditStorage: &KubernetesOpenBaoVolume{Size: strPtr("5Gi")},
 				Audit:        &KubernetesOpenBaoAudit{Enabled: true, Sink: auditSink(KubernetesOpenBaoAudit_file)},
@@ -106,9 +106,9 @@ var _ = ginkgo.Describe("KubernetesOpenBao Validation Tests", func() {
 				Enabled:       true,
 				Replicas:      int32Ptr(2),
 				FailurePolicy: strPtr("Fail"),
-				Resources: &kubernetes.ContainerResources{
-					Requests: &kubernetes.CpuMemory{Cpu: "50m", Memory: "64Mi"},
-					Limits:   &kubernetes.CpuMemory{Cpu: "250m", Memory: "256Mi"},
+				Resources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+					Requests: map[string]string{"cpu": "50m", "memory": "64Mi"},
+					Limits:   map[string]string{"cpu": "250m", "memory": "256Mi"},
 				},
 			}
 			input.Spec.UiEnabled = boolPtr(true)
@@ -135,9 +135,9 @@ var _ = ginkgo.Describe("KubernetesOpenBao Validation Tests", func() {
 				},
 				Auth:   &KubernetesOpenBaoBackupAuth{MountPath: strPtr("kubernetes"), Role: "openbao-backup"},
 				Images: &KubernetesOpenBaoBackupImages{Rclone: &kubernetes.ContainerImage{Repo: "mirror.example.com/rclone/rclone", Tag: "1.75.1"}},
-				Resources: &kubernetes.ContainerResources{
-					Requests: &kubernetes.CpuMemory{Cpu: "50m", Memory: "64Mi"},
-					Limits:   &kubernetes.CpuMemory{Cpu: "500m", Memory: "512Mi"},
+				Resources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+					Requests: map[string]string{"cpu": "50m", "memory": "64Mi"},
+					Limits:   map[string]string{"cpu": "500m", "memory": "512Mi"},
 				},
 			}
 			input.Spec.Restore = &KubernetesOpenBaoRestore{

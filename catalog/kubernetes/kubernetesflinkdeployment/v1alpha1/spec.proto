@@ -3,9 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/options.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -308,20 +306,11 @@ message KubernetesFlinkDeploymentJob {
  */
 message KubernetesFlinkDeploymentJobManager {
   /**
-   * CPU and memory for the JobManager. Empty = 1 CPU / 2Gi (the
-   * upstream example sizing). Flink derives its JVM sizing from the
-   * container memory — resize instead of tuning JVM flags.
+   * The JobManager pod's size, in Flink's own resource terms. Empty =
+   * 1 CPU / 2Gi (the upstream example sizing). Flink derives its JVM
+   * sizing from the memory — resize instead of tuning JVM flags.
    */
-  dev.planton.kubernetes.ContainerResources resources = 1 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {
-      cpu: "1000m"
-      memory: "2Gi"
-    }
-    requests: {
-      cpu: "250m"
-      memory: "2Gi"
-    }
-  }];
+  KubernetesFlinkDeploymentResource resources = 1;
 
   /**
    * JobManager count. Empty = 1. More than 1 = warm standbys —
@@ -334,24 +323,47 @@ message KubernetesFlinkDeploymentJobManager {
 }
 
 /**
+ * **KubernetesFlinkDeploymentResource** sizes one Flink tier's pods in the
+ * FlinkDeployment's own Resource shape (jobManager.resource /
+ * taskManager.resource). The Flink operator turns it into each pod's
+ * requests and limits and sizes Flink's memory pools from it, so a tier
+ * takes CPU as a number of cores and memory as one size rather than
+ * Kubernetes' requests and limits.
+ */
+message KubernetesFlinkDeploymentResource {
+  /**
+   * CPU cores for each pod, as a number (0.5 = half a core, 2 = two
+   * cores). Empty = 1.
+   */
+  optional double cpu = 1 [
+    (dev.planton.shared.options.default) = "1",
+    (buf.validate.field).double.gt = 0
+  ];
+
+  /**
+   * Memory for each pod: a Kubernetes quantity ("2Gi", "1536Mi") or a
+   * Flink memory size ("2048m", "2g"). Empty = "2Gi". Flink sizes its
+   * JVM and memory pools from it.
+   */
+  optional string memory = 2 [(dev.planton.shared.options.default) = "2Gi"];
+
+  /**
+   * Ephemeral storage for each pod: a Kubernetes quantity ("10Gi") or a
+   * Flink memory size ("10g"). Empty = none requested.
+   */
+  string ephemeral_storage = 3;
+}
+
+/**
  * The TaskManagers.
  */
 message KubernetesFlinkDeploymentTaskManager {
   /**
-   * CPU and memory for each TaskManager. Empty = 1 CPU / 2Gi. Flink
-   * derives managed/network memory from the container memory —
-   * resize instead of tuning JVM flags.
+   * Each TaskManager pod's size, in Flink's own resource terms. Empty
+   * = 1 CPU / 2Gi. Flink derives managed/network memory from the
+   * memory — resize instead of tuning JVM flags.
    */
-  dev.planton.kubernetes.ContainerResources resources = 1 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {
-      cpu: "1000m"
-      memory: "2Gi"
-    }
-    requests: {
-      cpu: "250m"
-      memory: "2Gi"
-    }
-  }];
+  KubernetesFlinkDeploymentResource resources = 1;
 
   /**
    * TaskManager count. In native mode (the default) leave this
@@ -511,7 +523,7 @@ message KubernetesFlinkDeploymentScheduling {
   /**
    * Tolerations for tainted nodes.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 2;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
 
   /**
    * Priority class name for the pods.

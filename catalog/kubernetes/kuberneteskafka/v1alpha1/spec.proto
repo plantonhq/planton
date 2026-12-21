@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kuberneteskafka.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -313,11 +312,13 @@ message KubernetesKafkaNodePool {
   KubernetesKafkaStorage storage = 4 [(buf.validate.field).required = true];
 
   /**
-   * CPU/memory for each node in the pool. Empty = no requests/limits
+   * Resource requests and limits for each node in the pool: cpu,
+   * memory, or any resource Kubernetes takes (e.g.
+   * ephemeral-storage). Empty = no requests/limits
    * (fine for kind/dev; always set for production — the JVM heap
    * default derives from the memory limit).
    */
-  dev.planton.kubernetes.ContainerResources resources = 5;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 5;
 
   /**
    * Node selector for this pool's pods.
@@ -327,7 +328,7 @@ message KubernetesKafkaNodePool {
   /**
    * Tolerations for this pool's pods.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 7;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 7;
 }
 
 /**
@@ -884,7 +885,7 @@ message KubernetesKafkaCruiseControl {
   /**
    * Cruise Control container resources.
    */
-  dev.planton.kubernetes.ContainerResources resources = 3;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 3;
 
   /**
    * Automatic rebalancing on pool scale events: "add-brokers"
@@ -922,7 +923,7 @@ message KubernetesKafkaExporter {
   /**
    * Exporter container resources.
    */
-  dev.planton.kubernetes.ContainerResources resources = 4;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 4;
 }
 
 /**

@@ -311,37 +311,16 @@ locals {
     } : k => v if v != null }
 
     resources = try(var.spec.server.resources, null) != null ? {
-      for k, v in {
-        requests = try(var.spec.server.resources.requests, null) != null ? {
-          for k2, v2 in {
-            cpu    = try(coalesce(var.spec.server.resources.requests.cpu), "")
-            memory = try(coalesce(var.spec.server.resources.requests.memory), "")
-          } : k2 => v2 if v2 != ""
-        } : null
-        limits = try(var.spec.server.resources.limits, null) != null ? {
-          for k2, v2 in {
-            cpu    = try(coalesce(var.spec.server.resources.limits.cpu), "")
-            memory = try(coalesce(var.spec.server.resources.limits.memory), "")
-          } : k2 => v2 if v2 != ""
-        } : null
-      } : k => v if v != null && v != {}
+      for k, v in var.spec.server.resources : k => v if v != null && length(v) > 0
     } : null
 
     logLevel  = try(coalesce(var.spec.server.log_level), "") != "" ? var.spec.server.log_level : null
     logFormat = try(coalesce(var.spec.server.log_format), "") != "" ? var.spec.server.log_format : null
 
     nodeSelector = length(try(var.spec.server.scheduling.node_selector, {})) > 0 ? var.spec.server.scheduling.node_selector : null
-    tolerations = length(try(var.spec.server.scheduling.tolerations, [])) > 0 ? [
-      for t in var.spec.server.scheduling.tolerations : {
-        for k, v in {
-          key               = try(coalesce(t.key), "")
-          operator          = try(coalesce(t.operator), "")
-          value             = try(coalesce(t.value), "")
-          effect            = try(coalesce(t.effect), "")
-          tolerationSeconds = try(t.toleration_seconds, null)
-        } : k => v if v != "" && v != null
-      }
-    ] : null
+    tolerations = length(try(var.spec.server.scheduling.tolerations, [])) == 0 ? null : [
+      for t in var.spec.server.scheduling.tolerations : { for k, v in t : k => v if v != null && v != "" }
+    ]
 
     # Data volume: Raft's alone (the spec carries it inside server.raft).
     # PostgreSQL is told `enabled: false` explicitly so the rendered
@@ -428,20 +407,7 @@ locals {
       failurePolicy = var.spec.injector.failure_policy
     } : null
     resources = local.injector_enabled && try(var.spec.injector.resources, null) != null ? {
-      for k2, v2 in {
-        requests = try(var.spec.injector.resources.requests, null) != null ? {
-          for k3, v3 in {
-            cpu    = try(coalesce(var.spec.injector.resources.requests.cpu), "")
-            memory = try(coalesce(var.spec.injector.resources.requests.memory), "")
-          } : k3 => v3 if v3 != ""
-        } : null
-        limits = try(var.spec.injector.resources.limits, null) != null ? {
-          for k3, v3 in {
-            cpu    = try(coalesce(var.spec.injector.resources.limits.cpu), "")
-            memory = try(coalesce(var.spec.injector.resources.limits.memory), "")
-          } : k3 => v3 if v3 != ""
-        } : null
-      } : k2 => v2 if v2 != null && v2 != {}
+      for k2, v2 in var.spec.injector.resources : k2 => v2 if v2 != null && length(v2) > 0
     } : null
   } : k => v if v != null }
 
@@ -667,25 +633,14 @@ locals {
     ) : {},
   )
 
-  # The job containers' resources (the spec's declared defaults apply
-  # when the block is absent — rendered only when declared, as the Pulumi
-  # twin does through resourcesBlock).
-  backup_resources = try(local.backup.resources, null) != null ? {
-    for k, v in {
-      requests = try(local.backup.resources.requests, null) != null ? {
-        for k2, v2 in {
-          cpu    = try(coalesce(local.backup.resources.requests.cpu), "")
-          memory = try(coalesce(local.backup.resources.requests.memory), "")
-        } : k2 => v2 if v2 != ""
-      } : null
-      limits = try(local.backup.resources.limits, null) != null ? {
-        for k2, v2 in {
-          cpu    = try(coalesce(local.backup.resources.limits.cpu), "")
-          memory = try(coalesce(local.backup.resources.limits.memory), "")
-        } : k2 => v2 if v2 != ""
-      } : null
-    } : k => v if v != null && v != {}
-  } : null
+  # The job containers' resources: Kubernetes' own ResourceRequirements,
+  # passed through as the tfvars hand them over (the spec's declared
+  # defaults apply when the block is absent — rendered only when declared,
+  # as the Pulumi twin does through resourceRequirements). The provider's
+  # typed resources block carries limits and requests only (no claims).
+  backup_resources = try(local.backup.resources, null) == null ? null : {
+    for k, v in local.backup.resources : k => v if v != null && length(v) > 0
+  }
 
   # `<name>-restore-<8 hex>`: the hex hashes the declaration (which
   # snapshot) so an unchanged restore is a no-op on every apply and a

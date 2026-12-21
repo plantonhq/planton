@@ -3,9 +3,8 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/options.proto";
-import "catalog/kubernetes/workload_pod.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -844,7 +843,8 @@ message KubernetesPlantonPlatformPostgresql {
   KubernetesPlantonPlatformPostgresqlRecoverFrom recover_from = 5;
 
   /**
-   * The platform database (each instance)'s CPU and memory. Unset, it runs the operator's measured
+   * The platform database (each instance)'s resources: cpu, memory, or any other
+   * resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
    * default: 250m CPU and 512Mi memory requested, a 2Gi memory limit, no
    * CPU limit (a limit throttles cold starts, so the operator never sets one;
    * set one if your cluster's policy requires it).
@@ -860,12 +860,23 @@ message KubernetesPlantonPlatformPostgresql {
    * >= 0.23.0: an older operator's definition drops the field without a word,
    * which the status's sizing then shows as the default.
    */
-  dev.planton.kubernetes.ContainerResources resources = 6 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {memory: "2Gi"}
-    requests: {
-      cpu: "250m"
-      memory: "512Mi"
-    }
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 6 [(dev.planton.kubernetes.default_container_resources) = {
+    limits: [
+      {
+        key: "memory"
+        value: "2Gi"
+      }
+    ]
+    requests: [
+      {
+        key: "cpu"
+        value: "250m"
+      },
+      {
+        key: "memory"
+        value: "512Mi"
+      }
+    ]
   }];
 }
 
@@ -1305,7 +1316,8 @@ message KubernetesPlantonPlatformRedis {
   string storage_class_name = 2;
 
   /**
-   * The redis-protocol store (Valkey)'s CPU and memory. Unset, it runs the operator's measured
+   * The redis-protocol store (Valkey)'s resources: cpu, memory, or any other
+   * resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
    * default: 100m CPU and 256Mi memory requested, a 1Gi memory limit, no
    * CPU limit (a limit throttles cold starts, so the operator never sets one;
    * set one if your cluster's policy requires it).
@@ -1320,12 +1332,23 @@ message KubernetesPlantonPlatformRedis {
    * >= 0.23.0: an older operator's definition drops the field without a word,
    * which the status's sizing then shows as the default.
    */
-  dev.planton.kubernetes.ContainerResources resources = 4 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {memory: "1Gi"}
-    requests: {
-      cpu: "100m"
-      memory: "256Mi"
-    }
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 4 [(dev.planton.kubernetes.default_container_resources) = {
+    limits: [
+      {
+        key: "memory"
+        value: "1Gi"
+      }
+    ]
+    requests: [
+      {
+        key: "cpu"
+        value: "100m"
+      },
+      {
+        key: "memory"
+        value: "256Mi"
+      }
+    ]
   }];
 
   /**
@@ -1570,7 +1593,8 @@ message KubernetesPlantonPlatformGateway {
   ];
 
   /**
-   * The front-door gateway's CPU and memory. Unset, it runs the operator's measured
+   * The front-door gateway's resources: cpu, memory, or any other
+   * resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
    * default: 50m CPU and 64Mi memory requested, a 256Mi memory limit, no
    * CPU limit (a limit throttles cold starts, so the operator never sets one;
    * set one if your cluster's policy requires it).
@@ -1583,12 +1607,23 @@ message KubernetesPlantonPlatformGateway {
    * >= 0.23.0: an older operator's definition drops the field without a word,
    * which the status's sizing then shows as the default.
    */
-  dev.planton.kubernetes.ContainerResources resources = 2 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {memory: "256Mi"}
-    requests: {
-      cpu: "50m"
-      memory: "64Mi"
-    }
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 2 [(dev.planton.kubernetes.default_container_resources) = {
+    limits: [
+      {
+        key: "memory"
+        value: "256Mi"
+      }
+    ]
+    requests: [
+      {
+        key: "cpu"
+        value: "50m"
+      },
+      {
+        key: "memory"
+        value: "64Mi"
+      }
+    ]
   }];
 }
 
@@ -1617,7 +1652,8 @@ message KubernetesPlantonPlatformIdentity {
   ];
 
   /**
-   * The identity server's CPU and memory. Unset, it runs the operator's measured
+   * The identity server's resources: cpu, memory, or any other
+   * resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
    * default: 250m CPU and 512Mi memory requested, a 1536Mi memory limit, no
    * CPU limit (a limit throttles cold starts, so the operator never sets one;
    * set one if your cluster's policy requires it).
@@ -1632,12 +1668,23 @@ message KubernetesPlantonPlatformIdentity {
    * >= 0.23.0: an older operator's definition drops the field without a word,
    * which the status's sizing then shows as the default.
    */
-  dev.planton.kubernetes.ContainerResources resources = 3 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {memory: "1536Mi"}
-    requests: {
-      cpu: "250m"
-      memory: "512Mi"
-    }
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 3 [(dev.planton.kubernetes.default_container_resources) = {
+    limits: [
+      {
+        key: "memory"
+        value: "1536Mi"
+      }
+    ]
+    requests: [
+      {
+        key: "cpu"
+        value: "250m"
+      },
+      {
+        key: "memory"
+        value: "512Mi"
+      }
+    ]
   }];
 }
 
@@ -1794,7 +1841,8 @@ message KubernetesPlantonPlatformRunner {
   KubernetesPlantonPlatformImage image = 6;
 
   /**
-   * The in-cluster runner's CPU and memory. Unset, it runs the operator's measured
+   * The in-cluster runner's resources: cpu, memory, or any other
+   * resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
    * default: 100m CPU and 2Gi memory requested, a 2Gi memory limit, no
    * CPU limit (a limit throttles cold starts, so the operator never sets one;
    * set one if your cluster's policy requires it).
@@ -1813,12 +1861,23 @@ message KubernetesPlantonPlatformRunner {
    * >= 0.23.0: an older operator's definition drops the field without a word,
    * which the status's sizing then shows as the default.
    */
-  dev.planton.kubernetes.ContainerResources resources = 7 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {memory: "2Gi"}
-    requests: {
-      cpu: "100m"
-      memory: "2Gi"
-    }
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 7 [(dev.planton.kubernetes.default_container_resources) = {
+    limits: [
+      {
+        key: "memory"
+        value: "2Gi"
+      }
+    ]
+    requests: [
+      {
+        key: "cpu"
+        value: "100m"
+      },
+      {
+        key: "memory"
+        value: "2Gi"
+      }
+    ]
   }];
 }
 
@@ -1921,7 +1980,7 @@ message KubernetesPlantonPlatformBuildScheduling {
    * Tolerations that let build pods onto tainted nodes. A toleration only
    * permits; pair it with `node_selector` so builds go nowhere else.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 2;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
 }
 
 /**
@@ -2014,7 +2073,8 @@ message KubernetesPlantonPlatformVault {
   };
 
   /**
-   * The vault (OpenBAO)'s CPU and memory. Unset, it runs the operator's measured
+   * The vault (OpenBAO)'s resources: cpu, memory, or any other
+   * resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
    * default: 50m CPU and 128Mi memory requested, a 512Mi memory limit, no
    * CPU limit (a limit throttles cold starts, so the operator never sets one;
    * set one if your cluster's policy requires it).
@@ -2029,12 +2089,23 @@ message KubernetesPlantonPlatformVault {
    * >= 0.23.0: an older operator's definition drops the field without a word,
    * which the status's sizing then shows as the default.
    */
-  dev.planton.kubernetes.ContainerResources resources = 8 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {memory: "512Mi"}
-    requests: {
-      cpu: "50m"
-      memory: "128Mi"
-    }
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 8 [(dev.planton.kubernetes.default_container_resources) = {
+    limits: [
+      {
+        key: "memory"
+        value: "512Mi"
+      }
+    ]
+    requests: [
+      {
+        key: "cpu"
+        value: "50m"
+      },
+      {
+        key: "memory"
+        value: "128Mi"
+      }
+    ]
   }];
 }
 
@@ -2269,7 +2340,8 @@ message KubernetesPlantonPlatformGraph {
   string storage_class_name = 3;
 
   /**
-   * The graph database (Neo4j)'s CPU and memory. Unset, it runs the operator's measured
+   * The graph database (Neo4j)'s resources: cpu, memory, or any other
+   * resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
    * default: 1000m CPU and 2Gi memory requested, a 2Gi memory limit, no
    * CPU limit (a limit throttles cold starts, so the operator never sets one;
    * set one if your cluster's policy requires it).
@@ -2284,12 +2356,23 @@ message KubernetesPlantonPlatformGraph {
    * >= 0.23.0: an older operator's definition drops the field without a word,
    * which the status's sizing then shows as the default.
    */
-  dev.planton.kubernetes.ContainerResources resources = 4 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {memory: "2Gi"}
-    requests: {
-      cpu: "1000m"
-      memory: "2Gi"
-    }
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 4 [(dev.planton.kubernetes.default_container_resources) = {
+    limits: [
+      {
+        key: "memory"
+        value: "2Gi"
+      }
+    ]
+    requests: [
+      {
+        key: "cpu"
+        value: "1000m"
+      },
+      {
+        key: "memory"
+        value: "2Gi"
+      }
+    ]
   }];
 }
 
@@ -2397,7 +2480,8 @@ message KubernetesPlantonPlatformControlPlane {
   ];
 
   /**
-   * The control plane's CPU and memory. Unset, it runs the operator's measured
+   * The control plane's resources: cpu, memory, or any other
+   * resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
    * default: 250m CPU and 1Gi memory requested, a 6Gi memory limit (the
    * heaviest parallel-deploy wave measured, 4.52Gi, plus 25%), no CPU limit (a
    * limit throttles cold starts, so the operator never sets one; set one if
@@ -2413,12 +2497,23 @@ message KubernetesPlantonPlatformControlPlane {
    * >= 0.23.0: an older operator's definition drops the field without a word,
    * which the status's sizing then shows as the default.
    */
-  dev.planton.kubernetes.ContainerResources resources = 6 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {memory: "6Gi"}
-    requests: {
-      cpu: "250m"
-      memory: "1Gi"
-    }
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 6 [(dev.planton.kubernetes.default_container_resources) = {
+    limits: [
+      {
+        key: "memory"
+        value: "6Gi"
+      }
+    ]
+    requests: [
+      {
+        key: "cpu"
+        value: "250m"
+      },
+      {
+        key: "memory"
+        value: "1Gi"
+      }
+    ]
   }];
 
   /**
@@ -2458,7 +2553,8 @@ message KubernetesPlantonPlatformConsole {
   string external_config_secret_name = 3;
 
   /**
-   * The web console's CPU and memory. Unset, it runs the operator's measured
+   * The web console's resources: cpu, memory, or any other
+   * resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
    * default: 250m CPU and 512Mi memory requested, a 2Gi memory limit, no
    * CPU limit (a limit throttles cold starts, so the operator never sets one;
    * set one if your cluster's policy requires it).
@@ -2471,12 +2567,23 @@ message KubernetesPlantonPlatformConsole {
    * >= 0.23.0: an older operator's definition drops the field without a word,
    * which the status's sizing then shows as the default.
    */
-  dev.planton.kubernetes.ContainerResources resources = 4 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {memory: "2Gi"}
-    requests: {
-      cpu: "250m"
-      memory: "512Mi"
-    }
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 4 [(dev.planton.kubernetes.default_container_resources) = {
+    limits: [
+      {
+        key: "memory"
+        value: "2Gi"
+      }
+    ]
+    requests: [
+      {
+        key: "cpu"
+        value: "250m"
+      },
+      {
+        key: "memory"
+        value: "512Mi"
+      }
+    ]
   }];
 }
 
@@ -2505,58 +2612,104 @@ message KubernetesPlantonPlatformImage {
 message KubernetesPlantonPlatformTemporal {
   // The gateway clients and workers connect to.
   KubernetesPlantonPlatformTemporalService frontend = 1 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {memory: "512Mi"}
-    requests: {
-      cpu: "50m"
-      memory: "128Mi"
-    }
+    limits: [
+      {
+        key: "memory"
+        value: "512Mi"
+      }
+    ]
+    requests: [
+      {
+        key: "cpu"
+        value: "50m"
+      },
+      {
+        key: "memory"
+        value: "128Mi"
+      }
+    ]
   }];
 
   // Owns workflow state and its caches: the service that grows.
   KubernetesPlantonPlatformTemporalService history = 2 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {memory: "1Gi"}
-    requests: {
-      cpu: "100m"
-      memory: "256Mi"
-    }
+    limits: [
+      {
+        key: "memory"
+        value: "1Gi"
+      }
+    ]
+    requests: [
+      {
+        key: "cpu"
+        value: "100m"
+      },
+      {
+        key: "memory"
+        value: "256Mi"
+      }
+    ]
   }];
 
   // Manages task queues and dispatches work.
   KubernetesPlantonPlatformTemporalService matching = 3 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {memory: "512Mi"}
-    requests: {
-      cpu: "50m"
-      memory: "128Mi"
-    }
+    limits: [
+      {
+        key: "memory"
+        value: "512Mi"
+      }
+    ]
+    requests: [
+      {
+        key: "cpu"
+        value: "50m"
+      },
+      {
+        key: "memory"
+        value: "128Mi"
+      }
+    ]
   }];
 
   // Runs Temporal's own system workflows.
   KubernetesPlantonPlatformTemporalService worker = 4 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {memory: "512Mi"}
-    requests: {
-      cpu: "50m"
-      memory: "128Mi"
-    }
+    limits: [
+      {
+        key: "memory"
+        value: "512Mi"
+      }
+    ]
+    requests: [
+      {
+        key: "cpu"
+        value: "50m"
+      },
+      {
+        key: "memory"
+        value: "128Mi"
+      }
+    ]
   }];
 }
 
 // One Temporal server service's size.
 message KubernetesPlantonPlatformTemporalService {
   /**
-   * The service's CPU and memory; its default is on the service's field in
+   * The service's resources (cpu, memory, or any other resource Kubernetes
+   * takes); its default is on the service's field in
    * KubernetesPlantonPlatformTemporal. Every quantity is merged on its own
    * with that default: a quantity set here wins, one left unset keeps the
    * default. A request above its limit is refused before anything changes.
    * Changing it rolls the service's pods. Requires a planton-operator chart
    * >= 0.23.0.
    */
-  dev.planton.kubernetes.ContainerResources resources = 1;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 1;
 }
 
 // Sizes OpenFGA, the authorization engine.
 message KubernetesPlantonPlatformOpenFga {
   /**
-   * The authorization engine (OpenFGA)'s CPU and memory. Unset, it runs the operator's measured
+   * The authorization engine (OpenFGA)'s resources: cpu, memory, or any other
+   * resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
    * default: 50m CPU and 64Mi memory requested, a 256Mi memory limit, no
    * CPU limit (a limit throttles cold starts, so the operator never sets one;
    * set one if your cluster's policy requires it).
@@ -2569,11 +2722,22 @@ message KubernetesPlantonPlatformOpenFga {
    * >= 0.23.0: an older operator's definition drops the field without a word,
    * which the status's sizing then shows as the default.
    */
-  dev.planton.kubernetes.ContainerResources resources = 1 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {memory: "256Mi"}
-    requests: {
-      cpu: "50m"
-      memory: "64Mi"
-    }
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 1 [(dev.planton.kubernetes.default_container_resources) = {
+    limits: [
+      {
+        key: "memory"
+        value: "256Mi"
+      }
+    ]
+    requests: [
+      {
+        key: "cpu"
+        value: "50m"
+      },
+      {
+        key: "memory"
+        value: "64Mi"
+      }
+    ]
   }];
 }

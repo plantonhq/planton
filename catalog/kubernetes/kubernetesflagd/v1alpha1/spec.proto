@@ -218,14 +218,26 @@ message KubernetesFlagdContainer {
   // and 64Mi memory, limits 500m and 256Mi): flagd holds every flag in memory,
   // and these suit hundreds of flags at moderate traffic.
   dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 5 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {
-      cpu: "500m"
-      memory: "256Mi"
-    }
-    requests: {
-      cpu: "50m"
-      memory: "64Mi"
-    }
+    limits: [
+      {
+        key: "cpu"
+        value: "500m"
+      },
+      {
+        key: "memory"
+        value: "256Mi"
+      }
+    ]
+    requests: [
+      {
+        key: "cpu"
+        value: "50m"
+      },
+      {
+        key: "memory"
+        value: "64Mi"
+      }
+    ]
   }];
 
   // Resources resize policy for the container. This field cannot be set on

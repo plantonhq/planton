@@ -3,8 +3,8 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1;
 
 import "buf/validate/validate.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -130,7 +130,7 @@ message KubernetesAltinityOperatorSpec {
    * Operator container resources. Empty = the chart defaults (no
    * requests/limits).
    */
-  dev.planton.kubernetes.ContainerResources resources = 9;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 9;
 
   /**
    * Create a ServiceMonitor for Prometheus Operator scraping (both the
@@ -148,7 +148,7 @@ message KubernetesAltinityOperatorSpec {
   /**
    * Tolerations for the operator pod.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 12;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 12;
 
   /**
    * Names of image-pull secrets (in the installation namespace) for
@@ -216,7 +216,7 @@ message KubernetesAltinityOperatorMetrics {
    * requests/limits). The exporter's memory grows with the number and
    * size of managed clusters.
    */
-  dev.planton.kubernetes.ContainerResources resources = 2;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 2;
 }
 
 /**

@@ -132,7 +132,7 @@ spec:
 | `spec.aws.vmMemoryOverheadPercent` | `string` |  | `0.075` |  |
 | `spec.controller` | `KubernetesKarpenterController` |  |  |  |
 | `spec.controller.replicas` | `int32` |  | `2` |  |
-| `spec.controller.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.controller.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.controller.logLevel` | `string` |  | `info` |  |
 | `spec.batching` | `KubernetesKarpenterBatching` |  |  |  |
 | `spec.batching.maxDuration` | `string` |  | `10s` |  |
@@ -150,7 +150,7 @@ spec:
 | `spec.controllerScheduling` | `KubernetesKarpenterControllerScheduling` |  |  |  |
 | `spec.controllerScheduling.priorityClassName` | `string` |  | `system-cluster-critical` |  |
 | `spec.controllerScheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.controllerScheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.controllerScheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.controllerScheduling.hostNetwork` | `bool` |  |  |  |
 | `spec.prometheus` | `KubernetesKarpenterPrometheus` |  |  |  |
 | `spec.prometheus.serviceMonitor` | `bool` |  |  |  |
@@ -380,13 +380,15 @@ standby, spread across zones by the chart's topology constraints).
 
 ### spec.controller.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-Container resources. Empty = no requests/limits (upstream leaves the
-choice to the operator; 1 CPU / 1Gi is the commonly documented
-starting point for large clusters).
+Container resource requests and limits: cpu, memory, or any resource
+Kubernetes takes (e.g. ephemeral-storage). Empty = no
+requests/limits (upstream leaves the choice to the operator;
+1 CPU / 1Gi is the commonly documented starting point for large
+clusters).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.controller.logLevel
 
@@ -537,12 +539,14 @@ capacity it does NOT manage).
 
 ### spec.controllerScheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the controller pods. Chart default tolerates
 CriticalAddonsOnly.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.controllerScheduling.hostNetwork
 

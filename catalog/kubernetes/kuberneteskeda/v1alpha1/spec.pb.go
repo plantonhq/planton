@@ -126,7 +126,7 @@ type KubernetesKedaSpec struct {
 	NodeSelector map[string]string `protobuf:"bytes,13,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations applied to all KEDA components.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,14,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,14,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// KEDA's own Prometheus telemetry (operator + metrics-server scrape
 	// endpoints and optional ServiceMonitors). This is telemetry ABOUT KEDA —
@@ -265,7 +265,7 @@ func (x *KubernetesKedaSpec) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesKedaSpec) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesKedaSpec) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -363,7 +363,7 @@ type KubernetesKedaComponent struct {
 	// *
 	// Container resources. Empty = chart defaults (requests 100m/100Mi,
 	// limits 1/1000Mi).
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -405,7 +405,7 @@ func (x *KubernetesKedaComponent) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesKedaComponent) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesKedaComponent) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -432,7 +432,7 @@ type KubernetesKedaWebhooks struct {
 	Replicas *int32 `protobuf:"varint,3,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
 	// Container resources. Empty = chart defaults.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -488,7 +488,7 @@ func (x *KubernetesKedaWebhooks) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesKedaWebhooks) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesKedaWebhooks) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -892,7 +892,7 @@ var File_catalog_kubernetes_kuberneteskeda_v1alpha1_spec_proto protoreflect.File
 
 const file_catalog_kubernetes_kuberneteskeda_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"5catalog/kubernetes/kuberneteskeda/v1alpha1/spec.proto\x12.dev.planton.kubernetes.kuberneteskeda.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a,catalog/kubernetes/cert_manager_issuer.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xa2\v\n" +
+	"5catalog/kubernetes/kuberneteskeda/v1alpha1/spec.proto\x12.dev.planton.kubernetes.kuberneteskeda.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a,catalog/kubernetes/cert_manager_issuer.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xad\v\n" +
 	"\x12KubernetesKedaSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
@@ -908,8 +908,8 @@ const file_catalog_kubernetes_kuberneteskeda_v1alpha1_spec_proto_rawDesc = "" +
 	" \x01(\v2J.dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaCertificatesR\fcertificates\x12<\n" +
 	"\x0fhttp_timeout_ms\x18\v \x01(\x05B\x0f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x043000H\x01R\rhttpTimeoutMs\x88\x01\x01\x12.\n" +
 	"\x13priority_class_name\x18\f \x01(\tR\x11priorityClassName\x12y\n" +
-	"\rnode_selector\x18\r \x03(\v2T.dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaSpec.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x0e \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12h\n" +
+	"\rnode_selector\x18\r \x03(\v2T.dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaSpec.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x0e \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12h\n" +
 	"\n" +
 	"prometheus\x18\x0f \x01(\v2H.dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaPrometheusR\n" +
 	"prometheus\x12\x1f\n" +
@@ -926,17 +926,17 @@ const file_catalog_kubernetes_kuberneteskeda_v1alpha1_spec_proto_rawDesc = "" +
 	"\x1fspec.crds.keep_requires_install\x12qkeep_on_uninstall only applies when the release installs the CRDs — with install false there is nothing to keep\x1aq!(has(this.install) && this.install == false) || !(has(this.keep_on_uninstall) && this.keep_on_uninstall == true)B\n" +
 	"\n" +
 	"\b_installB\x14\n" +
-	"\x12_keep_on_uninstall\"\x9f\x01\n" +
+	"\x12_keep_on_uninstall\"\xb4\x01\n" +
 	"\x17KubernetesKedaComponent\x12-\n" +
-	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\v\n" +
-	"\t_replicas\"\xa6\x03\n" +
+	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\v\n" +
+	"\t_replicas\"\xbb\x03\n" +
 	"\x16KubernetesKedaWebhooks\x12'\n" +
 	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12\xbd\x01\n" +
 	"\x0efailure_policy\x18\x02 \x01(\tB\x90\x01\xbaH\x82\x01\xba\x01\x7f\n" +
 	"!spec.webhooks.failure_policy_enum\x120failure_policy must be either 'Ignore' or 'Fail'\x1a(this == '' || this in ['Ignore', 'Fail']\x8a\xa6\x1d\x06IgnoreH\x01R\rfailurePolicy\x88\x01\x01\x12-\n" +
-	"\breplicas\x18\x03 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x02R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x04 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\n" +
+	"\breplicas\x18\x03 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x02R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x04 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\n" +
 	"\n" +
 	"\b_enabledB\x11\n" +
 	"\x0f_failure_policyB\v\n" +
@@ -986,21 +986,21 @@ func file_catalog_kubernetes_kuberneteskeda_v1alpha1_spec_proto_rawDescGZIP() []
 
 var file_catalog_kubernetes_kuberneteskeda_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_catalog_kubernetes_kuberneteskeda_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesKedaSpec)(nil),                  // 0: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaSpec
-	(*KubernetesKedaCrds)(nil),                  // 1: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaCrds
-	(*KubernetesKedaComponent)(nil),             // 2: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaComponent
-	(*KubernetesKedaWebhooks)(nil),              // 3: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaWebhooks
-	(*KubernetesKedaPodIdentity)(nil),           // 4: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaPodIdentity
-	(*KubernetesKedaAwsIrsa)(nil),               // 5: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaAwsIrsa
-	(*KubernetesKedaAzureWorkloadIdentity)(nil), // 6: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaAzureWorkloadIdentity
-	(*KubernetesKedaGcpWorkloadIdentity)(nil),   // 7: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaGcpWorkloadIdentity
-	(*KubernetesKedaCertificates)(nil),          // 8: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaCertificates
-	(*KubernetesKedaPrometheus)(nil),            // 9: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaPrometheus
-	nil,                                         // 10: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaSpec.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),                 // 11: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.WorkloadToleration)(nil),       // 12: dev.planton.kubernetes.WorkloadToleration
-	(*kubernetes.ContainerResources)(nil),       // 13: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.CertManagerIssuerRef)(nil),     // 14: dev.planton.kubernetes.CertManagerIssuerRef
+	(*KubernetesKedaSpec)(nil),                                 // 0: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaSpec
+	(*KubernetesKedaCrds)(nil),                                 // 1: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaCrds
+	(*KubernetesKedaComponent)(nil),                            // 2: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaComponent
+	(*KubernetesKedaWebhooks)(nil),                             // 3: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaWebhooks
+	(*KubernetesKedaPodIdentity)(nil),                          // 4: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaPodIdentity
+	(*KubernetesKedaAwsIrsa)(nil),                              // 5: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaAwsIrsa
+	(*KubernetesKedaAzureWorkloadIdentity)(nil),                // 6: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaAzureWorkloadIdentity
+	(*KubernetesKedaGcpWorkloadIdentity)(nil),                  // 7: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaGcpWorkloadIdentity
+	(*KubernetesKedaCertificates)(nil),                         // 8: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaCertificates
+	(*KubernetesKedaPrometheus)(nil),                           // 9: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaPrometheus
+	nil,                                                        // 10: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaSpec.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),                                // 11: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 12: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 13: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.CertManagerIssuerRef)(nil),                    // 14: dev.planton.kubernetes.CertManagerIssuerRef
 }
 var file_catalog_kubernetes_kuberneteskeda_v1alpha1_spec_proto_depIdxs = []int32{
 	11, // 0: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -1011,10 +1011,10 @@ var file_catalog_kubernetes_kuberneteskeda_v1alpha1_spec_proto_depIdxs = []int32
 	4,  // 5: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaSpec.pod_identity:type_name -> dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaPodIdentity
 	8,  // 6: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaSpec.certificates:type_name -> dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaCertificates
 	10, // 7: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaSpec.node_selector:type_name -> dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaSpec.NodeSelectorEntry
-	12, // 8: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaSpec.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	12, // 8: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaSpec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	9,  // 9: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaSpec.prometheus:type_name -> dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaPrometheus
-	13, // 10: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaComponent.resources:type_name -> dev.planton.kubernetes.ContainerResources
-	13, // 11: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaWebhooks.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	13, // 10: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaComponent.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	13, // 11: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaWebhooks.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	5,  // 12: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaPodIdentity.aws_irsa:type_name -> dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaAwsIrsa
 	6,  // 13: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaPodIdentity.azure_workload_identity:type_name -> dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaAzureWorkloadIdentity
 	7,  // 14: dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaPodIdentity.gcp_workload_identity:type_name -> dev.planton.kubernetes.kuberneteskeda.v1alpha1.KubernetesKedaGcpWorkloadIdentity

@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesairflow.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -556,10 +555,10 @@ message KubernetesAirflowBundledRedis {
   string storage_class = 2;
 
   /**
-   * CPU/memory for the Redis container. Empty = the chart's defaults
+   * Resources for the Redis container. Empty = the chart's defaults
    * (no requests).
    */
-  dev.planton.kubernetes.ContainerResources resources = 3;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 3;
 }
 
 /**
@@ -764,10 +763,10 @@ message KubernetesAirflowGitSync {
   string known_hosts = 8;
 
   /**
-   * CPU/memory for the git-sync sidecar containers. Empty = the
+   * Resources for the git-sync sidecar containers. Empty = the
    * chart's defaults (no requests).
    */
-  dev.planton.kubernetes.ContainerResources resources = 9;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 9;
 
   option (buf.validate.message).cel = {
     id: "git_sync.ssh_key_needs_ssh_repo"
@@ -863,10 +862,10 @@ message KubernetesAirflowApiServer {
   ];
 
   /**
-   * CPU/memory for the API server container. Empty = the chart's
+   * Resources for the API server container. Empty = the chart's
    * defaults.
    */
-  dev.planton.kubernetes.ContainerResources resources = 2;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 2;
 }
 
 /**
@@ -884,10 +883,10 @@ message KubernetesAirflowScheduler {
   ];
 
   /**
-   * CPU/memory for the scheduler container. Empty = the chart's
+   * Resources for the scheduler container. Empty = the chart's
    * defaults.
    */
-  dev.planton.kubernetes.ContainerResources resources = 2;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 2;
 }
 
 /**
@@ -903,10 +902,10 @@ message KubernetesAirflowDagProcessor {
   ];
 
   /**
-   * CPU/memory for the DAG processor container. Empty = the chart's
+   * Resources for the DAG processor container. Empty = the chart's
    * defaults.
    */
-  dev.planton.kubernetes.ContainerResources resources = 2;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 2;
 }
 
 /**
@@ -939,10 +938,10 @@ message KubernetesAirflowTriggerer {
   ];
 
   /**
-   * CPU/memory for the triggerer container. Empty = the chart's
+   * Resources for the triggerer container. Empty = the chart's
    * defaults.
    */
-  dev.planton.kubernetes.ContainerResources resources = 4;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 4;
 }
 
 /**
@@ -959,11 +958,11 @@ message KubernetesAirflowWorkers {
   ];
 
   /**
-   * CPU/memory for the worker containers. Empty = the chart's
+   * Resources for the worker containers. Empty = the chart's
    * defaults (no requests — size these for production; every Celery
    * worker runs up to 16 tasks concurrently by default).
    */
-  dev.planton.kubernetes.ContainerResources resources = 2;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 2;
 
   /**
    * Persist worker-local task logs on a PVC per worker (the workers
@@ -1084,10 +1083,10 @@ message KubernetesAirflowPgBouncer {
   ];
 
   /**
-   * CPU/memory for the PgBouncer container. Empty = the chart's
+   * Resources for the PgBouncer container. Empty = the chart's
    * defaults.
    */
-  dev.planton.kubernetes.ContainerResources resources = 5;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 5;
 }
 
 /**
@@ -1335,7 +1334,7 @@ message KubernetesAirflowScheduling {
   /**
    * Tolerations for all Airflow pods.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 2;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
 }
 
 /**

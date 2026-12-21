@@ -82,18 +82,17 @@ variable "spec" {
     # `settings`) if the limit is tight.
     resources = optional(object({
       # The resource limits for the container.
-      # Specify the maximum amount of CPU and memory that the container can use.
-      limits = optional(object({
-        cpu    = optional(string, "")
-        memory = optional(string, "")
-      }))
+      # Maximum per resource name: cpu, memory, nvidia.com/gpu, ephemeral-storage, ...
+      limits = optional(map(string))
 
       # The resource requests for the container.
-      # Specify the minimum amount of CPU and memory that the container is guaranteed.
-      requests = optional(object({
-        cpu    = optional(string, "")
-        memory = optional(string, "")
-      }))
+      # Guaranteed minimum per resource name: cpu, memory, nvidia.com/gpu, ephemeral-storage, ...
+      requests = optional(map(string))
+      # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+      claims = optional(list(object({
+        name    = string
+        request = optional(string)
+      })))
     }))
 
     # Size of the persistent data volume for EACH host (e.g. "100Gi").
@@ -146,18 +145,17 @@ variable "spec" {
         # clusters. Empty = operator defaults.
         resources = optional(object({
           # The resource limits for the container.
-          # Specify the maximum amount of CPU and memory that the container can use.
-          limits = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
+          # Maximum per resource name: cpu, memory, nvidia.com/gpu, ephemeral-storage, ...
+          limits = optional(map(string))
 
           # The resource requests for the container.
-          # Specify the minimum amount of CPU and memory that the container is guaranteed.
-          requests = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
+          # Guaranteed minimum per resource name: cpu, memory, nvidia.com/gpu, ephemeral-storage, ...
+          requests = optional(map(string))
+          # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+          claims = optional(list(object({
+            name    = string
+            request = optional(string)
+          })))
         }))
 
         # Persistent volume per Keeper pod for the coordination log and
@@ -332,22 +330,22 @@ variable "spec" {
     # Tolerations for every ClickHouse host pod.
     tolerations = optional(list(object({
       # Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-      key = optional(string, "")
+      key = optional(string)
 
       # How key/value match: "Equal" (default — value must match too) or "Exists"
       # (key presence alone matches).
-      operator = optional(string, "")
+      operator = optional(string)
 
       # Taint value to match when operator is "Equal".
-      value = optional(string, "")
+      value = optional(string)
 
       # Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
       # "NoExecute". Empty tolerates all effects for the key.
-      effect = optional(string, "")
+      effect = optional(string)
 
       # For "NoExecute" taints only: how many seconds already-running pods stay bound
       # after the taint appears. Unset means tolerate forever.
-      toleration_seconds = optional(number)
+      tolerationSeconds = optional(number)
     })), [])
 
     # Annotations for the cluster-wide client Service `clickhouse-<name>`

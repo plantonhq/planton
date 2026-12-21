@@ -335,9 +335,9 @@ type KubernetesArgoWorkflowsController struct {
 	// do not share the workload.
 	Replicas *int32 `protobuf:"varint,1,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// CPU and memory for the controller container. Empty = no
+	// Resources for the controller container. Empty = no
 	// requests/limits (the chart default).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Additional namespaces workflows will run in. The chart creates the
 	// runner ServiceAccount + Role/RoleBinding in each listed namespace
@@ -402,7 +402,7 @@ func (x *KubernetesArgoWorkflowsController) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesArgoWorkflowsController) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesArgoWorkflowsController) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -450,9 +450,9 @@ type KubernetesArgoWorkflowsServer struct {
 	// Number of server replicas. Empty = 1.
 	Replicas *int32 `protobuf:"varint,2,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// CPU and memory for the server container. Empty = no requests/limits
+	// Resources for the server container. Empty = no requests/limits
 	// (the chart default).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Authentication modes the server accepts. Empty = ["client"] (the
 	// application default): callers present a Kubernetes bearer token
@@ -523,7 +523,7 @@ func (x *KubernetesArgoWorkflowsServer) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesArgoWorkflowsServer) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesArgoWorkflowsServer) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1418,7 +1418,7 @@ type KubernetesArgoWorkflowsScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the controller and server pods.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Priority class name for the controller and server pods.
 	PriorityClassName string `protobuf:"bytes,3,opt,name=priority_class_name,json=priorityClassName,proto3" json:"priority_class_name,omitempty"`
@@ -1463,7 +1463,7 @@ func (x *KubernetesArgoWorkflowsScheduling) GetNodeSelector() map[string]string 
 	return nil
 }
 
-func (x *KubernetesArgoWorkflowsScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesArgoWorkflowsScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -1481,7 +1481,7 @@ var File_catalog_kubernetes_kubernetesargoworkflows_v1alpha1_spec_proto protoref
 
 const file_catalog_kubernetes_kubernetesargoworkflows_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	">catalog/kubernetes/kubernetesargoworkflows/v1alpha1/spec.proto\x127dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x99\v\n" +
+	">catalog/kubernetes/kubernetesargoworkflows/v1alpha1/spec.proto\x127dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x99\v\n" +
 	"\x1bKubernetesArgoWorkflowsSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
@@ -1505,10 +1505,10 @@ const file_catalog_kubernetes_kubernetesargoworkflows_v1alpha1_spec_proto_rawDes
 	"\vhelm_values\x18\x0e \x01(\tR\n" +
 	"helmValuesB\x10\n" +
 	"\x0e_chart_versionB\x1b\n" +
-	"\x19_workflow_service_account\"\x98\x03\n" +
+	"\x19_workflow_service_account\"\xad\x03\n" +
 	"!KubernetesArgoWorkflowsController\x12-\n" +
-	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12/\n" +
+	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12/\n" +
 	"\x13workflow_namespaces\x18\x03 \x03(\tR\x12workflowNamespaces\x12\x1f\n" +
 	"\vinstance_id\x18\x04 \x01(\tR\n" +
 	"instanceId\x12.\n" +
@@ -1516,11 +1516,11 @@ const file_catalog_kubernetes_kubernetesargoworkflows_v1alpha1_spec_proto_rawDes
 	"\x15namespace_parallelism\x18\x06 \x01(\x05B\a\xbaH\x04\x1a\x02(\x01H\x02R\x14namespaceParallelism\x88\x01\x01B\v\n" +
 	"\t_replicasB\x0e\n" +
 	"\f_parallelismB\x18\n" +
-	"\x16_namespace_parallelism\"\xd1\x02\n" +
+	"\x16_namespace_parallelism\"\xe6\x02\n" +
 	"\x1dKubernetesArgoWorkflowsServer\x12'\n" +
 	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12-\n" +
-	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x03 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12@\n" +
+	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x03 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12@\n" +
 	"\n" +
 	"auth_modes\x18\x04 \x03(\tB!\xbaH\x1e\x92\x01\x1b\x18\x01\"\x17r\x15R\x06serverR\x06clientR\x03ssoR\tauthModes\x12\x16\n" +
 	"\x06secure\x18\x05 \x01(\bR\x06secure\x12\x1b\n" +
@@ -1592,10 +1592,10 @@ const file_catalog_kubernetes_kubernetesargoworkflows_v1alpha1_spec_proto_rawDes
 	"\x1cKubernetesArgoWorkflowsImage\x12\x1a\n" +
 	"\bregistry\x18\x01 \x01(\tR\bregistry\x12\x10\n" +
 	"\x03tag\x18\x02 \x01(\tR\x03tag\x12(\n" +
-	"\x10pull_secret_name\x18\x03 \x01(\tR\x0epullSecretName\"\xf6\x02\n" +
+	"\x10pull_secret_name\x18\x03 \x01(\tR\x0epullSecretName\"\x81\x03\n" +
 	"!KubernetesArgoWorkflowsScheduling\x12\x91\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2l.dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12.\n" +
+	"\rnode_selector\x18\x01 \x03(\v2l.dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12.\n" +
 	"\x13priority_class_name\x18\x03 \x01(\tR\x11priorityClassName\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -1636,10 +1636,10 @@ var file_catalog_kubernetes_kubernetesargoworkflows_v1alpha1_spec_proto_goTypes 
 	(*KubernetesArgoWorkflowsCrds)(nil),                // 12: dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsCrds
 	(*KubernetesArgoWorkflowsImage)(nil),               // 13: dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsImage
 	(*KubernetesArgoWorkflowsScheduling)(nil),          // 14: dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsScheduling
-	nil,                                   // 15: dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),           // 16: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil), // 17: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil), // 18: dev.planton.kubernetes.WorkloadToleration
+	nil,                         // 15: dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil), // 16: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 17: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 18: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesargoworkflows_v1alpha1_spec_proto_depIdxs = []int32{
 	16, // 0: dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -1651,8 +1651,8 @@ var file_catalog_kubernetes_kubernetesargoworkflows_v1alpha1_spec_proto_depIdxs 
 	12, // 6: dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsSpec.crds:type_name -> dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsCrds
 	13, // 7: dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsSpec.image:type_name -> dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsImage
 	14, // 8: dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsSpec.scheduling:type_name -> dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsScheduling
-	17, // 9: dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsController.resources:type_name -> dev.planton.kubernetes.ContainerResources
-	17, // 10: dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsServer.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	17, // 9: dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsController.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	17, // 10: dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsServer.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	5,  // 11: dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsArtifactRepository.s3:type_name -> dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsArtifactS3
 	7,  // 12: dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsArtifactRepository.gcs:type_name -> dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsArtifactGcs
 	8,  // 13: dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsArtifactRepository.azure:type_name -> dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsArtifactAzure
@@ -1664,7 +1664,7 @@ var file_catalog_kubernetes_kubernetesargoworkflows_v1alpha1_spec_proto_depIdxs 
 	10, // 19: dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsArchive.credentials_secret:type_name -> dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsArchiveCredentials
 	16, // 20: dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsArchiveCredentials.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	15, // 21: dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsScheduling.NodeSelectorEntry
-	18, // 22: dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	18, // 22: dev.planton.kubernetes.kubernetesargoworkflows.v1alpha1.KubernetesArgoWorkflowsScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	23, // [23:23] is the sub-list for method output_type
 	23, // [23:23] is the sub-list for method input_type
 	23, // [23:23] is the sub-list for extension type_name

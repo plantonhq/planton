@@ -58,23 +58,21 @@ variable "spec" {
     admission_controller = optional(object({
       replicas = optional(number)
       resources = optional(object({
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       scheduling = optional(object({
         node_selector = optional(map(string), {})
         tolerations = optional(list(object({
-          key                = optional(string, "")
-          operator           = optional(string, "")
-          value              = optional(string, "")
-          effect             = optional(string, "")
-          toleration_seconds = optional(number)
+          key               = optional(string)
+          operator          = optional(string)
+          value             = optional(string)
+          effect            = optional(string)
+          tolerationSeconds = optional(number)
         })), [])
       }))
       autoscaling = optional(object({
@@ -87,23 +85,21 @@ variable "spec" {
       enabled  = optional(bool)
       replicas = optional(number)
       resources = optional(object({
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       scheduling = optional(object({
         node_selector = optional(map(string), {})
         tolerations = optional(list(object({
-          key                = optional(string, "")
-          operator           = optional(string, "")
-          value              = optional(string, "")
-          effect             = optional(string, "")
-          toleration_seconds = optional(number)
+          key               = optional(string)
+          operator          = optional(string)
+          value             = optional(string)
+          effect            = optional(string)
+          tolerationSeconds = optional(number)
         })), [])
       }))
     }))
@@ -111,23 +107,21 @@ variable "spec" {
       enabled  = optional(bool)
       replicas = optional(number)
       resources = optional(object({
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       scheduling = optional(object({
         node_selector = optional(map(string), {})
         tolerations = optional(list(object({
-          key                = optional(string, "")
-          operator           = optional(string, "")
-          value              = optional(string, "")
-          effect             = optional(string, "")
-          toleration_seconds = optional(number)
+          key               = optional(string)
+          operator          = optional(string)
+          value             = optional(string)
+          effect            = optional(string)
+          tolerationSeconds = optional(number)
         })), [])
       }))
     }))
@@ -135,23 +129,21 @@ variable "spec" {
       enabled  = optional(bool)
       replicas = optional(number)
       resources = optional(object({
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       scheduling = optional(object({
         node_selector = optional(map(string), {})
         tolerations = optional(list(object({
-          key                = optional(string, "")
-          operator           = optional(string, "")
-          value              = optional(string, "")
-          effect             = optional(string, "")
-          toleration_seconds = optional(number)
+          key               = optional(string)
+          operator          = optional(string)
+          value             = optional(string)
+          effect            = optional(string)
+          tolerationSeconds = optional(number)
         })), [])
       }))
     }))

@@ -3,8 +3,8 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesrabbitmqoperator.v1alpha1;
 
 import "buf/validate/validate.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
 import "shared/options/options.proto";
 
 /**
@@ -99,7 +99,7 @@ message KubernetesRabbitMqOperatorSpec {
    * Operator container resources. Empty = the release manifest's
    * defaults (200m CPU / 500Mi memory for both requests and limits).
    */
-  dev.planton.kubernetes.ContainerResources resources = 5;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 5;
 
   /**
    * Node selector for the operator pod.
@@ -109,7 +109,7 @@ message KubernetesRabbitMqOperatorSpec {
   /**
    * Tolerations for the operator pod.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 7;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 7;
 
   /**
    * Names of image-pull secrets (in the rabbitmq-system namespace)

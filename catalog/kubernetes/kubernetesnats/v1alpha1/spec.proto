@@ -3,8 +3,8 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesnats.v1alpha1;
 
 import "buf/validate/validate.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -153,7 +153,7 @@ message KubernetesNatsSpec {
    * memory store, set a memory limit comfortably above
    * `memory_store_max_size`.
    */
-  dev.planton.kubernetes.ContainerResources resources = 13;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 13;
 
   /**
    * The client Service's exposure shape. Empty = ClusterIP (in-cluster
@@ -538,7 +538,7 @@ message KubernetesNatsScheduling {
   /**
    * Tolerations for the server pods.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 2;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
 }
 
 /**

@@ -199,10 +199,10 @@ locals {
   }
 
   # ---- sizing ------------------------------------------------------------------
-  # Each component's resources, only the quantities the manifest set: the
-  # operator merges every declared quantity over its own measured default, so
-  # an unset one must stay absent rather than arrive empty. Twin of the Pulumi
-  # module's resourcesMap.
+  # Each component's resources in Kubernetes' own keys, only the quantities
+  # the manifest set: the operator merges every declared quantity over its own
+  # measured default, so an unset one must stay absent rather than arrive
+  # empty. Twin of the Pulumi module's resourcesMap.
   sizing_declared = {
     control_plane     = try(var.spec.control_plane.resources, null)
     console           = try(var.spec.console.resources, null)
@@ -219,16 +219,9 @@ locals {
     temporal_matching = try(var.spec.temporal.matching.resources, null)
     temporal_worker   = try(var.spec.temporal.worker.resources, null)
   }
-  sizing_halves = {
-    for name, r in local.sizing_declared : name => {
-      for half, cm in { requests = try(r.requests, null), limits = try(r.limits, null) } : half => {
-        for q, val in { cpu = try(cm.cpu, ""), memory = try(cm.memory, "") } : q => val if val != ""
-      }
-    }
-  }
   sizing = {
-    for name, halves in local.sizing_halves : name => {
-      for half, quantities in halves : half => quantities if length(quantities) > 0
+    for name, r in local.sizing_declared : name => r == null ? {} : {
+      for k, v in r : k => v if v != null && length(v) > 0
     }
   }
   temporal_body = {
@@ -372,17 +365,9 @@ locals {
   build_scheduling = {
     for k, v in {
       nodeSelector = length(try(var.spec.build.scheduling.node_selector, {})) > 0 ? var.spec.build.scheduling.node_selector : null
-      tolerations = length(try(var.spec.build.scheduling.tolerations, [])) > 0 ? [
-        for t in var.spec.build.scheduling.tolerations : {
-          for tk, tv in {
-            key               = t.key != "" ? t.key : null
-            operator          = t.operator != "" ? t.operator : null
-            value             = t.value != "" ? t.value : null
-            effect            = t.effect != "" ? t.effect : null
-            tolerationSeconds = try(t.toleration_seconds, null)
-          } : tk => tv if tv != null
-        }
-      ] : null
+      tolerations = length(try(var.spec.build.scheduling.tolerations, [])) == 0 ? null : [
+        for t in var.spec.build.scheduling.tolerations : { for tk, tv in t : tk => tv if tv != null && tv != "" }
+      ]
     } : k => v if v != null
   }
   build_body = {

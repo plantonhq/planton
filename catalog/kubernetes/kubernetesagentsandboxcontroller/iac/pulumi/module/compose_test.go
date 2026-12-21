@@ -14,8 +14,8 @@ import (
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
 )
 
-// The composition is pinned here against upstream's own v1.0.7 files,
-// copied verbatim into testdata/v1.0.7 (the release assets without their
+// The composition is pinned here against upstream's own v1.0.15 files,
+// copied verbatim into testdata/v1.0.15 (the release assets without their
 // resource definitions, which the kept-CRD primitive applies, and the
 // router's deployment files). TestFixturesAreThePinnedRelease proves the
 // copies still equal what upstream serves. The pins: an empty spec installs
@@ -93,6 +93,7 @@ func secretKeyOf(name, key string) *v1.KubernetesAgentSandboxControllerSecretKey
 }
 
 func i32(i int32) *int32     { return &i }
+func i64(i int64) *int64     { return &i }
 func b(v bool) *bool         { return &v }
 func sp(v string) *string    { return &v }
 func f64(f float64) *float64 { return &f }
@@ -162,7 +163,7 @@ func TestEmptySpecInstallsUpstreamAsPublished(t *testing.T) {
 	if !reflect.DeepEqual(stringList(container["args"]), []string{"--leader-elect=true"}) {
 		t.Fatalf("an empty spec must keep upstream's arguments: %v", container["args"])
 	}
-	if container["image"] != "registry.k8s.io/agent-sandbox/agent-sandbox-controller:v1.0.7" {
+	if container["image"] != "registry.k8s.io/agent-sandbox/agent-sandbox-controller:v1.0.15" {
 		t.Fatalf("image: %v", container["image"])
 	}
 	if lookup(container, "readinessProbe", "httpGet", "path") != "/readyz" || lookup(container, "livenessProbe", "httpGet", "path") != "/healthz" {
@@ -223,11 +224,12 @@ func fullSpec() *v1.KubernetesAgentSandboxControllerSpec {
 			Template: &v1.KubernetesAgentSandboxControllerTemplateSettings{ConcurrentWorkers: i32(2)},
 		},
 		Controller: &v1.KubernetesAgentSandboxControllerManager{
-			Replicas:       i32(2),
-			Resources:      &kubernetes.ContainerResources{Requests: &kubernetes.CpuMemory{Cpu: "100m", Memory: "128Mi"}},
-			NodeSelector:   map[string]string{"role": "platform"},
-			Tolerations:    []*kubernetes.WorkloadToleration{{Key: "platform", Operator: "Exists", Effect: "NoSchedule"}},
-			LeaderElection: &v1.KubernetesAgentSandboxControllerLeaderElection{Namespace: "agent-sandbox-system"},
+			Replicas:        i32(2),
+			Resources:       &kubernetes.KubernetesCoreV1ApiResourceRequirements{Requests: map[string]string{"cpu": "100m", "memory": "128Mi", "ephemeral-storage": "1Gi"}},
+			NodeSelector:    map[string]string{"role": "platform"},
+			Tolerations:     []*kubernetes.KubernetesCoreV1ApiToleration{{Key: "platform", Operator: sp("Exists"), Effect: sp("NoSchedule")}},
+			LeaderElection:  &v1.KubernetesAgentSandboxControllerLeaderElection{Namespace: "agent-sandbox-system"},
+			WatchNamespaces: []string{"team-a", "team-b"},
 			Metrics: &v1.KubernetesAgentSandboxControllerMetrics{
 				Port: i32(8443), RestClientMetricsEnabled: b(false),
 				Tls: &v1.KubernetesAgentSandboxControllerMetricsTls{
@@ -249,9 +251,13 @@ func fullSpec() *v1.KubernetesAgentSandboxControllerSpec {
 			},
 		},
 		Router: &v1.KubernetesAgentSandboxControllerRouter{
-			Image:        &kubernetes.ContainerImage{Repo: "mirror.example.com/custom-router", Tag: "v1.0.7-patched", PullSecretName: "router-pull"},
+			Image:        &kubernetes.ContainerImage{Repo: "mirror.example.com/custom-router", Tag: "v1.0.15-patched", PullSecretName: "router-pull"},
 			Replicas:     i32(3),
 			MinAvailable: i32(2),
+			Resources:    &kubernetes.KubernetesCoreV1ApiResourceRequirements{Limits: map[string]string{"memory": "2Gi"}},
+			Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{
+				{Key: "node.kubernetes.io/unreachable", Operator: sp("Exists"), Effect: sp("NoExecute"), TolerationSeconds: i64(30)},
+			},
 			Authorization: &v1.KubernetesAgentSandboxControllerRouterAuthorization{
 				Mode: &v1.KubernetesAgentSandboxControllerRouterAuthorization_ScopedToken{ScopedToken: &v1.KubernetesAgentSandboxControllerRouterScopedToken{
 					V1Secret: secretKeyOf("router-hmac", "secret"), VerificationKeys: secretKeyOf("router-keys", "keys.json"), V1AcceptUntil: "2026-12-31T00:00:00Z",
@@ -264,12 +270,14 @@ func fullSpec() *v1.KubernetesAgentSandboxControllerSpec {
 			Tls: &v1.KubernetesAgentSandboxControllerRouterTls{
 				CertificateSecret: literal("router-tls"), HttpEnabled: b(false),
 				MtlsMode: v1.KubernetesAgentSandboxControllerRouterTls_required, ClientCa: secretKeyOf("router-tls", "ca.crt"),
-				MinVersion: v1.KubernetesAgentSandboxControllerTlsVersion_tls13,
+				MinVersion: v1.KubernetesAgentSandboxControllerTlsVersion_tls13, MetricsEnabled: true,
 			},
 			Proxy: &v1.KubernetesAgentSandboxControllerRouterProxy{
 				Timeout: sp("10m"), ResponseHeaderTimeout: sp("1m"), ShutdownTimeout: sp("0s"), MaxRequestBodyBytes: 10485760,
 				AllowLoopbackPodIp: true, PathRoutingPrefix: "/sandboxes", UpstreamMaxRetries: i32(0),
 				UpstreamRetryInitialDelay: sp("100ms"), UpstreamRetryMaxDelay: sp("2s"),
+				GrpcTimeout: sp("5m"), PathRoutingPreservePrefix: true, PathRoutingRewriteResponses: b(false),
+				GrpcWebAllowedOrigins: []string{"https://app.example.com", "https://ide.example.com"},
 			},
 			Cache:            &v1.KubernetesAgentSandboxControllerRouterCache{Namespace: "sandboxes"},
 			Telemetry:        &v1.KubernetesAgentSandboxControllerRouterTelemetry{OtlpEndpoint: "http://otel-collector.observability:4317", MetricsEnabled: b(false)},
@@ -290,6 +298,7 @@ func TestEveryControllerSettingReachesItsArgument(t *testing.T) {
 		"--leader-elect=true",
 		"--extensions",
 		"--leader-election-namespace=agent-sandbox-system",
+		"--namespace=team-a,team-b",
 		"--metrics-bind-address=:8443",
 		"--enable-rest-client-metrics=false",
 		"--metrics-secure-serving=true",
@@ -330,7 +339,7 @@ func TestEveryControllerSettingReachesItsArgument(t *testing.T) {
 	if got := stringList(container["args"]); !reflect.DeepEqual(got, want) {
 		t.Fatalf("controller arguments:\nwant %s\ngot  %s", asJSON(want), asJSON(got))
 	}
-	if container["image"] != "mirror.example.com/k8s/agent-sandbox/agent-sandbox-controller:v1.0.7" {
+	if container["image"] != "mirror.example.com/k8s/agent-sandbox/agent-sandbox-controller:v1.0.15" {
 		t.Fatalf("the mirror must move the controller image: %v", container["image"])
 	}
 	env := asJSON(container["env"])
@@ -348,8 +357,16 @@ func TestEveryControllerSettingReachesItsArgument(t *testing.T) {
 	}
 	deployment := byID(c)["apps/v1//Deployment//agent-sandbox-controller//agent-sandbox-system"]
 	podSpec := lookup(deployment, "spec", "template", "spec").(map[string]interface{})
-	if lookup(deployment, "spec", "replicas") != int64(2) || podSpec["nodeSelector"] == nil || podSpec["tolerations"] == nil {
+	if lookup(deployment, "spec", "replicas") != int64(2) || podSpec["nodeSelector"] == nil {
 		t.Errorf("replicas and placement must reach the Deployment: %s", asJSON(deployment))
+	}
+	// Kubernetes' own ResourceRequirements and Toleration reach the pod in
+	// Kubernetes' keys, any resource name included, unset keys left out.
+	if got, want := asJSON(container["resources"]), asJSON(document{"requests": document{"cpu": "100m", "memory": "128Mi", "ephemeral-storage": "1Gi"}}); got != want {
+		t.Errorf("controller resources:\nwant %s\ngot  %s", want, got)
+	}
+	if got, want := asJSON(podSpec["tolerations"]), asJSON([]interface{}{document{"key": "platform", "operator": "Exists", "effect": "NoSchedule"}}); got != want {
+		t.Errorf("controller tolerations:\nwant %s\ngot  %s", want, got)
 	}
 	if asJSON(podSpec["imagePullSecrets"]) != asJSON([]interface{}{document{"name": "mirror-pull"}}) {
 		t.Errorf("pull secrets: %s", asJSON(podSpec["imagePullSecrets"]))
@@ -374,14 +391,18 @@ func TestEveryRouterSettingReachesItsArgumentPortMountAndRule(t *testing.T) {
 		"--https-bind-address=:8443",
 		"--tls-cert-file=/etc/sandbox-router/tls/tls.crt",
 		"--tls-key-file=/etc/sandbox-router/tls/tls.key",
+		"--metrics-secure-serving=true",
 		"--mtls-mode=required",
 		"--tls-client-ca-file=/etc/sandbox-router/client-ca/ca.crt",
 		"--tls-min-version=VersionTLS13",
 		"--response-header-timeout=1m",
+		"--grpc-proxy-timeout=5m",
 		"--shutdown-timeout=0s",
 		"--max-request-body-bytes=10485760",
 		"--allow-loopback-pod-ip=true",
 		"--path-routing-prefix=/sandboxes",
+		"--path-routing-preserve-prefix=true",
+		"--path-routing-rewrite-responses=false",
 		"--upstream-retry-initial-delay=100ms",
 		"--upstream-retry-max-delay=2s",
 		"--enable-tracing=true",
@@ -396,12 +417,13 @@ func TestEveryRouterSettingReachesItsArgumentPortMountAndRule(t *testing.T) {
 		"--authz-cookie-samesite=strict",
 		"--authz-cookie-allowed-origins=https://ide.example.com",
 		"--authz-trust-forwarded-proto=true",
+		"--grpc-web-allowed-origins=https://app.example.com,https://ide.example.com",
 		"--cache-namespace=sandboxes",
 	}
 	if got := stringList(container["args"]); !reflect.DeepEqual(got, want) {
 		t.Fatalf("router arguments:\nwant %s\ngot  %s", asJSON(want), asJSON(got))
 	}
-	if container["image"] != "mirror.example.com/custom-router:v1.0.7-patched" {
+	if container["image"] != "mirror.example.com/custom-router:v1.0.15-patched" {
 		t.Fatalf("an image override wins over the mirror: %v", container["image"])
 	}
 	if got := asJSON(container["ports"]); !strings.Contains(got, `"proxy-tls"`) || strings.Contains(got, `"name": "proxy"`) {
@@ -422,6 +444,20 @@ func TestEveryRouterSettingReachesItsArgumentPortMountAndRule(t *testing.T) {
 	}
 	if lookup(deployment, "spec", "replicas") != int64(3) || lookup(deployment, "metadata", "labels", "planton.ai/kind") != "KubernetesAgentSandboxController" {
 		t.Error("router replicas and ownership label")
+	}
+	if got, want := asJSON(container["resources"]), asJSON(document{"limits": document{"memory": "2Gi"}}); got != want {
+		t.Errorf("router resources replace upstream's:\nwant %s\ngot  %s", want, got)
+	}
+	if got, want := asJSON(lookup(deployment, "spec", "template", "spec", "tolerations")), asJSON([]interface{}{document{"key": "node.kubernetes.io/unreachable", "operator": "Exists", "effect": "NoExecute", "tolerationSeconds": 30}}); got != want {
+		t.Errorf("router tolerations:\nwant %s\ngot  %s", want, got)
+	}
+	if lookup(deployment, "spec", "template", "metadata", "annotations", vars.RouterMetricsSchemeAnnotation) != "https" {
+		t.Error("metrics served over TLS must tell annotation-driven scrapers to use HTTPS")
+	}
+	// Upstream's projected API token stays mounted beside the module's own
+	// Secret mounts.
+	if !strings.Contains(mounts, "/var/run/secrets/kubernetes.io/serviceaccount") || !strings.Contains(asJSON(lookup(deployment, "spec", "template", "spec", "volumes")), `"kubernetes-api-access"`) {
+		t.Errorf("upstream's bounded API token must stay mounted: %s", mounts)
 	}
 
 	service := byID(c)["v1//Service//sandbox-router-svc//agent-sandbox-system"]
@@ -446,20 +482,26 @@ func TestEveryRouterSettingReachesItsArgumentPortMountAndRule(t *testing.T) {
 	}
 	upstreamPolicy, _ := splitDocuments(fixture(t, "router/networkpolicy.yaml"))
 	upstreamEgress := lookup(upstreamPolicy[0], "spec", "egress").([]interface{})
-	for _, i := range []int{0, 2} {
+	if got, want := asJSON(lookup(egress[1].(map[string]interface{}), "to")), asJSON(lookup(upstreamEgress[1].(map[string]interface{}), "to")); got != want {
+		t.Errorf("the sandbox egress rule must keep upstream's peer, sandbox pods only: %s", got)
+	}
+	for _, i := range []int{0, 2, 3} {
 		if asJSON(egress[i]) != asJSON(upstreamEgress[i]) {
 			t.Errorf("egress rule %d is not the module's to change", i)
 		}
 	}
-	// The API-server rule keeps upstream's ports and has no peer: a pod
-	// selector cannot name an API server on a node or a load balancer, and a
-	// router that cannot reach the API never syncs its pod cache.
-	apiRule := egress[3].(map[string]interface{})
-	if _, hasPeer := apiRule["to"]; hasPeer {
-		t.Errorf("the API-server egress rule must have no peer: %s", asJSON(apiRule))
-	}
-	if asJSON(apiRule["ports"]) != asJSON(upstreamEgress[3].(map[string]interface{})["ports"]) {
-		t.Errorf("the API-server egress rule must keep upstream's ports: %s", asJSON(apiRule["ports"]))
+}
+
+func TestRouterPolicyKeepsUpstreamsSandboxRuleWhenNoPortsAreListed(t *testing.T) {
+	_, c := composeSpec(t, &v1.KubernetesAgentSandboxControllerSpec{Router: &v1.KubernetesAgentSandboxControllerRouter{
+		Authorization: &v1.KubernetesAgentSandboxControllerRouterAuthorization{Mode: &v1.KubernetesAgentSandboxControllerRouterAuthorization_AllowAll{AllowAll: &v1.KubernetesAgentSandboxControllerRouterAllowAll{}}},
+	}})
+	np := byID(c)["networking.k8s.io/v1//NetworkPolicy//sandbox-router//agent-sandbox-system"]
+	upstreamPolicy, _ := splitDocuments(fixture(t, "router/networkpolicy.yaml"))
+	// Every port to sandbox pods (callers pick the port per request), DNS and
+	// the API server's ports to any destination: all upstream's own.
+	if got, want := asJSON(lookup(np, "spec", "egress")), asJSON(lookup(upstreamPolicy[0], "spec", "egress")); got != want {
+		t.Errorf("with no sandbox ports listed the egress rules are upstream's:\nwant %s\ngot  %s", want, got)
 	}
 }
 
@@ -492,7 +534,7 @@ func TestRouterFilesFollowTheSettings(t *testing.T) {
 	if !reflect.DeepEqual(container["args"], upstreamContainer["args"]) {
 		t.Fatalf("a router with defaults keeps upstream's arguments:\n%s", asJSON(container["args"]))
 	}
-	if container["image"] != "registry.k8s.io/agent-sandbox/sandbox-router-go:v1.0.7" {
+	if container["image"] != "registry.k8s.io/agent-sandbox/sandbox-router-go:v1.0.15" {
 		t.Fatalf("the router image is pinned to the release, never :latest: %v", container["image"])
 	}
 }
@@ -538,17 +580,18 @@ func TestTerraformTwinPinsTheSameRelease(t *testing.T) {
 	}
 	locals := string(raw)
 	for name, value := range map[string]string{
-		"release":                    vars.Release,
-		"bundle_name":                vars.BundleName,
-		"namespace":                  vars.Namespace,
-		"upstream_registry":          vars.UpstreamRegistry,
-		"router_image_repo":          vars.RouterImageRepo,
-		"config_checksum_annotation": vars.ConfigChecksumAnnotation,
-		"metrics_tls_mount_path":     vars.MetricsTLSMountPath,
-		"router_tls_mount":           vars.RouterTLSMountPath,
-		"router_client_ca_mount":     vars.RouterClientCAMountPath,
-		"router_scoped_v1_mount":     vars.RouterScopedTokenV1Mount,
-		"router_scoped_v2_mount":     vars.RouterScopedTokenV2Mount,
+		"release":                          vars.Release,
+		"bundle_name":                      vars.BundleName,
+		"namespace":                        vars.Namespace,
+		"upstream_registry":                vars.UpstreamRegistry,
+		"router_image_repo":                vars.RouterImageRepo,
+		"config_checksum_annotation":       vars.ConfigChecksumAnnotation,
+		"metrics_tls_mount_path":           vars.MetricsTLSMountPath,
+		"router_tls_mount":                 vars.RouterTLSMountPath,
+		"router_client_ca_mount":           vars.RouterClientCAMountPath,
+		"router_scoped_v1_mount":           vars.RouterScopedTokenV1Mount,
+		"router_scoped_v2_mount":           vars.RouterScopedTokenV2Mount,
+		"router_metrics_scheme_annotation": vars.RouterMetricsSchemeAnnotation,
 	} {
 		found := false
 		for _, line := range strings.Split(locals, "\n") {
@@ -564,7 +607,7 @@ func TestTerraformTwinPinsTheSameRelease(t *testing.T) {
 	}
 }
 
-// TestFixturesAreThePinnedRelease proves testdata/v1.0.7 still equals what
+// TestFixturesAreThePinnedRelease proves testdata/v1.0.15 still equals what
 // upstream serves at the pin, so the hermetic tests above test the real
 // install. It fetches from GitHub, so it runs when asked:
 // AGENT_SANDBOX_UPSTREAM_PIN=1.

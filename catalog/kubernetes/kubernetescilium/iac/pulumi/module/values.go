@@ -4,6 +4,7 @@ import (
 	"strconv"
 
 	"github.com/pkg/errors"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -195,13 +196,17 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if o.Replicas != nil {
 			operatorValues["replicas"] = o.GetReplicas()
 		}
-		if r := resourcesMap(o.GetResources()); r != nil {
+		if r, err := specprojection.KubernetesValue(o.GetResources()); err != nil {
+			return nil, errors.Wrap(err, "render o resources")
+		} else if r != nil {
 			operatorValues["resources"] = r
 		}
 	}
 
 	// Top-level resources = the agent container (the cilium DaemonSet).
-	if r := resourcesMap(spec.GetAgentResources()); r != nil {
+	if r, err := specprojection.KubernetesValue(spec.GetAgentResources()); err != nil {
+		return nil, errors.Wrap(err, "render spec agentresources")
+	} else if r != nil {
 		values["resources"] = r
 	}
 

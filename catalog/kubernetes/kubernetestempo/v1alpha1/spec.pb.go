@@ -192,10 +192,10 @@ type KubernetesTempoSpec struct {
 	// metrics) and remote-write them to a Prometheus. Off by default.
 	MetricsGenerator *KubernetesTempoMetricsGenerator `protobuf:"bytes,12,opt,name=metrics_generator,json=metricsGenerator,proto3" json:"metrics_generator,omitempty"`
 	// *
-	// CPU and memory for the Tempo container. Empty = no requests/limits
-	// (the chart default). Memory scales with ingest volume and block
-	// size.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,13,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resources for the Tempo container (cpu, memory, or any other
+	// resource Kubernetes takes). Empty = no requests/limits (the chart
+	// default). Memory scales with ingest volume and block size.
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,13,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Deploy the tempo-query sidecar (the Jaeger-UI-compatible query
 	// frontend on port 16686). Default false — Grafana is the query
@@ -351,7 +351,7 @@ func (x *KubernetesTempoSpec) GetMetricsGenerator() *KubernetesTempoMetricsGener
 	return nil
 }
 
-func (x *KubernetesTempoSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesTempoSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1202,7 +1202,7 @@ type KubernetesTempoScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the Tempo pods.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Priority class name for the Tempo pods.
 	PriorityClassName string `protobuf:"bytes,3,opt,name=priority_class_name,json=priorityClassName,proto3" json:"priority_class_name,omitempty"`
@@ -1247,7 +1247,7 @@ func (x *KubernetesTempoScheduling) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesTempoScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesTempoScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -1265,7 +1265,7 @@ var File_catalog_kubernetes_kubernetestempo_v1alpha1_spec_proto protoreflect.Fil
 
 const file_catalog_kubernetes_kubernetestempo_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"6catalog/kubernetes/kubernetestempo/v1alpha1/spec.proto\x12/dev.planton.kubernetes.kubernetestempo.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xee\x10\n" +
+	"6catalog/kubernetes/kubernetestempo/v1alpha1/spec.proto\x12/dev.planton.kubernetes.kubernetestempo.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x83\x11\n" +
 	"\x13KubernetesTempoSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x123\n" +
@@ -1279,8 +1279,8 @@ const file_catalog_kubernetes_kubernetestempo_v1alpha1_spec_proto_rawDesc = "" +
 	"\x18jaeger_receivers_enabled\x18\n" +
 	" \x01(\bB\t\x8a\xa6\x1d\x05falseH\x04R\x16jaegerReceiversEnabled\x88\x01\x01\x122\n" +
 	"\x15multi_tenancy_enabled\x18\v \x01(\bR\x13multiTenancyEnabled\x12}\n" +
-	"\x11metrics_generator\x18\f \x01(\v2P.dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoMetricsGeneratorR\x10metricsGenerator\x12H\n" +
-	"\tresources\x18\r \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12.\n" +
+	"\x11metrics_generator\x18\f \x01(\v2P.dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoMetricsGeneratorR\x10metricsGenerator\x12]\n" +
+	"\tresources\x18\r \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12.\n" +
 	"\x13tempo_query_enabled\x18\x0e \x01(\bR\x11tempoQueryEnabled\x126\n" +
 	"\x17service_monitor_enabled\x18\x0f \x01(\bR\x15serviceMonitorEnabled\x127\n" +
 	"\x0fusage_reporting\x18\x10 \x01(\bB\t\x8a\xa6\x1d\x05falseH\x05R\x0eusageReporting\x88\x01\x01\x12%\n" +
@@ -1346,10 +1346,10 @@ const file_catalog_kubernetes_kubernetestempo_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
 	"processors\x18\x03 \x03(\x0e2Y.dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoMetricsGeneratorProcessorB\x11\xbaH\x0e\x92\x01\v\x18\x01\"\a\x82\x01\x04\x10\x01 \x00R\n" +
 	"processors:\xde\x01\xbaH\xda\x01\x1a\xd7\x01\n" +
-	"#spec.metrics_generator.requires_url\x12\x82\x01an enabled metrics generator needs remote_write_url — the metrics it derives have nowhere to go without a Prometheus to write to\x1a+!this.enabled || has(this.remote_write_url)\"\xde\x02\n" +
+	"#spec.metrics_generator.requires_url\x12\x82\x01an enabled metrics generator needs remote_write_url — the metrics it derives have nowhere to go without a Prometheus to write to\x1a+!this.enabled || has(this.remote_write_url)\"\xe9\x02\n" +
 	"\x19KubernetesTempoScheduling\x12\x81\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2\\.dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12.\n" +
+	"\rnode_selector\x18\x01 \x03(\v2\\.dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12.\n" +
 	"\x13priority_class_name\x18\x03 \x01(\tR\x11priorityClassName\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -1375,30 +1375,30 @@ func file_catalog_kubernetes_kubernetestempo_v1alpha1_spec_proto_rawDescGZIP() [
 var file_catalog_kubernetes_kubernetestempo_v1alpha1_spec_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_catalog_kubernetes_kubernetestempo_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_catalog_kubernetes_kubernetestempo_v1alpha1_spec_proto_goTypes = []any{
-	(KubernetesTempoMetricsGeneratorProcessor)(0), // 0: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoMetricsGeneratorProcessor
-	(*KubernetesTempoSpec)(nil),                   // 1: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoSpec
-	(*KubernetesTempoStorage)(nil),                // 2: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoStorage
-	(*KubernetesTempoLocalStorage)(nil),           // 3: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoLocalStorage
-	(*KubernetesTempoR2Storage)(nil),              // 4: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoR2Storage
-	(*KubernetesTempoR2Credentials)(nil),          // 5: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoR2Credentials
-	(*KubernetesTempoS3Storage)(nil),              // 6: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoS3Storage
-	(*KubernetesTempoGcsStorage)(nil),             // 7: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoGcsStorage
-	(*KubernetesTempoAzureStorage)(nil),           // 8: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoAzureStorage
-	(*KubernetesTempoObjectStoreCredentials)(nil), // 9: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoObjectStoreCredentials
-	(*KubernetesTempoSecretKeyRef)(nil),           // 10: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoSecretKeyRef
-	(*KubernetesTempoMetricsGenerator)(nil),       // 11: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoMetricsGenerator
-	(*KubernetesTempoScheduling)(nil),             // 12: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoScheduling
-	nil,                                           // 13: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),                   // 14: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),         // 15: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),         // 16: dev.planton.kubernetes.WorkloadToleration
+	(KubernetesTempoMetricsGeneratorProcessor)(0),              // 0: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoMetricsGeneratorProcessor
+	(*KubernetesTempoSpec)(nil),                                // 1: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoSpec
+	(*KubernetesTempoStorage)(nil),                             // 2: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoStorage
+	(*KubernetesTempoLocalStorage)(nil),                        // 3: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoLocalStorage
+	(*KubernetesTempoR2Storage)(nil),                           // 4: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoR2Storage
+	(*KubernetesTempoR2Credentials)(nil),                       // 5: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoR2Credentials
+	(*KubernetesTempoS3Storage)(nil),                           // 6: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoS3Storage
+	(*KubernetesTempoGcsStorage)(nil),                          // 7: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoGcsStorage
+	(*KubernetesTempoAzureStorage)(nil),                        // 8: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoAzureStorage
+	(*KubernetesTempoObjectStoreCredentials)(nil),              // 9: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoObjectStoreCredentials
+	(*KubernetesTempoSecretKeyRef)(nil),                        // 10: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoSecretKeyRef
+	(*KubernetesTempoMetricsGenerator)(nil),                    // 11: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoMetricsGenerator
+	(*KubernetesTempoScheduling)(nil),                          // 12: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoScheduling
+	nil,                                                        // 13: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),                                // 14: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 15: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 16: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetestempo_v1alpha1_spec_proto_depIdxs = []int32{
 	14, // 0: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	2,  // 1: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoSpec.storage:type_name -> dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoStorage
 	14, // 2: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoSpec.storage_class:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	11, // 3: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoSpec.metrics_generator:type_name -> dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoMetricsGenerator
-	15, // 4: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	15, // 4: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	12, // 5: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoSpec.scheduling:type_name -> dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoScheduling
 	3,  // 6: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoStorage.local:type_name -> dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoLocalStorage
 	6,  // 7: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoStorage.s3:type_name -> dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoS3Storage
@@ -1419,7 +1419,7 @@ var file_catalog_kubernetes_kubernetestempo_v1alpha1_spec_proto_depIdxs = []int3
 	14, // 22: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoMetricsGenerator.remote_write_url:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	0,  // 23: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoMetricsGenerator.processors:type_name -> dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoMetricsGeneratorProcessor
 	13, // 24: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoScheduling.NodeSelectorEntry
-	16, // 25: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	16, // 25: dev.planton.kubernetes.kubernetestempo.v1alpha1.KubernetesTempoScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	26, // [26:26] is the sub-list for method output_type
 	26, // [26:26] is the sub-list for method input_type
 	26, // [26:26] is the sub-list for extension type_name

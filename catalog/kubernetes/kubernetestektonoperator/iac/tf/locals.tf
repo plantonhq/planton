@@ -94,47 +94,15 @@ locals {
   )
 
   operator_resources = try(var.spec.operator_resources, null) == null ? null : {
-    for k, v in {
-      requests = try(var.spec.operator_resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.operator_resources.requests.cpu
-          memory = var.spec.operator_resources.requests.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-      limits = try(var.spec.operator_resources.limits, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.operator_resources.limits.cpu
-          memory = var.spec.operator_resources.limits.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-    } : k => v if v != null
+    for k, v in var.spec.operator_resources : k => v if v != null && length(v) > 0
   }
 
   webhook_resources = try(var.spec.webhook_resources, null) == null ? null : {
-    for k, v in {
-      requests = try(var.spec.webhook_resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.webhook_resources.requests.cpu
-          memory = var.spec.webhook_resources.requests.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-      limits = try(var.spec.webhook_resources.limits, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.webhook_resources.limits.cpu
-          memory = var.spec.webhook_resources.limits.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-    } : k => v if v != null
+    for k, v in var.spec.webhook_resources : k => v if v != null && length(v) > 0
   }
 
-  pod_tolerations = [
-    for t in try(var.spec.tolerations, []) : { for k, v in {
-      key               = t.key != "" ? t.key : null
-      operator          = t.operator != "" ? t.operator : null
-      value             = t.value != "" ? t.value : null
-      effect            = t.effect != "" ? t.effect : null
-      tolerationSeconds = t.toleration_seconds
-    } : k => v if v != null }
+  pod_tolerations = length(try(var.spec.tolerations, [])) == 0 ? null : [
+    for t in var.spec.tolerations : { for k, v in t : k => v if v != null && v != "" }
   ]
 
   # image_pull_secrets joined with both image overrides' own
@@ -157,7 +125,7 @@ locals {
 
   pod_spec_overrides = merge(
     length(try(var.spec.node_selector, {})) > 0 ? { nodeSelector = var.spec.node_selector } : {},
-    length(local.pod_tolerations) > 0 ? { tolerations = local.pod_tolerations } : {},
+    local.pod_tolerations != null ? { tolerations = local.pod_tolerations } : {},
     length(local.image_pull_secret_names) > 0 ? {
       imagePullSecrets = [for n in local.image_pull_secret_names : { name = n }]
     } : {}
@@ -212,7 +180,7 @@ locals {
                       local.operator_image == "" && local.image_registry != "" && startswith(c.image, "${local.upstream_registry}/") ? {
                         image = "${local.image_registry}${trimprefix(c.image, local.upstream_registry)}"
                       } : {},
-                      local.operator_resources != null ? { resources = local.operator_resources } : {},
+                      try(length(local.operator_resources), 0) > 0 ? { resources = local.operator_resources } : {},
                       local.image_registry != "" && c.name == local.lifecycle_container_name ? { env = local.lifecycle_env } : {}
                     )
                   ]
@@ -247,7 +215,7 @@ locals {
                       local.webhook_image == "" && local.image_registry != "" && startswith(c.image, "${local.upstream_registry}/") ? {
                         image = "${local.image_registry}${trimprefix(c.image, local.upstream_registry)}"
                       } : {},
-                      local.webhook_resources != null ? { resources = local.webhook_resources } : {}
+                      try(length(local.webhook_resources), 0) > 0 ? { resources = local.webhook_resources } : {}
                     )
                   ]
                 },

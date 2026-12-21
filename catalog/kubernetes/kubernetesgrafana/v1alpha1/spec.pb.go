@@ -162,9 +162,11 @@ type KubernetesGrafanaSpec struct {
 	// below). With a database, replicas serve behind one Service for HA.
 	Replicas *int32 `protobuf:"varint,4,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// CPU and memory for the Grafana container. Empty = no requests/limits
-	// (the chart default).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,5,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resource requests and limits for the Grafana container: cpu,
+	// memory, or any resource Kubernetes takes (e.g.
+	// ephemeral-storage). Empty = no requests/limits (the chart
+	// default).
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,5,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Read the admin credentials from an existing Secret. Empty = the
 	// chart generates them (see the CREDENTIALS note on the spec).
@@ -315,7 +317,7 @@ func (x *KubernetesGrafanaSpec) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesGrafanaSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesGrafanaSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1674,7 +1676,7 @@ type KubernetesGrafanaScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the Grafana pods.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Priority class name for the Grafana pods.
 	PriorityClassName string `protobuf:"bytes,3,opt,name=priority_class_name,json=priorityClassName,proto3" json:"priority_class_name,omitempty"`
@@ -1719,7 +1721,7 @@ func (x *KubernetesGrafanaScheduling) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesGrafanaScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesGrafanaScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -1877,14 +1879,14 @@ var File_catalog_kubernetes_kubernetesgrafana_v1alpha1_spec_proto protoreflect.F
 
 const file_catalog_kubernetes_kubernetesgrafana_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"8catalog/kubernetes/kubernetesgrafana/v1alpha1/spec.proto\x121dev.planton.kubernetes.kubernetesgrafana.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xb2\x16\n" +
+	"8catalog/kubernetes/kubernetesgrafana/v1alpha1/spec.proto\x121dev.planton.kubernetes.kubernetesgrafana.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xc7\x16\n" +
 	"\x15KubernetesGrafanaSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
 	"\rchart_version\x18\x03 \x01(\tB\n" +
 	"\x8a\xa6\x1d\x0612.8.0H\x00R\fchartVersion\x88\x01\x01\x12-\n" +
-	"\breplicas\x18\x04 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x05 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12r\n" +
+	"\breplicas\x18\x04 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x05 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12r\n" +
 	"\fadmin_secret\x18\x06 \x01(\v2O.dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaAdminSecretR\vadminSecret\x12e\n" +
 	"\astorage\x18\a \x01(\v2K.dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaStorageR\astorage\x12h\n" +
 	"\bdatabase\x18\b \x01(\v2L.dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaDatabaseR\bdatabase\x12p\n" +
@@ -2013,10 +2015,10 @@ const file_catalog_kubernetes_kubernetesgrafana_v1alpha1_spec_proto_rawDesc = ""
 	"repository\x18\x01 \x01(\tR\n" +
 	"repository\x12\x10\n" +
 	"\x03tag\x18\x02 \x01(\tR\x03tag\x12(\n" +
-	"\x10pull_secret_name\x18\x03 \x01(\tR\x0epullSecretName\"\xe4\x02\n" +
+	"\x10pull_secret_name\x18\x03 \x01(\tR\x0epullSecretName\"\xef\x02\n" +
 	"\x1bKubernetesGrafanaScheduling\x12\x85\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2`.dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12.\n" +
+	"\rnode_selector\x18\x01 \x03(\v2`.dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12.\n" +
 	"\x13priority_class_name\x18\x03 \x01(\tR\x11priorityClassName\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -2048,32 +2050,32 @@ func file_catalog_kubernetes_kubernetesgrafana_v1alpha1_spec_proto_rawDescGZIP()
 var file_catalog_kubernetes_kubernetesgrafana_v1alpha1_spec_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_catalog_kubernetes_kubernetesgrafana_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_catalog_kubernetes_kubernetesgrafana_v1alpha1_spec_proto_goTypes = []any{
-	(KubernetesGrafanaDatabaseEngine)(0),         // 0: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaDatabaseEngine
-	(*KubernetesGrafanaSpec)(nil),                // 1: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaSpec
-	(*KubernetesGrafanaAdminSecret)(nil),         // 2: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaAdminSecret
-	(*KubernetesGrafanaStorage)(nil),             // 3: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaStorage
-	(*KubernetesGrafanaDatabase)(nil),            // 4: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaDatabase
-	(*KubernetesGrafanaSecretKeyRef)(nil),        // 5: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaSecretKeyRef
-	(*KubernetesGrafanaDatasource)(nil),          // 6: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaDatasource
-	(*KubernetesGrafanaDatasourceBasicAuth)(nil), // 7: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaDatasourceBasicAuth
-	(*KubernetesGrafanaCommunityDashboard)(nil),  // 8: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaCommunityDashboard
-	(*KubernetesGrafanaServer)(nil),              // 9: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaServer
-	(*KubernetesGrafanaAuth)(nil),                // 10: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaAuth
-	(*KubernetesGrafanaGoogleSignIn)(nil),        // 11: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaGoogleSignIn
-	(*KubernetesGrafanaGenericOAuthSignIn)(nil),  // 12: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaGenericOAuthSignIn
-	(*KubernetesGrafanaSmtp)(nil),                // 13: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaSmtp
-	(*KubernetesGrafanaImage)(nil),               // 14: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaImage
-	(*KubernetesGrafanaScheduling)(nil),          // 15: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaScheduling
-	(*KubernetesGrafanaAgentReader)(nil),         // 16: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaAgentReader
-	nil,                                          // 17: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),                  // 18: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),        // 19: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),        // 20: dev.planton.kubernetes.WorkloadToleration
-	(*kubernetes.ContainerImage)(nil),            // 21: dev.planton.kubernetes.ContainerImage
+	(KubernetesGrafanaDatabaseEngine)(0),                       // 0: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaDatabaseEngine
+	(*KubernetesGrafanaSpec)(nil),                              // 1: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaSpec
+	(*KubernetesGrafanaAdminSecret)(nil),                       // 2: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaAdminSecret
+	(*KubernetesGrafanaStorage)(nil),                           // 3: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaStorage
+	(*KubernetesGrafanaDatabase)(nil),                          // 4: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaDatabase
+	(*KubernetesGrafanaSecretKeyRef)(nil),                      // 5: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaSecretKeyRef
+	(*KubernetesGrafanaDatasource)(nil),                        // 6: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaDatasource
+	(*KubernetesGrafanaDatasourceBasicAuth)(nil),               // 7: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaDatasourceBasicAuth
+	(*KubernetesGrafanaCommunityDashboard)(nil),                // 8: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaCommunityDashboard
+	(*KubernetesGrafanaServer)(nil),                            // 9: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaServer
+	(*KubernetesGrafanaAuth)(nil),                              // 10: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaAuth
+	(*KubernetesGrafanaGoogleSignIn)(nil),                      // 11: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaGoogleSignIn
+	(*KubernetesGrafanaGenericOAuthSignIn)(nil),                // 12: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaGenericOAuthSignIn
+	(*KubernetesGrafanaSmtp)(nil),                              // 13: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaSmtp
+	(*KubernetesGrafanaImage)(nil),                             // 14: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaImage
+	(*KubernetesGrafanaScheduling)(nil),                        // 15: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaScheduling
+	(*KubernetesGrafanaAgentReader)(nil),                       // 16: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaAgentReader
+	nil,                                                        // 17: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),                                // 18: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 19: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 20: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	(*kubernetes.ContainerImage)(nil),                          // 21: dev.planton.kubernetes.ContainerImage
 }
 var file_catalog_kubernetes_kubernetesgrafana_v1alpha1_spec_proto_depIdxs = []int32{
 	18, // 0: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	19, // 1: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	19, // 1: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	2,  // 2: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaSpec.admin_secret:type_name -> dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaAdminSecret
 	3,  // 3: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaSpec.storage:type_name -> dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaStorage
 	4,  // 4: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaSpec.database:type_name -> dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaDatabase
@@ -2097,7 +2099,7 @@ var file_catalog_kubernetes_kubernetesgrafana_v1alpha1_spec_proto_depIdxs = []in
 	18, // 22: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaGoogleSignIn.client_secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	18, // 23: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaGenericOAuthSignIn.client_secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	17, // 24: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaScheduling.NodeSelectorEntry
-	20, // 25: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	20, // 25: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	21, // 26: dev.planton.kubernetes.kubernetesgrafana.v1alpha1.KubernetesGrafanaAgentReader.image:type_name -> dev.planton.kubernetes.ContainerImage
 	27, // [27:27] is the sub-list for method output_type
 	27, // [27:27] is the sub-list for method input_type

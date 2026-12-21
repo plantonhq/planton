@@ -242,37 +242,16 @@ locals {
 
   # ---- file-system backup ------------------------------------------------------
   node_agent_resources = try(var.spec.fs_backup.node_agent_resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.fs_backup.node_agent_resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.fs_backup.node_agent_resources.limits.cpu, "") != "" ? var.spec.fs_backup.node_agent_resources.limits.cpu : null
-          memory = try(var.spec.fs_backup.node_agent_resources.limits.memory, "") != "" ? var.spec.fs_backup.node_agent_resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.fs_backup.node_agent_resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.fs_backup.node_agent_resources.requests.cpu, "") != "" ? var.spec.fs_backup.node_agent_resources.requests.cpu : null
-          memory = try(var.spec.fs_backup.node_agent_resources.requests.memory, "") != "" ? var.spec.fs_backup.node_agent_resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+    for k, v in var.spec.fs_backup.node_agent_resources : k => v if v != null && length(v) > 0
   }
 
-  node_agent_tolerations = length(try(var.spec.fs_backup.node_agent_tolerations, [])) > 0 ? [
-    for t in var.spec.fs_backup.node_agent_tolerations : {
-      for tk, tv in {
-        key               = t.key != "" ? t.key : null
-        operator          = t.operator != "" ? t.operator : null
-        value             = t.value != "" ? t.value : null
-        effect            = t.effect != "" ? t.effect : null
-        tolerationSeconds = try(t.toleration_seconds, null)
-      } : tk => tv if tv != null
-    }
-  ] : null
+  node_agent_tolerations = length(try(var.spec.fs_backup.node_agent_tolerations, [])) == 0 ? null : [
+    for t in var.spec.fs_backup.node_agent_tolerations : { for tk, tv in t : tk => tv if tv != null && tv != "" }
+  ]
 
   node_agent_map = {
     for k, v in {
-      resources   = local.node_agent_resources
+      resources   = try(length(local.node_agent_resources), 0) > 0 ? local.node_agent_resources : null
       tolerations = local.node_agent_tolerations
     } : k => v if v != null
   }
@@ -312,33 +291,12 @@ locals {
 
   # ---- deployment sizing / scheduling -----------------------------------------------
   deployment_resources = try(var.spec.deployment.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.deployment.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.deployment.resources.limits.cpu, "") != "" ? var.spec.deployment.resources.limits.cpu : null
-          memory = try(var.spec.deployment.resources.limits.memory, "") != "" ? var.spec.deployment.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.deployment.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.deployment.resources.requests.cpu, "") != "" ? var.spec.deployment.resources.requests.cpu : null
-          memory = try(var.spec.deployment.resources.requests.memory, "") != "" ? var.spec.deployment.resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+    for k, v in var.spec.deployment.resources : k => v if v != null && length(v) > 0
   }
 
-  deployment_tolerations = length(try(var.spec.deployment.tolerations, [])) > 0 ? [
-    for t in var.spec.deployment.tolerations : {
-      for tk, tv in {
-        key               = t.key != "" ? t.key : null
-        operator          = t.operator != "" ? t.operator : null
-        value             = t.value != "" ? t.value : null
-        effect            = t.effect != "" ? t.effect : null
-        tolerationSeconds = try(t.toleration_seconds, null)
-      } : tk => tv if tv != null
-    }
-  ] : null
+  deployment_tolerations = length(try(var.spec.deployment.tolerations, [])) == 0 ? null : [
+    for t in var.spec.deployment.tolerations : { for tk, tv in t : tk => tv if tv != null && tv != "" }
+  ]
 
   # ---- own telemetry -----------------------------------------------------------------
   # metrics.enabled matches the chart's own default (true) — rendered
@@ -408,7 +366,7 @@ locals {
 
       # Top-level chart keys applying to the Velero server Deployment
       # (the node-agent has its own block above).
-      resources         = local.deployment_resources
+      resources         = try(length(local.deployment_resources), 0) > 0 ? local.deployment_resources : null
       priorityClassName = try(var.spec.deployment.priority_class_name, "") != "" ? var.spec.deployment.priority_class_name : null
       nodeSelector      = length(try(var.spec.deployment.node_selector, {})) > 0 ? var.spec.deployment.node_selector : null
       tolerations       = local.deployment_tolerations

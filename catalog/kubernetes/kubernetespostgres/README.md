@@ -105,7 +105,8 @@ the new primary automatically.
 - **`spec.storage.storage_class`**: literal class name or a
   KubernetesStorageClass reference; `spec.wal_storage` adds a dedicated
   WAL volume (set at creation) for write-heavy I/O isolation
-- **`spec.resources`**: per-instance CPU/memory — the operator derives
+- **`spec.resources`**: per-instance Kubernetes resources (CPU, memory,
+  ephemeral-storage, hugepages, any resource name) — the operator derives
   PostgreSQL memory tuning hints from the limits
 - **`spec.postgresql`**: `parameters` (postgresql.conf — merged over the
   operator's defaults; restart-requiring changes roll out

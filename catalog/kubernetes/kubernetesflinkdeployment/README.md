@@ -129,11 +129,13 @@ loudly past the budget.
   `initial_savepoint_path` (bootstrap the FIRST start when migrating
   a job in), `allow_non_restored_state`, `savepoint_trigger_nonce`
   (the declarative manual savepoint, into `state.savepoints_dir`)
-- **`spec.job_manager`**: resources (default 1 CPU / 2Gi; Flink
-  derives its JVM sizing from container memory — resize instead of
-  tuning JVM flags) and `replicas` (>1 = warm standbys, HA required)
-- **`spec.task_manager`**: resources (default 1 CPU / 2Gi) and
-  `replicas` (standalone mode only)
+- **`spec.job_manager`**: `resources` in Flink's own Resource shape —
+  `cpu` as a number of cores, one `memory` size, optional
+  `ephemeral_storage` (default 1 CPU / 2Gi; Flink derives its JVM
+  sizing from the memory — resize instead of tuning JVM flags) — and
+  `replicas` (>1 = warm standbys, HA required)
+- **`spec.task_manager`**: `resources` in the same shape (default 1
+  CPU / 2Gi) and `replicas` (standalone mode only)
 - **`spec.state`**: the durable-state posture (see the state truth
   and the S3 seam above)
 - **`spec.flink_configuration`**: Flink's own key space (see config
@@ -199,12 +201,8 @@ spec:
     parallelism: 4
   taskManager:
     resources:
-      requests:
-        cpu: "1"
-        memory: 2Gi
-      limits:
-        cpu: "2"
-        memory: 4Gi
+      cpu: 1
+      memory: 4Gi
 ```
 
 ### Stateful, HA, savepoint upgrades on composed S3
@@ -252,12 +250,8 @@ spec:
       builtinPluginJar: flink-s3-fs-hadoop-2.1.3.jar
   taskManager:
     resources:
-      requests:
-        cpu: "1"
-        memory: 2Gi
-      limits:
-        cpu: "2"
-        memory: 4Gi
+      cpu: 1
+      memory: 4Gi
 ```
 
 ### Session cluster

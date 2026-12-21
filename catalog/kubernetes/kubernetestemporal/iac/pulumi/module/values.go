@@ -6,6 +6,7 @@ import (
 	"github.com/pkg/errors"
 	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
 	kubernetestemporalv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetestemporal/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -104,7 +105,11 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 			if sc.Replicas != nil {
 				block["replicaCount"] = int(sc.GetReplicas())
 			}
-			if resources := resourcesBlock(sc.GetResources()); resources != nil {
+			resources, err := specprojection.KubernetesValue(sc.GetResources())
+			if err != nil {
+				return nil, errors.Wrap(err, "failed to render resources")
+			}
+			if resources != nil {
 				block["resources"] = resources
 			}
 			if len(block) > 0 {
@@ -200,8 +205,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if len(sched.GetNodeSelector()) > 0 {
 			scheduling["nodeSelector"] = stringMapToInterface(sched.GetNodeSelector())
 		}
-		if len(sched.GetTolerations()) > 0 {
-			scheduling["tolerations"] = tolerationsSlice(sched.GetTolerations())
+		tolerations, err := specprojection.KubernetesValues(sched.GetTolerations())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render tolerations")
+		}
+		if tolerations != nil {
+			scheduling["tolerations"] = tolerations
 		}
 	}
 	mergeInto(server, scheduling)
@@ -225,7 +234,11 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 			if w.Replicas != nil {
 				web["replicaCount"] = int(w.GetReplicas())
 			}
-			if resources := resourcesBlock(w.GetResources()); resources != nil {
+			resources, err := specprojection.KubernetesValue(w.GetResources())
+			if err != nil {
+				return nil, errors.Wrap(err, "failed to render resources")
+			}
+			if resources != nil {
 				web["resources"] = resources
 			}
 		}

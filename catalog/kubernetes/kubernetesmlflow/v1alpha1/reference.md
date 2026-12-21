@@ -130,7 +130,7 @@ spec:
 | `spec.server.image.repository` | `string` |  | `ghcr.io/mlflow/mlflow` |  |
 | `spec.server.image.tag` | `string` |  | `v3.15.0-full` |  |
 | `spec.server.workers` | `int32` |  |  |  |
-| `spec.server.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.server.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.backendStore` | `KubernetesMlflowBackendStore` |  |  |  |
 | `spec.backendStore.sqlitePvc` | `KubernetesMlflowSqlitePvc` |  |  |  |
 | `spec.backendStore.sqlitePvc.storageSize` | `string` |  | `5Gi` |  |
@@ -203,7 +203,7 @@ spec:
 | `spec.metrics.serviceMonitorEnabled` | `bool` |  |  |  |
 | `spec.scheduling` | `KubernetesMlflowScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.extraEnv` | `map<string, string>` |  |  |  |
 | `spec.extraEnvFromSecret` | `map<string, KubernetesMlflowSecretKeyRef>` |  |  |  |
 | `spec.extraEnvFromSecret.*.secretName` | `string` | yes |  |  |
@@ -300,13 +300,14 @@ Number of uvicorn worker processes. Empty = the server default
 
 ### spec.server.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for the server container. Empty = no requests (fine
-for dev; size for production — tracking servers are mostly
-memory-bound on large experiment queries).
+Resources for the server container (cpu, memory, and any other
+resource Kubernetes takes). Empty = no requests (fine for dev; size
+for production — tracking servers are mostly memory-bound on large
+experiment queries).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.backendStore
 
@@ -938,11 +939,13 @@ Node selector for the server (and GC) pods.
 
 ### spec.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the server (and GC) pods.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.extraEnv
 

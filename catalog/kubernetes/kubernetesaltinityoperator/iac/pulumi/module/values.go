@@ -2,6 +2,7 @@ package module
 
 import (
 	"github.com/pkg/errors"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -78,7 +79,9 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if m.Enabled != nil {
 			metrics["enabled"] = m.GetEnabled()
 		}
-		if r := resourcesMap(m.GetResources()); r != nil {
+		if r, err := specprojection.KubernetesValue(m.GetResources()); err != nil {
+			return nil, errors.Wrap(err, "render m resources")
+		} else if r != nil {
 			metrics["resources"] = r
 		}
 		if len(metrics) > 0 {
@@ -118,7 +121,9 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	// defaults (altinity/clickhouse-operator at the chart's appVersion),
 	// leaving registry and pullPolicy intact.
 	operator := map[string]interface{}{}
-	if r := resourcesMap(spec.GetResources()); r != nil {
+	if r, err := specprojection.KubernetesValue(spec.GetResources()); err != nil {
+		return nil, errors.Wrap(err, "render spec resources")
+	} else if r != nil {
 		operator["resources"] = r
 	}
 	operatorImage := map[string]interface{}{}
@@ -148,8 +153,10 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	if len(spec.GetNodeSelector()) > 0 {
 		values["nodeSelector"] = stringMapToInterface(spec.GetNodeSelector())
 	}
-	if len(spec.GetTolerations()) > 0 {
-		values["tolerations"] = tolerationsSlice(spec.GetTolerations())
+	if tolerations, err := specprojection.KubernetesValues(spec.GetTolerations()); err != nil {
+		return nil, errors.Wrap(err, "render tolerations")
+	} else if len(tolerations) > 0 {
+		values["tolerations"] = tolerations
 	}
 
 	// Pull secrets ride the chart's top-level imagePullSecrets list (raw

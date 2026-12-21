@@ -114,9 +114,9 @@ type KubernetesExternalSecretsOperatorSpec struct {
 	// Log verbosity for all three components. Chart default: "info".
 	LogLevel *string `protobuf:"bytes,11,opt,name=log_level,json=logLevel,proto3,oneof" json:"log_level,omitempty"`
 	// *
-	// Controller container CPU/memory requests and limits. Empty = chart
+	// Controller container resource requests and limits. Empty = chart
 	// defaults (no explicit resources).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,12,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,12,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Binds the CONTROLLER ServiceAccount to a cloud identity for keyless
 	// store access (AWS via EKS IRSA, GCP via GKE Workload Identity, Azure via
@@ -134,7 +134,7 @@ type KubernetesExternalSecretsOperatorSpec struct {
 	// Tolerations for the controller pods (webhook/cert-controller inherit
 	// their own chart defaults; set component-level tolerations via
 	// helm_values when they must differ).
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,15,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,15,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// PriorityClass for the controller pod.
 	PriorityClassName string `protobuf:"bytes,16,opt,name=priority_class_name,json=priorityClassName,proto3" json:"priority_class_name,omitempty"`
@@ -279,7 +279,7 @@ func (x *KubernetesExternalSecretsOperatorSpec) GetLogLevel() string {
 	return ""
 }
 
-func (x *KubernetesExternalSecretsOperatorSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesExternalSecretsOperatorSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -300,7 +300,7 @@ func (x *KubernetesExternalSecretsOperatorSpec) GetNodeSelector() map[string]str
 	return nil
 }
 
-func (x *KubernetesExternalSecretsOperatorSpec) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesExternalSecretsOperatorSpec) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -505,8 +505,8 @@ type KubernetesExternalSecretsOperatorWebhook struct {
 	// Webhook replica count. Chart default: 1.
 	Replicas *int32 `protobuf:"varint,2,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// Webhook container CPU/memory requests and limits.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Webhook container resource requests and limits.
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -555,7 +555,7 @@ func (x *KubernetesExternalSecretsOperatorWebhook) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesExternalSecretsOperatorWebhook) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesExternalSecretsOperatorWebhook) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -576,8 +576,8 @@ type KubernetesExternalSecretsOperatorCertController struct {
 	// cert-controller replica count. Chart default: 1.
 	Replicas *int32 `protobuf:"varint,2,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// cert-controller container CPU/memory requests and limits.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
+	// cert-controller container resource requests and limits.
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -626,7 +626,7 @@ func (x *KubernetesExternalSecretsOperatorCertController) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesExternalSecretsOperatorCertController) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesExternalSecretsOperatorCertController) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -637,7 +637,7 @@ var File_catalog_kubernetes_kubernetesexternalsecretsoperator_v1alpha1_spec_prot
 
 const file_catalog_kubernetes_kubernetesexternalsecretsoperator_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Hcatalog/kubernetes/kubernetesexternalsecretsoperator/v1alpha1/spec.proto\x12Adev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a*catalog/kubernetes/workload_identity.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xcc\x11\n" +
+	"Hcatalog/kubernetes/kubernetesexternalsecretsoperator/v1alpha1/spec.proto\x12Adev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a*catalog/kubernetes/workload_identity.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xec\x11\n" +
 	"%KubernetesExternalSecretsOperatorSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x123\n" +
@@ -653,11 +653,11 @@ const file_catalog_kubernetes_kubernetesexternalsecretsoperator_v1alpha1_spec_pr
 	"\vscoped_rbac\x18\n" +
 	" \x01(\bR\n" +
 	"scopedRbac\x12C\n" +
-	"\tlog_level\x18\v \x01(\tB!\xbaH\x16r\x14R\x05debugR\x04infoR\x05error\x8a\xa6\x1d\x04infoH\x03R\blogLevel\x88\x01\x01\x12H\n" +
-	"\tresources\x18\f \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12_\n" +
+	"\tlog_level\x18\v \x01(\tB!\xbaH\x16r\x14R\x05debugR\x04infoR\x05error\x8a\xa6\x1d\x04infoH\x03R\blogLevel\x88\x01\x01\x12]\n" +
+	"\tresources\x18\f \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12_\n" +
 	"\x11workload_identity\x18\r \x01(\v22.dev.planton.kubernetes.KubernetesWorkloadIdentityR\x10workloadIdentity\x12\x9f\x01\n" +
-	"\rnode_selector\x18\x0e \x03(\v2z.dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorSpec.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x0f \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12.\n" +
+	"\rnode_selector\x18\x0e \x03(\v2z.dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorSpec.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x0f \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12.\n" +
 	"\x13priority_class_name\x18\x10 \x01(\tR\x11priorityClassName\x122\n" +
 	"\x15pod_disruption_budget\x18\x11 \x01(\bR\x13podDisruptionBudget\x12\x8e\x01\n" +
 	"\n" +
@@ -691,18 +691,18 @@ const file_catalog_kubernetes_kubernetesexternalsecretsoperator_v1alpha1_spec_pr
 	"\x19ServiceMonitorLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x1b\n" +
-	"\x19_service_monitor_interval\"\xe5\x01\n" +
+	"\x19_service_monitor_interval\"\xfa\x01\n" +
 	"(KubernetesExternalSecretsOperatorWebhook\x12'\n" +
 	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12-\n" +
-	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x03 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\n" +
+	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x03 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\n" +
 	"\n" +
 	"\b_enabledB\v\n" +
-	"\t_replicas\"\xec\x01\n" +
+	"\t_replicas\"\x81\x02\n" +
 	"/KubernetesExternalSecretsOperatorCertController\x12'\n" +
 	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12-\n" +
-	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x03 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\n" +
+	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x03 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\n" +
 	"\n" +
 	"\b_enabledB\v\n" +
 	"\t_replicasB\x82\x04\n" +
@@ -727,26 +727,26 @@ var file_catalog_kubernetes_kubernetesexternalsecretsoperator_v1alpha1_spec_prot
 	(*KubernetesExternalSecretsOperatorPrometheus)(nil),     // 2: dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorPrometheus
 	(*KubernetesExternalSecretsOperatorWebhook)(nil),        // 3: dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorWebhook
 	(*KubernetesExternalSecretsOperatorCertController)(nil), // 4: dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorCertController
-	nil,                                   // 5: dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorSpec.NodeSelectorEntry
-	nil,                                   // 6: dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorPrometheus.ServiceMonitorLabelsEntry
-	(*v1.StringValueOrRef)(nil),           // 7: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil), // 8: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.KubernetesWorkloadIdentity)(nil), // 9: dev.planton.kubernetes.KubernetesWorkloadIdentity
-	(*kubernetes.WorkloadToleration)(nil),         // 10: dev.planton.kubernetes.WorkloadToleration
+	nil,                         // 5: dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorSpec.NodeSelectorEntry
+	nil,                         // 6: dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorPrometheus.ServiceMonitorLabelsEntry
+	(*v1.StringValueOrRef)(nil), // 7: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 8: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesWorkloadIdentity)(nil),              // 9: dev.planton.kubernetes.KubernetesWorkloadIdentity
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 10: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesexternalsecretsoperator_v1alpha1_spec_proto_depIdxs = []int32{
 	7,  // 0: dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	1,  // 1: dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorSpec.crds:type_name -> dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorCrds
-	8,  // 2: dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	8,  // 2: dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	9,  // 3: dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorSpec.workload_identity:type_name -> dev.planton.kubernetes.KubernetesWorkloadIdentity
 	5,  // 4: dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorSpec.node_selector:type_name -> dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorSpec.NodeSelectorEntry
-	10, // 5: dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorSpec.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	10, // 5: dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorSpec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	2,  // 6: dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorSpec.prometheus:type_name -> dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorPrometheus
 	3,  // 7: dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorSpec.webhook:type_name -> dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorWebhook
 	4,  // 8: dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorSpec.cert_controller:type_name -> dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorCertController
 	6,  // 9: dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorPrometheus.service_monitor_labels:type_name -> dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorPrometheus.ServiceMonitorLabelsEntry
-	8,  // 10: dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorWebhook.resources:type_name -> dev.planton.kubernetes.ContainerResources
-	8,  // 11: dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorCertController.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	8,  // 10: dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorWebhook.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	8,  // 11: dev.planton.kubernetes.kubernetesexternalsecretsoperator.v1alpha1.KubernetesExternalSecretsOperatorCertController.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	12, // [12:12] is the sub-list for method output_type
 	12, // [12:12] is the sub-list for method input_type
 	12, // [12:12] is the sub-list for extension type_name

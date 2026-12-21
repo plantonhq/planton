@@ -28,28 +28,24 @@ variable "spec" {
     operator = optional(object({
       replicas = optional(number)
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
 
     metrics_server = optional(object({
       replicas = optional(number)
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
 
@@ -58,14 +54,12 @@ variable "spec" {
       failure_policy = optional(string)
       replicas       = optional(number)
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
 
@@ -101,11 +95,11 @@ variable "spec" {
     priority_class_name = optional(string, "")
     node_selector       = optional(map(string), {})
     tolerations = optional(list(object({
-      key                = optional(string, "")
-      operator           = optional(string, "")
-      value              = optional(string, "")
-      effect             = optional(string, "")
-      toleration_seconds = optional(number)
+      key               = optional(string)
+      operator          = optional(string)
+      value             = optional(string)
+      effect            = optional(string)
+      tolerationSeconds = optional(number)
     })), [])
 
     prometheus = optional(object({

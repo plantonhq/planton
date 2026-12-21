@@ -23,9 +23,9 @@ var vars = struct {
 	DefaultServiceAccount string
 
 	// DefaultCpuCores / DefaultMemory are the fallback tier sizing (the
-	// spec's default_container_resources values: 1 CPU / 2Gi) — the
-	// operator's validator REQUIRES resource memory on both tiers, so
-	// the blocks always render.
+	// spec's declared defaults on KubernetesFlinkDeploymentResource:
+	// 1 CPU / 2Gi) — the operator's validator REQUIRES resource memory on
+	// both tiers, so the blocks always render.
 	DefaultCpuCores float64
 	DefaultMemory   string
 

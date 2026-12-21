@@ -21,7 +21,7 @@ entry point upstream's SDKs use to reach a sandbox by name, and the only
 access path when sandboxes run under gVisor or Kata, where port-forward
 does not work.
 
-DISTRIBUTION AND VERSION: the modules install agent-sandbox v1.0.7 from
+DISTRIBUTION AND VERSION: the modules install agent-sandbox v1.0.15 from
 upstream's own release manifest (`sandbox.yaml`, or
 `sandbox-with-extensions.yaml` when extensions are on) and the router from
 upstream's deployment files at the same tag, and apply the typed settings
@@ -98,7 +98,7 @@ spec:
   controller:
     image:
       repo: mirror.example.com/k8s/agent-sandbox/agent-sandbox-controller
-      tag: v1.0.7
+      tag: v1.0.15
     replicas: 2
     resources:
       requests:
@@ -107,6 +107,7 @@ spec:
       limits:
         cpu: "1"
         memory: 1Gi
+        ephemeral-storage: 2Gi
     nodeSelector:
       kubernetes.io/os: linux
     tolerations:
@@ -114,6 +115,10 @@ spec:
         operator: Equal
         value: agents
         effect: NoSchedule
+      - key: node.kubernetes.io/unreachable
+        operator: Exists
+        effect: NoExecute
+        tolerationSeconds: 60
     leaderElection:
       namespace: agent-sandbox-system
     metrics:
@@ -152,10 +157,13 @@ spec:
       level: debug
       stacktraceLevel: panic
       timeEncoding: rfc3339
+    watchNamespaces:
+      - agents
+      - agents-staging
   router:
     image:
       repo: mirror.example.com/k8s/agent-sandbox/sandbox-router-go
-      tag: v1.0.7
+      tag: v1.0.15
     replicas: 3
     resources:
       requests:
@@ -203,6 +211,7 @@ spec:
       minVersion: tls12
       cipherSuites:
         - TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+      metricsEnabled: true
     proxy:
       timeout: 2m
       responseHeaderTimeout: 45s
@@ -213,6 +222,11 @@ spec:
       upstreamMaxRetries: 5
       upstreamRetryInitialDelay: 100ms
       upstreamRetryMaxDelay: 2s
+      grpcTimeout: 10m
+      pathRoutingPreservePrefix: true
+      pathRoutingRewriteResponses: false
+      grpcWebAllowedOrigins:
+        - https://app.example.com
     cache:
       namespace: agents
     telemetry:
@@ -268,9 +282,9 @@ spec:
 | `spec.controller` | `KubernetesAgentSandboxControllerManager` |  |  |  |
 | `spec.controller.image` | [`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) |  |  |  |
 | `spec.controller.replicas` | `int32` |  | `1` |  |
-| `spec.controller.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.controller.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.controller.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.controller.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.controller.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.controller.leaderElection` | `KubernetesAgentSandboxControllerLeaderElection` |  |  |  |
 | `spec.controller.leaderElection.enabled` | `bool` |  | `true` |  |
 | `spec.controller.leaderElection.namespace` | `string` |  |  |  |
@@ -310,13 +324,14 @@ spec:
 | `spec.controller.logging.level` | `string` |  |  |  |
 | `spec.controller.logging.stacktraceLevel` | `enum` |  |  |  |
 | `spec.controller.logging.timeEncoding` | `enum` |  |  |  |
+| `spec.controller.watchNamespaces` | `[]string` |  |  |  |
 | `spec.router` | `KubernetesAgentSandboxControllerRouter` |  |  |  |
 | `spec.router.enabled` | `bool` |  | `true` |  |
 | `spec.router.image` | [`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) |  |  |  |
 | `spec.router.replicas` | `int32` |  | `2` |  |
-| `spec.router.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.router.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.router.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.router.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.router.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.router.minAvailable` | `int32` |  | `1` |  |
 | `spec.router.authorization` | `KubernetesAgentSandboxControllerRouterAuthorization` | yes |  |  |
 | `spec.router.authorization.allowAll` | `KubernetesAgentSandboxControllerRouterAllowAll` |  |  |  |
@@ -351,6 +366,7 @@ spec:
 | `spec.router.tls.clientCa.key` | `string` | yes |  |  |
 | `spec.router.tls.minVersion` | `enum` |  |  |  |
 | `spec.router.tls.cipherSuites` | `[]string` |  |  |  |
+| `spec.router.tls.metricsEnabled` | `bool` |  |  |  |
 | `spec.router.proxy` | `KubernetesAgentSandboxControllerRouterProxy` |  |  |  |
 | `spec.router.proxy.timeout` | `string` |  | `180s` |  |
 | `spec.router.proxy.responseHeaderTimeout` | `string` |  | `30s` |  |
@@ -361,6 +377,10 @@ spec:
 | `spec.router.proxy.upstreamMaxRetries` | `int32` |  | `3` |  |
 | `spec.router.proxy.upstreamRetryInitialDelay` | `string` |  | `200ms` |  |
 | `spec.router.proxy.upstreamRetryMaxDelay` | `string` |  | `800ms` |  |
+| `spec.router.proxy.grpcTimeout` | `string` |  | `0s` |  |
+| `spec.router.proxy.pathRoutingPreservePrefix` | `bool` |  |  |  |
+| `spec.router.proxy.pathRoutingRewriteResponses` | `bool` |  | `true` |  |
+| `spec.router.proxy.grpcWebAllowedOrigins` | `[]string` |  |  |  |
 | `spec.router.cache` | `KubernetesAgentSandboxControllerRouterCache` |  |  |  |
 | `spec.router.cache.enabled` | `bool` |  | `true` |  |
 | `spec.router.cache.namespace` | `string` |  |  |  |
@@ -578,7 +598,8 @@ fast it flows. 0 leaves refill unpaced.
 How long a pool member may stay not Ready, counted from when its pod was
 scheduled, before the controller replaces it, or holds it when its pod
 cannot be scheduled (Go duration). Raise it for images that take long to
-initialize.
+initialize. A pool's own `readinessGracePeriodSeconds`
+(KubernetesAgentSandboxWarmPool) overrides it for that pool.
 
 - default: `5m`
 - rule: readiness_grace_period must be a positive Go duration such as "5m" or "90s"
@@ -651,12 +672,14 @@ than one needs leader election (on by default).
 
 ### spec.controller.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-Resources for the controller container. Empty = none set (upstream's
-manifest sets none); set requests on clusters with resource quotas.
+Resource requests and limits for the controller container: cpu, memory,
+or any resource Kubernetes takes (e.g. ephemeral-storage). Empty = none
+set (upstream's manifest sets none); set requests on clusters with
+resource quotas.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.controller.nodeSelector
 
@@ -666,11 +689,13 @@ Node selector for the controller pods.
 
 ### spec.controller.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the controller pods.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.controller.leaderElection
 
@@ -1037,6 +1062,19 @@ Allowed values (use exactly as shown):
 - `rfc3339`
 - `rfc3339nano`
 
+### spec.controller.watchNamespaces
+
+`[]string`
+
+Namespaces whose sandboxes, templates, warm pools and claims the
+controller runs. Empty = every namespace. Set it to run sandboxes only
+in the namespaces named, for example to keep one team's controller out
+of the rest of a shared cluster; an object in any other namespace is
+never acted on. The controller's permissions stay cluster-wide (they are
+upstream's), so this narrows what it does, not what it may do.
+
+- rule: {"repeated":{"unique":true,"items":{"string":{"maxLen":"63","pattern":"^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"}}}}
+
 ### spec.router
 
 `KubernetesAgentSandboxControllerRouter`
@@ -1084,12 +1122,13 @@ request rates.
 
 ### spec.router.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-Resources for the router container. Empty = upstream's: requests 250m
-CPU and 256Mi memory, limits 2 CPU and 1Gi.
+Resource requests and limits for the router container: cpu, memory, or
+any resource Kubernetes takes (e.g. ephemeral-storage). Empty =
+upstream's: requests 250m CPU and 256Mi memory, limits 2 CPU and 1Gi.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.router.nodeSelector
 
@@ -1099,11 +1138,13 @@ Node selector for the router pods.
 
 ### spec.router.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the router pods.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.router.minAvailable
 
@@ -1442,18 +1483,30 @@ configurable. Empty = Go's defaults.
 
 - rule: {"repeated":{"unique":true,"items":{"cel":[{"id":"router_cipher_suites_format","message":"each cipher suite must be a Go cipher-suite name such as \"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256\"","expression":"this.matches('^TLS_[A-Z0-9_]+$')"}]}}}
 
+### spec.router.tls.metricsEnabled
+
+`bool`
+
+Serve the router's /metrics endpoint over TLS too, with the same
+certificate. Scrapers must then use HTTPS and trust the certificate; the
+router's pods are annotated `prometheus.io/scheme: https` for scrapers
+that read the annotations.
+
 ### spec.router.proxy
 
 `KubernetesAgentSandboxControllerRouterProxy`
 
 How requests are forwarded to sandboxes.
 
+- rule: proxy.path_routing_preserve_prefix needs proxy.path_routing_prefix: only a path-routed request has a prefix to keep
+
 ### spec.router.proxy.timeout
 
 `string` · optional (explicit presence)
 
-Total time budget for proxying one request (Go duration). Long-running
-requests and streams need more.
+Total time budget for proxying one plain HTTP request (Go duration).
+Long-running requests and streams need more. gRPC calls are bounded by
+grpc_timeout instead.
 
 - default: `180s`
 - rule: proxy.timeout must be a positive Go duration such as "180s" or "10m"
@@ -1462,7 +1515,8 @@ requests and streams need more.
 
 `string` · optional (explicit presence)
 
-Longest wait for a sandbox's response headers (Go duration).
+Longest wait for a sandbox's response headers to a plain HTTP request
+(Go duration). gRPC calls use their own deadline instead.
 
 - default: `30s`
 - rule: proxy.response_header_timeout must be a positive Go duration such as "30s"
@@ -1536,6 +1590,54 @@ Longest wait between retries (Go duration).
 
 - default: `800ms`
 - rule: proxy.upstream_retry_max_delay must be a Go duration such as "800ms" or "2s"
+
+### spec.router.proxy.grpcTimeout
+
+`string` · optional (explicit presence)
+
+Longest total time for one gRPC call through the router, authorization
+included (Go duration). "0s" = no cap from the router; the caller's own
+deadline still applies.
+
+- default: `0s`
+- rule: proxy.grpc_timeout must be a Go duration such as "5m" ("0s" leaves gRPC calls uncapped)
+
+### spec.router.proxy.pathRoutingPreservePrefix
+
+`bool`
+
+Forward a path-routed request with its whole path, prefix included,
+instead of stripping <prefix>/<namespace>/<id>/<port>. For a sandbox app
+that serves under that base path itself (JupyterLab started with
+`--ServerApp.base_url=<prefix>/<namespace>/<id>/<port>/`), so the URLs it
+writes into its pages and redirects already carry the prefix. Needs
+path_routing_prefix.
+
+### spec.router.proxy.pathRoutingRewriteResponses
+
+`bool` · optional (explicit presence)
+
+Keep path-routed responses under the routing prefix: the router rewrites
+a sandbox's Set-Cookie paths, and its redirects unless
+path_routing_preserve_prefix is on (the app prefixes those itself). Turn
+it off only for an app that must see its redirects and cookies
+unchanged; an app with no base-path setting then sends browsers outside
+the prefix.
+
+- default: `true`
+
+### spec.router.proxy.grpcWebAllowedOrigins
+
+`[]string`
+
+Browser origins (scheme://host[:port]) that may call sandboxes through
+the router with gRPC-Web. Listed origins get CORS headers, and their
+preflight requests are answered by the router. Same-origin pages are
+always allowed. Empty = same-origin only: the router still forwards a
+cross-origin call, but the browser blocks the answer. Other HTTP
+traffic and non-browser clients are unaffected.
+
+- rule: {"repeated":{"unique":true,"items":{"cel":[{"id":"grpc_web_allowed_origins_format","message":"each gRPC-Web origin must be scheme://host[:port], such as \"https://app.example.com\", with no path, query or fragment","expression":"this.matches('^[a-z][a-z0-9+.-]*://[^/?#\\\\s@]+$')"}]}}}
 
 ### spec.router.cache
 
@@ -1710,10 +1812,13 @@ Namespace whose pods may scrape the router's metrics.
 
 `[]int32`
 
-Ports the router may open to sandboxes. A sandbox serving on any other
-port is unreachable through the router behind this policy, so list every
-port your sandboxes serve. Empty = 8888, upstream's default sandbox
-port.
+Ports the router may open to sandboxes. The policy only ever lets the
+router reach sandbox pods (pods carrying the controller's
+`agents.x-k8s.io/sandbox-name-hash` label), in any namespace. Empty =
+every port, upstream's choice, because a caller picks the port per
+request (`X-Sandbox-Port`, 8888 by default; sandboxd's gRPC serves on
+9090). List ports to narrow it further; a sandbox serving on any other
+port is then unreachable through the router.
 
 - rule: {"repeated":{"unique":true,"items":{"int32":{"lte":65535,"gte":1}}}}
 
@@ -1736,8 +1841,8 @@ Registry that replaces the registry part of every image this kind runs
 (the controller and the router, both published on registry.k8s.io) -
 the air-gap and private-mirror path. Each image keeps its path and tag,
 so "mirror.example.com/k8s" pulls
-registry.k8s.io/agent-sandbox/agent-sandbox-controller:v1.0.7 as
-mirror.example.com/k8s/agent-sandbox/agent-sandbox-controller:v1.0.7.
+registry.k8s.io/agent-sandbox/agent-sandbox-controller:v1.0.15 as
+mirror.example.com/k8s/agent-sandbox/agent-sandbox-controller:v1.0.15.
 An image override on the controller or router wins over this for that
 image. Sandbox images are your own and never move. Empty =
 registry.k8s.io.

@@ -285,9 +285,10 @@ type KubernetesIstioIstiod struct {
 	// (min 1 / max 5 at 80% CPU).
 	Autoscale *KubernetesIstioIstiodAutoscale `protobuf:"bytes,2,opt,name=autoscale,proto3" json:"autoscale,omitempty"`
 	// *
-	// istiod container CPU/memory requests and limits. Chart default request:
+	// istiod container requests and limits: cpu, memory, or any resource
+	// Kubernetes takes (e.g. ephemeral-storage). Chart default request:
 	// 500m CPU / 2Gi memory.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Control-plane log level, per scope as `<scope>:<level>` pairs joined by
 	// commas, or a bare default like "default:info". Chart default: "default:info".
@@ -306,7 +307,7 @@ type KubernetesIstioIstiod struct {
 	NodeSelector map[string]string `protobuf:"bytes,7,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for istiod pods.
-	Tolerations   []*kubernetes.WorkloadToleration `protobuf:"bytes,8,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations   []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,8,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -355,7 +356,7 @@ func (x *KubernetesIstioIstiod) GetAutoscale() *KubernetesIstioIstiodAutoscale {
 	return nil
 }
 
-func (x *KubernetesIstioIstiod) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesIstioIstiod) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -390,7 +391,7 @@ func (x *KubernetesIstioIstiod) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesIstioIstiod) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesIstioIstiod) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -601,10 +602,11 @@ func (x *KubernetesIstioMeshConfig) GetEnablePrometheusMerge() bool {
 type KubernetesIstioProxy struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
-	// Per-proxy container CPU/memory requests and limits. Chart default:
+	// Per-proxy container requests and limits: cpu, memory, or any resource
+	// Kubernetes takes (e.g. ephemeral-storage). Chart default:
 	// request 100m/128Mi, limit 2000m/1Gi. These multiply across every injected
 	// pod — size deliberately on large meshes.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Proxy log level. Chart default: "warning".
 	LogLevel *string `protobuf:"bytes,2,opt,name=log_level,json=logLevel,proto3,oneof" json:"log_level,omitempty"`
@@ -653,7 +655,7 @@ func (*KubernetesIstioProxy) Descriptor() ([]byte, []int) {
 	return file_catalog_kubernetes_kubernetesistio_v1alpha1_spec_proto_rawDescGZIP(), []int{4}
 }
 
-func (x *KubernetesIstioProxy) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesIstioProxy) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -843,10 +845,11 @@ func (x *KubernetesIstioCni) GetChained() bool {
 type KubernetesIstioZtunnel struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
-	// ztunnel container CPU/memory requests and limits. Chart default request:
+	// ztunnel container requests and limits: cpu, memory, or any resource
+	// Kubernetes takes (e.g. ephemeral-storage). Chart default request:
 	// 200m CPU / 512Mi memory (sized for ~200k-pod clusters; scale with cluster
 	// size and connection volume).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// ztunnel log level. Chart default: "info".
 	LogLevel      *string `protobuf:"bytes,2,opt,name=log_level,json=logLevel,proto3,oneof" json:"log_level,omitempty"`
@@ -884,7 +887,7 @@ func (*KubernetesIstioZtunnel) Descriptor() ([]byte, []int) {
 	return file_catalog_kubernetes_kubernetesistio_v1alpha1_spec_proto_rawDescGZIP(), []int{7}
 }
 
-func (x *KubernetesIstioZtunnel) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesIstioZtunnel) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1105,7 +1108,7 @@ var File_catalog_kubernetes_kubernetesistio_v1alpha1_spec_proto protoreflect.Fil
 
 const file_catalog_kubernetes_kubernetesistio_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"6catalog/kubernetes/kubernetesistio/v1alpha1/spec.proto\x12/dev.planton.kubernetes.kubernetesistio.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xdc\x0e\n" +
+	"6catalog/kubernetes/kubernetesistio/v1alpha1/spec.proto\x12/dev.planton.kubernetes.kubernetesistio.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xdc\x0e\n" +
 	"\x13KubernetesIstioSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12H\n" +
@@ -1129,16 +1132,16 @@ const file_catalog_kubernetes_kubernetesistio_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
 	"\b_versionB\v\n" +
 	"\t_revisionB\x11\n" +
-	"\x0f_dataplane_mode\"\xe7\a\n" +
+	"\x0f_dataplane_mode\"\x87\b\n" +
 	"\x15KubernetesIstioIstiod\x12(\n" +
 	"\breplicas\x18\x01 \x01(\x05B\a\xbaH\x04\x1a\x02(\x01H\x00R\breplicas\x88\x01\x01\x12m\n" +
-	"\tautoscale\x18\x02 \x01(\v2O.dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioIstiodAutoscaleR\tautoscale\x12H\n" +
-	"\tresources\x18\x03 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x122\n" +
+	"\tautoscale\x18\x02 \x01(\v2O.dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioIstiodAutoscaleR\tautoscale\x12]\n" +
+	"\tresources\x18\x03 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x122\n" +
 	"\tlog_level\x18\x04 \x01(\tB\x10\x8a\xa6\x1d\fdefault:infoH\x01R\blogLevel\x88\x01\x01\x12A\n" +
 	"\x15pod_disruption_budget\x18\x05 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x02R\x13podDisruptionBudget\x88\x01\x01\x12.\n" +
 	"\x13priority_class_name\x18\x06 \x01(\tR\x11priorityClassName\x12}\n" +
-	"\rnode_selector\x18\a \x03(\v2X.dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioIstiod.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\b \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x1a?\n" +
+	"\rnode_selector\x18\a \x03(\v2X.dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioIstiod.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\b \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x80\x02\xbaH\xfc\x01\x1a\xf9\x01\n" +
@@ -1168,9 +1171,9 @@ const file_catalog_kubernetes_kubernetesistio_v1alpha1_spec_proto_rawDesc = "" +
 	"\x17enable_prometheus_merge\x18\a \x01(\bB\b\x8a\xa6\x1d\x04trueH\x02R\x15enablePrometheusMerge\x88\x01\x01B\x0f\n" +
 	"\r_trust_domainB\x1f\n" +
 	"\x1d_outbound_traffic_policy_modeB\x1a\n" +
-	"\x18_enable_prometheus_merge\"\xec\x02\n" +
-	"\x14KubernetesIstioProxy\x12H\n" +
-	"\tresources\x18\x01 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12Z\n" +
+	"\x18_enable_prometheus_merge\"\x81\x03\n" +
+	"\x14KubernetesIstioProxy\x12]\n" +
+	"\tresources\x18\x01 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12Z\n" +
 	"\tlog_level\x18\x02 \x01(\tB8\xbaH5r3R\x05traceR\x05debugR\x04infoR\awarningR\x05errorR\bcriticalR\x03offH\x00R\blogLevel\x88\x01\x01\x12>\n" +
 	"\vauto_inject\x18\x03 \x01(\tB\x18\xbaH\x15r\x13R\aenabledR\bdisabledH\x01R\n" +
 	"autoInject\x88\x01\x01\x12=\n" +
@@ -1193,9 +1196,9 @@ const file_catalog_kubernetes_kubernetesistio_v1alpha1_spec_proto_rawDesc = "" +
 	"\f_cni_bin_dirB\x0f\n" +
 	"\r_cni_conf_dirB\n" +
 	"\n" +
-	"\b_chained\"\xba\x01\n" +
-	"\x16KubernetesIstioZtunnel\x12H\n" +
-	"\tresources\x18\x01 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12H\n" +
+	"\b_chained\"\xcf\x01\n" +
+	"\x16KubernetesIstioZtunnel\x12]\n" +
+	"\tresources\x18\x01 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12H\n" +
 	"\tlog_level\x18\x02 \x01(\tB&\xbaH#r!R\x05traceR\x05debugR\x04infoR\x04warnR\x05errorH\x00R\blogLevel\x88\x01\x01B\f\n" +
 	"\n" +
 	"_log_level\"\x83\x01\n" +
@@ -1230,21 +1233,21 @@ func file_catalog_kubernetes_kubernetesistio_v1alpha1_spec_proto_rawDescGZIP() [
 
 var file_catalog_kubernetes_kubernetesistio_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_catalog_kubernetes_kubernetesistio_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesIstioSpec)(nil),            // 0: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioSpec
-	(*KubernetesIstioIstiod)(nil),          // 1: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioIstiod
-	(*KubernetesIstioIstiodAutoscale)(nil), // 2: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioIstiodAutoscale
-	(*KubernetesIstioMeshConfig)(nil),      // 3: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioMeshConfig
-	(*KubernetesIstioProxy)(nil),           // 4: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioProxy
-	(*KubernetesIstioSidecarInjector)(nil), // 5: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioSidecarInjector
-	(*KubernetesIstioCni)(nil),             // 6: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioCni
-	(*KubernetesIstioZtunnel)(nil),         // 7: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioZtunnel
-	(*KubernetesIstioGatewayDefaults)(nil), // 8: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioGatewayDefaults
-	(*KubernetesIstioImages)(nil),          // 9: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioImages
-	(*KubernetesIstioHelmValues)(nil),      // 10: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioHelmValues
-	nil,                                    // 11: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioIstiod.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),            // 12: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),  // 13: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),  // 14: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesIstioSpec)(nil),                                // 0: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioSpec
+	(*KubernetesIstioIstiod)(nil),                              // 1: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioIstiod
+	(*KubernetesIstioIstiodAutoscale)(nil),                     // 2: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioIstiodAutoscale
+	(*KubernetesIstioMeshConfig)(nil),                          // 3: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioMeshConfig
+	(*KubernetesIstioProxy)(nil),                               // 4: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioProxy
+	(*KubernetesIstioSidecarInjector)(nil),                     // 5: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioSidecarInjector
+	(*KubernetesIstioCni)(nil),                                 // 6: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioCni
+	(*KubernetesIstioZtunnel)(nil),                             // 7: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioZtunnel
+	(*KubernetesIstioGatewayDefaults)(nil),                     // 8: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioGatewayDefaults
+	(*KubernetesIstioImages)(nil),                              // 9: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioImages
+	(*KubernetesIstioHelmValues)(nil),                          // 10: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioHelmValues
+	nil,                                                        // 11: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioIstiod.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),                                // 12: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 13: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 14: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesistio_v1alpha1_spec_proto_depIdxs = []int32{
 	12, // 0: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -1258,11 +1261,11 @@ var file_catalog_kubernetes_kubernetesistio_v1alpha1_spec_proto_depIdxs = []int3
 	9,  // 8: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioSpec.images:type_name -> dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioImages
 	10, // 9: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioSpec.helm_values:type_name -> dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioHelmValues
 	2,  // 10: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioIstiod.autoscale:type_name -> dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioIstiodAutoscale
-	13, // 11: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioIstiod.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	13, // 11: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioIstiod.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	11, // 12: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioIstiod.node_selector:type_name -> dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioIstiod.NodeSelectorEntry
-	14, // 13: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioIstiod.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
-	13, // 14: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioProxy.resources:type_name -> dev.planton.kubernetes.ContainerResources
-	13, // 15: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioZtunnel.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	14, // 13: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioIstiod.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	13, // 14: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioProxy.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	13, // 15: dev.planton.kubernetes.kubernetesistio.v1alpha1.KubernetesIstioZtunnel.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	16, // [16:16] is the sub-list for method output_type
 	16, // [16:16] is the sub-list for method input_type
 	16, // [16:16] is the sub-list for extension type_name

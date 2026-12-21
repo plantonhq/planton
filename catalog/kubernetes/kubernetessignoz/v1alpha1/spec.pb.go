@@ -486,9 +486,10 @@ type KubernetesSignozServer struct {
 	// class.
 	StorageClass *v1.StringValueOrRef `protobuf:"bytes,2,opt,name=storage_class,json=storageClass,proto3" json:"storage_class,omitempty"`
 	// *
-	// CPU and memory for the server container. Empty = the chart's
+	// Resources for the server container: cpu, memory, or any other
+	// resource Kubernetes takes. Empty = the chart's
 	// defaults (requests only).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// The URL under which the SigNoz UI is externally reachable (e.g.
 	// "https://signoz.example.com"). Used to build the links inside
@@ -556,7 +557,7 @@ func (x *KubernetesSignozServer) GetStorageClass() *v1.StringValueOrRef {
 	return nil
 }
 
-func (x *KubernetesSignozServer) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesSignozServer) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -744,10 +745,11 @@ type KubernetesSignozOtelCollector struct {
 	// as ingest volume grows — the collector is stateless.
 	Replicas *int32 `protobuf:"varint,1,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// CPU and memory for each collector container. Empty = the chart's
+	// Resources for each collector container: cpu, memory, or any other
+	// resource Kubernetes takes. Empty = the chart's
 	// defaults. The collector's memory limiter derives from the limit —
 	// set limits in production.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Horizontal autoscaling for the collector (a standard HPA on
 	// CPU/memory utilization). When enabled, `replicas` is ignored — the
@@ -813,7 +815,7 @@ func (x *KubernetesSignozOtelCollector) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesSignozOtelCollector) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesSignozOtelCollector) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -953,7 +955,7 @@ type KubernetesSignozScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the pods.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Priority class name for the pods.
 	PriorityClassName string `protobuf:"bytes,3,opt,name=priority_class_name,json=priorityClassName,proto3" json:"priority_class_name,omitempty"`
@@ -998,7 +1000,7 @@ func (x *KubernetesSignozScheduling) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesSignozScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesSignozScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -1016,7 +1018,7 @@ var File_catalog_kubernetes_kubernetessignoz_v1alpha1_spec_proto protoreflect.Fi
 
 const file_catalog_kubernetes_kubernetessignoz_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"7catalog/kubernetes/kubernetessignoz/v1alpha1/spec.proto\x120dev.planton.kubernetes.kubernetessignoz.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x99\a\n" +
+	"7catalog/kubernetes/kubernetessignoz/v1alpha1/spec.proto\x120dev.planton.kubernetes.kubernetessignoz.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x99\a\n" +
 	"\x14KubernetesSignozSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x125\n" +
@@ -1053,11 +1055,11 @@ const file_catalog_kubernetes_kubernetessignoz_v1alpha1_spec_proto_rawDesc = "" 
 	"\vsecret_name\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB.\xbaH\x03\xc8\x01\x01\x88\xd4a\x97 \x92\xd4a\x1fstatus.outputs.auth_secret_nameR\n" +
 	"secretName\x12n\n" +
 	"\n" +
-	"secret_key\x18\x02 \x01(\tBO\xbaH\x03\xc8\x01\x01\xaa\xa6\x1dEKey NAME within an existing Secret (a reference), not secret materialR\tsecretKey\"\xf3\x04\n" +
+	"secret_key\x18\x02 \x01(\tBO\xbaH\x03\xc8\x01\x01\xaa\xa6\x1dEKey NAME within an existing Secret (a reference), not secret materialR\tsecretKey\"\x88\x05\n" +
 	"\x16KubernetesSignozServer\x12_\n" +
 	"\tdisk_size\x18\x01 \x01(\tB=\xbaH3r12/^\\d+(\\.\\d+)?\\s?(Ki|Mi|Gi|Ti|Pi|Ei|K|M|G|T|P|E)$\x8a\xa6\x1d\x031GiH\x00R\bdiskSize\x88\x01\x01\x12\x83\x01\n" +
-	"\rstorage_class\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB*\x88\xd4a\xb0\x1f\x92\xd4a!status.outputs.storage_class_nameR\fstorageClass\x12H\n" +
-	"\tresources\x18\x03 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12!\n" +
+	"\rstorage_class\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB*\x88\xd4a\xb0\x1f\x92\xd4a!status.outputs.storage_class_nameR\fstorageClass\x12]\n" +
+	"\tresources\x18\x03 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12!\n" +
 	"\fexternal_url\x18\x04 \x01(\tR\vexternalUrl\x12Z\n" +
 	"\x04smtp\x18\x05 \x01(\v2F.dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozSmtpR\x04smtp\x12c\n" +
 	"\x03env\x18\x06 \x03(\v2Q.dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozServer.EnvEntryR\x03env\x1a6\n" +
@@ -1077,10 +1079,10 @@ const file_catalog_kubernetes_kubernetessignoz_v1alpha1_spec_proto_rawDesc = "" 
 	"+spec.server.smtp.password.requires_username\x12@an SMTP password requires a username — declare both or neither\x1a1!has(this.password_secret) || this.username != ''\"T\n" +
 	"\x1cKubernetesSignozSecretKeyRef\x12\x1a\n" +
 	"\x04name\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04name\x12\x18\n" +
-	"\x03key\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x03key\"\xf9\x04\n" +
+	"\x03key\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x03key\"\x8e\x05\n" +
 	"\x1dKubernetesSignozOtelCollector\x12-\n" +
-	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12|\n" +
+	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12|\n" +
 	"\vautoscaling\x18\x03 \x01(\v2Z.dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozOtelCollectorAutoscalingR\vautoscaling\x12E\n" +
 	"\x17jaeger_receiver_enabled\x18\x04 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x01R\x15jaegerReceiverEnabled\x88\x01\x01\x126\n" +
 	"\x17zipkin_receiver_enabled\x18\x05 \x01(\bR\x15zipkinReceiverEnabled\x12L\n" +
@@ -1099,10 +1101,10 @@ const file_catalog_kubernetes_kubernetessignoz_v1alpha1_spec_proto_rawDesc = "" 
 	"\r_min_replicasB\x0f\n" +
 	"\r_max_replicasB!\n" +
 	"\x1f_target_cpu_utilization_percentB$\n" +
-	"\"_target_memory_utilization_percent\"\xe1\x02\n" +
+	"\"_target_memory_utilization_percent\"\xec\x02\n" +
 	"\x1aKubernetesSignozScheduling\x12\x83\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2^.dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12.\n" +
+	"\rnode_selector\x18\x01 \x03(\v2^.dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12.\n" +
 	"\x13priority_class_name\x18\x03 \x01(\tR\x11priorityClassName\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -1135,8 +1137,8 @@ var file_catalog_kubernetes_kubernetessignoz_v1alpha1_spec_proto_goTypes = []any
 	nil,                                              // 9: dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozServer.EnvEntry
 	nil,                                              // 10: dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozScheduling.NodeSelectorEntry
 	(*v1.StringValueOrRef)(nil),                      // 11: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),            // 12: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),            // 13: dev.planton.kubernetes.WorkloadToleration
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 12: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 13: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetessignoz_v1alpha1_spec_proto_depIdxs = []int32{
 	11, // 0: dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -1149,14 +1151,14 @@ var file_catalog_kubernetes_kubernetessignoz_v1alpha1_spec_proto_depIdxs = []int
 	2,  // 7: dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozClickHouse.password_secret:type_name -> dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozClickHousePassword
 	11, // 8: dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozClickHousePassword.secret_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	11, // 9: dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozServer.storage_class:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	12, // 10: dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozServer.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	12, // 10: dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozServer.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	4,  // 11: dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozServer.smtp:type_name -> dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozSmtp
 	9,  // 12: dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozServer.env:type_name -> dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozServer.EnvEntry
 	5,  // 13: dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozSmtp.password_secret:type_name -> dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozSecretKeyRef
-	12, // 14: dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozOtelCollector.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	12, // 14: dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozOtelCollector.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	7,  // 15: dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozOtelCollector.autoscaling:type_name -> dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozOtelCollectorAutoscaling
 	10, // 16: dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozScheduling.NodeSelectorEntry
-	13, // 17: dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	13, // 17: dev.planton.kubernetes.kubernetessignoz.v1alpha1.KubernetesSignozScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	18, // [18:18] is the sub-list for method output_type
 	18, // [18:18] is the sub-list for method input_type
 	18, // [18:18] is the sub-list for extension type_name

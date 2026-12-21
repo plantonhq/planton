@@ -3,6 +3,7 @@ package module
 import (
 	"github.com/pkg/errors"
 	kubernetessignozv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetessignoz/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -61,17 +62,27 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if len(scheduling.NodeSelector) > 0 {
 			nodeSelector = stringMapToInterface(scheduling.NodeSelector)
 		}
-		if len(scheduling.Tolerations) > 0 {
-			tolerations = tolerationsSlice(scheduling.Tolerations)
+		projected, err := specprojection.KubernetesValues(scheduling.GetTolerations())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render tolerations")
 		}
+		tolerations = projected
 		priorityClass = scheduling.PriorityClassName
 	}
 
 	// ---- the signoz server ---------------------------------------------------
-	values["signoz"] = serverValues(locals, nodeSelector, tolerations, priorityClass)
+	server, err := serverValues(locals, nodeSelector, tolerations, priorityClass)
+	if err != nil {
+		return nil, err
+	}
+	values["signoz"] = server
 
 	// ---- the ingestion collector ----------------------------------------------
-	values["otelCollector"] = collectorValues(spec.GetOtelCollector(), nodeSelector, tolerations, priorityClass)
+	collector, err := collectorValues(spec.GetOtelCollector(), nodeSelector, tolerations, priorityClass)
+	if err != nil {
+		return nil, err
+	}
+	values["otelCollector"] = collector
 
 	// ---- the schema migrator ----------------------------------------------------
 	migrator := map[string]interface{}{}
@@ -143,7 +154,7 @@ func clickHouseConnectionValues(clickhouse *kubernetessignozv1alpha1.KubernetesS
 // entries WIN over the user's advanced env map (the spec's documented
 // contract). Env keys follow SigNoz's own derivation
 // (signoz_<section>_<key>, embedded underscores doubled).
-func serverValues(locals *Locals, nodeSelector map[string]interface{}, tolerations []interface{}, priorityClass string) map[string]interface{} {
+func serverValues(locals *Locals, nodeSelector map[string]interface{}, tolerations []interface{}, priorityClass string) (map[string]interface{}, error) {
 	spec := locals.Spec
 	server := spec.GetServer()
 
@@ -162,7 +173,11 @@ func serverValues(locals *Locals, nodeSelector map[string]interface{}, toleratio
 		if server.StorageClass.GetValue() != "" {
 			persistence["storageClass"] = server.StorageClass.GetValue()
 		}
-		if resources := resourcesMap(server.GetResources()); resources != nil {
+		resources, err := specprojection.KubernetesValue(server.GetResources())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render the server resources")
+		}
+		if resources != nil {
 			out["resources"] = resources
 		}
 		for k, v := range server.Env {
@@ -210,7 +225,7 @@ func serverValues(locals *Locals, nodeSelector map[string]interface{}, toleratio
 	if priorityClass != "" {
 		out["priorityClassName"] = priorityClass
 	}
-	return out
+	return out, nil
 }
 
 // collectorValues renders the ingestion collector tier. The pipeline
@@ -218,7 +233,7 @@ func serverValues(locals *Locals, nodeSelector map[string]interface{}, toleratio
 // under Helm merge — rendering them from one derivation is what keeps the
 // Service ports and the collector pipelines in agreement by
 // construction).
-func collectorValues(collector *kubernetessignozv1alpha1.KubernetesSignozOtelCollector, nodeSelector map[string]interface{}, tolerations []interface{}, priorityClass string) map[string]interface{} {
+func collectorValues(collector *kubernetessignozv1alpha1.KubernetesSignozOtelCollector, nodeSelector map[string]interface{}, tolerations []interface{}, priorityClass string) (map[string]interface{}, error) {
 	replicas := int32(1)
 	jaegerEnabled := true
 	zipkinEnabled := false
@@ -237,7 +252,11 @@ func collectorValues(collector *kubernetessignozv1alpha1.KubernetesSignozOtelCol
 		if collector.HttpLogsReceiversEnabled != nil {
 			httpLogsEnabled = collector.GetHttpLogsReceiversEnabled()
 		}
-		if resources := resourcesMap(collector.GetResources()); resources != nil {
+		resources, err := specprojection.KubernetesValue(collector.GetResources())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render the collector resources")
+		}
+		if resources != nil {
 			out["resources"] = resources
 		}
 		if collector.LowCardinalityExceptionGrouping {
@@ -324,5 +343,5 @@ func collectorValues(collector *kubernetessignozv1alpha1.KubernetesSignozOtelCol
 	if priorityClass != "" {
 		out["priorityClassName"] = priorityClass
 	}
-	return out
+	return out, nil
 }

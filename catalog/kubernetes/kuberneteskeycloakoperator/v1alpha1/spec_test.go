@@ -10,6 +10,7 @@ import (
 	"github.com/plantonhq/planton/shared"
 	"github.com/plantonhq/planton/shared/catalogkind"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestKubernetesKeycloakOperator(t *testing.T) {
@@ -66,14 +67,14 @@ var _ = ginkgo.Describe("KubernetesKeycloakOperator Validation Tests", func() {
 			input.Spec.ClusterWide = true
 			input.Spec.OperatorImage = "mirror.example.com/keycloak/keycloak-operator:26.0.7"
 			input.Spec.DefaultKeycloakImage = "mirror.example.com/keycloak/keycloak:26.0.7"
-			input.Spec.Resources = &kubernetes.ContainerResources{
-				Requests: &kubernetes.CpuMemory{Cpu: "300m", Memory: "450Mi"},
-				Limits:   &kubernetes.CpuMemory{Cpu: "700m", Memory: "450Mi"},
+			input.Spec.Resources = &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+				Requests: map[string]string{"cpu": "300m", "memory": "450Mi"},
+				Limits:   map[string]string{"cpu": "700m", "memory": "450Mi"},
 			}
 			input.Spec.Scheduling = &KubernetesKeycloakOperatorScheduling{
 				NodeSelector: map[string]string{"workload": "platform"},
-				Tolerations: []*kubernetes.WorkloadToleration{
-					{Key: "platform", Operator: "Equal", Value: "true", Effect: "NoSchedule"},
+				Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{
+					{Key: "platform", Operator: proto.String("Equal"), Value: "true", Effect: proto.String("NoSchedule")},
 				},
 			}
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())

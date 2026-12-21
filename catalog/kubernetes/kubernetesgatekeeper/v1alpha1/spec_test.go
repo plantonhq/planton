@@ -93,9 +93,9 @@ var _ = ginkgo.Describe("KubernetesGatekeeper Validation Tests", func() {
 				FromCache:                 true,
 				MatchKindOnly:             true,
 				ChunkSize:                 int32Ptr(200),
-				Resources: &kubernetes.ContainerResources{
-					Requests: &kubernetes.CpuMemory{Cpu: "100m", Memory: "256Mi"},
-					Limits:   &kubernetes.CpuMemory{Cpu: "1", Memory: "1Gi"},
+				Resources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+					Requests: map[string]string{"cpu": "100m", "memory": "256Mi", "ephemeral-storage": "1Gi"},
+					Limits:   map[string]string{"cpu": "1", "memory": "1Gi"},
 				},
 			}
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())

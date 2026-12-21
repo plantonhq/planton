@@ -110,13 +110,13 @@ type KubernetesPerconaMysqlOperatorSpec struct {
 	// *
 	// Operator container resources. Empty = the chart defaults (requests
 	// 100m/20Mi, limits 200m/500Mi).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,12,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,12,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Node selector for the operator pod.
 	NodeSelector map[string]string `protobuf:"bytes,13,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the operator pod.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,14,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,14,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Names of image-pull secrets (in the installation namespace) for
 	// pulling the operator image from a private mirror.
@@ -245,7 +245,7 @@ func (x *KubernetesPerconaMysqlOperatorSpec) GetXtrabackupSidecar() bool {
 	return false
 }
 
-func (x *KubernetesPerconaMysqlOperatorSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesPerconaMysqlOperatorSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -259,7 +259,7 @@ func (x *KubernetesPerconaMysqlOperatorSpec) GetNodeSelector() map[string]string
 	return nil
 }
 
-func (x *KubernetesPerconaMysqlOperatorSpec) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesPerconaMysqlOperatorSpec) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -553,7 +553,7 @@ var File_catalog_kubernetes_kubernetesperconamysqloperator_v1alpha1_spec_proto p
 
 const file_catalog_kubernetes_kubernetesperconamysqloperator_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Ecatalog/kubernetes/kubernetesperconamysqloperator/v1alpha1/spec.proto\x12>dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xee\f\n" +
+	"Ecatalog/kubernetes/kubernetesperconamysqloperator/v1alpha1/spec.proto\x12>dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x8e\r\n" +
 	"\"KubernetesPerconaMysqlOperatorSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
@@ -567,10 +567,10 @@ const file_catalog_kubernetes_kubernetesperconamysqloperator_v1alpha1_spec_proto
 	"\x11disable_telemetry\x18\t \x01(\bR\x10disableTelemetry\x12\x95\x01\n" +
 	"\x0fleader_election\x18\n" +
 	" \x01(\v2l.dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1.KubernetesPerconaMysqlOperatorLeaderElectionR\x0eleaderElection\x12-\n" +
-	"\x12xtrabackup_sidecar\x18\v \x01(\bR\x11xtrabackupSidecar\x12H\n" +
-	"\tresources\x18\f \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12\x99\x01\n" +
-	"\rnode_selector\x18\r \x03(\v2t.dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1.KubernetesPerconaMysqlOperatorSpec.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x0e \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12x\n" +
+	"\x12xtrabackup_sidecar\x18\v \x01(\bR\x11xtrabackupSidecar\x12]\n" +
+	"\tresources\x18\f \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12\x99\x01\n" +
+	"\rnode_selector\x18\r \x03(\v2t.dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1.KubernetesPerconaMysqlOperatorSpec.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x0e \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12x\n" +
 	"\x12image_pull_secrets\x18\x0f \x03(\tBJ\xaa\xa6\x1dFNames of existing Kubernetes Secrets (references), not secret materialR\x10imagePullSecrets\x12y\n" +
 	"\x05image\x18\x10 \x01(\v2c.dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1.KubernetesPerconaMysqlOperatorImageR\x05image\x12\x1f\n" +
 	"\vhelm_values\x18\x11 \x01(\tR\n" +
@@ -631,19 +631,19 @@ var file_catalog_kubernetes_kubernetesperconamysqloperator_v1alpha1_spec_proto_g
 	(*KubernetesPerconaMysqlOperatorLog)(nil),            // 2: dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1.KubernetesPerconaMysqlOperatorLog
 	(*KubernetesPerconaMysqlOperatorLeaderElection)(nil), // 3: dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1.KubernetesPerconaMysqlOperatorLeaderElection
 	(*KubernetesPerconaMysqlOperatorImage)(nil),          // 4: dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1.KubernetesPerconaMysqlOperatorImage
-	nil,                                   // 5: dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1.KubernetesPerconaMysqlOperatorSpec.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),           // 6: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil), // 7: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil), // 8: dev.planton.kubernetes.WorkloadToleration
+	nil,                         // 5: dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1.KubernetesPerconaMysqlOperatorSpec.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil), // 6: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 7: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 8: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesperconamysqloperator_v1alpha1_spec_proto_depIdxs = []int32{
 	6, // 0: dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1.KubernetesPerconaMysqlOperatorSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	1, // 1: dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1.KubernetesPerconaMysqlOperatorSpec.watch:type_name -> dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1.KubernetesPerconaMysqlOperatorWatch
 	2, // 2: dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1.KubernetesPerconaMysqlOperatorSpec.log:type_name -> dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1.KubernetesPerconaMysqlOperatorLog
 	3, // 3: dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1.KubernetesPerconaMysqlOperatorSpec.leader_election:type_name -> dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1.KubernetesPerconaMysqlOperatorLeaderElection
-	7, // 4: dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1.KubernetesPerconaMysqlOperatorSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	7, // 4: dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1.KubernetesPerconaMysqlOperatorSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	5, // 5: dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1.KubernetesPerconaMysqlOperatorSpec.node_selector:type_name -> dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1.KubernetesPerconaMysqlOperatorSpec.NodeSelectorEntry
-	8, // 6: dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1.KubernetesPerconaMysqlOperatorSpec.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	8, // 6: dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1.KubernetesPerconaMysqlOperatorSpec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	4, // 7: dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1.KubernetesPerconaMysqlOperatorSpec.image:type_name -> dev.planton.kubernetes.kubernetesperconamysqloperator.v1alpha1.KubernetesPerconaMysqlOperatorImage
 	8, // [8:8] is the sub-list for method output_type
 	8, // [8:8] is the sub-list for method input_type

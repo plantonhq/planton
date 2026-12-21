@@ -124,23 +124,11 @@ locals {
   }
 
   # ---- shared renderers ----------------------------------------------------------------
-  # One resources renderer per controller (identical shape); tolerations
-  # rendered with the null-prune idiom.
-  admission_resources_block = {
-    for k, v in {
-      requests = try(var.spec.admission_controller.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.admission_controller.resources.requests.cpu
-          memory = var.spec.admission_controller.resources.requests.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-      limits = try(var.spec.admission_controller.resources.limits, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.admission_controller.resources.limits.cpu
-          memory = var.spec.admission_controller.resources.limits.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-    } : k => v if v != null
+  # Resources are Kubernetes' own ResourceRequirements, passed through as
+  # the tfvars hand them over (every resource name the user sets reaches
+  # the chart); tolerations likewise, with unset fields pruned.
+  admission_resources_block = try(var.spec.admission_controller.resources, null) == null ? null : {
+    for k, v in var.spec.admission_controller.resources : k => v if v != null && length(v) > 0
   }
 
   # ---- admission controller ---------------------------------------------------------------
@@ -161,7 +149,7 @@ locals {
 
   admission_controller_block = merge(
     try(var.spec.admission_controller.replicas, null) != null ? { replicas = var.spec.admission_controller.replicas } : {},
-    length(local.admission_resources_block) > 0 ? { container = { resources = local.admission_resources_block } } : {},
+    try(length(local.admission_resources_block), 0) > 0 ? { container = { resources = local.admission_resources_block } } : {},
     local.scheduling_entries["admission_controller"],
     local.admission_autoscaling,
     local.cert_manager_block != null ? { certManager = local.cert_manager_block } : {},
@@ -177,21 +165,8 @@ locals {
 
   controller_resources = {
     for name, controller in local.controller_specs :
-    name => {
-      for k, v in {
-        requests = try(controller.resources.requests, null) == null ? null : {
-          for rk, rv in {
-            cpu    = controller.resources.requests.cpu
-            memory = controller.resources.requests.memory
-          } : rk => rv if rv != null && rv != ""
-        }
-        limits = try(controller.resources.limits, null) == null ? null : {
-          for rk, rv in {
-            cpu    = controller.resources.limits.cpu
-            memory = controller.resources.limits.memory
-          } : rk => rv if rv != null && rv != ""
-        }
-      } : k => v if v != null
+    name => try(controller.resources, null) == null ? null : {
+      for k, v in controller.resources : k => v if v != null && length(v) > 0
     }
   }
 
@@ -209,13 +184,7 @@ locals {
       block == null ? {} : (
         length(try(block.tolerations, [])) > 0 ? {
           tolerations = [
-            for t in block.tolerations : { for k, v in {
-              key               = t.key != "" ? t.key : null
-              operator          = t.operator != "" ? t.operator : null
-              value             = t.value != "" ? t.value : null
-              effect            = t.effect != "" ? t.effect : null
-              tolerationSeconds = t.toleration_seconds
-            } : k => v if v != null }
+            for t in block.tolerations : { for k, v in t : k => v if v != null && v != "" }
           ]
         } : {}
       )
@@ -232,7 +201,7 @@ locals {
         for k, v in {
           enabled   = controller == null ? null : try(controller.enabled, null)
           replicas  = controller == null ? null : try(controller.replicas, null)
-          resources = length(local.controller_resources[name]) > 0 ? local.controller_resources[name] : null
+          resources = try(length(local.controller_resources[name]), 0) > 0 ? local.controller_resources[name] : null
         } : k => v if v != null
       },
       local.scheduling_entries[name],

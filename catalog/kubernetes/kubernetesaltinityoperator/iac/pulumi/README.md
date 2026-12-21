@@ -9,7 +9,7 @@
 - **status**: Provides real-time updates and outputs from the deployed infrastructure, enhancing visibility and monitoring.
 
 ### Comprehensive Operator Configuration
-- **Resource Allocation**: Define CPU and memory resources for the operator pod to optimize performance and cost.
+- **Resource Allocation**: Define the operator pod's requests and limits for any resource Kubernetes takes (cpu, memory, ephemeral-storage, ...) to optimize performance and cost.
 - **Automated CRD Installation**: Automatically installs ClickHouse CRDs required for cluster management.
 - **Namespace Management**: Creates a dedicated `kubernetes-altinity-operator` namespace for clean resource isolation.
 - **Helm-Based Deployment**: Leverages the official Altinity Helm chart for reliable, version-controlled deployments.
@@ -72,7 +72,7 @@ Defines the desired state of the operator deployment.
 - **operator_credentials**: Credentials the operator uses to connect to every managed ClickHouse instance
 - **metrics**: The metrics-exporter sidecar
 - **crd_hook**: The hook job that applies the CRDs on install and upgrade
-- **resources**: Operator container CPU and memory (empty = the chart defaults, no requests or limits)
+- **resources**: Operator container requests and limits, by any resource name Kubernetes takes (empty = the chart defaults, no requests or limits)
 - **service_monitor_enabled**, **node_selector**, **tolerations**, **image_pull_secrets**, **image**, **helm_values**: scheduling, image, and raw Helm value overrides
 
 ### KubernetesAltinityOperatorOutputs

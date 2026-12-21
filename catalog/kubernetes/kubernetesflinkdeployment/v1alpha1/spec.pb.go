@@ -457,10 +457,10 @@ func (x *KubernetesFlinkDeploymentJob) GetSavepointTriggerNonce() int64 {
 type KubernetesFlinkDeploymentJobManager struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
-	// CPU and memory for the JobManager. Empty = 1 CPU / 2Gi (the
-	// upstream example sizing). Flink derives its JVM sizing from the
-	// container memory — resize instead of tuning JVM flags.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
+	// The JobManager pod's size, in Flink's own resource terms. Empty =
+	// 1 CPU / 2Gi (the upstream example sizing). Flink derives its JVM
+	// sizing from the memory — resize instead of tuning JVM flags.
+	Resources *KubernetesFlinkDeploymentResource `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// JobManager count. Empty = 1. More than 1 = warm standbys —
 	// requires state.high_availability (validated at the spec level).
@@ -499,7 +499,7 @@ func (*KubernetesFlinkDeploymentJobManager) Descriptor() ([]byte, []int) {
 	return file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_rawDescGZIP(), []int{2}
 }
 
-func (x *KubernetesFlinkDeploymentJobManager) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesFlinkDeploymentJobManager) GetResources() *KubernetesFlinkDeploymentResource {
 	if x != nil {
 		return x.Resources
 	}
@@ -514,14 +514,91 @@ func (x *KubernetesFlinkDeploymentJobManager) GetReplicas() int32 {
 }
 
 // *
+// **KubernetesFlinkDeploymentResource** sizes one Flink tier's pods in the
+// FlinkDeployment's own Resource shape (jobManager.resource /
+// taskManager.resource). The Flink operator turns it into each pod's
+// requests and limits and sizes Flink's memory pools from it, so a tier
+// takes CPU as a number of cores and memory as one size rather than
+// Kubernetes' requests and limits.
+type KubernetesFlinkDeploymentResource struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// *
+	// CPU cores for each pod, as a number (0.5 = half a core, 2 = two
+	// cores). Empty = 1.
+	Cpu *float64 `protobuf:"fixed64,1,opt,name=cpu,proto3,oneof" json:"cpu,omitempty"`
+	// *
+	// Memory for each pod: a Kubernetes quantity ("2Gi", "1536Mi") or a
+	// Flink memory size ("2048m", "2g"). Empty = "2Gi". Flink sizes its
+	// JVM and memory pools from it.
+	Memory *string `protobuf:"bytes,2,opt,name=memory,proto3,oneof" json:"memory,omitempty"`
+	// *
+	// Ephemeral storage for each pod: a Kubernetes quantity ("10Gi") or a
+	// Flink memory size ("10g"). Empty = none requested.
+	EphemeralStorage string `protobuf:"bytes,3,opt,name=ephemeral_storage,json=ephemeralStorage,proto3" json:"ephemeral_storage,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *KubernetesFlinkDeploymentResource) Reset() {
+	*x = KubernetesFlinkDeploymentResource{}
+	mi := &file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesFlinkDeploymentResource) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesFlinkDeploymentResource) ProtoMessage() {}
+
+func (x *KubernetesFlinkDeploymentResource) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesFlinkDeploymentResource.ProtoReflect.Descriptor instead.
+func (*KubernetesFlinkDeploymentResource) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *KubernetesFlinkDeploymentResource) GetCpu() float64 {
+	if x != nil && x.Cpu != nil {
+		return *x.Cpu
+	}
+	return 0
+}
+
+func (x *KubernetesFlinkDeploymentResource) GetMemory() string {
+	if x != nil && x.Memory != nil {
+		return *x.Memory
+	}
+	return ""
+}
+
+func (x *KubernetesFlinkDeploymentResource) GetEphemeralStorage() string {
+	if x != nil {
+		return x.EphemeralStorage
+	}
+	return ""
+}
+
+// *
 // The TaskManagers.
 type KubernetesFlinkDeploymentTaskManager struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
-	// CPU and memory for each TaskManager. Empty = 1 CPU / 2Gi. Flink
-	// derives managed/network memory from the container memory —
-	// resize instead of tuning JVM flags.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Each TaskManager pod's size, in Flink's own resource terms. Empty
+	// = 1 CPU / 2Gi. Flink derives managed/network memory from the
+	// memory — resize instead of tuning JVM flags.
+	Resources *KubernetesFlinkDeploymentResource `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// TaskManager count. In native mode (the default) leave this
 	// empty — Flink requests TaskManagers on demand from the job's
@@ -534,7 +611,7 @@ type KubernetesFlinkDeploymentTaskManager struct {
 
 func (x *KubernetesFlinkDeploymentTaskManager) Reset() {
 	*x = KubernetesFlinkDeploymentTaskManager{}
-	mi := &file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[3]
+	mi := &file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -546,7 +623,7 @@ func (x *KubernetesFlinkDeploymentTaskManager) String() string {
 func (*KubernetesFlinkDeploymentTaskManager) ProtoMessage() {}
 
 func (x *KubernetesFlinkDeploymentTaskManager) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[3]
+	mi := &file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -559,10 +636,10 @@ func (x *KubernetesFlinkDeploymentTaskManager) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use KubernetesFlinkDeploymentTaskManager.ProtoReflect.Descriptor instead.
 func (*KubernetesFlinkDeploymentTaskManager) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_rawDescGZIP(), []int{3}
+	return file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_rawDescGZIP(), []int{4}
 }
 
-func (x *KubernetesFlinkDeploymentTaskManager) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesFlinkDeploymentTaskManager) GetResources() *KubernetesFlinkDeploymentResource {
 	if x != nil {
 		return x.Resources
 	}
@@ -615,7 +692,7 @@ type KubernetesFlinkDeploymentState struct {
 
 func (x *KubernetesFlinkDeploymentState) Reset() {
 	*x = KubernetesFlinkDeploymentState{}
-	mi := &file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[4]
+	mi := &file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -627,7 +704,7 @@ func (x *KubernetesFlinkDeploymentState) String() string {
 func (*KubernetesFlinkDeploymentState) ProtoMessage() {}
 
 func (x *KubernetesFlinkDeploymentState) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[4]
+	mi := &file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -640,7 +717,7 @@ func (x *KubernetesFlinkDeploymentState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesFlinkDeploymentState.ProtoReflect.Descriptor instead.
 func (*KubernetesFlinkDeploymentState) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_rawDescGZIP(), []int{4}
+	return file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *KubernetesFlinkDeploymentState) GetCheckpointsDir() string {
@@ -688,7 +765,7 @@ type KubernetesFlinkDeploymentHighAvailability struct {
 
 func (x *KubernetesFlinkDeploymentHighAvailability) Reset() {
 	*x = KubernetesFlinkDeploymentHighAvailability{}
-	mi := &file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[5]
+	mi := &file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -700,7 +777,7 @@ func (x *KubernetesFlinkDeploymentHighAvailability) String() string {
 func (*KubernetesFlinkDeploymentHighAvailability) ProtoMessage() {}
 
 func (x *KubernetesFlinkDeploymentHighAvailability) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[5]
+	mi := &file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -713,7 +790,7 @@ func (x *KubernetesFlinkDeploymentHighAvailability) ProtoReflect() protoreflect.
 
 // Deprecated: Use KubernetesFlinkDeploymentHighAvailability.ProtoReflect.Descriptor instead.
 func (*KubernetesFlinkDeploymentHighAvailability) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_rawDescGZIP(), []int{5}
+	return file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *KubernetesFlinkDeploymentHighAvailability) GetEnabled() bool {
@@ -770,7 +847,7 @@ type KubernetesFlinkDeploymentS3 struct {
 
 func (x *KubernetesFlinkDeploymentS3) Reset() {
 	*x = KubernetesFlinkDeploymentS3{}
-	mi := &file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[6]
+	mi := &file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -782,7 +859,7 @@ func (x *KubernetesFlinkDeploymentS3) String() string {
 func (*KubernetesFlinkDeploymentS3) ProtoMessage() {}
 
 func (x *KubernetesFlinkDeploymentS3) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[6]
+	mi := &file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -795,7 +872,7 @@ func (x *KubernetesFlinkDeploymentS3) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesFlinkDeploymentS3.ProtoReflect.Descriptor instead.
 func (*KubernetesFlinkDeploymentS3) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_rawDescGZIP(), []int{6}
+	return file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *KubernetesFlinkDeploymentS3) GetEndpoint() *v1.StringValueOrRef {
@@ -853,7 +930,7 @@ type KubernetesFlinkDeploymentSecretSelector struct {
 
 func (x *KubernetesFlinkDeploymentSecretSelector) Reset() {
 	*x = KubernetesFlinkDeploymentSecretSelector{}
-	mi := &file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[7]
+	mi := &file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -865,7 +942,7 @@ func (x *KubernetesFlinkDeploymentSecretSelector) String() string {
 func (*KubernetesFlinkDeploymentSecretSelector) ProtoMessage() {}
 
 func (x *KubernetesFlinkDeploymentSecretSelector) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[7]
+	mi := &file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -878,7 +955,7 @@ func (x *KubernetesFlinkDeploymentSecretSelector) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use KubernetesFlinkDeploymentSecretSelector.ProtoReflect.Descriptor instead.
 func (*KubernetesFlinkDeploymentSecretSelector) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_rawDescGZIP(), []int{7}
+	return file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *KubernetesFlinkDeploymentSecretSelector) GetName() *v1.StringValueOrRef {
@@ -905,7 +982,7 @@ type KubernetesFlinkDeploymentScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for tainted nodes.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Priority class name for the pods.
 	PriorityClassName string `protobuf:"bytes,3,opt,name=priority_class_name,json=priorityClassName,proto3" json:"priority_class_name,omitempty"`
@@ -915,7 +992,7 @@ type KubernetesFlinkDeploymentScheduling struct {
 
 func (x *KubernetesFlinkDeploymentScheduling) Reset() {
 	*x = KubernetesFlinkDeploymentScheduling{}
-	mi := &file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[8]
+	mi := &file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -927,7 +1004,7 @@ func (x *KubernetesFlinkDeploymentScheduling) String() string {
 func (*KubernetesFlinkDeploymentScheduling) ProtoMessage() {}
 
 func (x *KubernetesFlinkDeploymentScheduling) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[8]
+	mi := &file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -940,7 +1017,7 @@ func (x *KubernetesFlinkDeploymentScheduling) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use KubernetesFlinkDeploymentScheduling.ProtoReflect.Descriptor instead.
 func (*KubernetesFlinkDeploymentScheduling) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_rawDescGZIP(), []int{8}
+	return file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *KubernetesFlinkDeploymentScheduling) GetNodeSelector() map[string]string {
@@ -950,7 +1027,7 @@ func (x *KubernetesFlinkDeploymentScheduling) GetNodeSelector() map[string]strin
 	return nil
 }
 
-func (x *KubernetesFlinkDeploymentScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesFlinkDeploymentScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -968,7 +1045,7 @@ var File_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto protor
 
 const file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"@catalog/kubernetes/kubernetesflinkdeployment/v1alpha1/spec.proto\x129dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a catalog/kubernetes/options.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x8f\x18\n" +
+	"@catalog/kubernetes/kubernetesflinkdeployment/v1alpha1/spec.proto\x129dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x8f\x18\n" +
 	"\x1dKubernetesFlinkDeploymentSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12\x82\x02\n" +
@@ -1017,19 +1094,19 @@ const file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_rawD
 	"\x17savepoint_trigger_nonce\x18\t \x01(\x03R\x15savepointTriggerNonceB\x0e\n" +
 	"\f_parallelismB\b\n" +
 	"\x06_stateB\x0f\n" +
-	"\r_upgrade_mode\"\xcd\x01\n" +
-	"#KubernetesFlinkDeploymentJobManager\x12j\n" +
-	"\tresources\x18\x01 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB \xba\xfb\xa4\x02\x1b\n" +
-	"\f\n" +
-	"\x051000m\x12\x032Gi\x12\v\n" +
-	"\x04250m\x12\x032GiR\tresources\x12-\n" +
+	"\r_upgrade_mode\"\xdd\x01\n" +
+	"#KubernetesFlinkDeploymentJobManager\x12z\n" +
+	"\tresources\x18\x01 \x01(\v2\\.dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentResourceR\tresources\x12-\n" +
 	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01B\v\n" +
-	"\t_replicas\"\xc9\x01\n" +
-	"$KubernetesFlinkDeploymentTaskManager\x12j\n" +
-	"\tresources\x18\x01 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB \xba\xfb\xa4\x02\x1b\n" +
-	"\f\n" +
-	"\x051000m\x12\x032Gi\x12\v\n" +
-	"\x04250m\x12\x032GiR\tresources\x12(\n" +
+	"\t_replicas\"\xb5\x01\n" +
+	"!KubernetesFlinkDeploymentResource\x12*\n" +
+	"\x03cpu\x18\x01 \x01(\x01B\x13\xbaH\v\x12\t!\x00\x00\x00\x00\x00\x00\x00\x00\x8a\xa6\x1d\x011H\x00R\x03cpu\x88\x01\x01\x12$\n" +
+	"\x06memory\x18\x02 \x01(\tB\a\x8a\xa6\x1d\x032GiH\x01R\x06memory\x88\x01\x01\x12+\n" +
+	"\x11ephemeral_storage\x18\x03 \x01(\tR\x10ephemeralStorageB\x06\n" +
+	"\x04_cpuB\t\n" +
+	"\a_memory\"\xd9\x01\n" +
+	"$KubernetesFlinkDeploymentTaskManager\x12z\n" +
+	"\tresources\x18\x01 \x01(\v2\\.dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentResourceR\tresources\x12(\n" +
 	"\breplicas\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02(\x01H\x00R\breplicas\x88\x01\x01B\v\n" +
 	"\t_replicas\"\xac\x05\n" +
 	"\x1eKubernetesFlinkDeploymentState\x12'\n" +
@@ -1051,10 +1128,10 @@ const file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_rawD
 	"\x12_path_style_access\"\xc6\x01\n" +
 	"'KubernetesFlinkDeploymentSecretSelector\x12\x80\x01\n" +
 	"\x04name\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB8\xbaH\x03\xc8\x01\x01\x88\xd4a\x9b \x92\xd4a)status.outputs.s3_credentials_secret_nameR\x04name\x12\x18\n" +
-	"\x03key\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x03key\"\xfc\x02\n" +
+	"\x03key\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x03key\"\x87\x03\n" +
 	"#KubernetesFlinkDeploymentScheduling\x12\x95\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2p.dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12.\n" +
+	"\rnode_selector\x18\x01 \x03(\v2p.dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12.\n" +
 	"\x13priority_class_name\x18\x03 \x01(\tR\x11priorityClassName\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -1073,43 +1150,43 @@ func file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_rawDe
 	return file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_rawDescData
 }
 
-var file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_goTypes = []any{
 	(*KubernetesFlinkDeploymentSpec)(nil),             // 0: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSpec
 	(*KubernetesFlinkDeploymentJob)(nil),              // 1: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentJob
 	(*KubernetesFlinkDeploymentJobManager)(nil),       // 2: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentJobManager
-	(*KubernetesFlinkDeploymentTaskManager)(nil),      // 3: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentTaskManager
-	(*KubernetesFlinkDeploymentState)(nil),            // 4: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentState
-	(*KubernetesFlinkDeploymentHighAvailability)(nil), // 5: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentHighAvailability
-	(*KubernetesFlinkDeploymentS3)(nil),               // 6: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentS3
-	(*KubernetesFlinkDeploymentSecretSelector)(nil),   // 7: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSecretSelector
-	(*KubernetesFlinkDeploymentScheduling)(nil),       // 8: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentScheduling
-	nil,                                   // 9: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSpec.FlinkConfigurationEntry
-	nil,                                   // 10: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSpec.LogConfigurationEntry
-	nil,                                   // 11: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),           // 12: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil), // 13: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil), // 14: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesFlinkDeploymentResource)(nil),         // 3: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentResource
+	(*KubernetesFlinkDeploymentTaskManager)(nil),      // 4: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentTaskManager
+	(*KubernetesFlinkDeploymentState)(nil),            // 5: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentState
+	(*KubernetesFlinkDeploymentHighAvailability)(nil), // 6: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentHighAvailability
+	(*KubernetesFlinkDeploymentS3)(nil),               // 7: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentS3
+	(*KubernetesFlinkDeploymentSecretSelector)(nil),   // 8: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSecretSelector
+	(*KubernetesFlinkDeploymentScheduling)(nil),       // 9: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentScheduling
+	nil,                         // 10: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSpec.FlinkConfigurationEntry
+	nil,                         // 11: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSpec.LogConfigurationEntry
+	nil,                         // 12: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil), // 13: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil), // 14: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_depIdxs = []int32{
-	12, // 0: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	13, // 0: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	1,  // 1: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSpec.job:type_name -> dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentJob
 	2,  // 2: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSpec.job_manager:type_name -> dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentJobManager
-	3,  // 3: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSpec.task_manager:type_name -> dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentTaskManager
-	9,  // 4: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSpec.flink_configuration:type_name -> dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSpec.FlinkConfigurationEntry
-	4,  // 5: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSpec.state:type_name -> dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentState
-	10, // 6: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSpec.log_configuration:type_name -> dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSpec.LogConfigurationEntry
-	8,  // 7: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSpec.scheduling:type_name -> dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentScheduling
-	13, // 8: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentJobManager.resources:type_name -> dev.planton.kubernetes.ContainerResources
-	13, // 9: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentTaskManager.resources:type_name -> dev.planton.kubernetes.ContainerResources
-	5,  // 10: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentState.high_availability:type_name -> dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentHighAvailability
-	6,  // 11: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentState.s3:type_name -> dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentS3
-	12, // 12: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentS3.endpoint:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	7,  // 13: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentS3.access_key_secret:type_name -> dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSecretSelector
-	7,  // 14: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentS3.secret_key_secret:type_name -> dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSecretSelector
-	12, // 15: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSecretSelector.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	11, // 16: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentScheduling.NodeSelectorEntry
-	14, // 17: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	4,  // 3: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSpec.task_manager:type_name -> dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentTaskManager
+	10, // 4: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSpec.flink_configuration:type_name -> dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSpec.FlinkConfigurationEntry
+	5,  // 5: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSpec.state:type_name -> dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentState
+	11, // 6: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSpec.log_configuration:type_name -> dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSpec.LogConfigurationEntry
+	9,  // 7: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSpec.scheduling:type_name -> dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentScheduling
+	3,  // 8: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentJobManager.resources:type_name -> dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentResource
+	3,  // 9: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentTaskManager.resources:type_name -> dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentResource
+	6,  // 10: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentState.high_availability:type_name -> dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentHighAvailability
+	7,  // 11: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentState.s3:type_name -> dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentS3
+	13, // 12: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentS3.endpoint:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	8,  // 13: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentS3.access_key_secret:type_name -> dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSecretSelector
+	8,  // 14: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentS3.secret_key_secret:type_name -> dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSecretSelector
+	13, // 15: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentSecretSelector.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	12, // 16: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentScheduling.NodeSelectorEntry
+	14, // 17: dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	18, // [18:18] is the sub-list for method output_type
 	18, // [18:18] is the sub-list for method input_type
 	18, // [18:18] is the sub-list for extension type_name
@@ -1126,14 +1203,15 @@ func file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_init(
 	file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[1].OneofWrappers = []any{}
 	file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[2].OneofWrappers = []any{}
 	file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[3].OneofWrappers = []any{}
-	file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[6].OneofWrappers = []any{}
+	file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[4].OneofWrappers = []any{}
+	file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_msgTypes[7].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_rawDesc), len(file_catalog_kubernetes_kubernetesflinkdeployment_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   12,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

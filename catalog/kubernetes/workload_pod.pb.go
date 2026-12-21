@@ -1028,96 +1028,6 @@ func (x *WorkloadImageRegistry) GetEmail() string {
 	return ""
 }
 
-// *
-// **WorkloadToleration** permits scheduling onto nodes carrying a matching taint.
-type WorkloadToleration struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-	Key string `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
-	// *
-	// How key/value match: "Equal" (default — value must match too) or "Exists"
-	// (key presence alone matches).
-	Operator string `protobuf:"bytes,2,opt,name=operator,proto3" json:"operator,omitempty"`
-	// Taint value to match when operator is "Equal".
-	Value string `protobuf:"bytes,3,opt,name=value,proto3" json:"value,omitempty"`
-	// *
-	// Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-	// "NoExecute". Empty tolerates all effects for the key.
-	Effect string `protobuf:"bytes,4,opt,name=effect,proto3" json:"effect,omitempty"`
-	// *
-	// For "NoExecute" taints only: how many seconds already-running pods stay bound
-	// after the taint appears. Unset means tolerate forever.
-	TolerationSeconds *int64 `protobuf:"varint,5,opt,name=toleration_seconds,json=tolerationSeconds,proto3,oneof" json:"toleration_seconds,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
-}
-
-func (x *WorkloadToleration) Reset() {
-	*x = WorkloadToleration{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkloadToleration) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkloadToleration) ProtoMessage() {}
-
-func (x *WorkloadToleration) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkloadToleration.ProtoReflect.Descriptor instead.
-func (*WorkloadToleration) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{5}
-}
-
-func (x *WorkloadToleration) GetKey() string {
-	if x != nil {
-		return x.Key
-	}
-	return ""
-}
-
-func (x *WorkloadToleration) GetOperator() string {
-	if x != nil {
-		return x.Operator
-	}
-	return ""
-}
-
-func (x *WorkloadToleration) GetValue() string {
-	if x != nil {
-		return x.Value
-	}
-	return ""
-}
-
-func (x *WorkloadToleration) GetEffect() string {
-	if x != nil {
-		return x.Effect
-	}
-	return ""
-}
-
-func (x *WorkloadToleration) GetTolerationSeconds() int64 {
-	if x != nil && x.TolerationSeconds != nil {
-		return *x.TolerationSeconds
-	}
-	return 0
-}
-
 var File_catalog_kubernetes_workload_pod_proto protoreflect.FileDescriptor
 
 const file_catalog_kubernetes_workload_pod_proto_rawDesc = "" +
@@ -1212,16 +1122,7 @@ const file_catalog_kubernetes_workload_pod_proto_rawDesc = "" +
 	"\busername\x18\x02 \x01(\tB\n" +
 	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\busername\x12*\n" +
 	"\bpassword\x18\x03 \x01(\tB\x0e\xbaH\a\xc8\x01\x01r\x02\x10\x01\xa0\xa6\x1d\x01R\bpassword\x12\x14\n" +
-	"\x05email\x18\x04 \x01(\tR\x05email\"\xf5\x03\n" +
-	"\x12WorkloadToleration\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x9a\x01\n" +
-	"\boperator\x18\x02 \x01(\tB~\xbaH{\xba\x01x\n" +
-	"\x13toleration.operator\x126Toleration operator must be either \"Equal\" or \"Exists\"\x1a)this == '' || this in ['Equal', 'Exists']R\boperator\x12\x14\n" +
-	"\x05value\x18\x03 \x01(\tR\x05value\x12\xce\x01\n" +
-	"\x06effect\x18\x04 \x01(\tB\xb5\x01\xbaH\xb1\x01\xba\x01\xad\x01\n" +
-	"\x11toleration.effect\x12QToleration effect must be one of \"NoSchedule\", \"PreferNoSchedule\", or \"NoExecute\"\x1aEthis == '' || this in ['NoSchedule', 'PreferNoSchedule', 'NoExecute']R\x06effect\x122\n" +
-	"\x12toleration_seconds\x18\x05 \x01(\x03H\x00R\x11tolerationSeconds\x88\x01\x01B\x15\n" +
-	"\x13_toleration_secondsB\xd9\x01\n" +
+	"\x05email\x18\x04 \x01(\tR\x05emailB\xd9\x01\n" +
 	"\x1acom.dev.planton.kubernetesB\x10WorkloadPodProtoP\x01Z/github.com/plantonhq/planton/catalog/kubernetes\xa2\x02\x03DPK\xaa\x02\x16Dev.Planton.Kubernetes\xca\x02\x16Dev\\Planton\\Kubernetes\xe2\x02\"Dev\\Planton\\Kubernetes\\GPBMetadata\xea\x02\x18Dev::Planton::Kubernetesb\x06proto3"
 
 var (
@@ -1236,64 +1137,63 @@ func file_catalog_kubernetes_workload_pod_proto_rawDescGZIP() []byte {
 	return file_catalog_kubernetes_workload_pod_proto_rawDescData
 }
 
-var file_catalog_kubernetes_workload_pod_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_catalog_kubernetes_workload_pod_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_catalog_kubernetes_workload_pod_proto_goTypes = []any{
 	(*WorkloadPod)(nil),                            // 0: dev.planton.kubernetes.WorkloadPod
 	(*WorkloadSecretDelivery)(nil),                 // 1: dev.planton.kubernetes.WorkloadSecretDelivery
 	(*WorkloadSecretDeliveryKubernetesSecret)(nil), // 2: dev.planton.kubernetes.WorkloadSecretDeliveryKubernetesSecret
 	(*WorkloadSecretDeliveryExternalSecret)(nil),   // 3: dev.planton.kubernetes.WorkloadSecretDeliveryExternalSecret
 	(*WorkloadImageRegistry)(nil),                  // 4: dev.planton.kubernetes.WorkloadImageRegistry
-	(*WorkloadToleration)(nil),                     // 5: dev.planton.kubernetes.WorkloadToleration
-	nil,                                            // 6: dev.planton.kubernetes.WorkloadPod.LabelsEntry
-	nil,                                            // 7: dev.planton.kubernetes.WorkloadPod.AnnotationsEntry
-	nil,                                            // 8: dev.planton.kubernetes.WorkloadPod.NodeSelectorEntry
-	nil,                                            // 9: dev.planton.kubernetes.WorkloadPod.OverheadEntry
-	(*v1.StringValueOrRef)(nil),                    // 10: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*WorkloadContainer)(nil),                      // 11: dev.planton.kubernetes.WorkloadContainer
-	(*WorkloadVolume)(nil),                         // 12: dev.planton.kubernetes.WorkloadVolume
-	(*KubernetesCoreV1ApiPodSecurityContext)(nil),       // 13: dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
-	(*KubernetesCoreV1ApiAffinity)(nil),                 // 14: dev.planton.kubernetes.KubernetesCoreV1ApiAffinity
-	(*KubernetesCoreV1ApiToleration)(nil),               // 15: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
-	(*KubernetesCoreV1ApiHostAlias)(nil),                // 16: dev.planton.kubernetes.KubernetesCoreV1ApiHostAlias
-	(*KubernetesCoreV1ApiPodDNSConfig)(nil),             // 17: dev.planton.kubernetes.KubernetesCoreV1ApiPodDNSConfig
-	(*KubernetesCoreV1ApiPodReadinessGate)(nil),         // 18: dev.planton.kubernetes.KubernetesCoreV1ApiPodReadinessGate
-	(*KubernetesCoreV1ApiTopologySpreadConstraint)(nil), // 19: dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint
-	(*KubernetesCoreV1ApiPodOS)(nil),                    // 20: dev.planton.kubernetes.KubernetesCoreV1ApiPodOS
-	(*KubernetesCoreV1ApiPodSchedulingGate)(nil),        // 21: dev.planton.kubernetes.KubernetesCoreV1ApiPodSchedulingGate
-	(*KubernetesCoreV1ApiPodResourceClaim)(nil),         // 22: dev.planton.kubernetes.KubernetesCoreV1ApiPodResourceClaim
-	(*KubernetesCoreV1ApiResourceRequirements)(nil),     // 23: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
-	(*KubernetesCoreV1ApiPodSchedulingGroup)(nil),       // 24: dev.planton.kubernetes.KubernetesCoreV1ApiPodSchedulingGroup
-	(*KubernetesCoreV1ApiEvictionResponder)(nil),        // 25: dev.planton.kubernetes.KubernetesCoreV1ApiEvictionResponder
-	(*KubernetesExternalSecretStoreRef)(nil),            // 26: dev.planton.kubernetes.KubernetesExternalSecretStoreRef
+	nil,                                            // 5: dev.planton.kubernetes.WorkloadPod.LabelsEntry
+	nil,                                            // 6: dev.planton.kubernetes.WorkloadPod.AnnotationsEntry
+	nil,                                            // 7: dev.planton.kubernetes.WorkloadPod.NodeSelectorEntry
+	nil,                                            // 8: dev.planton.kubernetes.WorkloadPod.OverheadEntry
+	(*v1.StringValueOrRef)(nil),                    // 9: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*WorkloadContainer)(nil),                      // 10: dev.planton.kubernetes.WorkloadContainer
+	(*WorkloadVolume)(nil),                         // 11: dev.planton.kubernetes.WorkloadVolume
+	(*KubernetesCoreV1ApiPodSecurityContext)(nil),       // 12: dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
+	(*KubernetesCoreV1ApiAffinity)(nil),                 // 13: dev.planton.kubernetes.KubernetesCoreV1ApiAffinity
+	(*KubernetesCoreV1ApiToleration)(nil),               // 14: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	(*KubernetesCoreV1ApiHostAlias)(nil),                // 15: dev.planton.kubernetes.KubernetesCoreV1ApiHostAlias
+	(*KubernetesCoreV1ApiPodDNSConfig)(nil),             // 16: dev.planton.kubernetes.KubernetesCoreV1ApiPodDNSConfig
+	(*KubernetesCoreV1ApiPodReadinessGate)(nil),         // 17: dev.planton.kubernetes.KubernetesCoreV1ApiPodReadinessGate
+	(*KubernetesCoreV1ApiTopologySpreadConstraint)(nil), // 18: dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint
+	(*KubernetesCoreV1ApiPodOS)(nil),                    // 19: dev.planton.kubernetes.KubernetesCoreV1ApiPodOS
+	(*KubernetesCoreV1ApiPodSchedulingGate)(nil),        // 20: dev.planton.kubernetes.KubernetesCoreV1ApiPodSchedulingGate
+	(*KubernetesCoreV1ApiPodResourceClaim)(nil),         // 21: dev.planton.kubernetes.KubernetesCoreV1ApiPodResourceClaim
+	(*KubernetesCoreV1ApiResourceRequirements)(nil),     // 22: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*KubernetesCoreV1ApiPodSchedulingGroup)(nil),       // 23: dev.planton.kubernetes.KubernetesCoreV1ApiPodSchedulingGroup
+	(*KubernetesCoreV1ApiEvictionResponder)(nil),        // 24: dev.planton.kubernetes.KubernetesCoreV1ApiEvictionResponder
+	(*KubernetesExternalSecretStoreRef)(nil),            // 25: dev.planton.kubernetes.KubernetesExternalSecretStoreRef
 }
 var file_catalog_kubernetes_workload_pod_proto_depIdxs = []int32{
-	10, // 0: dev.planton.kubernetes.WorkloadPod.service_account:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	10, // 1: dev.planton.kubernetes.WorkloadPod.image_pull_secrets:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	9,  // 0: dev.planton.kubernetes.WorkloadPod.service_account:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	9,  // 1: dev.planton.kubernetes.WorkloadPod.image_pull_secrets:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	4,  // 2: dev.planton.kubernetes.WorkloadPod.image_registries:type_name -> dev.planton.kubernetes.WorkloadImageRegistry
 	1,  // 3: dev.planton.kubernetes.WorkloadPod.secret_delivery:type_name -> dev.planton.kubernetes.WorkloadSecretDelivery
-	11, // 4: dev.planton.kubernetes.WorkloadPod.init_containers:type_name -> dev.planton.kubernetes.WorkloadContainer
-	6,  // 5: dev.planton.kubernetes.WorkloadPod.labels:type_name -> dev.planton.kubernetes.WorkloadPod.LabelsEntry
-	7,  // 6: dev.planton.kubernetes.WorkloadPod.annotations:type_name -> dev.planton.kubernetes.WorkloadPod.AnnotationsEntry
-	12, // 7: dev.planton.kubernetes.WorkloadPod.volumes:type_name -> dev.planton.kubernetes.WorkloadVolume
-	8,  // 8: dev.planton.kubernetes.WorkloadPod.node_selector:type_name -> dev.planton.kubernetes.WorkloadPod.NodeSelectorEntry
-	13, // 9: dev.planton.kubernetes.WorkloadPod.security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
-	14, // 10: dev.planton.kubernetes.WorkloadPod.affinity:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiAffinity
-	15, // 11: dev.planton.kubernetes.WorkloadPod.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
-	16, // 12: dev.planton.kubernetes.WorkloadPod.host_aliases:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiHostAlias
-	10, // 13: dev.planton.kubernetes.WorkloadPod.priority_class_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	17, // 14: dev.planton.kubernetes.WorkloadPod.dns_config:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodDNSConfig
-	18, // 15: dev.planton.kubernetes.WorkloadPod.readiness_gates:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodReadinessGate
-	9,  // 16: dev.planton.kubernetes.WorkloadPod.overhead:type_name -> dev.planton.kubernetes.WorkloadPod.OverheadEntry
-	19, // 17: dev.planton.kubernetes.WorkloadPod.topology_spread_constraints:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint
-	20, // 18: dev.planton.kubernetes.WorkloadPod.os:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodOS
-	21, // 19: dev.planton.kubernetes.WorkloadPod.scheduling_gates:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSchedulingGate
-	22, // 20: dev.planton.kubernetes.WorkloadPod.resource_claims:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodResourceClaim
-	23, // 21: dev.planton.kubernetes.WorkloadPod.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
-	24, // 22: dev.planton.kubernetes.WorkloadPod.scheduling_group:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSchedulingGroup
-	25, // 23: dev.planton.kubernetes.WorkloadPod.eviction_responders:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEvictionResponder
+	10, // 4: dev.planton.kubernetes.WorkloadPod.init_containers:type_name -> dev.planton.kubernetes.WorkloadContainer
+	5,  // 5: dev.planton.kubernetes.WorkloadPod.labels:type_name -> dev.planton.kubernetes.WorkloadPod.LabelsEntry
+	6,  // 6: dev.planton.kubernetes.WorkloadPod.annotations:type_name -> dev.planton.kubernetes.WorkloadPod.AnnotationsEntry
+	11, // 7: dev.planton.kubernetes.WorkloadPod.volumes:type_name -> dev.planton.kubernetes.WorkloadVolume
+	7,  // 8: dev.planton.kubernetes.WorkloadPod.node_selector:type_name -> dev.planton.kubernetes.WorkloadPod.NodeSelectorEntry
+	12, // 9: dev.planton.kubernetes.WorkloadPod.security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
+	13, // 10: dev.planton.kubernetes.WorkloadPod.affinity:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiAffinity
+	14, // 11: dev.planton.kubernetes.WorkloadPod.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	15, // 12: dev.planton.kubernetes.WorkloadPod.host_aliases:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiHostAlias
+	9,  // 13: dev.planton.kubernetes.WorkloadPod.priority_class_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	16, // 14: dev.planton.kubernetes.WorkloadPod.dns_config:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodDNSConfig
+	17, // 15: dev.planton.kubernetes.WorkloadPod.readiness_gates:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodReadinessGate
+	8,  // 16: dev.planton.kubernetes.WorkloadPod.overhead:type_name -> dev.planton.kubernetes.WorkloadPod.OverheadEntry
+	18, // 17: dev.planton.kubernetes.WorkloadPod.topology_spread_constraints:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint
+	19, // 18: dev.planton.kubernetes.WorkloadPod.os:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodOS
+	20, // 19: dev.planton.kubernetes.WorkloadPod.scheduling_gates:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSchedulingGate
+	21, // 20: dev.planton.kubernetes.WorkloadPod.resource_claims:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodResourceClaim
+	22, // 21: dev.planton.kubernetes.WorkloadPod.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	23, // 22: dev.planton.kubernetes.WorkloadPod.scheduling_group:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSchedulingGroup
+	24, // 23: dev.planton.kubernetes.WorkloadPod.eviction_responders:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEvictionResponder
 	2,  // 24: dev.planton.kubernetes.WorkloadSecretDelivery.kubernetes_secret:type_name -> dev.planton.kubernetes.WorkloadSecretDeliveryKubernetesSecret
 	3,  // 25: dev.planton.kubernetes.WorkloadSecretDelivery.external_secret:type_name -> dev.planton.kubernetes.WorkloadSecretDeliveryExternalSecret
-	26, // 26: dev.planton.kubernetes.WorkloadSecretDeliveryExternalSecret.store:type_name -> dev.planton.kubernetes.KubernetesExternalSecretStoreRef
+	25, // 26: dev.planton.kubernetes.WorkloadSecretDeliveryExternalSecret.store:type_name -> dev.planton.kubernetes.KubernetesExternalSecretStoreRef
 	27, // [27:27] is the sub-list for method output_type
 	27, // [27:27] is the sub-list for method input_type
 	27, // [27:27] is the sub-list for extension type_name
@@ -1316,14 +1216,13 @@ func file_catalog_kubernetes_workload_pod_proto_init() {
 		(*WorkloadSecretDelivery_ExternalSecret)(nil),
 	}
 	file_catalog_kubernetes_workload_pod_proto_msgTypes[3].OneofWrappers = []any{}
-	file_catalog_kubernetes_workload_pod_proto_msgTypes[5].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_kubernetes_workload_pod_proto_rawDesc), len(file_catalog_kubernetes_workload_pod_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

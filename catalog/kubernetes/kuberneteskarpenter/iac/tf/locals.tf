@@ -152,24 +152,12 @@ locals {
   # ---- controller container resources ---------------------------------------------
   # Resources live under the controller CONTAINER block
   # (controller.resources), unlike replicas/logLevel which are top-level —
-  # the chart's layout, not ours. KEDA-pattern null-prune of the shared
-  # ContainerResources shape.
-  controller_resources = try(var.spec.controller.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.controller.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.controller.resources.limits.cpu, "") != "" ? var.spec.controller.resources.limits.cpu : null
-          memory = try(var.spec.controller.resources.limits.memory, "") != "" ? var.spec.controller.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.controller.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.controller.resources.requests.cpu, "") != "" ? var.spec.controller.resources.requests.cpu : null
-          memory = try(var.spec.controller.resources.requests.memory, "") != "" ? var.spec.controller.resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+  # the chart's layout, not ours. Kubernetes' own ResourceRequirements
+  # pass through with unset keys dropped (null when nothing is set).
+  controller_resources_set = try(var.spec.controller.resources, null) == null ? null : {
+    for k, v in var.spec.controller.resources : k => v if v != null && length(v) > 0
   }
+  controller_resources = try(length(local.controller_resources_set), 0) > 0 ? local.controller_resources_set : null
 
   # ---- typed chart values (twin of the Pulumi module's buildHelmValues) ------
   # No fullnameOverride: the release name ("karpenter") contains the chart
@@ -183,7 +171,7 @@ locals {
       replicas = local.replicas
       logLevel = local.log_level
 
-      controller = local.controller_resources != null && length(coalesce(local.controller_resources, {})) > 0 ? {
+      controller = local.controller_resources != null ? {
         resources = local.controller_resources
       } : null
 
@@ -200,15 +188,7 @@ locals {
       # Helm replaces lists wholesale — so render only when the spec
       # provides them; an empty list would silently DROP the default.
       tolerations = length(try(var.spec.controller_scheduling.tolerations, [])) > 0 ? [
-        for t in var.spec.controller_scheduling.tolerations : {
-          for tk, tv in {
-            key               = try(t.key, "") != "" ? t.key : null
-            operator          = try(t.operator, "") != "" ? t.operator : null
-            value             = try(t.value, "") != "" ? t.value : null
-            effect            = try(t.effect, "") != "" ? t.effect : null
-            tolerationSeconds = try(t.toleration_seconds, null)
-          } : tk => tv if tv != null
-        }
+        for t in var.spec.controller_scheduling.tolerations : { for tk, tv in t : tk => tv if tv != null && tv != "" }
       ] : null
 
       hostNetwork = try(var.spec.controller_scheduling.host_network, false) ? true : null

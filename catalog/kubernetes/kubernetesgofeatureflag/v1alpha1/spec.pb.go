@@ -95,11 +95,12 @@ type KubernetesGoFeatureFlagSpec struct {
 	// Ignored when hpa is enabled (the autoscaler owns the count).
 	Replicas *int32 `protobuf:"varint,5,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// CPU and memory for the relay container. The relay holds every flag in
-	// memory and evaluates in-process; these defaults suit hundreds of flags
-	// at moderate traffic - raise memory for very large flag files and CPU
-	// for heavy evaluation volume.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,6,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resources for the relay container (cpu, memory, or any other resource
+	// Kubernetes takes). The relay holds every flag in memory and evaluates
+	// in-process; these defaults suit hundreds of flags at moderate traffic -
+	// raise memory for very large flag files and CPU for heavy evaluation
+	// volume.
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,6,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Horizontal pod autoscaling on CPU and memory utilization.
 	Hpa *KubernetesGoFeatureFlagHpa `protobuf:"bytes,7,opt,name=hpa,proto3" json:"hpa,omitempty"`
@@ -254,7 +255,7 @@ func (x *KubernetesGoFeatureFlagSpec) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesGoFeatureFlagSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesGoFeatureFlagSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -4337,18 +4338,21 @@ var File_catalog_kubernetes_kubernetesgofeatureflag_v1alpha1_spec_proto protoref
 
 const file_catalog_kubernetes_kubernetesgofeatureflag_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	">catalog/kubernetes/kubernetesgofeatureflag/v1alpha1/spec.proto\x127dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a catalog/kubernetes/options.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xc5\x1e\n" +
+	">catalog/kubernetes/kubernetesgofeatureflag/v1alpha1/spec.proto\x127dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a catalog/kubernetes/options.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xf9\x1e\n" +
 	"\x1bKubernetesGoFeatureFlagSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
 	"\rchart_version\x18\x03 \x01(\tB\n" +
 	"\x8a\xa6\x1d\x061.56.0H\x01R\fchartVersion\x88\x01\x01\x12k\n" +
 	"\x05image\x18\x04 \x01(\v2U.dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagImageR\x05image\x12/\n" +
-	"\breplicas\x18\x05 \x01(\x05B\x0e\xbaH\x06\x1a\x04\x182(\x01\x8a\xa6\x1d\x011H\x02R\breplicas\x88\x01\x01\x12n\n" +
-	"\tresources\x18\x06 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB$\xba\xfb\xa4\x02\x1f\n" +
-	"\x0e\n" +
-	"\x051000m\x12\x05512Mi\x12\r\n" +
-	"\x04100m\x12\x05128MiR\tresources\x12e\n" +
+	"\breplicas\x18\x05 \x01(\x05B\x0e\xbaH\x06\x1a\x04\x182(\x01\x8a\xa6\x1d\x011H\x02R\breplicas\x88\x01\x01\x12\xa1\x01\n" +
+	"\tresources\x18\x06 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsBB\xba\xfb\xa4\x02=\n" +
+	"\f\n" +
+	"\x03cpu\x12\x051000m\n" +
+	"\x0f\n" +
+	"\x06memory\x12\x05512Mi\x12\v\n" +
+	"\x03cpu\x12\x04100m\x12\x0f\n" +
+	"\x06memory\x12\x05128MiR\tresources\x12e\n" +
 	"\x03hpa\x18\a \x01(\v2S.dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagHpaR\x03hpa\x12e\n" +
 	"\x03pdb\x18\b \x01(\v2S.dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagPdbR\x03pdb\x12n\n" +
 	"\x06server\x18\t \x01(\v2V.dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagServerR\x06server\x12e\n" +
@@ -4834,37 +4838,37 @@ var file_catalog_kubernetes_kubernetesgofeatureflag_v1alpha1_spec_proto_goTypes 
 	(*KubernetesGoFeatureFlagMetrics)(nil),               // 42: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagMetrics
 	(*KubernetesGoFeatureFlagScheduling)(nil),            // 43: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagScheduling
 	(*KubernetesGoFeatureFlagServiceAccount)(nil),        // 44: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagServiceAccount
-	nil,                                   // 45: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.PodAnnotationsEntry
-	nil,                                   // 46: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.PodLabelsEntry
-	nil,                                   // 47: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.CommonLabelsEntry
-	nil,                                   // 48: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.ExtraEnvEntry
-	nil,                                   // 49: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.ExtraEnvFromSecretEntry
-	nil,                                   // 50: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagHttpRetriever.HeadersEntry
-	nil,                                   // 51: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagHttpRetriever.SensitiveHeadersEntry
-	nil,                                   // 52: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagPostgresRetriever.ColumnsEntry
-	nil,                                   // 53: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagWebhookNotifier.MetaEntry
-	nil,                                   // 54: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagWebhookNotifier.HeadersEntry
-	nil,                                   // 55: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagWebhookNotifier.SensitiveHeadersEntry
-	nil,                                   // 56: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagWebhookExporter.MetaEntry
-	nil,                                   // 57: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagWebhookExporter.HeadersEntry
-	nil,                                   // 58: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagWebhookExporter.SensitiveHeadersEntry
-	nil,                                   // 59: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagTelemetry.ResourceAttributesEntry
-	nil,                                   // 60: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagMetrics.ServiceMonitorLabelsEntry
-	nil,                                   // 61: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagScheduling.NodeSelectorEntry
-	nil,                                   // 62: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagServiceAccount.AnnotationsEntry
-	(*v1.StringValueOrRef)(nil),           // 63: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil), // 64: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.KubernetesCoreV1ApiPodSecurityContext)(nil), // 65: dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
-	(*kubernetes.KubernetesCoreV1ApiSecurityContext)(nil),    // 66: dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
-	(*structpb.Struct)(nil),                                  // 67: google.protobuf.Struct
-	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),         // 68: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
-	(*kubernetes.KubernetesCoreV1ApiAffinity)(nil),           // 69: dev.planton.kubernetes.KubernetesCoreV1ApiAffinity
-	(*kubernetes.KubernetesSecretKey)(nil),                   // 70: dev.planton.kubernetes.KubernetesSecretKey
+	nil,                         // 45: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.PodAnnotationsEntry
+	nil,                         // 46: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.PodLabelsEntry
+	nil,                         // 47: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.CommonLabelsEntry
+	nil,                         // 48: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.ExtraEnvEntry
+	nil,                         // 49: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.ExtraEnvFromSecretEntry
+	nil,                         // 50: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagHttpRetriever.HeadersEntry
+	nil,                         // 51: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagHttpRetriever.SensitiveHeadersEntry
+	nil,                         // 52: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagPostgresRetriever.ColumnsEntry
+	nil,                         // 53: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagWebhookNotifier.MetaEntry
+	nil,                         // 54: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagWebhookNotifier.HeadersEntry
+	nil,                         // 55: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagWebhookNotifier.SensitiveHeadersEntry
+	nil,                         // 56: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagWebhookExporter.MetaEntry
+	nil,                         // 57: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagWebhookExporter.HeadersEntry
+	nil,                         // 58: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagWebhookExporter.SensitiveHeadersEntry
+	nil,                         // 59: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagTelemetry.ResourceAttributesEntry
+	nil,                         // 60: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagMetrics.ServiceMonitorLabelsEntry
+	nil,                         // 61: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagScheduling.NodeSelectorEntry
+	nil,                         // 62: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagServiceAccount.AnnotationsEntry
+	(*v1.StringValueOrRef)(nil), // 63: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 64: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiPodSecurityContext)(nil),   // 65: dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
+	(*kubernetes.KubernetesCoreV1ApiSecurityContext)(nil),      // 66: dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
+	(*structpb.Struct)(nil),                                    // 67: google.protobuf.Struct
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 68: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	(*kubernetes.KubernetesCoreV1ApiAffinity)(nil),             // 69: dev.planton.kubernetes.KubernetesCoreV1ApiAffinity
+	(*kubernetes.KubernetesSecretKey)(nil),                     // 70: dev.planton.kubernetes.KubernetesSecretKey
 }
 var file_catalog_kubernetes_kubernetesgofeatureflag_v1alpha1_spec_proto_depIdxs = []int32{
 	63, // 0: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	1,  // 1: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.image:type_name -> dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagImage
-	64, // 2: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	64, // 2: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	2,  // 3: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.hpa:type_name -> dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagHpa
 	3,  // 4: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.pdb:type_name -> dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagPdb
 	4,  // 5: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.server:type_name -> dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagServer

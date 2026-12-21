@@ -4,8 +4,7 @@ package dev.planton.kubernetes.kuberneteskeda.v1alpha1;
 
 import "buf/validate/validate.proto";
 import "catalog/kubernetes/cert_manager_issuer.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -144,7 +143,7 @@ message KubernetesKedaSpec {
   /**
    * Tolerations applied to all KEDA components.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 14;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 14;
 
   /**
    * KEDA's own Prometheus telemetry (operator + metrics-server scrape
@@ -210,7 +209,7 @@ message KubernetesKedaComponent {
    * Container resources. Empty = chart defaults (requests 100m/100Mi,
    * limits 1/1000Mi).
    */
-  dev.planton.kubernetes.ContainerResources resources = 2;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 2;
 }
 
 /**
@@ -250,7 +249,7 @@ message KubernetesKedaWebhooks {
   /**
    * Container resources. Empty = chart defaults.
    */
-  dev.planton.kubernetes.ContainerResources resources = 4;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 4;
 }
 
 /**

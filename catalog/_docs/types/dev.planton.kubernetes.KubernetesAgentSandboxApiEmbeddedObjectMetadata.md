@@ -25,9 +25,9 @@ EmbeddedObjectMetadata.
 `string` · required
 
 The template's name: the pod's volume name (a `volumeMounts` entry names
-it) and the first half of the claim's name. Upstream marks it optional,
-but the controller names the pod volume and the claim after it, so a
-template without one produces no usable volume; it is required here.
+it) and the first part of the claim's name, `<template name>-<sandbox
+name>`. At most 63 characters, the limit on a pod volume's name. Every
+template needs one, unique within its list.
 
 - rule: {"string":{"minLen":"1","maxLen":"63","pattern":"^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"}}
 

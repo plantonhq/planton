@@ -46,18 +46,17 @@ variable "spec" {
         volume_size   = optional(string)
         resources = optional(object({
           # The resource limits for the container.
-          # Specify the maximum amount of CPU and memory that the container can use.
-          limits = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
+          # Maximum per resource name: cpu, memory, nvidia.com/gpu, ephemeral-storage, ...
+          limits = optional(map(string))
 
           # The resource requests for the container.
-          # Specify the minimum amount of CPU and memory that the container is guaranteed.
-          requests = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
+          # Guaranteed minimum per resource name: cpu, memory, nvidia.com/gpu, ephemeral-storage, ...
+          requests = optional(map(string))
+          # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+          claims = optional(list(object({
+            name    = string
+            request = optional(string)
+          })))
         }))
       }))
       external = optional(object({
@@ -132,18 +131,17 @@ variable "spec" {
       replicas = optional(number)
       resources = optional(object({
         # The resource limits for the container.
-        # Specify the maximum amount of CPU and memory that the container can use.
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        # Maximum per resource name: cpu, memory, nvidia.com/gpu, ephemeral-storage, ...
+        limits = optional(map(string))
 
         # The resource requests for the container.
-        # Specify the minimum amount of CPU and memory that the container is guaranteed.
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        # Guaranteed minimum per resource name: cpu, memory, nvidia.com/gpu, ephemeral-storage, ...
+        requests = optional(map(string))
+        # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       log_level = optional(string, "")
       authorization = optional(object({
@@ -160,18 +158,17 @@ variable "spec" {
     controller = optional(object({
       resources = optional(object({
         # The resource limits for the container.
-        # Specify the maximum amount of CPU and memory that the container can use.
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        # Maximum per resource name: cpu, memory, nvidia.com/gpu, ephemeral-storage, ...
+        limits = optional(map(string))
 
         # The resource requests for the container.
-        # Specify the minimum amount of CPU and memory that the container is guaranteed.
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        # Guaranteed minimum per resource name: cpu, memory, nvidia.com/gpu, ephemeral-storage, ...
+        requests = optional(map(string))
+        # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       log_level               = optional(string, "")
       worker_sync_concurrency = optional(number)
@@ -179,39 +176,38 @@ variable "spec" {
     node_agent = optional(object({
       resources = optional(object({
         # The resource limits for the container.
-        # Specify the maximum amount of CPU and memory that the container can use.
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        # Maximum per resource name: cpu, memory, nvidia.com/gpu, ephemeral-storage, ...
+        limits = optional(map(string))
 
         # The resource requests for the container.
-        # Specify the minimum amount of CPU and memory that the container is guaranteed.
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        # Guaranteed minimum per resource name: cpu, memory, nvidia.com/gpu, ephemeral-storage, ...
+        requests = optional(map(string))
+        # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       log_level     = optional(string, "")
       node_selector = optional(map(string), {})
       tolerations = optional(list(object({
         # Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-        key = optional(string, "")
+        key = optional(string)
 
         # How key/value match: "Equal" (default — value must match too) or "Exists"
         # (key presence alone matches).
-        operator = optional(string, "")
+        operator = optional(string)
 
         # Taint value to match when operator is "Equal".
-        value = optional(string, "")
+        value = optional(string)
 
         # Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
         # "NoExecute". Empty tolerates all effects for the key.
-        effect = optional(string, "")
+        effect = optional(string)
 
         # For "NoExecute" taints only: how many seconds already-running pods stay bound
         # after the taint appears. Unset means tolerate forever.
-        toleration_seconds = optional(number)
+        tolerationSeconds = optional(number)
       })), [])
       actor_stats_poll_interval = optional(string)
       drain_delay               = optional(string)
@@ -261,18 +257,17 @@ variable "spec" {
       replicas  = optional(number)
       resources = optional(object({
         # The resource limits for the container.
-        # Specify the maximum amount of CPU and memory that the container can use.
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        # Maximum per resource name: cpu, memory, nvidia.com/gpu, ephemeral-storage, ...
+        limits = optional(map(string))
 
         # The resource requests for the container.
-        # Specify the minimum amount of CPU and memory that the container is guaranteed.
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        # Guaranteed minimum per resource name: cpu, memory, nvidia.com/gpu, ephemeral-storage, ...
+        requests = optional(map(string))
+        # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       log_level                 = optional(string, "")
       allowed_client_spiffe_ids = optional(list(string), [])
@@ -298,18 +293,17 @@ variable "spec" {
           })), [])
           resources = optional(object({
             # The resource limits for the container.
-            # Specify the maximum amount of CPU and memory that the container can use.
-            limits = optional(object({
-              cpu    = optional(string, "")
-              memory = optional(string, "")
-            }))
+            # Maximum per resource name: cpu, memory, nvidia.com/gpu, ephemeral-storage, ...
+            limits = optional(map(string))
 
             # The resource requests for the container.
-            # Specify the minimum amount of CPU and memory that the container is guaranteed.
-            requests = optional(object({
-              cpu    = optional(string, "")
-              memory = optional(string, "")
-            }))
+            # Guaranteed minimum per resource name: cpu, memory, nvidia.com/gpu, ephemeral-storage, ...
+            requests = optional(map(string))
+            # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+            claims = optional(list(object({
+              name    = string
+              request = optional(string)
+            })))
           }))
           log_level      = optional(string, "")
           kube_api_qps   = optional(number)
@@ -324,18 +318,17 @@ variable "spec" {
       replicas = optional(number)
       resources = optional(object({
         # The resource limits for the container.
-        # Specify the maximum amount of CPU and memory that the container can use.
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        # Maximum per resource name: cpu, memory, nvidia.com/gpu, ephemeral-storage, ...
+        limits = optional(map(string))
 
         # The resource requests for the container.
-        # Specify the minimum amount of CPU and memory that the container is guaranteed.
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        # Guaranteed minimum per resource name: cpu, memory, nvidia.com/gpu, ephemeral-storage, ...
+        requests = optional(map(string))
+        # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       log_level                 = optional(string, "")
       policy_cache_ttl          = optional(string)
@@ -351,18 +344,17 @@ variable "spec" {
     pod_certificates = optional(object({
       resources = optional(object({
         # The resource limits for the container.
-        # Specify the maximum amount of CPU and memory that the container can use.
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        # Maximum per resource name: cpu, memory, nvidia.com/gpu, ephemeral-storage, ...
+        limits = optional(map(string))
 
         # The resource requests for the container.
-        # Specify the minimum amount of CPU and memory that the container is guaranteed.
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        # Guaranteed minimum per resource name: cpu, memory, nvidia.com/gpu, ephemeral-storage, ...
+        requests = optional(map(string))
+        # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       workers_per_signer = optional(number)
       kube_api_qps       = optional(number)
@@ -391,18 +383,17 @@ variable "spec" {
       replicas = optional(number)
       resources = optional(object({
         # The resource limits for the container.
-        # Specify the maximum amount of CPU and memory that the container can use.
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        # Maximum per resource name: cpu, memory, nvidia.com/gpu, ephemeral-storage, ...
+        limits = optional(map(string))
 
         # The resource requests for the container.
-        # Specify the minimum amount of CPU and memory that the container is guaranteed.
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        # Guaranteed minimum per resource name: cpu, memory, nvidia.com/gpu, ephemeral-storage, ...
+        requests = optional(map(string))
+        # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       log_level   = optional(string, "")
       drain_grace = optional(string)

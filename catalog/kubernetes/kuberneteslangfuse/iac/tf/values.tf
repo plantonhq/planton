@@ -75,13 +75,11 @@ locals {
       pullPolicy  = try(c.image.pull_policy, "") != "" ? c.image.pull_policy : null
       pullSecrets = length(try(c.image.pull_secret_names, [])) > 0 ? [for n in c.image.pull_secret_names : { name = n }] : null
     } : ik => iv if iv != null }
-    resources = length({ for rk, rv in {
-      requests = try(c.resources.requests, null) == null ? null : { for qk, qv in { cpu = try(c.resources.requests.cpu, ""), memory = try(c.resources.requests.memory, "") } : qk => qv if qv != "" }
-      limits   = try(c.resources.limits, null) == null ? null : { for qk, qv in { cpu = try(c.resources.limits.cpu, ""), memory = try(c.resources.limits.memory, "") } : qk => qv if qv != "" }
-      } : rk => rv if rv != null && rv != {} }) == 0 ? null : { for rk, rv in {
-      requests = try(c.resources.requests, null) == null ? null : { for qk, qv in { cpu = try(c.resources.requests.cpu, ""), memory = try(c.resources.requests.memory, "") } : qk => qv if qv != "" }
-      limits   = try(c.resources.limits, null) == null ? null : { for qk, qv in { cpu = try(c.resources.limits.cpu, ""), memory = try(c.resources.limits.memory, "") } : qk => qv if qv != "" }
-    } : rk => rv if rv != null && rv != {} }
+    # Kubernetes' own ResourceRequirements, every resource name the user sets
+    # included (Pulumi twin: specprojection.KubernetesValue).
+    resources = try(c.resources, null) == null ? null : (length({ for rk, rv in c.resources : rk => rv if rv != null && length(rv) > 0 }) == 0 ? null : {
+      for rk, rv in c.resources : rk => rv if rv != null && length(rv) > 0
+    })
     hpa = try(c.autoscaling.hpa, null) == null ? null : { for hk, hv in {
       enabled                           = true
       minReplicas                       = coalesce(try(c.autoscaling.hpa.min_replicas, null), 1)
@@ -104,8 +102,8 @@ locals {
       enabled             = true
       updatePolicy        = { updateMode = coalesce(try(c.autoscaling.vpa.update_mode, null), "Auto") }
       controlledResources = length(try(c.autoscaling.vpa.controlled_resources, [])) > 0 ? c.autoscaling.vpa.controlled_resources : null
-      maxAllowed          = try(c.autoscaling.vpa.max_allowed, null) == null ? null : (length({ for qk, qv in { cpu = try(c.autoscaling.vpa.max_allowed.cpu, ""), memory = try(c.autoscaling.vpa.max_allowed.memory, "") } : qk => qv if qv != "" }) == 0 ? null : { for qk, qv in { cpu = try(c.autoscaling.vpa.max_allowed.cpu, ""), memory = try(c.autoscaling.vpa.max_allowed.memory, "") } : qk => qv if qv != "" })
-      minAllowed          = try(c.autoscaling.vpa.min_allowed, null) == null ? null : (length({ for qk, qv in { cpu = try(c.autoscaling.vpa.min_allowed.cpu, ""), memory = try(c.autoscaling.vpa.min_allowed.memory, "") } : qk => qv if qv != "" }) == 0 ? null : { for qk, qv in { cpu = try(c.autoscaling.vpa.min_allowed.cpu, ""), memory = try(c.autoscaling.vpa.min_allowed.memory, "") } : qk => qv if qv != "" })
+      maxAllowed          = length(try(c.autoscaling.vpa.max_allowed, {})) == 0 ? null : c.autoscaling.vpa.max_allowed
+      minAllowed          = length(try(c.autoscaling.vpa.min_allowed, {})) == 0 ? null : c.autoscaling.vpa.min_allowed
     } : vk => vv if vv != null }
     pod = { for pk, pv in {
       # The component's own labels and annotations, the Planton identity

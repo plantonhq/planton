@@ -118,20 +118,20 @@ spec:
 | `spec.loadTest.excludeTags` | `[]string` |  |  |  |
 | `spec.loadTest.headless` | `bool` |  |  |  |
 | `spec.master` | `KubernetesLocustMaster` |  |  |  |
-| `spec.master.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.master.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.master.logLevel` | `string` |  | `INFO` |  |
 | `spec.master.pdbEnabled` | `bool` |  |  |  |
 | `spec.master.scheduling` | `KubernetesLocustScheduling` |  |  |  |
 | `spec.master.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.master.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.master.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.workers` | `KubernetesLocustWorkers` |  |  |  |
 | `spec.workers.replicas` | `int32` |  | `1` |  |
-| `spec.workers.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.workers.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.workers.logLevel` | `string` |  | `INFO` |  |
 | `spec.workers.pdbEnabled` | `bool` |  |  |  |
 | `spec.workers.scheduling` | `KubernetesLocustScheduling` |  |  |  |
 | `spec.workers.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.workers.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.workers.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.workers.hpa` | `KubernetesLocustWorkerHpa` |  |  |  |
 | `spec.workers.hpa.minReplicas` | `int32` |  | `1` |  |
 | `spec.workers.hpa.maxReplicas` | `int32` |  |  |  |
@@ -412,13 +412,14 @@ defaults (no resource requests — size for real load tests).
 
 ### spec.master.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for the master container. Empty = no requests (fine
-for trying it out; size for real tests — the master aggregates
+Resources for the master container (cpu, memory, and any other
+resource Kubernetes takes). Empty = no requests (fine for trying it
+out; size for real tests — the master aggregates
 stats from every worker).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.master.logLevel
 
@@ -450,11 +451,13 @@ Node selector.
 
 ### spec.master.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.workers
 
@@ -477,15 +480,16 @@ set.
 
 ### spec.workers.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory per worker container. Empty = no requests. KNOW
+Resources per worker container (cpu, memory, and any other resource
+Kubernetes takes). Empty = no requests. KNOW
 THIS: a worker saturates around one CPU core — more load per
 worker needs more CPU, more concurrent users need more memory;
 HPA additionally requires CPU REQUESTS to compute utilization
 against.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.workers.logLevel
 
@@ -517,11 +521,13 @@ Node selector.
 
 ### spec.workers.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.workers.hpa
 

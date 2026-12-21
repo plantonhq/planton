@@ -19,11 +19,15 @@ A gVisor or Kata pod cannot be port-forwarded. Plan how callers reach it: the co
 
 ## Volumes are the sandbox's memory, and they are fixed
 
-Each volume claim template becomes a claim named `<template>-<sandbox>`, owned by the Sandbox. The pod mounts it by the template's name, so a `volumeMounts` entry naming the template is all it takes. The claim outlives every pod the sandbox ever runs: a restart, a reschedule and a suspension all keep the files. It goes when the Sandbox is deleted.
+Each volume claim template becomes a claim named `<template>-<sandbox>`, owned by the Sandbox. The pod mounts it by the template's name, so a `volumeMounts` entry naming the template is all it takes. The claim outlives every pod the sandbox ever runs: a restart, a reschedule and a suspension all keep the files. It goes when the Sandbox is deleted, unless `persistentVolumeClaimRetentionPolicy.whenDeleted` is `Retain`: then the claim stays unowned, with its data, and deleting it is yours. A new sandbox with the same name and template name mounts a retained claim, old data included, so delete it first when the new sandbox must start clean.
 
 The API server refuses any change to `volumeClaimTemplates` once the sandbox exists. Size the workspace for the sandbox's life, and pick the storage class (an encrypted one, a faster one) up front. Changing a sandbox's volumes means replacing it, with its data.
 
 An ephemeral volume (`volumes[].ephemeral`) is the other choice: a claim that lives and dies with each pod, for scratch space too large for `emptyDir`.
+
+## When the pod fails
+
+A pod whose phase becomes `Failed` stays as it is by default (`failedPodPolicy: Retain`), and the sandbox reports `Finished=True`, which is right for a sandbox that runs a job once. `Recreate` deletes the failed pod so the controller starts a new one under the same name, with the same claims, for an always-on agent that should come back. A pod that keeps failing is recreated with a growing wait, from 5 seconds up to 5 minutes, so a crash loop cannot flood the API server.
 
 ## Suspend, expire, delete
 
@@ -48,7 +52,7 @@ Suspending is the cheap way to idle: CPU and memory come back to the cluster, st
 
 ## Parity accounting
 
-Built for 100% parity with the upstream Sandbox (`agents.x-k8s.io/v1beta1`) at agent-sandbox v1.0.7. Every key of its served schema is modeled under the same name, and the mirror test holds the spec to the pinned definition in both directions.
+Built for 100% parity with the upstream Sandbox (`agents.x-k8s.io/v1beta1`) at agent-sandbox v1.0.15. Every key of its served schema is modeled under the same name, and the mirror test holds the spec to the pinned definition in both directions.
 
 | Upstream field | Spec field |
 |----------------|------------|
@@ -60,6 +64,8 @@ Built for 100% parity with the upstream Sandbox (`agents.x-k8s.io/v1beta1`) at a
 | `spec.shutdownTime` | `shutdownTime` (RFC 3339) |
 | `spec.shutdownPolicy` | `shutdownPolicy` |
 | `spec.operatingMode` | `operatingMode` |
+| `spec.persistentVolumeClaimRetentionPolicy.whenDeleted` | `persistentVolumeClaimRetentionPolicy.whenDeleted` |
+| `spec.failedPodPolicy` | `failedPodPolicy` |
 
 ### What the spec adds beyond upstream's schema
 
@@ -68,7 +74,7 @@ Each addition is a rule the cluster enforces later, moved earlier:
 - **Closed sets** for every value the Pod API accepts from a fixed list (restart policy, DNS policy, protocols, pull policy, seccomp and AppArmor types, toleration operators and effects, and the rest). The served definition carries no enums, but the pod is refused for any other value.
 - **Quantity grammar** on every resource and size field, and **number-or-name rules** on every port that takes either.
 - **One source per volume, one handler per probe and hook, one origin per environment variable**, and the value counts each selector operator needs.
-- **A name on every volume claim template**, as a DNS label: upstream marks it optional, but the controller names the pod's volume and the claim after it.
+- **A name on every volume claim template**, as a DNS label, unique, and at most 128 templates: upstream's own rules, checked before the apply, plus the DNS-label grammar the pod's volume name needs.
 - **Label grammar** on the object's labels, the pod's labels and the claims' labels.
 - **References** for the Secrets, ConfigMaps, ServiceAccount, PriorityClass, PersistentVolumeClaims and StorageClasses the pod names, so a chart deploys them first.
 

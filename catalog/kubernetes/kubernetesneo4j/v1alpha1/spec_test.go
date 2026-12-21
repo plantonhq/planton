@@ -10,6 +10,7 @@ import (
 	"github.com/plantonhq/planton/shared"
 	"github.com/plantonhq/planton/shared/catalogkind"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestKubernetesNeo4J(t *testing.T) {
@@ -117,9 +118,9 @@ var _ = ginkgo.Describe("KubernetesNeo4j Validation Tests", func() {
 			input.Spec.Auth = &KubernetesNeo4JAuth{
 				Source: &KubernetesNeo4JAuth_Password{Password: "super-secret"},
 			}
-			input.Spec.Resources = &kubernetes.ContainerResources{
-				Requests: &kubernetes.CpuMemory{Cpu: "500m", Memory: "2Gi"},
-				Limits:   &kubernetes.CpuMemory{Cpu: "2", Memory: "4Gi"},
+			input.Spec.Resources = &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+				Requests: map[string]string{"cpu": "500m", "memory": "2Gi"},
+				Limits:   map[string]string{"cpu": "2", "memory": "4Gi"},
 			}
 			input.Spec.DataVolume = &KubernetesNeo4JDataVolume{
 				Size:         stringPtr("50Gi"),
@@ -144,8 +145,8 @@ var _ = ginkgo.Describe("KubernetesNeo4j Validation Tests", func() {
 			}
 			input.Spec.Scheduling = &KubernetesNeo4JScheduling{
 				NodeSelector: map[string]string{"kubernetes.io/os": "linux"},
-				Tolerations: []*kubernetes.WorkloadToleration{
-					{Key: "dedicated", Operator: "Equal", Value: "graph", Effect: "NoSchedule"},
+				Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{
+					{Key: "dedicated", Operator: proto.String("Equal"), Value: "graph", Effect: proto.String("NoSchedule")},
 				},
 				PodAntiAffinity:   boolPtr(true),
 				PriorityClassName: "high-priority",

@@ -25,14 +25,12 @@ variable "spec" {
       }))
       volume_size_limit_mb = optional(number)
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
     volume = optional(object({
@@ -45,14 +43,12 @@ variable "spec" {
       index_mode             = optional(string, "")
       min_free_space_percent = optional(number)
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
     filer = optional(object({
@@ -64,14 +60,12 @@ variable "spec" {
       encrypt_volume_data    = optional(bool, false)
       extra_environment_vars = optional(map(string), {})
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
     s3 = optional(object({
@@ -89,14 +83,12 @@ variable "spec" {
       dedicated = optional(object({
         replicas = optional(number)
         resources = optional(object({
-          limits = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
-          requests = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
+          limits   = optional(map(string))
+          requests = optional(map(string))
+          claims = optional(list(object({
+            name    = string
+            request = optional(string)
+          })))
         }))
       }))
     }))
@@ -109,14 +101,12 @@ variable "spec" {
         storage_class = optional(string, "")
       }))
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
     service_monitor_enabled = optional(bool, false)

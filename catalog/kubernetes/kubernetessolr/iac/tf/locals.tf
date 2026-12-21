@@ -115,16 +115,7 @@ locals {
 
       zookeeperPodPolicy = try(local.zk_provided.resources, null) == null ? null : {
         resources = {
-          for rk, rv in {
-            limits = try(local.zk_provided.resources.limits, null) == null ? null : {
-              cpu    = local.zk_provided.resources.limits.cpu
-              memory = local.zk_provided.resources.limits.memory
-            }
-            requests = try(local.zk_provided.resources.requests, null) == null ? null : {
-              cpu    = local.zk_provided.resources.requests.cpu
-              memory = local.zk_provided.resources.requests.memory
-            }
-          } : rk => rv if rv != null
+          for rk, rv in local.zk_provided.resources : rk => rv if rv != null && length(rv) > 0
         }
       }
     } : k => v if v != null
@@ -177,29 +168,12 @@ locals {
   pod_options_body = {
     for k, v in {
       resources = try(var.spec.resources, null) == null ? null : {
-        for rk, rv in {
-          limits = try(var.spec.resources.limits, null) == null ? null : {
-            cpu    = var.spec.resources.limits.cpu
-            memory = var.spec.resources.limits.memory
-          }
-          requests = try(var.spec.resources.requests, null) == null ? null : {
-            cpu    = var.spec.resources.requests.cpu
-            memory = var.spec.resources.requests.memory
-          }
-        } : rk => rv if rv != null
+        for rk, rv in var.spec.resources : rk => rv if rv != null && length(rv) > 0
       }
       nodeSelector = length(var.spec.node_selector) > 0 ? var.spec.node_selector : null
-      tolerations = length(var.spec.tolerations) > 0 ? [
-        for t in var.spec.tolerations : {
-          for tk, tv in {
-            key               = try(t.key, "") != "" ? t.key : null
-            operator          = try(t.operator, "") != "" ? t.operator : null
-            value             = try(t.value, "") != "" ? t.value : null
-            effect            = try(t.effect, "") != "" ? t.effect : null
-            tolerationSeconds = try(t.toleration_seconds, null)
-          } : tk => tv if tv != null
-        }
-      ] : null
+      tolerations = length(try(var.spec.tolerations, [])) == 0 ? null : [
+        for t in var.spec.tolerations : { for tk, tv in t : tk => tv if tv != null && tv != "" }
+      ]
     } : k => v if v != null
   }
 

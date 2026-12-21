@@ -176,7 +176,7 @@ spec:
 | `spec.server` | `KubernetesSignozServer` |  |  |  |
 | `spec.server.diskSize` | `string` |  | `1Gi` |  |
 | `spec.server.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
-| `spec.server.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.server.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.server.externalUrl` | `string` |  |  |  |
 | `spec.server.smtp` | `KubernetesSignozSmtp` |  |  |  |
 | `spec.server.smtp.address` | `string` | yes |  |  |
@@ -189,7 +189,7 @@ spec:
 | `spec.server.env` | `map<string, string>` |  |  |  |
 | `spec.otelCollector` | `KubernetesSignozOtelCollector` |  |  |  |
 | `spec.otelCollector.replicas` | `int32` |  | `1` |  |
-| `spec.otelCollector.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.otelCollector.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.otelCollector.autoscaling` | `KubernetesSignozOtelCollectorAutoscaling` |  |  |  |
 | `spec.otelCollector.autoscaling.enabled` | `bool` |  |  |  |
 | `spec.otelCollector.autoscaling.minReplicas` | `int32` |  | `1` |  |
@@ -205,7 +205,7 @@ spec:
 | `spec.imagePullSecrets` | `[]string` |  |  |  |
 | `spec.scheduling` | `KubernetesSignozScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.helmValues` | `string` |  |  |  |
 
@@ -396,12 +396,13 @@ class.
 
 ### spec.server.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the server container. Empty = the chart's
+Resources for the server container: cpu, memory, or any other
+resource Kubernetes takes. Empty = the chart's
 defaults (requests only).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.server.externalUrl
 
@@ -508,13 +509,14 @@ as ingest volume grows — the collector is stateless.
 
 ### spec.otelCollector.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for each collector container. Empty = the chart's
+Resources for each collector container: cpu, memory, or any other
+resource Kubernetes takes. Empty = the chart's
 defaults. The collector's memory limiter derives from the limit —
 set limits in production.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.otelCollector.autoscaling
 
@@ -644,11 +646,13 @@ Node selector for the pods.
 
 ### spec.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the pods.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.scheduling.priorityClassName
 

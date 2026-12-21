@@ -46,7 +46,7 @@ The controller picks the sandbox's name when it binds: a warm member's `<pool>-<
 
 ## Parity accounting
 
-Built for 100% parity with the upstream SandboxClaim (`extensions.agents.x-k8s.io/v1beta1`) at agent-sandbox v1.0.7. Every key of its served schema is modeled under the same name, and the mirror test holds the spec to the pinned definition in both directions.
+Built for 100% parity with the upstream SandboxClaim (`extensions.agents.x-k8s.io/v1beta1`) at agent-sandbox v1.0.15. Every key of its served schema is modeled under the same name, and the mirror test holds the spec to the pinned definition in both directions.
 
 | Upstream field | Spec field |
 |----------------|------------|
@@ -62,7 +62,7 @@ Built for 100% parity with the upstream SandboxClaim (`extensions.agents.x-k8s.i
 - **The pool as a reference**, so the resource graph draws template, pool, claim, and deploys them in that order.
 - **Closed sets and forms**: the shutdown policy, an RFC 3339 expiry, a non-negative time to live, label grammar on the pod labels.
 - **Environment variables** named as Kubernetes accepts (printable characters except `=`), with a value, unique per container.
-- **A name on every volume claim template**, as a DNS label, unique within the claim.
+- **A name on every volume claim template**, as a DNS label, unique within the claim, and at most 128 templates (upstream's own rules, checked before the apply).
 
 ### Not modeled
 

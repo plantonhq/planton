@@ -118,10 +118,10 @@ spec:
 | `spec.scopedNamespace` | `string` |  |  |  |
 | `spec.scopedRbac` | `bool` |  |  |  |
 | `spec.logLevel` | `string` |  | `info` |  |
-| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.workloadIdentity` | [`KubernetesWorkloadIdentity`](../../../_docs/types/dev.planton.kubernetes.KubernetesWorkloadIdentity.md) |  |  |  |
 | `spec.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.priorityClassName` | `string` |  |  |  |
 | `spec.podDisruptionBudget` | `bool` |  |  |  |
 | `spec.prometheus` | `KubernetesExternalSecretsOperatorPrometheus` |  |  |  |
@@ -131,11 +131,11 @@ spec:
 | `spec.webhook` | `KubernetesExternalSecretsOperatorWebhook` |  |  |  |
 | `spec.webhook.enabled` | `bool` |  | `true` |  |
 | `spec.webhook.replicas` | `int32` |  | `1` |  |
-| `spec.webhook.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.webhook.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.certController` | `KubernetesExternalSecretsOperatorCertController` |  |  |  |
 | `spec.certController.enabled` | `bool` |  | `true` |  |
 | `spec.certController.replicas` | `int32` |  | `1` |  |
-| `spec.certController.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.certController.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.imageRepository` | `string` |  |  |  |
 | `spec.helmValues` | `string` |  |  |  |
 
@@ -277,12 +277,12 @@ Log verbosity for all three components. Chart default: "info".
 
 ### spec.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-Controller container CPU/memory requests and limits. Empty = chart
+Controller container resource requests and limits. Empty = chart
 defaults (no explicit resources).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.workloadIdentity
 
@@ -307,13 +307,15 @@ Node selector for all operator pods.
 
 ### spec.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the controller pods (webhook/cert-controller inherit
 their own chart defaults; set component-level tolerations via
 helm_values when they must differ).
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.priorityClassName
 
@@ -387,11 +389,11 @@ Webhook replica count. Chart default: 1.
 
 ### spec.webhook.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-Webhook container CPU/memory requests and limits.
+Webhook container resource requests and limits.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.certController
 
@@ -424,11 +426,11 @@ cert-controller replica count. Chart default: 1.
 
 ### spec.certController.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-cert-controller container CPU/memory requests and limits.
+cert-controller container resource requests and limits.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.imageRepository
 

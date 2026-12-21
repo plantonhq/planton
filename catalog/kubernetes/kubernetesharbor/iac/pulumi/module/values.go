@@ -5,6 +5,7 @@ import (
 
 	"github.com/pkg/errors"
 	kubernetesharborv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesharbor/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 	"sigs.k8s.io/yaml"
 )
@@ -21,6 +22,11 @@ import (
 // optional gitHubToken.
 func buildHelmValues(locals *Locals, gen *generatedCredentials) (map[string]interface{}, error) {
 	spec := locals.Spec
+
+	scheduling, err := schedulingValues(spec)
+	if err != nil {
+		return nil, err
+	}
 
 	values := map[string]interface{}{
 		// Resource naming is the module's identity contract: every
@@ -106,7 +112,10 @@ func buildHelmValues(locals *Locals, gen *generatedCredentials) (map[string]inte
 	// (stable, but invisible to state) or PUBLIC documented defaults.
 	values["existingSecretSecretKey"] = locals.InternalAuthSecretName
 
-	coreBlock := componentBlock(spec.GetCore(), spec)
+	coreBlock, err := componentBlock(spec.GetCore(), scheduling)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render core")
+	}
 	coreBlock["existingSecret"] = locals.InternalAuthSecretName
 	coreBlock["existingXsrfSecret"] = locals.InternalAuthSecretName
 	values["core"] = coreBlock
@@ -118,14 +127,18 @@ func buildHelmValues(locals *Locals, gen *generatedCredentials) (map[string]inte
 		if js.Replicas != nil {
 			jobserviceBlock["replicas"] = int(js.GetReplicas())
 		}
-		if r := resourcesBlock(js.GetResources()); r != nil {
+		r, err := specprojection.KubernetesValue(js.GetResources())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render jobservice resources")
+		}
+		if r != nil {
 			jobserviceBlock["resources"] = r
 		}
 		if js.MaxJobWorkers != nil {
 			jobserviceBlock["maxJobWorkers"] = int(js.GetMaxJobWorkers())
 		}
 	}
-	applyScheduling(jobserviceBlock, spec)
+	applyScheduling(jobserviceBlock, scheduling)
 	values["jobservice"] = jobserviceBlock
 
 	registryBlock := map[string]interface{}{
@@ -142,7 +155,11 @@ func buildHelmValues(locals *Locals, gen *generatedCredentials) (map[string]inte
 		if reg.Replicas != nil {
 			registryBlock["replicas"] = int(reg.GetReplicas())
 		}
-		if r := resourcesBlock(reg.GetResources()); r != nil {
+		r, err := specprojection.KubernetesValue(reg.GetResources())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render registry resources")
+		}
+		if r != nil {
 			// Applied to the registry (distribution) container; the
 			// small registryctl sidecar keeps chart defaults — size it
 			// via helm_values (registry.controller.resources) if ever
@@ -150,13 +167,19 @@ func buildHelmValues(locals *Locals, gen *generatedCredentials) (map[string]inte
 			registryBlock["registry"] = map[string]interface{}{"resources": r}
 		}
 	}
-	applyScheduling(registryBlock, spec)
+	applyScheduling(registryBlock, scheduling)
 	values["registry"] = registryBlock
 
-	portalBlock := componentBlock(spec.GetPortal(), spec)
+	portalBlock, err := componentBlock(spec.GetPortal(), scheduling)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render portal")
+	}
 	values["portal"] = portalBlock
 
-	nginxBlock := componentBlock(spec.GetNginx(), spec)
+	nginxBlock, err := componentBlock(spec.GetNginx(), scheduling)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render nginx")
+	}
 	values["nginx"] = nginxBlock
 
 	// ------------------------------ database ------------------------------
@@ -169,13 +192,17 @@ func buildHelmValues(locals *Locals, gen *generatedCredentials) (map[string]inte
 			// rendered values sensitive).
 			"password": gen.InternalDatabasePassword,
 		}
-		if r := resourcesBlock(spec.GetDatabase().GetInternal().GetResources()); r != nil {
+		r, err := specprojection.KubernetesValue(spec.GetDatabase().GetInternal().GetResources())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render internal database resources")
+		}
+		if r != nil {
 			internal["resources"] = r
 		}
 		if spec.GetDatabase().GetInternal().GetShmSizeLimit() != "" {
 			internal["shmSizeLimit"] = spec.GetDatabase().GetInternal().GetShmSizeLimit()
 		}
-		applyScheduling(internal, spec)
+		applyScheduling(internal, scheduling)
 		databaseBlock["type"] = "internal"
 		databaseBlock["internal"] = internal
 	} else if ext := spec.GetDatabase().GetExternal(); ext != nil {
@@ -210,10 +237,14 @@ func buildHelmValues(locals *Locals, gen *generatedCredentials) (map[string]inte
 	redisBlock := map[string]interface{}{}
 	if spec.GetCache().GetInternal() != nil {
 		internal := map[string]interface{}{}
-		if r := resourcesBlock(spec.GetCache().GetInternal().GetResources()); r != nil {
+		r, err := specprojection.KubernetesValue(spec.GetCache().GetInternal().GetResources())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render internal redis resources")
+		}
+		if r != nil {
 			internal["resources"] = r
 		}
-		applyScheduling(internal, spec)
+		applyScheduling(internal, scheduling)
 		redisBlock["type"] = "internal"
 		if len(internal) > 0 {
 			redisBlock["internal"] = internal
@@ -318,7 +349,11 @@ func buildHelmValues(locals *Locals, gen *generatedCredentials) (map[string]inte
 			if t.Replicas != nil {
 				trivyBlock["replicas"] = int(t.GetReplicas())
 			}
-			if r := resourcesBlock(t.GetResources()); r != nil {
+			r, err := specprojection.KubernetesValue(t.GetResources())
+			if err != nil {
+				return nil, errors.Wrap(err, "failed to render trivy resources")
+			}
+			if r != nil {
 				trivyBlock["resources"] = r
 			}
 			if t.GetSkipUpdate() {
@@ -352,7 +387,7 @@ func buildHelmValues(locals *Locals, gen *generatedCredentials) (map[string]inte
 				trivyBlock["timeout"] = t.GetTimeout()
 			}
 		}
-		applyScheduling(trivyBlock, spec)
+		applyScheduling(trivyBlock, scheduling)
 	}
 	values["trivy"] = trivyBlock
 
@@ -396,7 +431,7 @@ func buildHelmValues(locals *Locals, gen *generatedCredentials) (map[string]inte
 		values["metrics"] = metrics
 
 		exporterBlock := map[string]interface{}{}
-		applyScheduling(exporterBlock, spec)
+		applyScheduling(exporterBlock, scheduling)
 		if len(exporterBlock) > 0 {
 			values["exporter"] = exporterBlock
 		}
@@ -473,34 +508,53 @@ func buildHelmValues(locals *Locals, gen *generatedCredentials) (map[string]inte
 
 // componentBlock renders the shared component sizing shape (replicas +
 // resources + fanned-out scheduling).
-func componentBlock(c *kubernetesharborv1alpha1.KubernetesHarborComponent, spec *kubernetesharborv1alpha1.KubernetesHarborSpec) map[string]interface{} {
+func componentBlock(c *kubernetesharborv1alpha1.KubernetesHarborComponent, scheduling map[string]interface{}) (map[string]interface{}, error) {
 	block := map[string]interface{}{}
 	if c != nil {
 		if c.Replicas != nil {
 			block["replicas"] = int(c.GetReplicas())
 		}
-		if r := resourcesBlock(c.GetResources()); r != nil {
+		r, err := specprojection.KubernetesValue(c.GetResources())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render resources")
+		}
+		if r != nil {
 			block["resources"] = r
 		}
 	}
-	applyScheduling(block, spec)
-	return block
+	applyScheduling(block, scheduling)
+	return block, nil
+}
+
+// schedulingValues renders the spec-level scheduling constraints once
+// (node selector + Kubernetes' own tolerations), for applyScheduling to
+// fan onto every component.
+func schedulingValues(spec *kubernetesharborv1alpha1.KubernetesHarborSpec) (map[string]interface{}, error) {
+	scheduling := map[string]interface{}{}
+	sched := spec.GetScheduling()
+	if sched == nil {
+		return scheduling, nil
+	}
+	if len(sched.GetNodeSelector()) > 0 {
+		scheduling["nodeSelector"] = stringMapToInterface(sched.GetNodeSelector())
+	}
+	tolerations, err := specprojection.KubernetesValues(sched.GetTolerations())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render tolerations")
+	}
+	if tolerations != nil {
+		scheduling["tolerations"] = tolerations
+	}
+	return scheduling, nil
 }
 
 // applyScheduling fans the spec-level scheduling constraints onto a
 // component block — split placement would separate components that
 // share volumes and fail over together (per-component placement rides
 // helm_values).
-func applyScheduling(block map[string]interface{}, spec *kubernetesharborv1alpha1.KubernetesHarborSpec) {
-	sched := spec.GetScheduling()
-	if sched == nil {
-		return
-	}
-	if len(sched.GetNodeSelector()) > 0 {
-		block["nodeSelector"] = stringMapToInterface(sched.GetNodeSelector())
-	}
-	if len(sched.GetTolerations()) > 0 {
-		block["tolerations"] = tolerationsSlice(sched.GetTolerations())
+func applyScheduling(block map[string]interface{}, scheduling map[string]interface{}) {
+	for k, v := range scheduling {
+		block[k] = v
 	}
 }
 

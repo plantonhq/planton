@@ -4,11 +4,12 @@
 # dropped, the runtime's seccomp profile) with resources, environment from a
 # literal and from the downward API, probes of three kinds and a preStop hook,
 # an emptyDir with a size limit, tolerations, a preferred node affinity, a
-# topology spread constraint, DNS settings, a workspace claim, the headless
-# Service, and a far-future expiry. The verifier reads every field back from
-# the live object, waits for Ready, and checks the claim and the Service the
-# controller created. Fields kind cannot run (a sandboxing runtime class,
-# feature-gated fields) are covered offline by e2e/manifest.yaml.
+# topology spread constraint, DNS settings, a workspace claim deleted with the
+# sandbox, failed pods recreated, the headless Service, and a far-future
+# expiry. The verifier reads every field back from the live object, waits for
+# Ready, and checks the claim and the Service the controller created. Fields
+# kind cannot run (a sandboxing runtime class, feature-gated fields) are
+# covered offline by e2e/manifest.yaml.
 apiVersion: kubernetes.planton.dev/v1alpha1
 kind: KubernetesAgentSandbox
 metadata:
@@ -147,3 +148,6 @@ spec:
   shutdownTime: "2099-01-01T00:00:00Z"
   shutdownPolicy: Retain
   operatingMode: Running
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Delete
+  failedPodPolicy: Recreate

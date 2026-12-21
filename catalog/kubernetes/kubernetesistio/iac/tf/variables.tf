@@ -28,25 +28,23 @@ variable "spec" {
         target_cpu_utilization_percent = optional(number)
       }))
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       log_level             = optional(string)
       pod_disruption_budget = optional(bool)
       priority_class_name   = optional(string, "")
       node_selector         = optional(map(string), {})
       tolerations = optional(list(object({
-        key                = optional(string, "")
-        operator           = optional(string, "")
-        value              = optional(string, "")
-        effect             = optional(string, "")
-        toleration_seconds = optional(number)
+        key               = optional(string)
+        operator          = optional(string)
+        value             = optional(string)
+        effect            = optional(string)
+        tolerationSeconds = optional(number)
       })), [])
     }))
     mesh_config = optional(object({
@@ -60,14 +58,12 @@ variable "spec" {
     }))
     proxy = optional(object({
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       log_level      = optional(string)
       auto_inject    = optional(string)
@@ -86,14 +82,12 @@ variable "spec" {
     }))
     ztunnel = optional(object({
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       log_level = optional(string)
     }))

@@ -207,7 +207,7 @@ spec:
 | `spec.mirrors[].checkpointConnector.autoRestart` | `KubernetesKafkaMirrorMaker2AutoRestart` |  |  |  |
 | `spec.mirrors[].checkpointConnector.autoRestart.enabled` | `bool` |  |  |  |
 | `spec.mirrors[].checkpointConnector.autoRestart.maxRestarts` | `int32` |  |  |  |
-| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.jvm` | `KubernetesKafkaMirrorMaker2Jvm` |  |  |  |
 | `spec.jvm.xms` | `string` |  |  |  |
 | `spec.jvm.xmx` | `string` |  |  |  |
@@ -216,7 +216,7 @@ spec:
 | `spec.metrics` | `KubernetesKafkaMirrorMaker2Metrics` |  |  |  |
 | `spec.metrics.enabled` | `bool` |  |  |  |
 | `spec.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 
 ## Field Details
 
@@ -566,12 +566,14 @@ operator default (7).
 
 ### spec.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for each worker pod. Empty = no requests/limits
+Resource requests and limits for each worker pod: cpu, memory,
+or any resource Kubernetes takes (e.g. ephemeral-storage).
+Empty = no requests/limits
 (fine for kind/dev; always set for production).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.jvm
 
@@ -633,11 +635,13 @@ Node selector for the worker pods.
 
 ### spec.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the worker pods.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ## Validation Rules
 

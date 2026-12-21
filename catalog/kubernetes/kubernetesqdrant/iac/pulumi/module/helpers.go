@@ -1,35 +1,5 @@
 package module
 
-import (
-	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
-)
-
-// tolerationsSlice renders the shared WorkloadToleration list into the
-// chart's tolerations shape.
-func tolerationsSlice(tolerations []*kubernetesprovider.WorkloadToleration) []interface{} {
-	out := make([]interface{}, 0, len(tolerations))
-	for _, t := range tolerations {
-		tol := map[string]interface{}{}
-		if t.GetKey() != "" {
-			tol["key"] = t.GetKey()
-		}
-		if t.GetOperator() != "" {
-			tol["operator"] = t.GetOperator()
-		}
-		if t.GetValue() != "" {
-			tol["value"] = t.GetValue()
-		}
-		if t.GetEffect() != "" {
-			tol["effect"] = t.GetEffect()
-		}
-		if t.TolerationSeconds != nil {
-			tol["tolerationSeconds"] = t.GetTolerationSeconds()
-		}
-		out = append(out, tol)
-	}
-	return out
-}
-
 // mergeMaps deep-merges b over a with Helm's `-f` semantics: nested maps
 // merge recursively with b winning per key; everything else (scalars,
 // lists) is replaced by b's value.

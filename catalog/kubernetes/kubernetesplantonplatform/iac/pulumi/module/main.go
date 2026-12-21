@@ -67,6 +67,11 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetesplantonplatformv1alpha1.
 		resourceOptions = append(resourceOptions, pulumi.DependsOn(crDeps))
 	}
 
+	platformSpec, err := platformSpecBody(locals)
+	if err != nil {
+		return errors.Wrap(err, "failed to render the PlantonPlatform spec")
+	}
+
 	_, err = apiextensions.NewCustomResource(ctx, locals.PlatformName,
 		&apiextensions.CustomResourceArgs{
 			ApiVersion: pulumi.String(vars.ApiVersion),
@@ -80,7 +85,7 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetesplantonplatformv1alpha1.
 				Labels:    pulumi.ToStringMap(locals.Labels),
 			},
 			OtherFields: map[string]interface{}{
-				"spec": platformSpecBody(locals),
+				"spec": platformSpec,
 			},
 		},
 		resourceOptions...)

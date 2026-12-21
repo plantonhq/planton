@@ -5,8 +5,8 @@ import (
 	"strconv"
 
 	"github.com/pkg/errors"
-	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
 	kuberneteskeycloakv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kuberneteskeycloak/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
 	"github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/apiextensions"
 	kubernetesmeta "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/meta/v1"
@@ -37,7 +37,11 @@ func keycloakCR(ctx *pulumi.Context, locals *Locals,
 	kubernetesProvider pulumi.ProviderResource,
 	dependencies []pulumi.ResourceOption,
 ) error {
-	_, err := apiextensions.NewCustomResource(ctx, locals.ResourceName,
+	specBody, err := keycloakSpecBody(locals)
+	if err != nil {
+		return errors.Wrap(err, "failed to render the Keycloak custom resource spec")
+	}
+	_, err = apiextensions.NewCustomResource(ctx, locals.ResourceName,
 		&apiextensions.CustomResourceArgs{
 			ApiVersion: pulumi.String(vars.ApiVersion),
 			Kind:       pulumi.String(vars.Kind),
@@ -56,7 +60,7 @@ func keycloakCR(ctx *pulumi.Context, locals *Locals,
 				},
 			},
 			OtherFields: map[string]interface{}{
-				"spec": keycloakSpecBody(locals),
+				"spec": specBody,
 			},
 		},
 		append([]pulumi.ResourceOption{pulumi.Provider(kubernetesProvider)}, dependencies...)...)
@@ -71,7 +75,7 @@ func keycloakCR(ctx *pulumi.Context, locals *Locals,
 // v2beta1 schema at operator 26.7.0). The Terraform twin (locals.tf
 // `keycloak_spec`) renders the identical body — keep them in byte
 // lockstep.
-func keycloakSpecBody(locals *Locals) map[string]interface{} {
+func keycloakSpecBody(locals *Locals) (map[string]interface{}, error) {
 	spec := locals.Spec
 
 	body := map[string]interface{}{}
@@ -131,10 +135,20 @@ func keycloakSpecBody(locals *Locals) map[string]interface{} {
 			"user": map[string]interface{}{"secret": spec.GetBootstrapAdminSecretName()},
 		}
 	}
-	if resources := resourcesBody(spec.GetResources()); len(resources) > 0 {
+	// resources is Kubernetes' own ResourceRequirements, rendered as
+	// Kubernetes writes it: every resource name the user sets reaches the CR.
+	resources, err := specprojection.KubernetesValue(spec.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "render resources")
+	}
+	if resources != nil {
 		body["resources"] = resources
 	}
-	if scheduling := schedulingBody(spec.GetScheduling()); len(scheduling) > 0 {
+	scheduling, err := schedulingBody(spec.GetScheduling())
+	if err != nil {
+		return nil, err
+	}
+	if len(scheduling) > 0 {
 		body["scheduling"] = scheduling
 	}
 
@@ -184,7 +198,7 @@ func keycloakSpecBody(locals *Locals) map[string]interface{} {
 	// handles, never from this component.
 	body["ingress"] = map[string]interface{}{"enabled": false}
 
-	return body
+	return body, nil
 }
 
 // dbBody renders spec.db. The dev-file/dev-mem SANDBOX vendors run
@@ -339,41 +353,13 @@ func additionalOptionsBody(options []*kuberneteskeycloakv1alpha1.KubernetesKeycl
 	return out
 }
 
-func resourcesBody(resources *kubernetesprovider.ContainerResources) map[string]interface{} {
-	if resources == nil {
-		return nil
-	}
-	out := map[string]interface{}{}
-	if requests := cpuMemoryBody(resources.GetRequests()); len(requests) > 0 {
-		out["requests"] = requests
-	}
-	if limits := cpuMemoryBody(resources.GetLimits()); len(limits) > 0 {
-		out["limits"] = limits
-	}
-	return out
-}
-
-func cpuMemoryBody(cpuMemory *kubernetesprovider.CpuMemory) map[string]interface{} {
-	if cpuMemory == nil {
-		return nil
-	}
-	out := map[string]interface{}{}
-	if cpuMemory.GetCpu() != "" {
-		out["cpu"] = cpuMemory.GetCpu()
-	}
-	if cpuMemory.GetMemory() != "" {
-		out["memory"] = cpuMemory.GetMemory()
-	}
-	return out
-}
-
 // schedulingBody renders spec.scheduling. The Keycloak CR models affinity
 // rather than nodeSelector, so node_selector translates to REQUIRED node
 // affinity — one In-expression per label, the catalog's established
 // translation. Keys sort so both engines render the same expression order.
-func schedulingBody(scheduling *kuberneteskeycloakv1alpha1.KubernetesKeycloakScheduling) map[string]interface{} {
+func schedulingBody(scheduling *kuberneteskeycloakv1alpha1.KubernetesKeycloakScheduling) (map[string]interface{}, error) {
 	if scheduling == nil {
-		return nil
+		return nil, nil
 	}
 	out := map[string]interface{}{}
 
@@ -403,34 +389,18 @@ func schedulingBody(scheduling *kuberneteskeycloakv1alpha1.KubernetesKeycloakSch
 		}
 	}
 
-	if tolerations := scheduling.GetTolerations(); len(tolerations) > 0 {
-		entries := []interface{}{}
-		for _, toleration := range tolerations {
-			entry := map[string]interface{}{}
-			if toleration.GetKey() != "" {
-				entry["key"] = toleration.GetKey()
-			}
-			if toleration.GetOperator() != "" {
-				entry["operator"] = toleration.GetOperator()
-			}
-			if toleration.GetValue() != "" {
-				entry["value"] = toleration.GetValue()
-			}
-			if toleration.GetEffect() != "" {
-				entry["effect"] = toleration.GetEffect()
-			}
-			if toleration.TolerationSeconds != nil {
-				entry["tolerationSeconds"] = int(toleration.GetTolerationSeconds())
-			}
-			entries = append(entries, entry)
-		}
-		out["tolerations"] = entries
+	tolerations, err := specprojection.KubernetesValues(scheduling.GetTolerations())
+	if err != nil {
+		return nil, errors.Wrap(err, "render scheduling tolerations")
+	}
+	if tolerations != nil {
+		out["tolerations"] = tolerations
 	}
 
 	if scheduling.GetPriorityClassName() != "" {
 		out["priorityClassName"] = scheduling.GetPriorityClassName()
 	}
-	return out
+	return out, nil
 }
 
 func probeBody(failureThreshold *int32, periodSeconds *int32) map[string]interface{} {

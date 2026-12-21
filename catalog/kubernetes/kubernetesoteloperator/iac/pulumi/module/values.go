@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/pkg/errors"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -53,8 +54,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	manager := map[string]interface{}{}
 	// The chart ships NO default requests/limits for the manager — the
 	// resources key renders only when the spec sets them.
-	if r := resourcesMap(spec.GetResources()); r != nil {
-		manager["resources"] = r
+	resources, err := specprojection.KubernetesValue(spec.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render resources")
+	}
+	if resources != nil {
+		manager["resources"] = resources
 	}
 	// image_registry replaces ONLY the registry part of the manager image
 	// (the one image this component's pods pull); the path stays the
@@ -124,8 +129,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if len(sched.GetNodeSelector()) > 0 {
 			values["nodeSelector"] = stringMapToInterface(sched.GetNodeSelector())
 		}
-		if len(sched.GetTolerations()) > 0 {
-			values["tolerations"] = tolerationsSlice(sched.GetTolerations())
+		tolerations, err := specprojection.KubernetesValues(sched.GetTolerations())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render tolerations")
+		}
+		if tolerations != nil {
+			values["tolerations"] = tolerations
 		}
 		if sched.GetPriorityClassName() != "" {
 			values["priorityClassName"] = sched.GetPriorityClassName()

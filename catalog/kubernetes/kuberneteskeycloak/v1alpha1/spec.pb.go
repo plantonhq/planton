@@ -154,10 +154,11 @@ type KubernetesKeycloakSpec struct {
 	// inside Keycloak.
 	BootstrapAdminSecretName string `protobuf:"bytes,15,opt,name=bootstrap_admin_secret_name,json=bootstrapAdminSecretName,proto3" json:"bootstrap_admin_secret_name,omitempty"`
 	// *
-	// CPU and memory for the server container. Keycloak is a JVM:
-	// give it real memory (these defaults suit labs; production
-	// typically runs 1-2Gi).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,16,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resources for the server container: cpu and memory, plus any other
+	// resource Kubernetes takes (ephemeral-storage, an extended resource).
+	// Keycloak is a JVM: give it real memory (these defaults suit labs;
+	// production typically runs 1-2Gi).
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,16,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Pod scheduling constraints. When unset, the operator injects
 	// soft zone/hostname topology-spread constraints on its own —
@@ -327,7 +328,7 @@ func (x *KubernetesKeycloakSpec) GetBootstrapAdminSecretName() string {
 	return ""
 }
 
-func (x *KubernetesKeycloakSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesKeycloakSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1033,7 +1034,7 @@ type KubernetesKeycloakScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for tainted nodes.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// PriorityClass for the server pods.
 	PriorityClassName string `protobuf:"bytes,3,opt,name=priority_class_name,json=priorityClassName,proto3" json:"priority_class_name,omitempty"`
@@ -1078,7 +1079,7 @@ func (x *KubernetesKeycloakScheduling) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesKeycloakScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesKeycloakScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -1336,7 +1337,7 @@ var File_catalog_kubernetes_kuberneteskeycloak_v1alpha1_spec_proto protoreflect.
 
 const file_catalog_kubernetes_kuberneteskeycloak_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"9catalog/kubernetes/kuberneteskeycloak/v1alpha1/spec.proto\x122dev.planton.kubernetes.kuberneteskeycloak.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a catalog/kubernetes/options.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xff\x1a\n" +
+	"9catalog/kubernetes/kuberneteskeycloak/v1alpha1/spec.proto\x122dev.planton.kubernetes.kuberneteskeycloak.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a catalog/kubernetes/options.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xb3\x1b\n" +
 	"\x16KubernetesKeycloakSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x121\n" +
@@ -1354,11 +1355,14 @@ const file_catalog_kubernetes_kuberneteskeycloak_v1alpha1_spec_proto_rawDesc = "
 	"\fcache_config\x18\f \x01(\v2Q.dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakCacheConfigR\vcacheConfig\x12w\n" +
 	"\x17truststore_secret_names\x18\r \x03(\tB?\xaa\xa6\x1d;NAMES of existing Secrets (references), not secret materialR\x15truststoreSecretNames\x12\x85\x01\n" +
 	"\x12additional_options\x18\x0e \x03(\v2V.dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakAdditionalOptionR\x11additionalOptions\x12=\n" +
-	"\x1bbootstrap_admin_secret_name\x18\x0f \x01(\tR\x18bootstrapAdminSecretName\x12l\n" +
-	"\tresources\x18\x10 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB\"\xba\xfb\xa4\x02\x1d\n" +
+	"\x1bbootstrap_admin_secret_name\x18\x0f \x01(\tR\x18bootstrapAdminSecretName\x12\x9f\x01\n" +
+	"\tresources\x18\x10 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsB@\xba\xfb\xa4\x02;\n" +
 	"\f\n" +
-	"\x051000m\x12\x031Gi\x12\r\n" +
-	"\x04250m\x12\x05768MiR\tresources\x12p\n" +
+	"\x03cpu\x12\x051000m\n" +
+	"\r\n" +
+	"\x06memory\x12\x031Gi\x12\v\n" +
+	"\x03cpu\x12\x04250m\x12\x0f\n" +
+	"\x06memory\x12\x05768MiR\tresources\x12p\n" +
 	"\n" +
 	"scheduling\x18\x11 \x01(\v2P.dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakSchedulingR\n" +
 	"scheduling\x12d\n" +
@@ -1427,10 +1431,10 @@ const file_catalog_kubernetes_kuberneteskeycloak_v1alpha1_spec_proto_rawDesc = "
 	"\"spec.additional_options.one_source\x12NGive the option's value exactly one way — inline OR from a Secret, not both.\x1a+!(size(this.value) > 0 && has(this.secret))\"\x92\x01\n" +
 	"&KubernetesKeycloakOptionSecretSelector\x12N\n" +
 	"\x04name\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x06\xbaH\x03\xc8\x01\x01R\x04name\x12\x18\n" +
-	"\x03key\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x03key\"\xe7\x02\n" +
+	"\x03key\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x03key\"\xf2\x02\n" +
 	"\x1cKubernetesKeycloakScheduling\x12\x87\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2b.dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12.\n" +
+	"\rnode_selector\x18\x01 \x03(\v2b.dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12.\n" +
 	"\x13priority_class_name\x18\x03 \x01(\tR\x11priorityClassName\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -1479,23 +1483,23 @@ func file_catalog_kubernetes_kuberneteskeycloak_v1alpha1_spec_proto_rawDescGZIP(
 
 var file_catalog_kubernetes_kuberneteskeycloak_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_catalog_kubernetes_kuberneteskeycloak_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesKeycloakSpec)(nil),                 // 0: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakSpec
-	(*KubernetesKeycloakDb)(nil),                   // 1: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakDb
-	(*KubernetesKeycloakSecretSelector)(nil),       // 2: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakSecretSelector
-	(*KubernetesKeycloakHttp)(nil),                 // 3: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakHttp
-	(*KubernetesKeycloakHostname)(nil),             // 4: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakHostname
-	(*KubernetesKeycloakFeatures)(nil),             // 5: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakFeatures
-	(*KubernetesKeycloakCacheConfig)(nil),          // 6: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakCacheConfig
-	(*KubernetesKeycloakAdditionalOption)(nil),     // 7: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakAdditionalOption
-	(*KubernetesKeycloakOptionSecretSelector)(nil), // 8: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakOptionSecretSelector
-	(*KubernetesKeycloakScheduling)(nil),           // 9: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakScheduling
-	(*KubernetesKeycloakProbes)(nil),               // 10: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakProbes
-	(*KubernetesKeycloakUpdate)(nil),               // 11: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakUpdate
-	(*KubernetesKeycloakTracing)(nil),              // 12: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakTracing
-	nil,                                            // 13: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),                    // 14: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),          // 15: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),          // 16: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesKeycloakSpec)(nil),                             // 0: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakSpec
+	(*KubernetesKeycloakDb)(nil),                               // 1: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakDb
+	(*KubernetesKeycloakSecretSelector)(nil),                   // 2: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakSecretSelector
+	(*KubernetesKeycloakHttp)(nil),                             // 3: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakHttp
+	(*KubernetesKeycloakHostname)(nil),                         // 4: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakHostname
+	(*KubernetesKeycloakFeatures)(nil),                         // 5: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakFeatures
+	(*KubernetesKeycloakCacheConfig)(nil),                      // 6: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakCacheConfig
+	(*KubernetesKeycloakAdditionalOption)(nil),                 // 7: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakAdditionalOption
+	(*KubernetesKeycloakOptionSecretSelector)(nil),             // 8: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakOptionSecretSelector
+	(*KubernetesKeycloakScheduling)(nil),                       // 9: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakScheduling
+	(*KubernetesKeycloakProbes)(nil),                           // 10: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakProbes
+	(*KubernetesKeycloakUpdate)(nil),                           // 11: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakUpdate
+	(*KubernetesKeycloakTracing)(nil),                          // 12: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakTracing
+	nil,                                                        // 13: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),                                // 14: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 15: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 16: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kuberneteskeycloak_v1alpha1_spec_proto_depIdxs = []int32{
 	14, // 0: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -1505,7 +1509,7 @@ var file_catalog_kubernetes_kuberneteskeycloak_v1alpha1_spec_proto_depIdxs = []i
 	5,  // 4: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakSpec.features:type_name -> dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakFeatures
 	6,  // 5: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakSpec.cache_config:type_name -> dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakCacheConfig
 	7,  // 6: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakSpec.additional_options:type_name -> dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakAdditionalOption
-	15, // 7: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	15, // 7: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	9,  // 8: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakSpec.scheduling:type_name -> dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakScheduling
 	10, // 9: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakSpec.probes:type_name -> dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakProbes
 	11, // 10: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakSpec.update:type_name -> dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakUpdate
@@ -1518,7 +1522,7 @@ var file_catalog_kubernetes_kuberneteskeycloak_v1alpha1_spec_proto_depIdxs = []i
 	8,  // 17: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakAdditionalOption.secret:type_name -> dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakOptionSecretSelector
 	14, // 18: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakOptionSecretSelector.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	13, // 19: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakScheduling.node_selector:type_name -> dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakScheduling.NodeSelectorEntry
-	16, // 20: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	16, // 20: dev.planton.kubernetes.kuberneteskeycloak.v1alpha1.KubernetesKeycloakScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	21, // [21:21] is the sub-list for method output_type
 	21, // [21:21] is the sub-list for method input_type
 	21, // [21:21] is the sub-list for extension type_name

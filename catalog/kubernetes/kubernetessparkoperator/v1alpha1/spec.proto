@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetessparkoperator.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -141,12 +140,13 @@ message KubernetesSparkOperatorSpec {
   string jvm_args = 8;
 
   /**
-   * CPU and memory for the operator container. Empty = the chart
-   * defaults (1 CPU / 2Gi — a JVM; the chart requests what it
-   * limits). Lower this for lab clusters consciously: an OOM-killed
-   * operator strands every reconciling Spark job.
+   * Resources for the operator container (cpu, memory, or any other
+   * resource Kubernetes takes). Empty = the chart defaults (1 CPU /
+   * 2Gi — a JVM; the chart requests what it limits). Lower this for lab
+   * clusters consciously: an OOM-killed operator strands every
+   * reconciling Spark job.
    */
-  dev.planton.kubernetes.ContainerResources resources = 9;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 9;
 
   /**
    * Registry that replaces the registry part of the operator image
@@ -235,7 +235,7 @@ message KubernetesSparkOperatorScheduling {
   /**
    * Tolerations for the operator pods.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 2;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
 
   /**
    * Priority class name for the operator pods.

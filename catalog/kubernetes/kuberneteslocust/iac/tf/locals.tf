@@ -254,43 +254,17 @@ EOT
   )
 
   # ------------------------------- master ---------------------------------
-  master_resources = {
-    requests = {
-      cpu    = try(var.spec.master.resources.requests.cpu, "")
-      memory = try(var.spec.master.resources.requests.memory, "")
-    }
-    limits = {
-      cpu    = try(var.spec.master.resources.limits.cpu, "")
-      memory = try(var.spec.master.resources.limits.memory, "")
-    }
+  # Kubernetes' own ResourceRequirements and Tolerations, passed through
+  # as the tfvars hand them over: every resource name the user sets
+  # reaches the chart.
+  master_resources = try(var.spec.master.resources, null) == null ? null : {
+    for k, v in var.spec.master.resources : k => v if v != null && length(v) > 0
   }
-  master_resources_block = (
-    local.master_resources.requests.cpu != "" || local.master_resources.requests.memory != "" ||
-    local.master_resources.limits.cpu != "" || local.master_resources.limits.memory != ""
-    ) ? {
-    resources = merge(
-      local.master_resources.requests.cpu != "" || local.master_resources.requests.memory != "" ? {
-        requests = merge(
-          local.master_resources.requests.cpu != "" ? { cpu = local.master_resources.requests.cpu } : {},
-          local.master_resources.requests.memory != "" ? { memory = local.master_resources.requests.memory } : {},
-        )
-      } : {},
-      local.master_resources.limits.cpu != "" || local.master_resources.limits.memory != "" ? {
-        limits = merge(
-          local.master_resources.limits.cpu != "" ? { cpu = local.master_resources.limits.cpu } : {},
-          local.master_resources.limits.memory != "" ? { memory = local.master_resources.limits.memory } : {},
-        )
-      } : {},
-    )
-  } : {}
+  master_resources_block = try(length(local.master_resources), 0) > 0 ? { resources = local.master_resources } : {}
 
-  master_tolerations = [for t in try(var.spec.master.scheduling.tolerations, []) : jsondecode(jsonencode(merge(
-    t.key != "" ? { key = t.key } : {},
-    t.operator != "" ? { operator = t.operator } : {},
-    t.value != "" ? { value = t.value } : {},
-    t.effect != "" ? { effect = t.effect } : {},
-    try(t.toleration_seconds, null) != null ? { tolerationSeconds = t.toleration_seconds } : {},
-  )))]
+  master_tolerations = [
+    for t in try(var.spec.master.scheduling.tolerations, []) : { for k, v in t : k => v if v != null && v != "" }
+  ]
 
   master_block = merge(
     {
@@ -311,43 +285,17 @@ EOT
   )
 
   # ------------------------------- workers --------------------------------
-  worker_resources = {
-    requests = {
-      cpu    = try(var.spec.workers.resources.requests.cpu, "")
-      memory = try(var.spec.workers.resources.requests.memory, "")
-    }
-    limits = {
-      cpu    = try(var.spec.workers.resources.limits.cpu, "")
-      memory = try(var.spec.workers.resources.limits.memory, "")
-    }
+  # Kubernetes' own ResourceRequirements and Tolerations, passed through
+  # as the tfvars hand them over: every resource name the user sets
+  # reaches the chart.
+  worker_resources = try(var.spec.workers.resources, null) == null ? null : {
+    for k, v in var.spec.workers.resources : k => v if v != null && length(v) > 0
   }
-  worker_resources_block = (
-    local.worker_resources.requests.cpu != "" || local.worker_resources.requests.memory != "" ||
-    local.worker_resources.limits.cpu != "" || local.worker_resources.limits.memory != ""
-    ) ? {
-    resources = merge(
-      local.worker_resources.requests.cpu != "" || local.worker_resources.requests.memory != "" ? {
-        requests = merge(
-          local.worker_resources.requests.cpu != "" ? { cpu = local.worker_resources.requests.cpu } : {},
-          local.worker_resources.requests.memory != "" ? { memory = local.worker_resources.requests.memory } : {},
-        )
-      } : {},
-      local.worker_resources.limits.cpu != "" || local.worker_resources.limits.memory != "" ? {
-        limits = merge(
-          local.worker_resources.limits.cpu != "" ? { cpu = local.worker_resources.limits.cpu } : {},
-          local.worker_resources.limits.memory != "" ? { memory = local.worker_resources.limits.memory } : {},
-        )
-      } : {},
-    )
-  } : {}
+  worker_resources_block = try(length(local.worker_resources), 0) > 0 ? { resources = local.worker_resources } : {}
 
-  worker_tolerations = [for t in try(var.spec.workers.scheduling.tolerations, []) : jsondecode(jsonencode(merge(
-    t.key != "" ? { key = t.key } : {},
-    t.operator != "" ? { operator = t.operator } : {},
-    t.value != "" ? { value = t.value } : {},
-    t.effect != "" ? { effect = t.effect } : {},
-    try(t.toleration_seconds, null) != null ? { tolerationSeconds = t.toleration_seconds } : {},
-  )))]
+  worker_tolerations = [
+    for t in try(var.spec.workers.scheduling.tolerations, []) : { for k, v in t : k => v if v != null && v != "" }
+  ]
 
   # Autoscaling arm resolution (the spec's oneof guarantees at most
   # one).

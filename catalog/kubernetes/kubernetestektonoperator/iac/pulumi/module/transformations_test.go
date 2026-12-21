@@ -87,7 +87,11 @@ func render(t *testing.T, spec *kubernetestektonoperatorv1alpha1.KubernetesTekto
 		images = loaded
 	}
 	state := document(t, text)
-	deploymentTransformation(spec, images)(state)
+	transformation, err := deploymentTransformation(spec, images)
+	if err != nil {
+		t.Fatalf("deploymentTransformation: %v", err)
+	}
+	transformation(state)
 	return state
 }
 
@@ -202,6 +206,32 @@ func TestAnExplicitImageWinsOverTheRegistry(t *testing.T) {
 	for _, container := range containers(render(t, spec, operatorDeployment)) {
 		if got := container["image"]; got != "registry.internal/tekton/operator:v0.81.5" {
 			t.Errorf("%s: image %q, want the explicit operator_image", container["name"], got)
+		}
+	}
+}
+
+// Resources reach the containers in Kubernetes' own keys, so a GPU or an
+// ephemeral-storage request the user sets is never dropped; the Terraform
+// module passes the same maps through (iac/tf/locals.tf operator_resources).
+func TestEveryResourceNameReachesTheContainers(t *testing.T) {
+	spec := &kubernetestektonoperatorv1alpha1.KubernetesTektonOperatorSpec{
+		OperatorResources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+			Requests: map[string]string{"cpu": "100m", "ephemeral-storage": "1Gi"},
+			Limits:   map[string]string{"nvidia.com/gpu": "1"},
+		},
+	}
+	want := map[string]interface{}{
+		"requests": map[string]interface{}{"cpu": "100m", "ephemeral-storage": "1Gi"},
+		"limits":   map[string]interface{}{"nvidia.com/gpu": "1"},
+	}
+	for _, container := range containers(render(t, spec, operatorDeployment)) {
+		if got := container["resources"]; !reflect.DeepEqual(got, want) {
+			t.Fatalf("container %v resources = %#v, want %#v", container["name"], got, want)
+		}
+	}
+	for _, container := range containers(render(t, spec, webhookDeployment)) {
+		if got, ok := container["resources"]; ok {
+			t.Fatalf("webhook container carries resources %#v with no webhook_resources set", got)
 		}
 	}
 }

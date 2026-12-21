@@ -47,17 +47,9 @@ spec:
       builtinPluginJar: flink-s3-fs-hadoop-2.1.3.jar
   taskManager:
     resources:
-      requests:
-        cpu: 500m
-        memory: 1536Mi
-      limits:
-        cpu: "1"
-        memory: 2Gi
+      cpu: 0.5
+      memory: 2Gi
   jobManager:
     resources:
-      requests:
-        cpu: 250m
-        memory: 1536Mi
-      limits:
-        cpu: "1"
-        memory: 2Gi
+      cpu: 0.25
+      memory: 2Gi

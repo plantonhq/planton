@@ -135,3 +135,6 @@ spec:
   networkPolicyManagement: Managed
   envVarsInjectionPolicy: Overrides
   volumeClaimTemplatesPolicy: Allowed
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+  failedPodPolicy: Recreate

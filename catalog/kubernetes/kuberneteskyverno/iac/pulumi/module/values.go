@@ -3,6 +3,7 @@ package module
 import (
 	"github.com/pkg/errors"
 	kuberneteskyvernov1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kuberneteskyverno/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -53,10 +54,18 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if ac.Replicas != nil {
 			admission["replicas"] = int(ac.GetReplicas())
 		}
-		if resources := resourcesBlock(ac.GetResources()); resources != nil {
+		resources, err := specprojection.KubernetesValue(ac.GetResources())
+		if err != nil {
+			return nil, errors.Wrap(err, "render admission controller resources")
+		}
+		if resources != nil {
 			admission["container"] = map[string]interface{}{"resources": resources}
 		}
-		mergeInto(admission, schedulingEntries(ac.GetScheduling()))
+		scheduling, err := schedulingEntries(ac.GetScheduling())
+		if err != nil {
+			return nil, err
+		}
+		mergeInto(admission, scheduling)
 		if hpa := ac.GetAutoscaling(); hpa != nil {
 			autoscaling := map[string]interface{}{
 				"enabled":     true,
@@ -72,9 +81,18 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		}
 	}
 
-	background := optionalControllerBlock(spec.GetBackgroundController())
-	cleanup := optionalControllerBlock(spec.GetCleanupController())
-	reports := optionalControllerBlock(spec.GetReportsController())
+	background, err := optionalControllerBlock(spec.GetBackgroundController())
+	if err != nil {
+		return nil, errors.Wrap(err, "background controller")
+	}
+	cleanup, err := optionalControllerBlock(spec.GetCleanupController())
+	if err != nil {
+		return nil, errors.Wrap(err, "cleanup controller")
+	}
+	reports, err := optionalControllerBlock(spec.GetReportsController())
+	if err != nil {
+		return nil, errors.Wrap(err, "reports controller")
+	}
 
 	// ---- webhook certificates (the cert-manager arm) -----------------------------
 	// Omitted = Kyverno-managed runtime certificates with rotation (the
@@ -297,10 +315,10 @@ func featuresBlock(features *kuberneteskyvernov1alpha1.KubernetesKyvernoFeatures
 // optionalControllerBlock renders a background/cleanup/reports controller
 // block (enabled, replicas, resources, scheduling). Always returns a map
 // so callers can attach serviceMonitor/certManager entries.
-func optionalControllerBlock(controller *kuberneteskyvernov1alpha1.KubernetesKyvernoOptionalController) map[string]interface{} {
+func optionalControllerBlock(controller *kuberneteskyvernov1alpha1.KubernetesKyvernoOptionalController) (map[string]interface{}, error) {
 	block := map[string]interface{}{}
 	if controller == nil {
-		return block
+		return block, nil
 	}
 	if controller.Enabled != nil {
 		block["enabled"] = controller.GetEnabled()
@@ -308,11 +326,19 @@ func optionalControllerBlock(controller *kuberneteskyvernov1alpha1.KubernetesKyv
 	if controller.Replicas != nil {
 		block["replicas"] = int(controller.GetReplicas())
 	}
-	if resources := resourcesBlock(controller.GetResources()); resources != nil {
+	resources, err := specprojection.KubernetesValue(controller.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "render resources")
+	}
+	if resources != nil {
 		block["resources"] = resources
 	}
-	mergeInto(block, schedulingEntries(controller.GetScheduling()))
-	return block
+	scheduling, err := schedulingEntries(controller.GetScheduling())
+	if err != nil {
+		return nil, err
+	}
+	mergeInto(block, scheduling)
+	return block, nil
 }
 
 // certManagerBlock renders the chart's certManager values from the typed
@@ -337,16 +363,20 @@ func certManagerBlock(cm *kuberneteskyvernov1alpha1.KubernetesKyvernoCertManager
 
 // schedulingEntries renders node selector + tolerations as chart-value
 // entries for a controller block.
-func schedulingEntries(scheduling *kuberneteskyvernov1alpha1.KubernetesKyvernoScheduling) map[string]interface{} {
+func schedulingEntries(scheduling *kuberneteskyvernov1alpha1.KubernetesKyvernoScheduling) (map[string]interface{}, error) {
 	if scheduling == nil {
-		return nil
+		return nil, nil
 	}
 	entries := map[string]interface{}{}
 	if len(scheduling.GetNodeSelector()) > 0 {
 		entries["nodeSelector"] = stringMapToInterface(scheduling.GetNodeSelector())
 	}
-	if len(scheduling.GetTolerations()) > 0 {
-		entries["tolerations"] = tolerationsSlice(scheduling.GetTolerations())
+	tolerations, err := specprojection.KubernetesValues(scheduling.GetTolerations())
+	if err != nil {
+		return nil, errors.Wrap(err, "render scheduling tolerations")
 	}
-	return entries
+	if tolerations != nil {
+		entries["tolerations"] = tolerations
+	}
+	return entries, nil
 }

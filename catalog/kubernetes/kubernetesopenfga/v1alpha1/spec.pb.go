@@ -104,10 +104,11 @@ type KubernetesOpenFgaSpec struct {
 	// server flag; empty fields keep the server's own defaults.
 	Tuning *KubernetesOpenFgaTuning `protobuf:"bytes,10,opt,name=tuning,proto3" json:"tuning,omitempty"`
 	// *
-	// CPU and memory for the server container. The chart ships NO
-	// defaults at all; these are modest laboratory defaults — size
-	// real installs to check volume.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,11,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resources for the server container (cpu, memory, and any other
+	// resource Kubernetes takes). The chart ships NO defaults at all;
+	// these are modest laboratory defaults — size real installs to check
+	// volume.
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,11,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Horizontal pod autoscaling (CPU/memory targets). Not available on
 	// the memory datastore: the chart pins memory-engine replicas to 1
@@ -236,7 +237,7 @@ func (x *KubernetesOpenFgaSpec) GetTuning() *KubernetesOpenFgaTuning {
 	return nil
 }
 
-func (x *KubernetesOpenFgaSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesOpenFgaSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1464,7 +1465,7 @@ type KubernetesOpenFgaScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for tainted nodes.
-	Tolerations   []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations   []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1506,7 +1507,7 @@ func (x *KubernetesOpenFgaScheduling) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesOpenFgaScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesOpenFgaScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -1517,7 +1518,7 @@ var File_catalog_kubernetes_kubernetesopenfga_v1alpha1_spec_proto protoreflect.F
 
 const file_catalog_kubernetes_kubernetesopenfga_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"8catalog/kubernetes/kubernetesopenfga/v1alpha1/spec.proto\x121dev.planton.kubernetes.kubernetesopenfga.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a catalog/kubernetes/options.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x84\x0e\n" +
+	"8catalog/kubernetes/kubernetesopenfga/v1alpha1/spec.proto\x121dev.planton.kubernetes.kubernetesopenfga.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a catalog/kubernetes/options.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xb8\x0e\n" +
 	"\x15KubernetesOpenFgaSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
@@ -1530,11 +1531,14 @@ const file_catalog_kubernetes_kubernetesopenfga_v1alpha1_spec_proto_rawDesc = ""
 	"\atracing\x18\b \x01(\v2K.dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaTracingR\atracing\x12Y\n" +
 	"\x03log\x18\t \x01(\v2G.dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaLogR\x03log\x12b\n" +
 	"\x06tuning\x18\n" +
-	" \x01(\v2J.dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaTuningR\x06tuning\x12n\n" +
-	"\tresources\x18\v \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB$\xba\xfb\xa4\x02\x1f\n" +
-	"\x0e\n" +
-	"\x051000m\x12\x05512Mi\x12\r\n" +
-	"\x04100m\x12\x05128MiR\tresources\x12Y\n" +
+	" \x01(\v2J.dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaTuningR\x06tuning\x12\xa1\x01\n" +
+	"\tresources\x18\v \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsBB\xba\xfb\xa4\x02=\n" +
+	"\f\n" +
+	"\x03cpu\x12\x051000m\n" +
+	"\x0f\n" +
+	"\x06memory\x12\x05512Mi\x12\v\n" +
+	"\x03cpu\x12\x04100m\x12\x0f\n" +
+	"\x06memory\x12\x05128MiR\tresources\x12Y\n" +
 	"\x03hpa\x18\f \x01(\v2G.dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaHpaR\x03hpa\x12n\n" +
 	"\n" +
 	"scheduling\x18\r \x01(\v2N.dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaSchedulingR\n" +
@@ -1656,10 +1660,10 @@ const file_catalog_kubernetes_kubernetesopenfga_v1alpha1_spec_proto_rawDesc = ""
 	"\r_min_replicasB\x0f\n" +
 	"\r_max_replicasB!\n" +
 	"\x1f_target_cpu_utilization_percentB$\n" +
-	"\"_target_memory_utilization_percent\"\xb4\x02\n" +
+	"\"_target_memory_utilization_percent\"\xbf\x02\n" +
 	"\x1bKubernetesOpenFgaScheduling\x12\x85\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2`.dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x1a?\n" +
+	"\rnode_selector\x18\x01 \x03(\v2`.dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x91\x03\n" +
@@ -1679,27 +1683,27 @@ func file_catalog_kubernetes_kubernetesopenfga_v1alpha1_spec_proto_rawDescGZIP()
 
 var file_catalog_kubernetes_kubernetesopenfga_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_catalog_kubernetes_kubernetesopenfga_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesOpenFgaSpec)(nil),            // 0: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaSpec
-	(*KubernetesOpenFgaDatastore)(nil),       // 1: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaDatastore
-	(*KubernetesOpenFgaPostgres)(nil),        // 2: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaPostgres
-	(*KubernetesOpenFgaMysql)(nil),           // 3: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaMysql
-	(*KubernetesOpenFgaMemory)(nil),          // 4: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaMemory
-	(*KubernetesOpenFgaPasswordSecret)(nil),  // 5: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaPasswordSecret
-	(*KubernetesOpenFgaAuthn)(nil),           // 6: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaAuthn
-	(*KubernetesOpenFgaPresharedAuthn)(nil),  // 7: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaPresharedAuthn
-	(*KubernetesOpenFgaOidcAuthn)(nil),       // 8: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaOidcAuthn
-	(*KubernetesOpenFgaMetrics)(nil),         // 9: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaMetrics
-	(*KubernetesOpenFgaTracing)(nil),         // 10: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaTracing
-	(*KubernetesOpenFgaLog)(nil),             // 11: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaLog
-	(*KubernetesOpenFgaTuning)(nil),          // 12: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaTuning
-	(*KubernetesOpenFgaCheckQueryCache)(nil), // 13: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaCheckQueryCache
-	(*KubernetesOpenFgaHpa)(nil),             // 14: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaHpa
-	(*KubernetesOpenFgaScheduling)(nil),      // 15: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaScheduling
-	nil,                                      // 16: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaSpec.ServiceAccountAnnotationsEntry
-	nil,                                      // 17: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),              // 18: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),    // 19: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),    // 20: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesOpenFgaSpec)(nil),                              // 0: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaSpec
+	(*KubernetesOpenFgaDatastore)(nil),                         // 1: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaDatastore
+	(*KubernetesOpenFgaPostgres)(nil),                          // 2: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaPostgres
+	(*KubernetesOpenFgaMysql)(nil),                             // 3: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaMysql
+	(*KubernetesOpenFgaMemory)(nil),                            // 4: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaMemory
+	(*KubernetesOpenFgaPasswordSecret)(nil),                    // 5: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaPasswordSecret
+	(*KubernetesOpenFgaAuthn)(nil),                             // 6: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaAuthn
+	(*KubernetesOpenFgaPresharedAuthn)(nil),                    // 7: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaPresharedAuthn
+	(*KubernetesOpenFgaOidcAuthn)(nil),                         // 8: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaOidcAuthn
+	(*KubernetesOpenFgaMetrics)(nil),                           // 9: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaMetrics
+	(*KubernetesOpenFgaTracing)(nil),                           // 10: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaTracing
+	(*KubernetesOpenFgaLog)(nil),                               // 11: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaLog
+	(*KubernetesOpenFgaTuning)(nil),                            // 12: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaTuning
+	(*KubernetesOpenFgaCheckQueryCache)(nil),                   // 13: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaCheckQueryCache
+	(*KubernetesOpenFgaHpa)(nil),                               // 14: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaHpa
+	(*KubernetesOpenFgaScheduling)(nil),                        // 15: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaScheduling
+	nil,                                                        // 16: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaSpec.ServiceAccountAnnotationsEntry
+	nil,                                                        // 17: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),                                // 18: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 19: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 20: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesopenfga_v1alpha1_spec_proto_depIdxs = []int32{
 	18, // 0: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -1709,7 +1713,7 @@ var file_catalog_kubernetes_kubernetesopenfga_v1alpha1_spec_proto_depIdxs = []in
 	10, // 4: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaSpec.tracing:type_name -> dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaTracing
 	11, // 5: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaSpec.log:type_name -> dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaLog
 	12, // 6: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaSpec.tuning:type_name -> dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaTuning
-	19, // 7: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	19, // 7: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	14, // 8: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaSpec.hpa:type_name -> dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaHpa
 	15, // 9: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaSpec.scheduling:type_name -> dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaScheduling
 	16, // 10: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaSpec.service_account_annotations:type_name -> dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaSpec.ServiceAccountAnnotationsEntry
@@ -1725,7 +1729,7 @@ var file_catalog_kubernetes_kubernetesopenfga_v1alpha1_spec_proto_depIdxs = []in
 	8,  // 20: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaAuthn.oidc:type_name -> dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaOidcAuthn
 	13, // 21: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaTuning.check_query_cache:type_name -> dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaCheckQueryCache
 	17, // 22: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaScheduling.NodeSelectorEntry
-	20, // 23: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	20, // 23: dev.planton.kubernetes.kubernetesopenfga.v1alpha1.KubernetesOpenFgaScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	24, // [24:24] is the sub-list for method output_type
 	24, // [24:24] is the sub-list for method input_type
 	24, // [24:24] is the sub-list for extension type_name

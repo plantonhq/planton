@@ -319,7 +319,7 @@ func kafkaTlsVolumes(locals *Locals) (kubernetescorev1.VolumeArray, kubernetesco
 func karapaceContainer(locals *Locals, command []string, port int,
 	envVars kubernetescorev1.EnvVarArray,
 	volumeMounts kubernetescorev1.VolumeMountArray,
-	resources *kubernetesv1.ContainerResources,
+	resources *kubernetesv1.KubernetesCoreV1ApiResourceRequirements,
 ) *kubernetescorev1.ContainerArgs {
 	probeScheme := "HTTP"
 	// server_tls covers the registry role only; the REST proxy always
@@ -414,58 +414,56 @@ func envVar(name, value string) *kubernetescorev1.EnvVarArgs {
 	}
 }
 
-// containerResources converts the shared ContainerResources shape into
-// Pulumi resource requirements; nil passes through so Kubernetes applies
-// no requests/limits.
-func containerResources(resources *kubernetesv1.ContainerResources) *kubernetescorev1.ResourceRequirementsArgs {
+// containerResources maps Kubernetes' own ResourceRequirements onto the
+// Pulumi resource requirements key for key — every resource name the spec
+// sets (cpu, memory, ephemeral-storage, nvidia.com/gpu) and every claim;
+// nil passes through so Kubernetes applies no requests/limits.
+func containerResources(resources *kubernetesv1.KubernetesCoreV1ApiResourceRequirements) *kubernetescorev1.ResourceRequirementsArgs {
 	if resources == nil {
 		return nil
 	}
 
 	args := &kubernetescorev1.ResourceRequirementsArgs{}
-	if limits := cpuMemoryMap(resources.Limits); len(limits) > 0 {
-		args.Limits = pulumi.ToStringMap(limits)
+	if len(resources.GetLimits()) > 0 {
+		args.Limits = pulumi.ToStringMap(resources.GetLimits())
 	}
-	if requests := cpuMemoryMap(resources.Requests); len(requests) > 0 {
-		args.Requests = pulumi.ToStringMap(requests)
+	if len(resources.GetRequests()) > 0 {
+		args.Requests = pulumi.ToStringMap(resources.GetRequests())
+	}
+	if len(resources.GetClaims()) > 0 {
+		claims := make(kubernetescorev1.ResourceClaimArray, 0, len(resources.GetClaims()))
+		for _, claim := range resources.GetClaims() {
+			claimArgs := &kubernetescorev1.ResourceClaimArgs{Name: pulumi.String(claim.GetName())}
+			if claim.GetRequest() != "" {
+				claimArgs.Request = pulumi.String(claim.GetRequest())
+			}
+			claims = append(claims, claimArgs)
+		}
+		args.Claims = claims
 	}
 	return args
 }
 
-func cpuMemoryMap(cpuMemory *kubernetesv1.CpuMemory) map[string]string {
-	if cpuMemory == nil {
-		return nil
-	}
-	result := map[string]string{}
-	if cpuMemory.Cpu != "" {
-		result["cpu"] = cpuMemory.Cpu
-	}
-	if cpuMemory.Memory != "" {
-		result["memory"] = cpuMemory.Memory
-	}
-	return result
-}
-
-// buildTolerations converts the shared WorkloadToleration shape,
-// rendering only the fields the spec sets.
-func buildTolerations(tolerations []*kubernetesv1.WorkloadToleration) kubernetescorev1.TolerationArray {
+// buildTolerations maps Kubernetes' own Tolerations onto the Pulumi
+// toleration args, rendering only the fields the spec sets.
+func buildTolerations(tolerations []*kubernetesv1.KubernetesCoreV1ApiToleration) kubernetescorev1.TolerationArray {
 	result := make(kubernetescorev1.TolerationArray, 0, len(tolerations))
 	for _, t := range tolerations {
 		tolArgs := &kubernetescorev1.TolerationArgs{}
-		if t.Key != "" {
-			tolArgs.Key = pulumi.String(t.Key)
+		if t.GetKey() != "" {
+			tolArgs.Key = pulumi.String(t.GetKey())
 		}
-		if t.Operator != "" {
-			tolArgs.Operator = pulumi.String(t.Operator)
+		if t.GetOperator() != "" {
+			tolArgs.Operator = pulumi.String(t.GetOperator())
 		}
-		if t.Value != "" {
-			tolArgs.Value = pulumi.String(t.Value)
+		if t.GetValue() != "" {
+			tolArgs.Value = pulumi.String(t.GetValue())
 		}
-		if t.Effect != "" {
-			tolArgs.Effect = pulumi.String(t.Effect)
+		if t.GetEffect() != "" {
+			tolArgs.Effect = pulumi.String(t.GetEffect())
 		}
 		if t.TolerationSeconds != nil {
-			tolArgs.TolerationSeconds = pulumi.Int(int(*t.TolerationSeconds))
+			tolArgs.TolerationSeconds = pulumi.Int(int(t.GetTolerationSeconds()))
 		}
 		result = append(result, tolArgs)
 	}

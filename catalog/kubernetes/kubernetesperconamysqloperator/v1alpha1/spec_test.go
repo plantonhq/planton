@@ -10,6 +10,7 @@ import (
 	"github.com/plantonhq/planton/shared"
 	"github.com/plantonhq/planton/shared/catalogkind"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestKubernetesPerconaMysqlOperator(t *testing.T) {
@@ -129,13 +130,13 @@ var _ = ginkgo.Describe("KubernetesPerconaMysqlOperator Validation Tests", func(
 					RetryPeriod:   stringPtr("10s"),
 				},
 				XtrabackupSidecar: true,
-				Resources: &kubernetes.ContainerResources{
-					Requests: &kubernetes.CpuMemory{Cpu: "100m", Memory: "20Mi"},
-					Limits:   &kubernetes.CpuMemory{Cpu: "200m", Memory: "500Mi"},
+				Resources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+					Requests: map[string]string{"cpu": "100m", "memory": "20Mi"},
+					Limits:   map[string]string{"cpu": "200m", "memory": "500Mi"},
 				},
 				NodeSelector: map[string]string{"workload": "operators"},
-				Tolerations: []*kubernetes.WorkloadToleration{
-					{Key: "dedicated", Operator: "Equal", Value: "operators", Effect: "NoSchedule"},
+				Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{
+					{Key: "dedicated", Operator: proto.String("Equal"), Value: "operators", Effect: proto.String("NoSchedule")},
 				},
 				ImagePullSecrets: []string{"registry-pull"},
 				Image: &KubernetesPerconaMysqlOperatorImage{

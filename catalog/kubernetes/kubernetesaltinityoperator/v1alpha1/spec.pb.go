@@ -126,7 +126,7 @@ type KubernetesAltinityOperatorSpec struct {
 	// *
 	// Operator container resources. Empty = the chart defaults (no
 	// requests/limits).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,9,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,9,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Create a ServiceMonitor for Prometheus Operator scraping (both the
 	// per-cluster metrics endpoint on 8888 and the operator's own on
@@ -138,7 +138,7 @@ type KubernetesAltinityOperatorSpec struct {
 	NodeSelector map[string]string `protobuf:"bytes,11,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the operator pod.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,12,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,12,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Names of image-pull secrets (in the installation namespace) for
 	// pulling the operator images from a private mirror.
@@ -249,7 +249,7 @@ func (x *KubernetesAltinityOperatorSpec) GetCrdHook() *KubernetesAltinityOperato
 	return nil
 }
 
-func (x *KubernetesAltinityOperatorSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesAltinityOperatorSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -270,7 +270,7 @@ func (x *KubernetesAltinityOperatorSpec) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesAltinityOperatorSpec) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesAltinityOperatorSpec) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -374,7 +374,7 @@ type KubernetesAltinityOperatorMetrics struct {
 	// Sidecar container resources. Empty = the chart defaults (no
 	// requests/limits). The exporter's memory grows with the number and
 	// size of managed clusters.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -416,7 +416,7 @@ func (x *KubernetesAltinityOperatorMetrics) GetEnabled() bool {
 	return false
 }
 
-func (x *KubernetesAltinityOperatorMetrics) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesAltinityOperatorMetrics) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -490,8 +490,7 @@ var File_catalog_kubernetes_kubernetesaltinityoperator_v1alpha1_spec_proto proto
 
 const file_catalog_kubernetes_kubernetesaltinityoperator_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Acatalog/kubernetes/kubernetesaltinityoperator/v1alpha1/spec.proto\x12:dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xe6\n" +
-	"\n" +
+	"Acatalog/kubernetes/kubernetesaltinityoperator/v1alpha1/spec.proto\x12:dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x86\v\n" +
 	"\x1eKubernetesAltinityOperatorSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
@@ -501,12 +500,12 @@ const file_catalog_kubernetes_kubernetesaltinityoperator_v1alpha1_spec_proto_raw
 	"\x15namespace_scoped_rbac\x18\x05 \x01(\bR\x13namespaceScopedRbac\x12\x94\x01\n" +
 	"\x14operator_credentials\x18\x06 \x01(\v2a.dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorCredentialsR\x13operatorCredentials\x12w\n" +
 	"\ametrics\x18\a \x01(\v2].dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorMetricsR\ametrics\x12x\n" +
-	"\bcrd_hook\x18\b \x01(\v2].dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorCrdHookR\acrdHook\x12H\n" +
-	"\tresources\x18\t \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x126\n" +
+	"\bcrd_hook\x18\b \x01(\v2].dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorCrdHookR\acrdHook\x12]\n" +
+	"\tresources\x18\t \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x126\n" +
 	"\x17service_monitor_enabled\x18\n" +
 	" \x01(\bR\x15serviceMonitorEnabled\x12\x91\x01\n" +
-	"\rnode_selector\x18\v \x03(\v2l.dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorSpec.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\f \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12x\n" +
+	"\rnode_selector\x18\v \x03(\v2l.dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorSpec.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\f \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12x\n" +
 	"\x12image_pull_secrets\x18\r \x03(\tBJ\xaa\xa6\x1dFNames of existing Kubernetes Secrets (references), not secret materialR\x10imagePullSecrets\x12<\n" +
 	"\x05image\x18\x0e \x01(\v2&.dev.planton.kubernetes.ContainerImageR\x05image\x12\x1f\n" +
 	"\vhelm_values\x18\x0f \x01(\tR\n" +
@@ -519,10 +518,10 @@ const file_catalog_kubernetes_kubernetesaltinityoperator_v1alpha1_spec_proto_raw
 	"\busername\x18\x01 \x01(\tB\x17\x8a\xa6\x1d\x13clickhouse_operatorH\x00R\busername\x88\x01\x01\x12Z\n" +
 	"\bpassword\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\n" +
 	"\xbaH\x03\xc8\x01\x01\xa0\xa6\x1d\x01R\bpasswordB\v\n" +
-	"\t_username\"\xa2\x01\n" +
+	"\t_username\"\xb7\x01\n" +
 	"!KubernetesAltinityOperatorMetrics\x12'\n" +
-	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\n" +
+	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\n" +
 	"\n" +
 	"\b_enabled\"\x96\x01\n" +
 	"!KubernetesAltinityOperatorCrdHook\x12'\n" +
@@ -550,23 +549,23 @@ var file_catalog_kubernetes_kubernetesaltinityoperator_v1alpha1_spec_proto_goTyp
 	(*KubernetesAltinityOperatorCredentials)(nil), // 1: dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorCredentials
 	(*KubernetesAltinityOperatorMetrics)(nil),     // 2: dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorMetrics
 	(*KubernetesAltinityOperatorCrdHook)(nil),     // 3: dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorCrdHook
-	nil,                                   // 4: dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorSpec.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),           // 5: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil), // 6: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil), // 7: dev.planton.kubernetes.WorkloadToleration
-	(*kubernetes.ContainerImage)(nil),     // 8: dev.planton.kubernetes.ContainerImage
+	nil,                         // 4: dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorSpec.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil), // 5: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 6: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 7: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	(*kubernetes.ContainerImage)(nil),                          // 8: dev.planton.kubernetes.ContainerImage
 }
 var file_catalog_kubernetes_kubernetesaltinityoperator_v1alpha1_spec_proto_depIdxs = []int32{
 	5,  // 0: dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	1,  // 1: dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorSpec.operator_credentials:type_name -> dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorCredentials
 	2,  // 2: dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorSpec.metrics:type_name -> dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorMetrics
 	3,  // 3: dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorSpec.crd_hook:type_name -> dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorCrdHook
-	6,  // 4: dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	6,  // 4: dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	4,  // 5: dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorSpec.node_selector:type_name -> dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorSpec.NodeSelectorEntry
-	7,  // 6: dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorSpec.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	7,  // 6: dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorSpec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	8,  // 7: dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorSpec.image:type_name -> dev.planton.kubernetes.ContainerImage
 	5,  // 8: dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorCredentials.password:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	6,  // 9: dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorMetrics.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	6,  // 9: dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorMetrics.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	8,  // 10: dev.planton.kubernetes.kubernetesaltinityoperator.v1alpha1.KubernetesAltinityOperatorCrdHook.image:type_name -> dev.planton.kubernetes.ContainerImage
 	11, // [11:11] is the sub-list for method output_type
 	11, // [11:11] is the sub-list for method input_type

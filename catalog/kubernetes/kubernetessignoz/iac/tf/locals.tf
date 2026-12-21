@@ -114,29 +114,16 @@ locals {
 
   # ---- scheduling (server + collector + migrator) ---------------------------
   node_selector = try(var.spec.scheduling.node_selector, {})
+  # Tolerations and resources arrive in Kubernetes' own keys and pass
+  # through, so every resource name the spec sets reaches the pods.
   tolerations = [
-    for t in try(var.spec.scheduling.tolerations, []) : {
-      for tk, tv in {
-        key               = t.key != "" ? t.key : null
-        operator          = t.operator != "" ? t.operator : null
-        value             = t.value != "" ? t.value : null
-        effect            = t.effect != "" ? t.effect : null
-        tolerationSeconds = try(t.toleration_seconds, null)
-      } : tk => tv if tv != null
-    }
+    for t in try(var.spec.scheduling.tolerations, []) : { for tk, tv in t : tk => tv if tv != null && tv != "" }
   ]
   priority_class = try(var.spec.scheduling.priority_class_name, "")
 
-  server_resources = try(var.spec.server.resources, null) == null ? null : { for rk, rv in {
-    requests = try(var.spec.server.resources.requests, null) == null ? null : { for qk, qv in {
-      cpu    = try(var.spec.server.resources.requests.cpu, "") != "" ? var.spec.server.resources.requests.cpu : null
-      memory = try(var.spec.server.resources.requests.memory, "") != "" ? var.spec.server.resources.requests.memory : null
-    } : qk => qv if qv != null }
-    limits = try(var.spec.server.resources.limits, null) == null ? null : { for lk, lv in {
-      cpu    = try(var.spec.server.resources.limits.cpu, "") != "" ? var.spec.server.resources.limits.cpu : null
-      memory = try(var.spec.server.resources.limits.memory, "") != "" ? var.spec.server.resources.limits.memory : null
-    } : lk => lv if lv != null }
-  } : rk => rv if rv != null && rv != {} }
+  server_resources = try(var.spec.server.resources, null) == null ? null : {
+    for rk, rv in var.spec.server.resources : rk => rv if rv != null && length(rv) > 0
+  }
 
   signoz_block = { for k, v in {
     persistence = { for pk, pv in {
@@ -154,16 +141,9 @@ locals {
   # ---- otel collector --------------------------------------------------------
   collector = try(var.spec.otel_collector, null)
 
-  collector_resources = try(local.collector.resources, null) == null ? null : { for rk, rv in {
-    requests = try(local.collector.resources.requests, null) == null ? null : { for qk, qv in {
-      cpu    = try(local.collector.resources.requests.cpu, "") != "" ? local.collector.resources.requests.cpu : null
-      memory = try(local.collector.resources.requests.memory, "") != "" ? local.collector.resources.requests.memory : null
-    } : qk => qv if qv != null }
-    limits = try(local.collector.resources.limits, null) == null ? null : { for lk, lv in {
-      cpu    = try(local.collector.resources.limits.cpu, "") != "" ? local.collector.resources.limits.cpu : null
-      memory = try(local.collector.resources.limits.memory, "") != "" ? local.collector.resources.limits.memory : null
-    } : lk => lv if lv != null }
-  } : rk => rv if rv != null && rv != {} }
+  collector_resources = try(local.collector.resources, null) == null ? null : {
+    for rk, rv in local.collector.resources : rk => rv if rv != null && length(rv) > 0
+  }
 
   # Receiver toggles. jaeger + http-logs default ON (the chart's grain),
   # zipkin defaults OFF. The pipeline receiver LISTS are always rendered

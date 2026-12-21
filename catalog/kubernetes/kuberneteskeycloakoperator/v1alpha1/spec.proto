@@ -3,9 +3,8 @@ syntax = "proto3";
 package dev.planton.kubernetes.kuberneteskeycloakoperator.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/options.proto";
-import "catalog/kubernetes/workload_pod.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 
 /**
@@ -85,18 +84,32 @@ message KubernetesKeycloakOperatorSpec {
   string default_keycloak_image = 5;
 
   /**
-   * CPU and memory for the operator container. Defaults are
-   * upstream's own (requests 300m/450Mi, limits 700m/450Mi).
+   * Resources for the operator container: cpu and memory, plus any
+   * other resource Kubernetes takes (ephemeral-storage, an extended
+   * resource). Defaults are upstream's own (requests 300m/450Mi,
+   * limits 700m/450Mi).
    */
-  dev.planton.kubernetes.ContainerResources resources = 6 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {
-      cpu: "700m"
-      memory: "450Mi"
-    }
-    requests: {
-      cpu: "300m"
-      memory: "450Mi"
-    }
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 6 [(dev.planton.kubernetes.default_container_resources) = {
+    limits: [
+      {
+        key: "cpu"
+        value: "700m"
+      },
+      {
+        key: "memory"
+        value: "450Mi"
+      }
+    ]
+    requests: [
+      {
+        key: "cpu"
+        value: "300m"
+      },
+      {
+        key: "memory"
+        value: "450Mi"
+      }
+    ]
   }];
 
   /**
@@ -116,5 +129,5 @@ message KubernetesKeycloakOperatorScheduling {
   /**
    * Tolerations for tainted nodes.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 2;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
 }

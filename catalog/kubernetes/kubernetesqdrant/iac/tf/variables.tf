@@ -19,14 +19,12 @@ variable "spec" {
     chart_version    = optional(string)
     replicas         = optional(number)
     resources = optional(object({
-      limits = optional(object({
-        cpu    = optional(string, "")
-        memory = optional(string, "")
-      }))
-      requests = optional(object({
-        cpu    = optional(string, "")
-        memory = optional(string, "")
-      }))
+      limits   = optional(map(string))
+      requests = optional(map(string))
+      claims = optional(list(object({
+        name    = string
+        request = optional(string)
+      })))
     }))
     storage = optional(object({
       size          = optional(string)
@@ -56,11 +54,11 @@ variable "spec" {
     scheduling = optional(object({
       node_selector = optional(map(string), {})
       tolerations = optional(list(object({
-        key                = optional(string, "")
-        operator           = optional(string, "")
-        value              = optional(string, "")
-        effect             = optional(string, "")
-        toleration_seconds = optional(number)
+        key               = optional(string)
+        operator          = optional(string)
+        value             = optional(string)
+        effect            = optional(string)
+        tolerationSeconds = optional(number)
       })), [])
       pod_anti_affinity   = optional(bool, false)
       priority_class_name = optional(string, "")

@@ -64,24 +64,11 @@ locals {
   # ---- spec.autoscaling → enableInTreeAutoscaling / autoscalerOptions ----------------
   autoscaling_enabled = try(var.spec.autoscaling.enabled, false)
 
-  autoscaler_resources_requests = {
-    for k, v in {
-      cpu    = try(var.spec.autoscaling.resources.requests.cpu, "") != "" ? var.spec.autoscaling.resources.requests.cpu : null
-      memory = try(var.spec.autoscaling.resources.requests.memory, "") != "" ? var.spec.autoscaling.resources.requests.memory : null
-    } : k => v if v != null
+  # Resources arrive in Kubernetes' own keys (limits, requests, claims) and
+  # pass through, so every resource name the spec sets reaches the pod.
+  autoscaler_resources = try(var.spec.autoscaling.resources, null) == null ? {} : {
+    for k, v in var.spec.autoscaling.resources : k => v if v != null && length(v) > 0
   }
-
-  autoscaler_resources_limits = {
-    for k, v in {
-      cpu    = try(var.spec.autoscaling.resources.limits.cpu, "") != "" ? var.spec.autoscaling.resources.limits.cpu : null
-      memory = try(var.spec.autoscaling.resources.limits.memory, "") != "" ? var.spec.autoscaling.resources.limits.memory : null
-    } : k => v if v != null
-  }
-
-  autoscaler_resources = merge(
-    length(local.autoscaler_resources_limits) > 0 ? { limits = local.autoscaler_resources_limits } : {},
-    length(local.autoscaler_resources_requests) > 0 ? { requests = local.autoscaler_resources_requests } : {}
-  )
 
   # Keys render only when declared — the operator's defaults (60s idle
   # timeout, Default upscaling) stay authoritative otherwise.
@@ -143,33 +130,12 @@ locals {
     local.schedule_tasks_on_head ? {} : { "num-cpus" = "0" }
   )
 
-  head_resources_requests = {
-    for k, v in {
-      cpu    = try(var.spec.head.resources.requests.cpu, "") != "" ? var.spec.head.resources.requests.cpu : null
-      memory = try(var.spec.head.resources.requests.memory, "") != "" ? var.spec.head.resources.requests.memory : null
-    } : k => v if v != null
+  head_resources = try(var.spec.head.resources, null) == null ? {} : {
+    for k, v in var.spec.head.resources : k => v if v != null && length(v) > 0
   }
-
-  head_resources_limits = {
-    for k, v in {
-      cpu    = try(var.spec.head.resources.limits.cpu, "") != "" ? var.spec.head.resources.limits.cpu : null
-      memory = try(var.spec.head.resources.limits.memory, "") != "" ? var.spec.head.resources.limits.memory : null
-    } : k => v if v != null
-  }
-
-  head_resources = merge(
-    length(local.head_resources_limits) > 0 ? { limits = local.head_resources_limits } : {},
-    length(local.head_resources_requests) > 0 ? { requests = local.head_resources_requests } : {}
-  )
 
   head_tolerations = [
-    for t in try(var.spec.head.scheduling.tolerations, []) : { for k, v in {
-      key               = t.key != "" ? t.key : null
-      operator          = t.operator != "" ? t.operator : null
-      value             = t.value != "" ? t.value : null
-      effect            = t.effect != "" ? t.effect : null
-      tolerationSeconds = t.toleration_seconds
-    } : k => v if v != null }
+    for t in try(var.spec.head.scheduling.tolerations, []) : { for k, v in t : k => v if v != null && v != "" }
   ]
 
   # Pod-template scheduling: unlike CRs that model only affinity, the
@@ -205,29 +171,20 @@ locals {
   # Parallel per-group lists (HCL for-expressions have no let-bindings);
   # worker_group_specs zips them by index.
   #
-  # extra_resource_limits land in LIMITS ONLY: extended resources
+  # Resources pass through in Kubernetes' own keys. extra_resource_limits
+  # land in LIMITS ONLY, over resources.limits: extended resources
   # (nvidia.com/gpu and friends) must not be requested without limits —
   # Kubernetes rejects requests-without-limits for extended resources,
   # and Ray discovers accelerators from the container LIMITS.
-  worker_container_limits = [
+  worker_container_resources = [
     for g in try(var.spec.worker_groups, []) : merge(
-      {
-        for k, v in {
-          cpu    = try(g.resources.limits.cpu, "") != "" ? g.resources.limits.cpu : null
-          memory = try(g.resources.limits.memory, "") != "" ? g.resources.limits.memory : null
-        } : k => v if v != null
+      try(g.resources, null) == null ? {} : {
+        for k, v in g.resources : k => v if v != null && length(v) > 0
       },
-      try(g.extra_resource_limits, {})
+      length(try(g.extra_resource_limits, {})) > 0 ? {
+        limits = merge(try(g.resources.limits, null) == null ? {} : g.resources.limits, g.extra_resource_limits)
+      } : {}
     )
-  ]
-
-  worker_container_requests = [
-    for g in try(var.spec.worker_groups, []) : {
-      for k, v in {
-        cpu    = try(g.resources.requests.cpu, "") != "" ? g.resources.requests.cpu : null
-        memory = try(g.resources.requests.memory, "") != "" ? g.resources.requests.memory : null
-      } : k => v if v != null
-    }
   ]
 
   worker_scheduling = [
@@ -235,13 +192,7 @@ locals {
       length(try(g.scheduling.node_selector, {})) > 0 ? { nodeSelector = g.scheduling.node_selector } : {},
       length(try(g.scheduling.tolerations, [])) > 0 ? {
         tolerations = [
-          for t in g.scheduling.tolerations : { for k, v in {
-            key               = t.key != "" ? t.key : null
-            operator          = t.operator != "" ? t.operator : null
-            value             = t.value != "" ? t.value : null
-            effect            = t.effect != "" ? t.effect : null
-            tolerationSeconds = t.toleration_seconds
-          } : k => v if v != null }
+          for t in g.scheduling.tolerations : { for k, v in t : k => v if v != null && v != "" }
         ]
       } : {},
       try(g.scheduling.priority_class_name, "") != "" ? { priorityClassName = g.scheduling.priority_class_name } : {}
@@ -275,12 +226,7 @@ locals {
                     name  = "ray-worker"
                     image = local.image
                   },
-                  length(local.worker_container_limits[i]) > 0 || length(local.worker_container_requests[i]) > 0 ? {
-                    resources = merge(
-                      length(local.worker_container_limits[i]) > 0 ? { limits = local.worker_container_limits[i] } : {},
-                      length(local.worker_container_requests[i]) > 0 ? { requests = local.worker_container_requests[i] } : {}
-                    )
-                  } : {}
+                  length(local.worker_container_resources[i]) > 0 ? { resources = local.worker_container_resources[i] } : {}
                 )
               ]
             },

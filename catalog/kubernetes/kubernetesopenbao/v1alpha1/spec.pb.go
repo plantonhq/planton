@@ -480,10 +480,10 @@ type KubernetesOpenBaoServer struct {
 	// With `dev` only 1 is accepted (dev is one in-memory server).
 	Replicas *int32 `protobuf:"varint,12,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// CPU and memory for the server container. The chart ships no
-	// defaults; these are modest laboratory defaults — size real
-	// installs to the workload.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resources for the server container (cpu, memory, and any other
+	// resource Kubernetes takes). The chart ships no defaults; these are
+	// modest laboratory defaults — size real installs to the workload.
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Optional dedicated volume for the audit log, mounted at
 	// /openbao/audit — available on either storage engine (the chart
@@ -600,7 +600,7 @@ func (x *KubernetesOpenBaoServer) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesOpenBaoServer) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesOpenBaoServer) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1113,7 +1113,7 @@ type KubernetesOpenBaoScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for tainted nodes.
-	Tolerations   []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations   []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1155,7 +1155,7 @@ func (x *KubernetesOpenBaoScheduling) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesOpenBaoScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesOpenBaoScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -1747,8 +1747,9 @@ type KubernetesOpenBaoInjector struct {
 	// missing secrets as worse than blocked deploys).
 	FailurePolicy *string `protobuf:"bytes,3,opt,name=failure_policy,json=failurePolicy,proto3,oneof" json:"failure_policy,omitempty"`
 	// *
-	// CPU and memory for the injector container.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resources for the injector container (cpu, memory, and any other
+	// resource Kubernetes takes).
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1804,7 +1805,7 @@ func (x *KubernetesOpenBaoInjector) GetFailurePolicy() string {
 	return ""
 }
 
-func (x *KubernetesOpenBaoInjector) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesOpenBaoInjector) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1960,10 +1961,11 @@ type KubernetesOpenBaoBackup struct {
 	// the module's pinned tag.
 	Images *KubernetesOpenBaoBackupImages `protobuf:"bytes,6,opt,name=images,proto3" json:"images,omitempty"`
 	// *
-	// CPU and memory for the job's containers. A snapshot streams to a
+	// Resources for the job's containers (cpu, memory, and any other
+	// resource Kubernetes takes). A snapshot streams to a
 	// scratch volume, so memory does not scale with vault size; these
 	// laboratory defaults suit vaults up to a few hundred megabytes.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,7,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,7,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2040,7 +2042,7 @@ func (x *KubernetesOpenBaoBackup) GetImages() *KubernetesOpenBaoBackupImages {
 	return nil
 }
 
-func (x *KubernetesOpenBaoBackup) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesOpenBaoBackup) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -3060,7 +3062,7 @@ var File_catalog_kubernetes_kubernetesopenbao_v1alpha1_spec_proto protoreflect.F
 
 const file_catalog_kubernetes_kubernetesopenbao_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"8catalog/kubernetes/kubernetesopenbao/v1alpha1/spec.proto\x121dev.planton.kubernetes.kubernetesopenbao.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a catalog/kubernetes/options.proto\x1a*catalog/kubernetes/workload_identity.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xc1\x15\n" +
+	"8catalog/kubernetes/kubernetesopenbao/v1alpha1/spec.proto\x121dev.planton.kubernetes.kubernetesopenbao.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a catalog/kubernetes/options.proto\x1a*catalog/kubernetes/workload_identity.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xc1\x15\n" +
 	"\x15KubernetesOpenBaoSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
@@ -3087,7 +3089,7 @@ const file_catalog_kubernetes_kubernetesopenbao_v1alpha1_spec_proto_rawDesc = ""
 	"\x1cspec.restore.requires_backup\x12\x9d\x01A restore reads from the store declared on backup (bucket, prefix, credentials, identity) — declare backup with the same store the snapshot was written to.\x1a&!has(this.restore) || has(this.backup)\x1a\xbb\x02\n" +
 	"!spec.restore.requires_auto_unseal\x12\xe8\x01A declared restore needs auto_unseal with the same seal key the snapshot was taken under — declare the same aws_kms, gcp_kms, azure_key_vault, or transit seal as the source. A Shamir cluster restores by hand; see the kind's guide.\x1a+!has(this.restore) || has(this.auto_unseal)B\x10\n" +
 	"\x0e_chart_versionB\r\n" +
-	"\v_ui_enabledJ\x04\b\v\x10\fR\x0esnapshot_agent\"\x99\x12\n" +
+	"\v_ui_enabledJ\x04\b\v\x10\fR\x0esnapshot_agent\"\xcd\x12\n" +
 	"\x17KubernetesOpenBaoServer\x12]\n" +
 	"\x03dev\x18\x01 \x01(\v2K.dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoDevModeR\x03dev\x12e\n" +
 	"\x04raft\x18\n" +
@@ -3095,11 +3097,14 @@ const file_catalog_kubernetes_kubernetesopenbao_v1alpha1_spec_proto_rawDesc = ""
 	"\n" +
 	"postgresql\x18\v \x01(\v2U.dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoPostgresqlStorageH\x00R\n" +
 	"postgresql\x12/\n" +
-	"\breplicas\x18\f \x01(\x05B\x0e\xbaH\x06\x1a\x04\x18\v(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12n\n" +
-	"\tresources\x18\x04 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB$\xba\xfb\xa4\x02\x1f\n" +
-	"\x0e\n" +
-	"\x051000m\x12\x05512Mi\x12\r\n" +
-	"\x04100m\x12\x05256MiR\tresources\x12o\n" +
+	"\breplicas\x18\f \x01(\x05B\x0e\xbaH\x06\x1a\x04\x18\v(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12\xa1\x01\n" +
+	"\tresources\x18\x04 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsBB\xba\xfb\xa4\x02=\n" +
+	"\f\n" +
+	"\x03cpu\x12\x051000m\n" +
+	"\x0f\n" +
+	"\x06memory\x12\x05512Mi\x12\v\n" +
+	"\x03cpu\x12\x04100m\x12\x0f\n" +
+	"\x06memory\x12\x05256MiR\tresources\x12o\n" +
 	"\raudit_storage\x18\x06 \x01(\v2J.dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoVolumeR\fauditStorage\x12_\n" +
 	"\x05audit\x18\r \x01(\v2I.dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoAuditR\x05audit\x12\xbb\x01\n" +
 	"\tlog_level\x18\a \x01(\tB\x98\x01\xbaH\x8c\x01\xba\x01\x88\x01\n" +
@@ -3156,10 +3161,10 @@ const file_catalog_kubernetes_kubernetesopenbao_v1alpha1_spec_proto_rawDesc = ""
 	"\x17KubernetesOpenBaoVolume\x12T\n" +
 	"\x04size\x18\x01 \x01(\tB;\xbaH0r.2,^\\d+(\\.\\d+)?(Ki|Mi|Gi|Ti|Pi|Ei|K|M|G|T|P|E)$\x8a\xa6\x1d\x0410GiH\x00R\x04size\x88\x01\x01\x12\x83\x01\n" +
 	"\rstorage_class\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB*\x88\xd4a\xb0\x1f\x92\xd4a!status.outputs.storage_class_nameR\fstorageClassB\a\n" +
-	"\x05_size\"\xb4\x02\n" +
+	"\x05_size\"\xbf\x02\n" +
 	"\x1bKubernetesOpenBaoScheduling\x12\x85\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2`.dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x1a?\n" +
+	"\rnode_selector\x18\x01 \x03(\v2`.dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x9d\x04\n" +
@@ -3200,19 +3205,19 @@ const file_catalog_kubernetes_kubernetesopenbao_v1alpha1_spec_proto_rawDesc = ""
 	"\n" +
 	"mount_path\x18\x03 \x01(\tB\f\x8a\xa6\x1d\btransit/H\x00R\tmountPath\x88\x01\x01\x12\x1a\n" +
 	"\x05token\x18\x04 \x01(\tB\x04\xa0\xa6\x1d\x01R\x05tokenB\r\n" +
-	"\v_mount_path\"\xa1\x03\n" +
+	"\v_mount_path\"\xb6\x03\n" +
 	"\x19KubernetesOpenBaoInjector\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12/\n" +
 	"\breplicas\x18\x02 \x01(\x05B\x0e\xbaH\x06\x1a\x04\x18\x05(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12\xce\x01\n" +
 	"\x0efailure_policy\x18\x03 \x01(\tB\xa1\x01\xbaH\x93\x01\xba\x01\x8f\x01\n" +
-	"\x1cspec.injector.failure_policy\x12SWebhook failure policy must be either \"Ignore\" (fail open) or \"Fail\" (fail closed).\x1a\x1athis in [\"Ignore\", \"Fail\"]\x8a\xa6\x1d\x06IgnoreH\x01R\rfailurePolicy\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x04 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\v\n" +
+	"\x1cspec.injector.failure_policy\x12SWebhook failure policy must be either \"Ignore\" (fail open) or \"Fail\" (fail closed).\x1a\x1athis in [\"Ignore\", \"Fail\"]\x8a\xa6\x1d\x06IgnoreH\x01R\rfailurePolicy\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x04 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\v\n" +
 	"\t_replicasB\x11\n" +
 	"\x0f_failure_policy\"\xca\x02\n" +
 	"\x18KubernetesOpenBaoMetrics\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x126\n" +
 	"\x17service_monitor_enabled\x18\x02 \x01(\bR\x15serviceMonitorEnabled:\xdb\x01\xbaH\xd7\x01\x1a\xd4\x01\n" +
-	"-spec.metrics.service_monitor.requires_metrics\x12tA ServiceMonitor without the telemetry stanza scrapes an endpoint that rejects every request — enable metrics too.\x1a-!this.service_monitor_enabled || this.enabled\"\xed\v\n" +
+	"-spec.metrics.service_monitor.requires_metrics\x12tA ServiceMonitor without the telemetry stanza scrapes an endpoint that rejects every request — enable metrics too.\x1a-!this.service_monitor_enabled || this.enabled\"\xa1\f\n" +
 	"\x17KubernetesOpenBaoBackup\x12\xbb\x02\n" +
 	"\bschedule\x18\x01 \x01(\tB\x99\x02\xbaH\x88\x02\xba\x01\x84\x02\n" +
 	"%spec.backup.schedule.cron_five_fields\x12\xa2\x01Schedule must be a standard 5-field cron expression: minute hour day-of-month month day-of-week (e.g. \"0 * * * *\" for hourly, \"*/15 * * * *\" for every 15 minutes)\x1a6this.matches('^\\\\S+\\\\s+\\\\S+\\\\s+\\\\S+\\\\s+\\\\S+\\\\s+\\\\S+$')\x8a\xa6\x1d\t0 * * * *H\x00R\bschedule\x88\x01\x01\x129\n" +
@@ -3220,11 +3225,15 @@ const file_catalog_kubernetes_kubernetesopenbao_v1alpha1_spec_proto_rawDesc = ""
 	"\fobject_store\x18\x03 \x01(\v2U.dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoBackupObjectStoreB\x06\xbaH\x03\xc8\x01\x01R\vobjectStore\x12_\n" +
 	"\x11workload_identity\x18\x04 \x01(\v22.dev.planton.kubernetes.KubernetesWorkloadIdentityR\x10workloadIdentity\x12b\n" +
 	"\x04auth\x18\x05 \x01(\v2N.dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoBackupAuthR\x04auth\x12h\n" +
-	"\x06images\x18\x06 \x01(\v2P.dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoBackupImagesR\x06images\x12k\n" +
-	"\tresources\x18\a \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB!\xba\xfb\xa4\x02\x1c\n" +
-	"\r\n" +
-	"\x04500m\x12\x05512Mi\x12\v\n" +
-	"\x0350m\x12\x0464MiR\tresources:\x99\x04\xbaH\x95\x04\x1a\x92\x04\n" +
+	"\x06images\x18\x06 \x01(\v2P.dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoBackupImagesR\x06images\x12\x9e\x01\n" +
+	"\tresources\x18\a \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsB?\xba\xfb\xa4\x02:\n" +
+	"\v\n" +
+	"\x03cpu\x12\x04500m\n" +
+	"\x0f\n" +
+	"\x06memory\x12\x05512Mi\x12\n" +
+	"\n" +
+	"\x03cpu\x12\x0350m\x12\x0e\n" +
+	"\x06memory\x12\x0464MiR\tresources:\x99\x04\xbaH\x95\x04\x1a\x92\x04\n" +
 	"\"spec.backup.keyless_needs_identity\x12\xfb\x01A keyless store authenticates with the backup job's cloud identity — declare backup.workload_identity (the GCP service account email, AWS IAM role ARN, or Azure client id the job's ServiceAccount federates with), or declare the store's keys instead.\x1a\xed\x01!((has(this.object_store.s3) && this.object_store.s3.keyless) || (has(this.object_store.gcs) && this.object_store.gcs.keyless) || (has(this.object_store.azure_blob) && this.object_store.azure_blob.keyless)) || has(this.workload_identity)B\v\n" +
 	"\t_scheduleB\x11\n" +
 	"\x0f_retention_days\"\xfb\x03\n" +
@@ -3321,44 +3330,44 @@ func file_catalog_kubernetes_kubernetesopenbao_v1alpha1_spec_proto_rawDescGZIP()
 var file_catalog_kubernetes_kubernetesopenbao_v1alpha1_spec_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_catalog_kubernetes_kubernetesopenbao_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 31)
 var file_catalog_kubernetes_kubernetesopenbao_v1alpha1_spec_proto_goTypes = []any{
-	(KubernetesOpenBaoAudit_Sink)(0),                  // 0: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoAudit.Sink
-	(*KubernetesOpenBaoSpec)(nil),                     // 1: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoSpec
-	(*KubernetesOpenBaoServer)(nil),                   // 2: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoServer
-	(*KubernetesOpenBaoDevMode)(nil),                  // 3: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoDevMode
-	(*KubernetesOpenBaoRaftStorage)(nil),              // 4: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoRaftStorage
-	(*KubernetesOpenBaoPostgresqlStorage)(nil),        // 5: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoPostgresqlStorage
-	(*KubernetesOpenBaoPostgresqlPasswordSecret)(nil), // 6: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoPostgresqlPasswordSecret
-	(*KubernetesOpenBaoAudit)(nil),                    // 7: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoAudit
-	(*KubernetesOpenBaoVolume)(nil),                   // 8: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoVolume
-	(*KubernetesOpenBaoScheduling)(nil),               // 9: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoScheduling
-	(*KubernetesOpenBaoTls)(nil),                      // 10: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoTls
-	(*KubernetesOpenBaoAutoUnseal)(nil),               // 11: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoAutoUnseal
-	(*KubernetesOpenBaoAwsKmsSeal)(nil),               // 12: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoAwsKmsSeal
-	(*KubernetesOpenBaoGcpKmsSeal)(nil),               // 13: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoGcpKmsSeal
-	(*KubernetesOpenBaoAzureKeyVaultSeal)(nil),        // 14: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoAzureKeyVaultSeal
-	(*KubernetesOpenBaoTransitSeal)(nil),              // 15: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoTransitSeal
-	(*KubernetesOpenBaoInjector)(nil),                 // 16: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoInjector
-	(*KubernetesOpenBaoMetrics)(nil),                  // 17: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoMetrics
-	(*KubernetesOpenBaoBackup)(nil),                   // 18: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoBackup
-	(*KubernetesOpenBaoBackupObjectStore)(nil),        // 19: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoBackupObjectStore
-	(*KubernetesOpenBaoS3ObjectStore)(nil),            // 20: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoS3ObjectStore
-	(*KubernetesOpenBaoS3AccessKeys)(nil),             // 21: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoS3AccessKeys
-	(*KubernetesOpenBaoGcsObjectStore)(nil),           // 22: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoGcsObjectStore
-	(*KubernetesOpenBaoAzureBlobObjectStore)(nil),     // 23: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoAzureBlobObjectStore
-	(*KubernetesOpenBaoR2ObjectStore)(nil),            // 24: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoR2ObjectStore
-	(*KubernetesOpenBaoR2Credentials)(nil),            // 25: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoR2Credentials
-	(*KubernetesOpenBaoBackupAuth)(nil),               // 26: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoBackupAuth
-	(*KubernetesOpenBaoBackupImages)(nil),             // 27: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoBackupImages
-	(*KubernetesOpenBaoRestore)(nil),                  // 28: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoRestore
-	(*KubernetesOpenBaoServiceAccount)(nil),           // 29: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoServiceAccount
-	nil,                                               // 30: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoScheduling.NodeSelectorEntry
-	nil,                                               // 31: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoServiceAccount.AnnotationsEntry
-	(*v1.StringValueOrRef)(nil),                       // 32: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),             // 33: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),             // 34: dev.planton.kubernetes.WorkloadToleration
-	(*kubernetes.KubernetesWorkloadIdentity)(nil),     // 35: dev.planton.kubernetes.KubernetesWorkloadIdentity
-	(*kubernetes.ContainerImage)(nil),                 // 36: dev.planton.kubernetes.ContainerImage
-	(*kubernetes.KubernetesSecretKey)(nil),            // 37: dev.planton.kubernetes.KubernetesSecretKey
+	(KubernetesOpenBaoAudit_Sink)(0),                           // 0: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoAudit.Sink
+	(*KubernetesOpenBaoSpec)(nil),                              // 1: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoSpec
+	(*KubernetesOpenBaoServer)(nil),                            // 2: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoServer
+	(*KubernetesOpenBaoDevMode)(nil),                           // 3: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoDevMode
+	(*KubernetesOpenBaoRaftStorage)(nil),                       // 4: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoRaftStorage
+	(*KubernetesOpenBaoPostgresqlStorage)(nil),                 // 5: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoPostgresqlStorage
+	(*KubernetesOpenBaoPostgresqlPasswordSecret)(nil),          // 6: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoPostgresqlPasswordSecret
+	(*KubernetesOpenBaoAudit)(nil),                             // 7: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoAudit
+	(*KubernetesOpenBaoVolume)(nil),                            // 8: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoVolume
+	(*KubernetesOpenBaoScheduling)(nil),                        // 9: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoScheduling
+	(*KubernetesOpenBaoTls)(nil),                               // 10: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoTls
+	(*KubernetesOpenBaoAutoUnseal)(nil),                        // 11: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoAutoUnseal
+	(*KubernetesOpenBaoAwsKmsSeal)(nil),                        // 12: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoAwsKmsSeal
+	(*KubernetesOpenBaoGcpKmsSeal)(nil),                        // 13: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoGcpKmsSeal
+	(*KubernetesOpenBaoAzureKeyVaultSeal)(nil),                 // 14: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoAzureKeyVaultSeal
+	(*KubernetesOpenBaoTransitSeal)(nil),                       // 15: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoTransitSeal
+	(*KubernetesOpenBaoInjector)(nil),                          // 16: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoInjector
+	(*KubernetesOpenBaoMetrics)(nil),                           // 17: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoMetrics
+	(*KubernetesOpenBaoBackup)(nil),                            // 18: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoBackup
+	(*KubernetesOpenBaoBackupObjectStore)(nil),                 // 19: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoBackupObjectStore
+	(*KubernetesOpenBaoS3ObjectStore)(nil),                     // 20: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoS3ObjectStore
+	(*KubernetesOpenBaoS3AccessKeys)(nil),                      // 21: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoS3AccessKeys
+	(*KubernetesOpenBaoGcsObjectStore)(nil),                    // 22: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoGcsObjectStore
+	(*KubernetesOpenBaoAzureBlobObjectStore)(nil),              // 23: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoAzureBlobObjectStore
+	(*KubernetesOpenBaoR2ObjectStore)(nil),                     // 24: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoR2ObjectStore
+	(*KubernetesOpenBaoR2Credentials)(nil),                     // 25: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoR2Credentials
+	(*KubernetesOpenBaoBackupAuth)(nil),                        // 26: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoBackupAuth
+	(*KubernetesOpenBaoBackupImages)(nil),                      // 27: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoBackupImages
+	(*KubernetesOpenBaoRestore)(nil),                           // 28: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoRestore
+	(*KubernetesOpenBaoServiceAccount)(nil),                    // 29: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoServiceAccount
+	nil,                                                        // 30: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoScheduling.NodeSelectorEntry
+	nil,                                                        // 31: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoServiceAccount.AnnotationsEntry
+	(*v1.StringValueOrRef)(nil),                                // 32: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 33: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 34: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	(*kubernetes.KubernetesWorkloadIdentity)(nil),              // 35: dev.planton.kubernetes.KubernetesWorkloadIdentity
+	(*kubernetes.ContainerImage)(nil),                          // 36: dev.planton.kubernetes.ContainerImage
+	(*kubernetes.KubernetesSecretKey)(nil),                     // 37: dev.planton.kubernetes.KubernetesSecretKey
 }
 var file_catalog_kubernetes_kubernetesopenbao_v1alpha1_spec_proto_depIdxs = []int32{
 	32, // 0: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -3373,7 +3382,7 @@ var file_catalog_kubernetes_kubernetesopenbao_v1alpha1_spec_proto_depIdxs = []in
 	3,  // 9: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoServer.dev:type_name -> dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoDevMode
 	4,  // 10: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoServer.raft:type_name -> dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoRaftStorage
 	5,  // 11: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoServer.postgresql:type_name -> dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoPostgresqlStorage
-	33, // 12: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoServer.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	33, // 12: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoServer.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	8,  // 13: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoServer.audit_storage:type_name -> dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoVolume
 	7,  // 14: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoServer.audit:type_name -> dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoAudit
 	9,  // 15: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoServer.scheduling:type_name -> dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoScheduling
@@ -3384,7 +3393,7 @@ var file_catalog_kubernetes_kubernetesopenbao_v1alpha1_spec_proto_depIdxs = []in
 	0,  // 20: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoAudit.sink:type_name -> dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoAudit.Sink
 	32, // 21: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoVolume.storage_class:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	30, // 22: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoScheduling.NodeSelectorEntry
-	34, // 23: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	34, // 23: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	32, // 24: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoTls.cert_secret_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	12, // 25: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoAutoUnseal.aws_kms:type_name -> dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoAwsKmsSeal
 	13, // 26: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoAutoUnseal.gcp_kms:type_name -> dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoGcpKmsSeal
@@ -3394,12 +3403,12 @@ var file_catalog_kubernetes_kubernetesopenbao_v1alpha1_spec_proto_depIdxs = []in
 	32, // 30: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoGcpKmsSeal.key_ring:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	32, // 31: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoGcpKmsSeal.crypto_key:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	32, // 32: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoGcpKmsSeal.workload_identity_service_account:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	33, // 33: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoInjector.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	33, // 33: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoInjector.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	19, // 34: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoBackup.object_store:type_name -> dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoBackupObjectStore
 	35, // 35: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoBackup.workload_identity:type_name -> dev.planton.kubernetes.KubernetesWorkloadIdentity
 	26, // 36: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoBackup.auth:type_name -> dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoBackupAuth
 	27, // 37: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoBackup.images:type_name -> dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoBackupImages
-	33, // 38: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoBackup.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	33, // 38: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoBackup.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	20, // 39: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoBackupObjectStore.s3:type_name -> dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoS3ObjectStore
 	22, // 40: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoBackupObjectStore.gcs:type_name -> dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoGcsObjectStore
 	23, // 41: dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoBackupObjectStore.azure_blob:type_name -> dev.planton.kubernetes.kubernetesopenbao.v1alpha1.KubernetesOpenBaoAzureBlobObjectStore

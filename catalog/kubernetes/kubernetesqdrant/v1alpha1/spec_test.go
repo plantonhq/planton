@@ -10,6 +10,7 @@ import (
 	"github.com/plantonhq/planton/shared"
 	"github.com/plantonhq/planton/shared/catalogkind"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestKubernetesQdrant(t *testing.T) {
@@ -99,9 +100,9 @@ var _ = ginkgo.Describe("KubernetesQdrant Validation Tests", func() {
 			input.Spec.CreateNamespace = true
 			input.Spec.ChartVersion = stringPtr("1.18.2")
 			input.Spec.Replicas = int32Ptr(3)
-			input.Spec.Resources = &kubernetes.ContainerResources{
-				Requests: &kubernetes.CpuMemory{Cpu: "500m", Memory: "2Gi"},
-				Limits:   &kubernetes.CpuMemory{Cpu: "2", Memory: "8Gi"},
+			input.Spec.Resources = &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+				Requests: map[string]string{"cpu": "500m", "memory": "2Gi"},
+				Limits:   map[string]string{"cpu": "2", "memory": "8Gi"},
 			}
 			input.Spec.Storage = &KubernetesQdrantDataVolume{
 				Size:         stringPtr("50Gi"),
@@ -120,8 +121,8 @@ var _ = ginkgo.Describe("KubernetesQdrant Validation Tests", func() {
 			input.Spec.Tls = &KubernetesQdrantTls{Secret: literal("qdrant-tls")}
 			input.Spec.Scheduling = &KubernetesQdrantScheduling{
 				NodeSelector: map[string]string{"kubernetes.io/os": "linux"},
-				Tolerations: []*kubernetes.WorkloadToleration{
-					{Key: "dedicated", Operator: "Equal", Value: "vector", Effect: "NoSchedule"},
+				Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{
+					{Key: "dedicated", Operator: proto.String("Equal"), Value: "vector", Effect: proto.String("NoSchedule")},
 				},
 				PodAntiAffinity:   true,
 				PriorityClassName: "high-priority",

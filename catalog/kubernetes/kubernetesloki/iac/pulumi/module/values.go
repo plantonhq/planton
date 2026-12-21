@@ -5,6 +5,7 @@ import (
 
 	"github.com/pkg/errors"
 	kuberneteslokiv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesloki/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -80,7 +81,11 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		write := map[string]interface{}{"replicas": writeReplicas, "persistence": persistence}
 		backend := map[string]interface{}{"replicas": backendReplicas, "persistence": persistence}
 		read := map[string]interface{}{"replicas": readReplicas}
-		if r := resourcesMap(ssd.GetResources()); r != nil {
+		r, err := specprojection.KubernetesValue(ssd.GetResources())
+		if err != nil {
+			return nil, errors.Wrap(err, "render simple scalable resources")
+		}
+		if r != nil {
 			write["resources"] = r
 			backend["resources"] = r
 			read["resources"] = r
@@ -106,7 +111,11 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 				diskSize = mono.GetDiskSize()
 			}
 			storageClass = mono.GetStorageClass().GetValue()
-			resources = resourcesMap(mono.GetResources())
+			r, err := specprojection.KubernetesValue(mono.GetResources())
+			if err != nil {
+				return nil, errors.Wrap(err, "render monolithic resources")
+			}
+			resources = r
 		}
 		writePathReplicas = replicas
 
@@ -339,7 +348,11 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if gw.Replicas != nil && gw.GetReplicas() != 1 {
 			gateway["replicas"] = int(gw.GetReplicas())
 		}
-		if r := resourcesMap(gw.GetResources()); r != nil {
+		r, err := specprojection.KubernetesValue(gw.GetResources())
+		if err != nil {
+			return nil, errors.Wrap(err, "render gateway resources")
+		}
+		if r != nil {
 			gateway["resources"] = r
 		}
 	}
@@ -429,8 +442,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if len(sched.GetNodeSelector()) > 0 {
 			defaults["nodeSelector"] = stringMapToInterface(sched.GetNodeSelector())
 		}
-		if len(sched.GetTolerations()) > 0 {
-			defaults["tolerations"] = tolerationsSlice(sched.GetTolerations())
+		tolerations, err := specprojection.KubernetesValues(sched.GetTolerations())
+		if err != nil {
+			return nil, errors.Wrap(err, "render scheduling tolerations")
+		}
+		if tolerations != nil {
+			defaults["tolerations"] = tolerations
 		}
 		if sched.GetPriorityClassName() != "" {
 			defaults["priorityClassName"] = sched.GetPriorityClassName()

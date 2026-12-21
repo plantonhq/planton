@@ -291,10 +291,11 @@ type KubernetesMlflowServer struct {
 	// (4). More workers = more concurrent API requests per pod.
 	Workers *int32 `protobuf:"varint,3,opt,name=workers,proto3,oneof" json:"workers,omitempty"`
 	// *
-	// CPU/memory for the server container. Empty = no requests (fine
-	// for dev; size for production — tracking servers are mostly
-	// memory-bound on large experiment queries).
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resources for the server container (cpu, memory, and any other
+	// resource Kubernetes takes). Empty = no requests (fine for dev; size
+	// for production — tracking servers are mostly memory-bound on large
+	// experiment queries).
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -350,7 +351,7 @@ func (x *KubernetesMlflowServer) GetWorkers() int32 {
 	return 0
 }
 
-func (x *KubernetesMlflowServer) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesMlflowServer) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -2051,7 +2052,7 @@ type KubernetesMlflowScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the server (and GC) pods.
-	Tolerations   []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations   []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2093,7 +2094,7 @@ func (x *KubernetesMlflowScheduling) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesMlflowScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesMlflowScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -2104,7 +2105,7 @@ var File_catalog_kubernetes_kubernetesmlflow_v1alpha1_spec_proto protoreflect.Fi
 
 const file_catalog_kubernetes_kubernetesmlflow_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"7catalog/kubernetes/kubernetesmlflow/v1alpha1/spec.proto\x120dev.planton.kubernetes.kubernetesmlflow.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xfa\x11\n" +
+	"7catalog/kubernetes/kubernetesmlflow/v1alpha1/spec.proto\x120dev.planton.kubernetes.kubernetesmlflow.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xfa\x11\n" +
 	"\x14KubernetesMlflowSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12`\n" +
@@ -2130,12 +2131,12 @@ const file_catalog_kubernetes_kubernetesmlflow_v1alpha1_spec_proto_rawDesc = "" 
 	"\x03key\x18\x01 \x01(\tR\x03key\x12d\n" +
 	"\x05value\x18\x02 \x01(\v2N.dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowSecretKeyRefR\x05value:\x028\x01:\x96\x06\xbaH\x92\x06\x1a\x9d\x03\n" +
 	"\x1dserver.replicas_need_postgres\x12\xeb\x01Running more than one MLflow replica requires the postgres backend store — sqlite is a single-writer file on a ReadWriteOnce volume and a second replica would corrupt it (this also covers auth state, which follows the backend store).\x1a\x8d\x01!has(this.server) || !has(this.server.replicas) || this.server.replicas <= 1 || (has(this.backend_store) && has(this.backend_store.postgres))\x1a\xef\x02\n" +
-	"%server.replicas_need_object_artifacts\x12\xb7\x01Running more than one MLflow replica requires an object artifact store (s3_compatible, aws_s3, gcs or azure_blob) — the PVC artifact arm is ReadWriteOnce and mounts on a single pod.\x1a\x8b\x01!has(this.server) || !has(this.server.replicas) || this.server.replicas <= 1 || (has(this.artifact_store) && !has(this.artifact_store.pvc))\"\xb3\x02\n" +
+	"%server.replicas_need_object_artifacts\x12\xb7\x01Running more than one MLflow replica requires an object artifact store (s3_compatible, aws_s3, gcs or azure_blob) — the PVC artifact arm is ReadWriteOnce and mounts on a single pod.\x1a\x8b\x01!has(this.server) || !has(this.server.replicas) || this.server.replicas <= 1 || (has(this.artifact_store) && !has(this.artifact_store.pvc))\"\xc8\x02\n" +
 	"\x16KubernetesMlflowServer\x12-\n" +
 	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12]\n" +
 	"\x05image\x18\x02 \x01(\v2G.dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowImageR\x05image\x12(\n" +
-	"\aworkers\x18\x03 \x01(\x05B\t\xbaH\x06\x1a\x04\x18@(\x01H\x01R\aworkers\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x04 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\v\n" +
+	"\aworkers\x18\x03 \x01(\x05B\t\xbaH\x06\x1a\x04\x18@(\x01H\x01R\aworkers\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x04 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\v\n" +
 	"\t_replicasB\n" +
 	"\n" +
 	"\b_workers\"\x97\x01\n" +
@@ -2278,10 +2279,10 @@ const file_catalog_kubernetes_kubernetesmlflow_v1alpha1_spec_proto_rawDesc = "" 
 	"\x17KubernetesMlflowMetrics\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x126\n" +
 	"\x17service_monitor_enabled\x18\x02 \x01(\bR\x15serviceMonitorEnabled:\xcf\x01\xbaH\xcb\x01\x1a\xc8\x01\n" +
-	"%metrics.service_monitor_needs_metrics\x12pA ServiceMonitor scrapes the metrics endpoint — enable metrics.enabled too, or remove service_monitor_enabled.\x1a-!this.service_monitor_enabled || this.enabled\"\xb1\x02\n" +
+	"%metrics.service_monitor_needs_metrics\x12pA ServiceMonitor scrapes the metrics endpoint — enable metrics.enabled too, or remove service_monitor_enabled.\x1a-!this.service_monitor_enabled || this.enabled\"\xbc\x02\n" +
 	"\x1aKubernetesMlflowScheduling\x12\x83\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2^.dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x1a?\n" +
+	"\rnode_selector\x18\x01 \x03(\v2^.dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x8a\x03\n" +
@@ -2301,38 +2302,38 @@ func file_catalog_kubernetes_kubernetesmlflow_v1alpha1_spec_proto_rawDescGZIP() 
 
 var file_catalog_kubernetes_kubernetesmlflow_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
 var file_catalog_kubernetes_kubernetesmlflow_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesMlflowSpec)(nil),                   // 0: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowSpec
-	(*KubernetesMlflowServer)(nil),                 // 1: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowServer
-	(*KubernetesMlflowImage)(nil),                  // 2: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowImage
-	(*KubernetesMlflowBackendStore)(nil),           // 3: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowBackendStore
-	(*KubernetesMlflowSqlitePvc)(nil),              // 4: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowSqlitePvc
-	(*KubernetesMlflowPostgres)(nil),               // 5: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowPostgres
-	(*KubernetesMlflowMysql)(nil),                  // 6: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowMysql
-	(*KubernetesMlflowPasswordSecret)(nil),         // 7: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowPasswordSecret
-	(*KubernetesMlflowMysqlPasswordSecret)(nil),    // 8: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowMysqlPasswordSecret
-	(*KubernetesMlflowArtifactStore)(nil),          // 9: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowArtifactStore
-	(*KubernetesMlflowPvcArtifacts)(nil),           // 10: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowPvcArtifacts
-	(*KubernetesMlflowS3CompatibleArtifacts)(nil),  // 11: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowS3CompatibleArtifacts
-	(*KubernetesMlflowS3CredentialsSecret)(nil),    // 12: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowS3CredentialsSecret
-	(*KubernetesMlflowAwsS3Artifacts)(nil),         // 13: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowAwsS3Artifacts
-	(*KubernetesMlflowAwsCredentialsSecret)(nil),   // 14: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowAwsCredentialsSecret
-	(*KubernetesMlflowGcsArtifacts)(nil),           // 15: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowGcsArtifacts
-	(*KubernetesMlflowGcpCredentialsSecret)(nil),   // 16: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowGcpCredentialsSecret
-	(*KubernetesMlflowAzureBlobArtifacts)(nil),     // 17: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowAzureBlobArtifacts
-	(*KubernetesMlflowAzureCredentialsSecret)(nil), // 18: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowAzureCredentialsSecret
-	(*KubernetesMlflowAuth)(nil),                   // 19: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowAuth
-	(*KubernetesMlflowSecretKeyRef)(nil),           // 20: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowSecretKeyRef
-	(*KubernetesMlflowGc)(nil),                     // 21: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowGc
-	(*KubernetesMlflowService)(nil),                // 22: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowService
-	(*KubernetesMlflowMetrics)(nil),                // 23: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowMetrics
-	(*KubernetesMlflowScheduling)(nil),             // 24: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowScheduling
-	nil,                                            // 25: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowSpec.ExtraEnvEntry
-	nil,                                            // 26: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowSpec.ExtraEnvFromSecretEntry
-	nil,                                            // 27: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowService.AnnotationsEntry
-	nil,                                            // 28: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),                    // 29: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),          // 30: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),          // 31: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesMlflowSpec)(nil),                               // 0: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowSpec
+	(*KubernetesMlflowServer)(nil),                             // 1: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowServer
+	(*KubernetesMlflowImage)(nil),                              // 2: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowImage
+	(*KubernetesMlflowBackendStore)(nil),                       // 3: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowBackendStore
+	(*KubernetesMlflowSqlitePvc)(nil),                          // 4: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowSqlitePvc
+	(*KubernetesMlflowPostgres)(nil),                           // 5: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowPostgres
+	(*KubernetesMlflowMysql)(nil),                              // 6: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowMysql
+	(*KubernetesMlflowPasswordSecret)(nil),                     // 7: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowPasswordSecret
+	(*KubernetesMlflowMysqlPasswordSecret)(nil),                // 8: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowMysqlPasswordSecret
+	(*KubernetesMlflowArtifactStore)(nil),                      // 9: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowArtifactStore
+	(*KubernetesMlflowPvcArtifacts)(nil),                       // 10: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowPvcArtifacts
+	(*KubernetesMlflowS3CompatibleArtifacts)(nil),              // 11: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowS3CompatibleArtifacts
+	(*KubernetesMlflowS3CredentialsSecret)(nil),                // 12: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowS3CredentialsSecret
+	(*KubernetesMlflowAwsS3Artifacts)(nil),                     // 13: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowAwsS3Artifacts
+	(*KubernetesMlflowAwsCredentialsSecret)(nil),               // 14: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowAwsCredentialsSecret
+	(*KubernetesMlflowGcsArtifacts)(nil),                       // 15: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowGcsArtifacts
+	(*KubernetesMlflowGcpCredentialsSecret)(nil),               // 16: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowGcpCredentialsSecret
+	(*KubernetesMlflowAzureBlobArtifacts)(nil),                 // 17: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowAzureBlobArtifacts
+	(*KubernetesMlflowAzureCredentialsSecret)(nil),             // 18: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowAzureCredentialsSecret
+	(*KubernetesMlflowAuth)(nil),                               // 19: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowAuth
+	(*KubernetesMlflowSecretKeyRef)(nil),                       // 20: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowSecretKeyRef
+	(*KubernetesMlflowGc)(nil),                                 // 21: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowGc
+	(*KubernetesMlflowService)(nil),                            // 22: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowService
+	(*KubernetesMlflowMetrics)(nil),                            // 23: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowMetrics
+	(*KubernetesMlflowScheduling)(nil),                         // 24: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowScheduling
+	nil,                                                        // 25: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowSpec.ExtraEnvEntry
+	nil,                                                        // 26: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowSpec.ExtraEnvFromSecretEntry
+	nil,                                                        // 27: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowService.AnnotationsEntry
+	nil,                                                        // 28: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),                                // 29: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 30: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 31: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesmlflow_v1alpha1_spec_proto_depIdxs = []int32{
 	29, // 0: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -2347,7 +2348,7 @@ var file_catalog_kubernetes_kubernetesmlflow_v1alpha1_spec_proto_depIdxs = []int
 	25, // 9: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowSpec.extra_env:type_name -> dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowSpec.ExtraEnvEntry
 	26, // 10: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowSpec.extra_env_from_secret:type_name -> dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowSpec.ExtraEnvFromSecretEntry
 	2,  // 11: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowServer.image:type_name -> dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowImage
-	30, // 12: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowServer.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	30, // 12: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowServer.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	4,  // 13: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowBackendStore.sqlite_pvc:type_name -> dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowSqlitePvc
 	5,  // 14: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowBackendStore.postgres:type_name -> dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowPostgres
 	6,  // 15: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowBackendStore.mysql:type_name -> dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowMysql
@@ -2371,7 +2372,7 @@ var file_catalog_kubernetes_kubernetesmlflow_v1alpha1_spec_proto_depIdxs = []int
 	20, // 33: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowAuth.admin_password_secret:type_name -> dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowSecretKeyRef
 	27, // 34: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowService.annotations:type_name -> dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowService.AnnotationsEntry
 	28, // 35: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowScheduling.NodeSelectorEntry
-	31, // 36: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	31, // 36: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	20, // 37: dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowSpec.ExtraEnvFromSecretEntry.value:type_name -> dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowSecretKeyRef
 	38, // [38:38] is the sub-list for method output_type
 	38, // [38:38] is the sub-list for method input_type

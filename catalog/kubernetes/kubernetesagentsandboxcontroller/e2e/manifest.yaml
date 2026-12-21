@@ -39,7 +39,7 @@ spec:
   controller:
     image:
       repo: mirror.example.com/k8s/agent-sandbox/agent-sandbox-controller
-      tag: v1.0.7
+      tag: v1.0.15
     replicas: 2
     resources:
       requests:
@@ -48,6 +48,7 @@ spec:
       limits:
         cpu: "1"
         memory: 1Gi
+        ephemeral-storage: 2Gi
     nodeSelector:
       kubernetes.io/os: linux
     tolerations:
@@ -55,6 +56,10 @@ spec:
         operator: Equal
         value: agents
         effect: NoSchedule
+      - key: node.kubernetes.io/unreachable
+        operator: Exists
+        effect: NoExecute
+        tolerationSeconds: 60
     leaderElection:
       namespace: agent-sandbox-system
     metrics:
@@ -93,10 +98,13 @@ spec:
       level: debug
       stacktraceLevel: panic
       timeEncoding: rfc3339
+    watchNamespaces:
+      - agents
+      - agents-staging
   router:
     image:
       repo: mirror.example.com/k8s/agent-sandbox/sandbox-router-go
-      tag: v1.0.7
+      tag: v1.0.15
     replicas: 3
     resources:
       requests:
@@ -144,6 +152,7 @@ spec:
       minVersion: tls12
       cipherSuites:
         - TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+      metricsEnabled: true
     proxy:
       timeout: 2m
       responseHeaderTimeout: 45s
@@ -154,6 +163,11 @@ spec:
       upstreamMaxRetries: 5
       upstreamRetryInitialDelay: 100ms
       upstreamRetryMaxDelay: 2s
+      grpcTimeout: 10m
+      pathRoutingPreservePrefix: true
+      pathRoutingRewriteResponses: false
+      grpcWebAllowedOrigins:
+        - https://app.example.com
     cache:
       namespace: agents
     telemetry:

@@ -3,6 +3,7 @@ package module
 import (
 	"github.com/pkg/errors"
 	kubernetesseaweedfsv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesseaweedfs/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -79,8 +80,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	if spec.GetMaster().GetVolumeSizeLimitMb() > 0 {
 		master["volumeSizeLimitMB"] = int(spec.GetMaster().GetVolumeSizeLimitMb())
 	}
-	if r := resourcesMap(spec.GetMaster().GetResources()); r != nil {
-		master["resources"] = r
+	masterResources, err := specprojection.KubernetesValue(spec.GetMaster().GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render the master resources")
+	}
+	if masterResources != nil {
+		master["resources"] = masterResources
 	}
 	values["master"] = master
 
@@ -110,8 +115,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	if v := spec.GetVolume(); v != nil && v.MinFreeSpacePercent != nil {
 		volume["minFreeSpacePercent"] = int(v.GetMinFreeSpacePercent())
 	}
-	if r := resourcesMap(spec.GetVolume().GetResources()); r != nil {
-		volume["resources"] = r
+	volumeResources, err := specprojection.KubernetesValue(spec.GetVolume().GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render the volume resources")
+	}
+	if volumeResources != nil {
+		volume["resources"] = volumeResources
 	}
 	values["volume"] = volume
 
@@ -132,8 +141,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	if len(spec.GetFiler().GetExtraEnvironmentVars()) > 0 {
 		filer["extraEnvironmentVars"] = stringMapToInterface(spec.GetFiler().GetExtraEnvironmentVars())
 	}
-	if r := resourcesMap(spec.GetFiler().GetResources()); r != nil {
-		filer["resources"] = r
+	filerResources, err := specprojection.KubernetesValue(spec.GetFiler().GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render the filer resources")
+	}
+	if filerResources != nil {
+		filer["resources"] = filerResources
 	}
 
 	// ---- s3 gateway ------------------------------------------------------------------------
@@ -175,8 +188,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if dedicated.GetReplicas() > 0 {
 			s3["replicas"] = int(dedicated.GetReplicas())
 		}
-		if r := resourcesMap(dedicated.GetResources()); r != nil {
-			s3["resources"] = r
+		s3Resources, err := specprojection.KubernetesValue(dedicated.GetResources())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render the s3 gateway resources")
+		}
+		if s3Resources != nil {
+			s3["resources"] = s3Resources
 		}
 		s3["logs"] = map[string]interface{}{"type": "emptyDir"}
 	}
@@ -199,8 +216,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if adminVolume := spec.GetAdmin().GetDataVolume(); adminVolume != nil {
 			admin["data"] = pvcDataMap(adminVolume, vars.DefaultAdminVolumeSize)
 		}
-		if r := resourcesMap(spec.GetAdmin().GetResources()); r != nil {
-			admin["resources"] = r
+		adminResources, err := specprojection.KubernetesValue(spec.GetAdmin().GetResources())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render the admin resources")
+		}
+		if adminResources != nil {
+			admin["resources"] = adminResources
 		}
 		values["admin"] = admin
 	}

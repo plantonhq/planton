@@ -167,10 +167,10 @@ spec:
 | `spec.features.omitEventTypes` | `[]string` |  |  |  |
 | `spec.admissionController` | `KubernetesKyvernoAdmissionController` |  |  |  |
 | `spec.admissionController.replicas` | `int32` |  | `1` |  |
-| `spec.admissionController.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.admissionController.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.admissionController.scheduling` | `KubernetesKyvernoScheduling` |  |  |  |
 | `spec.admissionController.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.admissionController.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.admissionController.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.admissionController.autoscaling` | `KubernetesKyvernoHpa` |  |  |  |
 | `spec.admissionController.autoscaling.minReplicas` | `int32` |  | `1` |  |
 | `spec.admissionController.autoscaling.maxReplicas` | `int32` | yes |  |  |
@@ -178,24 +178,24 @@ spec:
 | `spec.backgroundController` | `KubernetesKyvernoOptionalController` |  |  |  |
 | `spec.backgroundController.enabled` | `bool` |  | `true` |  |
 | `spec.backgroundController.replicas` | `int32` |  | `1` |  |
-| `spec.backgroundController.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.backgroundController.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.backgroundController.scheduling` | `KubernetesKyvernoScheduling` |  |  |  |
 | `spec.backgroundController.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.backgroundController.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.backgroundController.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.cleanupController` | `KubernetesKyvernoOptionalController` |  |  |  |
 | `spec.cleanupController.enabled` | `bool` |  | `true` |  |
 | `spec.cleanupController.replicas` | `int32` |  | `1` |  |
-| `spec.cleanupController.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.cleanupController.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.cleanupController.scheduling` | `KubernetesKyvernoScheduling` |  |  |  |
 | `spec.cleanupController.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.cleanupController.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.cleanupController.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.reportsController` | `KubernetesKyvernoOptionalController` |  |  |  |
 | `spec.reportsController.enabled` | `bool` |  | `true` |  |
 | `spec.reportsController.replicas` | `int32` |  | `1` |  |
-| `spec.reportsController.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.reportsController.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.reportsController.scheduling` | `KubernetesKyvernoScheduling` |  |  |  |
 | `spec.reportsController.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.reportsController.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.reportsController.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.certificates` | `KubernetesKyvernoCertificates` |  |  |  |
 | `spec.certificates.certManager` | `KubernetesKyvernoCertManagerCertificates` |  |  |  |
 | `spec.certificates.certManager.issuerName` | `string \| valueFrom` |  |  | KubernetesClusterIssuer (`metadata.name`) |
@@ -500,12 +500,12 @@ high-availability matters to you, not functionally.
 
 ### spec.admissionController.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the controller container. Empty = the chart
-defaults.
+Resources for the controller container (cpu, memory, and any other
+resource Kubernetes takes). Empty = the chart defaults.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.admissionController.scheduling
 
@@ -522,11 +522,13 @@ Node selector for the controller pods.
 
 ### spec.admissionController.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the controller pods.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.admissionController.autoscaling
 
@@ -594,12 +596,12 @@ rejects 0 — disable with `enabled: false` instead).
 
 ### spec.backgroundController.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the controller container. Empty = the chart
-defaults.
+Resources for the controller container (cpu, memory, and any other
+resource Kubernetes takes). Empty = the chart defaults.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.backgroundController.scheduling
 
@@ -616,11 +618,13 @@ Node selector for the controller pods.
 
 ### spec.backgroundController.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the controller pods.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.cleanupController
 
@@ -654,12 +658,12 @@ rejects 0 — disable with `enabled: false` instead).
 
 ### spec.cleanupController.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the controller container. Empty = the chart
-defaults.
+Resources for the controller container (cpu, memory, and any other
+resource Kubernetes takes). Empty = the chart defaults.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.cleanupController.scheduling
 
@@ -676,11 +680,13 @@ Node selector for the controller pods.
 
 ### spec.cleanupController.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the controller pods.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.reportsController
 
@@ -714,12 +720,12 @@ rejects 0 — disable with `enabled: false` instead).
 
 ### spec.reportsController.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the controller container. Empty = the chart
-defaults.
+Resources for the controller container (cpu, memory, and any other
+resource Kubernetes takes). Empty = the chart defaults.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.reportsController.scheduling
 
@@ -736,11 +742,13 @@ Node selector for the controller pods.
 
 ### spec.reportsController.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the controller pods.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.certificates
 

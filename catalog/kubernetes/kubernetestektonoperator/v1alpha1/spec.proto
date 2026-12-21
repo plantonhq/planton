@@ -3,8 +3,8 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetestektonoperator.v1alpha1;
 
 import "buf/validate/validate.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
 import "shared/options/options.proto";
 
 /**
@@ -73,13 +73,13 @@ message KubernetesTektonOperatorSpec {
    * operator runs unbounded; set requests on production clusters
    * with resource quotas).
    */
-  dev.planton.kubernetes.ContainerResources operator_resources = 3;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements operator_resources = 3;
 
   /**
    * Resources for the webhook container. Empty = the release
    * manifest's defaults (none set).
    */
-  dev.planton.kubernetes.ContainerResources webhook_resources = 4;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements webhook_resources = 4;
 
   /**
    * Node selector for the operator and webhook pods.
@@ -89,7 +89,7 @@ message KubernetesTektonOperatorSpec {
   /**
    * Tolerations for the operator and webhook pods.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 6;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 6;
 
   /**
    * Names of image-pull secrets (in the tekton-operator namespace)

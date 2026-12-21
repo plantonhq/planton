@@ -138,9 +138,9 @@ var _ = ginkgo.Describe("KubernetesRabbitMqSpec validations", func() {
 			spec.DelayStartSeconds = int32Ptr(0)
 			spec.SkipPostDeploySteps = true
 			spec.AutoEnableAllFeatureFlags = true
-			spec.Resources = &kubernetes.ContainerResources{
-				Requests: &kubernetes.CpuMemory{Cpu: "1000m", Memory: "2Gi"},
-				Limits:   &kubernetes.CpuMemory{Cpu: "2000m", Memory: "2Gi"},
+			spec.Resources = &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+				Requests: map[string]string{"cpu": "1000m", "memory": "2Gi"},
+				Limits:   map[string]string{"cpu": "2000m", "memory": "2Gi"},
 			}
 			gomega.Expect(protovalidate.Validate(spec)).To(gomega.BeNil())
 		})

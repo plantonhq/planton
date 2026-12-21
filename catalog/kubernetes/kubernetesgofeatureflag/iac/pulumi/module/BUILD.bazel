@@ -5,7 +5,6 @@ go_library(
     srcs = [
         "env_secret.go",
         "helm_release.go",
-        "k8s_bodies.go",
         "locals.go",
         "main.go",
         "namespace.go",
@@ -18,7 +17,6 @@ go_library(
     importpath = "github.com/plantonhq/planton/catalog/kubernetes/kubernetesgofeatureflag/iac/pulumi/module",
     visibility = ["//visibility:public"],
     deps = [
-        "//catalog/kubernetes",
         "//catalog/kubernetes/kubernetesgofeatureflag/v1alpha1",
         "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys",
         "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/pulumikubernetesprovider",
@@ -32,7 +30,6 @@ go_library(
         "@com_github_pulumi_pulumi_kubernetes_sdk_v4//go/kubernetes/rbac/v1:rbac",
         "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
         "@io_k8s_sigs_yaml//:yaml",
-        "@org_golang_google_protobuf//proto",
     ],
 )
 

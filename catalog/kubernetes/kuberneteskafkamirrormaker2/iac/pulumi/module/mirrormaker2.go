@@ -4,6 +4,7 @@ import (
 	"github.com/pkg/errors"
 	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
 	kuberneteskafkamirrormaker2v1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kuberneteskafkamirrormaker2/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes"
 	"github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/apiextensions"
 	kubernetescorev1 "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/core/v1"
@@ -56,7 +57,11 @@ func createMirrorMaker2(ctx *pulumi.Context, locals *Locals,
 	if spec.GetVersion() != "" {
 		specBody["version"] = spec.GetVersion()
 	}
-	if resources := resourcesMap(spec.GetResources()); resources != nil {
+	resources, err := specprojection.KubernetesValue(spec.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render resources")
+	}
+	if resources != nil {
 		specBody["resources"] = resources
 	}
 	if jvm := jvmBody(spec.GetJvm()); jvm != nil {
@@ -80,7 +85,11 @@ func createMirrorMaker2(ctx *pulumi.Context, locals *Locals,
 			},
 		}
 	}
-	if template := podTemplateBody(spec); template != nil {
+	template, err := podTemplateBody(spec)
+	if err != nil {
+		return nil, err
+	}
+	if template != nil {
 		specBody["template"] = template
 	}
 
@@ -315,11 +324,15 @@ func clientAuthenticationBody(authentication *kubernetesprovider.StrimziKafkaCli
 // requiredDuringSchedulingIgnoredDuringExecution nodeAffinity with one
 // matchExpressions entry per label (semantically identical for exact-match
 // selection; the Terraform module renders the same translation).
-func podTemplateBody(spec *kuberneteskafkamirrormaker2v1alpha1.KubernetesKafkaMirrorMaker2Spec) map[string]interface{} {
+func podTemplateBody(spec *kuberneteskafkamirrormaker2v1alpha1.KubernetesKafkaMirrorMaker2Spec) (map[string]interface{}, error) {
 	podBody := map[string]interface{}{}
 
-	if len(spec.GetTolerations()) > 0 {
-		podBody["tolerations"] = tolerationsSlice(spec.GetTolerations())
+	tolerations, err := specprojection.KubernetesValues(spec.GetTolerations())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render tolerations")
+	}
+	if tolerations != nil {
+		podBody["tolerations"] = tolerations
 	}
 
 	if len(spec.GetNodeSelector()) > 0 {
@@ -347,11 +360,11 @@ func podTemplateBody(spec *kuberneteskafkamirrormaker2v1alpha1.KubernetesKafkaMi
 	}
 
 	if len(podBody) == 0 {
-		return nil
+		return nil, nil
 	}
 	return map[string]interface{}{
 		"pod": podBody,
-	}
+	}, nil
 }
 
 func jvmBody(jvm *kuberneteskafkamirrormaker2v1alpha1.KubernetesKafkaMirrorMaker2Jvm) map[string]interface{} {
@@ -369,64 +382,6 @@ func jvmBody(jvm *kuberneteskafkamirrormaker2v1alpha1.KubernetesKafkaMirrorMaker
 		return nil
 	}
 	return body
-}
-
-// resourcesMap renders the shared ContainerResources message into the
-// standard Kubernetes limits/requests shape. Returns nil when nothing is
-// set.
-func resourcesMap(r *kubernetesprovider.ContainerResources) map[string]interface{} {
-	if r == nil {
-		return nil
-	}
-	out := map[string]interface{}{}
-	if l := r.GetLimits(); l != nil && (l.GetCpu() != "" || l.GetMemory() != "") {
-		limits := map[string]interface{}{}
-		if l.GetCpu() != "" {
-			limits["cpu"] = l.GetCpu()
-		}
-		if l.GetMemory() != "" {
-			limits["memory"] = l.GetMemory()
-		}
-		out["limits"] = limits
-	}
-	if q := r.GetRequests(); q != nil && (q.GetCpu() != "" || q.GetMemory() != "") {
-		requests := map[string]interface{}{}
-		if q.GetCpu() != "" {
-			requests["cpu"] = q.GetCpu()
-		}
-		if q.GetMemory() != "" {
-			requests["memory"] = q.GetMemory()
-		}
-		out["requests"] = requests
-	}
-	if len(out) == 0 {
-		return nil
-	}
-	return out
-}
-
-func tolerationsSlice(tolerations []*kubernetesprovider.WorkloadToleration) []interface{} {
-	out := make([]interface{}, 0, len(tolerations))
-	for _, t := range tolerations {
-		tol := map[string]interface{}{}
-		if t.GetKey() != "" {
-			tol["key"] = t.GetKey()
-		}
-		if t.GetOperator() != "" {
-			tol["operator"] = t.GetOperator()
-		}
-		if t.GetValue() != "" {
-			tol["value"] = t.GetValue()
-		}
-		if t.GetEffect() != "" {
-			tol["effect"] = t.GetEffect()
-		}
-		if t.TolerationSeconds != nil {
-			tol["tolerationSeconds"] = t.GetTolerationSeconds()
-		}
-		out = append(out, tol)
-	}
-	return out
 }
 
 func sortedKeys(in map[string]string) []string {

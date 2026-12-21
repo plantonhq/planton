@@ -5,6 +5,7 @@ import (
 
 	"github.com/pkg/errors"
 	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
 	"sigs.k8s.io/yaml"
 )
@@ -97,14 +98,18 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	}
 
 	// ---- pod placement / sizing ------------------------------------------
-	if r := resourcesMap(spec.GetResources()); r != nil {
+	if r, err := specprojection.KubernetesValue(spec.GetResources()); err != nil {
+		return nil, errors.Wrap(err, "render spec resources")
+	} else if r != nil {
 		values["resources"] = r
 	}
 	if len(spec.GetNodeSelector()) > 0 {
 		values["nodeSelector"] = stringMapToInterface(spec.GetNodeSelector())
 	}
-	if len(spec.GetTolerations()) > 0 {
-		values["tolerations"] = tolerationsSlice(spec.GetTolerations())
+	if tolerations, err := specprojection.KubernetesValues(spec.GetTolerations()); err != nil {
+		return nil, errors.Wrap(err, "render tolerations")
+	} else if len(tolerations) > 0 {
+		values["tolerations"] = tolerations
 	}
 	if spec.GetPriorityClassName() != "" {
 		values["priorityClassName"] = spec.GetPriorityClassName()
@@ -281,7 +286,9 @@ func applyProvider(locals *Locals, values map[string]interface{}) error {
 			}
 			webhook["env"] = webhookEnv
 		}
-		if r := resourcesMap(wh.GetResources()); r != nil {
+		if r, err := specprojection.KubernetesValue(wh.GetResources()); err != nil {
+			return errors.Wrap(err, "render webhook resources")
+		} else if r != nil {
 			webhook["resources"] = r
 		}
 		values["provider"] = map[string]interface{}{"name": "webhook", "webhook": webhook}

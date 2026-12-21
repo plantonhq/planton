@@ -3,8 +3,8 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1;
 
 import "buf/validate/validate.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -22,7 +22,7 @@ import "shared/options/options.proto";
  * access path when sandboxes run under gVisor or Kata, where port-forward
  * does not work.
  *
- * DISTRIBUTION AND VERSION: the modules install agent-sandbox v1.0.7 from
+ * DISTRIBUTION AND VERSION: the modules install agent-sandbox v1.0.15 from
  * upstream's own release manifest (`sandbox.yaml`, or
  * `sandbox-with-extensions.yaml` when extensions are on) and the router from
  * upstream's deployment files at the same tag, and apply the typed settings
@@ -134,8 +134,8 @@ message KubernetesAgentSandboxControllerSpec {
    * (the controller and the router, both published on registry.k8s.io) -
    * the air-gap and private-mirror path. Each image keeps its path and tag,
    * so "mirror.example.com/k8s" pulls
-   * registry.k8s.io/agent-sandbox/agent-sandbox-controller:v1.0.7 as
-   * mirror.example.com/k8s/agent-sandbox/agent-sandbox-controller:v1.0.7.
+   * registry.k8s.io/agent-sandbox/agent-sandbox-controller:v1.0.15 as
+   * mirror.example.com/k8s/agent-sandbox/agent-sandbox-controller:v1.0.15.
    * An image override on the controller or router wins over this for that
    * image. Sandbox images are your own and never move. Empty =
    * registry.k8s.io.
@@ -332,7 +332,8 @@ message KubernetesAgentSandboxControllerWarmPoolSettings {
    * How long a pool member may stay not Ready, counted from when its pod was
    * scheduled, before the controller replaces it, or holds it when its pod
    * cannot be scheduled (Go duration). Raise it for images that take long to
-   * initialize.
+   * initialize. A pool's own `readinessGracePeriodSeconds`
+   * (KubernetesAgentSandboxWarmPool) overrides it for that pool.
    */
   optional string readiness_grace_period = 5 [
     (dev.planton.shared.options.default) = "5m",
@@ -401,10 +402,12 @@ message KubernetesAgentSandboxControllerManager {
   ];
 
   /**
-   * Resources for the controller container. Empty = none set (upstream's
-   * manifest sets none); set requests on clusters with resource quotas.
+   * Resource requests and limits for the controller container: cpu, memory,
+   * or any resource Kubernetes takes (e.g. ephemeral-storage). Empty = none
+   * set (upstream's manifest sets none); set requests on clusters with
+   * resource quotas.
    */
-  dev.planton.kubernetes.ContainerResources resources = 3;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 3;
 
   /**
    * Node selector for the controller pods.
@@ -414,7 +417,7 @@ message KubernetesAgentSandboxControllerManager {
   /**
    * Tolerations for the controller pods.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 5;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 5;
 
   /**
    * Leader election among controller pods.
@@ -474,6 +477,24 @@ message KubernetesAgentSandboxControllerManager {
    * Log format and verbosity. Empty = JSON at info level.
    */
   KubernetesAgentSandboxControllerLogging logging = 14;
+
+  /**
+   * Namespaces whose sandboxes, templates, warm pools and claims the
+   * controller runs. Empty = every namespace. Set it to run sandboxes only
+   * in the namespaces named, for example to keep one team's controller out
+   * of the rest of a shared cluster; an object in any other namespace is
+   * never acted on. The controller's permissions stay cluster-wide (they are
+   * upstream's), so this narrows what it does, not what it may do.
+   */
+  repeated string watch_namespaces = 15 [(buf.validate.field).repeated = {
+    unique: true
+    items: {
+      string: {
+        max_len: 63
+        pattern: "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+      }
+    }
+  }];
 
   option (buf.validate.message).cel = {
     id: "controller.replicas_need_leader_election"
@@ -853,10 +874,11 @@ message KubernetesAgentSandboxControllerRouter {
   ];
 
   /**
-   * Resources for the router container. Empty = upstream's: requests 250m
-   * CPU and 256Mi memory, limits 2 CPU and 1Gi.
+   * Resource requests and limits for the router container: cpu, memory, or
+   * any resource Kubernetes takes (e.g. ephemeral-storage). Empty =
+   * upstream's: requests 250m CPU and 256Mi memory, limits 2 CPU and 1Gi.
    */
-  dev.planton.kubernetes.ContainerResources resources = 4;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 4;
 
   /**
    * Node selector for the router pods.
@@ -866,7 +888,7 @@ message KubernetesAgentSandboxControllerRouter {
   /**
    * Tolerations for the router pods.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 6;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 6;
 
   /**
    * Router pods that must stay up during voluntary disruptions such as node
@@ -1283,6 +1305,14 @@ message KubernetesAgentSandboxControllerRouterTls {
   }];
 
   /**
+   * Serve the router's /metrics endpoint over TLS too, with the same
+   * certificate. Scrapers must then use HTTPS and trust the certificate; the
+   * router's pods are annotated `prometheus.io/scheme: https` for scrapers
+   * that read the annotations.
+   */
+  bool metrics_enabled = 9;
+
+  /**
    * A client-certificate verification policy.
    */
   enum MtlsMode {
@@ -1309,8 +1339,9 @@ message KubernetesAgentSandboxControllerRouterTls {
  */
 message KubernetesAgentSandboxControllerRouterProxy {
   /**
-   * Total time budget for proxying one request (Go duration). Long-running
-   * requests and streams need more.
+   * Total time budget for proxying one plain HTTP request (Go duration).
+   * Long-running requests and streams need more. gRPC calls are bounded by
+   * grpc_timeout instead.
    */
   optional string timeout = 1 [
     (dev.planton.shared.options.default) = "180s",
@@ -1322,7 +1353,8 @@ message KubernetesAgentSandboxControllerRouterProxy {
   ];
 
   /**
-   * Longest wait for a sandbox's response headers (Go duration).
+   * Longest wait for a sandbox's response headers to a plain HTTP request
+   * (Go duration). gRPC calls use their own deadline instead.
    */
   optional string response_header_timeout = 2 [
     (dev.planton.shared.options.default) = "30s",
@@ -1409,6 +1441,65 @@ message KubernetesAgentSandboxControllerRouterProxy {
       expression: "this.matches('^([0-9]+(\\\\.[0-9]+)?(ns|us|ms|s|m|h))+$')"
     }
   ];
+
+  /**
+   * Longest total time for one gRPC call through the router, authorization
+   * included (Go duration). "0s" = no cap from the router; the caller's own
+   * deadline still applies.
+   */
+  optional string grpc_timeout = 10 [
+    (dev.planton.shared.options.default) = "0s",
+    (buf.validate.field).cel = {
+      id: "proxy_grpc_timeout_format"
+      message: "proxy.grpc_timeout must be a Go duration such as \"5m\" (\"0s\" leaves gRPC calls uncapped)"
+      expression: "this.matches('^([0-9]+(\\\\.[0-9]+)?(ns|us|ms|s|m|h))+$')"
+    }
+  ];
+
+  /**
+   * Forward a path-routed request with its whole path, prefix included,
+   * instead of stripping <prefix>/<namespace>/<id>/<port>. For a sandbox app
+   * that serves under that base path itself (JupyterLab started with
+   * `--ServerApp.base_url=<prefix>/<namespace>/<id>/<port>/`), so the URLs it
+   * writes into its pages and redirects already carry the prefix. Needs
+   * path_routing_prefix.
+   */
+  bool path_routing_preserve_prefix = 11;
+
+  /**
+   * Keep path-routed responses under the routing prefix: the router rewrites
+   * a sandbox's Set-Cookie paths, and its redirects unless
+   * path_routing_preserve_prefix is on (the app prefixes those itself). Turn
+   * it off only for an app that must see its redirects and cookies
+   * unchanged; an app with no base-path setting then sends browsers outside
+   * the prefix.
+   */
+  optional bool path_routing_rewrite_responses = 12 [(dev.planton.shared.options.default) = "true"];
+
+  /**
+   * Browser origins (scheme://host[:port]) that may call sandboxes through
+   * the router with gRPC-Web. Listed origins get CORS headers, and their
+   * preflight requests are answered by the router. Same-origin pages are
+   * always allowed. Empty = same-origin only: the router still forwards a
+   * cross-origin call, but the browser blocks the answer. Other HTTP
+   * traffic and non-browser clients are unaffected.
+   */
+  repeated string grpc_web_allowed_origins = 13 [(buf.validate.field).repeated = {
+    unique: true
+    items: {
+      cel: {
+        id: "grpc_web_allowed_origins_format"
+        message: "each gRPC-Web origin must be scheme://host[:port], such as \"https://app.example.com\", with no path, query or fragment"
+        expression: "this.matches('^[a-z][a-z0-9+.-]*://[^/?#\\\\s@]+$')"
+      }
+    }
+  }];
+
+  option (buf.validate.message).cel = {
+    id: "proxy.preserve_prefix_needs_path_routing"
+    message: "proxy.path_routing_preserve_prefix needs proxy.path_routing_prefix: only a path-routed request has a prefix to keep"
+    expression: "!this.path_routing_preserve_prefix || this.path_routing_prefix != ''"
+  };
 }
 
 /**
@@ -1549,10 +1640,13 @@ message KubernetesAgentSandboxControllerRouterNetworkPolicy {
   ];
 
   /**
-   * Ports the router may open to sandboxes. A sandbox serving on any other
-   * port is unreachable through the router behind this policy, so list every
-   * port your sandboxes serve. Empty = 8888, upstream's default sandbox
-   * port.
+   * Ports the router may open to sandboxes. The policy only ever lets the
+   * router reach sandbox pods (pods carrying the controller's
+   * `agents.x-k8s.io/sandbox-name-hash` label), in any namespace. Empty =
+   * every port, upstream's choice, because a caller picks the port per
+   * request (`X-Sandbox-Port`, 8888 by default; sandboxd's gRPC serves on
+   * 9090). List ports to narrow it further; a sandbox serving on any other
+   * port is then unreachable through the router.
    */
   repeated int32 sandbox_ports = 4 [(buf.validate.field).repeated = {
     unique: true

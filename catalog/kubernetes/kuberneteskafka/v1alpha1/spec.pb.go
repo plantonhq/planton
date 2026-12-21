@@ -363,16 +363,18 @@ type KubernetesKafkaNodePool struct {
 	// storage is the default and the only production-sane choice.
 	Storage *KubernetesKafkaStorage `protobuf:"bytes,4,opt,name=storage,proto3" json:"storage,omitempty"`
 	// *
-	// CPU/memory for each node in the pool. Empty = no requests/limits
+	// Resource requests and limits for each node in the pool: cpu,
+	// memory, or any resource Kubernetes takes (e.g.
+	// ephemeral-storage). Empty = no requests/limits
 	// (fine for kind/dev; always set for production — the JVM heap
 	// default derives from the memory limit).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,5,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,5,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Node selector for this pool's pods.
 	NodeSelector map[string]string `protobuf:"bytes,6,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for this pool's pods.
-	Tolerations   []*kubernetes.WorkloadToleration `protobuf:"bytes,7,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations   []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,7,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -435,7 +437,7 @@ func (x *KubernetesKafkaNodePool) GetStorage() *KubernetesKafkaStorage {
 	return nil
 }
 
-func (x *KubernetesKafkaNodePool) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesKafkaNodePool) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -449,7 +451,7 @@ func (x *KubernetesKafkaNodePool) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesKafkaNodePool) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesKafkaNodePool) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -1506,7 +1508,7 @@ type KubernetesKafkaCruiseControl struct {
 	Config map[string]string `protobuf:"bytes,2,rep,name=config,proto3" json:"config,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Cruise Control container resources.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Automatic rebalancing on pool scale events: "add-brokers"
 	// rebalances onto newly added brokers, "remove-brokers" drains
@@ -1561,7 +1563,7 @@ func (x *KubernetesKafkaCruiseControl) GetConfig() map[string]string {
 	return nil
 }
 
-func (x *KubernetesKafkaCruiseControl) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesKafkaCruiseControl) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1591,7 +1593,7 @@ type KubernetesKafkaExporter struct {
 	TopicRegex string `protobuf:"bytes,3,opt,name=topic_regex,json=topicRegex,proto3" json:"topic_regex,omitempty"`
 	// *
 	// Exporter container resources.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1647,7 +1649,7 @@ func (x *KubernetesKafkaExporter) GetTopicRegex() string {
 	return ""
 }
 
-func (x *KubernetesKafkaExporter) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesKafkaExporter) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1878,7 +1880,7 @@ var File_catalog_kubernetes_kuberneteskafka_v1alpha1_spec_proto protoreflect.Fil
 
 const file_catalog_kubernetes_kuberneteskafka_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"6catalog/kubernetes/kuberneteskafka/v1alpha1/spec.proto\x12/dev.planton.kubernetes.kuberneteskafka.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x97\x15\n" +
+	"6catalog/kubernetes/kuberneteskafka/v1alpha1/spec.proto\x12/dev.planton.kubernetes.kuberneteskafka.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x97\x15\n" +
 	"\x13KubernetesKafkaSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12#\n" +
@@ -1913,7 +1915,7 @@ const file_catalog_kubernetes_kuberneteskafka_v1alpha1_spec_proto_rawDesc = "" +
 	"\x18maintenance_time_windows\x18\x11 \x03(\tR\x16maintenanceTimeWindows\x1a9\n" +
 	"\vConfigEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xe4\a\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x84\b\n" +
 	"\x17KubernetesKafkaNodePool\x12\xec\x01\n" +
 	"\x04name\x18\x01 \x01(\tB\xd7\x01\xbaH\xd3\x01\xba\x01\xc8\x01\n" +
 	"\x1bspec.node_pools.name.format\x12xpool name must be a lowercase DNS-1123 label (lowercase alphanumerics and '-', starting and ending with an alphanumeric)\x1a/this.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?$')\xc8\x01\x01r\x02\x18?R\x04name\x12\xec\x01\n" +
@@ -1922,10 +1924,10 @@ const file_catalog_kubernetes_kuberneteskafka_v1alpha1_spec_proto_rawDesc = "" +
 	"\x1cspec.node_pools.roles.unique\x12#roles must not repeat within a pool\x1a\rthis.unique()\x92\x01\x02\b\x01R\x05roles\x12&\n" +
 	"\breplicas\x18\x03 \x01(\x05B\n" +
 	"\xbaH\a\xc8\x01\x01\x1a\x02(\x01R\breplicas\x12i\n" +
-	"\astorage\x18\x04 \x01(\v2G.dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaStorageB\x06\xbaH\x03\xc8\x01\x01R\astorage\x12H\n" +
-	"\tresources\x18\x05 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12\x7f\n" +
-	"\rnode_selector\x18\x06 \x03(\v2Z.dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaNodePool.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\a \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x1a?\n" +
+	"\astorage\x18\x04 \x01(\v2G.dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaStorageB\x06\xbaH\x03\xc8\x01\x01R\astorage\x12]\n" +
+	"\tresources\x18\x05 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12\x7f\n" +
+	"\rnode_selector\x18\x06 \x03(\v2Z.dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaNodePool.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\a \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xd3\b\n" +
@@ -2044,23 +2046,23 @@ const file_catalog_kubernetes_kuberneteskafka_v1alpha1_spec_proto_rawDesc = "" +
 	"\x16topic_operator_enabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\x14topicOperatorEnabled\x88\x01\x01\x12A\n" +
 	"\x15user_operator_enabled\x18\x02 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x01R\x13userOperatorEnabled\x88\x01\x01B\x19\n" +
 	"\x17_topic_operator_enabledB\x18\n" +
-	"\x16_user_operator_enabled\"\x92\x04\n" +
+	"\x16_user_operator_enabled\"\xa7\x04\n" +
 	"\x1cKubernetesKafkaCruiseControl\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12q\n" +
-	"\x06config\x18\x02 \x03(\v2Y.dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaCruiseControl.ConfigEntryR\x06config\x12H\n" +
-	"\tresources\x18\x03 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12\xdf\x01\n" +
+	"\x06config\x18\x02 \x03(\v2Y.dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaCruiseControl.ConfigEntryR\x06config\x12]\n" +
+	"\tresources\x18\x03 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12\xdf\x01\n" +
 	"\x14auto_rebalance_modes\x18\x04 \x03(\tB\xac\x01\xbaH\xa8\x01\xba\x01\xa4\x01\n" +
 	"-spec.cruise_control.auto_rebalance_modes_enum\x12>each auto-rebalance mode must be add-brokers or remove-brokers\x1a3this.all(m, m in ['add-brokers', 'remove-brokers'])R\x12autoRebalanceModes\x1a9\n" +
 	"\vConfigEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xbf\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xd4\x01\n" +
 	"\x17KubernetesKafkaExporter\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x1f\n" +
 	"\vgroup_regex\x18\x02 \x01(\tR\n" +
 	"groupRegex\x12\x1f\n" +
 	"\vtopic_regex\x18\x03 \x01(\tR\n" +
-	"topicRegex\x12H\n" +
-	"\tresources\x18\x04 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\"2\n" +
+	"topicRegex\x12]\n" +
+	"\tresources\x18\x04 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\"2\n" +
 	"\x16KubernetesKafkaMetrics\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\"\x9a\x01\n" +
 	"\x11KubernetesKafkaCa\x121\n" +
@@ -2116,8 +2118,8 @@ var file_catalog_kubernetes_kuberneteskafka_v1alpha1_spec_proto_goTypes = []any{
 	nil,                                           // 24: dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaListenerBroker.LabelsEntry
 	nil,                                           // 25: dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaCruiseControl.ConfigEntry
 	(*v1.StringValueOrRef)(nil),                   // 26: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),         // 27: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),         // 28: dev.planton.kubernetes.WorkloadToleration
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 27: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 28: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kuberneteskafka_v1alpha1_spec_proto_depIdxs = []int32{
 	26, // 0: dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -2134,9 +2136,9 @@ var file_catalog_kubernetes_kuberneteskafka_v1alpha1_spec_proto_depIdxs = []int3
 	16, // 11: dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaSpec.rack:type_name -> dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaRack
 	17, // 12: dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaSpec.jvm:type_name -> dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaJvm
 	2,  // 13: dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaNodePool.storage:type_name -> dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaStorage
-	27, // 14: dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaNodePool.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	27, // 14: dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaNodePool.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	19, // 15: dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaNodePool.node_selector:type_name -> dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaNodePool.NodeSelectorEntry
-	28, // 16: dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaNodePool.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	28, // 16: dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaNodePool.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	26, // 17: dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaStorage.storage_class:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	3,  // 18: dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaStorage.volumes:type_name -> dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaStorageVolume
 	26, // 19: dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaStorageVolume.storage_class:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -2152,8 +2154,8 @@ var file_catalog_kubernetes_kuberneteskafka_v1alpha1_spec_proto_depIdxs = []int3
 	23, // 29: dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaListenerBroker.annotations:type_name -> dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaListenerBroker.AnnotationsEntry
 	24, // 30: dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaListenerBroker.labels:type_name -> dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaListenerBroker.LabelsEntry
 	25, // 31: dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaCruiseControl.config:type_name -> dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaCruiseControl.ConfigEntry
-	27, // 32: dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaCruiseControl.resources:type_name -> dev.planton.kubernetes.ContainerResources
-	27, // 33: dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaExporter.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	27, // 32: dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaCruiseControl.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	27, // 33: dev.planton.kubernetes.kuberneteskafka.v1alpha1.KubernetesKafkaExporter.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	34, // [34:34] is the sub-list for method output_type
 	34, // [34:34] is the sub-list for method input_type
 	34, // [34:34] is the sub-list for extension type_name

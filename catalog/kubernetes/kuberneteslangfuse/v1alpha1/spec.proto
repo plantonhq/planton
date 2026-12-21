@@ -2992,18 +2992,31 @@ message KubernetesLangfuseWeb {
   ];
 
   /**
-   * CPU and memory. Langfuse recommends 2 CPU and 4 GiB per web pod for
-   * production; the defaults suit evaluation.
+   * Resources (cpu, memory, or any other resource Kubernetes takes).
+   * Langfuse recommends 2 CPU and 4 GiB per web pod for production; the
+   * defaults suit evaluation.
    */
-  dev.planton.kubernetes.ContainerResources resources = 3 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {
-      cpu: "2000m"
-      memory: "4Gi"
-    }
-    requests: {
-      cpu: "250m"
-      memory: "1Gi"
-    }
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 3 [(dev.planton.kubernetes.default_container_resources) = {
+    limits: [
+      {
+        key: "cpu"
+        value: "2000m"
+      },
+      {
+        key: "memory"
+        value: "4Gi"
+      }
+    ]
+    requests: [
+      {
+        key: "cpu"
+        value: "250m"
+      },
+      {
+        key: "memory"
+        value: "1Gi"
+      }
+    ]
   }];
 
   /**
@@ -3078,18 +3091,31 @@ message KubernetesLangfuseWorker {
   ];
 
   /**
-   * CPU and memory. Langfuse recommends 2 CPU and 4 GiB per worker for
-   * production; the defaults suit evaluation.
+   * Resources (cpu, memory, or any other resource Kubernetes takes).
+   * Langfuse recommends 2 CPU and 4 GiB per worker for production; the
+   * defaults suit evaluation.
    */
-  dev.planton.kubernetes.ContainerResources resources = 3 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {
-      cpu: "2000m"
-      memory: "4Gi"
-    }
-    requests: {
-      cpu: "250m"
-      memory: "1Gi"
-    }
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 3 [(dev.planton.kubernetes.default_container_resources) = {
+    limits: [
+      {
+        key: "cpu"
+        value: "2000m"
+      },
+      {
+        key: "memory"
+        value: "4Gi"
+      }
+    ]
+    requests: [
+      {
+        key: "cpu"
+        value: "250m"
+      },
+      {
+        key: "memory"
+        value: "1Gi"
+      }
+    ]
   }];
 
   /**
@@ -3357,14 +3383,16 @@ message KubernetesLangfuseVpa {
   repeated string controlled_resources = 1;
 
   /**
-   * Upper bounds for recommendations.
+   * Upper bounds for recommendations, by resource name ("cpu", "memory"),
+   * each a Kubernetes quantity: the VPA never recommends more.
    */
-  dev.planton.kubernetes.CpuMemory max_allowed = 2;
+  map<string, string> max_allowed = 2 [(buf.validate.field).map.values.string.pattern = "^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$"];
 
   /**
-   * Lower bounds for recommendations.
+   * Lower bounds for recommendations, by resource name ("cpu", "memory"),
+   * each a Kubernetes quantity: the VPA never recommends less.
    */
-  dev.planton.kubernetes.CpuMemory min_allowed = 3;
+  map<string, string> min_allowed = 3 [(buf.validate.field).map.values.string.pattern = "^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$"];
 
   /**
    * How recommendations are applied: Off, Initial, Recreate or Auto.

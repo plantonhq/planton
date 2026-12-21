@@ -151,7 +151,7 @@ spec:
 | `spec.audit.fromCache` | `bool` |  |  |  |
 | `spec.audit.matchKindOnly` | `bool` |  |  |  |
 | `spec.audit.chunkSize` | `int32` |  | `500` |  |
-| `spec.audit.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.audit.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.exemptNamespaces` | `[]string` |  |  |  |
 | `spec.exemptNamespacePrefixes` | `[]string` |  |  |  |
 | `spec.engine` | `KubernetesGatekeeperEngine` |  |  |  |
@@ -161,10 +161,10 @@ spec:
 | `spec.engine.disabledBuiltins` | `[]string` |  |  |  |
 | `spec.engine.logDenies` | `bool` |  |  |  |
 | `spec.engine.logLevel` | `string` |  |  |  |
-| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.scheduling` | `KubernetesGatekeeperScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.externalCert` | `KubernetesGatekeeperExternalCert` |  |  |  |
 | `spec.externalCert.secretName` | `string \| valueFrom` | yes |  | KubernetesCertificate (`spec.secret_name`) |
 | `spec.hooks` | `KubernetesGatekeeperHooks` |  |  |  |
@@ -385,12 +385,13 @@ disables chunking.
 
 ### spec.audit.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the audit container. Empty = the chart
-defaults (512Mi memory limit, 100m CPU request).
+Resource requests and limits for the audit container: cpu,
+memory, or any resource Kubernetes takes (e.g. ephemeral-storage).
+Empty = the chart defaults (512Mi memory limit, 100m CPU request).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.exemptNamespaces
 
@@ -476,13 +477,14 @@ Log level. Empty = "INFO" (the chart default).
 
 ### spec.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the webhook controller-manager containers.
-Empty = the chart defaults (512Mi memory limit, 100m CPU
-request).
+Resource requests and limits for the webhook controller-manager
+containers: cpu, memory, or any resource Kubernetes takes (e.g.
+ephemeral-storage). Empty = the chart defaults (512Mi memory
+limit, 100m CPU request).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.scheduling
 
@@ -502,11 +504,13 @@ Empty = the chart default (kubernetes.io/os: linux).
 
 ### spec.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the controller-manager and audit pods.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.externalCert
 

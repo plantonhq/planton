@@ -147,10 +147,10 @@ type KubernetesFlinkOperatorSpec struct {
 	// uninstall so running jobs never lose their identity.
 	JobServiceAccount *string `protobuf:"bytes,8,opt,name=job_service_account,json=jobServiceAccount,proto3,oneof" json:"job_service_account,omitempty"`
 	// *
-	// CPU and memory for the operator container. Empty = the chart
+	// Resources for the operator container. Empty = the chart
 	// defaults. The operator is a JVM — production installs typically
 	// set requests explicitly.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,9,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,9,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Registry that replaces the registry part of the operator image
 	// (`ghcr.io/apache/flink-kubernetes-operator`) — the
@@ -262,7 +262,7 @@ func (x *KubernetesFlinkOperatorSpec) GetJobServiceAccount() string {
 	return ""
 }
 
-func (x *KubernetesFlinkOperatorSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesFlinkOperatorSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -306,7 +306,7 @@ type KubernetesFlinkOperatorScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the operator pods.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Priority class name for the operator pods.
 	PriorityClassName string `protobuf:"bytes,3,opt,name=priority_class_name,json=priorityClassName,proto3" json:"priority_class_name,omitempty"`
@@ -351,7 +351,7 @@ func (x *KubernetesFlinkOperatorScheduling) GetNodeSelector() map[string]string 
 	return nil
 }
 
-func (x *KubernetesFlinkOperatorScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesFlinkOperatorScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -369,7 +369,7 @@ var File_catalog_kubernetes_kubernetesflinkoperator_v1alpha1_spec_proto protoref
 
 const file_catalog_kubernetes_kubernetesflinkoperator_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	">catalog/kubernetes/kubernetesflinkoperator/v1alpha1/spec.proto\x127dev.planton.kubernetes.kubernetesflinkoperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xe6\b\n" +
+	">catalog/kubernetes/kubernetesflinkoperator/v1alpha1/spec.proto\x127dev.planton.kubernetes.kubernetesflinkoperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xfb\b\n" +
 	"\x1bKubernetesFlinkOperatorSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
@@ -379,8 +379,8 @@ const file_catalog_kubernetes_kubernetesflinkoperator_v1alpha1_spec_proto_rawDes
 	"\x0fwebhook_enabled\x18\x05 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x01R\x0ewebhookEnabled\x88\x01\x01\x12-\n" +
 	"\breplicas\x18\x06 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x02R\breplicas\x88\x01\x01\x12\x91\x01\n" +
 	"\x0foperator_config\x18\a \x03(\v2h.dev.planton.kubernetes.kubernetesflinkoperator.v1alpha1.KubernetesFlinkOperatorSpec.OperatorConfigEntryR\x0eoperatorConfig\x12>\n" +
-	"\x13job_service_account\x18\b \x01(\tB\t\x8a\xa6\x1d\x05flinkH\x03R\x11jobServiceAccount\x88\x01\x01\x12H\n" +
-	"\tresources\x18\t \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12%\n" +
+	"\x13job_service_account\x18\b \x01(\tB\t\x8a\xa6\x1d\x05flinkH\x03R\x11jobServiceAccount\x88\x01\x01\x12]\n" +
+	"\tresources\x18\t \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12%\n" +
 	"\x0eimage_registry\x18\n" +
 	" \x01(\tR\rimageRegistry\x12x\n" +
 	"\x12image_pull_secrets\x18\v \x03(\tBJ\xaa\xa6\x1dFNames of existing image-pull Secrets (references), not secret materialR\x10imagePullSecrets\x12z\n" +
@@ -395,10 +395,10 @@ const file_catalog_kubernetes_kubernetesflinkoperator_v1alpha1_spec_proto_rawDes
 	"\x0e_chart_versionB\x12\n" +
 	"\x10_webhook_enabledB\v\n" +
 	"\t_replicasB\x16\n" +
-	"\x14_job_service_account\"\xf6\x02\n" +
+	"\x14_job_service_account\"\x81\x03\n" +
 	"!KubernetesFlinkOperatorScheduling\x12\x91\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2l.dev.planton.kubernetes.kubernetesflinkoperator.v1alpha1.KubernetesFlinkOperatorScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12.\n" +
+	"\rnode_selector\x18\x01 \x03(\v2l.dev.planton.kubernetes.kubernetesflinkoperator.v1alpha1.KubernetesFlinkOperatorScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12.\n" +
 	"\x13priority_class_name\x18\x03 \x01(\tR\x11priorityClassName\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -421,19 +421,19 @@ var file_catalog_kubernetes_kubernetesflinkoperator_v1alpha1_spec_proto_msgTypes
 var file_catalog_kubernetes_kubernetesflinkoperator_v1alpha1_spec_proto_goTypes = []any{
 	(*KubernetesFlinkOperatorSpec)(nil),       // 0: dev.planton.kubernetes.kubernetesflinkoperator.v1alpha1.KubernetesFlinkOperatorSpec
 	(*KubernetesFlinkOperatorScheduling)(nil), // 1: dev.planton.kubernetes.kubernetesflinkoperator.v1alpha1.KubernetesFlinkOperatorScheduling
-	nil,                                   // 2: dev.planton.kubernetes.kubernetesflinkoperator.v1alpha1.KubernetesFlinkOperatorSpec.OperatorConfigEntry
-	nil,                                   // 3: dev.planton.kubernetes.kubernetesflinkoperator.v1alpha1.KubernetesFlinkOperatorScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),           // 4: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil), // 5: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil), // 6: dev.planton.kubernetes.WorkloadToleration
+	nil,                         // 2: dev.planton.kubernetes.kubernetesflinkoperator.v1alpha1.KubernetesFlinkOperatorSpec.OperatorConfigEntry
+	nil,                         // 3: dev.planton.kubernetes.kubernetesflinkoperator.v1alpha1.KubernetesFlinkOperatorScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil), // 4: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 5: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 6: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesflinkoperator_v1alpha1_spec_proto_depIdxs = []int32{
 	4, // 0: dev.planton.kubernetes.kubernetesflinkoperator.v1alpha1.KubernetesFlinkOperatorSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	2, // 1: dev.planton.kubernetes.kubernetesflinkoperator.v1alpha1.KubernetesFlinkOperatorSpec.operator_config:type_name -> dev.planton.kubernetes.kubernetesflinkoperator.v1alpha1.KubernetesFlinkOperatorSpec.OperatorConfigEntry
-	5, // 2: dev.planton.kubernetes.kubernetesflinkoperator.v1alpha1.KubernetesFlinkOperatorSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	5, // 2: dev.planton.kubernetes.kubernetesflinkoperator.v1alpha1.KubernetesFlinkOperatorSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	1, // 3: dev.planton.kubernetes.kubernetesflinkoperator.v1alpha1.KubernetesFlinkOperatorSpec.scheduling:type_name -> dev.planton.kubernetes.kubernetesflinkoperator.v1alpha1.KubernetesFlinkOperatorScheduling
 	3, // 4: dev.planton.kubernetes.kubernetesflinkoperator.v1alpha1.KubernetesFlinkOperatorScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesflinkoperator.v1alpha1.KubernetesFlinkOperatorScheduling.NodeSelectorEntry
-	6, // 5: dev.planton.kubernetes.kubernetesflinkoperator.v1alpha1.KubernetesFlinkOperatorScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	6, // 5: dev.planton.kubernetes.kubernetesflinkoperator.v1alpha1.KubernetesFlinkOperatorScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	6, // [6:6] is the sub-list for method output_type
 	6, // [6:6] is the sub-list for method input_type
 	6, // [6:6] is the sub-list for extension type_name

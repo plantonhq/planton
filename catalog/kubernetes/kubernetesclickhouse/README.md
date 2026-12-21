@@ -140,7 +140,7 @@ every real client.
   by the upstream CRD because it becomes a segment of every generated
   child name; keep `metadata.name` within 48 characters with the
   default
-- **`spec.resources`**: CPU/memory per host — ClickHouse is
+- **`spec.resources`**: requests and limits per host, by any resource name Kubernetes takes (cpu, memory, ephemeral-storage, ...) — ClickHouse is
   memory-hungry under analytical load; give production hosts at
   least 4Gi
 - **`spec.storage_class` / `spec.log_disk_size`**: the data volumes'

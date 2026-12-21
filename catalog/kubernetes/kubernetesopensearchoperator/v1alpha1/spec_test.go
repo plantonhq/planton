@@ -10,6 +10,7 @@ import (
 	"github.com/plantonhq/planton/shared"
 	"github.com/plantonhq/planton/shared/catalogkind"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestKubernetesOpenSearchOperator(t *testing.T) {
@@ -97,13 +98,13 @@ var _ = ginkgo.Describe("KubernetesOpenSearchOperator Validation Tests", func() 
 			input.Spec.ParallelRecoveryEnabled = boolPtr(false)
 			input.Spec.PprofEndpointsEnabled = true
 			input.Spec.KubeRbacProxyEnabled = boolPtr(false)
-			input.Spec.Resources = &kubernetes.ContainerResources{
-				Requests: &kubernetes.CpuMemory{Cpu: "100m", Memory: "350Mi"},
-				Limits:   &kubernetes.CpuMemory{Cpu: "200m", Memory: "500Mi"},
+			input.Spec.Resources = &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+				Requests: map[string]string{"cpu": "100m", "memory": "350Mi"},
+				Limits:   map[string]string{"cpu": "200m", "memory": "500Mi"},
 			}
 			input.Spec.NodeSelector = map[string]string{"kubernetes.io/os": "linux"}
-			input.Spec.Tolerations = []*kubernetes.WorkloadToleration{
-				{Key: "dedicated", Operator: "Equal", Value: "search", Effect: "NoSchedule"},
+			input.Spec.Tolerations = []*kubernetes.KubernetesCoreV1ApiToleration{
+				{Key: "dedicated", Operator: proto.String("Equal"), Value: "search", Effect: proto.String("NoSchedule")},
 			}
 			input.Spec.ImagePullSecrets = []string{"mirror-pull"}
 			input.Spec.Image = &KubernetesOpenSearchOperatorImage{

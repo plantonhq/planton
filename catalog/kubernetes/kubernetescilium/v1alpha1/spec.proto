@@ -3,7 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetescilium.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -191,7 +191,7 @@ message KubernetesCiliumSpec {
    * Agent (cilium DaemonSet) container resources. Empty = chart defaults
    * (no requests/limits — size deliberately for production).
    */
-  dev.planton.kubernetes.ContainerResources agent_resources = 18;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements agent_resources = 18;
 
   /**
    * Cilium's own Prometheus telemetry (agent + operator metrics and
@@ -544,7 +544,7 @@ message KubernetesCiliumOperator {
   /**
    * Operator container resources. Empty = chart defaults.
    */
-  dev.planton.kubernetes.ContainerResources resources = 2;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 2;
 }
 
 /**

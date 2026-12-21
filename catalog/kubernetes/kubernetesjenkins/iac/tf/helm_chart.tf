@@ -14,26 +14,19 @@ resource "helm_release" "jenkins" {
       merge(
         {
           "fullnameOverride" = local.resource_id,
-          "controller" = {
-            "image" = {
-              "tag" = "latest" # Or your chosen tag
-            },
-            "admin" = {
-              "existingSecret" = local.admin_credentials_secret_name,
-              "passwordKey"    = local.jenkins_admin_password_secret_key
-            },
-            "resources" = {
-              # CPU/memory from your container_resources
-              "limits" = {
-                "cpu"    = var.spec.container_resources.limits.cpu
-                "memory" = var.spec.container_resources.limits.memory
+          "controller" = merge(
+            {
+              "image" = {
+                "tag" = "latest" # Or your chosen tag
               },
-              "requests" = {
-                "cpu"    = var.spec.container_resources.requests.cpu
-                "memory" = var.spec.container_resources.requests.memory
+              "admin" = {
+                "existingSecret" = local.admin_credentials_secret_name,
+                "passwordKey"    = local.jenkins_admin_password_secret_key
               }
-            }
-          }
+            },
+            # Kubernetes' own ResourceRequirements from container_resources
+            try(length(local.container_resources), 0) > 0 ? { "resources" = local.container_resources } : {}
+          )
         },
         # Merge any user-provided overrides
         var.spec.helm_values != null ? var.spec.helm_values : {}

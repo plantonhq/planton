@@ -2,9 +2,14 @@ syntax = "proto3";
 
 package dev.planton.kubernetes;
 
-import "catalog/kubernetes/kubernetes.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "google/protobuf/descriptor.proto";
 
 extend google.protobuf.FieldOptions {
-  dev.planton.kubernetes.ContainerResources default_container_resources = 599991;
+  // The size a resources field's modules apply when a manifest leaves it
+  // unset, in Kubernetes' own ResourceRequirements shape (limits and requests
+  // keyed by resource name). Read by the capacity estimator, so a footprint
+  // states what the modules deploy, and by the console, which shows it on
+  // the field before anything is set.
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements default_container_resources = 599991;
 }

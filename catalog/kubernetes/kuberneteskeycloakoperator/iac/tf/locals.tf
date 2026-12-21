@@ -158,28 +158,16 @@ locals {
   # the bundle's quay.io/keycloak/keycloak at the pin.
   default_keycloak_image = try(var.spec.default_keycloak_image, "")
 
-  # Operator container resources; null keeps the bundle's own values
+  # Operator container resources: Kubernetes' own ResourceRequirements,
+  # passed through as the tfvars hand them over (every resource name the
+  # user sets reaches the container). Null keeps the bundle's own values
   # (requests 300m/450Mi, limits 700m/450Mi — identical to the spec's
   # proto defaults, so an unset spec drifts nothing). Pulumi twin:
-  # resourcesMap. The inner prune can leave an EMPTY object when the
-  # converter emits a present-but-empty resources block — normalized
-  # back to null so `resources: {}` never strips upstream's values
-  # (Pulumi's resourcesMap returns nil on the same input).
+  # specprojection.KubernetesValue. A present-but-empty resources block
+  # normalizes to null so `resources: {}` never strips upstream's values
+  # (KubernetesValue returns nil on the same input).
   operator_resources_raw = try(var.spec.resources, null) == null ? null : {
-    for k, v in {
-      requests = try(var.spec.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.resources.requests.cpu
-          memory = var.spec.resources.requests.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-      limits = try(var.spec.resources.limits, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.resources.limits.cpu
-          memory = var.spec.resources.limits.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-    } : k => v if v != null && length(v) > 0
+    for k, v in var.spec.resources : k => v if v != null && length(v) > 0
   }
   operator_resources = local.operator_resources_raw == null ? null : (length(local.operator_resources_raw) > 0 ? local.operator_resources_raw : null)
 
@@ -187,13 +175,7 @@ locals {
   node_selector = try(var.spec.scheduling.node_selector, {})
 
   pod_tolerations = [
-    for t in try(var.spec.scheduling.tolerations, []) : { for k, v in {
-      key               = t.key != "" ? t.key : null
-      operator          = t.operator != "" ? t.operator : null
-      value             = t.value != "" ? t.value : null
-      effect            = t.effect != "" ? t.effect : null
-      tolerationSeconds = t.toleration_seconds
-    } : k => v if v != null }
+    for t in try(var.spec.scheduling.tolerations, []) : { for k, v in t : k => v if v != null && v != "" }
   ]
 
   pod_spec_overrides = merge(

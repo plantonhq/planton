@@ -4,8 +4,8 @@ import (
 	"fmt"
 
 	"github.com/pkg/errors"
-	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
 	kubernetesargocdv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesargocd/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -81,8 +81,10 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if len(sched.GetNodeSelector()) > 0 {
 			global["nodeSelector"] = stringMapToInterface(sched.GetNodeSelector())
 		}
-		if len(sched.GetTolerations()) > 0 {
-			global["tolerations"] = tolerationsSlice(sched.GetTolerations())
+		if tolerations, err := specprojection.KubernetesValues(sched.GetTolerations()); err != nil {
+			return nil, errors.Wrap(err, "render tolerations")
+		} else if len(tolerations) > 0 {
+			global["tolerations"] = tolerations
 		}
 		if sched.GetPriorityClassName() != "" {
 			global["priorityClassName"] = sched.GetPriorityClassName()
@@ -200,7 +202,9 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if c.Replicas != nil {
 			controller["replicas"] = int(c.GetReplicas())
 		}
-		if resources := resourcesBlock(c.GetResources()); resources != nil {
+		if resources, err := specprojection.KubernetesValue(c.GetResources()); err != nil {
+			return nil, errors.Wrap(err, "render c resources")
+		} else if resources != nil {
 			controller["resources"] = resources
 		}
 	}
@@ -218,7 +222,9 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		} else if s.Replicas != nil {
 			server["replicas"] = int(s.GetReplicas())
 		}
-		if resources := resourcesBlock(s.GetResources()); resources != nil {
+		if resources, err := specprojection.KubernetesValue(s.GetResources()); err != nil {
+			return nil, errors.Wrap(err, "render s resources")
+		} else if resources != nil {
 			server["resources"] = resources
 		}
 	}
@@ -235,7 +241,9 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		} else if rs.Replicas != nil {
 			repoServer["replicas"] = int(rs.GetReplicas())
 		}
-		if resources := resourcesBlock(rs.GetResources()); resources != nil {
+		if resources, err := specprojection.KubernetesValue(rs.GetResources()); err != nil {
+			return nil, errors.Wrap(err, "render rs resources")
+		} else if resources != nil {
 			repoServer["resources"] = resources
 		}
 	}
@@ -250,7 +258,9 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if as.Replicas != nil {
 			applicationSet["replicas"] = int(as.GetReplicas())
 		}
-		if resources := resourcesBlock(as.GetResources()); resources != nil {
+		if resources, err := specprojection.KubernetesValue(as.GetResources()); err != nil {
+			return nil, errors.Wrap(err, "render as resources")
+		} else if resources != nil {
 			applicationSet["resources"] = resources
 		}
 	}
@@ -262,20 +272,25 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	// The toggleable components ({enabled, resources}); notifications and
 	// dex also carry the metrics pair (the commit server has no
 	// serviceMonitor toggle at the pin).
-	if block := toggleableBlock(spec.GetNotifications()); true {
-		mergeInto(block, metricsBlock)
-		if len(block) > 0 {
-			values["notifications"] = block
+	for _, t := range []struct {
+		key       string
+		component *kubernetesargocdv1alpha1.KubernetesArgocdToggleableComponent
+		metrics   bool
+	}{
+		{"notifications", spec.GetNotifications(), true},
+		{"dex", spec.GetDex(), true},
+		{"commitServer", spec.GetCommitServer(), false},
+	} {
+		block, err := toggleableBlock(t.component)
+		if err != nil {
+			return nil, errors.Wrapf(err, "render %s", t.key)
 		}
-	}
-	if block := toggleableBlock(spec.GetDex()); true {
-		mergeInto(block, metricsBlock)
-		if len(block) > 0 {
-			values["dex"] = block
+		if t.metrics {
+			mergeInto(block, metricsBlock)
 		}
-	}
-	if block := toggleableBlock(spec.GetCommitServer()); len(block) > 0 {
-		values["commitServer"] = block
+		if len(block) > 0 {
+			values[t.key] = block
+		}
 	}
 
 	// ---- the redis arm ----------------------------------------------------------
@@ -287,7 +302,9 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	if redis := spec.GetRedis(); redis != nil {
 		switch arm := redis.GetArm().(type) {
 		case *kubernetesargocdv1alpha1.KubernetesArgocdRedis_Bundled:
-			if resources := resourcesBlock(arm.Bundled.GetResources()); resources != nil {
+			if resources, err := specprojection.KubernetesValue(arm.Bundled.GetResources()); err != nil {
+				return nil, errors.Wrap(err, "render arm bundled resources")
+			} else if resources != nil {
 				values["redis"] = map[string]interface{}{"resources": resources}
 			}
 		case *kubernetesargocdv1alpha1.KubernetesArgocdRedis_Ha:
@@ -330,37 +347,4 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	values["fullnameOverride"] = locals.ReleaseName
 
 	return values, nil
-}
-
-// resourcesBlock renders a ContainerResources into the chart's resources
-// shape (nil when nothing is declared).
-func resourcesBlock(r *kubernetesprovider.ContainerResources) map[string]interface{} {
-	if r == nil {
-		return nil
-	}
-	resources := map[string]interface{}{}
-	if q := r.GetRequests(); q != nil && (q.GetCpu() != "" || q.GetMemory() != "") {
-		requests := map[string]interface{}{}
-		if q.GetCpu() != "" {
-			requests["cpu"] = q.GetCpu()
-		}
-		if q.GetMemory() != "" {
-			requests["memory"] = q.GetMemory()
-		}
-		resources["requests"] = requests
-	}
-	if l := r.GetLimits(); l != nil && (l.GetCpu() != "" || l.GetMemory() != "") {
-		limits := map[string]interface{}{}
-		if l.GetCpu() != "" {
-			limits["cpu"] = l.GetCpu()
-		}
-		if l.GetMemory() != "" {
-			limits["memory"] = l.GetMemory()
-		}
-		resources["limits"] = limits
-	}
-	if len(resources) == 0 {
-		return nil
-	}
-	return resources
 }

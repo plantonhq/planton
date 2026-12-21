@@ -708,10 +708,11 @@ func (x *KubernetesLocustSecretEnv) GetKeys() []string {
 type KubernetesLocustMaster struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
-	// CPU/memory for the master container. Empty = no requests (fine
-	// for trying it out; size for real tests — the master aggregates
+	// Resources for the master container (cpu, memory, and any other
+	// resource Kubernetes takes). Empty = no requests (fine for trying it
+	// out; size for real tests — the master aggregates
 	// stats from every worker).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Log level. Empty = "INFO".
 	LogLevel *string `protobuf:"bytes,2,opt,name=log_level,json=logLevel,proto3,oneof" json:"log_level,omitempty"`
@@ -756,7 +757,7 @@ func (*KubernetesLocustMaster) Descriptor() ([]byte, []int) {
 	return file_catalog_kubernetes_kuberneteslocust_v1alpha1_spec_proto_rawDescGZIP(), []int{6}
 }
 
-func (x *KubernetesLocustMaster) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesLocustMaster) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -793,12 +794,13 @@ type KubernetesLocustWorkers struct {
 	// set.
 	Replicas *int32 `protobuf:"varint,1,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// CPU/memory per worker container. Empty = no requests. KNOW
+	// Resources per worker container (cpu, memory, and any other resource
+	// Kubernetes takes). Empty = no requests. KNOW
 	// THIS: a worker saturates around one CPU core — more load per
 	// worker needs more CPU, more concurrent users need more memory;
 	// HPA additionally requires CPU REQUESTS to compute utilization
 	// against.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Log level. Empty = "INFO".
 	LogLevel *string `protobuf:"bytes,3,opt,name=log_level,json=logLevel,proto3,oneof" json:"log_level,omitempty"`
@@ -858,7 +860,7 @@ func (x *KubernetesLocustWorkers) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesLocustWorkers) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesLocustWorkers) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1183,7 +1185,7 @@ type KubernetesLocustScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations.
-	Tolerations   []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations   []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1225,7 +1227,7 @@ func (x *KubernetesLocustScheduling) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesLocustScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesLocustScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -1296,7 +1298,7 @@ var File_catalog_kubernetes_kuberneteslocust_v1alpha1_spec_proto protoreflect.Fi
 
 const file_catalog_kubernetes_kuberneteslocust_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"7catalog/kubernetes/kuberneteslocust/v1alpha1/spec.proto\x120dev.planton.kubernetes.kuberneteslocust.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xa7\v\n" +
+	"7catalog/kubernetes/kuberneteslocust/v1alpha1/spec.proto\x120dev.planton.kubernetes.kuberneteslocust.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xa7\v\n" +
 	"\x14KubernetesLocustSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12]\n" +
@@ -1356,9 +1358,9 @@ const file_catalog_kubernetes_kuberneteslocust_v1alpha1_spec_proto_rawDesc = "" 
 	"\x19KubernetesLocustSecretEnv\x12'\n" +
 	"\vsecret_name\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\n" +
 	"secretName\x12\x1c\n" +
-	"\x04keys\x18\x02 \x03(\tB\b\xbaH\x05\x92\x01\x02\b\x01R\x04keys\"\xd7\x02\n" +
-	"\x16KubernetesLocustMaster\x12H\n" +
-	"\tresources\x18\x01 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12V\n" +
+	"\x04keys\x18\x02 \x03(\tB\b\xbaH\x05\x92\x01\x02\b\x01R\x04keys\"\xec\x02\n" +
+	"\x16KubernetesLocustMaster\x12]\n" +
+	"\tresources\x18\x01 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12V\n" +
 	"\tlog_level\x18\x02 \x01(\tB4\xbaH)r'R\x05DEBUGR\x04INFOR\aWARNINGR\x05ERRORR\bCRITICAL\x8a\xa6\x1d\x04INFOH\x00R\blogLevel\x88\x01\x01\x12\x1f\n" +
 	"\vpdb_enabled\x18\x03 \x01(\bR\n" +
 	"pdbEnabled\x12l\n" +
@@ -1366,10 +1368,10 @@ const file_catalog_kubernetes_kuberneteslocust_v1alpha1_spec_proto_rawDesc = "" 
 	"scheduling\x18\x04 \x01(\v2L.dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustSchedulingR\n" +
 	"schedulingB\f\n" +
 	"\n" +
-	"_log_level\"\xe8\x04\n" +
+	"_log_level\"\xfd\x04\n" +
 	"\x17KubernetesLocustWorkers\x12-\n" +
-	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x00\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12V\n" +
+	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x00\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12V\n" +
 	"\tlog_level\x18\x03 \x01(\tB4\xbaH)r'R\x05DEBUGR\x04INFOR\aWARNINGR\x05ERRORR\bCRITICAL\x8a\xa6\x1d\x04INFOH\x02R\blogLevel\x88\x01\x01\x12\x1f\n" +
 	"\vpdb_enabled\x18\x04 \x01(\bR\n" +
 	"pdbEnabled\x12l\n" +
@@ -1404,10 +1406,10 @@ const file_catalog_kubernetes_kuberneteslocust_v1alpha1_spec_proto_rawDesc = "" 
 	"\busername\x18\x02 \x01(\tB'\xbaH\x1ar\x182\x16^[a-z0-9][a-z0-9._-]*$\x8a\xa6\x1d\x06locustH\x01R\busername\x88\x01\x01B\n" +
 	"\n" +
 	"\b_enabledB\v\n" +
-	"\t_username\"\xb1\x02\n" +
+	"\t_username\"\xbc\x02\n" +
 	"\x1aKubernetesLocustScheduling\x12\x83\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2^.dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x1a?\n" +
+	"\rnode_selector\x18\x01 \x03(\v2^.dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb0\x02\n" +
@@ -1452,8 +1454,8 @@ var file_catalog_kubernetes_kuberneteslocust_v1alpha1_spec_proto_goTypes = []any
 	nil,                                              // 15: dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustScheduling.NodeSelectorEntry
 	nil,                                              // 16: dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustService.AnnotationsEntry
 	(*v1.StringValueOrRef)(nil),                      // 17: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),            // 18: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),            // 19: dev.planton.kubernetes.WorkloadToleration
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 18: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 19: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kuberneteslocust_v1alpha1_spec_proto_depIdxs = []int32{
 	17, // 0: dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -1469,14 +1471,14 @@ var file_catalog_kubernetes_kuberneteslocust_v1alpha1_spec_proto_depIdxs = []int
 	13, // 10: dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustLoadTest.environment:type_name -> dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustLoadTest.EnvironmentEntry
 	5,  // 11: dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustLoadTest.env_from_secret_keys:type_name -> dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustSecretEnv
 	14, // 12: dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustInlineScripts.lib_files:type_name -> dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustInlineScripts.LibFilesEntry
-	18, // 13: dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustMaster.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	18, // 13: dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustMaster.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	11, // 14: dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustMaster.scheduling:type_name -> dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustScheduling
-	18, // 15: dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustWorkers.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	18, // 15: dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustWorkers.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	11, // 16: dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustWorkers.scheduling:type_name -> dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustScheduling
 	8,  // 17: dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustWorkers.hpa:type_name -> dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustWorkerHpa
 	9,  // 18: dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustWorkers.keda:type_name -> dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustWorkerKeda
 	15, // 19: dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustScheduling.node_selector:type_name -> dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustScheduling.NodeSelectorEntry
-	19, // 20: dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	19, // 20: dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	16, // 21: dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustService.annotations:type_name -> dev.planton.kubernetes.kuberneteslocust.v1alpha1.KubernetesLocustService.AnnotationsEntry
 	22, // [22:22] is the sub-list for method output_type
 	22, // [22:22] is the sub-list for method input_type

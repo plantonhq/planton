@@ -27,19 +27,17 @@ variable "spec" {
       storage_class  = optional(string, "")
       ephemeral      = optional(bool, false)
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
-      external_labels              = optional(map(string), {})
-      scrape_interval              = optional(string, "")
-      evaluation_interval          = optional(string, "")
-      discovery                    = optional(string)
+      external_labels     = optional(map(string), {})
+      scrape_interval     = optional(string, "")
+      evaluation_interval = optional(string, "")
+      discovery           = optional(string)
       remote_write = optional(list(object({
         url  = string
         name = optional(string, "")
@@ -76,11 +74,11 @@ variable "spec" {
       scheduling = optional(object({
         node_selector = optional(map(string), {})
         tolerations = optional(list(object({
-          key                = optional(string, "")
-          operator           = optional(string, "")
-          value              = optional(string, "")
-          effect             = optional(string, "")
-          toleration_seconds = optional(number)
+          key               = optional(string)
+          operator          = optional(string)
+          value             = optional(string)
+          effect            = optional(string)
+          tolerationSeconds = optional(number)
         })), [])
         priority_class_name = optional(string, "")
       }))
@@ -93,24 +91,22 @@ variable "spec" {
       storage_class = optional(string, "")
       ephemeral     = optional(bool, false)
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       config_yaml = optional(string, "")
       scheduling = optional(object({
         node_selector = optional(map(string), {})
         tolerations = optional(list(object({
-          key                = optional(string, "")
-          operator           = optional(string, "")
-          value              = optional(string, "")
-          effect             = optional(string, "")
-          toleration_seconds = optional(number)
+          key               = optional(string)
+          operator          = optional(string)
+          value             = optional(string)
+          effect            = optional(string)
+          tolerationSeconds = optional(number)
         })), [])
         priority_class_name = optional(string, "")
       }))
@@ -175,26 +171,22 @@ variable "spec" {
         storage_class = optional(string, "")
       }))
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
     operator = optional(object({
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       admission_webhooks = optional(object({
         disabled     = optional(bool, false)
@@ -203,11 +195,11 @@ variable "spec" {
       scheduling = optional(object({
         node_selector = optional(map(string), {})
         tolerations = optional(list(object({
-          key                = optional(string, "")
-          operator           = optional(string, "")
-          value              = optional(string, "")
-          effect             = optional(string, "")
-          toleration_seconds = optional(number)
+          key               = optional(string)
+          operator          = optional(string)
+          value             = optional(string)
+          effect            = optional(string)
+          tolerationSeconds = optional(number)
         })), [])
         priority_class_name = optional(string, "")
       }))
@@ -215,25 +207,21 @@ variable "spec" {
     exporters = optional(object({
       kube_state_metrics_enabled = optional(bool)
       kube_state_metrics_resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       node_exporter_enabled = optional(bool)
       node_exporter_resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
     control_plane_scrapers = optional(object({

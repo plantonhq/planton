@@ -9,8 +9,10 @@
 # worker per parallelism slot at the Flink default of one slot per
 # TaskManager, so the job's parallelism is the worker multiplier (a
 # taskmanager.numberOfTaskSlots entry packs more slots per worker and
-# divides the actual count -- see the notes). Durable state lives on
-# object storage, never on per-instance volumes.
+# divides the actual count -- see the notes). Each pod is sized in Flink's
+# own terms (one cpu number and one memory size, requested and limited
+# alike), its unset fields at their declared defaults. Durable state lives
+# on object storage, never on per-instance volumes.
 # Schema: finops/catalogkindcapacityderivation/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCapacityDerivation
@@ -46,11 +48,3 @@ spec:
         - field_path: task_manager.replicas
           op: is_set
       text: in standalone mode the fixed worker count is task_manager.replicas, not the parallelism-derived count stated here; native mode (the default) ignores the replicas field
-    - applies_when:
-        - field_path: job_manager.resources
-          op: is_unset
-      text: with job_manager.resources omitted the modules deploy the CR default of 1 CPU / 2Gi for the JobManager -- a reservation this footprint cannot see
-    - applies_when:
-        - field_path: task_manager.resources
-          op: is_unset
-      text: with task_manager.resources omitted the modules deploy the CR default of 1 CPU / 2Gi per TaskManager -- a reservation this footprint cannot see

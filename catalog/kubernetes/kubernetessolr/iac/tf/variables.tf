@@ -42,14 +42,12 @@ variable "spec" {
           storage_class = optional(string, "")
         }))
         resources = optional(object({
-          limits = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
-          requests = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
+          limits   = optional(map(string))
+          requests = optional(map(string))
+          claims = optional(list(object({
+            name    = string
+            request = optional(string)
+          })))
         }))
         chroot = optional(string, "/")
       }))
@@ -76,14 +74,12 @@ variable "spec" {
     gc_tune   = optional(string, "")
 
     resources = optional(object({
-      limits = optional(object({
-        cpu    = optional(string, "")
-        memory = optional(string, "")
-      }))
-      requests = optional(object({
-        cpu    = optional(string, "")
-        memory = optional(string, "")
-      }))
+      limits   = optional(map(string))
+      requests = optional(map(string))
+      claims = optional(list(object({
+        name    = string
+        request = optional(string)
+      })))
     }))
 
     security = optional(object({
@@ -179,11 +175,11 @@ variable "spec" {
     pod_port      = optional(number, 8983)
     node_selector = optional(map(string), {})
     tolerations = optional(list(object({
-      key                = optional(string, "")
-      operator           = optional(string, "")
-      value              = optional(string, "")
-      effect             = optional(string, "")
-      toleration_seconds = optional(number)
+      key               = optional(string)
+      operator          = optional(string)
+      value             = optional(string)
+      effect            = optional(string)
+      tolerationSeconds = optional(number)
     })), [])
   })
 }

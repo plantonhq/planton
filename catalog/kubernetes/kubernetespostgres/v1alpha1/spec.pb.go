@@ -99,10 +99,11 @@ type KubernetesPostgresSpec struct {
 	// creation; adding it later requires re-creating the instances.
 	WalStorage *KubernetesPostgresStorage `protobuf:"bytes,6,opt,name=wal_storage,json=walStorage,proto3" json:"wal_storage,omitempty"`
 	// *
-	// CPU/memory for every PostgreSQL instance pod. Empty = no
+	// Resources for every PostgreSQL instance pod: cpu, memory, or any other
+	// resource Kubernetes takes (ephemeral-storage, hugepages-2Mi). Empty = no
 	// requests/limits (fine for evaluation, not production — the operator
 	// derives PostgreSQL memory tuning hints from the limits).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,7,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,7,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// The PostgreSQL server configuration: postgresql.conf parameters,
 	// pg_hba/pg_ident rules, preloaded libraries, and synchronous
@@ -261,7 +262,7 @@ func (x *KubernetesPostgresSpec) GetWalStorage() *KubernetesPostgresStorage {
 	return nil
 }
 
-func (x *KubernetesPostgresSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesPostgresSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -2736,7 +2737,7 @@ type KubernetesPostgresScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,3,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the instance pods.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,4,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,4,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// PriorityClass for the instance pods — databases should outlive
 	// stateless workloads under node pressure.
@@ -2796,7 +2797,7 @@ func (x *KubernetesPostgresScheduling) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesPostgresScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesPostgresScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -2878,7 +2879,7 @@ var File_catalog_kubernetes_kubernetespostgres_v1alpha1_spec_proto protoreflect.
 
 const file_catalog_kubernetes_kubernetespostgres_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"9catalog/kubernetes/kubernetespostgres/v1alpha1/spec.proto\x122dev.planton.kubernetes.kubernetespostgres.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a*catalog/kubernetes/workload_identity.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xee\x16\n" +
+	"9catalog/kubernetes/kubernetespostgres/v1alpha1/spec.proto\x122dev.planton.kubernetes.kubernetespostgres.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a*catalog/kubernetes/workload_identity.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x83\x17\n" +
 	"\x16KubernetesPostgresSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12/\n" +
@@ -2887,8 +2888,8 @@ const file_catalog_kubernetes_kubernetespostgres_v1alpha1_spec_proto_rawDesc = "
 	"image_name\x18\x04 \x01(\tR\timageName\x12o\n" +
 	"\astorage\x18\x05 \x01(\v2M.dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresStorageB\x06\xbaH\x03\xc8\x01\x01R\astorage\x12n\n" +
 	"\vwal_storage\x18\x06 \x01(\v2M.dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresStorageR\n" +
-	"walStorage\x12H\n" +
-	"\tresources\x18\a \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12r\n" +
+	"walStorage\x12]\n" +
+	"\tresources\x18\a \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12r\n" +
 	"\n" +
 	"postgresql\x18\b \x01(\v2R.dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresServerConfigR\n" +
 	"postgresql\x12m\n" +
@@ -3111,13 +3112,13 @@ const file_catalog_kubernetes_kubernetespostgres_v1alpha1_spec_proto_rawDesc = "
 	"\x1cKubernetesPostgresMonitoring\x12\x1f\n" +
 	"\vtls_enabled\x18\x01 \x01(\bR\n" +
 	"tlsEnabled\x126\n" +
-	"\x17disable_default_queries\x18\x02 \x01(\bR\x15disableDefaultQueries\"\x92\x05\n" +
+	"\x17disable_default_queries\x18\x02 \x01(\bR\x15disableDefaultQueries\"\x9d\x05\n" +
 	"\x1cKubernetesPostgresScheduling\x12\xee\x01\n" +
 	"\x12anti_affinity_type\x18\x01 \x01(\tB\xba\x01\xbaH\xa9\x01\xba\x01\xa5\x01\n" +
 	"\"spec.scheduling.anti_affinity_enum\x12Nanti_affinity_type must be 'preferred' (best effort) or 'required' (hard rule)\x1a/this == '' || this in ['preferred', 'required']\x8a\xa6\x1d\tpreferredH\x00R\x10antiAffinityType\x88\x01\x01\x12!\n" +
 	"\ftopology_key\x18\x02 \x01(\tR\vtopologyKey\x12\x87\x01\n" +
-	"\rnode_selector\x18\x03 \x03(\v2b.dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x04 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12.\n" +
+	"\rnode_selector\x18\x03 \x03(\v2b.dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x04 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12.\n" +
 	"\x13priority_class_name\x18\x05 \x01(\tR\x11priorityClassName\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -3146,47 +3147,47 @@ func file_catalog_kubernetes_kubernetespostgres_v1alpha1_spec_proto_rawDescGZIP(
 
 var file_catalog_kubernetes_kubernetespostgres_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 31)
 var file_catalog_kubernetes_kubernetespostgres_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesPostgresSpec)(nil),                   // 0: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresSpec
-	(*KubernetesPostgresStorage)(nil),                // 1: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresStorage
-	(*KubernetesPostgresServerConfig)(nil),           // 2: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresServerConfig
-	(*KubernetesPostgresSynchronousReplication)(nil), // 3: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresSynchronousReplication
-	(*KubernetesPostgresBootstrap)(nil),              // 4: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresBootstrap
-	(*KubernetesPostgresBootstrapInitDb)(nil),        // 5: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresBootstrapInitDb
-	(*KubernetesPostgresImport)(nil),                 // 6: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresImport
-	(*KubernetesPostgresBootstrapRecovery)(nil),      // 7: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresBootstrapRecovery
-	(*KubernetesPostgresRecoveryTarget)(nil),         // 8: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresRecoveryTarget
-	(*KubernetesPostgresBootstrapPgBaseBackup)(nil),  // 9: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresBootstrapPgBaseBackup
-	(*KubernetesPostgresExternalCluster)(nil),        // 10: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresExternalCluster
-	(*KubernetesPostgresSuperuser)(nil),              // 11: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresSuperuser
-	(*KubernetesPostgresRole)(nil),                   // 12: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresRole
-	(*KubernetesPostgresBackup)(nil),                 // 13: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresBackup
-	(*KubernetesPostgresBackupSchedule)(nil),         // 14: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresBackupSchedule
-	(*KubernetesPostgresObjectStore)(nil),            // 15: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresObjectStore
-	(*KubernetesPostgresS3ObjectStore)(nil),          // 16: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresS3ObjectStore
-	(*KubernetesPostgresS3AccessKeys)(nil),           // 17: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresS3AccessKeys
-	(*KubernetesPostgresGcsObjectStore)(nil),         // 18: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresGcsObjectStore
-	(*KubernetesPostgresAzureBlobObjectStore)(nil),   // 19: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresAzureBlobObjectStore
-	(*KubernetesPostgresR2ObjectStore)(nil),          // 20: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresR2ObjectStore
-	(*KubernetesPostgresR2Credentials)(nil),          // 21: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresR2Credentials
-	(*KubernetesPostgresWalTuning)(nil),              // 22: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresWalTuning
-	(*KubernetesPostgresDataTuning)(nil),             // 23: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresDataTuning
-	(*KubernetesPostgresCertificates)(nil),           // 24: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresCertificates
-	(*KubernetesPostgresMonitoring)(nil),             // 25: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresMonitoring
-	(*KubernetesPostgresScheduling)(nil),             // 26: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresScheduling
-	(*KubernetesPostgresUpdateStrategy)(nil),         // 27: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresUpdateStrategy
-	nil,                                              // 28: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresServerConfig.ParametersEntry
-	nil,                                              // 29: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresExternalCluster.ConnectionParametersEntry
-	nil,                                              // 30: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),                      // 31: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),            // 32: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.KubernetesWorkloadIdentity)(nil),    // 33: dev.planton.kubernetes.KubernetesWorkloadIdentity
-	(*kubernetes.WorkloadToleration)(nil),            // 34: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesPostgresSpec)(nil),                             // 0: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresSpec
+	(*KubernetesPostgresStorage)(nil),                          // 1: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresStorage
+	(*KubernetesPostgresServerConfig)(nil),                     // 2: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresServerConfig
+	(*KubernetesPostgresSynchronousReplication)(nil),           // 3: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresSynchronousReplication
+	(*KubernetesPostgresBootstrap)(nil),                        // 4: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresBootstrap
+	(*KubernetesPostgresBootstrapInitDb)(nil),                  // 5: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresBootstrapInitDb
+	(*KubernetesPostgresImport)(nil),                           // 6: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresImport
+	(*KubernetesPostgresBootstrapRecovery)(nil),                // 7: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresBootstrapRecovery
+	(*KubernetesPostgresRecoveryTarget)(nil),                   // 8: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresRecoveryTarget
+	(*KubernetesPostgresBootstrapPgBaseBackup)(nil),            // 9: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresBootstrapPgBaseBackup
+	(*KubernetesPostgresExternalCluster)(nil),                  // 10: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresExternalCluster
+	(*KubernetesPostgresSuperuser)(nil),                        // 11: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresSuperuser
+	(*KubernetesPostgresRole)(nil),                             // 12: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresRole
+	(*KubernetesPostgresBackup)(nil),                           // 13: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresBackup
+	(*KubernetesPostgresBackupSchedule)(nil),                   // 14: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresBackupSchedule
+	(*KubernetesPostgresObjectStore)(nil),                      // 15: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresObjectStore
+	(*KubernetesPostgresS3ObjectStore)(nil),                    // 16: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresS3ObjectStore
+	(*KubernetesPostgresS3AccessKeys)(nil),                     // 17: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresS3AccessKeys
+	(*KubernetesPostgresGcsObjectStore)(nil),                   // 18: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresGcsObjectStore
+	(*KubernetesPostgresAzureBlobObjectStore)(nil),             // 19: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresAzureBlobObjectStore
+	(*KubernetesPostgresR2ObjectStore)(nil),                    // 20: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresR2ObjectStore
+	(*KubernetesPostgresR2Credentials)(nil),                    // 21: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresR2Credentials
+	(*KubernetesPostgresWalTuning)(nil),                        // 22: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresWalTuning
+	(*KubernetesPostgresDataTuning)(nil),                       // 23: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresDataTuning
+	(*KubernetesPostgresCertificates)(nil),                     // 24: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresCertificates
+	(*KubernetesPostgresMonitoring)(nil),                       // 25: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresMonitoring
+	(*KubernetesPostgresScheduling)(nil),                       // 26: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresScheduling
+	(*KubernetesPostgresUpdateStrategy)(nil),                   // 27: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresUpdateStrategy
+	nil,                                                        // 28: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresServerConfig.ParametersEntry
+	nil,                                                        // 29: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresExternalCluster.ConnectionParametersEntry
+	nil,                                                        // 30: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),                                // 31: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 32: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesWorkloadIdentity)(nil),              // 33: dev.planton.kubernetes.KubernetesWorkloadIdentity
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 34: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetespostgres_v1alpha1_spec_proto_depIdxs = []int32{
 	31, // 0: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	1,  // 1: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresSpec.storage:type_name -> dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresStorage
 	1,  // 2: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresSpec.wal_storage:type_name -> dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresStorage
-	32, // 3: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	32, // 3: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	2,  // 4: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresSpec.postgresql:type_name -> dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresServerConfig
 	4,  // 5: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresSpec.bootstrap:type_name -> dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresBootstrap
 	10, // 6: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresSpec.external_clusters:type_name -> dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresExternalCluster
@@ -3224,7 +3225,7 @@ var file_catalog_kubernetes_kubernetespostgres_v1alpha1_spec_proto_depIdxs = []i
 	31, // 38: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresR2Credentials.secret_access_key:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	31, // 39: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresCertificates.server_tls_secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	30, // 40: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresScheduling.NodeSelectorEntry
-	34, // 41: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	34, // 41: dev.planton.kubernetes.kubernetespostgres.v1alpha1.KubernetesPostgresScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	42, // [42:42] is the sub-list for method output_type
 	42, // [42:42] is the sub-list for method input_type
 	42, // [42:42] is the sub-list for extension type_name

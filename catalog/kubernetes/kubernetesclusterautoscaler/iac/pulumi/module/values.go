@@ -5,6 +5,7 @@ import (
 
 	"github.com/pkg/errors"
 	kubernetesclusterautoscalerv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesclusterautoscaler/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -265,7 +266,9 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 			// Replicas leader-elect; extras are warm standbys.
 			values["replicaCount"] = int(d.GetReplicas())
 		}
-		if r := resourcesMap(d.GetResources()); r != nil {
+		if r, err := specprojection.KubernetesValue(d.GetResources()); err != nil {
+			return nil, errors.Wrap(err, "render d resources")
+		} else if r != nil {
 			values["resources"] = r
 		}
 		// Matches the chart's own default ("system-cluster-critical") when
@@ -276,8 +279,10 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if len(d.GetNodeSelector()) > 0 {
 			values["nodeSelector"] = stringMapToInterface(d.GetNodeSelector())
 		}
-		if len(d.GetTolerations()) > 0 {
-			values["tolerations"] = tolerationsSlice(d.GetTolerations())
+		if tolerations, err := specprojection.KubernetesValues(d.GetTolerations()); err != nil {
+			return nil, errors.Wrap(err, "render tolerations")
+		} else if len(tolerations) > 0 {
+			values["tolerations"] = tolerations
 		}
 	}
 

@@ -33,7 +33,7 @@ The Pulumi module accepts the following key input parameters from the `JenkinsKu
 - **kubernetes_credential_id**: (Required) The ID of the Kubernetes cluster credentials used to authenticate and deploy resources on the target cluster.
 - **namespace**: (Required) The Kubernetes namespace where Jenkins will be deployed.
 - **create_namespace**: (Optional, default: true) Controls whether the module should create the namespace or use an existing one. Set to `false` when using a pre-existing namespace.
-- **container resources**: (Required) Specifies the CPU and memory limits for the Jenkins container. This ensures that Jenkins runs with the appropriate resource allocation on the Kubernetes cluster.
+- **container resources**: (Required) Specifies the resource requests and limits for the Jenkins container: CPU, memory, or any resource Kubernetes takes (e.g. `ephemeral-storage`). This ensures that Jenkins runs with the appropriate resource allocation on the Kubernetes cluster.
 - **helm_values**: (Optional) A map of key-value pairs for customizing the Jenkins Helm chart deployment. These values can be used to modify resource configurations, environment variables, and other deployment settings.
 - **ingress**: (Optional) A detailed specification for setting up Kubernetes ingress to expose Jenkins externally.
 

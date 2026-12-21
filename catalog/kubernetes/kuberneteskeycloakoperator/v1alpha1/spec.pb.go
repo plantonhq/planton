@@ -87,9 +87,11 @@ type KubernetesKeycloakOperatorSpec struct {
 	// quay.io/keycloak/keycloak at the pinned release).
 	DefaultKeycloakImage string `protobuf:"bytes,5,opt,name=default_keycloak_image,json=defaultKeycloakImage,proto3" json:"default_keycloak_image,omitempty"`
 	// *
-	// CPU and memory for the operator container. Defaults are
-	// upstream's own (requests 300m/450Mi, limits 700m/450Mi).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,6,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resources for the operator container: cpu and memory, plus any
+	// other resource Kubernetes takes (ephemeral-storage, an extended
+	// resource). Defaults are upstream's own (requests 300m/450Mi,
+	// limits 700m/450Mi).
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,6,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Pod scheduling constraints for the operator pod (upstream ships
 	// none; the module patches them onto the Deployment).
@@ -163,7 +165,7 @@ func (x *KubernetesKeycloakOperatorSpec) GetDefaultKeycloakImage() string {
 	return ""
 }
 
-func (x *KubernetesKeycloakOperatorSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesKeycloakOperatorSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -185,7 +187,7 @@ type KubernetesKeycloakOperatorScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for tainted nodes.
-	Tolerations   []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations   []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -227,7 +229,7 @@ func (x *KubernetesKeycloakOperatorScheduling) GetNodeSelector() map[string]stri
 	return nil
 }
 
-func (x *KubernetesKeycloakOperatorScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesKeycloakOperatorScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -238,23 +240,26 @@ var File_catalog_kubernetes_kuberneteskeycloakoperator_v1alpha1_spec_proto proto
 
 const file_catalog_kubernetes_kuberneteskeycloakoperator_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Acatalog/kubernetes/kuberneteskeycloakoperator/v1alpha1/spec.proto\x12:dev.planton.kubernetes.kuberneteskeycloakoperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a catalog/kubernetes/options.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xa9\x04\n" +
+	"Acatalog/kubernetes/kuberneteskeycloakoperator/v1alpha1/spec.proto\x12:dev.planton.kubernetes.kuberneteskeycloakoperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a catalog/kubernetes/options.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xdd\x04\n" +
 	"\x1eKubernetesKeycloakOperatorSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12!\n" +
 	"\fcluster_wide\x18\x03 \x01(\bR\vclusterWide\x12%\n" +
 	"\x0eoperator_image\x18\x04 \x01(\tR\roperatorImage\x124\n" +
-	"\x16default_keycloak_image\x18\x05 \x01(\tR\x14defaultKeycloakImage\x12m\n" +
-	"\tresources\x18\x06 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB#\xba\xfb\xa4\x02\x1e\n" +
-	"\r\n" +
-	"\x04700m\x12\x05450Mi\x12\r\n" +
-	"\x04300m\x12\x05450MiR\tresources\x12\x80\x01\n" +
+	"\x16default_keycloak_image\x18\x05 \x01(\tR\x14defaultKeycloakImage\x12\xa0\x01\n" +
+	"\tresources\x18\x06 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsBA\xba\xfb\xa4\x02<\n" +
+	"\v\n" +
+	"\x03cpu\x12\x04700m\n" +
+	"\x0f\n" +
+	"\x06memory\x12\x05450Mi\x12\v\n" +
+	"\x03cpu\x12\x04300m\x12\x0f\n" +
+	"\x06memory\x12\x05450MiR\tresources\x12\x80\x01\n" +
 	"\n" +
 	"scheduling\x18\a \x01(\v2`.dev.planton.kubernetes.kuberneteskeycloakoperator.v1alpha1.KubernetesKeycloakOperatorSchedulingR\n" +
-	"scheduling\"\xcf\x02\n" +
+	"scheduling\"\xda\x02\n" +
 	"$KubernetesKeycloakOperatorScheduling\x12\x97\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2r.dev.planton.kubernetes.kuberneteskeycloakoperator.v1alpha1.KubernetesKeycloakOperatorScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x1a?\n" +
+	"\rnode_selector\x18\x01 \x03(\v2r.dev.planton.kubernetes.kuberneteskeycloakoperator.v1alpha1.KubernetesKeycloakOperatorScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\xd0\x03\n" +
@@ -276,17 +281,17 @@ var file_catalog_kubernetes_kuberneteskeycloakoperator_v1alpha1_spec_proto_msgTy
 var file_catalog_kubernetes_kuberneteskeycloakoperator_v1alpha1_spec_proto_goTypes = []any{
 	(*KubernetesKeycloakOperatorSpec)(nil),       // 0: dev.planton.kubernetes.kuberneteskeycloakoperator.v1alpha1.KubernetesKeycloakOperatorSpec
 	(*KubernetesKeycloakOperatorScheduling)(nil), // 1: dev.planton.kubernetes.kuberneteskeycloakoperator.v1alpha1.KubernetesKeycloakOperatorScheduling
-	nil,                                   // 2: dev.planton.kubernetes.kuberneteskeycloakoperator.v1alpha1.KubernetesKeycloakOperatorScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),           // 3: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil), // 4: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil), // 5: dev.planton.kubernetes.WorkloadToleration
+	nil,                         // 2: dev.planton.kubernetes.kuberneteskeycloakoperator.v1alpha1.KubernetesKeycloakOperatorScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil), // 3: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 4: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 5: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kuberneteskeycloakoperator_v1alpha1_spec_proto_depIdxs = []int32{
 	3, // 0: dev.planton.kubernetes.kuberneteskeycloakoperator.v1alpha1.KubernetesKeycloakOperatorSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	4, // 1: dev.planton.kubernetes.kuberneteskeycloakoperator.v1alpha1.KubernetesKeycloakOperatorSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	4, // 1: dev.planton.kubernetes.kuberneteskeycloakoperator.v1alpha1.KubernetesKeycloakOperatorSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	1, // 2: dev.planton.kubernetes.kuberneteskeycloakoperator.v1alpha1.KubernetesKeycloakOperatorSpec.scheduling:type_name -> dev.planton.kubernetes.kuberneteskeycloakoperator.v1alpha1.KubernetesKeycloakOperatorScheduling
 	2, // 3: dev.planton.kubernetes.kuberneteskeycloakoperator.v1alpha1.KubernetesKeycloakOperatorScheduling.node_selector:type_name -> dev.planton.kubernetes.kuberneteskeycloakoperator.v1alpha1.KubernetesKeycloakOperatorScheduling.NodeSelectorEntry
-	5, // 4: dev.planton.kubernetes.kuberneteskeycloakoperator.v1alpha1.KubernetesKeycloakOperatorScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	5, // 4: dev.planton.kubernetes.kuberneteskeycloakoperator.v1alpha1.KubernetesKeycloakOperatorScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	5, // [5:5] is the sub-list for method output_type
 	5, // [5:5] is the sub-list for method input_type
 	5, // [5:5] is the sub-list for extension type_name

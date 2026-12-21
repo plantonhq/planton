@@ -173,10 +173,10 @@ spec:
 | `spec.extraArgs` | `map<string, string>` |  |  |  |
 | `spec.deployment` | `KubernetesClusterAutoscalerDeployment` |  |  |  |
 | `spec.deployment.replicas` | `int32` |  | `1` |  |
-| `spec.deployment.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.deployment.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.deployment.priorityClassName` | `string` |  | `system-cluster-critical` |  |
 | `spec.deployment.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.deployment.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.deployment.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.prometheus` | `KubernetesClusterAutoscalerPrometheus` |  |  |  |
 | `spec.prometheus.serviceMonitor` | `bool` |  |  |  |
 | `spec.prometheus.serviceMonitorSelectorRelease` | `string` |  |  |  |
@@ -786,12 +786,12 @@ warm standbys.
 
 ### spec.deployment.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Container resources. Empty = no requests/limits (upstream's example
 starting point is 100m/300Mi).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.deployment.priorityClassName
 
@@ -812,11 +812,13 @@ the autoscaler should not run on a node it may delete).
 
 ### spec.deployment.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the autoscaler pod.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.prometheus
 

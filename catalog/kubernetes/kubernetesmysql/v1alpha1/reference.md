@@ -184,13 +184,13 @@ spec:
 | `spec.storage` | `KubernetesMysqlStorage` | yes |  |  |
 | `spec.storage.size` | `string` | yes |  |  |
 | `spec.storage.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
-| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.mysqlConfig` | `string` |  |  |  |
 | `spec.autoRecovery` | `bool` |  | `true` |  |
 | `spec.proxy` | `KubernetesMysqlProxy` |  |  |  |
 | `spec.proxy.haproxy` | `KubernetesMysqlHaproxy` |  |  |  |
 | `spec.proxy.haproxy.replicas` | `int32` |  | `3` |  |
-| `spec.proxy.haproxy.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.proxy.haproxy.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.proxy.haproxy.config` | `string` |  |  |  |
 | `spec.proxy.haproxy.exposePrimary` | `KubernetesMysqlProxyService` |  |  |  |
 | `spec.proxy.haproxy.exposePrimary.type` | `string` |  | `ClusterIP` |  |
@@ -202,7 +202,7 @@ spec:
 | `spec.proxy.haproxy.exposeReplicas.annotations` | `map<string, string>` |  |  |  |
 | `spec.proxy.proxysql` | `KubernetesMysqlProxysql` |  |  |  |
 | `spec.proxy.proxysql.replicas` | `int32` |  | `3` |  |
-| `spec.proxy.proxysql.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.proxy.proxysql.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.proxy.proxysql.storage` | `KubernetesMysqlStorage` | yes |  |  |
 | `spec.proxy.proxysql.storage.size` | `string` | yes |  |  |
 | `spec.proxy.proxysql.storage.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
@@ -258,14 +258,14 @@ spec:
 | `spec.scheduling` | `KubernetesMysqlScheduling` |  |  |  |
 | `spec.scheduling.antiAffinityTopologyKey` | `string` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.podDisruptionBudget` | `KubernetesMysqlPodDisruptionBudget` |  |  |  |
 | `spec.podDisruptionBudget.maxUnavailable` | `int32` |  |  |  |
 | `spec.podDisruptionBudget.minAvailable` | `int32` |  |  |  |
 | `spec.logCollector` | `KubernetesMysqlLogCollector` |  |  |  |
 | `spec.logCollector.enabled` | `bool` |  | `true` |  |
-| `spec.logCollector.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.logCollector.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.updateStrategy` | `string` |  | `SmartUpdate` |  |
 | `spec.unsafe` | `KubernetesMysqlUnsafe` |  |  |  |
 | `spec.unsafe.clusterSize` | `bool` |  |  |  |
@@ -352,12 +352,13 @@ KubernetesStorageClass resource.
 
 ### spec.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for every database node pod. Empty = no requests/limits
-(fine for evaluation, not production).
+Resources for every database node pod (cpu, memory, and any other
+resource Kubernetes takes). Empty = no requests/limits (fine for
+evaluation, not production).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.mysqlConfig
 
@@ -407,11 +408,12 @@ write path). 1 REQUIRES unsafe.proxy_size.
 
 ### spec.proxy.haproxy.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for each HAProxy pod.
+Resources for each HAProxy pod (cpu, memory, and any other resource
+Kubernetes takes).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.proxy.haproxy.config
 
@@ -501,11 +503,12 @@ unsafe.proxy_size.
 
 ### spec.proxy.proxysql.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for each ProxySQL pod.
+Resources for each ProxySQL pod (cpu, memory, and any other
+resource Kubernetes takes).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.proxy.proxysql.storage
 
@@ -972,11 +975,13 @@ Node selector for the database pods.
 
 ### spec.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the database pods.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.scheduling.priorityClassName
 
@@ -1030,11 +1035,12 @@ Run the sidecar. Upstream default: true.
 
 ### spec.logCollector.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for the sidecar.
+Resources for the sidecar (cpu, memory, and any other resource
+Kubernetes takes).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.updateStrategy
 

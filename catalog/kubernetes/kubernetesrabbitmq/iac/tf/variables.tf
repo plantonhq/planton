@@ -45,14 +45,12 @@ variable "spec" {
     storage_class = optional(string, "")
     ephemeral     = optional(bool, false)
     resources = optional(object({
-      requests = optional(object({
-        cpu    = optional(string, "")
-        memory = optional(string, "")
-      }))
-      limits = optional(object({
-        cpu    = optional(string, "")
-        memory = optional(string, "")
-      }))
+      limits   = optional(map(string))
+      requests = optional(map(string))
+      claims = optional(list(object({
+        name    = string
+        request = optional(string)
+      })))
     }))
     configuration = optional(object({
       additional_plugins = optional(list(string), [])
@@ -67,11 +65,11 @@ variable "spec" {
       disable_non_tls_listeners = optional(bool, false)
     }))
     tolerations = optional(list(object({
-      key                = optional(string, "")
-      operator           = optional(string, "")
-      value              = optional(string, "")
-      effect             = optional(string, "")
-      toleration_seconds = optional(number)
+      key               = optional(string)
+      operator          = optional(string)
+      value             = optional(string)
+      effect            = optional(string)
+      tolerationSeconds = optional(number)
     })), [])
     spread_across_nodes              = optional(bool, false)
     termination_grace_period_seconds = optional(number, 604800)

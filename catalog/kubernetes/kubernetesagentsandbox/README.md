@@ -1,6 +1,6 @@
 # KubernetesAgentSandbox
 
-Declares a Kubernetes SIG Apps agent-sandbox `Sandbox`: one isolated, stateful pod with a stable name, its own volumes and an optional headless Service, run by the agent-sandbox controller. The spec mirrors the upstream `agents.x-k8s.io/v1beta1` Sandbox field for field (pinned to agent-sandbox v1.0.7, the release `KubernetesAgentSandboxController` installs), Kubernetes' full pod specification included, after a small Planton envelope: the namespace, and the object's own labels and annotations.
+Declares a Kubernetes SIG Apps agent-sandbox `Sandbox`: one isolated, stateful pod with a stable name, its own volumes and an optional headless Service, run by the agent-sandbox controller. The spec mirrors the upstream `agents.x-k8s.io/v1beta1` Sandbox field for field (pinned to agent-sandbox v1.0.15, the release `KubernetesAgentSandboxController` installs), Kubernetes' full pod specification included, after a small Planton envelope: the namespace, and the object's own labels and annotations.
 
 ## What Gets Created
 

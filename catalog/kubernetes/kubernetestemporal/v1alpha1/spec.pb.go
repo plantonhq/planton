@@ -1223,7 +1223,7 @@ type KubernetesTemporalServiceConfig struct {
 	// Container resources. Typical production starting points: history
 	// is the most demanding (workflow state caches), frontend and
 	// matching moderate, worker light.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1265,7 +1265,7 @@ func (x *KubernetesTemporalServiceConfig) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesTemporalServiceConfig) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesTemporalServiceConfig) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1359,7 +1359,7 @@ type KubernetesTemporalWebUi struct {
 	Replicas *int32 `protobuf:"varint,2,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
 	// Container resources for the UI.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1408,7 +1408,7 @@ func (x *KubernetesTemporalWebUi) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesTemporalWebUi) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesTemporalWebUi) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1864,7 +1864,7 @@ type KubernetesTemporalScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for all Temporal pods.
-	Tolerations   []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations   []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1906,7 +1906,7 @@ func (x *KubernetesTemporalScheduling) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesTemporalScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesTemporalScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -1991,7 +1991,7 @@ var File_catalog_kubernetes_kubernetestemporal_v1alpha1_spec_proto protoreflect.
 
 const file_catalog_kubernetes_kubernetestemporal_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"9catalog/kubernetes/kubernetestemporal/v1alpha1/spec.proto\x122dev.planton.kubernetes.kubernetestemporal.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xbc\f\n" +
+	"9catalog/kubernetes/kubernetestemporal/v1alpha1/spec.proto\x122dev.planton.kubernetes.kubernetestemporal.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xbc\f\n" +
 	"\x16KubernetesTemporalSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x123\n" +
@@ -2096,20 +2096,20 @@ const file_catalog_kubernetes_kubernetestemporal_v1alpha1_spec_proto_rawDesc = "
 	"\x05mysql\x18\x02 \x01(\v2K.dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalMysqlH\x00R\x05mysql\x12I\n" +
 	"\rdatabase_name\x18\x03 \x01(\tB\x1f\xbaH\x1cr\x1a2\x18^[a-zA-Z_][a-zA-Z0-9_]*$H\x01R\fdatabaseName\x88\x01\x01B\x10\n" +
 	"\abackend\x12\x05\xbaH\x02\b\x01B\x10\n" +
-	"\x0e_database_name\"\xa4\x01\n" +
+	"\x0e_database_name\"\xb9\x01\n" +
 	"\x1fKubernetesTemporalServiceConfig\x12*\n" +
-	"\breplicas\x18\x01 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x01H\x00R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\v\n" +
+	"\breplicas\x18\x01 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x01H\x00R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\v\n" +
 	"\t_replicas\"\xda\x03\n" +
 	"\x1aKubernetesTemporalServices\x12o\n" +
 	"\bfrontend\x18\x01 \x01(\v2S.dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalServiceConfigR\bfrontend\x12m\n" +
 	"\ahistory\x18\x02 \x01(\v2S.dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalServiceConfigR\ahistory\x12o\n" +
 	"\bmatching\x18\x03 \x01(\v2S.dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalServiceConfigR\bmatching\x12k\n" +
-	"\x06worker\x18\x04 \x01(\v2S.dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalServiceConfigR\x06worker\"\xd1\x01\n" +
+	"\x06worker\x18\x04 \x01(\v2S.dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalServiceConfigR\x06worker\"\xe6\x01\n" +
 	"\x17KubernetesTemporalWebUi\x12'\n" +
 	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12*\n" +
-	"\breplicas\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18\x14(\x01H\x01R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x03 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\n" +
+	"\breplicas\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18\x14(\x01H\x01R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x03 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\n" +
 	"\n" +
 	"\b_enabledB\v\n" +
 	"\t_replicas\"\xb0\x01\n" +
@@ -2145,10 +2145,10 @@ const file_catalog_kubernetes_kubernetestemporal_v1alpha1_spec_proto_rawDesc = "
 	"\x1cKubernetesTemporalArchivalS3\x12\x1e\n" +
 	"\x06region\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x06region\"\x1f\n" +
 	"\x1dKubernetesTemporalArchivalGcs\"%\n" +
-	"#KubernetesTemporalArchivalFilestore\"\xb7\x02\n" +
+	"#KubernetesTemporalArchivalFilestore\"\xc2\x02\n" +
 	"\x1cKubernetesTemporalScheduling\x12\x87\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2b.dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x1a?\n" +
+	"\rnode_selector\x18\x01 \x03(\v2b.dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xe2\x01\n" +
@@ -2173,31 +2173,31 @@ func file_catalog_kubernetes_kubernetestemporal_v1alpha1_spec_proto_rawDescGZIP(
 
 var file_catalog_kubernetes_kubernetestemporal_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_catalog_kubernetes_kubernetestemporal_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesTemporalSpec)(nil),                // 0: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalSpec
-	(*KubernetesTemporalDatabase)(nil),            // 1: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalDatabase
-	(*KubernetesTemporalPostgres)(nil),            // 2: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalPostgres
-	(*KubernetesTemporalMysql)(nil),               // 3: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalMysql
-	(*KubernetesTemporalCassandra)(nil),           // 4: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalCassandra
-	(*KubernetesTemporalPasswordSecret)(nil),      // 5: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalPasswordSecret
-	(*KubernetesTemporalMysqlPasswordSecret)(nil), // 6: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalMysqlPasswordSecret
-	(*KubernetesTemporalDatabaseTls)(nil),         // 7: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalDatabaseTls
-	(*KubernetesTemporalVisibility)(nil),          // 8: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalVisibility
-	(*KubernetesTemporalServiceConfig)(nil),       // 9: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalServiceConfig
-	(*KubernetesTemporalServices)(nil),            // 10: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalServices
-	(*KubernetesTemporalWebUi)(nil),               // 11: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalWebUi
-	(*KubernetesTemporalNamespace)(nil),           // 12: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalNamespace
-	(*KubernetesTemporalDynamicConfig)(nil),       // 13: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalDynamicConfig
-	(*KubernetesTemporalArchival)(nil),            // 14: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalArchival
-	(*KubernetesTemporalArchivalS3)(nil),          // 15: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalArchivalS3
-	(*KubernetesTemporalArchivalGcs)(nil),         // 16: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalArchivalGcs
-	(*KubernetesTemporalArchivalFilestore)(nil),   // 17: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalArchivalFilestore
-	(*KubernetesTemporalScheduling)(nil),          // 18: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalScheduling
-	(*KubernetesTemporalImages)(nil),              // 19: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalImages
-	nil,                                           // 20: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),                   // 21: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),         // 22: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),         // 23: dev.planton.kubernetes.WorkloadToleration
-	(*kubernetes.ContainerImage)(nil),             // 24: dev.planton.kubernetes.ContainerImage
+	(*KubernetesTemporalSpec)(nil),                             // 0: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalSpec
+	(*KubernetesTemporalDatabase)(nil),                         // 1: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalDatabase
+	(*KubernetesTemporalPostgres)(nil),                         // 2: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalPostgres
+	(*KubernetesTemporalMysql)(nil),                            // 3: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalMysql
+	(*KubernetesTemporalCassandra)(nil),                        // 4: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalCassandra
+	(*KubernetesTemporalPasswordSecret)(nil),                   // 5: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalPasswordSecret
+	(*KubernetesTemporalMysqlPasswordSecret)(nil),              // 6: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalMysqlPasswordSecret
+	(*KubernetesTemporalDatabaseTls)(nil),                      // 7: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalDatabaseTls
+	(*KubernetesTemporalVisibility)(nil),                       // 8: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalVisibility
+	(*KubernetesTemporalServiceConfig)(nil),                    // 9: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalServiceConfig
+	(*KubernetesTemporalServices)(nil),                         // 10: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalServices
+	(*KubernetesTemporalWebUi)(nil),                            // 11: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalWebUi
+	(*KubernetesTemporalNamespace)(nil),                        // 12: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalNamespace
+	(*KubernetesTemporalDynamicConfig)(nil),                    // 13: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalDynamicConfig
+	(*KubernetesTemporalArchival)(nil),                         // 14: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalArchival
+	(*KubernetesTemporalArchivalS3)(nil),                       // 15: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalArchivalS3
+	(*KubernetesTemporalArchivalGcs)(nil),                      // 16: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalArchivalGcs
+	(*KubernetesTemporalArchivalFilestore)(nil),                // 17: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalArchivalFilestore
+	(*KubernetesTemporalScheduling)(nil),                       // 18: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalScheduling
+	(*KubernetesTemporalImages)(nil),                           // 19: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalImages
+	nil,                                                        // 20: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),                                // 21: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 22: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 23: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	(*kubernetes.ContainerImage)(nil),                          // 24: dev.planton.kubernetes.ContainerImage
 }
 var file_catalog_kubernetes_kubernetestemporal_v1alpha1_spec_proto_depIdxs = []int32{
 	21, // 0: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -2225,17 +2225,17 @@ var file_catalog_kubernetes_kubernetestemporal_v1alpha1_spec_proto_depIdxs = []i
 	21, // 22: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalMysqlPasswordSecret.secret_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	2,  // 23: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalVisibility.postgres:type_name -> dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalPostgres
 	3,  // 24: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalVisibility.mysql:type_name -> dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalMysql
-	22, // 25: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalServiceConfig.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	22, // 25: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalServiceConfig.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	9,  // 26: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalServices.frontend:type_name -> dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalServiceConfig
 	9,  // 27: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalServices.history:type_name -> dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalServiceConfig
 	9,  // 28: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalServices.matching:type_name -> dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalServiceConfig
 	9,  // 29: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalServices.worker:type_name -> dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalServiceConfig
-	22, // 30: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalWebUi.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	22, // 30: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalWebUi.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	15, // 31: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalArchival.s3:type_name -> dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalArchivalS3
 	16, // 32: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalArchival.gcs:type_name -> dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalArchivalGcs
 	17, // 33: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalArchival.filestore:type_name -> dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalArchivalFilestore
 	20, // 34: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalScheduling.NodeSelectorEntry
-	23, // 35: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	23, // 35: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	24, // 36: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalImages.server:type_name -> dev.planton.kubernetes.ContainerImage
 	24, // 37: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalImages.web_ui:type_name -> dev.planton.kubernetes.ContainerImage
 	24, // 38: dev.planton.kubernetes.kubernetestemporal.v1alpha1.KubernetesTemporalImages.admin_tools:type_name -> dev.planton.kubernetes.ContainerImage

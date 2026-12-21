@@ -85,17 +85,17 @@ type KubernetesTektonOperatorSpec struct {
 	// both). Empty = the release manifest's defaults (none set — the
 	// operator runs unbounded; set requests on production clusters
 	// with resource quotas).
-	OperatorResources *kubernetes.ContainerResources `protobuf:"bytes,3,opt,name=operator_resources,json=operatorResources,proto3" json:"operator_resources,omitempty"`
+	OperatorResources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,3,opt,name=operator_resources,json=operatorResources,proto3" json:"operator_resources,omitempty"`
 	// *
 	// Resources for the webhook container. Empty = the release
 	// manifest's defaults (none set).
-	WebhookResources *kubernetes.ContainerResources `protobuf:"bytes,4,opt,name=webhook_resources,json=webhookResources,proto3" json:"webhook_resources,omitempty"`
+	WebhookResources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,4,opt,name=webhook_resources,json=webhookResources,proto3" json:"webhook_resources,omitempty"`
 	// *
 	// Node selector for the operator and webhook pods.
 	NodeSelector map[string]string `protobuf:"bytes,5,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the operator and webhook pods.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,6,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,6,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Names of image-pull secrets (in the tekton-operator namespace)
 	// for pulling the operator images from a private mirror.
@@ -167,14 +167,14 @@ func (x *KubernetesTektonOperatorSpec) GetWebhookImage() *kubernetes.ContainerIm
 	return nil
 }
 
-func (x *KubernetesTektonOperatorSpec) GetOperatorResources() *kubernetes.ContainerResources {
+func (x *KubernetesTektonOperatorSpec) GetOperatorResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.OperatorResources
 	}
 	return nil
 }
 
-func (x *KubernetesTektonOperatorSpec) GetWebhookResources() *kubernetes.ContainerResources {
+func (x *KubernetesTektonOperatorSpec) GetWebhookResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.WebhookResources
 	}
@@ -188,7 +188,7 @@ func (x *KubernetesTektonOperatorSpec) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesTektonOperatorSpec) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesTektonOperatorSpec) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -213,14 +213,14 @@ var File_catalog_kubernetes_kubernetestektonoperator_v1alpha1_spec_proto protore
 
 const file_catalog_kubernetes_kubernetestektonoperator_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"?catalog/kubernetes/kubernetestektonoperator/v1alpha1/spec.proto\x128dev.planton.kubernetes.kubernetestektonoperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a\x1cshared/options/options.proto\"\xe8\a\n" +
+	"?catalog/kubernetes/kubernetestektonoperator/v1alpha1/spec.proto\x128dev.planton.kubernetes.kubernetestektonoperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a\x1cshared/options/options.proto\"\x9d\b\n" +
 	"\x1cKubernetesTektonOperatorSpec\x12M\n" +
 	"\x0eoperator_image\x18\x01 \x01(\v2&.dev.planton.kubernetes.ContainerImageR\roperatorImage\x12K\n" +
-	"\rwebhook_image\x18\x02 \x01(\v2&.dev.planton.kubernetes.ContainerImageR\fwebhookImage\x12Y\n" +
-	"\x12operator_resources\x18\x03 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\x11operatorResources\x12W\n" +
-	"\x11webhook_resources\x18\x04 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\x10webhookResources\x12\x8d\x01\n" +
-	"\rnode_selector\x18\x05 \x03(\v2h.dev.planton.kubernetes.kubernetestektonoperator.v1alpha1.KubernetesTektonOperatorSpec.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x06 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12x\n" +
+	"\rwebhook_image\x18\x02 \x01(\v2&.dev.planton.kubernetes.ContainerImageR\fwebhookImage\x12n\n" +
+	"\x12operator_resources\x18\x03 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\x11operatorResources\x12l\n" +
+	"\x11webhook_resources\x18\x04 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\x10webhookResources\x12\x8d\x01\n" +
+	"\rnode_selector\x18\x05 \x03(\v2h.dev.planton.kubernetes.kubernetestektonoperator.v1alpha1.KubernetesTektonOperatorSpec.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x06 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12x\n" +
 	"\x12image_pull_secrets\x18\a \x03(\tBJ\xaa\xa6\x1dFNames of existing Kubernetes Secrets (references), not secret materialR\x10imagePullSecrets\x12\xde\x01\n" +
 	"\x0eimage_registry\x18\b \x01(\tB\xb6\x01\xbaH\xb2\x01\xba\x01\xab\x01\n" +
 	"\x15image_registry_format\x12dimage_registry is a registry root such as \"mirror.example.com/ghcr\": no scheme and no trailing slash\x1a,!this.endsWith('/') && !this.contains('://')\xd8\x01\x01R\rimageRegistry\x1a?\n" +
@@ -243,19 +243,19 @@ func file_catalog_kubernetes_kubernetestektonoperator_v1alpha1_spec_proto_rawDes
 
 var file_catalog_kubernetes_kubernetestektonoperator_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_catalog_kubernetes_kubernetestektonoperator_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesTektonOperatorSpec)(nil),  // 0: dev.planton.kubernetes.kubernetestektonoperator.v1alpha1.KubernetesTektonOperatorSpec
-	nil,                                   // 1: dev.planton.kubernetes.kubernetestektonoperator.v1alpha1.KubernetesTektonOperatorSpec.NodeSelectorEntry
-	(*kubernetes.ContainerImage)(nil),     // 2: dev.planton.kubernetes.ContainerImage
-	(*kubernetes.ContainerResources)(nil), // 3: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil), // 4: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesTektonOperatorSpec)(nil), // 0: dev.planton.kubernetes.kubernetestektonoperator.v1alpha1.KubernetesTektonOperatorSpec
+	nil,                                  // 1: dev.planton.kubernetes.kubernetestektonoperator.v1alpha1.KubernetesTektonOperatorSpec.NodeSelectorEntry
+	(*kubernetes.ContainerImage)(nil),    // 2: dev.planton.kubernetes.ContainerImage
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 3: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 4: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetestektonoperator_v1alpha1_spec_proto_depIdxs = []int32{
 	2, // 0: dev.planton.kubernetes.kubernetestektonoperator.v1alpha1.KubernetesTektonOperatorSpec.operator_image:type_name -> dev.planton.kubernetes.ContainerImage
 	2, // 1: dev.planton.kubernetes.kubernetestektonoperator.v1alpha1.KubernetesTektonOperatorSpec.webhook_image:type_name -> dev.planton.kubernetes.ContainerImage
-	3, // 2: dev.planton.kubernetes.kubernetestektonoperator.v1alpha1.KubernetesTektonOperatorSpec.operator_resources:type_name -> dev.planton.kubernetes.ContainerResources
-	3, // 3: dev.planton.kubernetes.kubernetestektonoperator.v1alpha1.KubernetesTektonOperatorSpec.webhook_resources:type_name -> dev.planton.kubernetes.ContainerResources
+	3, // 2: dev.planton.kubernetes.kubernetestektonoperator.v1alpha1.KubernetesTektonOperatorSpec.operator_resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	3, // 3: dev.planton.kubernetes.kubernetestektonoperator.v1alpha1.KubernetesTektonOperatorSpec.webhook_resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	1, // 4: dev.planton.kubernetes.kubernetestektonoperator.v1alpha1.KubernetesTektonOperatorSpec.node_selector:type_name -> dev.planton.kubernetes.kubernetestektonoperator.v1alpha1.KubernetesTektonOperatorSpec.NodeSelectorEntry
-	4, // 5: dev.planton.kubernetes.kubernetestektonoperator.v1alpha1.KubernetesTektonOperatorSpec.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	4, // 5: dev.planton.kubernetes.kubernetestektonoperator.v1alpha1.KubernetesTektonOperatorSpec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	6, // [6:6] is the sub-list for method output_type
 	6, // [6:6] is the sub-list for method input_type
 	6, // [6:6] is the sub-list for extension type_name

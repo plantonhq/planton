@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesvelero.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -489,15 +488,16 @@ message KubernetesVeleroFsBackup {
   bool default_volumes_to_fs_backup = 2;
 
   /**
-   * Node-agent container resources.
+   * Node-agent container resources (cpu, memory, or any other
+   * resource Kubernetes takes).
    */
-  dev.planton.kubernetes.ContainerResources node_agent_resources = 3;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements node_agent_resources = 3;
 
   /**
    * Node-agent tolerations (the agent must run on EVERY node whose
    * volumes need backup — tolerate dedicated-pool taints here).
    */
-  repeated dev.planton.kubernetes.WorkloadToleration node_agent_tolerations = 4;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration node_agent_tolerations = 4;
 
   option (buf.validate.message).cel = {
     id: "spec.fs_backup.defaults_need_agent"
@@ -673,7 +673,7 @@ message KubernetesVeleroDeployment {
    * requests/limits; upstream's documented starting point is 500m/128Mi
    * requests).
    */
-  dev.planton.kubernetes.ContainerResources resources = 1;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 1;
 
   /**
    * PriorityClass for the server pod.
@@ -688,7 +688,7 @@ message KubernetesVeleroDeployment {
   /**
    * Tolerations for the server pod.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 4;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 4;
 }
 
 /**

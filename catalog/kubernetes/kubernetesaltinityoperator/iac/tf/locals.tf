@@ -73,44 +73,18 @@ locals {
   # endpoint is empty when the exporter is disabled.
   metrics_endpoint = local.metrics_enabled ? "http://${local.release_name}-metrics.${local.namespace}.svc.cluster.local:8888/metrics" : ""
 
-  # ---- operator container resources (shared ContainerResources) -------------
+  # ---- operator container resources (Kubernetes ResourceRequirements) -----
   # Twin of the Pulumi module. The chart ships NO default requests/limits;
   # the key renders only when the spec sets values, so the rendered values
   # carry no empty resources section. Helm deep-merges per key, so a
   # partial spec block overrides only the halves it carries.
   operator_resources = try(var.spec.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.resources.limits.cpu, "") != "" ? var.spec.resources.limits.cpu : null
-          memory = try(var.spec.resources.limits.memory, "") != "" ? var.spec.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.resources.requests.cpu, "") != "" ? var.spec.resources.requests.cpu : null
-          memory = try(var.spec.resources.requests.memory, "") != "" ? var.spec.resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+    for k, v in var.spec.resources : k => v if v != null && length(v) > 0
   }
 
   # ---- metrics-exporter sidecar resources (same shape and rules) ------------
   metrics_resources = try(var.spec.metrics.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.metrics.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.metrics.resources.limits.cpu, "") != "" ? var.spec.metrics.resources.limits.cpu : null
-          memory = try(var.spec.metrics.resources.limits.memory, "") != "" ? var.spec.metrics.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.metrics.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.metrics.resources.requests.cpu, "") != "" ? var.spec.metrics.resources.requests.cpu : null
-          memory = try(var.spec.metrics.resources.requests.memory, "") != "" ? var.spec.metrics.resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+    for k, v in var.spec.metrics.resources : k => v if v != null && length(v) > 0
   }
 
   # ---- operator.image (rendered per half — deep-merges over the chart
@@ -203,17 +177,9 @@ locals {
 
       nodeSelector = length(try(var.spec.node_selector, {})) > 0 ? var.spec.node_selector : null
 
-      tolerations = length(try(var.spec.tolerations, [])) > 0 ? [
-        for t in var.spec.tolerations : {
-          for tk, tv in {
-            key               = try(t.key, "") != "" ? t.key : null
-            operator          = try(t.operator, "") != "" ? t.operator : null
-            value             = try(t.value, "") != "" ? t.value : null
-            effect            = try(t.effect, "") != "" ? t.effect : null
-            tolerationSeconds = try(t.toleration_seconds, null)
-          } : tk => tv if tv != null
-        }
-      ] : null
+      tolerations = length(try(var.spec.tolerations, [])) == 0 ? null : [
+        for t in var.spec.tolerations : { for k, v in t : k => v if v != null && v != "" }
+      ]
 
       # Pull secrets ride the chart's top-level imagePullSecrets list
       # (raw Kubernetes object list, piped into the operator pod spec).

@@ -359,7 +359,7 @@ func agentReaderEnv(locals *Locals) [][2]string {
 	}
 }
 
-// tolerationArray renders the shared WorkloadToleration list onto the
+// tolerationArray renders the Kubernetes Toleration list onto the
 // Job's pod.
 func tolerationArray(sched *kubernetesgrafanav1alpha1.KubernetesGrafanaScheduling) kubernetescorev1.TolerationArray {
 	out := kubernetescorev1.TolerationArray{}

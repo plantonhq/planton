@@ -4,6 +4,7 @@ import (
 	"reflect"
 	"testing"
 
+	kubernetes "github.com/plantonhq/planton/catalog/kubernetes"
 	kubernetesvalkeyv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesvalkey/v1alpha1"
 	"github.com/plantonhq/planton/shared"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
@@ -91,5 +92,25 @@ func TestValues_MutualTlsProbesUseTcpSocket(t *testing.T) {
 		if got := values[probe]; !reflect.DeepEqual(got, block) {
 			t.Fatalf("%s = %#v, want %#v", probe, got, block)
 		}
+	}
+}
+
+// The Valkey container takes Kubernetes' own ResourceRequirements, so every
+// resource name the user sets (ephemeral storage for the fork-based
+// persistence scratch, a GPU) reaches the chart values; the Terraform
+// module passes the same maps through (iac/tf/locals.tf valkey_resources).
+func TestValues_EveryResourceNameReachesTheChart(t *testing.T) {
+	values := valuesFor(t, &kubernetesvalkeyv1alpha1.KubernetesValkeySpec{
+		Resources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+			Requests: map[string]string{"memory": "1Gi", "ephemeral-storage": "4Gi"},
+			Limits:   map[string]string{"nvidia.com/gpu": "1"},
+		},
+	})
+	want := map[string]interface{}{
+		"requests": map[string]interface{}{"memory": "1Gi", "ephemeral-storage": "4Gi"},
+		"limits":   map[string]interface{}{"nvidia.com/gpu": "1"},
+	}
+	if got := values["resources"]; !reflect.DeepEqual(got, want) {
+		t.Fatalf("resources = %#v, want %#v", got, want)
 	}
 }

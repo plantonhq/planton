@@ -109,22 +109,9 @@ locals {
     storageClassName = (!local.is_ephemeral && try(var.spec.storage_class, "") != "") ? var.spec.storage_class : null
   } : k => v if v != null }
 
-  # ---- resources (requests/limits) ------------------------------------------
+  # ---- resources (Kubernetes' own keys) --------------------------------------
   resources_body = try(var.spec.resources, null) == null ? null : {
-    for k, v in {
-      requests = try(var.spec.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.resources.requests.cpu
-          memory = var.spec.resources.requests.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-      limits = try(var.spec.resources.limits, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.resources.limits.cpu
-          memory = var.spec.resources.limits.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-    } : k => v if v != null
+    for k, v in var.spec.resources : k => v if v != null && length(v) > 0
   }
 
   # ---- rabbitmq configuration block ------------------------------------------
@@ -145,13 +132,7 @@ locals {
 
   # ---- tolerations -------------------------------------------------------------
   tolerations = [
-    for t in try(var.spec.tolerations, []) : { for k, v in {
-      key               = t.key != "" ? t.key : null
-      operator          = t.operator != "" ? t.operator : null
-      value             = t.value != "" ? t.value : null
-      effect            = t.effect != "" ? t.effect : null
-      tolerationSeconds = t.toleration_seconds
-    } : k => v if v != null }
+    for t in try(var.spec.tolerations, []) : { for k, v in t : k => v if v != null && v != "" }
   ]
 
   # ---- affinity ----------------------------------------------------------------

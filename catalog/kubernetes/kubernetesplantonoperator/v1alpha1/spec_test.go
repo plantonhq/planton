@@ -9,6 +9,7 @@ import (
 	kubernetes "github.com/plantonhq/planton/catalog/kubernetes"
 	"github.com/plantonhq/planton/shared"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestKubernetesPlantonOperatorSpec(t *testing.T) {
@@ -67,13 +68,13 @@ var _ = ginkgo.Describe("KubernetesPlantonOperatorSpec Validation Tests", func()
 			leaderElection := true
 			input.Spec.Replicas = &replicas
 			input.Spec.LeaderElection = &leaderElection
-			input.Spec.Resources = &kubernetes.ContainerResources{
-				Requests: &kubernetes.CpuMemory{Cpu: "10m", Memory: "256Mi"},
-				Limits:   &kubernetes.CpuMemory{Cpu: "500m", Memory: "512Mi"},
+			input.Spec.Resources = &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+				Requests: map[string]string{"cpu": "10m", "memory": "256Mi"},
+				Limits:   map[string]string{"cpu": "500m", "memory": "512Mi"},
 			}
 			input.Spec.NodeSelector = map[string]string{"role": "platform"}
-			input.Spec.Tolerations = []*kubernetes.WorkloadToleration{
-				{Key: "platform", Operator: "Exists", Effect: "NoSchedule"},
+			input.Spec.Tolerations = []*kubernetes.KubernetesCoreV1ApiToleration{
+				{Key: "platform", Operator: proto.String("Exists"), Effect: proto.String("NoSchedule")},
 			}
 			input.Spec.ImagePullSecrets = []string{"mirror-pull"}
 			input.Spec.Image = &KubernetesPlantonOperatorImage{

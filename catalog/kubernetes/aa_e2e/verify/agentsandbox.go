@@ -16,7 +16,7 @@ import (
 // release mirrors the module's pin (the CRD stamps carry it).
 const (
 	agentSandboxKind              = "KubernetesAgentSandboxController"
-	agentSandboxRelease           = "v1.0.7"
+	agentSandboxRelease           = "v1.0.15"
 	agentSandboxBundle            = "agent-sandbox"
 	agentSandboxNamespace         = "agent-sandbox-system"
 	agentSandboxControllerName    = "agent-sandbox-controller"

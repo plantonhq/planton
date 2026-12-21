@@ -5,6 +5,7 @@ import (
 
 	"github.com/pkg/errors"
 	kubernetesvalkeyv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesvalkey/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -208,8 +209,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	}
 
 	// ---- sizing ------------------------------------------------------------------
-	if r := resourcesMap(spec.GetResources()); r != nil {
-		values["resources"] = r
+	resources, err := specprojection.KubernetesValue(spec.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render resources")
+	}
+	if resources != nil {
+		values["resources"] = resources
 	}
 
 	// ---- observability ----------------------------------------------------------
@@ -230,8 +235,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if len(sched.GetNodeSelector()) > 0 {
 			values["nodeSelector"] = stringMapToInterface(sched.GetNodeSelector())
 		}
-		if len(sched.GetTolerations()) > 0 {
-			values["tolerations"] = tolerationsSlice(sched.GetTolerations())
+		tolerations, err := specprojection.KubernetesValues(sched.GetTolerations())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render tolerations")
+		}
+		if tolerations != nil {
+			values["tolerations"] = tolerations
 		}
 		if sched.GetPriorityClassName() != "" {
 			values["priorityClassName"] = sched.GetPriorityClassName()

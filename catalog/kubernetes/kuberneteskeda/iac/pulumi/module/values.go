@@ -3,6 +3,7 @@ package module
 import (
 	"github.com/pkg/errors"
 	kuberneteskedav1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kuberneteskeda/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -75,7 +76,11 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 				"replicaCount": int(o.GetReplicas()),
 			}
 		}
-		if r := resourcesMap(o.GetResources()); r != nil {
+		r, err := specprojection.KubernetesValue(o.GetResources())
+		if err != nil {
+			return nil, errors.Wrap(err, "render operator resources")
+		}
+		if r != nil {
 			resources["operator"] = r
 		}
 	}
@@ -86,7 +91,11 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 				"replicaCount": int(m.GetReplicas()),
 			}
 		}
-		if r := resourcesMap(m.GetResources()); r != nil {
+		r, err := specprojection.KubernetesValue(m.GetResources())
+		if err != nil {
+			return nil, errors.Wrap(err, "render metricServer resources")
+		}
+		if r != nil {
 			resources["metricServer"] = r
 		}
 	}
@@ -108,7 +117,11 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if len(webhooks) > 0 {
 			values["webhooks"] = webhooks
 		}
-		if r := resourcesMap(w.GetResources()); r != nil {
+		r, err := specprojection.KubernetesValue(w.GetResources())
+		if err != nil {
+			return nil, errors.Wrap(err, "render webhooks resources")
+		}
+		if r != nil {
 			resources["webhooks"] = r
 		}
 	}
@@ -167,8 +180,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	if len(spec.GetNodeSelector()) > 0 {
 		values["nodeSelector"] = stringMapToInterface(spec.GetNodeSelector())
 	}
-	if len(spec.GetTolerations()) > 0 {
-		values["tolerations"] = tolerationsSlice(spec.GetTolerations())
+	tolerations, err := specprojection.KubernetesValues(spec.GetTolerations())
+	if err != nil {
+		return nil, errors.Wrap(err, "render tolerations")
+	}
+	if tolerations != nil {
+		values["tolerations"] = tolerations
 	}
 
 	// ---- own telemetry ------------------------------------------------------------------

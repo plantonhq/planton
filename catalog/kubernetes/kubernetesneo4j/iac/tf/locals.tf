@@ -129,25 +129,27 @@ locals {
   neo4j_config = merge(var.spec.config, local.memory_config)
 
   # ---- container resources ---------------------------------------------------------
-  # The chart's primary resources shape is flat {cpu, memory} applied to
-  # BOTH requests and limits; it also accepts a full-format limits sub-map.
-  # The module renders requests into the flat keys and declared limits into
-  # the limits sub-map. NOTE the chart REJECTS installs below its floor
-  # (500m CPU / 2Gi memory) — the module never defaults below that; when
-  # spec.resources is empty nothing renders and the chart's own defaults
-  # (1000m/2Gi) apply.
-  neo4j_resources = try(var.spec.resources, null) == null ? null : {
+  # The chart takes its own resources grammar: flat {cpu, memory} keys are
+  # its requests, and with no limits sub-map it applies them as the limits
+  # too; a limits sub-map (any resource Kubernetes takes, e.g. a GPU or
+  # ephemeral-storage) and claims pass through to the container as written.
+  # The chart rebuilds requests from cpu and memory alone, so those are the
+  # only request names it carries. The module renders the requests'
+  # cpu/memory into the flat keys and the limits and claims as Kubernetes
+  # spells them. NOTE the chart REJECTS installs below its floor (500m CPU /
+  # 2Gi memory) — the module never defaults below that; when spec.resources
+  # is empty nothing renders and the chart's own defaults (1000m/2Gi) apply.
+  neo4j_resources_raw = try(var.spec.resources, null) == null ? null : {
     for k, v in {
-      cpu    = try(var.spec.resources.requests.cpu, "") != "" ? var.spec.resources.requests.cpu : null
-      memory = try(var.spec.resources.requests.memory, "") != "" ? var.spec.resources.requests.memory : null
-      limits = try(var.spec.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = var.spec.resources.limits.cpu != "" ? var.spec.resources.limits.cpu : null
-          memory = var.spec.resources.limits.memory != "" ? var.spec.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-    } : k => v if v != null && v != {}
+      cpu    = try(var.spec.resources.requests["cpu"], "") != "" ? var.spec.resources.requests["cpu"] : null
+      memory = try(var.spec.resources.requests["memory"], "") != "" ? var.spec.resources.requests["memory"] : null
+      limits = try(length(var.spec.resources.limits), 0) > 0 ? var.spec.resources.limits : null
+      claims = try(length(var.spec.resources.claims), 0) > 0 ? [
+        for c in var.spec.resources.claims : { for ck, cv in c : ck => cv if cv != null && cv != "" }
+      ] : null
+    } : k => v if v != null
   }
+  neo4j_resources = try(length(local.neo4j_resources_raw), 0) > 0 ? local.neo4j_resources_raw : null
 
   # ---- ssl -------------------------------------------------------------------------
   # Both privateKey.secretName and publicCertificate.secretName point at the
@@ -241,17 +243,9 @@ locals {
       nodeSelector = length(try(var.spec.scheduling.node_selector, {})) > 0 ? var.spec.scheduling.node_selector : null
       podSpec = try(var.spec.scheduling, null) == null ? null : {
         for pk, pv in {
-          tolerations = length(var.spec.scheduling.tolerations) > 0 ? [
-            for t in var.spec.scheduling.tolerations : {
-              for tk, tv in {
-                key               = t.key != "" ? t.key : null
-                operator          = t.operator != "" ? t.operator : null
-                value             = t.value != "" ? t.value : null
-                effect            = t.effect != "" ? t.effect : null
-                tolerationSeconds = try(t.toleration_seconds, null)
-              } : tk => tv if tv != null
-            }
-          ] : null
+          tolerations = length(try(var.spec.scheduling.tolerations, [])) == 0 ? null : [
+            for t in var.spec.scheduling.tolerations : { for k, v in t : k => v if v != null && v != "" }
+          ]
           podAntiAffinity   = try(var.spec.scheduling.pod_anti_affinity, null)
           priorityClassName = var.spec.scheduling.priority_class_name != "" ? var.spec.scheduling.priority_class_name : null
         } : pk => pv if pv != null

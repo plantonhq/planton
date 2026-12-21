@@ -6,8 +6,8 @@ import (
 	"strings"
 
 	"github.com/pkg/errors"
-	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
 	kubernetesflinkdeploymentv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesflinkdeployment/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/apiextensions"
 	kubernetesmeta "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/meta/v1"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
@@ -37,7 +37,11 @@ func flinkDeploymentCR(ctx *pulumi.Context, locals *Locals,
 	kubernetesProvider pulumi.ProviderResource,
 	dependencies []pulumi.ResourceOption,
 ) error {
-	_, err := apiextensions.NewCustomResource(ctx, locals.ResourceName,
+	specBody, err := flinkDeploymentSpecBody(locals)
+	if err != nil {
+		return err
+	}
+	_, err = apiextensions.NewCustomResource(ctx, locals.ResourceName,
 		&apiextensions.CustomResourceArgs{
 			ApiVersion: pulumi.String(vars.ApiVersion),
 			Kind:       pulumi.String(vars.Kind),
@@ -56,7 +60,7 @@ func flinkDeploymentCR(ctx *pulumi.Context, locals *Locals,
 				},
 			},
 			OtherFields: map[string]interface{}{
-				"spec": flinkDeploymentSpecBody(locals),
+				"spec": specBody,
 			},
 		},
 		append([]pulumi.ResourceOption{pulumi.Provider(kubernetesProvider)}, dependencies...)...)
@@ -72,7 +76,7 @@ func flinkDeploymentCR(ctx *pulumi.Context, locals *Locals,
 // JobManagerSpec / TaskManagerSpec / Resource). The Terraform twin
 // (locals.tf `flinkdeployment_spec`) renders the identical body — keep
 // them in byte lockstep.
-func flinkDeploymentSpecBody(locals *Locals) map[string]interface{} {
+func flinkDeploymentSpecBody(locals *Locals) (map[string]interface{}, error) {
 	spec := locals.Spec
 
 	body := map[string]interface{}{
@@ -101,8 +105,8 @@ func flinkDeploymentSpecBody(locals *Locals) map[string]interface{} {
 	// Both tiers render ALWAYS — the operator's validator REQUIRES
 	// resource memory on each ("JobManager resource memory must be
 	// defined…" / "TaskManager resource memory must be defined…"),
-	// defaulting to 1 CPU / 2Gi (the spec's default_container_resources
-	// values) when the tier or its resources are unset.
+	// defaulting to 1 CPU / 2Gi (the spec's declared defaults) when the
+	// tier or its resources are unset.
 	body["jobManager"] = jobManagerBody(spec.GetJobManager())
 	body["taskManager"] = taskManagerBody(spec.GetTaskManager())
 
@@ -110,11 +114,15 @@ func flinkDeploymentSpecBody(locals *Locals) map[string]interface{} {
 		body["logConfiguration"] = stringMapToInterface(logConfiguration)
 	}
 
-	if podTemplate := podTemplateBody(spec); podTemplate != nil {
+	podTemplate, err := podTemplateBody(spec)
+	if err != nil {
+		return nil, err
+	}
+	if podTemplate != nil {
 		body["podTemplate"] = podTemplate
 	}
 
-	return body
+	return body, nil
 }
 
 // resolveImage applies the VERSION/IMAGE LOCKSTEP: the default image
@@ -254,91 +262,28 @@ func taskManagerBody(taskManager *kubernetesflinkdeploymentv1alpha1.KubernetesFl
 	return out
 }
 
-// resourceBody converts the spec's ContainerResources into the CR's
-// Resource shape — cpu as a NUMBER (the CR's Java Double), memory as a
-// string. cpu prefers requests.cpu, else limits.cpu; memory prefers
-// limits.memory (the ceiling Flink sizes its JVM from), else
-// requests.memory. Defaults: 1 CPU / 2Gi (the spec's
-// default_container_resources values).
-func resourceBody(resources *kubernetesprovider.ContainerResources) map[string]interface{} {
-	cpuQuantity := resources.GetRequests().GetCpu()
-	if cpuQuantity == "" {
-		cpuQuantity = resources.GetLimits().GetCpu()
-	}
+// resourceBody renders a tier's resource in the CR's own Resource shape:
+// cpu as a NUMBER of cores (the CR's Java Double), memory and
+// ephemeralStorage as strings. cpu and memory default independently to
+// 1 CPU / 2Gi (the spec's declared defaults); ephemeralStorage renders
+// only when set.
+func resourceBody(resource *kubernetesflinkdeploymentv1alpha1.KubernetesFlinkDeploymentResource) map[string]interface{} {
 	cpu := vars.DefaultCpuCores
-	if cpuQuantity != "" {
-		cpu = quantityToCores(cpuQuantity)
+	if resource != nil && resource.Cpu != nil {
+		cpu = resource.GetCpu()
 	}
-
-	memory := resources.GetLimits().GetMemory()
-	if memory == "" {
-		memory = resources.GetRequests().GetMemory()
-	}
+	memory := resource.GetMemory()
 	if memory == "" {
 		memory = vars.DefaultMemory
 	}
-
-	return map[string]interface{}{
+	out := map[string]interface{}{
 		"cpu":    cpu,
 		"memory": memory,
 	}
-}
-
-// quantityToCores converts a Kubernetes CPU quantity to the CR's numeric
-// core count: "1000m" → 1.0, "500m" → 0.5, "2" → 2.0. Millicores divide
-// by 1000; anything else parses as a plain number. Identical semantics
-// in the Terraform twin (locals.tf jm_cpu/tm_cpu). Malformed quantities
-// were rejected up front by validateCpuQuantities (Resources runs it
-// before building the CR — the fail-loud twin of the Terraform plan's
-// tonumber() failure), so this parse cannot fail; the defensive return
-// keeps the compiler honest, never a rendered value.
-func quantityToCores(quantity string) float64 {
-	if strings.HasSuffix(quantity, "m") {
-		milliCores, err := strconv.ParseFloat(strings.TrimSuffix(quantity, "m"), 64)
-		if err != nil {
-			return vars.DefaultCpuCores
-		}
-		return milliCores / 1000
+	if resource.GetEphemeralStorage() != "" {
+		out["ephemeralStorage"] = resource.GetEphemeralStorage()
 	}
-	cores, err := strconv.ParseFloat(quantity, 64)
-	if err != nil {
-		return vars.DefaultCpuCores
-	}
-	return cores
-}
-
-// validateCpuQuantities rejects malformed CPU quantity strings on the
-// JobManager and TaskManager tiers before any resource is built —
-// keeping this engine's failure semantics identical to the Terraform
-// twin, whose tonumber() fails the plan on the same inputs.
-func validateCpuQuantities(spec *kubernetesflinkdeploymentv1alpha1.KubernetesFlinkDeploymentSpec) error {
-	check := func(tier, quantity string) error {
-		if quantity == "" {
-			return nil
-		}
-		numeric := quantity
-		if strings.HasSuffix(quantity, "m") {
-			numeric = strings.TrimSuffix(quantity, "m")
-		}
-		if _, err := strconv.ParseFloat(numeric, 64); err != nil {
-			return errors.Errorf(
-				"%s cpu quantity %q is not a valid Kubernetes CPU quantity (use forms like \"500m\" or \"2\")",
-				tier, quantity)
-		}
-		return nil
-	}
-	for tier, resources := range map[string]*kubernetesprovider.ContainerResources{
-		"job_manager":  spec.GetJobManager().GetResources(),
-		"task_manager": spec.GetTaskManager().GetResources(),
-	} {
-		if err := check(tier+".resources.requests", resources.GetRequests().GetCpu()); err != nil {
-			return err
-		}
-		if err := check(tier+".resources.limits", resources.GetLimits().GetCpu()); err != nil {
-			return err
-		}
-	}
-	return nil
+	return out
 }
 
 // podTemplateBody renders spec.podTemplate — only when it would carry
@@ -346,13 +291,13 @@ func validateCpuQuantities(spec *kubernetesflinkdeploymentv1alpha1.KubernetesFli
 // "flink-main-container" is the operator's merge contract for the main
 // container (its own examples/pod-template.yaml: "Do not change the
 // main container name").
-func podTemplateBody(spec *kubernetesflinkdeploymentv1alpha1.KubernetesFlinkDeploymentSpec) map[string]interface{} {
+func podTemplateBody(spec *kubernetesflinkdeploymentv1alpha1.KubernetesFlinkDeploymentSpec) (map[string]interface{}, error) {
 	scheduling := spec.GetScheduling()
 	imagePullSecrets := spec.GetImagePullSecrets()
 	s3 := spec.GetState().GetS3()
 
 	if scheduling == nil && len(imagePullSecrets) == 0 && s3 == nil {
-		return nil
+		return nil, nil
 	}
 
 	podSpec := map[string]interface{}{}
@@ -369,28 +314,12 @@ func podTemplateBody(spec *kubernetesflinkdeploymentv1alpha1.KubernetesFlinkDepl
 		if nodeSelector := scheduling.GetNodeSelector(); len(nodeSelector) > 0 {
 			podSpec["nodeSelector"] = stringMapToInterface(nodeSelector)
 		}
-		if tolerations := scheduling.GetTolerations(); len(tolerations) > 0 {
-			entries := []interface{}{}
-			for _, toleration := range tolerations {
-				entry := map[string]interface{}{}
-				if toleration.GetKey() != "" {
-					entry["key"] = toleration.GetKey()
-				}
-				if toleration.GetOperator() != "" {
-					entry["operator"] = toleration.GetOperator()
-				}
-				if toleration.GetValue() != "" {
-					entry["value"] = toleration.GetValue()
-				}
-				if toleration.GetEffect() != "" {
-					entry["effect"] = toleration.GetEffect()
-				}
-				if toleration.TolerationSeconds != nil {
-					entry["tolerationSeconds"] = int(toleration.GetTolerationSeconds())
-				}
-				entries = append(entries, entry)
-			}
-			podSpec["tolerations"] = entries
+		tolerations, err := specprojection.KubernetesValues(scheduling.GetTolerations())
+		if err != nil {
+			return nil, errors.Wrap(err, "render scheduling tolerations")
+		}
+		if len(tolerations) > 0 {
+			podSpec["tolerations"] = tolerations
 		}
 		if scheduling.GetPriorityClassName() != "" {
 			podSpec["priorityClassName"] = scheduling.GetPriorityClassName()
@@ -411,7 +340,7 @@ func podTemplateBody(spec *kubernetesflinkdeploymentv1alpha1.KubernetesFlinkDepl
 		"kind":       "Pod",
 		"metadata":   map[string]interface{}{"name": vars.PodTemplateName},
 		"spec":       podSpec,
-	}
+	}, nil
 }
 
 // s3EnvBody renders the S3 credential seam: credentials ride pod env

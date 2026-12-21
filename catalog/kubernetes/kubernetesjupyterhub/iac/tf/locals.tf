@@ -221,7 +221,8 @@ locals {
     } : {}
   )
 
-  # ---- resources helper renderings (the null-prune idiom) ----------------
+  # ---- resources: Kubernetes' own ResourceRequirements, spelled as ------
+  # ---- Kubernetes spells it; unset keys drop out ------------------------
   component_resources = {
     hub   = try(var.spec.hub.resources, null)
     proxy = try(var.spec.proxy.resources, null)
@@ -229,20 +230,7 @@ locals {
 
   rendered_resources = {
     for name, r in local.component_resources : name => r == null ? null : {
-      for rk, rv in {
-        requests = try(r.requests, null) == null ? null : {
-          for qk, qv in {
-            cpu    = r.requests.cpu != "" ? r.requests.cpu : null
-            memory = r.requests.memory != "" ? r.requests.memory : null
-          } : qk => qv if qv != null
-        }
-        limits = try(r.limits, null) == null ? null : {
-          for lk, lv in {
-            cpu    = r.limits.cpu != "" ? r.limits.cpu : null
-            memory = r.limits.memory != "" ? r.limits.memory : null
-          } : lk => lv if lv != null
-        }
-      } : rk => rv if rv != null && rv != {}
+      for rk, rv in r : rk => rv if rv != null && length(rv) > 0
     }
   }
 
@@ -270,7 +258,7 @@ locals {
     try(local.hub_spec.allow_named_servers, false) ? { allowNamedServers = true } : {},
     try(local.hub_spec.allow_named_servers, false) && try(local.hub_spec.named_server_limit_per_user, null) != null ? { namedServerLimitPerUser = local.hub_spec.named_server_limit_per_user } : {},
     try(local.hub_spec.shutdown_on_logout, false) ? { shutdownOnLogout = true } : {},
-    local.hub_resources != null && local.hub_resources != {} ? { resources = local.hub_resources } : {},
+    try(length(local.hub_resources), 0) > 0 ? { resources = local.hub_resources } : {},
     { config = local.hub_config },
     length(local.hub_extra_config) > 0 ? { extraConfig = local.hub_extra_config } : {},
     length(local.hub_extra_env) > 0 ? { extraEnv = local.hub_extra_env } : {},
@@ -287,7 +275,7 @@ locals {
   proxy_resources    = local.rendered_resources.proxy
 
   proxy_chp_block = merge(
-    local.proxy_resources != null && local.proxy_resources != {} ? { resources = local.proxy_resources } : {},
+    try(length(local.proxy_resources), 0) > 0 ? { resources = local.proxy_resources } : {},
     length(try(var.spec.scheduling.core_node_selector, {})) > 0 ? { nodeSelector = var.spec.scheduling.core_node_selector } : {},
     local.network_policy_disabled ? { networkPolicy = { enabled = false } } : {}
   )

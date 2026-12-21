@@ -292,7 +292,7 @@ spec:
 | `spec.prometheus.diskSize` | `string` |  | `50Gi` |  |
 | `spec.prometheus.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
 | `spec.prometheus.ephemeral` | `bool` |  |  |  |
-| `spec.prometheus.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.prometheus.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.prometheus.externalLabels` | `map<string, string>` |  |  |  |
 | `spec.prometheus.scrapeInterval` | `string` |  |  |  |
 | `spec.prometheus.evaluationInterval` | `string` |  |  |  |
@@ -324,7 +324,7 @@ spec:
 | `spec.prometheus.additionalScrapeConfigs` | `string` |  |  |  |
 | `spec.prometheus.scheduling` | `KubernetesKubePrometheusStackScheduling` |  |  |  |
 | `spec.prometheus.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.prometheus.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.prometheus.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.prometheus.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.alertmanager` | `KubernetesKubePrometheusStackAlertmanager` |  |  |  |
 | `spec.alertmanager.enabled` | `bool` |  | `true` |  |
@@ -333,11 +333,11 @@ spec:
 | `spec.alertmanager.diskSize` | `string` |  | `2Gi` |  |
 | `spec.alertmanager.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
 | `spec.alertmanager.ephemeral` | `bool` |  |  |  |
-| `spec.alertmanager.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.alertmanager.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.alertmanager.configYaml` | `string` |  |  |  |
 | `spec.alertmanager.scheduling` | `KubernetesKubePrometheusStackScheduling` |  |  |  |
 | `spec.alertmanager.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.alertmanager.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.alertmanager.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.alertmanager.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.alertmanager.notifications` | `KubernetesKubePrometheusStackAlertNotifications` |  |  |  |
 | `spec.alertmanager.notifications.receivers` | `[]KubernetesKubePrometheusStackAlertReceiver` | yes |  |  |
@@ -383,21 +383,21 @@ spec:
 | `spec.grafana.storage` | `KubernetesKubePrometheusStackGrafanaStorage` |  |  |  |
 | `spec.grafana.storage.size` | `string` |  | `10Gi` |  |
 | `spec.grafana.storage.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
-| `spec.grafana.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.grafana.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.operator` | `KubernetesKubePrometheusStackOperator` |  |  |  |
-| `spec.operator.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.operator.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.operator.admissionWebhooks` | `KubernetesKubePrometheusStackAdmissionWebhooks` |  |  |  |
 | `spec.operator.admissionWebhooks.disabled` | `bool` |  |  |  |
 | `spec.operator.admissionWebhooks.certManager` | `bool` |  |  |  |
 | `spec.operator.scheduling` | `KubernetesKubePrometheusStackScheduling` |  |  |  |
 | `spec.operator.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.operator.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.operator.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.operator.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.exporters` | `KubernetesKubePrometheusStackExporters` |  |  |  |
 | `spec.exporters.kubeStateMetricsEnabled` | `bool` |  | `true` |  |
-| `spec.exporters.kubeStateMetricsResources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.exporters.kubeStateMetricsResources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.exporters.nodeExporterEnabled` | `bool` |  | `true` |  |
-| `spec.exporters.nodeExporterResources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.exporters.nodeExporterResources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.controlPlaneScrapers` | `KubernetesKubePrometheusStackControlPlaneScrapers` |  |  |  |
 | `spec.controlPlaneScrapers.kubeApiServer` | `bool` |  | `true` |  |
 | `spec.controlPlaneScrapers.kubelet` | `bool` |  | `true` |  |
@@ -556,14 +556,15 @@ clusters only.
 
 ### spec.prometheus.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the Prometheus container. Memory scales with
-active series count — undersized limits are the most common cause of
-a crash-looping Prometheus on busy clusters. Empty = no
-requests/limits (the chart default).
+Resources for the Prometheus container: cpu, memory, and any other
+resource Kubernetes takes. Memory scales with active series count
+— undersized limits are the most common cause of a crash-looping
+Prometheus on busy clusters. Empty = no requests/limits (the chart
+default).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.prometheus.externalLabels
 
@@ -823,11 +824,13 @@ Node selector for the component's pods.
 
 ### spec.prometheus.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the component's pods.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.prometheus.scheduling.priorityClassName
 
@@ -908,13 +911,13 @@ silences and the notification log vanish with each pod restart.
 
 ### spec.alertmanager.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the Alertmanager container. Empty = no
-requests/limits (the chart default). Alertmanager is light — small
+Resources for the Alertmanager container (cpu, memory, and any other
+resource Kubernetes takes). Empty = no requests/limits (the chart default). Alertmanager is light — small
 requests suffice.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.alertmanager.configYaml
 
@@ -946,11 +949,13 @@ Node selector for the component's pods.
 
 ### spec.alertmanager.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the component's pods.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.alertmanager.scheduling.priorityClassName
 
@@ -1396,12 +1401,13 @@ Storage class for the PVC. Empty = the cluster's default class.
 
 ### spec.grafana.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the Grafana container. Empty = no requests/limits
-(the chart default).
+Resources for the Grafana container (cpu, memory, and any other
+resource Kubernetes takes). Empty = no requests/limits (the chart
+default).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.operator
 
@@ -1412,12 +1418,12 @@ Prometheus/Alertmanager CRs and admission-validates rules).
 
 ### spec.operator.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the operator container. Empty = no
-requests/limits (the chart default).
+Resources for the operator container (cpu, memory, and any other
+resource Kubernetes takes). Empty = no requests/limits (the chart default).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.operator.admissionWebhooks
 
@@ -1460,11 +1466,13 @@ Node selector for the component's pods.
 
 ### spec.operator.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the component's pods.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.operator.scheduling.priorityClassName
 
@@ -1492,11 +1500,12 @@ kubernetes-apps rules and dashboards are built on it. Default true.
 
 ### spec.exporters.kubeStateMetricsResources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for kube-state-metrics. Empty = chart defaults.
+Resources for kube-state-metrics (cpu, memory, and any other
+resource Kubernetes takes). Empty = chart defaults.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.exporters.nodeExporterEnabled
 
@@ -1510,11 +1519,12 @@ dashboards are built on it. Default true.
 
 ### spec.exporters.nodeExporterResources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for each node-exporter pod. Empty = chart defaults.
+Resources for each node-exporter pod (cpu, memory, and any other
+resource Kubernetes takes). Empty = chart defaults.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.controlPlaneScrapers
 

@@ -89,7 +89,7 @@ type KubernetesQdrantSpec struct {
 	// *
 	// Container resources. Size memory for the vectors you plan to
 	// hold — Qdrant keeps hot segments and indexes in RAM.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,5,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,5,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Storage volume PER pod (vectors, payloads, WAL). Empty = 10Gi on
 	// the cluster's default StorageClass.
@@ -198,7 +198,7 @@ func (x *KubernetesQdrantSpec) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesQdrantSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesQdrantSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -601,7 +601,7 @@ type KubernetesQdrantScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the Qdrant pods.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Spread pods across nodes with required pod anti-affinity —
 	// meaningful from 2 replicas up (a node loss then takes one
@@ -651,7 +651,7 @@ func (x *KubernetesQdrantScheduling) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesQdrantScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesQdrantScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -749,14 +749,14 @@ var File_catalog_kubernetes_kubernetesqdrant_v1alpha1_spec_proto protoreflect.Fi
 
 const file_catalog_kubernetes_kubernetesqdrant_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"7catalog/kubernetes/kubernetesqdrant/v1alpha1/spec.proto\x120dev.planton.kubernetes.kubernetesqdrant.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x91\v\n" +
+	"7catalog/kubernetes/kubernetesqdrant/v1alpha1/spec.proto\x120dev.planton.kubernetes.kubernetesqdrant.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xa6\v\n" +
 	"\x14KubernetesQdrantSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
 	"\rchart_version\x18\x03 \x01(\tB\n" +
 	"\x8a\xa6\x1d\x061.18.2H\x00R\fchartVersion\x88\x01\x01\x12-\n" +
-	"\breplicas\x18\x04 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x05 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12f\n" +
+	"\breplicas\x18\x04 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x05 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12f\n" +
 	"\astorage\x18\x06 \x01(\v2L.dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantDataVolumeR\astorage\x12o\n" +
 	"\tsnapshots\x18\a \x01(\v2Q.dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantSnapshotsVolumeR\tsnapshots\x12a\n" +
 	"\aapi_key\x18\b \x01(\v2H.dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantApiKeyR\x06apiKey\x12s\n" +
@@ -791,10 +791,10 @@ const file_catalog_kubernetes_kubernetesqdrant_v1alpha1_spec_proto_rawDesc = "" 
 	"\rstorage_class\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB*\x88\xd4a\xb0\x1f\x92\xd4a!status.outputs.storage_class_nameR\fstorageClassB\a\n" +
 	"\x05_size\"\xd7\x01\n" +
 	"\x13KubernetesQdrantTls\x12\xbf\x01\n" +
-	"\x06secret\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefBs\xbaH\x03\xc8\x01\x01\xaa\xa6\x1dFName of an existing Kubernetes Secret (reference), not secret material\x88\xd4a\xc1\x1f\x92\xd4a\x1astatus.outputs.secret_nameR\x06secret\"\x8d\x03\n" +
+	"\x06secret\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefBs\xbaH\x03\xc8\x01\x01\xaa\xa6\x1dFName of an existing Kubernetes Secret (reference), not secret material\x88\xd4a\xc1\x1f\x92\xd4a\x1astatus.outputs.secret_nameR\x06secret\"\x98\x03\n" +
 	"\x1aKubernetesQdrantScheduling\x12\x83\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2^.dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12*\n" +
+	"\rnode_selector\x18\x01 \x03(\v2^.dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12*\n" +
 	"\x11pod_anti_affinity\x18\x03 \x01(\bR\x0fpodAntiAffinity\x12.\n" +
 	"\x13priority_class_name\x18\x04 \x01(\tR\x11priorityClassName\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
@@ -822,22 +822,22 @@ func file_catalog_kubernetes_kubernetesqdrant_v1alpha1_spec_proto_rawDescGZIP() 
 
 var file_catalog_kubernetes_kubernetesqdrant_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_catalog_kubernetes_kubernetesqdrant_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesQdrantSpec)(nil),            // 0: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantSpec
-	(*KubernetesQdrantApiKey)(nil),          // 1: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantApiKey
-	(*KubernetesQdrantSecretKeyRef)(nil),    // 2: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantSecretKeyRef
-	(*KubernetesQdrantDataVolume)(nil),      // 3: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantDataVolume
-	(*KubernetesQdrantSnapshotsVolume)(nil), // 4: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantSnapshotsVolume
-	(*KubernetesQdrantTls)(nil),             // 5: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantTls
-	(*KubernetesQdrantScheduling)(nil),      // 6: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantScheduling
-	(*KubernetesQdrantImage)(nil),           // 7: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantImage
-	nil,                                     // 8: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),             // 9: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),   // 10: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),   // 11: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesQdrantSpec)(nil),                               // 0: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantSpec
+	(*KubernetesQdrantApiKey)(nil),                             // 1: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantApiKey
+	(*KubernetesQdrantSecretKeyRef)(nil),                       // 2: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantSecretKeyRef
+	(*KubernetesQdrantDataVolume)(nil),                         // 3: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantDataVolume
+	(*KubernetesQdrantSnapshotsVolume)(nil),                    // 4: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantSnapshotsVolume
+	(*KubernetesQdrantTls)(nil),                                // 5: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantTls
+	(*KubernetesQdrantScheduling)(nil),                         // 6: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantScheduling
+	(*KubernetesQdrantImage)(nil),                              // 7: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantImage
+	nil,                                                        // 8: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),                                // 9: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 10: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 11: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesqdrant_v1alpha1_spec_proto_depIdxs = []int32{
 	9,  // 0: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	10, // 1: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	10, // 1: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	3,  // 2: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantSpec.storage:type_name -> dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantDataVolume
 	4,  // 3: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantSpec.snapshots:type_name -> dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantSnapshotsVolume
 	1,  // 4: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantSpec.api_key:type_name -> dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantApiKey
@@ -850,7 +850,7 @@ var file_catalog_kubernetes_kubernetesqdrant_v1alpha1_spec_proto_depIdxs = []int
 	9,  // 11: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantSnapshotsVolume.storage_class:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	9,  // 12: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantTls.secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	8,  // 13: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantScheduling.NodeSelectorEntry
-	11, // 14: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	11, // 14: dev.planton.kubernetes.kubernetesqdrant.v1alpha1.KubernetesQdrantScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	15, // [15:15] is the sub-list for method output_type
 	15, // [15:15] is the sub-list for method input_type
 	15, // [15:15] is the sub-list for extension type_name

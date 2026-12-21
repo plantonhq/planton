@@ -1,7 +1,7 @@
 # The smallest install: the core controller exactly as upstream publishes
 # it, the namespace created and owned by this resource. The verifier asserts
 # the controller Available, the Sandbox definition Established and stamped
-# with release v1.0.7, the namespace carrying this kind's mark, and a probe
+# with release v1.0.15, the namespace carrying this kind's mark, and a probe
 # Sandbox Ready -- the controller serving, not just running.
 #
 # THE KEEP-AND-READOPT PROOF: crds.keepOnUninstall defaults true, so the

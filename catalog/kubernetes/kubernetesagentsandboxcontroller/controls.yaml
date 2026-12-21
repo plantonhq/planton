@@ -26,13 +26,13 @@ spec:
       status: enforced_by_default
       evidence:
         type: module_default
-        reference: Every Service the modules apply is ClusterIP -- the controller's metrics Service and the router's sandbox-router-svc (upstream's own files, verified at v1.0.7). Nothing is exposed outside the cluster; exposing the router is a separate, deliberate Gateway or Ingress in front of it.
+        reference: Every Service the modules apply is ClusterIP -- the controller's metrics Service and the router's sandbox-router-svc (upstream's own files, verified at v1.0.15). Nothing is exposed outside the cluster; exposing the router is a separate, deliberate Gateway or Ingress in front of it.
     - control_id: restricted-ingress
       status: configurable
       field_path: router.network_policy
       evidence:
         type: spec_default
-        reference: The router's NetworkPolicy is installed by default and admits proxy traffic from client_namespace_labels (every namespace when empty, upstream's starting point), metrics scrapes only from metrics_namespace, and opens only sandbox_ports to sandboxes. Every SandboxTemplate's own default policy admits traffic only from this router.
+        reference: The router's NetworkPolicy is installed by default and admits proxy traffic from client_namespace_labels (every namespace when empty, upstream's starting point), metrics scrapes only from metrics_namespace, and lets the router reach only sandbox pods (those carrying the controller's sandbox-name-hash label), on sandbox_ports or, when empty, on any port. Every SandboxTemplate's own default policy admits traffic only from this router.
       notes: NetworkPolicy takes effect only on a cluster whose network enforces it. Narrow client_namespace_labels to the namespaces that call the router.
     - control_id: edge-protection
       status: not_applicable
@@ -90,5 +90,5 @@ spec:
       status: enforced_by_default
       evidence:
         type: module_default
-        reference: The modules pin agent-sandbox v1.0.7 (release manifest, router files and both images at that tag), and the spec has no version field -- the catalog's sandbox kinds mirror these definitions field for field, so a release moves only as a catalog module update. A newer release's definitions are never lowered (the kept-CRD downgrade refusal).
+        reference: The modules pin agent-sandbox v1.0.15 (release manifest, router files and both images at that tag), and the spec has no version field -- the catalog's sandbox kinds mirror these definitions field for field, so a release moves only as a catalog module update. A newer release's definitions are never lowered (the kept-CRD downgrade refusal).
       notes: The image overrides exist for mirrors and patched builds of the same release, not for version selection.

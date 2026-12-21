@@ -575,10 +575,12 @@ type KubernetesKarpenterController struct {
 	// standby, spread across zones by the chart's topology constraints).
 	Replicas *int32 `protobuf:"varint,1,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// Container resources. Empty = no requests/limits (upstream leaves the
-	// choice to the operator; 1 CPU / 1Gi is the commonly documented
-	// starting point for large clusters).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Container resource requests and limits: cpu, memory, or any resource
+	// Kubernetes takes (e.g. ephemeral-storage). Empty = no
+	// requests/limits (upstream leaves the choice to the operator;
+	// 1 CPU / 1Gi is the commonly documented starting point for large
+	// clusters).
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Global log level. Chart default: "info".
 	LogLevel      *string `protobuf:"bytes,3,opt,name=log_level,json=logLevel,proto3,oneof" json:"log_level,omitempty"`
@@ -623,7 +625,7 @@ func (x *KubernetesKarpenterController) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesKarpenterController) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesKarpenterController) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -883,7 +885,7 @@ type KubernetesKarpenterControllerScheduling struct {
 	// *
 	// Tolerations for the controller pods. Chart default tolerates
 	// CriticalAddonsOnly.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,3,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,3,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Run the controller on the host network — required when the cluster's
 	// CNI cannot serve pod IPs before Karpenter runs (the chicken-and-egg
@@ -937,7 +939,7 @@ func (x *KubernetesKarpenterControllerScheduling) GetNodeSelector() map[string]s
 	return nil
 }
 
-func (x *KubernetesKarpenterControllerScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesKarpenterControllerScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -1006,7 +1008,7 @@ var File_catalog_kubernetes_kuberneteskarpenter_v1alpha1_spec_proto protoreflect
 
 const file_catalog_kubernetes_kuberneteskarpenter_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	":catalog/kubernetes/kuberneteskarpenter/v1alpha1/spec.proto\x123dev.planton.kubernetes.kuberneteskarpenter.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xb8\n" +
+	":catalog/kubernetes/kuberneteskarpenter/v1alpha1/spec.proto\x123dev.planton.kubernetes.kuberneteskarpenter.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xb8\n" +
 	"\n" +
 	"\x17KubernetesKarpenterSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
@@ -1055,10 +1057,10 @@ const file_catalog_kubernetes_kuberneteskarpenter_v1alpha1_spec_proto_rawDesc = 
 	"\x1avm_memory_overhead_percent\x18\x06 \x01(\tB\xc8\x01\xbaH\xbb\x01\xba\x01\xb7\x01\n" +
 	"\"spec.aws.vm_memory_overhead_format\x12Tvm_memory_overhead_percent must be a decimal fraction between 0 and 1 (e.g. \"0.075\")\x1a;this == '' || (this.matches('^0(\\\\.[0-9]+)?$|^1(\\\\.0+)?$'))\x8a\xa6\x1d\x050.075H\x01R\x17vmMemoryOverheadPercent\x88\x01\x01B\x10\n" +
 	"\x0e_reserved_enisB\x1d\n" +
-	"\x1b_vm_memory_overhead_percent\"\xf0\x02\n" +
+	"\x1b_vm_memory_overhead_percent\"\x85\x03\n" +
 	"\x1dKubernetesKarpenterController\x12-\n" +
-	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x012H\x00R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12\xba\x01\n" +
+	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x012H\x00R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12\xba\x01\n" +
 	"\tlog_level\x18\x03 \x01(\tB\x97\x01\xbaH\x8b\x01\xba\x01\x87\x01\n" +
 	"\x1espec.controller.log_level_enum\x123log_level must be one of 'debug', 'info' or 'error'\x1a0this == '' || this in ['debug', 'info', 'error']\x8a\xa6\x1d\x04infoH\x01R\blogLevel\x88\x01\x01B\v\n" +
 	"\t_replicasB\f\n" +
@@ -1086,11 +1088,11 @@ const file_catalog_kubernetes_kuberneteskarpenter_v1alpha1_spec_proto_rawDesc = 
 	"\x1aspot_to_spot_consolidation\x18\x04 \x01(\bR\x17spotToSpotConsolidation\x12'\n" +
 	"\x0fstatic_capacity\x18\x05 \x01(\bR\x0estaticCapacity\x12'\n" +
 	"\x0fcapacity_buffer\x18\x06 \x01(\bR\x0ecapacityBufferB\x14\n" +
-	"\x12_reserved_capacity\"\xdb\x03\n" +
+	"\x12_reserved_capacity\"\xe6\x03\n" +
 	"'KubernetesKarpenterControllerScheduling\x12P\n" +
 	"\x13priority_class_name\x18\x01 \x01(\tB\x1b\x8a\xa6\x1d\x17system-cluster-criticalH\x00R\x11priorityClassName\x88\x01\x01\x12\x93\x01\n" +
-	"\rnode_selector\x18\x02 \x03(\v2n.dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterControllerScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x03 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12!\n" +
+	"\rnode_selector\x18\x02 \x03(\v2n.dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterControllerScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x03 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12!\n" +
 	"\fhost_network\x18\x04 \x01(\bR\vhostNetwork\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -1114,20 +1116,20 @@ func file_catalog_kubernetes_kuberneteskarpenter_v1alpha1_spec_proto_rawDescGZIP
 
 var file_catalog_kubernetes_kuberneteskarpenter_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_catalog_kubernetes_kuberneteskarpenter_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesKarpenterSpec)(nil),                 // 0: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterSpec
-	(*KubernetesKarpenterCrds)(nil),                 // 1: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterCrds
-	(*KubernetesKarpenterCluster)(nil),              // 2: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterCluster
-	(*KubernetesKarpenterAws)(nil),                  // 3: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterAws
-	(*KubernetesKarpenterController)(nil),           // 4: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterController
-	(*KubernetesKarpenterBatching)(nil),             // 5: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterBatching
-	(*KubernetesKarpenterSchedulingPosture)(nil),    // 6: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterSchedulingPosture
-	(*KubernetesKarpenterFeatureGates)(nil),         // 7: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterFeatureGates
-	(*KubernetesKarpenterControllerScheduling)(nil), // 8: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterControllerScheduling
-	(*KubernetesKarpenterPrometheus)(nil),           // 9: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterPrometheus
-	nil,                                             // 10: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterControllerScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),                     // 11: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),           // 12: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),           // 13: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesKarpenterSpec)(nil),                            // 0: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterSpec
+	(*KubernetesKarpenterCrds)(nil),                            // 1: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterCrds
+	(*KubernetesKarpenterCluster)(nil),                         // 2: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterCluster
+	(*KubernetesKarpenterAws)(nil),                             // 3: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterAws
+	(*KubernetesKarpenterController)(nil),                      // 4: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterController
+	(*KubernetesKarpenterBatching)(nil),                        // 5: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterBatching
+	(*KubernetesKarpenterSchedulingPosture)(nil),               // 6: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterSchedulingPosture
+	(*KubernetesKarpenterFeatureGates)(nil),                    // 7: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterFeatureGates
+	(*KubernetesKarpenterControllerScheduling)(nil),            // 8: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterControllerScheduling
+	(*KubernetesKarpenterPrometheus)(nil),                      // 9: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterPrometheus
+	nil,                                                        // 10: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterControllerScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),                                // 11: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 12: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 13: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kuberneteskarpenter_v1alpha1_spec_proto_depIdxs = []int32{
 	11, // 0: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -1141,9 +1143,9 @@ var file_catalog_kubernetes_kuberneteskarpenter_v1alpha1_spec_proto_depIdxs = []
 	8,  // 8: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterSpec.controller_scheduling:type_name -> dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterControllerScheduling
 	9,  // 9: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterSpec.prometheus:type_name -> dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterPrometheus
 	11, // 10: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterAws.irsa_role_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	12, // 11: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterController.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	12, // 11: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterController.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	10, // 12: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterControllerScheduling.node_selector:type_name -> dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterControllerScheduling.NodeSelectorEntry
-	13, // 13: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterControllerScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	13, // 13: dev.planton.kubernetes.kuberneteskarpenter.v1alpha1.KubernetesKarpenterControllerScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	14, // [14:14] is the sub-list for method output_type
 	14, // [14:14] is the sub-list for method input_type
 	14, // [14:14] is the sub-list for extension type_name

@@ -116,15 +116,15 @@ spec:
 | `spec.watchNamespace` | `string` |  |  |  |
 | `spec.operator` | `KubernetesKedaComponent` |  |  |  |
 | `spec.operator.replicas` | `int32` |  | `1` |  |
-| `spec.operator.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.operator.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.metricsServer` | `KubernetesKedaComponent` |  |  |  |
 | `spec.metricsServer.replicas` | `int32` |  | `1` |  |
-| `spec.metricsServer.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.metricsServer.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.webhooks` | `KubernetesKedaWebhooks` |  |  |  |
 | `spec.webhooks.enabled` | `bool` |  | `true` |  |
 | `spec.webhooks.failurePolicy` | `string` |  | `Ignore` |  |
 | `spec.webhooks.replicas` | `int32` |  | `1` |  |
-| `spec.webhooks.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.webhooks.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.podIdentity` | `KubernetesKedaPodIdentity` |  |  |  |
 | `spec.podIdentity.awsIrsa` | `KubernetesKedaAwsIrsa` |  |  |  |
 | `spec.podIdentity.awsIrsa.enabled` | `bool` |  |  |  |
@@ -142,7 +142,7 @@ spec:
 | `spec.httpTimeoutMs` | `int32` |  | `3000` |  |
 | `spec.priorityClassName` | `string` |  |  |  |
 | `spec.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.prometheus` | `KubernetesKedaPrometheus` |  |  |  |
 | `spec.prometheus.enabled` | `bool` |  |  |  |
 | `spec.prometheus.serviceMonitor` | `bool` |  |  |  |
@@ -252,12 +252,12 @@ guidance.
 
 ### spec.operator.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Container resources. Empty = chart defaults (requests 100m/100Mi,
 limits 1/1000Mi).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.metricsServer
 
@@ -280,12 +280,12 @@ guidance.
 
 ### spec.metricsServer.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Container resources. Empty = chart defaults (requests 100m/100Mi,
 limits 1/1000Mi).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.webhooks
 
@@ -328,11 +328,11 @@ Replica count. Chart default: 1.
 
 ### spec.webhooks.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Container resources. Empty = chart defaults.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.podIdentity
 
@@ -483,11 +483,13 @@ Node selector applied to all KEDA components.
 
 ### spec.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations applied to all KEDA components.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.prometheus
 

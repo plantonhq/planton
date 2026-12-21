@@ -171,7 +171,7 @@ var _ = ginkgo.Describe("KubernetesGoFeatureFlag Validation Tests", func() {
 				ChartVersion:     strPtr("1.56.0"),
 				Image:            &KubernetesGoFeatureFlagImage{Repository: strPtr("ghcr.io/go-feature-flag/go-feature-flag"), Tag: "v1.56.0", Fips: true, PullPolicy: strPtr("Always"), PullSecretNames: []string{"mirror"}},
 				Replicas:         int32Ptr(3),
-				Resources:        &kubernetes.ContainerResources{Requests: &kubernetes.CpuMemory{Cpu: "200m", Memory: "256Mi"}},
+				Resources:        &kubernetes.KubernetesCoreV1ApiResourceRequirements{Requests: map[string]string{"cpu": "200m", "memory": "256Mi"}},
 				Hpa:              &KubernetesGoFeatureFlagHpa{Enabled: true, MinReplicas: int32Ptr(2), MaxReplicas: int32Ptr(6), TargetCpuUtilizationPercent: int32Ptr(70), TargetMemoryUtilizationPercent: int32Ptr(75)},
 				Pdb:              &KubernetesGoFeatureFlagPdb{Enabled: true, MinAvailable: "50%"},
 				Server:           &KubernetesGoFeatureFlagServer{Port: int32Ptr(1031), MonitoringPort: int32Ptr(1032), ServiceType: strPtr("ClusterIP")},

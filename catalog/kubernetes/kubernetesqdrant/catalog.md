@@ -8,7 +8,7 @@ When you deploy this Infra Component, the IaC module provisions:
 
 - **Kubernetes Namespace** — created (with the standard Planton governance labels) only when `createNamespace` is `true`; otherwise the namespace must already exist
 - **Qdrant Helm Release** — the official chart at the pinned `chartVersion` (default 1.18.2), which creates:
-  - a StatefulSet of `replicas` pods (default 1) with your CPU/memory resources; pod 0 bootstraps Raft consensus, every further pod joins over the p2p port (6335)
+  - a StatefulSet of `replicas` pods (default 1) with your container resources (CPU, memory, or any resource Kubernetes takes); pod 0 bootstraps Raft consensus, every further pod joins over the p2p port (6335)
   - a **ClusterIP Service** carrying REST 6333 and gRPC 6334 — what in-cluster clients use, and what the exported endpoints point at; exposure beyond the cluster composes from first-class kinds (Kubernetes Ingress, Gateway API) over the exported service handle
   - a **PersistentVolumeClaim per pod** for the data volume (10Gi on the cluster's default StorageClass unless configured) — vectors, payloads, and the write-ahead log
   - a **separate snapshots PVC per pod** — only when the `snapshots` block is declared; otherwise snapshots land on the data volume and can fill it

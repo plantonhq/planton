@@ -115,8 +115,8 @@ var _ = ginkgo.Describe("KubernetesPlantonPlatformSpec Validation Tests", func()
 			input.Spec.Build = &KubernetesPlantonPlatformBuild{
 				Scheduling: &KubernetesPlantonPlatformBuildScheduling{
 					NodeSelector: map[string]string{"planton.ai/workload": "build"},
-					Tolerations: []*kubernetes.WorkloadToleration{{
-						Key: "planton.ai/workload", Operator: "Equal", Value: "build", Effect: "NoSchedule",
+					Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{{
+						Key: "planton.ai/workload", Operator: proto.String("Equal"), Value: "build", Effect: proto.String("NoSchedule"),
 					}},
 				},
 			}
@@ -144,19 +144,19 @@ var _ = ginkgo.Describe("KubernetesPlantonPlatformSpec Validation Tests", func()
 		ginkgo.It("should accept sizing on every component, the store's ceiling in Valkey's units", func() {
 			input := minimalValidPlatform()
 			input.Spec.ControlPlane = &KubernetesPlantonPlatformControlPlane{
-				Resources: &kubernetes.ContainerResources{Limits: &kubernetes.CpuMemory{Memory: "8Gi"}},
+				Resources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{Limits: map[string]string{"memory": "8Gi"}},
 			}
 			input.Spec.Database = &KubernetesPlantonPlatformDatabase{Redis: &KubernetesPlantonPlatformRedis{
 				MaxMemory: "2gb",
-				Resources: &kubernetes.ContainerResources{Limits: &kubernetes.CpuMemory{Memory: "3Gi"}},
+				Resources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{Limits: map[string]string{"memory": "3Gi"}},
 			}}
 			input.Spec.Temporal = &KubernetesPlantonPlatformTemporal{
 				History: &KubernetesPlantonPlatformTemporalService{
-					Resources: &kubernetes.ContainerResources{Requests: &kubernetes.CpuMemory{Cpu: "250m"}},
+					Resources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{Requests: map[string]string{"cpu": "250m"}},
 				},
 			}
 			input.Spec.Openfga = &KubernetesPlantonPlatformOpenFga{
-				Resources: &kubernetes.ContainerResources{Limits: &kubernetes.CpuMemory{Memory: "512Mi"}},
+				Resources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{Limits: map[string]string{"memory": "512Mi"}},
 			}
 			err := protovalidate.Validate(input)
 			gomega.Expect(err).To(gomega.BeNil())
@@ -1562,13 +1562,13 @@ func catalogField(path string) (field, parent protoreflect.FieldDescriptor) {
 // statedDefault is the default this kind states for a path: the option on the
 // resources field, or -- where one message serves several services with
 // different defaults (Temporal's) -- on the service's own field.
-func statedDefault(field, parent protoreflect.FieldDescriptor) *kubernetes.ContainerResources {
+func statedDefault(field, parent protoreflect.FieldDescriptor) *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	for _, f := range []protoreflect.FieldDescriptor{field, parent} {
 		if f == nil {
 			continue
 		}
 		if proto.HasExtension(f.Options(), kubernetes.E_DefaultContainerResources) {
-			return proto.GetExtension(f.Options(), kubernetes.E_DefaultContainerResources).(*kubernetes.ContainerResources)
+			return proto.GetExtension(f.Options(), kubernetes.E_DefaultContainerResources).(*kubernetes.KubernetesCoreV1ApiResourceRequirements)
 		}
 	}
 	return nil
@@ -1596,8 +1596,8 @@ func TestEveryOperatorSizedComponentIsSizableHereAtTheOperatorsDefault(t *testin
 			t.Errorf("%s: the operator sizes this workload and this kind has no field for it; add it to spec.proto, forward it in both IaC modules, and state the operator's default", e.Path)
 			continue
 		}
-		if field.Message() == nil || field.Message().FullName() != (&kubernetes.ContainerResources{}).ProtoReflect().Descriptor().FullName() {
-			t.Errorf("%s: this kind's field is %s, not dev.planton.kubernetes.ContainerResources", e.Path, field.Kind())
+		if field.Message() == nil || field.Message().FullName() != (&kubernetes.KubernetesCoreV1ApiResourceRequirements{}).ProtoReflect().Descriptor().FullName() {
+			t.Errorf("%s: this kind's field is %s, not dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements", e.Path, field.Kind())
 			continue
 		}
 		stated := statedDefault(field, parent)
@@ -1605,10 +1605,10 @@ func TestEveryOperatorSizedComponentIsSizableHereAtTheOperatorsDefault(t *testin
 			t.Errorf("%s: this kind states no default (default_container_resources) for the field", e.Path)
 			continue
 		}
-		sameQuantity(t, e.Path+".requests.cpu", e.Requests["cpu"], stated.GetRequests().GetCpu())
-		sameQuantity(t, e.Path+".requests.memory", e.Requests["memory"], stated.GetRequests().GetMemory())
-		sameQuantity(t, e.Path+".limits.cpu", e.Limits["cpu"], stated.GetLimits().GetCpu())
-		sameQuantity(t, e.Path+".limits.memory", e.Limits["memory"], stated.GetLimits().GetMemory())
+		sameQuantity(t, e.Path+".requests.cpu", e.Requests["cpu"], stated.GetRequests()["cpu"])
+		sameQuantity(t, e.Path+".requests.memory", e.Requests["memory"], stated.GetRequests()["memory"])
+		sameQuantity(t, e.Path+".limits.cpu", e.Limits["cpu"], stated.GetLimits()["cpu"])
+		sameQuantity(t, e.Path+".limits.memory", e.Limits["memory"], stated.GetLimits()["memory"])
 	}
 }
 

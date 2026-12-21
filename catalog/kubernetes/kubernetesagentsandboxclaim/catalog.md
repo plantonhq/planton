@@ -1,6 +1,6 @@
 # Agent Sandbox Claim
 
-Declares an agent-sandbox SandboxClaim: a request for one sandbox from a warm pool. The agent-sandbox controller hands the claim a ready member of the pool, or starts a fresh sandbox from the pool's template when none is ready or the claim asks for something a running pod cannot take, and the sandbox then belongs to the claim. The spec is faithful to the upstream `extensions.agents.x-k8s.io/v1beta1` SandboxClaim (pinned to agent-sandbox v1.0.7) — products usually create claims at runtime, and this is how you declare one that should exist as long as its declaration does.
+Declares an agent-sandbox SandboxClaim: a request for one sandbox from a warm pool. The agent-sandbox controller hands the claim a ready member of the pool, or starts a fresh sandbox from the pool's template when none is ready or the claim asks for something a running pod cannot take, and the sandbox then belongs to the claim. The spec is faithful to the upstream `extensions.agents.x-k8s.io/v1beta1` SandboxClaim (pinned to agent-sandbox v1.0.15) — products usually create claims at runtime, and this is how you declare one that should exist as long as its declaration does.
 
 ## What Gets Created
 

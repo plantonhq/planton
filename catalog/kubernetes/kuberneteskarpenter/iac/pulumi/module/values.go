@@ -4,6 +4,7 @@ import (
 	"strconv"
 
 	"github.com/pkg/errors"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -133,7 +134,11 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		// Resources live under the controller CONTAINER block
 		// (controller.resources), unlike replicas/logLevel which are
 		// top-level — the chart's layout, not ours.
-		if r := resourcesMap(c.GetResources()); r != nil {
+		r, err := specprojection.KubernetesValue(c.GetResources())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render controller resources")
+		}
+		if r != nil {
 			values["controller"] = map[string]interface{}{
 				"resources": r,
 			}
@@ -209,8 +214,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	// tolerations REPLACE the chart's default list (CriticalAddonsOnly) —
 	// Helm replaces lists wholesale — so render only when the spec provides
 	// them; rendering an empty list would silently DROP the default.
-	if len(cs.GetTolerations()) > 0 {
-		values["tolerations"] = tolerationsSlice(cs.GetTolerations())
+	tolerations, err := specprojection.KubernetesValues(cs.GetTolerations())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render tolerations")
+	}
+	if tolerations != nil {
+		values["tolerations"] = tolerations
 	}
 	if cs.GetHostNetwork() {
 		values["hostNetwork"] = true

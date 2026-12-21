@@ -121,10 +121,11 @@ type KubernetesKubeRayOperatorSpec struct {
 	// install FAILS without them.
 	ServiceMonitorEnabled bool `protobuf:"varint,9,opt,name=service_monitor_enabled,json=serviceMonitorEnabled,proto3" json:"service_monitor_enabled,omitempty"`
 	// *
-	// CPU and memory for the operator container. Empty = the chart
+	// Resources for the operator container (cpu, memory, and any other
+	// resource Kubernetes takes). Empty = the chart
 	// defaults (100m CPU / 512Mi limits — upstream sizes ~500MB per
 	// 500 managed Ray pods; scale memory with fleet size).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,10,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,10,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Registry that replaces the registry part of the operator image
 	// (`quay.io/kuberay/operator`) — the air-gap/private-mirror path.
@@ -236,7 +237,7 @@ func (x *KubernetesKubeRayOperatorSpec) GetServiceMonitorEnabled() bool {
 	return false
 }
 
-func (x *KubernetesKubeRayOperatorSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesKubeRayOperatorSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -319,7 +320,7 @@ var File_catalog_kubernetes_kuberneteskuberayoperator_v1alpha1_spec_proto protor
 
 const file_catalog_kubernetes_kuberneteskuberayoperator_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"@catalog/kubernetes/kuberneteskuberayoperator/v1alpha1/spec.proto\x129dev.planton.kubernetes.kuberneteskuberayoperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x9a\b\n" +
+	"@catalog/kubernetes/kuberneteskuberayoperator/v1alpha1/spec.proto\x129dev.planton.kubernetes.kuberneteskuberayoperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xaf\b\n" +
 	"\x1dKubernetesKubeRayOperatorSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x123\n" +
@@ -330,9 +331,9 @@ const file_catalog_kubernetes_kuberneteskuberayoperator_v1alpha1_spec_proto_rawD
 	"\x14spec.batch_scheduler\x12abatch_scheduler must be \"volcano\", \"yunikorn\", \"scheduler-plugins\", or empty (default scheduler).\x1aBthis == \"\" || this in [\"volcano\", \"yunikorn\", \"scheduler-plugins\"]R\x0ebatchScheduler\x12\x84\x01\n" +
 	"\rfeature_gates\x18\a \x03(\v2_.dev.planton.kubernetes.kuberneteskuberayoperator.v1alpha1.KubernetesKubeRayOperatorFeatureGateR\ffeatureGates\x126\n" +
 	"\x0fmetrics_enabled\x18\b \x01(\bB\b\x8a\xa6\x1d\x04trueH\x02R\x0emetricsEnabled\x88\x01\x01\x126\n" +
-	"\x17service_monitor_enabled\x18\t \x01(\bR\x15serviceMonitorEnabled\x12H\n" +
+	"\x17service_monitor_enabled\x18\t \x01(\bR\x15serviceMonitorEnabled\x12]\n" +
 	"\tresources\x18\n" +
-	" \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12%\n" +
+	" \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12%\n" +
 	"\x0eimage_registry\x18\v \x01(\tR\rimageRegistry\x12\x1f\n" +
 	"\vhelm_values\x18\f \x01(\tR\n" +
 	"helmValuesB\x10\n" +
@@ -358,15 +359,15 @@ func file_catalog_kubernetes_kuberneteskuberayoperator_v1alpha1_spec_proto_rawDe
 
 var file_catalog_kubernetes_kuberneteskuberayoperator_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_catalog_kubernetes_kuberneteskuberayoperator_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesKubeRayOperatorSpec)(nil),        // 0: dev.planton.kubernetes.kuberneteskuberayoperator.v1alpha1.KubernetesKubeRayOperatorSpec
-	(*KubernetesKubeRayOperatorFeatureGate)(nil), // 1: dev.planton.kubernetes.kuberneteskuberayoperator.v1alpha1.KubernetesKubeRayOperatorFeatureGate
-	(*v1.StringValueOrRef)(nil),                  // 2: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),        // 3: dev.planton.kubernetes.ContainerResources
+	(*KubernetesKubeRayOperatorSpec)(nil),                      // 0: dev.planton.kubernetes.kuberneteskuberayoperator.v1alpha1.KubernetesKubeRayOperatorSpec
+	(*KubernetesKubeRayOperatorFeatureGate)(nil),               // 1: dev.planton.kubernetes.kuberneteskuberayoperator.v1alpha1.KubernetesKubeRayOperatorFeatureGate
+	(*v1.StringValueOrRef)(nil),                                // 2: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 3: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 }
 var file_catalog_kubernetes_kuberneteskuberayoperator_v1alpha1_spec_proto_depIdxs = []int32{
 	2, // 0: dev.planton.kubernetes.kuberneteskuberayoperator.v1alpha1.KubernetesKubeRayOperatorSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	1, // 1: dev.planton.kubernetes.kuberneteskuberayoperator.v1alpha1.KubernetesKubeRayOperatorSpec.feature_gates:type_name -> dev.planton.kubernetes.kuberneteskuberayoperator.v1alpha1.KubernetesKubeRayOperatorFeatureGate
-	3, // 2: dev.planton.kubernetes.kuberneteskuberayoperator.v1alpha1.KubernetesKubeRayOperatorSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	3, // 2: dev.planton.kubernetes.kuberneteskuberayoperator.v1alpha1.KubernetesKubeRayOperatorSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	3, // [3:3] is the sub-list for method output_type
 	3, // [3:3] is the sub-list for method input_type
 	3, // [3:3] is the sub-list for extension type_name

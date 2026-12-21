@@ -5,6 +5,7 @@ import (
 
 	"github.com/pkg/errors"
 	kubernetesingressnginxv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesingressnginx/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -64,7 +65,11 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		controller["replicaCount"] = spec.GetReplicas()
 	}
 
-	if r := resourcesMap(spec.GetResources()); r != nil {
+	r, err := specprojection.KubernetesValue(spec.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render controller resources")
+	}
+	if r != nil {
 		controller["resources"] = r
 	}
 
@@ -187,8 +192,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	if len(spec.GetNodeSelector()) > 0 {
 		controller["nodeSelector"] = stringMapToInterface(spec.GetNodeSelector())
 	}
-	if len(spec.GetTolerations()) > 0 {
-		controller["tolerations"] = tolerationsSlice(spec.GetTolerations())
+	tolerations, err := specprojection.KubernetesValues(spec.GetTolerations())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render tolerations")
+	}
+	if tolerations != nil {
+		controller["tolerations"] = tolerations
 	}
 	if spec.GetPriorityClassName() != "" {
 		controller["priorityClassName"] = spec.GetPriorityClassName()
@@ -227,7 +236,11 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 			}
 			defaultBackend["image"] = image
 		}
-		if r := resourcesMap(db.GetResources()); r != nil {
+		r, err := specprojection.KubernetesValue(db.GetResources())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render default backend resources")
+		}
+		if r != nil {
 			defaultBackend["resources"] = r
 		}
 		values["defaultBackend"] = defaultBackend

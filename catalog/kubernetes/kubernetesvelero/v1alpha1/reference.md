@@ -175,8 +175,8 @@ spec:
 | `spec.fsBackup` | `KubernetesVeleroFsBackup` |  |  |  |
 | `spec.fsBackup.deployNodeAgent` | `bool` |  |  |  |
 | `spec.fsBackup.defaultVolumesToFsBackup` | `bool` |  |  |  |
-| `spec.fsBackup.nodeAgentResources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
-| `spec.fsBackup.nodeAgentTolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.fsBackup.nodeAgentResources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
+| `spec.fsBackup.nodeAgentTolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.schedules` | `[]KubernetesVeleroSchedule` |  |  |  |
 | `spec.schedules[].name` | `string` | yes |  |  |
 | `spec.schedules[].schedule` | `string` | yes |  |  |
@@ -199,10 +199,10 @@ spec:
 | `spec.server.logLevel` | `string` |  | `info` |  |
 | `spec.server.logFormat` | `string` |  | `text` |  |
 | `spec.deployment` | `KubernetesVeleroDeployment` |  |  |  |
-| `spec.deployment.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.deployment.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.deployment.priorityClassName` | `string` |  |  |  |
 | `spec.deployment.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.deployment.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.deployment.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.prometheus` | `KubernetesVeleroPrometheus` |  |  |  |
 | `spec.prometheus.enabled` | `bool` |  | `true` |  |
 | `spec.prometheus.serviceMonitor` | `bool` |  |  |  |
@@ -617,20 +617,23 @@ get fs-backup.
 
 ### spec.fsBackup.nodeAgentResources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-Node-agent container resources.
+Node-agent container resources (cpu, memory, or any other
+resource Kubernetes takes).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.fsBackup.nodeAgentTolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Node-agent tolerations (the agent must run on EVERY node whose
 volumes need backup — tolerate dedicated-pool taints here).
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.schedules
 
@@ -802,13 +805,13 @@ Deployment sizing and platform scheduling for the Velero server pod.
 
 ### spec.deployment.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Velero server container resources. Empty = chart defaults (no
 requests/limits; upstream's documented starting point is 500m/128Mi
 requests).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.deployment.priorityClassName
 
@@ -824,11 +827,13 @@ Node selector for the server pod.
 
 ### spec.deployment.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the server pod.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.prometheus
 

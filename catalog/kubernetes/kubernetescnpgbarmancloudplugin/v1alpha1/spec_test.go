@@ -10,6 +10,7 @@ import (
 	"github.com/plantonhq/planton/shared"
 	"github.com/plantonhq/planton/shared/catalogkind"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestKubernetesCnpgBarmanCloudPlugin(t *testing.T) {
@@ -102,9 +103,9 @@ var _ = ginkgo.Describe("KubernetesCnpgBarmanCloudPlugin Validation Tests", func
 				ChartVersion:    stringPtr("0.9.0"),
 				Crds:            &KubernetesCnpgBarmanCloudPluginCrds{Install: boolPtr(true)},
 				Replicas:        int32Ptr(2),
-				Resources: &kubernetes.ContainerResources{
-					Requests: &kubernetes.CpuMemory{Cpu: "50m", Memory: "64Mi"},
-					Limits:   &kubernetes.CpuMemory{Cpu: "200m", Memory: "256Mi"},
+				Resources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+					Requests: map[string]string{"cpu": "50m", "memory": "64Mi"},
+					Limits:   map[string]string{"cpu": "200m", "memory": "256Mi"},
 				},
 				Image: &KubernetesCnpgBarmanCloudPluginImage{
 					Repository: "my-mirror.example.com/cloudnative-pg/plugin-barman-cloud",
@@ -117,8 +118,8 @@ var _ = ginkgo.Describe("KubernetesCnpgBarmanCloudPlugin Validation Tests", func
 				ImagePullSecrets:  []string{"registry-pull"},
 				PriorityClassName: "system-cluster-critical",
 				NodeSelector:      map[string]string{"node-role": "control"},
-				Tolerations: []*kubernetes.WorkloadToleration{
-					{Key: "dedicated", Operator: "Equal", Value: "operators", Effect: "NoSchedule"},
+				Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{
+					{Key: "dedicated", Operator: proto.String("Equal"), Value: "operators", Effect: proto.String("NoSchedule")},
 				},
 				HelmValues: "logLevel: debug\n",
 			}

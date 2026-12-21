@@ -4,20 +4,20 @@ package dev.planton._test.testcatalogkindkubernetes.v1alpha1;
 
 import "buf/validate/validate.proto";
 import "catalog/kubernetes/container_env.proto";
-import "catalog/kubernetes/kubernetes.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/options.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
 // TestCatalogKindKubernetesSpec is permanent test infrastructure for
-// Kubernetes-specific proto processing tests: ContainerResources defaults,
+// Kubernetes-specific proto processing tests: resources sizing defaults,
 // ContainerEnv handling, and Flatten/HCL generation for Terraform modules.
 //
 // For generic (non-Kubernetes) test fields, use TestCatalogKindGeneric instead.
 //
 // Field coverage:
 //   - StringValueOrRef namespace (singular flatten testing)
-//   - ContainerResources with default_container_resources (default strategy testing)
+//   - Kubernetes ResourceRequirements with default_container_resources (sizing default testing)
 //   - ContainerEnv with list-based variables/secrets
 //   - map<string, StringValueOrRef> (Flatten map-value rule testing)
 //   - repeated string command (plain repeated field)
@@ -35,15 +35,27 @@ message TestCatalogKindKubernetesSpec {
 
   // ─── Container resources with default ─────────────────────────────────────────
 
-  dev.planton.kubernetes.ContainerResources resources = 4 [(dev.planton.kubernetes.default_container_resources) = {
-    limits: {
-      cpu: "1000m"
-      memory: "1Gi"
-    }
-    requests: {
-      cpu: "50m"
-      memory: "100Mi"
-    }
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 4 [(dev.planton.kubernetes.default_container_resources) = {
+    limits: [
+      {
+        key: "cpu"
+        value: "1000m"
+      },
+      {
+        key: "memory"
+        value: "1Gi"
+      }
+    ]
+    requests: [
+      {
+        key: "cpu"
+        value: "50m"
+      },
+      {
+        key: "memory"
+        value: "100Mi"
+      }
+    ]
   }];
 
   // ─── Container environment (list-based) ───────────────────────────────────────

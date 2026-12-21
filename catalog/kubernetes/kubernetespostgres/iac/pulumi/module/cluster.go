@@ -55,6 +55,19 @@ func createCluster(ctx *pulumi.Context, locals *Locals,
 		if requests := quantityMap(resources.GetRequests()); requests != nil {
 			resourcesArgs.Requests = requests
 		}
+		if len(resources.GetClaims()) > 0 {
+			claims := postgresqlv1.ClusterSpecResourcesClaimsArray{}
+			for _, claim := range resources.GetClaims() {
+				claimArgs := postgresqlv1.ClusterSpecResourcesClaimsArgs{
+					Name: pulumi.String(claim.GetName()),
+				}
+				if claim.GetRequest() != "" {
+					claimArgs.Request = pulumi.String(claim.GetRequest())
+				}
+				claims = append(claims, claimArgs)
+			}
+			resourcesArgs.Claims = claims
+		}
 		clusterSpec.Resources = resourcesArgs
 	}
 
@@ -393,24 +406,20 @@ func workloadIdentityAnnotations(workloadIdentity *kubernetesprovider.Kubernetes
 	return annotations
 }
 
-// quantityMap renders a cpu/memory block with absent quantities OMITTED —
-// CNPG's mutating webhook rejects an empty-string quantity (`quantities
-// must match the regular expression ...`, verified live against a spec
-// declaring only limits.memory). Returns nil when the block is absent or
-// carries no set quantity, so the key never renders at all.
-func quantityMap(cpuMemory *kubernetesprovider.CpuMemory) pulumi.Map {
-	if cpuMemory == nil {
-		return nil
-	}
-	quantities := pulumi.Map{}
-	if cpuMemory.GetCpu() != "" {
-		quantities["cpu"] = pulumi.String(cpuMemory.GetCpu())
-	}
-	if cpuMemory.GetMemory() != "" {
-		quantities["memory"] = pulumi.String(cpuMemory.GetMemory())
-	}
+// quantityMap hands one of Kubernetes' own limits or requests maps to the
+// CRD with every resource name the user set (cpu, memory,
+// ephemeral-storage, nvidia.com/gpu). Absent quantities are OMITTED, never
+// rendered empty: CNPG's mutating webhook rejects an empty-string quantity
+// (`quantities must match the regular expression ...`, verified live
+// against a spec declaring only limits.memory). Returns nil when the map is
+// empty, so the key never renders at all.
+func quantityMap(quantities map[string]string) pulumi.Map {
 	if len(quantities) == 0 {
 		return nil
 	}
-	return quantities
+	out := pulumi.Map{}
+	for name, quantity := range quantities {
+		out[name] = pulumi.String(quantity)
+	}
+	return out
 }

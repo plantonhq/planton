@@ -3,6 +3,7 @@ package module
 import (
 	"github.com/pkg/errors"
 	kuberneteskuberayoperatorv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kuberneteskuberayoperator/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -101,7 +102,11 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	// renders only when the spec sets them, so the upstream-tested sizing
 	// stands otherwise. Helm deep-merges per key: a partial block
 	// overrides only the halves it carries.
-	if r := resourcesMap(spec.GetResources()); r != nil {
+	r, err := specprojection.KubernetesValue(spec.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "render resources")
+	}
+	if r != nil {
 		values["resources"] = r
 	}
 

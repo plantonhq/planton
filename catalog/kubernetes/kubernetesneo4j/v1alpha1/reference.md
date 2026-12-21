@@ -119,7 +119,7 @@ spec:
 | `spec.auth.password` | `string` (sensitive) |  |  |  |
 | `spec.auth.existingSecret` | `string` |  |  |  |
 | `spec.clusterName` | `string` |  |  |  |
-| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.dataVolume` | `KubernetesNeo4jDataVolume` |  |  |  |
 | `spec.dataVolume.size` | `string` |  | `10Gi` |  |
 | `spec.dataVolume.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
@@ -141,7 +141,7 @@ spec:
 | `spec.ssl.https.secret` | `string \| valueFrom` |  |  | KubernetesCertificate (`status.outputs.secret_name`) |
 | `spec.scheduling` | `KubernetesNeo4jScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.scheduling.podAntiAffinity` | `bool` |  | `true` |  |
 | `spec.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.serviceMonitorEnabled` | `bool` |  |  |  |
@@ -239,12 +239,14 @@ on community).
 
 ### spec.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Container resources. Chart minimum: 500m CPU / 2Gi memory —
-the chart REJECTS installs below its floor.
+the chart REJECTS installs below its floor. The chart builds the
+container's requests from cpu and memory alone; limits and claims
+take any resource Kubernetes takes (a GPU, ephemeral-storage).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.dataVolume
 
@@ -417,11 +419,13 @@ Node selector for the server pod.
 
 ### spec.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the server pod.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.scheduling.podAntiAffinity
 

@@ -3,8 +3,8 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesopensearch.v1alpha1;
 
 import "buf/validate/validate.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -264,7 +264,7 @@ message KubernetesOpenSearchNodePool {
    * together with `jvm` — the JVM heap should be about half the
    * container memory.
    */
-  dev.planton.kubernetes.ContainerResources resources = 4;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 4;
 
   /**
    * JVM options for the pool's nodes, e.g. "-Xmx1G -Xms1G". Operator
@@ -300,7 +300,7 @@ message KubernetesOpenSearchNodePool {
   /**
    * Tolerations for the pool's pods.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 10;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 10;
 
   /**
    * PodDisruptionBudget for the pool. Declare at most one bound.
@@ -381,7 +381,7 @@ message KubernetesOpenSearchBootstrap {
   /**
    * Bootstrap container resources. Empty = operator defaults.
    */
-  dev.planton.kubernetes.ContainerResources resources = 1;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 1;
 
   /**
    * JVM options for the bootstrap node, e.g. "-Xmx512M -Xms512M".
@@ -555,7 +555,7 @@ message KubernetesOpenSearchDashboards {
   /**
    * Dashboards container resources. Empty = operator defaults.
    */
-  dev.planton.kubernetes.ContainerResources resources = 4;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 4;
 
   /**
    * Serve Dashboards over HTTPS with an operator-generated (or

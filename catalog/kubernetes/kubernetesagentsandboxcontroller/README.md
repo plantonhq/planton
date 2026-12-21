@@ -18,7 +18,7 @@ Every write is checked first: a definition another tool applied (the GKE add-on,
 
 ## Done means serving
 
-The controller has no webhooks and no finalizers at v1.0.7, so nothing on the cluster waits on it to admit an object. The deploy waits until the controller (and the router, when set) has rolled out and its pods pass their health probes. Upstream's controller manifest declares none, so this kind adds them on the controller's own health endpoints. A sandbox applied right after this resource is reconciled at once.
+The controller has no webhooks and no finalizers at v1.0.15, so nothing on the cluster waits on it to admit an object. The deploy waits until the controller (and the router, when set) has rolled out and its pods pass their health probes. Upstream's controller manifest declares none, so this kind adds them on the controller's own health endpoints. A sandbox applied right after this resource is reconciled at once.
 
 ## Distribution
 

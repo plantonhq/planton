@@ -1,8 +1,9 @@
 package module
 
 import (
-	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
+	"github.com/pkg/errors"
 	kuberneteskafkav1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kuberneteskafka/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes"
 	"github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/apiextensions"
 	kubernetesmeta "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/meta/v1"
@@ -78,10 +79,18 @@ func createKafkaCluster(ctx *pulumi.Context, locals *Locals,
 	if entityOperator := entityOperatorBody(spec.GetEntityOperator()); entityOperator != nil {
 		specBody["entityOperator"] = entityOperator
 	}
-	if cruiseControl := cruiseControlBody(spec.GetCruiseControl()); cruiseControl != nil {
+	cruiseControl, err := cruiseControlBody(spec.GetCruiseControl())
+	if err != nil {
+		return nil, err
+	}
+	if cruiseControl != nil {
 		specBody["cruiseControl"] = cruiseControl
 	}
-	if exporter := kafkaExporterBody(spec.GetKafkaExporter()); exporter != nil {
+	exporter, err := kafkaExporterBody(spec.GetKafkaExporter())
+	if err != nil {
+		return nil, err
+	}
+	if exporter != nil {
 		specBody["kafkaExporter"] = exporter
 	}
 	if ca := caBody(spec.GetClusterCa()); ca != nil {
@@ -330,15 +339,19 @@ func entityOperatorBody(entityOperator *kuberneteskafkav1alpha1.KubernetesKafkaE
 	return body
 }
 
-func cruiseControlBody(cruiseControl *kuberneteskafkav1alpha1.KubernetesKafkaCruiseControl) map[string]interface{} {
+func cruiseControlBody(cruiseControl *kuberneteskafkav1alpha1.KubernetesKafkaCruiseControl) (map[string]interface{}, error) {
 	if cruiseControl == nil || !cruiseControl.GetEnabled() {
-		return nil
+		return nil, nil
 	}
 	body := map[string]interface{}{}
 	if len(cruiseControl.GetConfig()) > 0 {
 		body["config"] = stringMapToInterface(cruiseControl.GetConfig())
 	}
-	if resources := resourcesMap(cruiseControl.GetResources()); resources != nil {
+	resources, err := specprojection.KubernetesValue(cruiseControl.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render cruise control resources")
+	}
+	if resources != nil {
 		body["resources"] = resources
 	}
 	if len(cruiseControl.GetAutoRebalanceModes()) > 0 {
@@ -348,12 +361,12 @@ func cruiseControlBody(cruiseControl *kuberneteskafkav1alpha1.KubernetesKafkaCru
 		}
 		body["autoRebalance"] = modes
 	}
-	return body
+	return body, nil
 }
 
-func kafkaExporterBody(exporter *kuberneteskafkav1alpha1.KubernetesKafkaExporter) map[string]interface{} {
+func kafkaExporterBody(exporter *kuberneteskafkav1alpha1.KubernetesKafkaExporter) (map[string]interface{}, error) {
 	if exporter == nil || !exporter.GetEnabled() {
-		return nil
+		return nil, nil
 	}
 	body := map[string]interface{}{}
 	if exporter.GetGroupRegex() != "" {
@@ -362,10 +375,14 @@ func kafkaExporterBody(exporter *kuberneteskafkav1alpha1.KubernetesKafkaExporter
 	if exporter.GetTopicRegex() != "" {
 		body["topicRegex"] = exporter.GetTopicRegex()
 	}
-	if resources := resourcesMap(exporter.GetResources()); resources != nil {
+	resources, err := specprojection.KubernetesValue(exporter.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render kafka exporter resources")
+	}
+	if resources != nil {
 		body["resources"] = resources
 	}
-	return body
+	return body, nil
 }
 
 func caBody(ca *kuberneteskafkav1alpha1.KubernetesKafkaCa) map[string]interface{} {
@@ -400,40 +417,6 @@ func jvmBody(jvm *kuberneteskafkav1alpha1.KubernetesKafkaJvm) map[string]interfa
 		return nil
 	}
 	return body
-}
-
-// resourcesMap renders the shared ContainerResources message into the
-// standard Kubernetes limits/requests shape. Returns nil when nothing is
-// set.
-func resourcesMap(r *kubernetesprovider.ContainerResources) map[string]interface{} {
-	if r == nil {
-		return nil
-	}
-	out := map[string]interface{}{}
-	if l := r.GetLimits(); l != nil && (l.GetCpu() != "" || l.GetMemory() != "") {
-		limits := map[string]interface{}{}
-		if l.GetCpu() != "" {
-			limits["cpu"] = l.GetCpu()
-		}
-		if l.GetMemory() != "" {
-			limits["memory"] = l.GetMemory()
-		}
-		out["limits"] = limits
-	}
-	if q := r.GetRequests(); q != nil && (q.GetCpu() != "" || q.GetMemory() != "") {
-		requests := map[string]interface{}{}
-		if q.GetCpu() != "" {
-			requests["cpu"] = q.GetCpu()
-		}
-		if q.GetMemory() != "" {
-			requests["memory"] = q.GetMemory()
-		}
-		out["requests"] = requests
-	}
-	if len(out) == 0 {
-		return nil
-	}
-	return out
 }
 
 func stringMapToInterface(in map[string]string) map[string]interface{} {

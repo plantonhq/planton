@@ -103,25 +103,14 @@ locals {
     bundle = null
   }
 
-  # ---- operator container resources (shared ContainerResources shape) -------
-  # Twin of the Pulumi module's resourcesMap. The chart ships NO default
-  # resources (`resources: {}` — the operator is lightweight); the key
-  # renders only when the spec sets it.
+  # ---- operator container resources (Kubernetes ResourceRequirements) -------
+  # Twin of the Pulumi module's specprojection.KubernetesValue. The chart
+  # ships NO default resources (`resources: {}` — the operator is
+  # lightweight); the key renders only when the spec sets it, with every
+  # resource name the user sets (cpu, memory, nvidia.com/gpu,
+  # ephemeral-storage).
   operator_resources = try(var.spec.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.resources.limits.cpu, "") != "" ? var.spec.resources.limits.cpu : null
-          memory = try(var.spec.resources.limits.memory, "") != "" ? var.spec.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.resources.requests.cpu, "") != "" ? var.spec.resources.requests.cpu : null
-          memory = try(var.spec.resources.requests.memory, "") != "" ? var.spec.resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+    for k, v in var.spec.resources : k => v if v != null && length(v) > 0
   }
 
   # ---- bundled zookeeper-operator values -------------------------------------
@@ -196,17 +185,9 @@ locals {
       mTLS = local.mtls_values != null && length(local.mtls_values) > 0 ? local.mtls_values : null
 
       nodeSelector = length(try(var.spec.node_selector, {})) > 0 ? var.spec.node_selector : null
-      tolerations = length(try(var.spec.tolerations, [])) > 0 ? [
-        for t in var.spec.tolerations : {
-          for tk, tv in {
-            key               = try(t.key, "") != "" ? t.key : null
-            operator          = try(t.operator, "") != "" ? t.operator : null
-            value             = try(t.value, "") != "" ? t.value : null
-            effect            = try(t.effect, "") != "" ? t.effect : null
-            tolerationSeconds = try(t.toleration_seconds, null)
-          } : tk => tv if tv != null
-        }
-      ] : null
+      tolerations = length(try(var.spec.tolerations, [])) == 0 ? null : [
+        for t in var.spec.tolerations : { for tk, tv in t : tk => tv if tv != null && tv != "" }
+      ]
 
       image = length(local.image_values) > 0 ? local.image_values : null
     } : k => v if v != null

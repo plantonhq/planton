@@ -144,22 +144,17 @@ variable "spec" {
       # than one needs leader election (on by default).
       replicas = optional(number)
 
-      # Resources for the controller container. Empty = none set (upstream's
-      # manifest sets none); set requests on clusters with resource quotas.
+      # Resource requests and limits for the controller container: cpu, memory,
+      # or any resource Kubernetes takes (e.g. ephemeral-storage), in
+      # Kubernetes' own keys. Empty = none set (upstream's manifest sets none);
+      # set requests on clusters with resource quotas.
       resources = optional(object({
-        # The resource limits for the container.
-        # Specify the maximum amount of CPU and memory that the container can use.
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-
-        # The resource requests for the container.
-        # Specify the minimum amount of CPU and memory that the container is guaranteed.
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
 
       # Node selector for the controller pods.
@@ -167,23 +162,11 @@ variable "spec" {
 
       # Tolerations for the controller pods.
       tolerations = optional(list(object({
-        # Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-        key = optional(string, "")
-
-        # How key/value match: "Equal" (default — value must match too) or "Exists"
-        # (key presence alone matches).
-        operator = optional(string, "")
-
-        # Taint value to match when operator is "Equal".
-        value = optional(string, "")
-
-        # Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-        # "NoExecute". Empty tolerates all effects for the key.
-        effect = optional(string, "")
-
-        # For "NoExecute" taints only: how many seconds already-running pods stay bound
-        # after the taint appears. Unset means tolerate forever.
-        toleration_seconds = optional(number)
+        key               = optional(string)
+        operator          = optional(string)
+        value             = optional(string)
+        effect            = optional(string)
+        tolerationSeconds = optional(number)
       })), [])
 
       # Leader election among controller pods.
@@ -349,6 +332,12 @@ variable "spec" {
         # How timestamps are written. Empty = RFC 3339.
         time_encoding = optional(string, "")
       }))
+
+      # Namespaces whose sandboxes, templates, warm pools and claims the
+      # controller runs. Empty = every namespace. An object in any other
+      # namespace is never acted on; the controller's permissions stay
+      # cluster-wide (they are upstream's).
+      watch_namespaces = optional(list(string), [])
     }))
 
     # The router (`sandbox-router`): the HTTP entry point that forwards a
@@ -379,22 +368,17 @@ variable "spec" {
       # request rates.
       replicas = optional(number)
 
-      # Resources for the router container. Empty = upstream's: requests 250m
-      # CPU and 256Mi memory, limits 2 CPU and 1Gi.
+      # Resource requests and limits for the router container: cpu, memory, or
+      # any resource Kubernetes takes (e.g. ephemeral-storage), in Kubernetes'
+      # own keys. Empty = upstream's: requests 250m CPU and 256Mi memory,
+      # limits 2 CPU and 1Gi.
       resources = optional(object({
-        # The resource limits for the container.
-        # Specify the maximum amount of CPU and memory that the container can use.
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-
-        # The resource requests for the container.
-        # Specify the minimum amount of CPU and memory that the container is guaranteed.
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
 
       # Node selector for the router pods.
@@ -402,23 +386,11 @@ variable "spec" {
 
       # Tolerations for the router pods.
       tolerations = optional(list(object({
-        # Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-        key = optional(string, "")
-
-        # How key/value match: "Equal" (default — value must match too) or "Exists"
-        # (key presence alone matches).
-        operator = optional(string, "")
-
-        # Taint value to match when operator is "Equal".
-        value = optional(string, "")
-
-        # Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-        # "NoExecute". Empty tolerates all effects for the key.
-        effect = optional(string, "")
-
-        # For "NoExecute" taints only: how many seconds already-running pods stay bound
-        # after the taint appears. Unset means tolerate forever.
-        toleration_seconds = optional(number)
+        key               = optional(string)
+        operator          = optional(string)
+        value             = optional(string)
+        effect            = optional(string)
+        tolerationSeconds = optional(number)
       })), [])
 
       # Router pods that must stay up during voluntary disruptions such as node
@@ -568,15 +540,22 @@ variable "spec" {
         # Cipher suites the listener offers, by Go name. TLS 1.3 suites are not
         # configurable. Empty = Go's defaults.
         cipher_suites = optional(list(string), [])
+
+        # Serve the router's /metrics endpoint over TLS too, with the same
+        # certificate. Scrapers must then use HTTPS and trust the certificate;
+        # the router's pods are annotated `prometheus.io/scheme: https`.
+        metrics_enabled = optional(bool, false)
       }))
 
       # How requests are forwarded to sandboxes.
       proxy = optional(object({
-        # Total time budget for proxying one request (Go duration). Long-running
-        # requests and streams need more.
+        # Total time budget for proxying one plain HTTP request (Go duration).
+        # Long-running requests and streams need more. gRPC calls are bounded by
+        # grpc_timeout instead.
         timeout = optional(string)
 
-        # Longest wait for a sandbox's response headers (Go duration).
+        # Longest wait for a sandbox's response headers to a plain HTTP request
+        # (Go duration). gRPC calls use their own deadline instead.
         response_header_timeout = optional(string)
 
         # Time to drain in-flight requests when a router pod stops (Go duration).
@@ -610,6 +589,27 @@ variable "spec" {
 
         # Longest wait between retries (Go duration).
         upstream_retry_max_delay = optional(string)
+
+        # Longest total time for one gRPC call through the router, authorization
+        # included (Go duration). "0s" = no cap from the router; the caller's own
+        # deadline still applies.
+        grpc_timeout = optional(string)
+
+        # Forward a path-routed request with its whole path, prefix included,
+        # instead of stripping <prefix>/<namespace>/<id>/<port>. For a sandbox app
+        # that serves under that base path itself. Needs path_routing_prefix.
+        path_routing_preserve_prefix = optional(bool, false)
+
+        # Keep path-routed responses under the routing prefix: the router
+        # rewrites a sandbox's Set-Cookie paths, and its redirects unless
+        # path_routing_preserve_prefix is on. Turn it off only for an app that
+        # must see its redirects and cookies unchanged.
+        path_routing_rewrite_responses = optional(bool)
+
+        # Browser origins (scheme://host[:port]) that may call sandboxes through
+        # the router with gRPC-Web. Same-origin pages are always allowed. Empty =
+        # same-origin only.
+        grpc_web_allowed_origins = optional(list(string), [])
       }))
 
       # The router's pod-IP cache.
@@ -685,10 +685,11 @@ variable "spec" {
         # Namespace whose pods may scrape the router's metrics.
         metrics_namespace = optional(string)
 
-        # Ports the router may open to sandboxes. A sandbox serving on any other
-        # port is unreachable through the router behind this policy, so list every
-        # port your sandboxes serve. Empty = 8888, upstream's default sandbox
-        # port.
+        # Ports the router may open to sandboxes. The policy only ever lets the
+        # router reach sandbox pods (pods carrying the controller's
+        # `agents.x-k8s.io/sandbox-name-hash` label), in any namespace. Empty =
+        # every port, upstream's choice, because a caller picks the port per
+        # request. List ports to narrow it further.
         sandbox_ports = optional(list(number), [])
       }))
     }))
@@ -702,8 +703,8 @@ variable "spec" {
     # (the controller and the router, both published on registry.k8s.io) -
     # the air-gap and private-mirror path. Each image keeps its path and tag,
     # so "mirror.example.com/k8s" pulls
-    # registry.k8s.io/agent-sandbox/agent-sandbox-controller:v1.0.7 as
-    # mirror.example.com/k8s/agent-sandbox/agent-sandbox-controller:v1.0.7.
+    # registry.k8s.io/agent-sandbox/agent-sandbox-controller:v1.0.15 as
+    # mirror.example.com/k8s/agent-sandbox/agent-sandbox-controller:v1.0.15.
     # An image override on the controller or router wins over this for that
     # image. Sandbox images are your own and never move. Empty =
     # registry.k8s.io.

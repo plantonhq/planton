@@ -8,7 +8,9 @@ import (
 	"time"
 
 	"github.com/pkg/errors"
+	kubernetes "github.com/plantonhq/planton/catalog/kubernetes"
 	"github.com/plantonhq/planton/pkg/failure"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"github.com/plantonhq/planton/shared/catalogkind"
 )
 
@@ -70,8 +72,21 @@ func telemetryEnv(t *telemetrySettings) []interface{} {
 	return env
 }
 
+// applyResources replaces a container's resources with the spec's, in
+// Kubernetes' own keys; an unset or empty block keeps upstream's.
+func applyResources(container document, resources *kubernetes.KubernetesCoreV1ApiResourceRequirements) error {
+	rendered, err := specprojection.KubernetesValue(resources)
+	if err != nil {
+		return errors.Wrap(err, "render resources")
+	}
+	if rendered != nil {
+		container["resources"] = rendered
+	}
+	return nil
+}
+
 // applyPodPlacement writes replicas and the pod-level scheduling settings.
-func applyPodPlacement(deploymentSpec, podSpec document, replicas int32, nodeSelector map[string]string, tolerations []interface{}, secrets []interface{}) {
+func applyPodPlacement(deploymentSpec, podSpec document, replicas int32, nodeSelector map[string]string, tolerations []*kubernetes.KubernetesCoreV1ApiToleration, secrets []interface{}) error {
 	deploymentSpec["replicas"] = int64(replicas)
 	if len(nodeSelector) > 0 {
 		selector := document{}
@@ -80,12 +95,17 @@ func applyPodPlacement(deploymentSpec, podSpec document, replicas int32, nodeSel
 		}
 		podSpec["nodeSelector"] = selector
 	}
-	if len(tolerations) > 0 {
-		podSpec["tolerations"] = tolerations
+	rendered, err := specprojection.KubernetesValues(tolerations)
+	if err != nil {
+		return errors.Wrap(err, "render tolerations")
+	}
+	if rendered != nil {
+		podSpec["tolerations"] = rendered
 	}
 	if len(secrets) > 0 {
 		podSpec["imagePullSecrets"] = secrets
 	}
+	return nil
 }
 
 func markOwned(object document) {
@@ -144,8 +164,8 @@ func patchControllerDeployment(d document, s *settings) error {
 
 	container["image"] = resolveImage(str(container, "image"), c.image, s.imageRegistry)
 	container["args"] = toInterfaces(applyFlags(stringList(container["args"]), controllerFlags(s)))
-	if c.resources != nil {
-		container["resources"] = c.resources
+	if err := applyResources(container, c.resources); err != nil {
+		return errors.Wrap(err, "controller")
 	}
 	if env := telemetryEnv(c.tracing); env != nil {
 		container["env"] = env
@@ -181,8 +201,7 @@ func patchControllerDeployment(d document, s *settings) error {
 	if s.extensions && len(s.allowedLabelDomains) > 0 {
 		child(child(template, "metadata"), "annotations")[vars.ConfigChecksumAnnotation] = configDigest(configMapContent(s.allowedLabelDomains))
 	}
-	applyPodPlacement(deploymentSpec, podSpec, c.replicas, c.nodeSelector, c.tolerations, pullSecrets(s.imagePullSecrets, c.imagePullSecret))
-	return nil
+	return errors.Wrap(applyPodPlacement(deploymentSpec, podSpec, c.replicas, c.nodeSelector, c.tolerations, pullSecrets(s.imagePullSecrets, c.imagePullSecret)), "controller")
 }
 
 // patchControllerService moves the metrics Service's port with the metrics
@@ -203,7 +222,8 @@ func patchRouterDeployment(d document, s *settings) error {
 	r := s.router
 	markOwned(d)
 	deploymentSpec := child(d, "spec")
-	podSpec := child(child(deploymentSpec, "template"), "spec")
+	template := child(deploymentSpec, "template")
+	podSpec := child(template, "spec")
 	container, err := containerNamed(podSpec, vars.RouterContainerName)
 	if err != nil {
 		return err
@@ -214,8 +234,8 @@ func patchRouterDeployment(d document, s *settings) error {
 	}
 	container["image"] = resolveImage(vars.RouterImageRepo+":"+vars.Release, r.image, s.imageRegistry)
 	container["args"] = toInterfaces(applyFlags(stringList(container["args"]), routerFlags(s)))
-	if r.resources != nil {
-		container["resources"] = r.resources
+	if err := applyResources(container, r.resources); err != nil {
+		return errors.Wrap(err, "router")
 	}
 	if env := telemetryEnv(r.telemetry); env != nil {
 		container["env"] = env
@@ -259,6 +279,11 @@ func patchRouterDeployment(d document, s *settings) error {
 		if t.clientCA != nil {
 			mount("client-ca", t.clientCA.secret, vars.RouterClientCAMountPath)
 		}
+		// Upstream's deployment file asks for this annotation once metrics
+		// are served over TLS, so annotation-driven scrapers use HTTPS.
+		if t.metrics {
+			child(child(template, "metadata"), "annotations")[vars.RouterMetricsSchemeAnnotation] = "https"
+		}
 	}
 	if r.scopedTokenV1 != nil {
 		mount("scoped-token-v1", r.scopedTokenV1.secret, vars.RouterScopedTokenV1Mount)
@@ -274,8 +299,7 @@ func patchRouterDeployment(d document, s *settings) error {
 		}
 		podSpec["terminationGracePeriodSeconds"] = grace
 	}
-	applyPodPlacement(deploymentSpec, podSpec, r.replicas, r.nodeSelector, r.tolerations, pullSecrets(s.imagePullSecrets, r.imagePullSecret))
-	return nil
+	return errors.Wrap(applyPodPlacement(deploymentSpec, podSpec, r.replicas, r.nodeSelector, r.tolerations, pullSecrets(s.imagePullSecrets, r.imagePullSecret)), "router")
 }
 
 // terminationGraceSeconds gives in-flight requests the router's drain budget
@@ -329,9 +353,12 @@ func firstPort(rule interface{}) float64 {
 }
 
 // patchRouterNetworkPolicy fills the placeholders upstream's policy leaves
-// for each cluster: who may call the router, which namespace scrapes it,
-// which sandbox ports it may open, and the API-server rule without its peer
-// (below). The DNS and OpenTelemetry collector rules stay upstream's.
+// for each cluster: who may call the router, which namespace scrapes it, and
+// which sandbox ports it may open. Upstream's own rules stay as published:
+// DNS on any destination, egress to sandbox pods only (pods carrying the
+// controller's sandbox-name-hash label), the OpenTelemetry collector, and
+// the API server's ports to any destination, because a NetworkPolicy cannot
+// name an API server that runs off the pod network.
 func patchRouterNetworkPolicy(np document, s *settings) error {
 	r := s.router
 	spec := child(np, "spec")
@@ -339,8 +366,9 @@ func patchRouterNetworkPolicy(np document, s *settings) error {
 	egress, _ := spec["egress"].([]interface{})
 	if len(ingress) != 3 || len(egress) != 4 ||
 		firstPort(ingress[0]) != 8080 || firstPort(ingress[1]) != 9090 || firstPort(ingress[2]) != 8081 ||
-		firstPort(egress[1]) != defaultSandboxPort || firstPort(egress[3]) != 443 {
-		return errors.Errorf("upstream's router NetworkPolicy at %s no longer has the proxy, metrics and probe ingress rules and the sandbox and API-server egress rules where the module expects them; the module's pin needs a catalog fix", vars.Release)
+		firstPort(egress[0]) != 53 || !hasPeer(egress[1]) || firstPort(egress[1]) != 0 ||
+		firstPort(egress[2]) != 4317 || firstPort(egress[3]) != 443 || hasPeer(egress[3]) {
+		return errors.Errorf("upstream's router NetworkPolicy at %s no longer has the proxy, metrics and probe ingress rules and the DNS, sandbox, collector and API-server egress rules where the module expects them; the module's pin needs a catalog fix", vars.Release)
 	}
 
 	proxyRule, _ := ingress[0].(map[string]interface{})
@@ -371,24 +399,24 @@ func patchRouterNetworkPolicy(np document, s *settings) error {
 	probeRule, _ := ingress[2].(map[string]interface{})
 	probeRule["ports"] = []interface{}{document{"protocol": "TCP", "port": int64(r.healthProbePort)}}
 
-	sandboxRule, _ := egress[1].(map[string]interface{})
-	var sandboxPorts []interface{}
-	for _, p := range r.networkPolicy.sandboxPorts {
-		sandboxPorts = append(sandboxPorts, document{"protocol": "TCP", "port": int64(p)})
+	// Upstream opens every TCP port to sandbox pods, because a caller picks
+	// the port per request; listed ports narrow it.
+	if len(r.networkPolicy.sandboxPorts) > 0 {
+		sandboxRule, _ := egress[1].(map[string]interface{})
+		var sandboxPorts []interface{}
+		for _, p := range r.networkPolicy.sandboxPorts {
+			sandboxPorts = append(sandboxPorts, document{"protocol": "TCP", "port": int64(p)})
+		}
+		sandboxRule["ports"] = sandboxPorts
 	}
-	sandboxRule["ports"] = sandboxPorts
-
-	// The API-server rule keeps upstream's ports and drops its peer.
-	// Upstream allows the API through a pod selector on the default
-	// namespace, which matches the API server only where it runs as a pod
-	// there. On Cilium (GKE Dataplane V2, most EKS clusters) and on any
-	// cluster whose API server sits on a node or a load balancer, no pod
-	// selector names it, so the router's pod cache never syncs and the
-	// router crash-loops behind its own policy. A NetworkPolicy cannot name
-	// the API server, so the rule allows its ports to any destination: the
-	// router reaches upstreams over plain HTTP only, so a TLS endpoint on
-	// these ports refuses it.
-	apiRule, _ := egress[3].(map[string]interface{})
-	delete(apiRule, "to")
 	return nil
+}
+
+// hasPeer reports whether a NetworkPolicy rule names its peers (a to or from
+// list); a rule without one applies to every destination or source.
+func hasPeer(rule interface{}) bool {
+	m, _ := rule.(map[string]interface{})
+	_, to := m["to"]
+	_, from := m["from"]
+	return to || from
 }

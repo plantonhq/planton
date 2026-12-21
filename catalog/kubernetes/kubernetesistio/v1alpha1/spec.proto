@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesistio.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -199,10 +198,11 @@ message KubernetesIstioIstiod {
   KubernetesIstioIstiodAutoscale autoscale = 2;
 
   /**
-   * istiod container CPU/memory requests and limits. Chart default request:
+   * istiod container requests and limits: cpu, memory, or any resource
+   * Kubernetes takes (e.g. ephemeral-storage). Chart default request:
    * 500m CPU / 2Gi memory.
    */
-  dev.planton.kubernetes.ContainerResources resources = 3;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 3;
 
   /**
    * Control-plane log level, per scope as `<scope>:<level>` pairs joined by
@@ -231,7 +231,7 @@ message KubernetesIstioIstiod {
   /**
    * Tolerations for istiod pods.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 8;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 8;
 
   // A fixed replica count and autoscaling contradict each other.
   option (buf.validate.message).cel = {
@@ -346,11 +346,12 @@ message KubernetesIstioMeshConfig {
  */
 message KubernetesIstioProxy {
   /**
-   * Per-proxy container CPU/memory requests and limits. Chart default:
+   * Per-proxy container requests and limits: cpu, memory, or any resource
+   * Kubernetes takes (e.g. ephemeral-storage). Chart default:
    * request 100m/128Mi, limit 2000m/1Gi. These multiply across every injected
    * pod — size deliberately on large meshes.
    */
-  dev.planton.kubernetes.ContainerResources resources = 1;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 1;
 
   /**
    * Proxy log level. Chart default: "warning".
@@ -449,11 +450,12 @@ message KubernetesIstioCni {
  */
 message KubernetesIstioZtunnel {
   /**
-   * ztunnel container CPU/memory requests and limits. Chart default request:
+   * ztunnel container requests and limits: cpu, memory, or any resource
+   * Kubernetes takes (e.g. ephemeral-storage). Chart default request:
    * 200m CPU / 512Mi memory (sized for ~200k-pod clusters; scale with cluster
    * size and connection volume).
    */
-  dev.planton.kubernetes.ContainerResources resources = 1;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 1;
 
   /**
    * ztunnel log level. Chart default: "info".

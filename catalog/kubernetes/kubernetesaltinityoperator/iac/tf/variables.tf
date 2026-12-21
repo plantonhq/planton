@@ -40,14 +40,13 @@ variable "spec" {
     metrics = optional(object({
       enabled = optional(bool)
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
 
@@ -61,25 +60,24 @@ variable "spec" {
     }))
 
     resources = optional(object({
-      limits = optional(object({
-        cpu    = optional(string, "")
-        memory = optional(string, "")
-      }))
-      requests = optional(object({
-        cpu    = optional(string, "")
-        memory = optional(string, "")
-      }))
+      limits   = optional(map(string))
+      requests = optional(map(string))
+      # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+      claims = optional(list(object({
+        name    = string
+        request = optional(string)
+      })))
     }))
 
     service_monitor_enabled = optional(bool, false)
     node_selector           = optional(map(string), {})
 
     tolerations = optional(list(object({
-      key                = optional(string, "")
-      operator           = optional(string, "")
-      value              = optional(string, "")
-      effect             = optional(string, "")
-      toleration_seconds = optional(number)
+      key               = optional(string)
+      operator          = optional(string)
+      value             = optional(string)
+      effect            = optional(string)
+      tolerationSeconds = optional(number)
     })), [])
 
     image_pull_secrets = optional(list(string), [])

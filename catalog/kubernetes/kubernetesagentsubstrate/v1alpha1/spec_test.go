@@ -10,6 +10,7 @@ import (
 	kubernetes "github.com/plantonhq/planton/catalog/kubernetes"
 	"github.com/plantonhq/planton/shared"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	"google.golang.org/protobuf/proto"
 )
 
 // The rules pinned here are the spec's whole validation surface: upstream's
@@ -241,7 +242,7 @@ var _ = ginkgo.Describe("KubernetesAgentSubstrate Validation Tests", func() {
 		ginkgo.It("refuses a bundled database's own resources with size10, whose postgresql.conf assumes its own sizing", func() {
 			input.Spec.ClusterSize = KubernetesAgentSubstrateSpec_size10
 			valid()
-			input.Spec.Database.GetBundled().Resources = &kubernetes.ContainerResources{Limits: &kubernetes.CpuMemory{Cpu: "2", Memory: "2Gi"}}
+			input.Spec.Database.GetBundled().Resources = &kubernetes.KubernetesCoreV1ApiResourceRequirements{Limits: map[string]string{"cpu": "2", "memory": "2Gi"}}
 			refusedBy("size10_sizes_the_bundled_database")
 			input.Spec.ClusterSize = KubernetesAgentSubstrateSpec_size0
 			valid()
@@ -502,7 +503,7 @@ var _ = ginkgo.Describe("KubernetesAgentSubstrate Validation Tests", func() {
 
 	ginkgo.Describe("the complete shape", func() {
 		ginkgo.It("accepts every setting at once", func() {
-			resources := &kubernetes.ContainerResources{Requests: &kubernetes.CpuMemory{Cpu: "100m", Memory: "128Mi"}}
+			resources := &kubernetes.KubernetesCoreV1ApiResourceRequirements{Requests: map[string]string{"cpu": "100m", "memory": "128Mi"}}
 			input.Spec = &KubernetesAgentSubstrateSpec{
 				Namespace:       ref("ate-system"),
 				CreateNamespace: false,
@@ -527,7 +528,7 @@ var _ = ginkgo.Describe("KubernetesAgentSubstrate Validation Tests", func() {
 				NodeAgent: &KubernetesAgentSubstrateNodeAgent{
 					Resources: resources, LogLevel: LogLevel_error,
 					NodeSelector:           map[string]string{"pool": "sandboxes"},
-					Tolerations:            []*kubernetes.WorkloadToleration{{Key: "sandbox", Operator: "Exists", Effect: "NoSchedule"}},
+					Tolerations:            []*kubernetes.KubernetesCoreV1ApiToleration{{Key: "sandbox", Operator: proto.String("Exists"), Effect: proto.String("NoSchedule")}},
 					ActorStatsPollInterval: stringPtr("30s"), DrainDelay: stringPtr("1s"), DrainTimeout: stringPtr("4m"),
 					ImageCache: &KubernetesAgentSubstrateImageCache{
 						GcPeriod: stringPtr("10m"), HighPercent: int32Ptr(90), LowPercent: int32Ptr(70),

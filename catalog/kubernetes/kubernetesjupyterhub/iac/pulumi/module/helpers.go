@@ -1,42 +1,5 @@
 package module
 
-import (
-	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
-)
-
-// resourcesBlock renders a ContainerResources into the chart's resources
-// shape (nil when nothing is declared).
-func resourcesBlock(r *kubernetesprovider.ContainerResources) map[string]interface{} {
-	if r == nil {
-		return nil
-	}
-	resources := map[string]interface{}{}
-	if q := r.GetRequests(); q != nil && (q.GetCpu() != "" || q.GetMemory() != "") {
-		requests := map[string]interface{}{}
-		if q.GetCpu() != "" {
-			requests["cpu"] = q.GetCpu()
-		}
-		if q.GetMemory() != "" {
-			requests["memory"] = q.GetMemory()
-		}
-		resources["requests"] = requests
-	}
-	if l := r.GetLimits(); l != nil && (l.GetCpu() != "" || l.GetMemory() != "") {
-		limits := map[string]interface{}{}
-		if l.GetCpu() != "" {
-			limits["cpu"] = l.GetCpu()
-		}
-		if l.GetMemory() != "" {
-			limits["memory"] = l.GetMemory()
-		}
-		resources["limits"] = limits
-	}
-	if len(resources) == 0 {
-		return nil
-	}
-	return resources
-}
-
 // toInterfaceMap converts a proto string map into the generic map shape
 // the values document uses.
 func toInterfaceMap(in map[string]string) map[string]interface{} {

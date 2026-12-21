@@ -102,7 +102,7 @@ spec:
 | `spec.featureGates[].enabled` | `bool` |  |  |  |
 | `spec.metricsEnabled` | `bool` |  | `true` |  |
 | `spec.serviceMonitorEnabled` | `bool` |  |  |  |
-| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.imageRegistry` | `string` |  |  |  |
 | `spec.helmValues` | `string` |  |  |  |
 
@@ -220,13 +220,14 @@ install FAILS without them.
 
 ### spec.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the operator container. Empty = the chart
+Resources for the operator container (cpu, memory, and any other
+resource Kubernetes takes). Empty = the chart
 defaults (100m CPU / 512Mi limits — upstream sizes ~500MB per
 500 managed Ray pods; scale memory with fleet size).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.imageRegistry
 

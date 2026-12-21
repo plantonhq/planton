@@ -1,6 +1,7 @@
 # THE FULL SURFACE: the object's own labels and annotations, two replicas, the
-# template by reference, and the Recreate update strategy. The verifier
-# proves every field reads back and the pool fills to two ready members.
+# template by reference, the Recreate update strategy, and a ten-minute
+# readiness grace period. The verifier proves every field reads back and the
+# pool fills to two ready members.
 apiVersion: kubernetes.planton.dev/v1alpha1
 kind: KubernetesAgentSandboxWarmPool
 metadata:
@@ -23,3 +24,4 @@ spec:
         fieldPath: status.outputs.sandbox_template_name
   updateStrategy:
     type: Recreate
+  readinessGracePeriodSeconds: 600

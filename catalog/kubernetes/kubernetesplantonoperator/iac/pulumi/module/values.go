@@ -2,6 +2,7 @@ package module
 
 import (
 	"github.com/pkg/errors"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -62,8 +63,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	// Rendered values deep-merge OVER the chart's own resource defaults
 	// (requests 10m/256Mi, limits 500m/512Mi) — a partial spec keeps the
 	// untouched halves.
-	if r := resourcesMap(spec.GetResources()); r != nil {
-		values["resources"] = r
+	resources, err := specprojection.KubernetesValue(spec.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render resources")
+	}
+	if resources != nil {
+		values["resources"] = resources
 	}
 
 	// ---- service account --------------------------------------------------------
@@ -93,8 +98,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	if len(spec.GetNodeSelector()) > 0 {
 		values["nodeSelector"] = stringMapToInterface(spec.GetNodeSelector())
 	}
-	if len(spec.GetTolerations()) > 0 {
-		values["tolerations"] = tolerationsSlice(spec.GetTolerations())
+	tolerations, err := specprojection.KubernetesValues(spec.GetTolerations())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render tolerations")
+	}
+	if tolerations != nil {
+		values["tolerations"] = tolerations
 	}
 
 	// ---- image ----------------------------------------------------------------

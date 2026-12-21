@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetestempo.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -158,11 +157,11 @@ message KubernetesTempoSpec {
   KubernetesTempoMetricsGenerator metrics_generator = 12;
 
   /**
-   * CPU and memory for the Tempo container. Empty = no requests/limits
-   * (the chart default). Memory scales with ingest volume and block
-   * size.
+   * Resources for the Tempo container (cpu, memory, or any other
+   * resource Kubernetes takes). Empty = no requests/limits (the chart
+   * default). Memory scales with ingest volume and block size.
    */
-  dev.planton.kubernetes.ContainerResources resources = 13;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 13;
 
   /**
    * Deploy the tempo-query sidecar (the Jaeger-UI-compatible query
@@ -572,7 +571,7 @@ message KubernetesTempoScheduling {
   /**
    * Tolerations for the Tempo pods.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 2;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
 
   /**
    * Priority class name for the Tempo pods.

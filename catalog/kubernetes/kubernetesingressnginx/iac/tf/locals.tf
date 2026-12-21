@@ -94,40 +94,18 @@ locals {
     var.metadata.env != null && var.metadata.env != "" ? { "planton.ai/environment" = var.metadata.env } : {}
   )
 
-  # ---- shared ContainerResources shape ----------------------------------
-  controller_resources = try(var.spec.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.resources.limits.cpu, "") != "" ? var.spec.resources.limits.cpu : null
-          memory = try(var.spec.resources.limits.memory, "") != "" ? var.spec.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.resources.requests.cpu, "") != "" ? var.spec.resources.requests.cpu : null
-          memory = try(var.spec.resources.requests.memory, "") != "" ? var.spec.resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+  # ---- Kubernetes' own ResourceRequirements ------------------------------
+  # Spelled as Kubernetes spells it; unset keys drop out, and a block left
+  # empty renders nothing (the Pulumi twin omits it the same way).
+  controller_resources_set = try(var.spec.resources, null) == null ? null : {
+    for k, v in var.spec.resources : k => v if v != null && length(v) > 0
   }
+  controller_resources = try(length(local.controller_resources_set), 0) > 0 ? local.controller_resources_set : null
 
-  default_backend_resources = try(var.spec.default_backend.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.default_backend.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.default_backend.resources.limits.cpu, "") != "" ? var.spec.default_backend.resources.limits.cpu : null
-          memory = try(var.spec.default_backend.resources.limits.memory, "") != "" ? var.spec.default_backend.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.default_backend.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.default_backend.resources.requests.cpu, "") != "" ? var.spec.default_backend.resources.requests.cpu : null
-          memory = try(var.spec.default_backend.resources.requests.memory, "") != "" ? var.spec.default_backend.resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+  default_backend_resources_set = try(var.spec.default_backend.resources, null) == null ? null : {
+    for k, v in var.spec.default_backend.resources : k => v if v != null && length(v) > 0
   }
+  default_backend_resources = try(length(local.default_backend_resources_set), 0) > 0 ? local.default_backend_resources_set : null
 
   # ---- default TLS certificate flag --------------------------------------
   # The chart exposes no first-class key for the default certificate;
@@ -237,15 +215,7 @@ locals {
 
       nodeSelector = length(var.spec.node_selector) > 0 ? var.spec.node_selector : null
       tolerations = length(var.spec.tolerations) > 0 ? [
-        for t in var.spec.tolerations : {
-          for tk, tv in {
-            key               = t.key != "" ? t.key : null
-            operator          = t.operator != "" ? t.operator : null
-            value             = t.value != "" ? t.value : null
-            effect            = t.effect != "" ? t.effect : null
-            tolerationSeconds = try(t.toleration_seconds, null)
-          } : tk => tv if tv != null
-        }
+        for t in var.spec.tolerations : { for tk, tv in t : tk => tv if tv != null && tv != "" }
       ] : null
       priorityClassName = var.spec.priority_class_name != "" ? var.spec.priority_class_name : null
     } : k => v if v != null

@@ -63,23 +63,10 @@ locals {
   # safety posture, kept as-is.
   crds_values = try(var.spec.crds.install, null) == false ? { create = false } : null
 
-  # ---- operator container resources (shared ContainerResources shape) -------
-  # Twin of the Pulumi module's resourcesMap.
+  # ---- operator container resources (Kubernetes ResourceRequirements) ------
+  # Twin of the Pulumi module's specprojection.KubernetesValue.
   operator_resources = try(var.spec.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.resources.limits.cpu, "") != "" ? var.spec.resources.limits.cpu : null
-          memory = try(var.spec.resources.limits.memory, "") != "" ? var.spec.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.resources.requests.cpu, "") != "" ? var.spec.resources.requests.cpu : null
-          memory = try(var.spec.resources.requests.memory, "") != "" ? var.spec.resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+    for k, v in var.spec.resources : k => v if v != null && length(v) > 0
   }
 
   # ---- operator configuration (watch scope + config.data) --------------------
@@ -152,17 +139,9 @@ locals {
 
       priorityClassName = try(var.spec.priority_class_name, "") != "" ? var.spec.priority_class_name : null
       nodeSelector      = length(try(var.spec.node_selector, {})) > 0 ? var.spec.node_selector : null
-      tolerations = length(try(var.spec.tolerations, [])) > 0 ? [
-        for t in var.spec.tolerations : {
-          for tk, tv in {
-            key               = try(t.key, "") != "" ? t.key : null
-            operator          = try(t.operator, "") != "" ? t.operator : null
-            value             = try(t.value, "") != "" ? t.value : null
-            effect            = try(t.effect, "") != "" ? t.effect : null
-            tolerationSeconds = try(t.toleration_seconds, null)
-          } : tk => tv if tv != null
-        }
-      ] : null
+      tolerations = length(try(var.spec.tolerations, [])) == 0 ? null : [
+        for t in var.spec.tolerations : { for k, v in t : k => v if v != null && v != "" }
+      ]
 
       imagePullSecrets = length(try(var.spec.image_pull_secrets, [])) > 0 ? [
         for s in var.spec.image_pull_secrets : { name = s }

@@ -152,7 +152,7 @@ spec:
 | `spec.diskSize` | `string` |  | `10Gi` |  |
 | `spec.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
 | `spec.ephemeral` | `bool` |  |  |  |
-| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.configuration` | `KubernetesRabbitMqConfiguration` |  |  |  |
 | `spec.configuration.additionalPlugins` | `[]string` |  |  |  |
 | `spec.configuration.additionalConfig` | `string` |  |  |  |
@@ -163,7 +163,7 @@ spec:
 | `spec.tls.secretName` | `string \| valueFrom` | yes |  | KubernetesCertificate (`status.outputs.secret_name`) |
 | `spec.tls.caSecretName` | `string \| valueFrom` |  |  | KubernetesSecret (`status.outputs.secret_name`) |
 | `spec.tls.disableNonTlsListeners` | `bool` |  |  |  |
-| `spec.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.spreadAcrossNodes` | `bool` |  |  |  |
 | `spec.terminationGracePeriodSeconds` | `int64` |  | `604800` |  |
 | `spec.delayStartSeconds` | `int32` |  | `30` |  |
@@ -312,16 +312,17 @@ restart. Throwaway dev/test clusters only.
 
 ### spec.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for each RabbitMQ node container. Empty = the
+Resources for each RabbitMQ node container: cpu, memory, or any other
+resource Kubernetes takes (ephemeral-storage). Empty = the
 operator defaults (requests 1 CPU / 2Gi, limits 2 CPU / 2Gi).
 KNOW THIS: RabbitMQ derives its memory high watermark from the
 container memory LIMIT — always set requests and limits to the
 SAME memory value, or the broker's flow control triggers at the
 wrong threshold.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.configuration
 
@@ -432,11 +433,13 @@ this.
 
 ### spec.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for every RabbitMQ node pod.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.spreadAcrossNodes
 

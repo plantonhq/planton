@@ -99,7 +99,7 @@ resource "kubernetes_deployment_v1" "registry" {
             operator           = try(toleration.value.operator, "") != "" ? toleration.value.operator : null
             value              = try(toleration.value.value, "") != "" ? toleration.value.value : null
             effect             = try(toleration.value.effect, "") != "" ? toleration.value.effect : null
-            toleration_seconds = try(toleration.value.toleration_seconds, null)
+            toleration_seconds = try(toleration.value.tolerationSeconds, null)
           }
         }
 

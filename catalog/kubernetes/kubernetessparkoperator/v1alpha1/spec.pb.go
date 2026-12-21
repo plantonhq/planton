@@ -135,11 +135,12 @@ type KubernetesSparkOperatorSpec struct {
 	// posture.
 	JvmArgs string `protobuf:"bytes,8,opt,name=jvm_args,json=jvmArgs,proto3" json:"jvm_args,omitempty"`
 	// *
-	// CPU and memory for the operator container. Empty = the chart
-	// defaults (1 CPU / 2Gi — a JVM; the chart requests what it
-	// limits). Lower this for lab clusters consciously: an OOM-killed
-	// operator strands every reconciling Spark job.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,9,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resources for the operator container (cpu, memory, or any other
+	// resource Kubernetes takes). Empty = the chart defaults (1 CPU /
+	// 2Gi — a JVM; the chart requests what it limits). Lower this for lab
+	// clusters consciously: an OOM-killed operator strands every
+	// reconciling Spark job.
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,9,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Registry that replaces the registry part of the operator image
 	// (`apache/spark-kubernetes-operator`, Docker Hub implied) — the
@@ -252,7 +253,7 @@ func (x *KubernetesSparkOperatorSpec) GetJvmArgs() string {
 	return ""
 }
 
-func (x *KubernetesSparkOperatorSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesSparkOperatorSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -426,7 +427,7 @@ type KubernetesSparkOperatorScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the operator pods.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Priority class name for the operator pods.
 	PriorityClassName string `protobuf:"bytes,3,opt,name=priority_class_name,json=priorityClassName,proto3" json:"priority_class_name,omitempty"`
@@ -471,7 +472,7 @@ func (x *KubernetesSparkOperatorScheduling) GetNodeSelector() map[string]string 
 	return nil
 }
 
-func (x *KubernetesSparkOperatorScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesSparkOperatorScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -489,7 +490,7 @@ var File_catalog_kubernetes_kubernetessparkoperator_v1alpha1_spec_proto protoref
 
 const file_catalog_kubernetes_kubernetessparkoperator_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	">catalog/kubernetes/kubernetessparkoperator/v1alpha1/spec.proto\x127dev.planton.kubernetes.kubernetessparkoperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xbe\t\n" +
+	">catalog/kubernetes/kubernetessparkoperator/v1alpha1/spec.proto\x127dev.planton.kubernetes.kubernetessparkoperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xd3\t\n" +
 	"\x1bKubernetesSparkOperatorSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x123\n" +
@@ -498,8 +499,8 @@ const file_catalog_kubernetes_kubernetessparkoperator_v1alpha1_spec_proto_rawDes
 	"\bworkload\x18\x05 \x01(\v2X.dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorWorkloadR\bworkload\x12\x9d\x01\n" +
 	"\x13operator_properties\x18\x06 \x03(\v2l.dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorSpec.OperatorPropertiesEntryR\x12operatorProperties\x12\x84\x01\n" +
 	"\x0edynamic_config\x18\a \x01(\v2].dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorDynamicConfigR\rdynamicConfig\x12\x19\n" +
-	"\bjvm_args\x18\b \x01(\tR\ajvmArgs\x12H\n" +
-	"\tresources\x18\t \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12%\n" +
+	"\bjvm_args\x18\b \x01(\tR\ajvmArgs\x12]\n" +
+	"\tresources\x18\t \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12%\n" +
 	"\x0eimage_registry\x18\n" +
 	" \x01(\tR\rimageRegistry\x12x\n" +
 	"\x12image_pull_secrets\x18\v \x03(\tBJ\xaa\xa6\x1dFNames of existing image-pull Secrets (references), not secret materialR\x10imagePullSecrets\x12z\n" +
@@ -526,10 +527,10 @@ const file_catalog_kubernetes_kubernetessparkoperator_v1alpha1_spec_proto_rawDes
 	"properties\x1a=\n" +
 	"\x0fPropertiesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xf6\x02\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x81\x03\n" +
 	"!KubernetesSparkOperatorScheduling\x12\x91\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2l.dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12.\n" +
+	"\rnode_selector\x18\x01 \x03(\v2l.dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12.\n" +
 	"\x13priority_class_name\x18\x03 \x01(\tR\x11priorityClassName\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -554,23 +555,23 @@ var file_catalog_kubernetes_kubernetessparkoperator_v1alpha1_spec_proto_goTypes 
 	(*KubernetesSparkOperatorWorkload)(nil),      // 1: dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorWorkload
 	(*KubernetesSparkOperatorDynamicConfig)(nil), // 2: dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorDynamicConfig
 	(*KubernetesSparkOperatorScheduling)(nil),    // 3: dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorScheduling
-	nil,                                   // 4: dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorSpec.OperatorPropertiesEntry
-	nil,                                   // 5: dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorDynamicConfig.PropertiesEntry
-	nil,                                   // 6: dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),           // 7: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil), // 8: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil), // 9: dev.planton.kubernetes.WorkloadToleration
+	nil,                         // 4: dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorSpec.OperatorPropertiesEntry
+	nil,                         // 5: dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorDynamicConfig.PropertiesEntry
+	nil,                         // 6: dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil), // 7: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 8: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 9: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetessparkoperator_v1alpha1_spec_proto_depIdxs = []int32{
 	7, // 0: dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	1, // 1: dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorSpec.workload:type_name -> dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorWorkload
 	4, // 2: dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorSpec.operator_properties:type_name -> dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorSpec.OperatorPropertiesEntry
 	2, // 3: dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorSpec.dynamic_config:type_name -> dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorDynamicConfig
-	8, // 4: dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	8, // 4: dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	3, // 5: dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorSpec.scheduling:type_name -> dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorScheduling
 	5, // 6: dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorDynamicConfig.properties:type_name -> dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorDynamicConfig.PropertiesEntry
 	6, // 7: dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorScheduling.NodeSelectorEntry
-	9, // 8: dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	9, // 8: dev.planton.kubernetes.kubernetessparkoperator.v1alpha1.KubernetesSparkOperatorScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	9, // [9:9] is the sub-list for method output_type
 	9, // [9:9] is the sub-list for method input_type
 	9, // [9:9] is the sub-list for extension type_name

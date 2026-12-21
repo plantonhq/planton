@@ -230,9 +230,9 @@ spec:
 | `spec.nodePools[].storage.volumes[].storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
 | `spec.nodePools[].storage.volumes[].deleteClaim` | `bool` |  |  |  |
 | `spec.nodePools[].storage.volumes[].kraftMetadata` | `bool` |  |  |  |
-| `spec.nodePools[].resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.nodePools[].resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.nodePools[].nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.nodePools[].tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.nodePools[].tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.listeners` | `[]KubernetesKafkaListener` | yes |  |  |
 | `spec.listeners[].name` | `string` | yes |  |  |
 | `spec.listeners[].port` | `int32` | yes |  |  |
@@ -285,13 +285,13 @@ spec:
 | `spec.cruiseControl` | `KubernetesKafkaCruiseControl` |  |  |  |
 | `spec.cruiseControl.enabled` | `bool` |  |  |  |
 | `spec.cruiseControl.config` | `map<string, string>` |  |  |  |
-| `spec.cruiseControl.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.cruiseControl.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.cruiseControl.autoRebalanceModes` | `[]string` |  |  |  |
 | `spec.kafkaExporter` | `KubernetesKafkaExporter` |  |  |  |
 | `spec.kafkaExporter.enabled` | `bool` |  |  |  |
 | `spec.kafkaExporter.groupRegex` | `string` |  |  |  |
 | `spec.kafkaExporter.topicRegex` | `string` |  |  |  |
-| `spec.kafkaExporter.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.kafkaExporter.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.metrics` | `KubernetesKafkaMetrics` |  |  |  |
 | `spec.metrics.enabled` | `bool` |  |  |  |
 | `spec.clusterCa` | `KubernetesKafkaCa` |  |  |  |
@@ -507,13 +507,15 @@ per pool may carry it; default: the volume with the lowest ID).
 
 ### spec.nodePools[].resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for each node in the pool. Empty = no requests/limits
+Resource requests and limits for each node in the pool: cpu,
+memory, or any resource Kubernetes takes (e.g.
+ephemeral-storage). Empty = no requests/limits
 (fine for kind/dev; always set for production — the JVM heap
 default derives from the memory limit).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.nodePools[].nodeSelector
 
@@ -523,11 +525,13 @@ Node selector for this pool's pods.
 
 ### spec.nodePools[].tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for this pool's pods.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.listeners
 
@@ -1015,11 +1019,11 @@ bootstrap-server entries are operator-owned and ignored here.
 
 ### spec.cruiseControl.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Cruise Control container resources.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.cruiseControl.autoRebalanceModes
 
@@ -1061,11 +1065,11 @@ Regex of topics to export. Empty = the operator default (".*").
 
 ### spec.kafkaExporter.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Exporter container resources.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.metrics
 

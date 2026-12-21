@@ -36,22 +36,20 @@ variable "spec" {
         })), [])
       })
       resources = optional(object({
-        limits = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       node_selector = optional(map(string), {})
       tolerations = optional(list(object({
-        key = optional(string, "")
-        operator = optional(string, "")
-        value = optional(string, "")
-        effect = optional(string, "")
-        toleration_seconds = optional(number)
+        key               = optional(string)
+        operator          = optional(string)
+        value             = optional(string)
+        effect            = optional(string)
+        tolerationSeconds = optional(number)
       })), [])
     }))
     listeners = list(object({
@@ -115,14 +113,12 @@ variable "spec" {
       enabled = optional(bool, false)
       config = optional(map(string), {})
       resources = optional(object({
-        limits = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       auto_rebalance_modes = optional(list(string), [])
     }))
@@ -131,14 +127,12 @@ variable "spec" {
       group_regex = optional(string, "")
       topic_regex = optional(string, "")
       resources = optional(object({
-        limits = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
     metrics = optional(object({

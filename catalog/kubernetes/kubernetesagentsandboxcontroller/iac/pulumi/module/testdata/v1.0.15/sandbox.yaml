@@ -61,7 +61,7 @@ spec:
       serviceAccountName: agent-sandbox-controller
       containers:
         - name: agent-sandbox-controller
-          image: registry.k8s.io/agent-sandbox/agent-sandbox-controller:v1.0.7
+          image: registry.k8s.io/agent-sandbox/agent-sandbox-controller:v1.0.15
           args:
             - --leader-elect=true
           # Uncomment to serve metrics over HTTPS with a TLS profile.

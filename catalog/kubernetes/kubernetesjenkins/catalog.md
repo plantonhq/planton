@@ -8,7 +8,7 @@ When you deploy this Infra Component, the IaC module provisions:
 
 - **Kubernetes Namespace** — created only when `createNamespace` is `true`; otherwise deploys into an existing namespace
 - **Admin Password Secret** — a Kubernetes Secret containing a generated admin password for the Jenkins controller (never authored in the manifest)
-- **Jenkins Helm Release** — installs the official Jenkins Helm chart with configured CPU/memory resources, admin credentials from the generated secret, and a ClusterIP service for the Jenkins web UI on port 8080
+- **Jenkins Helm Release** — installs the official Jenkins Helm chart with the configured resource requests and limits, admin credentials from the generated secret, and a ClusterIP service for the Jenkins web UI on port 8080
 - **TLS Certificate, Gateway, and HTTPRoutes** — created only when `ingress.enabled` is `true`: a cert-manager Certificate for the hostname (issued by the cluster's ClusterIssuer), a Gateway API Gateway using the `istio` GatewayClass in the `istio-ingress` namespace, an HTTP-to-HTTPS redirect route, and the HTTPS route to the Jenkins service
 - **Kubernetes Labels** — resource metadata labels (resource name, kind, organization, environment) applied automatically for tracking
 

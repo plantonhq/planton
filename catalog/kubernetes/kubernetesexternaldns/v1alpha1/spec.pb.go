@@ -203,15 +203,15 @@ type KubernetesExternalDnsSpec struct {
 	// Log output format. Chart default: "text"; "json" for log pipelines.
 	LogFormat *string `protobuf:"bytes,28,opt,name=log_format,json=logFormat,proto3,oneof" json:"log_format,omitempty"`
 	// *
-	// Controller container CPU/memory requests and limits. Empty = chart
+	// Controller container resource requests and limits. Empty = chart
 	// defaults (no explicit resources).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,29,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,29,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Node selector for the controller pod. Empty = chart default.
 	NodeSelector map[string]string `protobuf:"bytes,30,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the controller pod.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,31,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,31,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// PriorityClass for the controller pod (e.g. "system-cluster-critical" on
 	// clusters where DNS publication is infrastructure-critical).
@@ -493,7 +493,7 @@ func (x *KubernetesExternalDnsSpec) GetLogFormat() string {
 	return ""
 }
 
-func (x *KubernetesExternalDnsSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesExternalDnsSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -507,7 +507,7 @@ func (x *KubernetesExternalDnsSpec) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesExternalDnsSpec) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesExternalDnsSpec) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -1088,8 +1088,8 @@ type KubernetesExternalDnsWebhook struct {
 	// helm_values env entries with valueFrom instead of inlining them here.
 	Env map[string]string `protobuf:"bytes,4,rep,name=env,proto3" json:"env,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
-	// Webhook container CPU/memory requests and limits.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,5,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Webhook container resource requests and limits.
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,5,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1152,7 +1152,7 @@ func (x *KubernetesExternalDnsWebhook) GetEnv() map[string]string {
 	return nil
 }
 
-func (x *KubernetesExternalDnsWebhook) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesExternalDnsWebhook) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1285,7 +1285,7 @@ var File_catalog_kubernetes_kubernetesexternaldns_v1alpha1_spec_proto protorefle
 
 const file_catalog_kubernetes_kubernetesexternaldns_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"<catalog/kubernetes/kubernetesexternaldns/v1alpha1/spec.proto\x125dev.planton.kubernetes.kubernetesexternaldns.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a*catalog/kubernetes/workload_identity.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xfc \n" +
+	"<catalog/kubernetes/kubernetesexternaldns/v1alpha1/spec.proto\x125dev.planton.kubernetes.kubernetesexternaldns.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a*catalog/kubernetes/workload_identity.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x9c!\n" +
 	"\x19KubernetesExternalDnsSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
@@ -1327,10 +1327,10 @@ const file_catalog_kubernetes_kubernetesexternaldns_v1alpha1_spec_proto_rawDesc 
 	"namespaced\x12Z\n" +
 	"\tlog_level\x18\x1b \x01(\tB8\xbaH-r+R\x05panicR\x05debugR\x04infoR\awarningR\x05errorR\x05fatal\x8a\xa6\x1d\x04infoH\x05R\blogLevel\x88\x01\x01\x12=\n" +
 	"\n" +
-	"log_format\x18\x1c \x01(\tB\x19\xbaH\x0er\fR\x04textR\x04json\x8a\xa6\x1d\x04textH\x06R\tlogFormat\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x1d \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12\x87\x01\n" +
-	"\rnode_selector\x18\x1e \x03(\v2b.dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsSpec.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x1f \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12.\n" +
+	"log_format\x18\x1c \x01(\tB\x19\xbaH\x0er\fR\x04textR\x04json\x8a\xa6\x1d\x04textH\x06R\tlogFormat\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x1d \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12\x87\x01\n" +
+	"\rnode_selector\x18\x1e \x03(\v2b.dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsSpec.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x1f \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12.\n" +
 	"\x13priority_class_name\x18  \x01(\tR\x11priorityClassName\x12v\n" +
 	"\n" +
 	"prometheus\x18! \x01(\v2V.dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsPrometheusR\n" +
@@ -1389,13 +1389,13 @@ const file_catalog_kubernetes_kubernetesexternaldns_v1alpha1_spec_proto_rawDesc 
 	"\x0fzone_id_filters\x18\x02 \x03(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB9\xb2\xa6\x1d\x12manages records in\x88\xd4a\xd86\x92\xd4a\x16status.outputs.zone_id\x98\xd4a\x01R\rzoneIdFilters\x12\x18\n" +
 	"\aproxied\x18\x03 \x01(\bR\aproxied\x12>\n" +
 	"\x14dns_records_per_page\x18\x04 \x01(\rB\b\xbaH\x05*\x03\x18\x88'H\x00R\x11dnsRecordsPerPage\x88\x01\x01B\x17\n" +
-	"\x15_dns_records_per_page\"\xf4\x02\n" +
+	"\x15_dns_records_per_page\"\x89\x03\n" +
 	"\x1cKubernetesExternalDnsWebhook\x121\n" +
 	"\x10image_repository\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x0fimageRepository\x12\x1b\n" +
 	"\timage_tag\x18\x02 \x01(\tR\bimageTag\x12\x12\n" +
 	"\x04args\x18\x03 \x03(\tR\x04args\x12n\n" +
-	"\x03env\x18\x04 \x03(\v2\\.dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsWebhook.EnvEntryR\x03env\x12H\n" +
-	"\tresources\x18\x05 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x1a6\n" +
+	"\x03env\x18\x04 \x03(\v2\\.dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsWebhook.EnvEntryR\x03env\x12]\n" +
+	"\tresources\x18\x05 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x1a6\n" +
 	"\bEnvEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"5\n" +
@@ -1437,8 +1437,8 @@ var file_catalog_kubernetes_kubernetesexternaldns_v1alpha1_spec_proto_goTypes = 
 	nil,                                           // 10: dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsPrometheus.ServiceMonitorLabelsEntry
 	(*v1.StringValueOrRef)(nil),                   // 11: dev.planton.shared.foreignkey.v1.StringValueOrRef
 	(*kubernetes.KubernetesWorkloadIdentity)(nil), // 12: dev.planton.kubernetes.KubernetesWorkloadIdentity
-	(*kubernetes.ContainerResources)(nil),         // 13: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),         // 14: dev.planton.kubernetes.WorkloadToleration
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 13: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 14: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesexternaldns_v1alpha1_spec_proto_depIdxs = []int32{
 	11, // 0: dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -1449,9 +1449,9 @@ var file_catalog_kubernetes_kubernetesexternaldns_v1alpha1_spec_proto_depIdxs = 
 	5,  // 5: dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsSpec.webhook:type_name -> dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsWebhook
 	6,  // 6: dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsSpec.in_memory:type_name -> dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsInMemory
 	12, // 7: dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsSpec.workload_identity:type_name -> dev.planton.kubernetes.KubernetesWorkloadIdentity
-	13, // 8: dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	13, // 8: dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	8,  // 9: dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsSpec.node_selector:type_name -> dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsSpec.NodeSelectorEntry
-	14, // 10: dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsSpec.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	14, // 10: dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsSpec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	7,  // 11: dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsSpec.prometheus:type_name -> dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsPrometheus
 	11, // 12: dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsAwsRoute53.zone_id_filters:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	11, // 13: dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsAwsRoute53.assume_role:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -1460,7 +1460,7 @@ var file_catalog_kubernetes_kubernetesexternaldns_v1alpha1_spec_proto_depIdxs = 
 	11, // 16: dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsAzureDns.zone_id_filters:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	11, // 17: dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsCloudflare.zone_id_filters:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	9,  // 18: dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsWebhook.env:type_name -> dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsWebhook.EnvEntry
-	13, // 19: dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsWebhook.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	13, // 19: dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsWebhook.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	10, // 20: dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsPrometheus.service_monitor_labels:type_name -> dev.planton.kubernetes.kubernetesexternaldns.v1alpha1.KubernetesExternalDnsPrometheus.ServiceMonitorLabelsEntry
 	21, // [21:21] is the sub-list for method output_type
 	21, // [21:21] is the sub-list for method input_type

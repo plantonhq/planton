@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"github.com/pkg/errors"
-	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -45,7 +45,9 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	if spec.Replicas != nil {
 		values["replicaCount"] = int(spec.GetReplicas())
 	}
-	if r := resourcesMap(spec.GetResources()); r != nil {
+	if r, err := specprojection.KubernetesValue(spec.GetResources()); err != nil {
+		return nil, errors.Wrap(err, "render spec resources")
+	} else if r != nil {
 		values["resources"] = r
 	}
 	if spec.LogLevel != nil {
@@ -141,27 +143,9 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	if len(spec.GetNodeSelector()) > 0 {
 		values["nodeSelector"] = stringMapToInterface(spec.GetNodeSelector())
 	}
-	if len(spec.GetTolerations()) > 0 {
-		tolerations := make([]interface{}, 0, len(spec.GetTolerations()))
-		for _, t := range spec.GetTolerations() {
-			tol := map[string]interface{}{}
-			if t.GetKey() != "" {
-				tol["key"] = t.GetKey()
-			}
-			if t.GetOperator() != "" {
-				tol["operator"] = t.GetOperator()
-			}
-			if t.GetValue() != "" {
-				tol["value"] = t.GetValue()
-			}
-			if t.GetEffect() != "" {
-				tol["effect"] = t.GetEffect()
-			}
-			if t.TolerationSeconds != nil {
-				tol["tolerationSeconds"] = t.GetTolerationSeconds()
-			}
-			tolerations = append(tolerations, tol)
-		}
+	if tolerations, err := specprojection.KubernetesValues(spec.GetTolerations()); err != nil {
+		return nil, errors.Wrap(err, "render tolerations")
+	} else if len(tolerations) > 0 {
 		values["tolerations"] = tolerations
 	}
 	if spec.GetPodDisruptionBudget() {
@@ -183,7 +167,9 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if w.SecurePort != nil {
 			webhook["securePort"] = int(w.GetSecurePort())
 		}
-		if r := resourcesMap(w.GetResources()); r != nil {
+		if r, err := specprojection.KubernetesValue(w.GetResources()); err != nil {
+			return nil, errors.Wrap(err, "render w resources")
+		} else if r != nil {
 			webhook["resources"] = r
 		}
 		if len(webhook) > 0 {
@@ -200,7 +186,9 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if c.Replicas != nil {
 			cainjector["replicaCount"] = int(c.GetReplicas())
 		}
-		if r := resourcesMap(c.GetResources()); r != nil {
+		if r, err := specprojection.KubernetesValue(c.GetResources()); err != nil {
+			return nil, errors.Wrap(err, "render c resources")
+		} else if r != nil {
 			cainjector["resources"] = r
 		}
 		if len(cainjector) > 0 {
@@ -232,39 +220,6 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	}
 
 	return values, nil
-}
-
-// resourcesMap renders the shared ContainerResources message into the
-// chart's resources shape. Returns nil when nothing is set.
-func resourcesMap(r *kubernetesprovider.ContainerResources) map[string]interface{} {
-	if r == nil {
-		return nil
-	}
-	out := map[string]interface{}{}
-	if l := r.GetLimits(); l != nil && (l.GetCpu() != "" || l.GetMemory() != "") {
-		limits := map[string]interface{}{}
-		if l.GetCpu() != "" {
-			limits["cpu"] = l.GetCpu()
-		}
-		if l.GetMemory() != "" {
-			limits["memory"] = l.GetMemory()
-		}
-		out["limits"] = limits
-	}
-	if q := r.GetRequests(); q != nil && (q.GetCpu() != "" || q.GetMemory() != "") {
-		requests := map[string]interface{}{}
-		if q.GetCpu() != "" {
-			requests["cpu"] = q.GetCpu()
-		}
-		if q.GetMemory() != "" {
-			requests["memory"] = q.GetMemory()
-		}
-		out["requests"] = requests
-	}
-	if len(out) == 0 {
-		return nil
-	}
-	return out
 }
 
 // setNested writes entries into a nested map path, creating intermediate

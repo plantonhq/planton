@@ -219,13 +219,7 @@ locals {
     log_level     = coalesce(try(var.spec.node_agent.log_level, ""), "info")
     node_selector = try(var.spec.node_agent.node_selector, {})
     tolerations = [
-      for t in try(var.spec.node_agent.tolerations, []) : merge(
-        try(t.key, "") != "" ? { key = t.key } : {},
-        try(t.operator, "") != "" ? { operator = t.operator } : {},
-        try(t.value, "") != "" ? { value = t.value } : {},
-        try(t.effect, "") != "" ? { effect = t.effect } : {},
-        try(t.toleration_seconds, null) != null ? { tolerationSeconds = t.toleration_seconds } : {},
-      )
+      for t in try(var.spec.node_agent.tolerations, []) : { for k, v in t : k => v if v != null && v != "" }
     ]
     stats_poll    = coalesce(try(var.spec.node_agent.actor_stats_poll_interval, null), "1m")
     drain_delay   = coalesce(try(var.spec.node_agent.drain_delay, null), "0s")

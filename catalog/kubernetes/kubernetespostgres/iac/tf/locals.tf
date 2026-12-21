@@ -445,28 +445,14 @@ locals {
     } : k => v if v != null
   }
 
-  # Absent quantities are OMITTED, never rendered empty: CNPG's
-  # mutating webhook rejects "" with `quantities must match the
-  # regular expression ...` (verified live against a spec declaring
-  # only limits.memory), so each cpu/memory key joins its block only
-  # when the manifest actually set it.
-  resources_limits_body = try(var.spec.resources.limits, null) == null ? null : {
-    for k, v in {
-      cpu    = try(var.spec.resources.limits.cpu, null)
-      memory = try(var.spec.resources.limits.memory, null)
-    } : k => v if v != null && v != ""
-  }
-  resources_requests_body = try(var.spec.resources.requests, null) == null ? null : {
-    for k, v in {
-      cpu    = try(var.spec.resources.requests.cpu, null)
-      memory = try(var.spec.resources.requests.memory, null)
-    } : k => v if v != null && v != ""
-  }
+  # Resources arrive in Kubernetes' own keys (limits, requests, claims) and
+  # pass through, so every resource name the manifest sets reaches the
+  # instance pods. Absent quantities are OMITTED, never rendered empty:
+  # CNPG's mutating webhook rejects "" with `quantities must match the
+  # regular expression ...` (verified live against a spec declaring only
+  # limits.memory), so empty maps never join the block.
   resources_body = try(var.spec.resources, null) == null ? null : {
-    for k, v in {
-      limits   = local.resources_limits_body
-      requests = local.resources_requests_body
-    } : k => v if try(length(v), 0) > 0
+    for k, v in var.spec.resources : k => v if v != null && length(v) > 0
   }
 
   # postgresql stanza. The CRD's own field names are snake_case here
@@ -555,17 +541,9 @@ locals {
       podAntiAffinityType = try(var.spec.scheduling.anti_affinity_type, "") != "" && try(var.spec.scheduling.anti_affinity_type, "") != "preferred" ? var.spec.scheduling.anti_affinity_type : null
       topologyKey         = try(var.spec.scheduling.topology_key, "") != "" ? var.spec.scheduling.topology_key : null
       nodeSelector        = length(try(var.spec.scheduling.node_selector, {})) > 0 ? var.spec.scheduling.node_selector : null
-      tolerations = length(try(var.spec.scheduling.tolerations, [])) > 0 ? [
-        for t in var.spec.scheduling.tolerations : {
-          for tk, tv in {
-            key               = try(t.key, "") != "" ? t.key : null
-            operator          = try(t.operator, "") != "" ? t.operator : null
-            value             = try(t.value, "") != "" ? t.value : null
-            effect            = try(t.effect, "") != "" ? t.effect : null
-            tolerationSeconds = try(t.toleration_seconds, null)
-          } : tk => tv if tv != null
-        }
-      ] : null
+      tolerations = length(try(var.spec.scheduling.tolerations, [])) == 0 ? null : [
+        for t in var.spec.scheduling.tolerations : { for tk, tv in t : tk => tv if tv != null && tv != "" }
+      ]
     } : k => v if v != null
   }
 

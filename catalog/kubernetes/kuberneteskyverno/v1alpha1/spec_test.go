@@ -106,9 +106,9 @@ var _ = ginkgo.Describe("KubernetesKyverno Validation Tests", func() {
 		ginkgo.It("an HA admission controller should be valid", func() {
 			input.Spec.AdmissionController = &KubernetesKyvernoAdmissionController{
 				Replicas: int32Ptr(3),
-				Resources: &kubernetes.ContainerResources{
-					Requests: &kubernetes.CpuMemory{Cpu: "100m", Memory: "256Mi"},
-					Limits:   &kubernetes.CpuMemory{Cpu: "1", Memory: "512Mi"},
+				Resources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+					Requests: map[string]string{"cpu": "100m", "memory": "256Mi"},
+					Limits:   map[string]string{"cpu": "1", "memory": "512Mi"},
 				},
 			}
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())

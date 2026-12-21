@@ -2,8 +2,8 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
 	kubernetesistiov1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesistio/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -81,7 +81,11 @@ func buildIstiodValues(locals *Locals) (map[string]interface{}, error) {
 				setNested(values, map[string]interface{}{"targetAverageUtilization": int(a.GetTargetCpuUtilizationPercent())}, "cpu")
 			}
 		}
-		if r := resourcesMap(istiod.GetResources()); r != nil {
+		r, err := specprojection.KubernetesValue(istiod.GetResources())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render istiod resources")
+		}
+		if r != nil {
 			values["resources"] = r
 		}
 		if istiod.LogLevel != nil && istiod.GetLogLevel() != "default:info" {
@@ -96,7 +100,11 @@ func buildIstiodValues(locals *Locals) (map[string]interface{}, error) {
 		if len(istiod.GetNodeSelector()) > 0 {
 			values["nodeSelector"] = stringMapToInterface(istiod.GetNodeSelector())
 		}
-		if tolerations := tolerationsList(istiod.GetTolerations()); tolerations != nil {
+		tolerations, err := specprojection.KubernetesValues(istiod.GetTolerations())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render istiod tolerations")
+		}
+		if tolerations != nil {
 			values["tolerations"] = tolerations
 		}
 	}
@@ -133,7 +141,11 @@ func buildIstiodValues(locals *Locals) (map[string]interface{}, error) {
 	// ---- proxy defaults --------------------------------------------------
 	if proxy := spec.GetProxy(); proxy != nil {
 		proxyValues := map[string]interface{}{}
-		if r := resourcesMap(proxy.GetResources()); r != nil {
+		r, err := specprojection.KubernetesValue(proxy.GetResources())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render proxy resources")
+		}
+		if r != nil {
 			proxyValues["resources"] = r
 		}
 		if proxy.LogLevel != nil {
@@ -236,7 +248,11 @@ func buildZtunnelValues(locals *Locals) (map[string]interface{}, error) {
 	}
 
 	if zt := spec.GetZtunnel(); zt != nil {
-		if r := resourcesMap(zt.GetResources()); r != nil {
+		r, err := specprojection.KubernetesValue(zt.GetResources())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render ztunnel resources")
+		}
+		if r != nil {
 			values["resources"] = r
 		}
 		if zt.LogLevel != nil {
@@ -286,68 +302,6 @@ func mergeEscapeHatch(values map[string]interface{}, escapeHatch string) (map[st
 		return nil, errors.Wrap(err, "failed to parse helm_values as a YAML document")
 	}
 	return mergeMaps(values, overrides), nil
-}
-
-// resourcesMap renders the shared ContainerResources message into the
-// chart's resources shape. Returns nil when nothing is set.
-func resourcesMap(r *kubernetesprovider.ContainerResources) map[string]interface{} {
-	if r == nil {
-		return nil
-	}
-	out := map[string]interface{}{}
-	if l := r.GetLimits(); l != nil && (l.GetCpu() != "" || l.GetMemory() != "") {
-		limits := map[string]interface{}{}
-		if l.GetCpu() != "" {
-			limits["cpu"] = l.GetCpu()
-		}
-		if l.GetMemory() != "" {
-			limits["memory"] = l.GetMemory()
-		}
-		out["limits"] = limits
-	}
-	if q := r.GetRequests(); q != nil && (q.GetCpu() != "" || q.GetMemory() != "") {
-		requests := map[string]interface{}{}
-		if q.GetCpu() != "" {
-			requests["cpu"] = q.GetCpu()
-		}
-		if q.GetMemory() != "" {
-			requests["memory"] = q.GetMemory()
-		}
-		out["requests"] = requests
-	}
-	if len(out) == 0 {
-		return nil
-	}
-	return out
-}
-
-// tolerationsList renders the shared WorkloadToleration list into the chart's
-// tolerations shape. Returns nil when empty.
-func tolerationsList(tolerations []*kubernetesprovider.WorkloadToleration) []interface{} {
-	if len(tolerations) == 0 {
-		return nil
-	}
-	out := make([]interface{}, 0, len(tolerations))
-	for _, t := range tolerations {
-		entry := map[string]interface{}{}
-		if t.GetKey() != "" {
-			entry["key"] = t.GetKey()
-		}
-		if t.GetOperator() != "" {
-			entry["operator"] = t.GetOperator()
-		}
-		if t.GetValue() != "" {
-			entry["value"] = t.GetValue()
-		}
-		if t.GetEffect() != "" {
-			entry["effect"] = t.GetEffect()
-		}
-		if t.TolerationSeconds != nil {
-			entry["tolerationSeconds"] = t.GetTolerationSeconds()
-		}
-		out = append(out, entry)
-	}
-	return out
 }
 
 // setNested writes entries into a nested map path, creating intermediate

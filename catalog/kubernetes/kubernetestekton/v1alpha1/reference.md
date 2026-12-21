@@ -140,7 +140,7 @@ spec:
 | `spec.targetNamespaceMetadata.annotations` | `map<string, string>` |  |  |  |
 | `spec.placement` | `KubernetesTektonPlacement` |  |  |  |
 | `spec.placement.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.placement.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.placement.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.placement.priorityClassName` | `string` |  |  |  |
 | `spec.pipeline` | `KubernetesTektonPipeline` |  |  |  |
 | `spec.pipeline.cloudEventsSinkUrl` | `string` |  |  |  |
@@ -261,11 +261,13 @@ Node selector for all Tekton component pods.
 
 ### spec.placement.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for all Tekton component pods.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.placement.priorityClassName
 

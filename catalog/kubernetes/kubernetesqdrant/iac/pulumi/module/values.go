@@ -5,6 +5,7 @@ import (
 
 	"github.com/pkg/errors"
 	kubernetesqdrantv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesqdrant/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -39,32 +40,14 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	values["replicaCount"] = int(replicas)
 
 	// ---- container resources ----------------------------------------------
-	// The chart's resources value is the standard PodSpec shape.
-	if r := spec.GetResources(); r != nil {
-		resources := map[string]interface{}{}
-		if q := r.GetRequests(); q != nil && (q.GetCpu() != "" || q.GetMemory() != "") {
-			requests := map[string]interface{}{}
-			if q.GetCpu() != "" {
-				requests["cpu"] = q.GetCpu()
-			}
-			if q.GetMemory() != "" {
-				requests["memory"] = q.GetMemory()
-			}
-			resources["requests"] = requests
-		}
-		if l := r.GetLimits(); l != nil && (l.GetCpu() != "" || l.GetMemory() != "") {
-			limits := map[string]interface{}{}
-			if l.GetCpu() != "" {
-				limits["cpu"] = l.GetCpu()
-			}
-			if l.GetMemory() != "" {
-				limits["memory"] = l.GetMemory()
-			}
-			resources["limits"] = limits
-		}
-		if len(resources) > 0 {
-			values["resources"] = resources
-		}
+	// The chart's resources value is the standard PodSpec shape, in
+	// Kubernetes' own keys: every resource name the spec sets reaches the pod.
+	resources, err := specprojection.KubernetesValue(spec.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render resources")
+	}
+	if resources != nil {
+		values["resources"] = resources
 	}
 
 	// ---- storage ------------------------------------------------------------
@@ -149,8 +132,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if len(sched.GetNodeSelector()) > 0 {
 			values["nodeSelector"] = stringMapToInterface(sched.GetNodeSelector())
 		}
-		if len(sched.GetTolerations()) > 0 {
-			values["tolerations"] = tolerationsSlice(sched.GetTolerations())
+		tolerations, err := specprojection.KubernetesValues(sched.GetTolerations())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render tolerations")
+		}
+		if tolerations != nil {
+			values["tolerations"] = tolerations
 		}
 		// The chart's affinity value is a raw PodSpec affinity object;
 		// the typed flag renders the chart's own documented

@@ -51,14 +51,12 @@ variable "spec" {
       named_server_limit_per_user = optional(number)
       shutdown_on_logout          = optional(bool, false)
       resources = optional(object({
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
 
@@ -113,14 +111,12 @@ variable "spec" {
       service_type        = optional(string)
       service_annotations = optional(map(string), {})
       resources = optional(object({
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
 

@@ -1,7 +1,9 @@
 package module
 
 import (
+	"github.com/pkg/errors"
 	kubernetesrabbitmqoperatorv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesrabbitmqoperator/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -18,7 +20,20 @@ import (
 //   - the operator container image (operator_image),
 //   - the operator container resources,
 //   - pod nodeSelector / tolerations / imagePullSecrets.
-func deploymentTransformation(spec *kubernetesrabbitmqoperatorv1alpha1.KubernetesRabbitMqOperatorSpec) func(state map[string]interface{}, opts ...pulumi.ResourceOption) {
+//
+// Resources and tolerations render in Kubernetes' own keys, so every
+// resource name the spec sets reaches the container; unset, the release
+// manifest's own (200m/500Mi requests and limits) stay.
+func deploymentTransformation(spec *kubernetesrabbitmqoperatorv1alpha1.KubernetesRabbitMqOperatorSpec) (func(state map[string]interface{}, opts ...pulumi.ResourceOption), error) {
+	resources, err := specprojection.KubernetesValue(spec.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render resources")
+	}
+	tolerations, err := specprojection.KubernetesValues(spec.GetTolerations())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render tolerations")
+	}
+
 	return func(state map[string]interface{}, _ ...pulumi.ResourceOption) {
 		if state["kind"] != "Deployment" {
 			return
@@ -48,7 +63,7 @@ func deploymentTransformation(spec *kubernetesrabbitmqoperatorv1alpha1.Kubernete
 				if image := resolveOperatorImage(spec); image != "" {
 					container["image"] = image
 				}
-				if resources := resourcesMap(spec); resources != nil {
+				if resources != nil {
 					container["resources"] = resources
 				}
 			}
@@ -61,7 +76,7 @@ func deploymentTransformation(spec *kubernetesrabbitmqoperatorv1alpha1.Kubernete
 			}
 			podSpec["nodeSelector"] = nodeSelector
 		}
-		if tolerations := tolerationsSlice(spec); tolerations != nil {
+		if tolerations != nil {
 			podSpec["tolerations"] = tolerations
 		}
 		if names := pullSecretNames(spec); len(names) > 0 {
@@ -71,7 +86,7 @@ func deploymentTransformation(spec *kubernetesrabbitmqoperatorv1alpha1.Kubernete
 			}
 			podSpec["imagePullSecrets"] = pullSecrets
 		}
-	}
+	}, nil
 }
 
 // extraEnvEntries builds the env entries appended to the release
@@ -142,68 +157,4 @@ func resolveOperatorImage(spec *kubernetesrabbitmqoperatorv1alpha1.KubernetesRab
 		return image.GetRepo() + image.GetTag()
 	}
 	return image.GetRepo() + ":" + image.GetTag()
-}
-
-// resourcesMap renders the operator container resources override; nil
-// keeps the release manifest's defaults (200m/500Mi requests and limits).
-func resourcesMap(spec *kubernetesrabbitmqoperatorv1alpha1.KubernetesRabbitMqOperatorSpec) map[string]interface{} {
-	resources := spec.GetResources()
-	if resources == nil {
-		return nil
-	}
-
-	out := map[string]interface{}{}
-	if requests := quantityEntries(resources.GetRequests().GetCpu(), resources.GetRequests().GetMemory()); requests != nil {
-		out["requests"] = requests
-	}
-	if limits := quantityEntries(resources.GetLimits().GetCpu(), resources.GetLimits().GetMemory()); limits != nil {
-		out["limits"] = limits
-	}
-	if len(out) == 0 {
-		return nil
-	}
-	return out
-}
-
-func quantityEntries(cpu string, memory string) map[string]interface{} {
-	quantities := map[string]interface{}{}
-	if cpu != "" {
-		quantities["cpu"] = cpu
-	}
-	if memory != "" {
-		quantities["memory"] = memory
-	}
-	if len(quantities) == 0 {
-		return nil
-	}
-	return quantities
-}
-
-// tolerationsSlice renders the pod tolerations override; nil when empty.
-func tolerationsSlice(spec *kubernetesrabbitmqoperatorv1alpha1.KubernetesRabbitMqOperatorSpec) []interface{} {
-	if len(spec.GetTolerations()) == 0 {
-		return nil
-	}
-
-	out := []interface{}{}
-	for _, toleration := range spec.GetTolerations() {
-		entry := map[string]interface{}{}
-		if toleration.GetKey() != "" {
-			entry["key"] = toleration.GetKey()
-		}
-		if toleration.GetOperator() != "" {
-			entry["operator"] = toleration.GetOperator()
-		}
-		if toleration.GetValue() != "" {
-			entry["value"] = toleration.GetValue()
-		}
-		if toleration.GetEffect() != "" {
-			entry["effect"] = toleration.GetEffect()
-		}
-		if toleration.TolerationSeconds != nil {
-			entry["tolerationSeconds"] = int(toleration.GetTolerationSeconds())
-		}
-		out = append(out, entry)
-	}
-	return out
 }

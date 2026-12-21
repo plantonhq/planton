@@ -1,8 +1,9 @@
 package module
 
 import (
-	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
+	"github.com/pkg/errors"
 	kubernetesargocdv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesargocd/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 )
 
 // autoscalingBlock renders an autoscaling message into the chart's
@@ -30,18 +31,22 @@ func autoscalingBlock(a *kubernetesargocdv1alpha1.KubernetesArgocdAutoscaling) m
 // toggleableBlock renders a {enabled, resources} component. Only declared
 // knobs render — the chart's own defaults (notifications/dex on, commit
 // server off) stay authoritative when the block is empty.
-func toggleableBlock(c *kubernetesargocdv1alpha1.KubernetesArgocdToggleableComponent) map[string]interface{} {
+func toggleableBlock(c *kubernetesargocdv1alpha1.KubernetesArgocdToggleableComponent) (map[string]interface{}, error) {
 	block := map[string]interface{}{}
 	if c == nil {
-		return block
+		return block, nil
 	}
 	if c.Enabled != nil {
 		block["enabled"] = c.GetEnabled()
 	}
-	if resources := resourcesBlock(c.GetResources()); resources != nil {
+	resources, err := specprojection.KubernetesValue(c.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "render resources")
+	}
+	if resources != nil {
 		block["resources"] = resources
 	}
-	return block
+	return block, nil
 }
 
 // mergeInto copies every entry of src into dst (shallow — used for the
@@ -50,32 +55,6 @@ func mergeInto(dst, src map[string]interface{}) {
 	for k, v := range src {
 		dst[k] = v
 	}
-}
-
-// tolerationsSlice renders the shared WorkloadToleration list into the
-// chart's tolerations shape.
-func tolerationsSlice(tolerations []*kubernetesprovider.WorkloadToleration) []interface{} {
-	out := make([]interface{}, 0, len(tolerations))
-	for _, t := range tolerations {
-		tol := map[string]interface{}{}
-		if t.GetKey() != "" {
-			tol["key"] = t.GetKey()
-		}
-		if t.GetOperator() != "" {
-			tol["operator"] = t.GetOperator()
-		}
-		if t.GetValue() != "" {
-			tol["value"] = t.GetValue()
-		}
-		if t.GetEffect() != "" {
-			tol["effect"] = t.GetEffect()
-		}
-		if t.TolerationSeconds != nil {
-			tol["tolerationSeconds"] = t.GetTolerationSeconds()
-		}
-		out = append(out, tol)
-	}
-	return out
 }
 
 // mergeMaps deep-merges b over a with Helm's `-f` semantics: nested maps

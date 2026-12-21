@@ -262,23 +262,11 @@ locals {
     } if c.tls != null
   ]
 
-  # ---- container resources (shared ContainerResources shape) --------------
-  kafka_ui_resources = try(var.spec.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.resources.limits.cpu, "") != "" ? var.spec.resources.limits.cpu : null
-          memory = try(var.spec.resources.limits.memory, "") != "" ? var.spec.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.resources.requests.cpu, "") != "" ? var.spec.resources.requests.cpu : null
-          memory = try(var.spec.resources.requests.memory, "") != "" ? var.spec.resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+  # ---- container resources: Kubernetes' own ResourceRequirements ---------
+  kafka_ui_resources_set = try(var.spec.resources, null) == null ? null : {
+    for k, v in var.spec.resources : k => v if v != null && length(v) > 0
   }
+  kafka_ui_resources = try(length(local.kafka_ui_resources_set), 0) > 0 ? local.kafka_ui_resources_set : null
 
   # ---- typed chart values (twin of the Pulumi module's buildHelmValues) --
   helm_values = {
@@ -298,15 +286,7 @@ locals {
       resources    = local.kafka_ui_resources
       nodeSelector = length(var.spec.node_selector) > 0 ? var.spec.node_selector : null
       tolerations = length(var.spec.tolerations) > 0 ? [
-        for t in var.spec.tolerations : {
-          for tk, tv in {
-            key               = t.key != "" ? t.key : null
-            operator          = t.operator != "" ? t.operator : null
-            value             = t.value != "" ? t.value : null
-            effect            = t.effect != "" ? t.effect : null
-            tolerationSeconds = try(t.toleration_seconds, null)
-          } : tk => tv if tv != null
-        }
+        for t in var.spec.tolerations : { for tk, tv in t : tk => tv if tv != null && tv != "" }
       ] : null
 
       # Chart default is ghcr.io/kafbat/kafka-ui at the chart appVersion —

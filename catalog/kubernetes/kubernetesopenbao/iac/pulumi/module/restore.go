@@ -84,7 +84,7 @@ func restoreJob(ctx *pulumi.Context, locals *Locals, kubernetesProvider pulumi.P
 		},
 	})
 
-	resources := resourcesBlock(backup.GetResources())
+	resources := resourceRequirements(backup.GetResources())
 
 	podSpec := &kubernetescorev1.PodSpecArgs{
 		ServiceAccountName: pulumi.String(locals.BackupName),
@@ -98,7 +98,7 @@ func restoreJob(ctx *pulumi.Context, locals *Locals, kubernetesProvider pulumi.P
 				Env:             rcloneEnv(locals, fetchExtra),
 				VolumeMounts:    rcloneContainerMounts(credentials),
 				SecurityContext: jobContainerSecurityContext(),
-				Resources:       resourceRequirements(resources),
+				Resources:       resources,
 			},
 		},
 		Containers: kubernetescorev1.ContainerArray{
@@ -109,7 +109,7 @@ func restoreJob(ctx *pulumi.Context, locals *Locals, kubernetesProvider pulumi.P
 				Env:             restoreContainerEnv,
 				VolumeMounts:    baoContainerMounts(locals),
 				SecurityContext: jobContainerSecurityContext(),
-				Resources:       resourceRequirements(resources),
+				Resources:       resources,
 			},
 		},
 		Volumes: jobVolumes(locals, credentials),

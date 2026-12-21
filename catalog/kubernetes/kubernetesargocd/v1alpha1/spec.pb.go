@@ -394,9 +394,9 @@ type KubernetesArgocdComponent struct {
 	// Number of replicas. Empty = 1.
 	Replicas *int32 `protobuf:"varint,1,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// CPU and memory for the component's container. Empty = no
+	// Resources for the component's container. Empty = no
 	// requests/limits (the chart default).
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -438,7 +438,7 @@ func (x *KubernetesArgocdComponent) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesArgocdComponent) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesArgocdComponent) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -454,11 +454,11 @@ type KubernetesArgocdScalableComponent struct {
 	// enabled (the HPA owns the count).
 	Replicas *int32 `protobuf:"varint,1,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// CPU and memory for the component's container. Empty = no
+	// Resources for the component's container. Empty = no
 	// requests/limits (the chart default). Declare requests when
 	// autoscaling — a CPU-utilization HPA without a CPU request never
 	// scales.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Horizontal pod autoscaling (requires metrics-server on the
 	// cluster).
@@ -504,7 +504,7 @@ func (x *KubernetesArgocdScalableComponent) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesArgocdScalableComponent) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesArgocdScalableComponent) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -527,9 +527,9 @@ type KubernetesArgocdServer struct {
 	// enabled.
 	Replicas *int32 `protobuf:"varint,1,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// CPU and memory for the server container. Empty = no requests/limits
+	// Resources for the server container. Empty = no requests/limits
 	// (the chart default).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Horizontal pod autoscaling for the server (requires
 	// metrics-server).
@@ -582,7 +582,7 @@ func (x *KubernetesArgocdServer) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesArgocdServer) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesArgocdServer) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -681,9 +681,9 @@ type KubernetesArgocdToggleableComponent struct {
 	// dex: enabled; commit server: disabled).
 	Enabled *bool `protobuf:"varint,1,opt,name=enabled,proto3,oneof" json:"enabled,omitempty"`
 	// *
-	// CPU and memory for the component's container. Empty = no
+	// Resources for the component's container. Empty = no
 	// requests/limits (the chart default).
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -725,7 +725,7 @@ func (x *KubernetesArgocdToggleableComponent) GetEnabled() bool {
 	return false
 }
 
-func (x *KubernetesArgocdToggleableComponent) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesArgocdToggleableComponent) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -850,9 +850,9 @@ func (*KubernetesArgocdRedis_External) isKubernetesArgocdRedis_Arm() {}
 type KubernetesArgocdRedisBundled struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
-	// CPU and memory for the Redis container. Empty = no requests/limits
+	// Resources for the Redis container. Empty = no requests/limits
 	// (the chart default).
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -887,7 +887,7 @@ func (*KubernetesArgocdRedisBundled) Descriptor() ([]byte, []int) {
 	return file_catalog_kubernetes_kubernetesargocd_v1alpha1_spec_proto_rawDescGZIP(), []int{7}
 }
 
-func (x *KubernetesArgocdRedisBundled) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesArgocdRedisBundled) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1514,7 +1514,7 @@ type KubernetesArgocdScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for all Argo CD pods.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Priority class name for all Argo CD pods.
 	PriorityClassName string `protobuf:"bytes,3,opt,name=priority_class_name,json=priorityClassName,proto3" json:"priority_class_name,omitempty"`
@@ -1559,7 +1559,7 @@ func (x *KubernetesArgocdScheduling) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesArgocdScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesArgocdScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -1577,7 +1577,7 @@ var File_catalog_kubernetes_kubernetesargocd_v1alpha1_spec_proto protoreflect.Fi
 
 const file_catalog_kubernetes_kubernetesargocd_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"7catalog/kubernetes/kubernetesargocd/v1alpha1/spec.proto\x120dev.planton.kubernetes.kubernetesargocd.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xec\x0f\n" +
+	"7catalog/kubernetes/kubernetesargocd/v1alpha1/spec.proto\x120dev.planton.kubernetes.kubernetesargocd.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xec\x0f\n" +
 	"\x14KubernetesArgocdSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
@@ -1611,19 +1611,19 @@ const file_catalog_kubernetes_kubernetesargocd_v1alpha1_spec_proto_rawDesc = "" 
 	"\vhelm_values\x18\x17 \x01(\tR\n" +
 	"helmValuesB\x10\n" +
 	"\x0e_chart_versionB\x10\n" +
-	"\x0e_admin_enabled\"\xa1\x01\n" +
+	"\x0e_admin_enabled\"\xb6\x01\n" +
 	"\x19KubernetesArgocdComponent\x12-\n" +
-	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\v\n" +
-	"\t_replicas\"\x9a\x02\n" +
+	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\v\n" +
+	"\t_replicas\"\xaf\x02\n" +
 	"!KubernetesArgocdScalableComponent\x12-\n" +
-	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12o\n" +
+	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12o\n" +
 	"\vautoscaling\x18\x03 \x01(\v2M.dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdAutoscalingR\vautoscalingB\v\n" +
-	"\t_replicas\"\xab\x02\n" +
+	"\t_replicas\"\xc0\x02\n" +
 	"\x16KubernetesArgocdServer\x12-\n" +
-	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12o\n" +
+	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12o\n" +
 	"\vautoscaling\x18\x03 \x01(\v2M.dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdAutoscalingR\vautoscaling\x12\x1a\n" +
 	"\binsecure\x18\x04 \x01(\bR\binsecureB\v\n" +
 	"\t_replicas\"\x8e\x03\n" +
@@ -1633,19 +1633,19 @@ const file_catalog_kubernetes_kubernetesargocd_v1alpha1_spec_proto_rawDesc = "" 
 	"\fmax_replicas\x18\x03 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x015H\x01R\vmaxReplicas\x88\x01\x01:\xc6\x01\xbaH\xc2\x01\x1a\xbf\x01\n" +
 	"\x17spec.autoscaling.bounds\x12Fautoscaling max_replicas must be greater than or equal to min_replicas\x1a\\!has(this.max_replicas) || !has(this.min_replicas) || this.max_replicas >= this.min_replicasB\x0f\n" +
 	"\r_min_replicasB\x0f\n" +
-	"\r_max_replicas\"\x9a\x01\n" +
+	"\r_max_replicas\"\xaf\x01\n" +
 	"#KubernetesArgocdToggleableComponent\x12\x1d\n" +
-	"\aenabled\x18\x01 \x01(\bH\x00R\aenabled\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\n" +
+	"\aenabled\x18\x01 \x01(\bH\x00R\aenabled\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\n" +
 	"\n" +
 	"\b_enabled\"\xd6\x02\n" +
 	"\x15KubernetesArgocdRedis\x12j\n" +
 	"\abundled\x18\x01 \x01(\v2N.dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdRedisBundledH\x00R\abundled\x12[\n" +
 	"\x02ha\x18\x02 \x01(\v2I.dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdRedisHaH\x00R\x02ha\x12m\n" +
 	"\bexternal\x18\x03 \x01(\v2O.dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdRedisExternalH\x00R\bexternalB\x05\n" +
-	"\x03arm\"h\n" +
-	"\x1cKubernetesArgocdRedisBundled\x12H\n" +
-	"\tresources\x18\x01 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\"U\n" +
+	"\x03arm\"}\n" +
+	"\x1cKubernetesArgocdRedisBundled\x12]\n" +
+	"\tresources\x18\x01 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\"U\n" +
 	"\x17KubernetesArgocdRedisHa\x12-\n" +
 	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x03\x8a\xa6\x1d\x013H\x00R\breplicas\x88\x01\x01B\v\n" +
 	"\t_replicas\"\xfd\x01\n" +
@@ -1688,10 +1688,10 @@ const file_catalog_kubernetes_kubernetesargocd_v1alpha1_spec_proto_rawDesc = "" 
 	"repository\x18\x01 \x01(\tR\n" +
 	"repository\x12\x10\n" +
 	"\x03tag\x18\x02 \x01(\tR\x03tag\x12(\n" +
-	"\x10pull_secret_name\x18\x03 \x01(\tR\x0epullSecretName\"\xe1\x02\n" +
+	"\x10pull_secret_name\x18\x03 \x01(\tR\x0epullSecretName\"\xec\x02\n" +
 	"\x1aKubernetesArgocdScheduling\x12\x83\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2^.dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12.\n" +
+	"\rnode_selector\x18\x01 \x03(\v2^.dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12.\n" +
 	"\x13priority_class_name\x18\x03 \x01(\tR\x11priorityClassName\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -1712,28 +1712,28 @@ func file_catalog_kubernetes_kubernetesargocd_v1alpha1_spec_proto_rawDescGZIP() 
 
 var file_catalog_kubernetes_kubernetesargocd_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
 var file_catalog_kubernetes_kubernetesargocd_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesArgocdSpec)(nil),                // 0: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdSpec
-	(*KubernetesArgocdComponent)(nil),           // 1: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdComponent
-	(*KubernetesArgocdScalableComponent)(nil),   // 2: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdScalableComponent
-	(*KubernetesArgocdServer)(nil),              // 3: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdServer
-	(*KubernetesArgocdAutoscaling)(nil),         // 4: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdAutoscaling
-	(*KubernetesArgocdToggleableComponent)(nil), // 5: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdToggleableComponent
-	(*KubernetesArgocdRedis)(nil),               // 6: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdRedis
-	(*KubernetesArgocdRedisBundled)(nil),        // 7: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdRedisBundled
-	(*KubernetesArgocdRedisHa)(nil),             // 8: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdRedisHa
-	(*KubernetesArgocdRedisExternal)(nil),       // 9: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdRedisExternal
-	(*KubernetesArgocdSso)(nil),                 // 10: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdSso
-	(*KubernetesArgocdOidc)(nil),                // 11: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdOidc
-	(*KubernetesArgocdSecretKeyRef)(nil),        // 12: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdSecretKeyRef
-	(*KubernetesArgocdRbac)(nil),                // 13: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdRbac
-	(*KubernetesArgocdRepository)(nil),          // 14: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdRepository
-	(*KubernetesArgocdCrds)(nil),                // 15: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdCrds
-	(*KubernetesArgocdImage)(nil),               // 16: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdImage
-	(*KubernetesArgocdScheduling)(nil),          // 17: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdScheduling
-	nil,                                         // 18: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),                 // 19: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),       // 20: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),       // 21: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesArgocdSpec)(nil),                               // 0: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdSpec
+	(*KubernetesArgocdComponent)(nil),                          // 1: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdComponent
+	(*KubernetesArgocdScalableComponent)(nil),                  // 2: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdScalableComponent
+	(*KubernetesArgocdServer)(nil),                             // 3: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdServer
+	(*KubernetesArgocdAutoscaling)(nil),                        // 4: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdAutoscaling
+	(*KubernetesArgocdToggleableComponent)(nil),                // 5: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdToggleableComponent
+	(*KubernetesArgocdRedis)(nil),                              // 6: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdRedis
+	(*KubernetesArgocdRedisBundled)(nil),                       // 7: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdRedisBundled
+	(*KubernetesArgocdRedisHa)(nil),                            // 8: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdRedisHa
+	(*KubernetesArgocdRedisExternal)(nil),                      // 9: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdRedisExternal
+	(*KubernetesArgocdSso)(nil),                                // 10: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdSso
+	(*KubernetesArgocdOidc)(nil),                               // 11: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdOidc
+	(*KubernetesArgocdSecretKeyRef)(nil),                       // 12: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdSecretKeyRef
+	(*KubernetesArgocdRbac)(nil),                               // 13: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdRbac
+	(*KubernetesArgocdRepository)(nil),                         // 14: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdRepository
+	(*KubernetesArgocdCrds)(nil),                               // 15: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdCrds
+	(*KubernetesArgocdImage)(nil),                              // 16: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdImage
+	(*KubernetesArgocdScheduling)(nil),                         // 17: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdScheduling
+	nil,                                                        // 18: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),                                // 19: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 20: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 21: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesargocd_v1alpha1_spec_proto_depIdxs = []int32{
 	19, // 0: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -1751,21 +1751,21 @@ var file_catalog_kubernetes_kubernetesargocd_v1alpha1_spec_proto_depIdxs = []int
 	15, // 12: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdSpec.crds:type_name -> dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdCrds
 	16, // 13: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdSpec.image:type_name -> dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdImage
 	17, // 14: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdSpec.scheduling:type_name -> dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdScheduling
-	20, // 15: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdComponent.resources:type_name -> dev.planton.kubernetes.ContainerResources
-	20, // 16: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdScalableComponent.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	20, // 15: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdComponent.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	20, // 16: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdScalableComponent.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	4,  // 17: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdScalableComponent.autoscaling:type_name -> dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdAutoscaling
-	20, // 18: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdServer.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	20, // 18: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdServer.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	4,  // 19: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdServer.autoscaling:type_name -> dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdAutoscaling
-	20, // 20: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdToggleableComponent.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	20, // 20: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdToggleableComponent.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	7,  // 21: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdRedis.bundled:type_name -> dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdRedisBundled
 	8,  // 22: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdRedis.ha:type_name -> dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdRedisHa
 	9,  // 23: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdRedis.external:type_name -> dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdRedisExternal
-	20, // 24: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdRedisBundled.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	20, // 24: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdRedisBundled.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	19, // 25: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdRedisExternal.host:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	11, // 26: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdSso.oidc:type_name -> dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdOidc
 	12, // 27: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdOidc.client_secret_secret:type_name -> dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdSecretKeyRef
 	18, // 28: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdScheduling.NodeSelectorEntry
-	21, // 29: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	21, // 29: dev.planton.kubernetes.kubernetesargocd.v1alpha1.KubernetesArgocdScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	30, // [30:30] is the sub-list for method output_type
 	30, // [30:30] is the sub-list for method input_type
 	30, // [30:30] is the sub-list for extension type_name

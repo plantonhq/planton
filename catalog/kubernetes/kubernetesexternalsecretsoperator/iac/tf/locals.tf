@@ -83,56 +83,17 @@ locals {
     ) : {}
   )
 
-  # ---- per-component resources (shared ContainerResources shape) --------
+  # ---- per-component resources (Kubernetes ResourceRequirements) -------
   controller_resources = try(var.spec.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.resources.limits.cpu, "") != "" ? var.spec.resources.limits.cpu : null
-          memory = try(var.spec.resources.limits.memory, "") != "" ? var.spec.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.resources.requests.cpu, "") != "" ? var.spec.resources.requests.cpu : null
-          memory = try(var.spec.resources.requests.memory, "") != "" ? var.spec.resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+    for k, v in var.spec.resources : k => v if v != null && length(v) > 0
   }
 
   webhook_resources = try(var.spec.webhook.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.webhook.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.webhook.resources.limits.cpu, "") != "" ? var.spec.webhook.resources.limits.cpu : null
-          memory = try(var.spec.webhook.resources.limits.memory, "") != "" ? var.spec.webhook.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.webhook.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.webhook.resources.requests.cpu, "") != "" ? var.spec.webhook.resources.requests.cpu : null
-          memory = try(var.spec.webhook.resources.requests.memory, "") != "" ? var.spec.webhook.resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+    for k, v in var.spec.webhook.resources : k => v if v != null && length(v) > 0
   }
 
   cert_controller_resources = try(var.spec.cert_controller.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.cert_controller.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.cert_controller.resources.limits.cpu, "") != "" ? var.spec.cert_controller.resources.limits.cpu : null
-          memory = try(var.spec.cert_controller.resources.limits.memory, "") != "" ? var.spec.cert_controller.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.cert_controller.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.cert_controller.resources.requests.cpu, "") != "" ? var.spec.cert_controller.resources.requests.cpu : null
-          memory = try(var.spec.cert_controller.resources.requests.memory, "") != "" ? var.spec.cert_controller.resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+    for k, v in var.spec.cert_controller.resources : k => v if v != null && length(v) > 0
   }
 
   # ---- typed chart values (twin of the Pulumi module's buildHelmValues) --
@@ -176,17 +137,9 @@ locals {
       # ---- scheduling -----------------------------------------------------
       nodeSelector = length(var.spec.node_selector) > 0 ? var.spec.node_selector : null
 
-      tolerations = length(var.spec.tolerations) > 0 ? [
-        for t in var.spec.tolerations : {
-          for tk, tv in {
-            key               = t.key != "" ? t.key : null
-            operator          = t.operator != "" ? t.operator : null
-            value             = t.value != "" ? t.value : null
-            effect            = t.effect != "" ? t.effect : null
-            tolerationSeconds = try(t.toleration_seconds, null)
-          } : tk => tv if tv != null
-        }
-      ] : null
+      tolerations = length(try(var.spec.tolerations, [])) == 0 ? null : [
+        for t in var.spec.tolerations : { for tk, tv in t : tk => tv if tv != null && tv != "" }
+      ]
 
       priorityClassName   = var.spec.priority_class_name != "" ? var.spec.priority_class_name : null
       podDisruptionBudget = var.spec.pod_disruption_budget ? { enabled = true, minAvailable = 1 } : null

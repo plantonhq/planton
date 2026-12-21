@@ -3,7 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetestekton.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/options/options.proto";
 
 /**
@@ -163,7 +163,7 @@ message KubernetesTektonPlacement {
   /**
    * Tolerations for all Tekton component pods.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 2;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
 
   /**
    * Priority class name for all Tekton component pods.

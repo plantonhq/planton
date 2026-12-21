@@ -291,7 +291,7 @@ type KubernetesTektonPlacement struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for all Tekton component pods.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Priority class name for all Tekton component pods.
 	PriorityClassName string `protobuf:"bytes,3,opt,name=priority_class_name,json=priorityClassName,proto3" json:"priority_class_name,omitempty"`
@@ -336,7 +336,7 @@ func (x *KubernetesTektonPlacement) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesTektonPlacement) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesTektonPlacement) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -1306,7 +1306,7 @@ var File_catalog_kubernetes_kubernetestekton_v1alpha1_spec_proto protoreflect.Fi
 
 const file_catalog_kubernetes_kubernetestekton_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"7catalog/kubernetes/kubernetestekton/v1alpha1/spec.proto\x120dev.planton.kubernetes.kubernetestekton.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a\x1cshared/options/options.proto\"\xd3\b\n" +
+	"7catalog/kubernetes/kubernetestekton/v1alpha1/spec.proto\x120dev.planton.kubernetes.kubernetestekton.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a\x1cshared/options/options.proto\"\xd3\b\n" +
 	"\x14KubernetesTektonSpec\x12?\n" +
 	"\aprofile\x18\x01 \x01(\tB \xbaH\x16r\x14R\x00R\x04liteR\x05basicR\x03all\x8a\xa6\x1d\x03allH\x00R\aprofile\x88\x01\x01\x12m\n" +
 	"\x10target_namespace\x18\x02 \x01(\tB=\xbaH&r$2\"^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?$\x8a\xa6\x1d\x10tekton-pipelinesH\x01R\x0ftargetNamespace\x88\x01\x01\x12\x8f\x01\n" +
@@ -1330,10 +1330,10 @@ const file_catalog_kubernetes_kubernetestekton_v1alpha1_spec_proto_rawDesc = "" 
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a>\n" +
 	"\x10AnnotationsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xdf\x02\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xea\x02\n" +
 	"\x19KubernetesTektonPlacement\x12\x82\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2].dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPlacement.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12.\n" +
+	"\rnode_selector\x18\x01 \x03(\v2].dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPlacement.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12.\n" +
 	"\x13priority_class_name\x18\x03 \x01(\tR\x11priorityClassName\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -1458,23 +1458,23 @@ func file_catalog_kubernetes_kubernetestekton_v1alpha1_spec_proto_rawDescGZIP() 
 
 var file_catalog_kubernetes_kubernetestekton_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_catalog_kubernetes_kubernetestekton_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesTektonSpec)(nil),                // 0: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonSpec
-	(*KubernetesTektonNamespaceMetadata)(nil),   // 1: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonNamespaceMetadata
-	(*KubernetesTektonPlacement)(nil),           // 2: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPlacement
-	(*KubernetesTektonPipeline)(nil),            // 3: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPipeline
-	(*KubernetesTektonPipelineFeatures)(nil),    // 4: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPipelineFeatures
-	(*KubernetesTektonPipelineResolvers)(nil),   // 5: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPipelineResolvers
-	(*KubernetesTektonPipelineMetrics)(nil),     // 6: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPipelineMetrics
-	(*KubernetesTektonPipelinePerformance)(nil), // 7: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPipelinePerformance
-	(*KubernetesTektonTrigger)(nil),             // 8: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonTrigger
-	(*KubernetesTektonDashboard)(nil),           // 9: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonDashboard
-	(*KubernetesTektonChain)(nil),               // 10: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonChain
-	(*KubernetesTektonPruner)(nil),              // 11: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPruner
-	(*KubernetesTektonParam)(nil),               // 12: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonParam
-	nil,                                         // 13: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonNamespaceMetadata.LabelsEntry
-	nil,                                         // 14: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonNamespaceMetadata.AnnotationsEntry
-	nil,                                         // 15: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPlacement.NodeSelectorEntry
-	(*kubernetes.WorkloadToleration)(nil),       // 16: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesTektonSpec)(nil),                     // 0: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonSpec
+	(*KubernetesTektonNamespaceMetadata)(nil),        // 1: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonNamespaceMetadata
+	(*KubernetesTektonPlacement)(nil),                // 2: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPlacement
+	(*KubernetesTektonPipeline)(nil),                 // 3: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPipeline
+	(*KubernetesTektonPipelineFeatures)(nil),         // 4: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPipelineFeatures
+	(*KubernetesTektonPipelineResolvers)(nil),        // 5: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPipelineResolvers
+	(*KubernetesTektonPipelineMetrics)(nil),          // 6: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPipelineMetrics
+	(*KubernetesTektonPipelinePerformance)(nil),      // 7: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPipelinePerformance
+	(*KubernetesTektonTrigger)(nil),                  // 8: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonTrigger
+	(*KubernetesTektonDashboard)(nil),                // 9: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonDashboard
+	(*KubernetesTektonChain)(nil),                    // 10: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonChain
+	(*KubernetesTektonPruner)(nil),                   // 11: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPruner
+	(*KubernetesTektonParam)(nil),                    // 12: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonParam
+	nil,                                              // 13: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonNamespaceMetadata.LabelsEntry
+	nil,                                              // 14: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonNamespaceMetadata.AnnotationsEntry
+	nil,                                              // 15: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPlacement.NodeSelectorEntry
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil), // 16: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetestekton_v1alpha1_spec_proto_depIdxs = []int32{
 	1,  // 0: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonSpec.target_namespace_metadata:type_name -> dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonNamespaceMetadata
@@ -1488,7 +1488,7 @@ var file_catalog_kubernetes_kubernetestekton_v1alpha1_spec_proto_depIdxs = []int
 	13, // 8: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonNamespaceMetadata.labels:type_name -> dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonNamespaceMetadata.LabelsEntry
 	14, // 9: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonNamespaceMetadata.annotations:type_name -> dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonNamespaceMetadata.AnnotationsEntry
 	15, // 10: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPlacement.node_selector:type_name -> dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPlacement.NodeSelectorEntry
-	16, // 11: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPlacement.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	16, // 11: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPlacement.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	4,  // 12: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPipeline.features:type_name -> dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPipelineFeatures
 	5,  // 13: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPipeline.resolvers:type_name -> dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPipelineResolvers
 	6,  // 14: dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPipeline.metrics:type_name -> dev.planton.kubernetes.kubernetestekton.v1alpha1.KubernetesTektonPipelineMetrics

@@ -2,6 +2,7 @@ package module
 
 import (
 	"github.com/pkg/errors"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -47,33 +48,33 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	// NEVER appears in rendered chart values.
 	neo4j["passwordFromSecret"] = locals.AuthSecretName
 
-	// The chart's primary resources shape is flat {cpu, memory} applied to
-	// BOTH requests and limits; it also accepts a full-format limits
-	// sub-map (limits can differ from requests, or be omitted by the chart
-	// only in full format). The module renders requests into the flat keys
-	// and declared limits into the limits sub-map. NOTE the chart REJECTS
-	// installs below its floor (500m CPU / 2Gi memory) — the module never
-	// defaults below that; when spec.resources is empty nothing renders
-	// and the chart's own defaults (1000m/2Gi) apply.
+	// The chart takes its own resources grammar: flat {cpu, memory} keys
+	// are its requests, and with no limits sub-map it applies them as the
+	// limits too; a limits sub-map (any resource Kubernetes takes, e.g. a
+	// GPU or ephemeral-storage) and claims pass through to the container
+	// as written. The chart rebuilds requests from cpu and memory alone, so
+	// those are the only request names it carries. The module renders the
+	// requests' cpu/memory into the flat keys and the limits and claims as
+	// Kubernetes spells them. NOTE the chart REJECTS installs below its
+	// floor (500m CPU / 2Gi memory) — the module never defaults below
+	// that; when spec.resources is empty nothing renders and the chart's
+	// own defaults (1000m/2Gi) apply.
 	if r := spec.GetResources(); r != nil {
 		resources := map[string]interface{}{}
-		if q := r.GetRequests(); q != nil {
-			if q.GetCpu() != "" {
-				resources["cpu"] = q.GetCpu()
-			}
-			if q.GetMemory() != "" {
-				resources["memory"] = q.GetMemory()
+		for _, name := range []string{"cpu", "memory"} {
+			if quantity := r.GetRequests()[name]; quantity != "" {
+				resources[name] = quantity
 			}
 		}
-		if l := r.GetLimits(); l != nil && (l.GetCpu() != "" || l.GetMemory() != "") {
-			limits := map[string]interface{}{}
-			if l.GetCpu() != "" {
-				limits["cpu"] = l.GetCpu()
-			}
-			if l.GetMemory() != "" {
-				limits["memory"] = l.GetMemory()
-			}
-			resources["limits"] = limits
+		if len(r.GetLimits()) > 0 {
+			resources["limits"] = stringMapToInterface(r.GetLimits())
+		}
+		claims, err := specprojection.KubernetesValues(r.GetClaims())
+		if err != nil {
+			return nil, errors.Wrap(err, "render resource claims")
+		}
+		if claims != nil {
+			resources["claims"] = claims
 		}
 		if len(resources) > 0 {
 			neo4j["resources"] = resources
@@ -202,8 +203,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 			values["nodeSelector"] = stringMapToInterface(sched.GetNodeSelector())
 		}
 		podSpec := map[string]interface{}{}
-		if len(sched.GetTolerations()) > 0 {
-			podSpec["tolerations"] = tolerationsSlice(sched.GetTolerations())
+		tolerations, err := specprojection.KubernetesValues(sched.GetTolerations())
+		if err != nil {
+			return nil, errors.Wrap(err, "render scheduling tolerations")
+		}
+		if tolerations != nil {
+			podSpec["tolerations"] = tolerations
 		}
 		if sched.PodAntiAffinity != nil {
 			podSpec["podAntiAffinity"] = sched.GetPodAntiAffinity()

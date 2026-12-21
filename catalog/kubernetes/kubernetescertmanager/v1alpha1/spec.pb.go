@@ -80,9 +80,9 @@ type KubernetesCertManagerSpec struct {
 	// extras hot standbys, not throughput).
 	Replicas *int32 `protobuf:"varint,5,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// Controller container CPU/memory requests and limits. Empty = chart
+	// Controller container resource requests and limits. Empty = chart
 	// defaults (no explicit resources).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,6,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,6,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Log verbosity, 0 (errors only) to 6 (trace). Chart default: 2.
 	LogLevel *int32 `protobuf:"varint,7,opt,name=log_level,json=logLevel,proto3,oneof" json:"log_level,omitempty"`
@@ -142,7 +142,7 @@ type KubernetesCertManagerSpec struct {
 	// Tolerations for the controller pods (webhook/cainjector inherit their
 	// own chart defaults; set component-level tolerations via helm_values when
 	// they must differ).
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,18,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,18,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// When true, a PodDisruptionBudget guards each cert-manager component
 	// (minAvailable 1) — meaningful only with replicas > 1.
@@ -237,7 +237,7 @@ func (x *KubernetesCertManagerSpec) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesCertManagerSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesCertManagerSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -321,7 +321,7 @@ func (x *KubernetesCertManagerSpec) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesCertManagerSpec) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesCertManagerSpec) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -590,8 +590,8 @@ type KubernetesCertManagerWebhook struct {
 	// pick a port unused on nodes (10250 collides with the kubelet).
 	SecurePort *int32 `protobuf:"varint,4,opt,name=secure_port,json=securePort,proto3,oneof" json:"secure_port,omitempty"`
 	// *
-	// Webhook container CPU/memory requests and limits.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,5,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Webhook container resource requests and limits.
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,5,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -654,7 +654,7 @@ func (x *KubernetesCertManagerWebhook) GetSecurePort() int32 {
 	return 0
 }
 
-func (x *KubernetesCertManagerWebhook) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesCertManagerWebhook) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -673,8 +673,8 @@ type KubernetesCertManagerCainjector struct {
 	// cainjector replica count. Chart default: 1.
 	Replicas *int32 `protobuf:"varint,2,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// cainjector container CPU/memory requests and limits.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
+	// cainjector container resource requests and limits.
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -723,7 +723,7 @@ func (x *KubernetesCertManagerCainjector) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesCertManagerCainjector) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesCertManagerCainjector) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -793,14 +793,14 @@ var File_catalog_kubernetes_kubernetescertmanager_v1alpha1_spec_proto protorefle
 
 const file_catalog_kubernetes_kubernetescertmanager_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"<catalog/kubernetes/kubernetescertmanager/v1alpha1/spec.proto\x125dev.planton.kubernetes.kubernetescertmanager.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a*catalog/kubernetes/workload_identity.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xb3\x11\n" +
+	"<catalog/kubernetes/kubernetescertmanager/v1alpha1/spec.proto\x125dev.planton.kubernetes.kubernetescertmanager.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a*catalog/kubernetes/workload_identity.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xd3\x11\n" +
 	"\x19KubernetesCertManagerSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x125\n" +
 	"\rchart_version\x18\x03 \x01(\tB\v\x8a\xa6\x1d\av1.20.3H\x00R\fchartVersion\x88\x01\x01\x12d\n" +
 	"\x04crds\x18\x04 \x01(\v2P.dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerCrdsR\x04crds\x12-\n" +
-	"\breplicas\x18\x05 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x06 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x120\n" +
+	"\breplicas\x18\x05 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x06 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x120\n" +
 	"\tlog_level\x18\a \x01(\x05B\x0e\xbaH\x06\x1a\x04\x18\x06(\x00\x8a\xa6\x1d\x012H\x02R\blogLevel\x88\x01\x01\x12<\n" +
 	"\x1acluster_resource_namespace\x18\b \x01(\tR\x18clusterResourceNamespace\x12P\n" +
 	"\x19leader_election_namespace\x18\t \x01(\tB\x0f\x8a\xa6\x1d\vkube-systemH\x03R\x17leaderElectionNamespace\x88\x01\x01\x12?\n" +
@@ -814,8 +814,8 @@ const file_catalog_kubernetes_kubernetescertmanager_v1alpha1_spec_proto_rawDesc 
 	"\n" +
 	"prometheus\x18\x10 \x01(\v2V.dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerPrometheusR\n" +
 	"prometheus\x12\x87\x01\n" +
-	"\rnode_selector\x18\x11 \x03(\v2b.dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerSpec.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x12 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x122\n" +
+	"\rnode_selector\x18\x11 \x03(\v2b.dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerSpec.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x12 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x122\n" +
 	"\x15pod_disruption_budget\x18\x13 \x01(\bR\x13podDisruptionBudget\x12m\n" +
 	"\awebhook\x18\x14 \x01(\v2S.dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerWebhookR\awebhook\x12v\n" +
 	"\n" +
@@ -857,21 +857,21 @@ const file_catalog_kubernetes_kubernetescertmanager_v1alpha1_spec_proto_rawDesc 
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\n" +
 	"\n" +
 	"\b_enabledB\x1b\n" +
-	"\x19_service_monitor_interval\"\xe6\x02\n" +
+	"\x19_service_monitor_interval\"\xfb\x02\n" +
 	"\x1cKubernetesCertManagerWebhook\x12-\n" +
 	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12=\n" +
 	"\x0ftimeout_seconds\x18\x02 \x01(\x05B\x0f\xbaH\x06\x1a\x04\x18\x1e(\x01\x8a\xa6\x1d\x0230H\x01R\x0etimeoutSeconds\x88\x01\x01\x12!\n" +
 	"\fhost_network\x18\x03 \x01(\bR\vhostNetwork\x12:\n" +
 	"\vsecure_port\x18\x04 \x01(\x05B\x14\xbaH\b\x1a\x06\x18\xff\xff\x03(\x01\x8a\xa6\x1d\x0510250H\x02R\n" +
-	"securePort\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x05 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\v\n" +
+	"securePort\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x05 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\v\n" +
 	"\t_replicasB\x12\n" +
 	"\x10_timeout_secondsB\x0e\n" +
-	"\f_secure_port\"\xdc\x01\n" +
+	"\f_secure_port\"\xf1\x01\n" +
 	"\x1fKubernetesCertManagerCainjector\x12'\n" +
 	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12-\n" +
-	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x03 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\n" +
+	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x03 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\n" +
 	"\n" +
 	"\b_enabledB\v\n" +
 	"\t_replicas\"\x8e\x01\n" +
@@ -905,30 +905,30 @@ var file_catalog_kubernetes_kubernetescertmanager_v1alpha1_spec_proto_goTypes = 
 	(*KubernetesCertManagerWebhook)(nil),         // 4: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerWebhook
 	(*KubernetesCertManagerCainjector)(nil),      // 5: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerCainjector
 	(*KubernetesCertManagerStartupApiCheck)(nil), // 6: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerStartupApiCheck
-	nil,                                   // 7: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerSpec.FeatureGatesEntry
-	nil,                                   // 8: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerSpec.NodeSelectorEntry
-	nil,                                   // 9: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerPrometheus.ServiceMonitorLabelsEntry
-	(*v1.StringValueOrRef)(nil),           // 10: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil), // 11: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.KubernetesWorkloadIdentity)(nil), // 12: dev.planton.kubernetes.KubernetesWorkloadIdentity
-	(*kubernetes.WorkloadToleration)(nil),         // 13: dev.planton.kubernetes.WorkloadToleration
+	nil,                         // 7: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerSpec.FeatureGatesEntry
+	nil,                         // 8: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerSpec.NodeSelectorEntry
+	nil,                         // 9: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerPrometheus.ServiceMonitorLabelsEntry
+	(*v1.StringValueOrRef)(nil), // 10: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 11: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesWorkloadIdentity)(nil),              // 12: dev.planton.kubernetes.KubernetesWorkloadIdentity
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 13: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetescertmanager_v1alpha1_spec_proto_depIdxs = []int32{
 	10, // 0: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	1,  // 1: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerSpec.crds:type_name -> dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerCrds
-	11, // 2: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	11, // 2: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	7,  // 3: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerSpec.feature_gates:type_name -> dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerSpec.FeatureGatesEntry
 	2,  // 4: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerSpec.dns01_self_check:type_name -> dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerDns01SelfCheck
 	12, // 5: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerSpec.workload_identity:type_name -> dev.planton.kubernetes.KubernetesWorkloadIdentity
 	3,  // 6: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerSpec.prometheus:type_name -> dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerPrometheus
 	8,  // 7: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerSpec.node_selector:type_name -> dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerSpec.NodeSelectorEntry
-	13, // 8: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerSpec.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	13, // 8: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerSpec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	4,  // 9: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerSpec.webhook:type_name -> dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerWebhook
 	5,  // 10: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerSpec.cainjector:type_name -> dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerCainjector
 	6,  // 11: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerSpec.startupapicheck:type_name -> dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerStartupApiCheck
 	9,  // 12: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerPrometheus.service_monitor_labels:type_name -> dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerPrometheus.ServiceMonitorLabelsEntry
-	11, // 13: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerWebhook.resources:type_name -> dev.planton.kubernetes.ContainerResources
-	11, // 14: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerCainjector.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	11, // 13: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerWebhook.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	11, // 14: dev.planton.kubernetes.kubernetescertmanager.v1alpha1.KubernetesCertManagerCainjector.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	15, // [15:15] is the sub-list for method output_type
 	15, // [15:15] is the sub-list for method input_type
 	15, // [15:15] is the sub-list for extension type_name

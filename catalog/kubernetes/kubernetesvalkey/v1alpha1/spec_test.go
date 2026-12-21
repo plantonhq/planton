@@ -10,6 +10,7 @@ import (
 	"github.com/plantonhq/planton/shared"
 	"github.com/plantonhq/planton/shared/catalogkind"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestKubernetesValkey(t *testing.T) {
@@ -303,9 +304,9 @@ var _ = ginkgo.Describe("KubernetesValkey Validation Tests", func() {
 					Port:        int32Ptr(6379),
 					Annotations: map[string]string{"service.beta.kubernetes.io/aws-load-balancer-type": "nlb"},
 				},
-				Resources: &kubernetes.ContainerResources{
-					Requests: &kubernetes.CpuMemory{Cpu: "250m", Memory: "1Gi"},
-					Limits:   &kubernetes.CpuMemory{Cpu: "1", Memory: "2Gi"},
+				Resources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+					Requests: map[string]string{"cpu": "250m", "memory": "1Gi"},
+					Limits:   map[string]string{"cpu": "1", "memory": "2Gi"},
 				},
 				Metrics: &KubernetesValkeyMetrics{
 					Enabled:               true,
@@ -313,8 +314,8 @@ var _ = ginkgo.Describe("KubernetesValkey Validation Tests", func() {
 				},
 				Scheduling: &KubernetesValkeyScheduling{
 					NodeSelector: map[string]string{"workload": "caches"},
-					Tolerations: []*kubernetes.WorkloadToleration{
-						{Key: "dedicated", Operator: "Equal", Value: "caches", Effect: "NoSchedule"},
+					Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{
+						{Key: "dedicated", Operator: proto.String("Equal"), Value: "caches", Effect: proto.String("NoSchedule")},
 					},
 					PriorityClassName: "cache-critical",
 				},

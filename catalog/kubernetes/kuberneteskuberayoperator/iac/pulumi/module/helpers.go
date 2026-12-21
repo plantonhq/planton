@@ -1,43 +1,5 @@
 package module
 
-import (
-	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
-)
-
-// resourcesMap renders the shared ContainerResources message into the
-// chart's resources shape (the standard Kubernetes limits/requests
-// layout). Returns nil when nothing is set.
-func resourcesMap(r *kubernetesprovider.ContainerResources) map[string]interface{} {
-	if r == nil {
-		return nil
-	}
-	out := map[string]interface{}{}
-	if l := r.GetLimits(); l != nil && (l.GetCpu() != "" || l.GetMemory() != "") {
-		limits := map[string]interface{}{}
-		if l.GetCpu() != "" {
-			limits["cpu"] = l.GetCpu()
-		}
-		if l.GetMemory() != "" {
-			limits["memory"] = l.GetMemory()
-		}
-		out["limits"] = limits
-	}
-	if q := r.GetRequests(); q != nil && (q.GetCpu() != "" || q.GetMemory() != "") {
-		requests := map[string]interface{}{}
-		if q.GetCpu() != "" {
-			requests["cpu"] = q.GetCpu()
-		}
-		if q.GetMemory() != "" {
-			requests["memory"] = q.GetMemory()
-		}
-		out["requests"] = requests
-	}
-	if len(out) == 0 {
-		return nil
-	}
-	return out
-}
-
 // mergeMaps deep-merges b over a with Helm's `-f` semantics: nested maps
 // merge recursively with b winning per key; everything else (scalars,
 // lists) is replaced by b's value.

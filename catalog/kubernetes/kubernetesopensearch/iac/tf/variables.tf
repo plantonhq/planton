@@ -36,14 +36,12 @@ variable "spec" {
       replicas = number
       roles    = list(string)
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       jvm       = optional(string, "")
       disk_size = optional(string, "")
@@ -58,11 +56,11 @@ variable "spec" {
       additional_config = optional(map(string), {})
       node_selector     = optional(map(string), {})
       tolerations = optional(list(object({
-        key                = optional(string, "")
-        operator           = optional(string, "")
-        value              = optional(string, "")
-        effect             = optional(string, "")
-        toleration_seconds = optional(number)
+        key               = optional(string)
+        operator          = optional(string)
+        value             = optional(string)
+        effect            = optional(string)
+        tolerationSeconds = optional(number)
       })), [])
       pdb = optional(object({
         enable          = optional(bool, false)
@@ -79,14 +77,12 @@ variable "spec" {
 
     bootstrap = optional(object({
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       jvm               = optional(string, "")
       additional_config = optional(map(string), {})
@@ -117,14 +113,12 @@ variable "spec" {
       replicas = optional(number, 1)
       version  = optional(string, "")
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       tls = optional(object({
         enable   = optional(bool, false)

@@ -245,11 +245,12 @@ func (x *KubernetesRayClusterSpec) GetSuspend() bool {
 type KubernetesRayClusterHead struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
-	// CPU and memory for the head container. REQUIRED: an unsized head
+	// Resources for the head container: cpu, memory, or any other resource
+	// Kubernetes takes. REQUIRED: an unsized head
 	// is the classic Ray outage (GCS + dashboard + scheduler share it;
 	// upstream guidance starts production heads at 4 CPU / 8Gi —
 	// scale with cluster size; labs run smaller consciously).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Schedule Ray TASKS onto the head? Empty = false: the modules
 	// render `num-cpus: "0"` so the scheduler keeps application work
@@ -303,7 +304,7 @@ func (*KubernetesRayClusterHead) Descriptor() ([]byte, []int) {
 	return file_catalog_kubernetes_kubernetesraycluster_v1alpha1_spec_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *KubernetesRayClusterHead) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesRayClusterHead) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -353,11 +354,12 @@ type KubernetesRayClusterWorkerGroup struct {
 	// group). Meaningful only with spec.autoscaling enabled.
 	MaxReplicas *int32 `protobuf:"varint,4,opt,name=max_replicas,json=maxReplicas,proto3,oneof" json:"max_replicas,omitempty"`
 	// *
-	// CPU and memory for each worker container — REQUIRED (Ray
-	// schedules against declared capacity; unsized workers make its
-	// scheduler blind). Accelerators are declared separately in
-	// extra_resource_limits.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,5,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resources for each worker container — REQUIRED (Ray schedules
+	// against declared capacity; unsized workers make its scheduler
+	// blind). Any resource Kubernetes takes is accepted, accelerators
+	// included ("nvidia.com/gpu" in limits); extra_resource_limits
+	// merges over these limits.
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,5,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Extra `ray start` parameters for this group's workers, by flag
 	// name without the leading dashes.
@@ -436,7 +438,7 @@ func (x *KubernetesRayClusterWorkerGroup) GetMaxReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesRayClusterWorkerGroup) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesRayClusterWorkerGroup) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -482,9 +484,9 @@ type KubernetesRayClusterAutoscaling struct {
 	// "Conservative" (rate-limited upscaling).
 	UpscalingMode string `protobuf:"bytes,3,opt,name=upscaling_mode,json=upscalingMode,proto3" json:"upscaling_mode,omitempty"`
 	// *
-	// CPU and memory for the autoscaler sidecar container. Empty = the
+	// Resources for the autoscaler sidecar container. Empty = the
 	// operator defaults.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -540,7 +542,7 @@ func (x *KubernetesRayClusterAutoscaling) GetUpscalingMode() string {
 	return ""
 }
 
-func (x *KubernetesRayClusterAutoscaling) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesRayClusterAutoscaling) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -771,7 +773,7 @@ type KubernetesRayClusterScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for tainted nodes (GPU taints live here).
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Priority class name for the pods.
 	PriorityClassName string `protobuf:"bytes,3,opt,name=priority_class_name,json=priorityClassName,proto3" json:"priority_class_name,omitempty"`
@@ -816,7 +818,7 @@ func (x *KubernetesRayClusterScheduling) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesRayClusterScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesRayClusterScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -834,7 +836,7 @@ var File_catalog_kubernetes_kubernetesraycluster_v1alpha1_spec_proto protoreflec
 
 const file_catalog_kubernetes_kubernetesraycluster_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	";catalog/kubernetes/kubernetesraycluster/v1alpha1/spec.proto\x124dev.planton.kubernetes.kubernetesraycluster.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xa2\b\n" +
+	";catalog/kubernetes/kubernetesraycluster/v1alpha1/spec.proto\x124dev.planton.kubernetes.kubernetesraycluster.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xa2\b\n" +
 	"\x18KubernetesRayClusterSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12'\n" +
@@ -848,9 +850,9 @@ const file_catalog_kubernetes_kubernetesraycluster_v1alpha1_spec_proto_rawDesc =
 	"\x04auth\x18\t \x01(\v2N.dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterAuthR\x04auth\x12\x18\n" +
 	"\asuspend\x18\n" +
 	" \x01(\bR\asuspend:\xc2\x01\xbaH\xbe\x01\x1a\xbb\x01\n" +
-	"\x1fspec.worker_groups.unique_names\x12lWorker group names must be unique — the operator derives pod names per group and duplicate groups collide.\x1a*this.worker_groups.map(g, g.name).unique()\"\x94\x04\n" +
-	"\x18KubernetesRayClusterHead\x12P\n" +
-	"\tresources\x18\x01 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB\x06\xbaH\x03\xc8\x01\x01R\tresources\x12C\n" +
+	"\x1fspec.worker_groups.unique_names\x12lWorker group names must be unique — the operator derives pod names per group and duplicate groups collide.\x1a*this.worker_groups.map(g, g.name).unique()\"\xa9\x04\n" +
+	"\x18KubernetesRayClusterHead\x12e\n" +
+	"\tresources\x18\x01 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsB\x06\xbaH\x03\xc8\x01\x01R\tresources\x12C\n" +
 	"\x16schedule_tasks_on_head\x18\x02 \x01(\bB\t\x8a\xa6\x1d\x05falseH\x00R\x13scheduleTasksOnHead\x88\x01\x01\x12\x8c\x01\n" +
 	"\x10ray_start_params\x18\x03 \x03(\v2b.dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterHead.RayStartParamsEntryR\x0erayStartParams\x12t\n" +
 	"\n" +
@@ -859,14 +861,14 @@ const file_catalog_kubernetes_kubernetesraycluster_v1alpha1_spec_proto_rawDesc =
 	"\x13RayStartParamsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x19\n" +
-	"\x17_schedule_tasks_on_head\"\xbd\n" +
+	"\x17_schedule_tasks_on_head\"\xd2\n" +
 	"\n" +
 	"\x1fKubernetesRayClusterWorkerGroup\x12B\n" +
 	"\x04name\x18\x01 \x01(\tB.\xbaH+\xc8\x01\x01r&2$^[a-z0-9]([-a-z0-9]{0,22}[a-z0-9])?$R\x04name\x12-\n" +
 	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x00\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12/\n" +
 	"\fmin_replicas\x18\x03 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00H\x01R\vminReplicas\x88\x01\x01\x12/\n" +
-	"\fmax_replicas\x18\x04 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00H\x02R\vmaxReplicas\x88\x01\x01\x12P\n" +
-	"\tresources\x18\x05 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB\x06\xbaH\x03\xc8\x01\x01R\tresources\x12\x93\x01\n" +
+	"\fmax_replicas\x18\x04 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00H\x02R\vmaxReplicas\x88\x01\x01\x12e\n" +
+	"\tresources\x18\x05 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsB\x06\xbaH\x03\xc8\x01\x01R\tresources\x12\x93\x01\n" +
 	"\x10ray_start_params\x18\x06 \x03(\v2i.dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterWorkerGroup.RayStartParamsEntryR\x0erayStartParams\x12t\n" +
 	"\n" +
 	"scheduling\x18\a \x01(\v2T.dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterSchedulingR\n" +
@@ -881,13 +883,13 @@ const file_catalog_kubernetes_kubernetesraycluster_v1alpha1_spec_proto_rawDesc =
 	"\x1fworker_group.autoscaling_bounds\x12HWorker group sizing must order min_replicas <= replicas <= max_replicas.\x1a\x92\x02(!has(this.min_replicas) || !has(this.replicas) || this.min_replicas <= this.replicas) && (!has(this.max_replicas) || !has(this.replicas) || this.replicas <= this.max_replicas) && (!has(this.min_replicas) || !has(this.max_replicas) || this.min_replicas <= this.max_replicas)B\v\n" +
 	"\t_replicasB\x0f\n" +
 	"\r_min_replicasB\x0f\n" +
-	"\r_max_replicas\"\xb9\x03\n" +
+	"\r_max_replicas\"\xce\x03\n" +
 	"\x1fKubernetesRayClusterAutoscaling\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12>\n" +
 	"\x14idle_timeout_seconds\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02 \x00H\x00R\x12idleTimeoutSeconds\x88\x01\x01\x12\xd8\x01\n" +
 	"\x0eupscaling_mode\x18\x03 \x01(\tB\xb0\x01\xbaH\xac\x01\xba\x01\xa8\x01\n" +
-	"\x1aautoscaling.upscaling_mode\x12Iupscaling_mode must be \"Default\", \"Aggressive\", \"Conservative\", or empty.\x1a?this == \"\" || this in [\"Default\", \"Aggressive\", \"Conservative\"]R\rupscalingMode\x12H\n" +
-	"\tresources\x18\x04 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\x17\n" +
+	"\x1aautoscaling.upscaling_mode\x12Iupscaling_mode must be \"Default\", \"Aggressive\", \"Conservative\", or empty.\x1a?this == \"\" || this in [\"Default\", \"Aggressive\", \"Conservative\"]R\rupscalingMode\x12]\n" +
+	"\tresources\x18\x04 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\x17\n" +
 	"\x15_idle_timeout_seconds\"\xcc\x05\n" +
 	"%KubernetesRayClusterGcsFaultTolerance\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12~\n" +
@@ -902,10 +904,10 @@ const file_catalog_kubernetes_kubernetesraycluster_v1alpha1_spec_proto_rawDesc =
 	"\x04mode\x18\x01 \x01(\tBc\xbaHW\xba\x01T\n" +
 	"\tauth.mode\x12(Auth mode must be \"token\" or \"disabled\".\x1a\x1dthis in [\"token\", \"disabled\"]\x8a\xa6\x1d\x05tokenH\x00R\x04mode\x88\x01\x01\x12;\n" +
 	"\x1aexisting_token_secret_name\x18\x02 \x01(\tR\x17existingTokenSecretNameB\a\n" +
-	"\x05_mode\"\xed\x02\n" +
+	"\x05_mode\"\xf8\x02\n" +
 	"\x1eKubernetesRayClusterScheduling\x12\x8b\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2f.dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12.\n" +
+	"\rnode_selector\x18\x01 \x03(\v2f.dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12.\n" +
 	"\x13priority_class_name\x18\x03 \x01(\tR\x11priorityClassName\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -939,8 +941,8 @@ var file_catalog_kubernetes_kubernetesraycluster_v1alpha1_spec_proto_goTypes = [
 	nil,                                           // 10: dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterWorkerGroup.ExtraResourceLimitsEntry
 	nil,                                           // 11: dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterScheduling.NodeSelectorEntry
 	(*v1.StringValueOrRef)(nil),                   // 12: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),         // 13: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),         // 14: dev.planton.kubernetes.WorkloadToleration
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 13: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 14: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesraycluster_v1alpha1_spec_proto_depIdxs = []int32{
 	12, // 0: dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -949,19 +951,19 @@ var file_catalog_kubernetes_kubernetesraycluster_v1alpha1_spec_proto_depIdxs = [
 	3,  // 3: dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterSpec.autoscaling:type_name -> dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterAutoscaling
 	4,  // 4: dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterSpec.gcs_fault_tolerance:type_name -> dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterGcsFaultTolerance
 	6,  // 5: dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterSpec.auth:type_name -> dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterAuth
-	13, // 6: dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterHead.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	13, // 6: dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterHead.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	8,  // 7: dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterHead.ray_start_params:type_name -> dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterHead.RayStartParamsEntry
 	7,  // 8: dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterHead.scheduling:type_name -> dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterScheduling
-	13, // 9: dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterWorkerGroup.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	13, // 9: dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterWorkerGroup.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	9,  // 10: dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterWorkerGroup.ray_start_params:type_name -> dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterWorkerGroup.RayStartParamsEntry
 	7,  // 11: dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterWorkerGroup.scheduling:type_name -> dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterScheduling
 	10, // 12: dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterWorkerGroup.extra_resource_limits:type_name -> dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterWorkerGroup.ExtraResourceLimitsEntry
-	13, // 13: dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterAutoscaling.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	13, // 13: dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterAutoscaling.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	12, // 14: dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterGcsFaultTolerance.redis_address:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	5,  // 15: dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterGcsFaultTolerance.redis_password_secret:type_name -> dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterSecretSelector
 	12, // 16: dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterSecretSelector.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	11, // 17: dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterScheduling.NodeSelectorEntry
-	14, // 18: dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	14, // 18: dev.planton.kubernetes.kubernetesraycluster.v1alpha1.KubernetesRayClusterScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	19, // [19:19] is the sub-list for method output_type
 	19, // [19:19] is the sub-list for method input_type
 	19, // [19:19] is the sub-list for extension type_name

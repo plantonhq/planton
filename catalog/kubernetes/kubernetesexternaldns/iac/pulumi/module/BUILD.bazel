@@ -19,6 +19,7 @@ go_library(
         "//catalog/kubernetes/kubernetesexternaldns/v1alpha1",
         "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys",
         "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/pulumikubernetesprovider",
+        "//pkg/iac/specprojection",
         "//shared/catalogkind",
         "//shared/foreignkey/v1:foreignkey",
         "@com_github_pkg_errors//:errors",
@@ -35,8 +36,10 @@ go_test(
     srcs = ["values_test.go"],
     embed = [":module"],
     deps = [
+        "//catalog/kubernetes",
         "//catalog/kubernetes/kubernetesexternaldns/v1alpha1",
         "//shared",
         "//shared/foreignkey/v1:foreignkey",
+        "@org_golang_google_protobuf//proto",
     ],
 )

@@ -20,25 +20,23 @@ variable "spec" {
     image = optional(string, "")
     head = object({
       resources = object({
-        limits = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       })
       schedule_tasks_on_head = optional(bool)
       ray_start_params = optional(map(string), {})
       scheduling = optional(object({
         node_selector = optional(map(string), {})
         tolerations = optional(list(object({
-          key = optional(string, "")
-          operator = optional(string, "")
-          value = optional(string, "")
-          effect = optional(string, "")
-          toleration_seconds = optional(number)
+          key               = optional(string)
+          operator          = optional(string)
+          value             = optional(string)
+          effect            = optional(string)
+          tolerationSeconds = optional(number)
         })), [])
         priority_class_name = optional(string, "")
       }))
@@ -49,24 +47,22 @@ variable "spec" {
       min_replicas = optional(number)
       max_replicas = optional(number)
       resources = object({
-        limits = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       })
       ray_start_params = optional(map(string), {})
       scheduling = optional(object({
         node_selector = optional(map(string), {})
         tolerations = optional(list(object({
-          key = optional(string, "")
-          operator = optional(string, "")
-          value = optional(string, "")
-          effect = optional(string, "")
-          toleration_seconds = optional(number)
+          key               = optional(string)
+          operator          = optional(string)
+          value             = optional(string)
+          effect            = optional(string)
+          tolerationSeconds = optional(number)
         })), [])
         priority_class_name = optional(string, "")
       }))
@@ -77,14 +73,12 @@ variable "spec" {
       idle_timeout_seconds = optional(number)
       upscaling_mode = optional(string, "")
       resources = optional(object({
-        limits = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
     gcs_fault_tolerance = optional(object({

@@ -537,11 +537,12 @@ type KubernetesKubePrometheusStackPrometheus struct {
 	// clusters only.
 	Ephemeral bool `protobuf:"varint,6,opt,name=ephemeral,proto3" json:"ephemeral,omitempty"`
 	// *
-	// CPU and memory for the Prometheus container. Memory scales with
-	// active series count — undersized limits are the most common cause of
-	// a crash-looping Prometheus on busy clusters. Empty = no
-	// requests/limits (the chart default).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,7,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resources for the Prometheus container: cpu, memory, and any other
+	// resource Kubernetes takes. Memory scales with active series count
+	// — undersized limits are the most common cause of a crash-looping
+	// Prometheus on busy clusters. Empty = no requests/limits (the chart
+	// default).
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,7,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Labels attached to every sample and alert leaving this Prometheus
 	// (federation, remote write, Alertmanager). Convention: a `cluster`
@@ -657,7 +658,7 @@ func (x *KubernetesKubePrometheusStackPrometheus) GetEphemeral() bool {
 	return false
 }
 
-func (x *KubernetesKubePrometheusStackPrometheus) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesKubePrometheusStackPrometheus) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1170,10 +1171,10 @@ type KubernetesKubePrometheusStackAlertmanager struct {
 	// silences and the notification log vanish with each pod restart.
 	Ephemeral bool `protobuf:"varint,6,opt,name=ephemeral,proto3" json:"ephemeral,omitempty"`
 	// *
-	// CPU and memory for the Alertmanager container. Empty = no
-	// requests/limits (the chart default). Alertmanager is light — small
+	// Resources for the Alertmanager container (cpu, memory, and any other
+	// resource Kubernetes takes). Empty = no requests/limits (the chart default). Alertmanager is light — small
 	// requests suffice.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,7,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,7,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// The Alertmanager configuration document (route/receivers/
 	// inhibit_rules) as raw YAML, for integrations `notifications` does not
@@ -1276,7 +1277,7 @@ func (x *KubernetesKubePrometheusStackAlertmanager) GetEphemeral() bool {
 	return false
 }
 
-func (x *KubernetesKubePrometheusStackAlertmanager) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesKubePrometheusStackAlertmanager) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -2115,9 +2116,10 @@ type KubernetesKubePrometheusStackGrafana struct {
 	// dashboards in this UI by hand.
 	Storage *KubernetesKubePrometheusStackGrafanaStorage `protobuf:"bytes,4,opt,name=storage,proto3" json:"storage,omitempty"`
 	// *
-	// CPU and memory for the Grafana container. Empty = no requests/limits
-	// (the chart default).
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,5,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resources for the Grafana container (cpu, memory, and any other
+	// resource Kubernetes takes). Empty = no requests/limits (the chart
+	// default).
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,5,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2180,7 +2182,7 @@ func (x *KubernetesKubePrometheusStackGrafana) GetStorage() *KubernetesKubeProme
 	return nil
 }
 
-func (x *KubernetesKubePrometheusStackGrafana) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesKubePrometheusStackGrafana) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -2319,9 +2321,9 @@ func (x *KubernetesKubePrometheusStackGrafanaStorage) GetStorageClass() *v1.Stri
 type KubernetesKubePrometheusStackOperator struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
-	// CPU and memory for the operator container. Empty = no
-	// requests/limits (the chart default).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resources for the operator container (cpu, memory, and any other
+	// resource Kubernetes takes). Empty = no requests/limits (the chart default).
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// The operator's admission webhooks — they validate PrometheusRule and
 	// AlertmanagerConfig objects at admission so a malformed rule can never
@@ -2364,7 +2366,7 @@ func (*KubernetesKubePrometheusStackOperator) Descriptor() ([]byte, []int) {
 	return file_catalog_kubernetes_kuberneteskubeprometheusstack_v1alpha1_spec_proto_rawDescGZIP(), []int{21}
 }
 
-func (x *KubernetesKubePrometheusStackOperator) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesKubePrometheusStackOperator) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -2458,16 +2460,18 @@ type KubernetesKubePrometheusStackExporters struct {
 	// kubernetes-apps rules and dashboards are built on it. Default true.
 	KubeStateMetricsEnabled *bool `protobuf:"varint,1,opt,name=kube_state_metrics_enabled,json=kubeStateMetricsEnabled,proto3,oneof" json:"kube_state_metrics_enabled,omitempty"`
 	// *
-	// CPU and memory for kube-state-metrics. Empty = chart defaults.
-	KubeStateMetricsResources *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=kube_state_metrics_resources,json=kubeStateMetricsResources,proto3" json:"kube_state_metrics_resources,omitempty"`
+	// Resources for kube-state-metrics (cpu, memory, and any other
+	// resource Kubernetes takes). Empty = chart defaults.
+	KubeStateMetricsResources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=kube_state_metrics_resources,json=kubeStateMetricsResources,proto3" json:"kube_state_metrics_resources,omitempty"`
 	// *
 	// Deploy node-exporter (DaemonSet on every node) — host-level CPU,
 	// memory, disk, filesystem and network metrics. The node rules and
 	// dashboards are built on it. Default true.
 	NodeExporterEnabled *bool `protobuf:"varint,3,opt,name=node_exporter_enabled,json=nodeExporterEnabled,proto3,oneof" json:"node_exporter_enabled,omitempty"`
 	// *
-	// CPU and memory for each node-exporter pod. Empty = chart defaults.
-	NodeExporterResources *kubernetes.ContainerResources `protobuf:"bytes,4,opt,name=node_exporter_resources,json=nodeExporterResources,proto3" json:"node_exporter_resources,omitempty"`
+	// Resources for each node-exporter pod (cpu, memory, and any other
+	// resource Kubernetes takes). Empty = chart defaults.
+	NodeExporterResources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,4,opt,name=node_exporter_resources,json=nodeExporterResources,proto3" json:"node_exporter_resources,omitempty"`
 	unknownFields         protoimpl.UnknownFields
 	sizeCache             protoimpl.SizeCache
 }
@@ -2509,7 +2513,7 @@ func (x *KubernetesKubePrometheusStackExporters) GetKubeStateMetricsEnabled() bo
 	return false
 }
 
-func (x *KubernetesKubePrometheusStackExporters) GetKubeStateMetricsResources() *kubernetes.ContainerResources {
+func (x *KubernetesKubePrometheusStackExporters) GetKubeStateMetricsResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.KubeStateMetricsResources
 	}
@@ -2523,7 +2527,7 @@ func (x *KubernetesKubePrometheusStackExporters) GetNodeExporterEnabled() bool {
 	return false
 }
 
-func (x *KubernetesKubePrometheusStackExporters) GetNodeExporterResources() *kubernetes.ContainerResources {
+func (x *KubernetesKubePrometheusStackExporters) GetNodeExporterResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.NodeExporterResources
 	}
@@ -2840,7 +2844,7 @@ type KubernetesKubePrometheusStackScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the component's pods.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Priority class name for the component's pods.
 	PriorityClassName string `protobuf:"bytes,3,opt,name=priority_class_name,json=priorityClassName,proto3" json:"priority_class_name,omitempty"`
@@ -2885,7 +2889,7 @@ func (x *KubernetesKubePrometheusStackScheduling) GetNodeSelector() map[string]s
 	return nil
 }
 
-func (x *KubernetesKubePrometheusStackScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesKubePrometheusStackScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -2903,7 +2907,7 @@ var File_catalog_kubernetes_kuberneteskubeprometheusstack_v1alpha1_spec_proto pr
 
 const file_catalog_kubernetes_kuberneteskubeprometheusstack_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Dcatalog/kubernetes/kuberneteskubeprometheusstack/v1alpha1/spec.proto\x12=dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xe2\v\n" +
+	"Dcatalog/kubernetes/kuberneteskubeprometheusstack/v1alpha1/spec.proto\x12=dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xe2\v\n" +
 	"!KubernetesKubePrometheusStackSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
@@ -2925,7 +2929,7 @@ const file_catalog_kubernetes_kuberneteskubeprometheusstack_v1alpha1_spec_proto_
 	"\x12image_pull_secrets\x18\x0e \x03(\tBJ\xaa\xa6\x1dFNames of existing image-pull Secrets (references), not secret materialR\x10imagePullSecrets\x12\x1f\n" +
 	"\vhelm_values\x18\x0f \x01(\tR\n" +
 	"helmValuesB\x10\n" +
-	"\x0e_chart_version\"\xc2\x12\n" +
+	"\x0e_chart_version\"\xd7\x12\n" +
 	"'KubernetesKubePrometheusStackPrometheus\x12-\n" +
 	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12I\n" +
 	"\tretention\x18\x02 \x01(\tB&\xbaH\x1cr\x1a2\x18^[0-9]+(ms|s|m|h|d|w|y)$\x8a\xa6\x1d\x0310dH\x01R\tretention\x88\x01\x01\x12\xb9\x02\n" +
@@ -2933,8 +2937,8 @@ const file_catalog_kubernetes_kuberneteskubeprometheusstack_v1alpha1_spec_proto_
 	"\x1espec.prometheus.retention_size\x12\x85\x01retention_size must be a Prometheus byte size like '45GiB' or '500MB' (units B, KB, MB, GB, TB, PB, EB, KiB, MiB, GiB, TiB, PiB, EiB)\x1a_this == '' || this.matches('^[0-9]+(\\\\.[0-9]+)?(B|KB|MB|GB|TB|PB|EB|KiB|MiB|GiB|TiB|PiB|EiB)$')R\rretentionSize\x12`\n" +
 	"\tdisk_size\x18\x04 \x01(\tB>\xbaH3r12/^\\d+(\\.\\d+)?\\s?(Ki|Mi|Gi|Ti|Pi|Ei|K|M|G|T|P|E)$\x8a\xa6\x1d\x0450GiH\x02R\bdiskSize\x88\x01\x01\x12\x83\x01\n" +
 	"\rstorage_class\x18\x05 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB*\x88\xd4a\xb0\x1f\x92\xd4a!status.outputs.storage_class_nameR\fstorageClass\x12\x1c\n" +
-	"\tephemeral\x18\x06 \x01(\bR\tephemeral\x12H\n" +
-	"\tresources\x18\a \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12\xa3\x01\n" +
+	"\tephemeral\x18\x06 \x01(\bR\tephemeral\x12]\n" +
+	"\tresources\x18\a \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12\xa3\x01\n" +
 	"\x0fexternal_labels\x18\b \x03(\v2z.dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackPrometheus.ExternalLabelsEntryR\x0eexternalLabels\x12\xcd\x01\n" +
 	"\x0fscrape_interval\x18\t \x01(\tB\xa3\x01\xbaH\x9f\x01\xba\x01\x9b\x01\n" +
 	"\x1fspec.prometheus.scrape_interval\x12@scrape_interval must be a Prometheus duration like '30s' or '1m'\x1a6this == '' || this.matches('^[0-9]+(ms|s|m|h|d|w|y)$')R\x0escrapeInterval\x12\xdd\x01\n" +
@@ -2982,16 +2986,15 @@ const file_catalog_kubernetes_kuberneteskubeprometheusstack_v1alpha1_spec_proto_
 	"\x05cloud\x18\x02 \x01(\tR\x05cloud\"a\n" +
 	")KubernetesKubePrometheusStackSecretKeyRef\x12\x1a\n" +
 	"\x04name\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04name\x12\x18\n" +
-	"\x03key\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x03key\"\xf3\n" +
-	"\n" +
+	"\x03key\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x03key\"\x88\v\n" +
 	")KubernetesKubePrometheusStackAlertmanager\x12'\n" +
 	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12-\n" +
 	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12J\n" +
 	"\tretention\x18\x03 \x01(\tB'\xbaH\x1cr\x1a2\x18^[0-9]+(ms|s|m|h|d|w|y)$\x8a\xa6\x1d\x04120hH\x02R\tretention\x88\x01\x01\x12_\n" +
 	"\tdisk_size\x18\x04 \x01(\tB=\xbaH3r12/^\\d+(\\.\\d+)?\\s?(Ki|Mi|Gi|Ti|Pi|Ei|K|M|G|T|P|E)$\x8a\xa6\x1d\x032GiH\x03R\bdiskSize\x88\x01\x01\x12\x83\x01\n" +
 	"\rstorage_class\x18\x05 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB*\x88\xd4a\xb0\x1f\x92\xd4a!status.outputs.storage_class_nameR\fstorageClass\x12\x1c\n" +
-	"\tephemeral\x18\x06 \x01(\bR\tephemeral\x12H\n" +
-	"\tresources\x18\a \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12\x1f\n" +
+	"\tephemeral\x18\x06 \x01(\bR\tephemeral\x12]\n" +
+	"\tresources\x18\a \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12\x1f\n" +
 	"\vconfig_yaml\x18\b \x01(\tR\n" +
 	"configYaml\x12\x86\x01\n" +
 	"\n" +
@@ -3073,13 +3076,13 @@ const file_catalog_kubernetes_kuberneteskubeprometheusstack_v1alpha1_spec_proto_
 	"\x0fcomponent_label\x18\x02 \x01(\tB,\xbaH\x1cr\x1a2\x18^[a-zA-Z_][a-zA-Z0-9_]*$\x8a\xa6\x1d\tcomponentH\x01R\x0ecomponentLabel\x88\x01\x01\x12M\n" +
 	"\rdetail_labels\x18\x03 \x03(\tB(\xbaH%\x92\x01\"\x10\f\x18\x01\"\x1cr\x1a2\x18^[a-zA-Z_][a-zA-Z0-9_]*$R\fdetailLabelsB\x14\n" +
 	"\x12_environment_labelB\x12\n" +
-	"\x10_component_label\"\xac\x04\n" +
+	"\x10_component_label\"\xc1\x04\n" +
 	"$KubernetesKubePrometheusStackGrafana\x12'\n" +
 	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12\x91\x01\n" +
 	"\fadmin_secret\x18\x02 \x01(\v2n.dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackGrafanaAdminSecretR\vadminSecret\x12K\n" +
 	"\x1adefault_dashboards_enabled\x18\x03 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x01R\x18defaultDashboardsEnabled\x88\x01\x01\x12\x84\x01\n" +
-	"\astorage\x18\x04 \x01(\v2j.dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackGrafanaStorageR\astorage\x12H\n" +
-	"\tresources\x18\x05 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\n" +
+	"\astorage\x18\x04 \x01(\v2j.dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackGrafanaStorageR\astorage\x12]\n" +
+	"\tresources\x18\x05 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\n" +
 	"\n" +
 	"\b_enabledB\x1d\n" +
 	"\x1b_default_dashboards_enabled\"\x97\x02\n" +
@@ -3093,9 +3096,9 @@ const file_catalog_kubernetes_kuberneteskubeprometheusstack_v1alpha1_spec_proto_
 	"+KubernetesKubePrometheusStackGrafanaStorage\x12W\n" +
 	"\x04size\x18\x01 \x01(\tB>\xbaH3r12/^\\d+(\\.\\d+)?\\s?(Ki|Mi|Gi|Ti|Pi|Ei|K|M|G|T|P|E)$\x8a\xa6\x1d\x0410GiH\x00R\x04size\x88\x01\x01\x12\x83\x01\n" +
 	"\rstorage_class\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB*\x88\xd4a\xb0\x1f\x92\xd4a!status.outputs.storage_class_nameR\fstorageClassB\a\n" +
-	"\x05_size\"\x99\x03\n" +
-	"%KubernetesKubePrometheusStackOperator\x12H\n" +
-	"\tresources\x18\x01 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12\x9c\x01\n" +
+	"\x05_size\"\xae\x03\n" +
+	"%KubernetesKubePrometheusStackOperator\x12]\n" +
+	"\tresources\x18\x01 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12\x9c\x01\n" +
 	"\x12admission_webhooks\x18\x02 \x01(\v2m.dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackAdmissionWebhooksR\x11admissionWebhooks\x12\x86\x01\n" +
 	"\n" +
 	"scheduling\x18\x03 \x01(\v2f.dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackSchedulingR\n" +
@@ -3103,12 +3106,12 @@ const file_catalog_kubernetes_kuberneteskubeprometheusstack_v1alpha1_spec_proto_
 	".KubernetesKubePrometheusStackAdmissionWebhooks\x12\x1a\n" +
 	"\bdisabled\x18\x01 \x01(\bR\bdisabled\x12!\n" +
 	"\fcert_manager\x18\x02 \x01(\bR\vcertManager:\xb6\x01\xbaH\xb2\x01\x1a\xaf\x01\n" +
-	"%spec.operator.admission_webhooks.arms\x12_cert_manager configures the webhooks' certificate — it cannot be combined with disabled: true\x1a%!(this.disabled && this.cert_manager)\"\xc1\x03\n" +
+	"%spec.operator.admission_webhooks.arms\x12_cert_manager configures the webhooks' certificate — it cannot be combined with disabled: true\x1a%!(this.disabled && this.cert_manager)\"\xec\x03\n" +
 	"&KubernetesKubePrometheusStackExporters\x12J\n" +
-	"\x1akube_state_metrics_enabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\x17kubeStateMetricsEnabled\x88\x01\x01\x12k\n" +
-	"\x1ckube_state_metrics_resources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\x19kubeStateMetricsResources\x12A\n" +
-	"\x15node_exporter_enabled\x18\x03 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x01R\x13nodeExporterEnabled\x88\x01\x01\x12b\n" +
-	"\x17node_exporter_resources\x18\x04 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\x15nodeExporterResourcesB\x1d\n" +
+	"\x1akube_state_metrics_enabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\x17kubeStateMetricsEnabled\x88\x01\x01\x12\x80\x01\n" +
+	"\x1ckube_state_metrics_resources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\x19kubeStateMetricsResources\x12A\n" +
+	"\x15node_exporter_enabled\x18\x03 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x01R\x13nodeExporterEnabled\x88\x01\x01\x12w\n" +
+	"\x17node_exporter_resources\x18\x04 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\x15nodeExporterResourcesB\x1d\n" +
 	"\x1b_kube_state_metrics_enabledB\x18\n" +
 	"\x16_node_exporter_enabled\"\x8d\x04\n" +
 	"1KubernetesKubePrometheusStackControlPlaneScrapers\x125\n" +
@@ -3145,10 +3148,10 @@ const file_catalog_kubernetes_kuberneteskubeprometheusstack_v1alpha1_spec_proto_
 	"&spec.default_rules.alert_overrides.for\x127for must be a Prometheus duration like '30m' or '1h30m'\x1aythis == '' || this.matches('^(0|(([0-9]+)y)?(([0-9]+)w)?(([0-9]+)d)?(([0-9]+)h)?(([0-9]+)m)?(([0-9]+)s)?(([0-9]+)ms)?)$')R\x03for\x12\xde\x01\n" +
 	"\bseverity\x18\x03 \x01(\tB\xc1\x01\xbaH\xbd\x01\xba\x01\xb9\x01\n" +
 	"+spec.default_rules.alert_overrides.severity\x12Xa severity is lowercase letters, digits, hyphens and underscores, starting with a letter\x1a0this == '' || this.matches('^[a-z][a-z0-9_-]*$')R\bseverity:\x96\x01\xbaH\x92\x01\x1a\x8f\x01\n" +
-	"4spec.default_rules.alert_overrides.changes_something\x12'an override sets for, severity, or both\x1a.this.for_duration != '' || this.severity != ''\"\x88\x03\n" +
+	"4spec.default_rules.alert_overrides.changes_something\x12'an override sets for, severity, or both\x1a.this.for_duration != '' || this.severity != ''\"\x93\x03\n" +
 	"'KubernetesKubePrometheusStackScheduling\x12\x9d\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2x.dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12.\n" +
+	"\rnode_selector\x18\x01 \x03(\v2x.dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12.\n" +
 	"\x13priority_class_name\x18\x03 \x01(\tR\x11priorityClassName\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -3219,11 +3222,11 @@ var file_catalog_kubernetes_kuberneteskubeprometheusstack_v1alpha1_spec_proto_go
 	(*KubernetesKubePrometheusStackDefaultRules)(nil),         // 28: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackDefaultRules
 	(*KubernetesKubePrometheusStackAlertOverride)(nil),        // 29: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackAlertOverride
 	(*KubernetesKubePrometheusStackScheduling)(nil),           // 30: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackScheduling
-	nil,                                   // 31: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackPrometheus.ExternalLabelsEntry
-	nil,                                   // 32: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),           // 33: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil), // 34: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil), // 35: dev.planton.kubernetes.WorkloadToleration
+	nil,                         // 31: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackPrometheus.ExternalLabelsEntry
+	nil,                         // 32: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil), // 33: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 34: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 35: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kuberneteskubeprometheusstack_v1alpha1_spec_proto_depIdxs = []int32{
 	33, // 0: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -3235,7 +3238,7 @@ var file_catalog_kubernetes_kuberneteskubeprometheusstack_v1alpha1_spec_proto_de
 	27, // 6: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackSpec.control_plane_scrapers:type_name -> dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackControlPlaneScrapers
 	28, // 7: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackSpec.default_rules:type_name -> dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackDefaultRules
 	33, // 8: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackPrometheus.storage_class:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	34, // 9: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackPrometheus.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	34, // 9: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackPrometheus.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	31, // 10: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackPrometheus.external_labels:type_name -> dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackPrometheus.ExternalLabelsEntry
 	0,  // 11: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackPrometheus.discovery:type_name -> dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackMonitorDiscovery
 	5,  // 12: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackPrometheus.remote_write:type_name -> dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackRemoteWrite
@@ -3248,7 +3251,7 @@ var file_catalog_kubernetes_kuberneteskubeprometheusstack_v1alpha1_spec_proto_de
 	9,  // 19: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackRemoteWriteSigv4.access_key_secret:type_name -> dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackSecretKeyRef
 	9,  // 20: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackRemoteWriteSigv4.secret_key_secret:type_name -> dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackSecretKeyRef
 	33, // 21: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackAlertmanager.storage_class:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	34, // 22: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackAlertmanager.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	34, // 22: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackAlertmanager.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	30, // 23: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackAlertmanager.scheduling:type_name -> dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackScheduling
 	11, // 24: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackAlertmanager.notifications:type_name -> dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackAlertNotifications
 	12, // 25: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackAlertNotifications.receivers:type_name -> dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackAlertReceiver
@@ -3269,16 +3272,16 @@ var file_catalog_kubernetes_kuberneteskubeprometheusstack_v1alpha1_spec_proto_de
 	33, // 40: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackAlertHeartbeat.bearer_token:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	22, // 41: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackGrafana.admin_secret:type_name -> dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackGrafanaAdminSecret
 	23, // 42: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackGrafana.storage:type_name -> dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackGrafanaStorage
-	34, // 43: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackGrafana.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	34, // 43: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackGrafana.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	33, // 44: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackGrafanaStorage.storage_class:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	34, // 45: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackOperator.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	34, // 45: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackOperator.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	25, // 46: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackOperator.admission_webhooks:type_name -> dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackAdmissionWebhooks
 	30, // 47: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackOperator.scheduling:type_name -> dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackScheduling
-	34, // 48: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackExporters.kube_state_metrics_resources:type_name -> dev.planton.kubernetes.ContainerResources
-	34, // 49: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackExporters.node_exporter_resources:type_name -> dev.planton.kubernetes.ContainerResources
+	34, // 48: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackExporters.kube_state_metrics_resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	34, // 49: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackExporters.node_exporter_resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	29, // 50: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackDefaultRules.alert_overrides:type_name -> dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackAlertOverride
 	32, // 51: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackScheduling.node_selector:type_name -> dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackScheduling.NodeSelectorEntry
-	35, // 52: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	35, // 52: dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1.KubernetesKubePrometheusStackScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	53, // [53:53] is the sub-list for method output_type
 	53, // [53:53] is the sub-list for method input_type
 	53, // [53:53] is the sub-list for extension type_name

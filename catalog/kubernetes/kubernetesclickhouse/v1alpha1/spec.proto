@@ -3,8 +3,8 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesclickhouse.v1alpha1;
 
 import "buf/validate/validate.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -129,13 +129,13 @@ message KubernetesClickHouseSpec {
   ];
 
   /**
-   * CPU and memory for each ClickHouse host container. Empty = no
+   * Resources for each ClickHouse host container. Empty = no
    * requests/limits (schedulable anywhere, no protection). ClickHouse
    * is memory-hungry under analytical load: give production hosts at
    * least 4Gi and set `max_server_memory_usage_to_ram_ratio` (via
    * `settings`) if the limit is tight.
    */
-  dev.planton.kubernetes.ContainerResources resources = 8;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 8;
 
   /**
    * Size of the persistent data volume for EACH host (e.g. "100Gi").
@@ -275,7 +275,7 @@ message KubernetesClickHouseSpec {
   /**
    * Tolerations for every ClickHouse host pod.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 23;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 23;
 
   /**
    * Annotations for the cluster-wide client Service `clickhouse-<name>`
@@ -389,11 +389,11 @@ message KubernetesClickHouseManagedKeeper {
   ];
 
   /**
-   * CPU and memory per Keeper pod. Keeper is deliberately light
+   * Resources per Keeper pod. Keeper is deliberately light
    * (C++, no JVM): 100m/256Mi requests with 500m/1Gi limits carry most
    * clusters. Empty = operator defaults.
    */
-  dev.planton.kubernetes.ContainerResources resources = 2;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 2;
 
   /**
    * Persistent volume per Keeper pod for the coordination log and

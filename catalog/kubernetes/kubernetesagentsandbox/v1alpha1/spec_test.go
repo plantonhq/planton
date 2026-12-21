@@ -2,6 +2,7 @@ package kubernetesagentsandboxv1alpha1
 
 import (
 	"errors"
+	"fmt"
 	"testing"
 
 	"buf.build/go/protovalidate"
@@ -164,5 +165,29 @@ var _ = ginkgo.Describe("KubernetesAgentSandbox Validation Tests", func() {
 	ginkgo.It("refuses an unknown operating mode", func() {
 		input.Spec.OperatingMode = ptr("Paused")
 		expectViolation(protovalidate.Validate(input), "string.in")
+	})
+
+	ginkgo.It("accepts claims retained past the sandbox and failed pods recreated", func() {
+		input.Spec.PersistentVolumeClaimRetentionPolicy = &kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy{WhenDeleted: ptr("Retain")}
+		input.Spec.FailedPodPolicy = ptr("Recreate")
+		gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+	})
+
+	ginkgo.It("refuses an unknown claim retention", func() {
+		input.Spec.PersistentVolumeClaimRetentionPolicy = &kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy{WhenDeleted: ptr("Orphan")}
+		expectViolation(protovalidate.Validate(input), "string.in")
+	})
+
+	ginkgo.It("refuses an unknown failed-pod policy", func() {
+		input.Spec.FailedPodPolicy = ptr("Restart")
+		expectViolation(protovalidate.Validate(input), "string.in")
+	})
+
+	ginkgo.It("refuses more than 128 volume claim templates", func() {
+		input.Spec.VolumeClaimTemplates = nil
+		for i := 0; i < 129; i++ {
+			input.Spec.VolumeClaimTemplates = append(input.Spec.VolumeClaimTemplates, workspace(fmt.Sprintf("volume-%d", i)))
+		}
+		expectViolation(protovalidate.Validate(input), "repeated.max_items")
 	})
 })

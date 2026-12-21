@@ -71,8 +71,9 @@ the Secret with renamed keys, or set the chart's
 | `edition` | `neo4j.edition` |
 | `accept_license_agreement` | `neo4j.acceptLicenseAgreement: "yes"` (the chart's string shape; rendered only when true) |
 | `auth.*` | `neo4j.passwordFromSecret` (see the contract above) |
-| `resources.requests` | `neo4j.resources.{cpu,memory}` (the chart's flat shape, applied to requests) |
-| `resources.limits` | `neo4j.resources.limits.{cpu,memory}` (the chart's full-format limits) |
+| `resources.requests` | `neo4j.resources.{cpu,memory}` (the chart's flat shape, applied to requests; the chart builds requests from cpu and memory alone) |
+| `resources.limits` | `neo4j.resources.limits` (the chart's full-format limits: any resource Kubernetes takes, e.g. `nvidia.com/gpu`) |
+| `resources.claims` | `neo4j.resources.claims` |
 | `data_volume.storage_class` set | `volumes.data.mode: dynamic` + `volumes.data.dynamic.{storageClassName, accessModes [ReadWriteOnce], requests.storage}` |
 | `data_volume.storage_class` empty | `volumes.data.mode: defaultStorageClass` + `volumes.data.defaultStorageClass.{accessModes, requests.storage}` |
 | `memory.heap_initial/heap_max/page_cache` | `config."server.memory.heap.initial_size"/"server.memory.heap.max_size"/"server.memory.pagecache.size"` — merged over `spec.config`, TYPED KEYS WIN on collision |

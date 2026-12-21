@@ -11,6 +11,7 @@ import (
 	"github.com/plantonhq/planton/shared"
 	"github.com/plantonhq/planton/shared/catalogkind"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestKubernetesPostgres(t *testing.T) {
@@ -530,9 +531,9 @@ var _ = ginkgo.Describe("KubernetesPostgres Validation Tests", func() {
 					Size:         "20Gi",
 					StorageClass: literal("fast-ssd"),
 				},
-				Resources: &kubernetes.ContainerResources{
-					Requests: &kubernetes.CpuMemory{Cpu: "1", Memory: "2Gi"},
-					Limits:   &kubernetes.CpuMemory{Cpu: "2", Memory: "4Gi"},
+				Resources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+					Requests: map[string]string{"cpu": "1", "memory": "2Gi"},
+					Limits:   map[string]string{"cpu": "2", "memory": "4Gi"},
 				},
 				Postgresql: &KubernetesPostgresServerConfig{
 					Parameters: map[string]string{
@@ -650,8 +651,8 @@ var _ = ginkgo.Describe("KubernetesPostgres Validation Tests", func() {
 					AntiAffinityType: stringPtr("required"),
 					TopologyKey:      "topology.kubernetes.io/zone",
 					NodeSelector:     map[string]string{"workload": "databases"},
-					Tolerations: []*kubernetes.WorkloadToleration{
-						{Key: "dedicated", Operator: "Equal", Value: "databases", Effect: "NoSchedule"},
+					Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{
+						{Key: "dedicated", Operator: proto.String("Equal"), Value: "databases", Effect: proto.String("NoSchedule")},
 					},
 					PriorityClassName: "database-critical",
 				},

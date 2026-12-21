@@ -10,6 +10,7 @@ import (
 	"github.com/plantonhq/planton/shared"
 	"github.com/plantonhq/planton/shared/catalogkind"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestKubernetesMysql(t *testing.T) {
@@ -307,9 +308,9 @@ var _ = ginkgo.Describe("KubernetesMysql Validation Tests", func() {
 					Size:         "100Gi",
 					StorageClass: literal("fast-ssd"),
 				},
-				Resources: &kubernetes.ContainerResources{
-					Requests: &kubernetes.CpuMemory{Cpu: "1", Memory: "4Gi"},
-					Limits:   &kubernetes.CpuMemory{Cpu: "2", Memory: "8Gi"},
+				Resources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+					Requests: map[string]string{"cpu": "1", "memory": "4Gi"},
+					Limits:   map[string]string{"cpu": "2", "memory": "8Gi"},
 				},
 				MysqlConfig:  "[mysqld]\nmax_connections=500\n",
 				AutoRecovery: boolPtr(true),
@@ -317,9 +318,9 @@ var _ = ginkgo.Describe("KubernetesMysql Validation Tests", func() {
 					Flavor: &KubernetesMysqlProxy_Haproxy{
 						Haproxy: &KubernetesMysqlHaproxy{
 							Replicas: int32Ptr(3),
-							Resources: &kubernetes.ContainerResources{
-								Requests: &kubernetes.CpuMemory{Cpu: "250m", Memory: "256Mi"},
-								Limits:   &kubernetes.CpuMemory{Cpu: "500m", Memory: "512Mi"},
+							Resources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+								Requests: map[string]string{"cpu": "250m", "memory": "256Mi"},
+								Limits:   map[string]string{"cpu": "500m", "memory": "512Mi"},
 							},
 							ExposePrimary: &KubernetesMysqlProxyService{
 								Type:        stringPtr("LoadBalancer"),
@@ -367,17 +368,17 @@ var _ = ginkgo.Describe("KubernetesMysql Validation Tests", func() {
 				Scheduling: &KubernetesMysqlScheduling{
 					AntiAffinityTopologyKey: "topology.kubernetes.io/zone",
 					NodeSelector:            map[string]string{"workload": "databases"},
-					Tolerations: []*kubernetes.WorkloadToleration{
-						{Key: "dedicated", Operator: "Equal", Value: "databases", Effect: "NoSchedule"},
+					Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{
+						{Key: "dedicated", Operator: proto.String("Equal"), Value: "databases", Effect: proto.String("NoSchedule")},
 					},
 					PriorityClassName: "database-critical",
 				},
 				PodDisruptionBudget: &KubernetesMysqlPodDisruptionBudget{MaxUnavailable: 1},
 				LogCollector: &KubernetesMysqlLogCollector{
 					Enabled: boolPtr(true),
-					Resources: &kubernetes.ContainerResources{
-						Requests: &kubernetes.CpuMemory{Cpu: "100m", Memory: "128Mi"},
-						Limits:   &kubernetes.CpuMemory{Cpu: "200m", Memory: "256Mi"},
+					Resources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+						Requests: map[string]string{"cpu": "100m", "memory": "128Mi"},
+						Limits:   map[string]string{"cpu": "200m", "memory": "256Mi"},
 					},
 				},
 				UpdateStrategy: stringPtr("SmartUpdate"),

@@ -1,8 +1,10 @@
 package module
 
 import (
+	"github.com/pkg/errors"
 	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
 	kuberneteskafkaconnectv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kuberneteskafkaconnect/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes"
 	"github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/apiextensions"
 	kubernetesmeta "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/meta/v1"
@@ -77,7 +79,11 @@ func createKafkaConnect(ctx *pulumi.Context, locals *Locals,
 	if build := buildBody(spec.GetBuild()); build != nil {
 		specBody["build"] = build
 	}
-	if resources := resourcesMap(spec.GetResources()); resources != nil {
+	resources, err := specprojection.KubernetesValue(spec.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render resources")
+	}
+	if resources != nil {
 		specBody["resources"] = resources
 	}
 	if jvm := jvmBody(spec.GetJvm()); jvm != nil {
@@ -101,7 +107,11 @@ func createKafkaConnect(ctx *pulumi.Context, locals *Locals,
 			},
 		}
 	}
-	if template := templateBody(spec); template != nil {
+	template, err := templateBody(spec)
+	if err != nil {
+		return nil, err
+	}
+	if template != nil {
 		specBody["template"] = template
 	}
 
@@ -322,11 +332,15 @@ func buildArtifactBody(artifact *kuberneteskafkaconnectv1alpha1.KubernetesKafkaC
 // requiredDuringSchedulingIgnoredDuringExecution nodeAffinity with one
 // matchExpressions entry per label (semantically identical for exact-match
 // selection; the Terraform module renders the same translation).
-func templateBody(spec *kuberneteskafkaconnectv1alpha1.KubernetesKafkaConnectSpec) map[string]interface{} {
+func templateBody(spec *kuberneteskafkaconnectv1alpha1.KubernetesKafkaConnectSpec) (map[string]interface{}, error) {
 	podBody := map[string]interface{}{}
 
-	if len(spec.GetTolerations()) > 0 {
-		podBody["tolerations"] = tolerationsSlice(spec.GetTolerations())
+	tolerations, err := specprojection.KubernetesValues(spec.GetTolerations())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render tolerations")
+	}
+	if tolerations != nil {
+		podBody["tolerations"] = tolerations
 	}
 
 	if len(spec.GetNodeSelector()) > 0 {
@@ -354,35 +368,11 @@ func templateBody(spec *kuberneteskafkaconnectv1alpha1.KubernetesKafkaConnectSpe
 	}
 
 	if len(podBody) == 0 {
-		return nil
+		return nil, nil
 	}
 	return map[string]interface{}{
 		"pod": podBody,
-	}
-}
-
-func tolerationsSlice(tolerations []*kubernetesprovider.WorkloadToleration) []interface{} {
-	out := make([]interface{}, 0, len(tolerations))
-	for _, t := range tolerations {
-		tol := map[string]interface{}{}
-		if t.GetKey() != "" {
-			tol["key"] = t.GetKey()
-		}
-		if t.GetOperator() != "" {
-			tol["operator"] = t.GetOperator()
-		}
-		if t.GetValue() != "" {
-			tol["value"] = t.GetValue()
-		}
-		if t.GetEffect() != "" {
-			tol["effect"] = t.GetEffect()
-		}
-		if t.TolerationSeconds != nil {
-			tol["tolerationSeconds"] = t.GetTolerationSeconds()
-		}
-		out = append(out, tol)
-	}
-	return out
+	}, nil
 }
 
 func jvmBody(jvm *kuberneteskafkaconnectv1alpha1.KubernetesKafkaConnectJvm) map[string]interface{} {
@@ -400,40 +390,6 @@ func jvmBody(jvm *kuberneteskafkaconnectv1alpha1.KubernetesKafkaConnectJvm) map[
 		return nil
 	}
 	return body
-}
-
-// resourcesMap renders the shared ContainerResources message into the
-// standard Kubernetes limits/requests shape. Returns nil when nothing is
-// set.
-func resourcesMap(r *kubernetesprovider.ContainerResources) map[string]interface{} {
-	if r == nil {
-		return nil
-	}
-	out := map[string]interface{}{}
-	if l := r.GetLimits(); l != nil && (l.GetCpu() != "" || l.GetMemory() != "") {
-		limits := map[string]interface{}{}
-		if l.GetCpu() != "" {
-			limits["cpu"] = l.GetCpu()
-		}
-		if l.GetMemory() != "" {
-			limits["memory"] = l.GetMemory()
-		}
-		out["limits"] = limits
-	}
-	if q := r.GetRequests(); q != nil && (q.GetCpu() != "" || q.GetMemory() != "") {
-		requests := map[string]interface{}{}
-		if q.GetCpu() != "" {
-			requests["cpu"] = q.GetCpu()
-		}
-		if q.GetMemory() != "" {
-			requests["memory"] = q.GetMemory()
-		}
-		out["requests"] = requests
-	}
-	if len(out) == 0 {
-		return nil
-	}
-	return out
 }
 
 func stringMapToInterface(in map[string]string) map[string]interface{} {

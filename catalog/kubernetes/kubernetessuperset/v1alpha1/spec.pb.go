@@ -945,10 +945,11 @@ type KubernetesSupersetWeb struct {
 	// server and resource REQUESTS).
 	Hpa *KubernetesSupersetHpa `protobuf:"bytes,2,opt,name=hpa,proto3" json:"hpa,omitempty"`
 	// *
-	// CPU/memory for the web container. Empty = no requests (fine
-	// for dev; size for production — chart rendering and SQL Lab are
+	// Resources for the web container (cpu, memory, or any other
+	// resource Kubernetes takes). Empty = no requests (fine for dev;
+	// size for production — chart rendering and SQL Lab are
 	// memory-hungry).
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -997,7 +998,7 @@ func (x *KubernetesSupersetWeb) GetHpa() *KubernetesSupersetHpa {
 	return nil
 }
 
-func (x *KubernetesSupersetWeb) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesSupersetWeb) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1019,8 +1020,9 @@ type KubernetesSupersetWorker struct {
 	// Horizontal Pod Autoscaler for workers.
 	Hpa *KubernetesSupersetHpa `protobuf:"bytes,3,opt,name=hpa,proto3" json:"hpa,omitempty"`
 	// *
-	// CPU/memory per worker container.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resources per worker container (cpu, memory, or any other
+	// resource Kubernetes takes).
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1076,7 +1078,7 @@ func (x *KubernetesSupersetWorker) GetHpa() *KubernetesSupersetHpa {
 	return nil
 }
 
-func (x *KubernetesSupersetWorker) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesSupersetWorker) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1639,7 +1641,7 @@ type KubernetesSupersetScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations.
-	Tolerations   []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations   []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1681,7 +1683,7 @@ func (x *KubernetesSupersetScheduling) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesSupersetScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesSupersetScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -1692,7 +1694,7 @@ var File_catalog_kubernetes_kubernetessuperset_v1alpha1_spec_proto protoreflect.
 
 const file_catalog_kubernetes_kubernetessuperset_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"9catalog/kubernetes/kubernetessuperset/v1alpha1/spec.proto\x122dev.planton.kubernetes.kubernetessuperset.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xca\x1d\n" +
+	"9catalog/kubernetes/kubernetessuperset/v1alpha1/spec.proto\x122dev.planton.kubernetes.kubernetessuperset.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xca\x1d\n" +
 	"\x16KubernetesSupersetSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12a\n" +
@@ -1787,17 +1789,17 @@ const file_catalog_kubernetes_kubernetessuperset_v1alpha1_spec_proto_rawDesc = "
 	"\vsecret_name\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\n" +
 	"secretName\x12n\n" +
 	"\n" +
-	"secret_key\x18\x02 \x01(\tBO\xbaH\x03\xc8\x01\x01\xaa\xa6\x1dEKey NAME within an existing Secret (a reference), not secret materialR\tsecretKey\"\xfa\x01\n" +
+	"secret_key\x18\x02 \x01(\tBO\xbaH\x03\xc8\x01\x01\xaa\xa6\x1dEKey NAME within an existing Secret (a reference), not secret materialR\tsecretKey\"\x8f\x02\n" +
 	"\x15KubernetesSupersetWeb\x12-\n" +
 	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12[\n" +
-	"\x03hpa\x18\x02 \x01(\v2I.dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetHpaR\x03hpa\x12H\n" +
-	"\tresources\x18\x03 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\v\n" +
-	"\t_replicas\"\xb2\x02\n" +
+	"\x03hpa\x18\x02 \x01(\v2I.dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetHpaR\x03hpa\x12]\n" +
+	"\tresources\x18\x03 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\v\n" +
+	"\t_replicas\"\xc7\x02\n" +
 	"\x18KubernetesSupersetWorker\x12'\n" +
 	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12-\n" +
 	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12[\n" +
-	"\x03hpa\x18\x03 \x01(\v2I.dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetHpaR\x03hpa\x12H\n" +
-	"\tresources\x18\x04 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\n" +
+	"\x03hpa\x18\x03 \x01(\v2I.dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetHpaR\x03hpa\x12]\n" +
+	"\tresources\x18\x04 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\n" +
 	"\n" +
 	"\b_enabledB\v\n" +
 	"\t_replicas\"\xfd\x01\n" +
@@ -1841,10 +1843,10 @@ const file_catalog_kubernetes_kubernetessuperset_v1alpha1_spec_proto_rawDesc = "
 	"\x10AnnotationsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\a\n" +
-	"\x05_type\"\xb7\x02\n" +
+	"\x05_type\"\xc2\x02\n" +
 	"\x1cKubernetesSupersetScheduling\x12\x87\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2b.dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x1a?\n" +
+	"\rnode_selector\x18\x01 \x03(\v2b.dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x98\x03\n" +
@@ -1891,8 +1893,8 @@ var file_catalog_kubernetes_kubernetessuperset_v1alpha1_spec_proto_goTypes = []a
 	nil,                                              // 24: dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetService.AnnotationsEntry
 	nil,                                              // 25: dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetScheduling.NodeSelectorEntry
 	(*v1.StringValueOrRef)(nil),                      // 26: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),            // 27: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),            // 28: dev.planton.kubernetes.WorkloadToleration
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 27: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 28: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetessuperset_v1alpha1_spec_proto_depIdxs = []int32{
 	26, // 0: dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -1921,15 +1923,15 @@ var file_catalog_kubernetes_kubernetessuperset_v1alpha1_spec_proto_depIdxs = []i
 	6,  // 23: dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetCache.password_secret:type_name -> dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetCachePasswordSecret
 	26, // 24: dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetCachePasswordSecret.secret_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	10, // 25: dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetWeb.hpa:type_name -> dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetHpa
-	27, // 26: dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetWeb.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	27, // 26: dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetWeb.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	10, // 27: dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetWorker.hpa:type_name -> dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetHpa
-	27, // 28: dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetWorker.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	27, // 28: dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetWorker.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	14, // 29: dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetWebsockets.image:type_name -> dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetWsImage
 	17, // 30: dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetInit.admin:type_name -> dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetAdminUser
 	7,  // 31: dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetAdminUser.password_secret:type_name -> dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetSecretKeyRef
 	24, // 32: dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetService.annotations:type_name -> dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetService.AnnotationsEntry
 	25, // 33: dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetScheduling.NodeSelectorEntry
-	28, // 34: dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	28, // 34: dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	7,  // 35: dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetSpec.ExtraEnvFromSecretEntry.value:type_name -> dev.planton.kubernetes.kubernetessuperset.v1alpha1.KubernetesSupersetSecretKeyRef
 	36, // [36:36] is the sub-list for method output_type
 	36, // [36:36] is the sub-list for method input_type

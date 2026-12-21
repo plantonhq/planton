@@ -22,27 +22,25 @@ variable "spec" {
     controller = optional(object({
       replicas = optional(number)
       resources = optional(object({
-        limits = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
     server = optional(object({
       replicas = optional(number)
       resources = optional(object({
-        limits = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       autoscaling = optional(object({
         enabled = optional(bool, false)
@@ -54,14 +52,13 @@ variable "spec" {
     repo_server = optional(object({
       replicas = optional(number)
       resources = optional(object({
-        limits = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       autoscaling = optional(object({
         enabled = optional(bool, false)
@@ -72,66 +69,61 @@ variable "spec" {
     application_set = optional(object({
       replicas = optional(number)
       resources = optional(object({
-        limits = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
     notifications = optional(object({
       enabled = optional(bool)
       resources = optional(object({
-        limits = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
     dex = optional(object({
       enabled = optional(bool)
       resources = optional(object({
-        limits = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
     commit_server = optional(object({
       enabled = optional(bool)
       resources = optional(object({
-        limits = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
     redis = optional(object({
       bundled = optional(object({
         resources = optional(object({
-          limits = optional(object({
-            cpu = optional(string, "")
-            memory = optional(string, "")
-          }))
-          requests = optional(object({
-            cpu = optional(string, "")
-            memory = optional(string, "")
-          }))
+          limits   = optional(map(string))
+          requests = optional(map(string))
+          # Dynamic resource claims (pod.spec.resourceClaims) the container uses.
+          claims = optional(list(object({
+            name    = string
+            request = optional(string)
+          })))
         }))
       }))
       ha = optional(object({
@@ -180,11 +172,11 @@ variable "spec" {
     scheduling = optional(object({
       node_selector = optional(map(string), {})
       tolerations = optional(list(object({
-        key = optional(string, "")
-        operator = optional(string, "")
-        value = optional(string, "")
-        effect = optional(string, "")
-        toleration_seconds = optional(number)
+        key = optional(string)
+        operator = optional(string)
+        value = optional(string)
+        effect = optional(string)
+        tolerationSeconds = optional(number)
       })), [])
       priority_class_name = optional(string, "")
     }))

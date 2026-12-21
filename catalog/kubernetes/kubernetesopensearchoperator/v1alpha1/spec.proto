@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesopensearchoperator.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -161,7 +160,7 @@ message KubernetesOpenSearchOperatorSpec {
    * Operator manager container resources. Empty = the chart defaults
    * (requests 100m/350Mi, limits 200m/500Mi).
    */
-  dev.planton.kubernetes.ContainerResources resources = 11;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 11;
 
   /**
    * Node selector for the operator pod.
@@ -171,7 +170,7 @@ message KubernetesOpenSearchOperatorSpec {
   /**
    * Tolerations for the operator pod.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 13;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 13;
 
   /**
    * Names of image-pull secrets (in the installation namespace) for

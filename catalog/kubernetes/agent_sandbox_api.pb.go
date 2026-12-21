@@ -154,9 +154,10 @@ func (x *KubernetesAgentSandboxApiPodMetadata) GetAnnotations() map[string]strin
 // KubernetesAgentSandboxApiPersistentVolumeClaimTemplate is a volume a sandbox
 // owns: the controller creates one PersistentVolumeClaim per template, named
 // `<template name>-<sandbox name>`, and the pod mounts it by the template's
-// name. The claim belongs to the sandbox, so it survives the pod (a suspended
-// sandbox keeps its files) and goes with the sandbox when the sandbox is
-// deleted. Faithful to upstream PersistentVolumeClaimTemplate.
+// name. The claim survives the pod, so a suspended sandbox keeps its files;
+// whether it also survives the sandbox is the sandbox's
+// `persistent_volume_claim_retention_policy`. Faithful to upstream
+// PersistentVolumeClaimTemplate.
 type KubernetesAgentSandboxApiPersistentVolumeClaimTemplate struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The claim's name, labels and annotations.
@@ -217,9 +218,9 @@ func (x *KubernetesAgentSandboxApiPersistentVolumeClaimTemplate) GetSpec() *Kube
 type KubernetesAgentSandboxApiEmbeddedObjectMetadata struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The template's name: the pod's volume name (a `volumeMounts` entry names
-	// it) and the first half of the claim's name. Upstream marks it optional,
-	// but the controller names the pod volume and the claim after it, so a
-	// template without one produces no usable volume; it is required here.
+	// it) and the first part of the claim's name, `<template name>-<sandbox
+	// name>`. At most 63 characters, the limit on a pod volume's name. Every
+	// template needs one, unique within its list.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Labels on the claim. More info:
 	// https://kubernetes.io/docs/concepts/overview/working-with-objects/labels
@@ -283,6 +284,65 @@ func (x *KubernetesAgentSandboxApiEmbeddedObjectMetadata) GetAnnotations() map[s
 	return nil
 }
 
+// KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy is what
+// happens to the PersistentVolumeClaims a sandbox's volume claim templates
+// created when the sandbox is deleted. Faithful to upstream
+// PersistentVolumeClaimRetentionPolicy.
+type KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// "Delete" makes the sandbox own its claims, so they are deleted with it.
+	// "Retain" leaves them unowned, so they and their data outlive the sandbox,
+	// and deleting them is then yours. A retained claim keeps its name: a new
+	// sandbox with the same name, in the same namespace, with a volume claim
+	// template of the same name mounts it, data and all, instead of creating
+	// one, and the new sandbox's policy then applies to it. Delete a retained
+	// claim before reusing its sandbox's name if the new sandbox must not see
+	// the old data. A switch from "Delete" to "Retain" on an existing sandbox
+	// takes effect when the controller next reconciles it; deleting the sandbox
+	// before then can still delete its claims. Unset, the cluster writes
+	// "Delete".
+	WhenDeleted   *string `protobuf:"bytes,1,opt,name=when_deleted,json=whenDeleted,proto3,oneof" json:"when_deleted,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy) Reset() {
+	*x = KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy{}
+	mi := &file_catalog_kubernetes_agent_sandbox_api_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy) ProtoMessage() {}
+
+func (x *KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_agent_sandbox_api_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy.ProtoReflect.Descriptor instead.
+func (*KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_agent_sandbox_api_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy) GetWhenDeleted() string {
+	if x != nil && x.WhenDeleted != nil {
+		return *x.WhenDeleted
+	}
+	return ""
+}
+
 var File_catalog_kubernetes_agent_sandbox_api_proto protoreflect.FileDescriptor
 
 const file_catalog_kubernetes_agent_sandbox_api_proto_rawDesc = "" +
@@ -312,7 +372,10 @@ const file_catalog_kubernetes_agent_sandbox_api_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a>\n" +
 	"\x10AnnotationsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\xdd\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x8f\x01\n" +
+	"=KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy\x12=\n" +
+	"\fwhen_deleted\x18\x01 \x01(\tB\x15\xbaH\x12r\x10R\x06DeleteR\x06RetainH\x00R\vwhenDeleted\x88\x01\x01B\x0f\n" +
+	"\r_when_deletedB\xdd\x01\n" +
 	"\x1acom.dev.planton.kubernetesB\x14AgentSandboxApiProtoP\x01Z/github.com/plantonhq/planton/catalog/kubernetes\xa2\x02\x03DPK\xaa\x02\x16Dev.Planton.Kubernetes\xca\x02\x16Dev\\Planton\\Kubernetes\xe2\x02\"Dev\\Planton\\Kubernetes\\GPBMetadata\xea\x02\x18Dev::Planton::Kubernetesb\x06proto3"
 
 var (
@@ -327,33 +390,34 @@ func file_catalog_kubernetes_agent_sandbox_api_proto_rawDescGZIP() []byte {
 	return file_catalog_kubernetes_agent_sandbox_api_proto_rawDescData
 }
 
-var file_catalog_kubernetes_agent_sandbox_api_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_catalog_kubernetes_agent_sandbox_api_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_catalog_kubernetes_agent_sandbox_api_proto_goTypes = []any{
-	(*KubernetesAgentSandboxApiPodTemplate)(nil),                   // 0: dev.planton.kubernetes.KubernetesAgentSandboxApiPodTemplate
-	(*KubernetesAgentSandboxApiPodMetadata)(nil),                   // 1: dev.planton.kubernetes.KubernetesAgentSandboxApiPodMetadata
-	(*KubernetesAgentSandboxApiPersistentVolumeClaimTemplate)(nil), // 2: dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplate
-	(*KubernetesAgentSandboxApiEmbeddedObjectMetadata)(nil),        // 3: dev.planton.kubernetes.KubernetesAgentSandboxApiEmbeddedObjectMetadata
-	nil,                                // 4: dev.planton.kubernetes.KubernetesAgentSandboxApiPodMetadata.LabelsEntry
-	nil,                                // 5: dev.planton.kubernetes.KubernetesAgentSandboxApiPodMetadata.AnnotationsEntry
-	nil,                                // 6: dev.planton.kubernetes.KubernetesAgentSandboxApiEmbeddedObjectMetadata.LabelsEntry
-	nil,                                // 7: dev.planton.kubernetes.KubernetesAgentSandboxApiEmbeddedObjectMetadata.AnnotationsEntry
-	(*KubernetesCoreV1ApiPodSpec)(nil), // 8: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec
-	(*KubernetesCoreV1ApiPersistentVolumeClaimSpec)(nil), // 9: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec
+	(*KubernetesAgentSandboxApiPodTemplate)(nil),                          // 0: dev.planton.kubernetes.KubernetesAgentSandboxApiPodTemplate
+	(*KubernetesAgentSandboxApiPodMetadata)(nil),                          // 1: dev.planton.kubernetes.KubernetesAgentSandboxApiPodMetadata
+	(*KubernetesAgentSandboxApiPersistentVolumeClaimTemplate)(nil),        // 2: dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplate
+	(*KubernetesAgentSandboxApiEmbeddedObjectMetadata)(nil),               // 3: dev.planton.kubernetes.KubernetesAgentSandboxApiEmbeddedObjectMetadata
+	(*KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy)(nil), // 4: dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy
+	nil,                                // 5: dev.planton.kubernetes.KubernetesAgentSandboxApiPodMetadata.LabelsEntry
+	nil,                                // 6: dev.planton.kubernetes.KubernetesAgentSandboxApiPodMetadata.AnnotationsEntry
+	nil,                                // 7: dev.planton.kubernetes.KubernetesAgentSandboxApiEmbeddedObjectMetadata.LabelsEntry
+	nil,                                // 8: dev.planton.kubernetes.KubernetesAgentSandboxApiEmbeddedObjectMetadata.AnnotationsEntry
+	(*KubernetesCoreV1ApiPodSpec)(nil), // 9: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec
+	(*KubernetesCoreV1ApiPersistentVolumeClaimSpec)(nil), // 10: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec
 }
 var file_catalog_kubernetes_agent_sandbox_api_proto_depIdxs = []int32{
-	8, // 0: dev.planton.kubernetes.KubernetesAgentSandboxApiPodTemplate.spec:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec
-	1, // 1: dev.planton.kubernetes.KubernetesAgentSandboxApiPodTemplate.metadata:type_name -> dev.planton.kubernetes.KubernetesAgentSandboxApiPodMetadata
-	4, // 2: dev.planton.kubernetes.KubernetesAgentSandboxApiPodMetadata.labels:type_name -> dev.planton.kubernetes.KubernetesAgentSandboxApiPodMetadata.LabelsEntry
-	5, // 3: dev.planton.kubernetes.KubernetesAgentSandboxApiPodMetadata.annotations:type_name -> dev.planton.kubernetes.KubernetesAgentSandboxApiPodMetadata.AnnotationsEntry
-	3, // 4: dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplate.metadata:type_name -> dev.planton.kubernetes.KubernetesAgentSandboxApiEmbeddedObjectMetadata
-	9, // 5: dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplate.spec:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec
-	6, // 6: dev.planton.kubernetes.KubernetesAgentSandboxApiEmbeddedObjectMetadata.labels:type_name -> dev.planton.kubernetes.KubernetesAgentSandboxApiEmbeddedObjectMetadata.LabelsEntry
-	7, // 7: dev.planton.kubernetes.KubernetesAgentSandboxApiEmbeddedObjectMetadata.annotations:type_name -> dev.planton.kubernetes.KubernetesAgentSandboxApiEmbeddedObjectMetadata.AnnotationsEntry
-	8, // [8:8] is the sub-list for method output_type
-	8, // [8:8] is the sub-list for method input_type
-	8, // [8:8] is the sub-list for extension type_name
-	8, // [8:8] is the sub-list for extension extendee
-	0, // [0:8] is the sub-list for field type_name
+	9,  // 0: dev.planton.kubernetes.KubernetesAgentSandboxApiPodTemplate.spec:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec
+	1,  // 1: dev.planton.kubernetes.KubernetesAgentSandboxApiPodTemplate.metadata:type_name -> dev.planton.kubernetes.KubernetesAgentSandboxApiPodMetadata
+	5,  // 2: dev.planton.kubernetes.KubernetesAgentSandboxApiPodMetadata.labels:type_name -> dev.planton.kubernetes.KubernetesAgentSandboxApiPodMetadata.LabelsEntry
+	6,  // 3: dev.planton.kubernetes.KubernetesAgentSandboxApiPodMetadata.annotations:type_name -> dev.planton.kubernetes.KubernetesAgentSandboxApiPodMetadata.AnnotationsEntry
+	3,  // 4: dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplate.metadata:type_name -> dev.planton.kubernetes.KubernetesAgentSandboxApiEmbeddedObjectMetadata
+	10, // 5: dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplate.spec:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec
+	7,  // 6: dev.planton.kubernetes.KubernetesAgentSandboxApiEmbeddedObjectMetadata.labels:type_name -> dev.planton.kubernetes.KubernetesAgentSandboxApiEmbeddedObjectMetadata.LabelsEntry
+	8,  // 7: dev.planton.kubernetes.KubernetesAgentSandboxApiEmbeddedObjectMetadata.annotations:type_name -> dev.planton.kubernetes.KubernetesAgentSandboxApiEmbeddedObjectMetadata.AnnotationsEntry
+	8,  // [8:8] is the sub-list for method output_type
+	8,  // [8:8] is the sub-list for method input_type
+	8,  // [8:8] is the sub-list for extension type_name
+	8,  // [8:8] is the sub-list for extension extendee
+	0,  // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_catalog_kubernetes_agent_sandbox_api_proto_init() }
@@ -362,13 +426,14 @@ func file_catalog_kubernetes_agent_sandbox_api_proto_init() {
 		return
 	}
 	file_catalog_kubernetes_core_v1_api_proto_init()
+	file_catalog_kubernetes_agent_sandbox_api_proto_msgTypes[4].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_kubernetes_agent_sandbox_api_proto_rawDesc), len(file_catalog_kubernetes_agent_sandbox_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   8,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

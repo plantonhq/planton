@@ -165,7 +165,7 @@ spec:
 | `spec.zookeeper.provided.persistence` | `KubernetesSolrProvidedZookeeperPersistence` |  |  |  |
 | `spec.zookeeper.provided.persistence.size` | `string` |  |  |  |
 | `spec.zookeeper.provided.persistence.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
-| `spec.zookeeper.provided.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.zookeeper.provided.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.zookeeper.provided.chroot` | `string` |  | `/` |  |
 | `spec.zookeeper.external` | `KubernetesSolrExternalZookeeper` |  |  |  |
 | `spec.zookeeper.external.connectionString` | `string` | yes |  |  |
@@ -181,7 +181,7 @@ spec:
 | `spec.solrOpts` | `string` |  |  |  |
 | `spec.logLevel` | `string` |  | `INFO` |  |
 | `spec.gcTune` | `string` |  |  |  |
-| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.security` | `KubernetesSolrSecurity` |  |  |  |
 | `spec.security.authenticationType` | `string` |  |  |  |
 | `spec.security.basicAuthSecret` | `string \| valueFrom` |  |  | KubernetesSecret (`status.outputs.secret_name`) |
@@ -247,7 +247,7 @@ spec:
 | `spec.external.hideNodes` | `bool` |  |  |  |
 | `spec.podPort` | `int32` |  | `8983` |  |
 | `spec.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 
 ## Field Details
 
@@ -350,12 +350,12 @@ name or a reference to a KubernetesStorageClass resource. Empty
 
 ### spec.zookeeper.provided.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 ZooKeeper container resources. Empty = zookeeper-operator
 defaults.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.zookeeper.provided.chroot
 
@@ -478,12 +478,12 @@ GC tuning flags exported via GC_TUNE, e.g.
 
 ### spec.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Solr node container resources. Empty = no requests/limits (set
 them for any real deployment; pair memory with `java_mem`).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.security
 
@@ -1011,11 +1011,13 @@ Node selector for Solr pods.
 
 ### spec.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for Solr pods.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ## Outputs
 

@@ -145,7 +145,7 @@ spec:
 | `spec.autoscaling.maxReplicas` | `int32` |  | `11` |  |
 | `spec.autoscaling.targetCpuUtilizationPercent` | `int32` |  | `50` |  |
 | `spec.autoscaling.targetMemoryUtilizationPercent` | `int32` |  | `50` |  |
-| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.service` | `KubernetesIngressNginxService` |  |  |  |
 | `spec.service.type` | `enum` |  | `load_balancer` |  |
 | `spec.service.annotations` | `map<string, string>` |  |  |  |
@@ -171,7 +171,7 @@ spec:
 | `spec.defaultBackend.enabled` | `bool` |  |  |  |
 | `spec.defaultBackend.replicas` | `int32` |  | `1` |  |
 | `spec.defaultBackend.image` | `string` |  |  |  |
-| `spec.defaultBackend.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.defaultBackend.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.admissionWebhooks` | `KubernetesIngressNginxAdmissionWebhooks` |  |  |  |
 | `spec.admissionWebhooks.enabled` | `bool` |  | `true` |  |
 | `spec.admissionWebhooks.failurePolicy` | `enum` |  | `fail` |  |
@@ -184,7 +184,7 @@ spec:
 | `spec.tcpServices` | `map<string, string>` |  |  |  |
 | `spec.udpServices` | `map<string, string>` |  |  |  |
 | `spec.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.priorityClassName` | `string` |  |  |  |
 | `spec.imageRegistry` | `string` |  |  |  |
 | `spec.helmValues` | `string` |  |  |  |
@@ -343,14 +343,15 @@ Target average memory utilization percentage. Chart default: 50.
 
 ### spec.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-Controller container CPU/memory requests and limits. Chart default:
+Controller container requests and limits: cpu, memory, or any
+resource Kubernetes takes (e.g. ephemeral-storage). Chart default:
 requests cpu=100m memory=90Mi, no limits (upstream recommends leaving
 CPU unlimited — throttling an entry point converts load spikes into
 cluster-wide latency).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.service
 
@@ -613,11 +614,12 @@ Empty = the chart's registry.k8s.io/defaultbackend-amd64 image.
 
 ### spec.defaultBackend.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-Default backend container CPU/memory requests and limits.
+Default backend container requests and limits: cpu, memory, or any
+resource Kubernetes takes (e.g. ephemeral-storage).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.admissionWebhooks
 
@@ -728,12 +730,14 @@ Node selector for controller pods. Chart default:
 
 ### spec.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for controller pods (e.g. a dedicated ingress node pool's
 taint).
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.priorityClassName
 

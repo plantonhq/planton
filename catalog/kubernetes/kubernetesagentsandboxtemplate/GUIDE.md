@@ -41,11 +41,13 @@ Open them only for what products genuinely pass per sandbox, and size the pool f
 
 ## Changing a template
 
-The controller compares each warm pool member's blueprint with the template's. A change to the pod template, the volume claim templates or `service` makes members stale, and the pool replaces them by its update strategy: at once with `Recreate`, or as members are claimed with `OnReplenish`. Sandboxes already claimed keep running what they started with. Network policy changes apply to every sandbox immediately, claimed or not.
+The controller compares each warm pool member's blueprint with the template's. A change to the pod template, the volume claim templates, `service` or the failed-pod policy makes members stale, and the pool replaces them by its update strategy: at once with `Recreate`, or as members are claimed with `OnReplenish`. With `Recreate`, a change to only the pod's labels and annotations reaches unclaimed members in place, without restarting their pods. Sandboxes already claimed keep running what they started with. Network policy changes apply to every sandbox immediately, claimed or not.
+
+`persistentVolumeClaimRetentionPolicy` reaches a sandbox when a claim takes it: a waiting member carries none, so the volumes of a member the pool removes are always deleted, and a claimed sandbox keeps the policy it was handed even if the template changes later.
 
 ## Parity accounting
 
-Built for 100% parity with the upstream SandboxTemplate (`extensions.agents.x-k8s.io/v1beta1`) at agent-sandbox v1.0.7. Every key of its served schema is modeled under the same name, and the mirror test holds the spec to the pinned definition in both directions.
+Built for 100% parity with the upstream SandboxTemplate (`extensions.agents.x-k8s.io/v1beta1`) at agent-sandbox v1.0.15. Every key of its served schema is modeled under the same name, and the mirror test holds the spec to the pinned definition in both directions.
 
 | Upstream field | Spec field |
 |----------------|------------|
@@ -57,6 +59,8 @@ Built for 100% parity with the upstream SandboxTemplate (`extensions.agents.x-k8
 | `spec.networkPolicyManagement` | `networkPolicyManagement` |
 | `spec.envVarsInjectionPolicy` | `envVarsInjectionPolicy` |
 | `spec.volumeClaimTemplatesPolicy` | `volumeClaimTemplatesPolicy` |
+| `spec.persistentVolumeClaimRetentionPolicy.whenDeleted` | `persistentVolumeClaimRetentionPolicy.whenDeleted` |
+| `spec.failedPodPolicy` | `failedPodPolicy` |
 
 ### What the spec adds beyond upstream's schema
 
@@ -64,7 +68,7 @@ Each addition is a rule the cluster enforces later, moved earlier:
 
 - **The pod's rules**: closed sets, quantity grammar, number-or-name ports, one source per volume and handler, selector operator value counts (see the KubernetesAgentSandbox guide).
 - **Network rules**: protocols as a closed set, ports bounded, an IP block standing alone in its peer, an end port only with a numeric port and never below it (the API server refuses each when it applies the policy).
-- **A name on every volume claim template**, as a DNS label, unique within the template.
+- **A name on every volume claim template**, as a DNS label, unique within the template, and at most 128 templates (upstream's own rules, checked before the apply).
 - **References** for the Secrets, ConfigMaps, ServiceAccount, PriorityClass, PersistentVolumeClaims and StorageClasses the pod names.
 
 ### Not modeled

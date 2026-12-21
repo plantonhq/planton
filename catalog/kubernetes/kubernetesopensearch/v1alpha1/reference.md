@@ -237,7 +237,7 @@ spec:
 | `spec.nodePools[].name` | `string` | yes |  |  |
 | `spec.nodePools[].replicas` | `int32` | yes |  |  |
 | `spec.nodePools[].roles` | `[]string` | yes |  |  |
-| `spec.nodePools[].resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.nodePools[].resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.nodePools[].jvm` | `string` |  |  |  |
 | `spec.nodePools[].diskSize` | `string` |  |  |  |
 | `spec.nodePools[].persistence` | `KubernetesOpenSearchPersistence` |  |  |  |
@@ -247,7 +247,7 @@ spec:
 | `spec.nodePools[].persistence.emptyDir.sizeLimit` | `string` |  |  |  |
 | `spec.nodePools[].additionalConfig` | `map<string, string>` |  |  |  |
 | `spec.nodePools[].nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.nodePools[].tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.nodePools[].tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.nodePools[].pdb` | `KubernetesOpenSearchPdb` |  |  |  |
 | `spec.nodePools[].pdb.enable` | `bool` |  |  |  |
 | `spec.nodePools[].pdb.minAvailable` | `string` |  |  |  |
@@ -258,7 +258,7 @@ spec:
 | `spec.drainDataNodes` | `bool` |  |  |  |
 | `spec.pluginsList` | `[]string` |  |  |  |
 | `spec.bootstrap` | `KubernetesOpenSearchBootstrap` |  |  |  |
-| `spec.bootstrap.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.bootstrap.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.bootstrap.jvm` | `string` |  |  |  |
 | `spec.bootstrap.additionalConfig` | `map<string, string>` |  |  |  |
 | `spec.security` | `KubernetesOpenSearchSecurity` |  |  |  |
@@ -280,7 +280,7 @@ spec:
 | `spec.dashboards.enabled` | `bool` |  |  |  |
 | `spec.dashboards.replicas` | `int32` |  | `1` |  |
 | `spec.dashboards.version` | `string` |  |  |  |
-| `spec.dashboards.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.dashboards.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.dashboards.tls` | `KubernetesOpenSearchDashboardsTls` |  |  |  |
 | `spec.dashboards.tls.enable` | `bool` |  |  |  |
 | `spec.dashboards.tls.generate` | `bool` |  | `true` |  |
@@ -411,13 +411,13 @@ cluster_manager and one carrying data (one pool can carry both).
 
 ### spec.nodePools[].resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Node container resources. Empty = operator defaults. Size memory
 together with `jvm` — the JVM heap should be about half the
 container memory.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.nodePools[].jvm
 
@@ -487,11 +487,13 @@ Node selector for the pool's pods.
 
 ### spec.nodePools[].tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the pool's pods.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.nodePools[].pdb
 
@@ -583,11 +585,11 @@ Rarely needed — the defaults serve.
 
 ### spec.bootstrap.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Bootstrap container resources. Empty = operator defaults.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.bootstrap.jvm
 
@@ -778,11 +780,11 @@ aligned — Dashboards refuses mismatched clusters).
 
 ### spec.dashboards.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Dashboards container resources. Empty = operator defaults.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.dashboards.tls
 

@@ -104,15 +104,16 @@ type KubernetesKarapaceSpec struct {
 	// Override for air-gapped registries or version pinning.
 	Image string `protobuf:"bytes,11,opt,name=image,proto3" json:"image,omitempty"`
 	// *
-	// CPU/memory for each registry pod. Karapace is deliberately
-	// lightweight — modest requests go far.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,12,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resource requests and limits for each registry pod: cpu, memory,
+	// or any resource Kubernetes takes (e.g. ephemeral-storage).
+	// Karapace is deliberately lightweight — modest requests go far.
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,12,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Node selector for the registry pods.
 	NodeSelector map[string]string `protobuf:"bytes,13,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the registry pods.
-	Tolerations   []*kubernetes.WorkloadToleration `protobuf:"bytes,14,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations   []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,14,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -224,7 +225,7 @@ func (x *KubernetesKarapaceSpec) GetImage() string {
 	return ""
 }
 
-func (x *KubernetesKarapaceSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesKarapaceSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -238,7 +239,7 @@ func (x *KubernetesKarapaceSpec) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesKarapaceSpec) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesKarapaceSpec) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -698,8 +699,9 @@ type KubernetesKarapaceRestProxy struct {
 	// HTTP port the proxy serves on.
 	Port *int32 `protobuf:"varint,3,opt,name=port,proto3,oneof" json:"port,omitempty"`
 	// *
-	// CPU/memory for the proxy pods.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resource requests and limits for the proxy pods: cpu, memory, or
+	// any resource Kubernetes takes (e.g. ephemeral-storage).
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -755,7 +757,7 @@ func (x *KubernetesKarapaceRestProxy) GetPort() int32 {
 	return 0
 }
 
-func (x *KubernetesKarapaceRestProxy) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesKarapaceRestProxy) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1030,7 +1032,7 @@ var File_catalog_kubernetes_kuberneteskarapace_v1alpha1_spec_proto protoreflect.
 
 const file_catalog_kubernetes_kuberneteskarapace_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"9catalog/kubernetes/kuberneteskarapace/v1alpha1/spec.proto\x122dev.planton.kubernetes.kuberneteskarapace.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xa0\v\n" +
+	"9catalog/kubernetes/kuberneteskarapace/v1alpha1/spec.proto\x122dev.planton.kubernetes.kuberneteskarapace.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xc0\v\n" +
 	"\x16KubernetesKarapaceSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12-\n" +
@@ -1046,10 +1048,10 @@ const file_catalog_kubernetes_kuberneteskarapace_v1alpha1_spec_proto_rawDesc = "
 	"\tlog_level\x18\n" +
 	" \x01(\tB\x94\x01\xbaH\x88\x01\xba\x01\x84\x01\n" +
 	"\x13spec.log_level_enum\x120log_level must be DEBUG, INFO, WARNING, or ERROR\x1a;this == '' || this in ['DEBUG', 'INFO', 'WARNING', 'ERROR']\x8a\xa6\x1d\x04INFOH\x02R\blogLevel\x88\x01\x01\x12\x14\n" +
-	"\x05image\x18\v \x01(\tR\x05image\x12H\n" +
-	"\tresources\x18\f \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12\x81\x01\n" +
-	"\rnode_selector\x18\r \x03(\v2\\.dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceSpec.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x0e \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x1a?\n" +
+	"\x05image\x18\v \x01(\tR\x05image\x12]\n" +
+	"\tresources\x18\f \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12\x81\x01\n" +
+	"\rnode_selector\x18\r \x03(\v2\\.dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceSpec.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x0e \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\v\n" +
@@ -1102,12 +1104,12 @@ const file_catalog_kubernetes_kuberneteskarapace_v1alpha1_spec_proto_rawDesc = "
 	"\v_topic_nameB\x15\n" +
 	"\x13_replication_factorB\x10\n" +
 	"\x0e_compatibilityB\x1b\n" +
-	"\x19_master_election_strategy\"\xf4\x01\n" +
+	"\x19_master_election_strategy\"\x89\x02\n" +
 	"\x1bKubernetesKarapaceRestProxy\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12-\n" +
 	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12,\n" +
-	"\x04port\x18\x03 \x01(\x05B\x13\xbaH\b\x1a\x06\x18\xff\xff\x03(\x01\x8a\xa6\x1d\x048082H\x01R\x04port\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x04 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\v\n" +
+	"\x04port\x18\x03 \x01(\x05B\x13\xbaH\b\x1a\x06\x18\xff\xff\x03(\x01\x8a\xa6\x1d\x048082H\x01R\x04port\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x04 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\v\n" +
 	"\t_replicasB\a\n" +
 	"\x05_port\"\x8d\x02\n" +
 	"\x1bKubernetesKarapaceServerTls\x12~\n" +
@@ -1147,21 +1149,21 @@ func file_catalog_kubernetes_kuberneteskarapace_v1alpha1_spec_proto_rawDescGZIP(
 
 var file_catalog_kubernetes_kuberneteskarapace_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_catalog_kubernetes_kuberneteskarapace_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesKarapaceSpec)(nil),               // 0: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceSpec
-	(*KubernetesKarapaceKafka)(nil),              // 1: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceKafka
-	(*KubernetesKarapaceKafkaTls)(nil),           // 2: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceKafkaTls
-	(*KubernetesKarapaceKafkaSasl)(nil),          // 3: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceKafkaSasl
-	(*KubernetesKarapacePasswordSecret)(nil),     // 4: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapacePasswordSecret
-	(*KubernetesKarapaceRegistry)(nil),           // 5: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceRegistry
-	(*KubernetesKarapaceRestProxy)(nil),          // 6: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceRestProxy
-	(*KubernetesKarapaceServerTls)(nil),          // 7: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceServerTls
-	(*KubernetesKarapaceHttpAuthentication)(nil), // 8: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceHttpAuthentication
-	(*KubernetesKarapaceBasicAuth)(nil),          // 9: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceBasicAuth
-	(*KubernetesKarapaceOidc)(nil),               // 10: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceOidc
-	nil,                                          // 11: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceSpec.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),                  // 12: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),        // 13: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),        // 14: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesKarapaceSpec)(nil),                             // 0: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceSpec
+	(*KubernetesKarapaceKafka)(nil),                            // 1: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceKafka
+	(*KubernetesKarapaceKafkaTls)(nil),                         // 2: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceKafkaTls
+	(*KubernetesKarapaceKafkaSasl)(nil),                        // 3: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceKafkaSasl
+	(*KubernetesKarapacePasswordSecret)(nil),                   // 4: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapacePasswordSecret
+	(*KubernetesKarapaceRegistry)(nil),                         // 5: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceRegistry
+	(*KubernetesKarapaceRestProxy)(nil),                        // 6: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceRestProxy
+	(*KubernetesKarapaceServerTls)(nil),                        // 7: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceServerTls
+	(*KubernetesKarapaceHttpAuthentication)(nil),               // 8: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceHttpAuthentication
+	(*KubernetesKarapaceBasicAuth)(nil),                        // 9: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceBasicAuth
+	(*KubernetesKarapaceOidc)(nil),                             // 10: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceOidc
+	nil,                                                        // 11: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceSpec.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),                                // 12: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 13: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 14: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kuberneteskarapace_v1alpha1_spec_proto_depIdxs = []int32{
 	12, // 0: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -1170,9 +1172,9 @@ var file_catalog_kubernetes_kuberneteskarapace_v1alpha1_spec_proto_depIdxs = []i
 	6,  // 3: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceSpec.rest_proxy:type_name -> dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceRestProxy
 	7,  // 4: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceSpec.server_tls:type_name -> dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceServerTls
 	8,  // 5: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceSpec.http_authentication:type_name -> dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceHttpAuthentication
-	13, // 6: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	13, // 6: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	11, // 7: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceSpec.node_selector:type_name -> dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceSpec.NodeSelectorEntry
-	14, // 8: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceSpec.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	14, // 8: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceSpec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	12, // 9: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceKafka.bootstrap_servers:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	2,  // 10: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceKafka.tls:type_name -> dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceKafkaTls
 	3,  // 11: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceKafka.sasl:type_name -> dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceKafkaSasl
@@ -1180,7 +1182,7 @@ var file_catalog_kubernetes_kuberneteskarapace_v1alpha1_spec_proto_depIdxs = []i
 	12, // 13: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceKafkaTls.client_cert_secret_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	4,  // 14: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceKafkaSasl.password_secret:type_name -> dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapacePasswordSecret
 	12, // 15: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapacePasswordSecret.secret_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	13, // 16: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceRestProxy.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	13, // 16: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceRestProxy.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	12, // 17: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceServerTls.secret_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	9,  // 18: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceHttpAuthentication.basic:type_name -> dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceBasicAuth
 	10, // 19: dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceHttpAuthentication.oidc:type_name -> dev.planton.kubernetes.kuberneteskarapace.v1alpha1.KubernetesKarapaceOidc

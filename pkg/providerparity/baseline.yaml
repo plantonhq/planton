@@ -265,4 +265,3 @@ entries:
   - resource:google_resource_manager_capability_config
   - resource:google_vertex_ai_online_evaluator
   - resource:google_vertex_ai_semantic_governance_policy
-  - type:ContainerResources

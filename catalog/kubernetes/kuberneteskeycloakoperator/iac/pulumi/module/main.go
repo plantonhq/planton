@@ -65,9 +65,13 @@ func Resources(ctx *pulumi.Context, iacInput *kuberneteskeycloakoperatorv1alpha1
 		return errors.Wrap(err, "failed to fetch the keycloak-operator release manifests")
 	}
 
+	patchDeployment, err := deploymentTransformation(locals.Spec)
+	if err != nil {
+		return errors.Wrap(err, "render the operator Deployment patch")
+	}
 	transformations := []pulumiyaml.Transformation{
 		namespaceTransformation(locals.Namespace),
-		deploymentTransformation(locals.Spec),
+		patchDeployment,
 	}
 
 	// The module-authored Namespace document (the bundle ships none) —

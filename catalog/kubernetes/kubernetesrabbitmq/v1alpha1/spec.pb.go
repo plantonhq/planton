@@ -232,13 +232,14 @@ type KubernetesRabbitMqSpec struct {
 	// restart. Throwaway dev/test clusters only.
 	Ephemeral bool `protobuf:"varint,9,opt,name=ephemeral,proto3" json:"ephemeral,omitempty"`
 	// *
-	// CPU and memory for each RabbitMQ node container. Empty = the
+	// Resources for each RabbitMQ node container: cpu, memory, or any other
+	// resource Kubernetes takes (ephemeral-storage). Empty = the
 	// operator defaults (requests 1 CPU / 2Gi, limits 2 CPU / 2Gi).
 	// KNOW THIS: RabbitMQ derives its memory high watermark from the
 	// container memory LIMIT — always set requests and limits to the
 	// SAME memory value, or the broker's flow control triggers at the
 	// wrong threshold.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,10,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,10,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// RabbitMQ server configuration — plugins, rabbitmq.conf /
 	// advanced.config / rabbitmq-env.conf additions.
@@ -249,7 +250,7 @@ type KubernetesRabbitMqSpec struct {
 	Tls *KubernetesRabbitMqTls `protobuf:"bytes,12,opt,name=tls,proto3" json:"tls,omitempty"`
 	// *
 	// Tolerations for every RabbitMQ node pod.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,13,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,13,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Never schedule two RabbitMQ nodes on the same Kubernetes node
 	// (rendered as REQUIRED pod anti-affinity on the cluster's own
@@ -386,7 +387,7 @@ func (x *KubernetesRabbitMqSpec) GetEphemeral() bool {
 	return false
 }
 
-func (x *KubernetesRabbitMqSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesRabbitMqSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -407,7 +408,7 @@ func (x *KubernetesRabbitMqSpec) GetTls() *KubernetesRabbitMqTls {
 	return nil
 }
 
-func (x *KubernetesRabbitMqSpec) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesRabbitMqSpec) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -913,7 +914,7 @@ var File_catalog_kubernetes_kubernetesrabbitmq_v1alpha1_spec_proto protoreflect.
 
 const file_catalog_kubernetes_kubernetesrabbitmq_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"9catalog/kubernetes/kubernetesrabbitmq/v1alpha1/spec.proto\x122dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xd3\x10\n" +
+	"9catalog/kubernetes/kubernetesrabbitmq/v1alpha1/spec.proto\x122dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xf3\x10\n" +
 	"\x16KubernetesRabbitMqSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12-\n" +
@@ -923,12 +924,12 @@ const file_catalog_kubernetes_kubernetesrabbitmq_v1alpha1_spec_proto_rawDesc = "
 	"\aservice\x18\x06 \x01(\v2M.dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1.KubernetesRabbitMqServiceR\aservice\x12`\n" +
 	"\tdisk_size\x18\a \x01(\tB>\xbaH3r12/^\\d+(\\.\\d+)?\\s?(Ki|Mi|Gi|Ti|Pi|Ei|K|M|G|T|P|E)$\x8a\xa6\x1d\x0410GiH\x01R\bdiskSize\x88\x01\x01\x12\x83\x01\n" +
 	"\rstorage_class\x18\b \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB*\x88\xd4a\xb0\x1f\x92\xd4a!status.outputs.storage_class_nameR\fstorageClass\x12\x1c\n" +
-	"\tephemeral\x18\t \x01(\bR\tephemeral\x12H\n" +
+	"\tephemeral\x18\t \x01(\bR\tephemeral\x12]\n" +
 	"\tresources\x18\n" +
-	" \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12y\n" +
+	" \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12y\n" +
 	"\rconfiguration\x18\v \x01(\v2S.dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1.KubernetesRabbitMqConfigurationR\rconfiguration\x12[\n" +
-	"\x03tls\x18\f \x01(\v2I.dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1.KubernetesRabbitMqTlsR\x03tls\x12L\n" +
-	"\vtolerations\x18\r \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12.\n" +
+	"\x03tls\x18\f \x01(\v2I.dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1.KubernetesRabbitMqTlsR\x03tls\x12W\n" +
+	"\vtolerations\x18\r \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12.\n" +
 	"\x13spread_across_nodes\x18\x0e \x01(\bR\x11spreadAcrossNodes\x12_\n" +
 	" termination_grace_period_seconds\x18\x0f \x01(\x03B\x11\xbaH\x04\"\x02(\x00\x8a\xa6\x1d\x06604800H\x02R\x1dterminationGracePeriodSeconds\x88\x01\x01\x12B\n" +
 	"\x13delay_start_seconds\x18\x10 \x01(\x05B\r\xbaH\x04\x1a\x02(\x00\x8a\xa6\x1d\x0230H\x03R\x11delayStartSeconds\x88\x01\x01\x123\n" +
@@ -1022,18 +1023,18 @@ var file_catalog_kubernetes_kubernetesrabbitmq_v1alpha1_spec_proto_goTypes = []a
 	nil,                                           // 11: dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1.KubernetesRabbitMqVaultBackend.AnnotationsEntry
 	(*v1.StringValueOrRef)(nil),                   // 12: dev.planton.shared.foreignkey.v1.StringValueOrRef
 	(*kubernetes.ContainerImage)(nil),             // 13: dev.planton.kubernetes.ContainerImage
-	(*kubernetes.ContainerResources)(nil),         // 14: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),         // 15: dev.planton.kubernetes.WorkloadToleration
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 14: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 15: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesrabbitmq_v1alpha1_spec_proto_depIdxs = []int32{
 	12, // 0: dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1.KubernetesRabbitMqSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	13, // 1: dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1.KubernetesRabbitMqSpec.image:type_name -> dev.planton.kubernetes.ContainerImage
 	3,  // 2: dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1.KubernetesRabbitMqSpec.service:type_name -> dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1.KubernetesRabbitMqService
 	12, // 3: dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1.KubernetesRabbitMqSpec.storage_class:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	14, // 4: dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1.KubernetesRabbitMqSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	14, // 4: dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1.KubernetesRabbitMqSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	4,  // 5: dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1.KubernetesRabbitMqSpec.configuration:type_name -> dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1.KubernetesRabbitMqConfiguration
 	5,  // 6: dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1.KubernetesRabbitMqSpec.tls:type_name -> dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1.KubernetesRabbitMqTls
-	15, // 7: dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1.KubernetesRabbitMqSpec.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	15, // 7: dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1.KubernetesRabbitMqSpec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	6,  // 8: dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1.KubernetesRabbitMqSpec.secret_backend:type_name -> dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1.KubernetesRabbitMqSecretBackend
 	8,  // 9: dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1.KubernetesRabbitMqSpec.node_selector:type_name -> dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1.KubernetesRabbitMqSpec.NodeSelectorEntry
 	0,  // 10: dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1.KubernetesRabbitMqService.type:type_name -> dev.planton.kubernetes.kubernetesrabbitmq.v1alpha1.KubernetesRabbitMqService.ServiceType

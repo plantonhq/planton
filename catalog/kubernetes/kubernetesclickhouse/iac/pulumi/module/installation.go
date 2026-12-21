@@ -1,8 +1,9 @@
 package module
 
 import (
-	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
+	"github.com/pkg/errors"
 	kubernetesclickhousev1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesclickhouse/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	clickhousev1 "github.com/plantonhq/planton/pkg/kubernetes/kubernetestypes/altinityoperator/kubernetes/clickhouse/v1"
 	kubernetescorev1 "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/core/v1"
 	kubernetesmeta "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/meta/v1"
@@ -19,9 +20,13 @@ func installation(ctx *pulumi.Context, locals *Locals,
 	createdAuthSecret *kubernetescorev1.Secret,
 	dependencies []pulumi.ResourceOption,
 ) (pulumi.Resource, error) {
+	templates, err := buildTemplates(locals)
+	if err != nil {
+		return nil, err
+	}
 	chiSpec := clickhousev1.ClickHouseInstallationSpecArgs{
 		Configuration: buildConfiguration(locals, createdAuthSecret),
-		Templates:     buildTemplates(locals),
+		Templates:     templates,
 	}
 
 	if defaults := buildDefaults(locals); defaults != nil {
@@ -234,12 +239,16 @@ func buildDefaults(locals *Locals) clickhousev1.ClickHouseInstallationSpecDefaul
 
 // buildTemplates renders the pod, volume-claim and (conditionally) service
 // templates every host StatefulSet is stamped from.
-func buildTemplates(locals *Locals) clickhousev1.ClickHouseInstallationSpecTemplatesArgs {
+func buildTemplates(locals *Locals) (clickhousev1.ClickHouseInstallationSpecTemplatesArgs, error) {
 	spec := locals.Spec
 
+	serverPodTemplate, err := buildServerPodTemplate(locals)
+	if err != nil {
+		return clickhousev1.ClickHouseInstallationSpecTemplatesArgs{}, err
+	}
 	templates := clickhousev1.ClickHouseInstallationSpecTemplatesArgs{
 		PodTemplates: clickhousev1.ClickHouseInstallationSpecTemplatesPodTemplatesArray{
-			buildServerPodTemplate(locals),
+			serverPodTemplate,
 		},
 		VolumeClaimTemplates: buildVolumeClaimTemplates(spec),
 	}
@@ -274,22 +283,26 @@ func buildTemplates(locals *Locals) clickhousev1.ClickHouseInstallationSpecTempl
 		}
 	}
 
-	return templates
+	return templates, nil
 }
 
 // buildServerPodTemplate renders the "server" pod template: the clickhouse
 // container (resolved image, resources) plus placement — nodeSelector,
 // tolerations, imagePullSecrets, and the ShardAntiAffinity distribution
 // when spread_replicas_across_nodes.
-func buildServerPodTemplate(locals *Locals) clickhousev1.ClickHouseInstallationSpecTemplatesPodTemplatesArgs {
+func buildServerPodTemplate(locals *Locals) (clickhousev1.ClickHouseInstallationSpecTemplatesPodTemplatesArgs, error) {
 	spec := locals.Spec
 
 	container := pulumi.Map{
 		"name":  pulumi.String("clickhouse"),
 		"image": pulumi.String(locals.Image),
 	}
-	if resources := containerResourcesMap(spec.GetResources()); resources != nil {
-		container["resources"] = resources
+	resources, err := specprojection.KubernetesValue(spec.GetResources())
+	if err != nil {
+		return clickhousev1.ClickHouseInstallationSpecTemplatesPodTemplatesArgs{}, errors.Wrap(err, "render resources")
+	}
+	if resources != nil {
+		container["resources"] = pulumi.ToMap(resources)
 	}
 
 	podSpec := pulumi.Map{
@@ -298,8 +311,12 @@ func buildServerPodTemplate(locals *Locals) clickhousev1.ClickHouseInstallationS
 	if len(spec.GetNodeSelector()) > 0 {
 		podSpec["nodeSelector"] = stringValueMap(spec.GetNodeSelector())
 	}
-	if tolerations := tolerationsArray(spec.GetTolerations()); tolerations != nil {
-		podSpec["tolerations"] = tolerations
+	tolerations, err := specprojection.KubernetesValues(spec.GetTolerations())
+	if err != nil {
+		return clickhousev1.ClickHouseInstallationSpecTemplatesPodTemplatesArgs{}, errors.Wrap(err, "render tolerations")
+	}
+	if len(tolerations) > 0 {
+		podSpec["tolerations"] = pulumi.ToArray(tolerations)
 	}
 	if len(spec.GetImagePullSecrets()) > 0 {
 		pullSecrets := pulumi.Array{}
@@ -320,7 +337,7 @@ func buildServerPodTemplate(locals *Locals) clickhousev1.ClickHouseInstallationS
 			},
 		}
 	}
-	return podTemplate
+	return podTemplate, nil
 }
 
 // buildVolumeClaimTemplates renders "data" (always) and "logs" (only when
@@ -356,71 +373,6 @@ func pvcSpecMap(size string, storageClass string) pulumi.Map {
 		pvcSpec["storageClassName"] = pulumi.String(storageClass)
 	}
 	return pvcSpec
-}
-
-// containerResourcesMap translates the shared ContainerResources into the
-// pod-spec requests/limits shape; nil when nothing is declared so the
-// container omits the block entirely.
-func containerResourcesMap(resources *kubernetesprovider.ContainerResources) pulumi.Map {
-	if resources == nil {
-		return nil
-	}
-
-	out := pulumi.Map{}
-	if requests := quantityMap(resources.GetRequests().GetCpu(), resources.GetRequests().GetMemory()); requests != nil {
-		out["requests"] = requests
-	}
-	if limits := quantityMap(resources.GetLimits().GetCpu(), resources.GetLimits().GetMemory()); limits != nil {
-		out["limits"] = limits
-	}
-	if len(out) == 0 {
-		return nil
-	}
-	return out
-}
-
-func quantityMap(cpu string, memory string) pulumi.Map {
-	quantities := pulumi.Map{}
-	if cpu != "" {
-		quantities["cpu"] = pulumi.String(cpu)
-	}
-	if memory != "" {
-		quantities["memory"] = pulumi.String(memory)
-	}
-	if len(quantities) == 0 {
-		return nil
-	}
-	return quantities
-}
-
-// tolerationsArray renders the shared WorkloadToleration list into the
-// pod-spec shape; nil when the list is empty.
-func tolerationsArray(tolerations []*kubernetesprovider.WorkloadToleration) pulumi.Array {
-	if len(tolerations) == 0 {
-		return nil
-	}
-
-	out := pulumi.Array{}
-	for _, toleration := range tolerations {
-		entry := pulumi.Map{}
-		if toleration.GetKey() != "" {
-			entry["key"] = pulumi.String(toleration.GetKey())
-		}
-		if toleration.GetOperator() != "" {
-			entry["operator"] = pulumi.String(toleration.GetOperator())
-		}
-		if toleration.GetValue() != "" {
-			entry["value"] = pulumi.String(toleration.GetValue())
-		}
-		if toleration.GetEffect() != "" {
-			entry["effect"] = pulumi.String(toleration.GetEffect())
-		}
-		if toleration.TolerationSeconds != nil {
-			entry["tolerationSeconds"] = pulumi.Int(int(toleration.GetTolerationSeconds()))
-		}
-		out = append(out, entry)
-	}
-	return out
 }
 
 // stringValueMap lifts a proto string map into an untyped pulumi map (the

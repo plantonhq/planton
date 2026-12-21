@@ -58,8 +58,8 @@ Every upstream definition measured, at the exact release it was taken from:
 
 | Source | Upstream | Version | Kinds measured against it |
 |---|---|---|---|
-| Release manifests | `https://github.com/kubernetes-sigs/agent-sandbox/releases/download/{{version}}/sandbox-with-extensions.yaml` | `v1.0.7` | 3 |
-| Release manifests | `https://github.com/kubernetes-sigs/agent-sandbox/releases/download/{{version}}/sandbox.yaml` | `v1.0.7` | 1 |
+| Release manifests | `https://github.com/kubernetes-sigs/agent-sandbox/releases/download/{{version}}/sandbox-with-extensions.yaml` | `v1.0.15` | 3 |
+| Release manifests | `https://github.com/kubernetes-sigs/agent-sandbox/releases/download/{{version}}/sandbox.yaml` | `v1.0.15` | 1 |
 | Release manifests | `https://github.com/kubernetes-sigs/gateway-api/releases/download/{{version}}/standard-install.yaml` | `v1.6.1` | 10 |
 | Release manifests | `https://raw.githubusercontent.com/agent-substrate/substrate/{{version}}/manifests/ate-install/generated/ate.dev_csidriverconfigs.yaml` | `v1.0.1` | 1 |
 | Release manifests | `https://raw.githubusercontent.com/agent-substrate/substrate/{{version}}/manifests/ate-install/generated/ate.dev_sandboxconfigs.yaml` | `v1.0.1` | 1 |
@@ -134,10 +134,10 @@ The Kubernetes API release is the newest one every stored custom resource that e
 
 | Kind | Measured against | Upstream settings | Matched | Mapped | Module-owned | Excluded | Delegated | Unaccounted | Uncovered spec fields | Accounted | Proven |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| KubernetesAgentSandbox | `sandbox.yaml@v1.0.7` | 851 | 851 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| KubernetesAgentSandboxClaim | `sandbox-with-extensions.yaml@v1.0.7` | 30 | 30 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| KubernetesAgentSandboxTemplate | `sandbox-with-extensions.yaml@v1.0.7` | 877 | 877 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| KubernetesAgentSandboxWarmPool | `sandbox-with-extensions.yaml@v1.0.7` | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| KubernetesAgentSandbox | `sandbox.yaml@v1.0.15` | 853 | 853 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| KubernetesAgentSandboxClaim | `sandbox-with-extensions.yaml@v1.0.15` | 30 | 30 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| KubernetesAgentSandboxTemplate | `sandbox-with-extensions.yaml@v1.0.15` | 879 | 879 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| KubernetesAgentSandboxWarmPool | `sandbox-with-extensions.yaml@v1.0.15` | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | KubernetesAgentSubstrateCsiDriverConfig | `ate.dev_csidriverconfigs.yaml@v1.0.1` | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | KubernetesAgentSubstrateSandboxConfig | `ate.dev_sandboxconfigs.yaml@v1.0.1` | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | KubernetesAgentSubstrateWorkerPool | `ate.dev_workerpools.yaml@v1.0.1` | 31 | 31 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
@@ -187,7 +187,7 @@ The Kubernetes API release is the newest one every stored custom resource that e
 | KubernetesKubePrometheusStack | `kube-prometheus-stack@91.8.2` | 1414 | 3 | 0 | 0 | 0 | 0 | 1411 | 132 | ❌ | ✅ pulumi, terraform |
 | KubernetesKubeRayOperator | `kuberay-operator@1.6.2` | 60 | 3 | 0 | 0 | 0 | 2 | 55 | 9 | ❌ | ✅ pulumi, terraform |
 | KubernetesKyverno | `kyverno@3.8.2` | 744 | 18 | 0 | 0 | 0 | 9 | 717 | 51 | ❌ | ✅ pulumi, terraform |
-| KubernetesLangfuse | `langfuse@2.1.5` | 412 | 10 | 0 | 0 | 0 | 0 | 402 | 748 | ❌ | ✅ pulumi, terraform |
+| KubernetesLangfuse | `langfuse@2.1.5` | 412 | 10 | 0 | 0 | 0 | 0 | 402 | 744 | ❌ | ✅ pulumi, terraform |
 | KubernetesListenerSet | `standard-install.yaml@v1.6.1` | 21 | 21 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | KubernetesLocust | `locust@0.35.0` | 112 | 6 | 0 | 0 | 0 | 1 | 105 | 50 | ❌ | ✅ pulumi, terraform |
 | KubernetesLoki | `loki@18.5.4` | 1908 | 4 | 0 | 0 | 0 | 1 | 1903 | 71 | ❌ | ✅ pulumi, terraform |
@@ -241,11 +241,10 @@ once, against the API Kubernetes publishes, instead of in every kind. A type
 that holds another delegates that field to it. Every kind using a type
 with gaps shares them, and is not accounted until the type is.
 
-**97 of 98 shared types at total accounting.**
+**96 of 96 shared types at total accounting.**
 
 | Type | Kubernetes type | Kubernetes settings | Matched | Mapped | Delegated | Unaccounted | Uncovered fields | Accounted |
 |---|---|---|---|---|---|---|---|---|
-| ContainerResources | `io.k8s.api.core.v1.ResourceRequirements` | 4 | 0 | 0 | 0 | 4 | 4 | ❌ |
 | KubernetesCoreV1ApiAWSElasticBlockStoreVolumeSource | `io.k8s.api.core.v1.AWSElasticBlockStoreVolumeSource` | 4 | 4 | 0 | 0 | 0 | 0 | ✅ |
 | KubernetesCoreV1ApiAffinity | `io.k8s.api.core.v1.Affinity` | 63 | 0 | 0 | 63 | 0 | 0 | ✅ |
 | KubernetesCoreV1ApiAppArmorProfile | `io.k8s.api.core.v1.AppArmorProfile` | 2 | 2 | 0 | 0 | 0 | 0 | ✅ |
@@ -339,31 +338,16 @@ with gaps shares them, and is not accounted until the type is.
 | KubernetesCoreV1ApiWeightedPodAffinityTerm | `io.k8s.api.core.v1.WeightedPodAffinityTerm` | 13 | 1 | 0 | 12 | 0 | 0 | ✅ |
 | KubernetesCoreV1ApiWindowsSecurityContextOptions | `io.k8s.api.core.v1.WindowsSecurityContextOptions` | 4 | 4 | 0 | 0 | 0 | 0 | ✅ |
 | WorkloadEphemeralVolumeSource | `io.k8s.api.core.v1.EphemeralVolumeSource` | 44 | 0 | 0 | 44 | 0 | 0 | ✅ |
-| WorkloadToleration | `io.k8s.api.core.v1.Toleration` | 5 | 5 | 0 | 0 | 0 | 0 | ✅ |
 | WorkloadVolume | `io.k8s.api.core.v1.Volume` | 225 | 1 | 0 | 224 | 0 | 0 | ✅ |
 | WorkloadVolumeClaimTemplate | `io.k8s.api.core.v1.PersistentVolumeClaimTemplate` | 44 | 0 | 0 | 44 | 0 | 0 | ✅ |
 | WorkloadVolumeClaimTemplateMetadata | `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta` | 26 | 2 | 0 | 0 | 0 | 0 | ✅ |
-
-<details><summary>ContainerResources — 8 gaps</summary>
-
-- unaccounted upstream setting `io.k8s.api.core.v1.ResourceRequirements: claims.name`
-- unaccounted upstream setting `io.k8s.api.core.v1.ResourceRequirements: claims.request`
-- unaccounted upstream setting `io.k8s.api.core.v1.ResourceRequirements: limits`
-- unaccounted upstream setting `io.k8s.api.core.v1.ResourceRequirements: requests`
-- spec field `ContainerResources.limits.cpu` reaches no upstream setting
-- spec field `ContainerResources.limits.memory` reaches no upstream setting
-- spec field `ContainerResources.requests.cpu` reaches no upstream setting
-- spec field `ContainerResources.requests.memory` reaches no upstream setting
-
-</details>
 
 ## Open gaps
 
 Each kind not yet at total accounting, with what is still open.
 
-<details><summary>KubernetesAirflow — 11146 gaps</summary>
+<details><summary>KubernetesAirflow — 11145 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:airflow: affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchExpressions.key`
 - unaccounted upstream setting `values:airflow: affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchExpressions.operator`
 - unaccounted upstream setting `values:airflow: affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchExpressions.values`
@@ -413,14 +397,14 @@ Each kind not yet at total accounting, with what is still open.
 - unaccounted upstream setting `values:airflow: affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution.podAffinityTerm.namespaceSelector.matchExpressions.values`
 - unaccounted upstream setting `values:airflow: affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution.podAffinityTerm.namespaceSelector.matchLabels`
 - unaccounted upstream setting `values:airflow: affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution.podAffinityTerm.namespaces`
+- unaccounted upstream setting `values:airflow: affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution.podAffinityTerm.topologyKey`
 
-and 11096 more — run `planton provider-parity --provider kubernetes --kind KubernetesAirflow`
+and 11095 more — run `planton provider-parity --provider kubernetes --kind KubernetesAirflow`
 
 </details>
 
-<details><summary>KubernetesAltinityOperator — 198 gaps</summary>
+<details><summary>KubernetesAltinityOperator — 197 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:altinity-clickhouse-operator: additionalResources`
 - unaccounted upstream setting `values:altinity-clickhouse-operator: affinity`
 - unaccounted upstream setting `values:altinity-clickhouse-operator: commonAnnotations`
@@ -470,14 +454,14 @@ and 11096 more — run `planton provider-parity --provider kubernetes --kind Kub
 - unaccounted upstream setting `values:altinity-clickhouse-operator: configs.files.config.yaml.clickhouse.configurationRestartPolicy.rules.rules.settings/dictionaries_config`
 - unaccounted upstream setting `values:altinity-clickhouse-operator: configs.files.config.yaml.clickhouse.configurationRestartPolicy.rules.rules.settings/display_secrets_in_show_and_select`
 - unaccounted upstream setting `values:altinity-clickhouse-operator: configs.files.config.yaml.clickhouse.configurationRestartPolicy.rules.rules.settings/logger`
+- unaccounted upstream setting `values:altinity-clickhouse-operator: configs.files.config.yaml.clickhouse.configurationRestartPolicy.rules.rules.settings/logger/*`
 
-and 148 more — run `planton provider-parity --provider kubernetes --kind KubernetesAltinityOperator`
+and 147 more — run `planton provider-parity --provider kubernetes --kind KubernetesAltinityOperator`
 
 </details>
 
-<details><summary>KubernetesArgoWorkflows — 325 gaps</summary>
+<details><summary>KubernetesArgoWorkflows — 324 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:argo-workflows: apiVersionOverrides.autoscaling`
 - unaccounted upstream setting `values:argo-workflows: apiVersionOverrides.cloudgoogle`
 - unaccounted upstream setting `values:argo-workflows: apiVersionOverrides.monitoring`
@@ -527,14 +511,14 @@ and 148 more — run `planton provider-parity --provider kubernetes --kind Kuber
 - unaccounted upstream setting `values:argo-workflows: controller.metricsConfig.honorLabels`
 - unaccounted upstream setting `values:argo-workflows: controller.metricsConfig.ignoreErrors`
 - unaccounted upstream setting `values:argo-workflows: controller.metricsConfig.interval`
+- unaccounted upstream setting `values:argo-workflows: controller.metricsConfig.metricRelabelings`
 
-and 275 more — run `planton provider-parity --provider kubernetes --kind KubernetesArgoWorkflows`
+and 274 more — run `planton provider-parity --provider kubernetes --kind KubernetesArgoWorkflows`
 
 </details>
 
-<details><summary>KubernetesArgocd — 1155 gaps</summary>
+<details><summary>KubernetesArgocd — 1154 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:argo-cd: apiVersionOverrides`
 - unaccounted upstream setting `values:argo-cd: applicationSet.affinity`
 - unaccounted upstream setting `values:argo-cd: applicationSet.allowAnyNamespace`
@@ -584,14 +568,14 @@ and 275 more — run `planton provider-parity --provider kubernetes --kind Kuber
 - unaccounted upstream setting `values:argo-cd: applicationSet.image.tag`
 - unaccounted upstream setting `values:argo-cd: applicationSet.imagePullSecrets`
 - unaccounted upstream setting `values:argo-cd: applicationSet.ingress.annotations`
+- unaccounted upstream setting `values:argo-cd: applicationSet.ingress.enabled`
 
-and 1105 more — run `planton provider-parity --provider kubernetes --kind KubernetesArgocd`
+and 1104 more — run `planton provider-parity --provider kubernetes --kind KubernetesArgocd`
 
 </details>
 
-<details><summary>KubernetesCertManager — 245 gaps</summary>
+<details><summary>KubernetesCertManager — 244 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:cert-manager: acmesolver.image.digest`
 - unaccounted upstream setting `values:cert-manager: acmesolver.image.name`
 - unaccounted upstream setting `values:cert-manager: acmesolver.image.pullPolicy`
@@ -641,14 +625,14 @@ and 1105 more — run `planton provider-parity --provider kubernetes --kind Kube
 - unaccounted upstream setting `values:cert-manager: cainjector.volumeMounts`
 - unaccounted upstream setting `values:cert-manager: cainjector.volumes`
 - unaccounted upstream setting `values:cert-manager: config`
+- unaccounted upstream setting `values:cert-manager: containerSecurityContext`
 
-and 195 more — run `planton provider-parity --provider kubernetes --kind KubernetesCertManager`
+and 194 more — run `planton provider-parity --provider kubernetes --kind KubernetesCertManager`
 
 </details>
 
-<details><summary>KubernetesCilium — 1165 gaps</summary>
+<details><summary>KubernetesCilium — 1164 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:cilium: MTU`
 - unaccounted upstream setting `values:cilium: affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution`
 - unaccounted upstream setting `values:cilium: agent`
@@ -698,14 +682,14 @@ and 195 more — run `planton provider-parity --provider kubernetes --kind Kuber
 - unaccounted upstream setting `values:cilium: authentication.mutual.spire.install.initImage.tag`
 - unaccounted upstream setting `values:cilium: authentication.mutual.spire.install.initImage.useDigest`
 - unaccounted upstream setting `values:cilium: authentication.mutual.spire.install.namespace`
+- unaccounted upstream setting `values:cilium: authentication.mutual.spire.install.server.affinity`
 
-and 1115 more — run `planton provider-parity --provider kubernetes --kind KubernetesCilium`
+and 1114 more — run `planton provider-parity --provider kubernetes --kind KubernetesCilium`
 
 </details>
 
-<details><summary>KubernetesCloudNativePgOperator — 73 gaps</summary>
+<details><summary>KubernetesCloudNativePgOperator — 72 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:cloudnative-pg: additionalArgs`
 - unaccounted upstream setting `values:cloudnative-pg: additionalEnv`
 - unaccounted upstream setting `values:cloudnative-pg: affinity`
@@ -755,8 +739,9 @@ and 1115 more — run `planton provider-parity --provider kubernetes --kind Kube
 - unaccounted upstream setting `values:cloudnative-pg: service.port`
 - unaccounted upstream setting `values:cloudnative-pg: service.type`
 - unaccounted upstream setting `values:cloudnative-pg: serviceAccount.create`
+- unaccounted upstream setting `values:cloudnative-pg: serviceAccount.name`
 
-and 23 more — run `planton provider-parity --provider kubernetes --kind KubernetesCloudNativePgOperator`
+and 22 more — run `planton provider-parity --provider kubernetes --kind KubernetesCloudNativePgOperator`
 
 </details>
 
@@ -817,9 +802,8 @@ and 133 more — run `planton provider-parity --provider kubernetes --kind Kuber
 
 </details>
 
-<details><summary>KubernetesCnpgBarmanCloudPlugin — 49 gaps</summary>
+<details><summary>KubernetesCnpgBarmanCloudPlugin — 48 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:plugin-barman-cloud: additionalArgs`
 - unaccounted upstream setting `values:plugin-barman-cloud: additionalEnv`
 - unaccounted upstream setting `values:plugin-barman-cloud: affinity`
@@ -871,9 +855,8 @@ and 133 more — run `planton provider-parity --provider kubernetes --kind Kuber
 
 </details>
 
-<details><summary>KubernetesExternalDns — 167 gaps</summary>
+<details><summary>KubernetesExternalDns — 166 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:external-dns: affinity`
 - unaccounted upstream setting `values:external-dns: annotationPrefix`
 - unaccounted upstream setting `values:external-dns: automountServiceAccountToken`
@@ -923,14 +906,14 @@ and 133 more — run `planton provider-parity --provider kubernetes --kind Kuber
 - unaccounted upstream setting `values:external-dns: provider.webhook.livenessProbe.failureThreshold`
 - unaccounted upstream setting `values:external-dns: provider.webhook.livenessProbe.httpGet.path`
 - unaccounted upstream setting `values:external-dns: provider.webhook.livenessProbe.httpGet.port`
+- unaccounted upstream setting `values:external-dns: provider.webhook.livenessProbe.initialDelaySeconds`
 
-and 117 more — run `planton provider-parity --provider kubernetes --kind KubernetesExternalDns`
+and 116 more — run `planton provider-parity --provider kubernetes --kind KubernetesExternalDns`
 
 </details>
 
-<details><summary>KubernetesExternalSecretsOperator — 343 gaps</summary>
+<details><summary>KubernetesExternalSecretsOperator — 342 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:external-secrets: affinity`
 - unaccounted upstream setting `values:external-secrets: bitwarden-sdk-server.enabled`
 - unaccounted upstream setting `values:external-secrets: bitwarden-sdk-server.namespaceOverride`
@@ -980,8 +963,9 @@ and 117 more — run `planton provider-parity --provider kubernetes --kind Kuber
 - unaccounted upstream setting `values:external-secrets: certController.podLabels`
 - unaccounted upstream setting `values:external-secrets: certController.podSecurityContext.enabled`
 - unaccounted upstream setting `values:external-secrets: certController.priorityClassName`
+- unaccounted upstream setting `values:external-secrets: certController.rbac.create`
 
-and 293 more — run `planton provider-parity --provider kubernetes --kind KubernetesExternalSecretsOperator`
+and 292 more — run `planton provider-parity --provider kubernetes --kind KubernetesExternalSecretsOperator`
 
 </details>
 
@@ -1042,9 +1026,8 @@ and 44 more — run `planton provider-parity --provider kubernetes --kind Kubern
 
 </details>
 
-<details><summary>KubernetesGatekeeper — 292 gaps</summary>
+<details><summary>KubernetesGatekeeper — 291 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:gatekeeper: admissionEventsInvolvedNamespace`
 - unaccounted upstream setting `values:gatekeeper: audit.affinity`
 - unaccounted upstream setting `values:gatekeeper: audit.containerName`
@@ -1094,8 +1077,9 @@ and 44 more — run `planton provider-parity --provider kubernetes --kind Kubern
 - unaccounted upstream setting `values:gatekeeper: audit.writeToRAMDisk`
 - unaccounted upstream setting `values:gatekeeper: auditChunkSize`
 - unaccounted upstream setting `values:gatekeeper: auditEventsInvolvedNamespace`
+- unaccounted upstream setting `values:gatekeeper: auditFromCache`
 
-and 242 more — run `planton provider-parity --provider kubernetes --kind KubernetesGatekeeper`
+and 241 more — run `planton provider-parity --provider kubernetes --kind KubernetesGatekeeper`
 
 </details>
 
@@ -1132,18 +1116,17 @@ and 242 more — run `planton provider-parity --provider kubernetes --kind Kuber
 - spec field `spec.proxy.https.url` reaches no upstream setting
 - spec field `spec.proxy.no_proxy` reaches no upstream setting
 - spec field `spec.runner.image` reaches no upstream setting
-- spec field `spec.runner.resources.limits.cpu` reaches no upstream setting
-- spec field `spec.runner.resources.limits.memory` reaches no upstream setting
-- spec field `spec.runner.resources.requests.cpu` reaches no upstream setting
-- spec field `spec.runner.resources.requests.memory` reaches no upstream setting
+- spec field `spec.runner.resources.claims.name` reaches no upstream setting
+- spec field `spec.runner.resources.claims.request` reaches no upstream setting
+- spec field `spec.runner.resources.limits` reaches no upstream setting
+- spec field `spec.runner.resources.requests` reaches no upstream setting
 - spec field `spec.runner_group` reaches no upstream setting
 - spec field `spec.runner_scale_set_name` reaches no upstream setting
 
 </details>
 
-<details><summary>KubernetesGhaRunnerScaleSetController — 47 gaps</summary>
+<details><summary>KubernetesGhaRunnerScaleSetController — 46 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:gha-runner-scale-set-controller: affinity`
 - unaccounted upstream setting `values:gha-runner-scale-set-controller: env`
 - unaccounted upstream setting `values:gha-runner-scale-set-controller: fullnameOverride`
@@ -1193,9 +1176,8 @@ and 242 more — run `planton provider-parity --provider kubernetes --kind Kuber
 
 </details>
 
-<details><summary>KubernetesGoFeatureFlag — 418 gaps</summary>
+<details><summary>KubernetesGoFeatureFlag — 417 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:relay-proxy: affinity`
 - unaccounted upstream setting `values:relay-proxy: autoscaling.enabled`
 - unaccounted upstream setting `values:relay-proxy: autoscaling.maxReplicas`
@@ -1245,14 +1227,14 @@ and 242 more — run `planton provider-parity --provider kubernetes --kind Kuber
 - spec field `spec.container_security_context.seccomp_profile.localhost_profile` reaches no upstream setting
 - spec field `spec.container_security_context.seccomp_profile.type` reaches no upstream setting
 - spec field `spec.container_security_context.windows_options.gmsa_credential_spec` reaches no upstream setting
+- spec field `spec.container_security_context.windows_options.gmsa_credential_spec_name` reaches no upstream setting
 
-and 368 more — run `planton provider-parity --provider kubernetes --kind KubernetesGoFeatureFlag`
+and 367 more — run `planton provider-parity --provider kubernetes --kind KubernetesGoFeatureFlag`
 
 </details>
 
-<details><summary>KubernetesGrafana — 1368 gaps</summary>
+<details><summary>KubernetesGrafana — 1367 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `api:batch/v1/Job: activeDeadlineSeconds`
 - unaccounted upstream setting `api:batch/v1/Job: backoffLimit`
 - unaccounted upstream setting `api:batch/v1/Job: backoffLimitPerIndex`
@@ -1302,14 +1284,14 @@ and 368 more — run `planton provider-parity --provider kubernetes --kind Kuber
 - unaccounted upstream setting `api:batch/v1/Job: template.metadata.name`
 - unaccounted upstream setting `api:batch/v1/Job: template.metadata.namespace`
 - unaccounted upstream setting `api:batch/v1/Job: template.metadata.ownerReferences.apiVersion`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.ownerReferences.blockOwnerDeletion`
 
-and 1318 more — run `planton provider-parity --provider kubernetes --kind KubernetesGrafana`
+and 1317 more — run `planton provider-parity --provider kubernetes --kind KubernetesGrafana`
 
 </details>
 
-<details><summary>KubernetesHarbor — 590 gaps</summary>
+<details><summary>KubernetesHarbor — 589 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:harbor: caSecretName`
 - unaccounted upstream setting `values:harbor: cache.enabled`
 - unaccounted upstream setting `values:harbor: cache.expireHours`
@@ -1359,14 +1341,14 @@ and 1318 more — run `planton provider-parity --provider kubernetes --kind Kube
 - unaccounted upstream setting `values:harbor: core.startupProbe.periodSeconds`
 - unaccounted upstream setting `values:harbor: core.startupProbe.successThreshold`
 - unaccounted upstream setting `values:harbor: core.startupProbe.timeoutSeconds`
+- unaccounted upstream setting `values:harbor: core.tokenCert`
 
-and 540 more — run `planton provider-parity --provider kubernetes --kind KubernetesHarbor`
+and 539 more — run `planton provider-parity --provider kubernetes --kind KubernetesHarbor`
 
 </details>
 
-<details><summary>KubernetesIngressNginx — 399 gaps</summary>
+<details><summary>KubernetesIngressNginx — 398 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:ingress-nginx: commonLabels`
 - unaccounted upstream setting `values:ingress-nginx: controller.addHeaders`
 - unaccounted upstream setting `values:ingress-nginx: controller.admissionWebhooks.annotations`
@@ -1416,8 +1398,9 @@ and 540 more — run `planton provider-parity --provider kubernetes --kind Kuber
 - unaccounted upstream setting `values:ingress-nginx: controller.admissionWebhooks.patchWebhookJob.activeDeadlineSeconds`
 - unaccounted upstream setting `values:ingress-nginx: controller.admissionWebhooks.patchWebhookJob.name`
 - unaccounted upstream setting `values:ingress-nginx: controller.admissionWebhooks.patchWebhookJob.resources`
+- unaccounted upstream setting `values:ingress-nginx: controller.admissionWebhooks.patchWebhookJob.securityContext.allowPrivilegeEscalation`
 
-and 349 more — run `planton provider-parity --provider kubernetes --kind KubernetesIngressNginx`
+and 348 more — run `planton provider-parity --provider kubernetes --kind KubernetesIngressNginx`
 
 </details>
 
@@ -1535,9 +1518,8 @@ and 287 more — run `planton provider-parity --provider kubernetes --kind Kuber
 
 </details>
 
-<details><summary>KubernetesJupyterHub — 446 gaps</summary>
+<details><summary>KubernetesJupyterHub — 445 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:jupyterhub: cull.adminUsers`
 - unaccounted upstream setting `values:jupyterhub: cull.concurrency`
 - unaccounted upstream setting `values:jupyterhub: cull.enabled`
@@ -1587,14 +1569,14 @@ and 287 more — run `planton provider-parity --provider kubernetes --kind Kuber
 - unaccounted upstream setting `values:jupyterhub: hub.extraVolumeMounts`
 - unaccounted upstream setting `values:jupyterhub: hub.extraVolumes`
 - unaccounted upstream setting `values:jupyterhub: hub.fsGid`
+- unaccounted upstream setting `values:jupyterhub: hub.image.name`
 
-and 396 more — run `planton provider-parity --provider kubernetes --kind KubernetesJupyterHub`
+and 395 more — run `planton provider-parity --provider kubernetes --kind KubernetesJupyterHub`
 
 </details>
 
-<details><summary>KubernetesKafkaUi — 101 gaps</summary>
+<details><summary>KubernetesKafkaUi — 100 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:kafka-ui: affinity`
 - unaccounted upstream setting `values:kafka-ui: annotations`
 - unaccounted upstream setting `values:kafka-ui: autoscaling.enabled`
@@ -1644,8 +1626,9 @@ and 396 more — run `planton provider-parity --provider kubernetes --kind Kuber
 - unaccounted upstream setting `values:kafka-ui: probes.startup.failureThreshold`
 - unaccounted upstream setting `values:kafka-ui: probes.startup.periodSeconds`
 - unaccounted upstream setting `values:kafka-ui: probes.startup.timeoutSeconds`
+- unaccounted upstream setting `values:kafka-ui: probes.useHttpsScheme`
 
-and 51 more — run `planton provider-parity --provider kubernetes --kind KubernetesKafkaUi`
+and 50 more — run `planton provider-parity --provider kubernetes --kind KubernetesKafkaUi`
 
 </details>
 
@@ -1706,9 +1689,8 @@ and 1769 more — run `planton provider-parity --provider kubernetes --kind Kube
 
 </details>
 
-<details><summary>KubernetesKarpenter — 123 gaps</summary>
+<details><summary>KubernetesKarpenter — 122 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:karpenter-crd: additionalAnnotations`
 - unaccounted upstream setting `values:karpenter: additionalAnnotations`
 - unaccounted upstream setting `values:karpenter: additionalClusterRoleRules`
@@ -1758,8 +1740,9 @@ and 1769 more — run `planton provider-parity --provider kubernetes --kind Kube
 - unaccounted upstream setting `values:karpenter: serviceAccount.create`
 - unaccounted upstream setting `values:karpenter: serviceAccount.name`
 - unaccounted upstream setting `values:karpenter: serviceMonitor.additionalLabels`
+- unaccounted upstream setting `values:karpenter: serviceMonitor.enabled`
 
-and 73 more — run `planton provider-parity --provider kubernetes --kind KubernetesKarpenter`
+and 72 more — run `planton provider-parity --provider kubernetes --kind KubernetesKarpenter`
 
 </details>
 
@@ -1877,9 +1860,8 @@ and 1493 more — run `planton provider-parity --provider kubernetes --kind Kube
 
 </details>
 
-<details><summary>KubernetesKubeRayOperator — 65 gaps</summary>
+<details><summary>KubernetesKubeRayOperator — 64 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:kuberay-operator: affinity`
 - unaccounted upstream setting `values:kuberay-operator: annotations`
 - unaccounted upstream setting `values:kuberay-operator: batchScheduler.enabled`
@@ -1929,14 +1911,14 @@ and 1493 more — run `planton provider-parity --provider kubernetes --kind Kube
 - unaccounted upstream setting `values:kuberay-operator: securityContext.readOnlyRootFilesystem`
 - unaccounted upstream setting `values:kuberay-operator: securityContext.runAsNonRoot`
 - unaccounted upstream setting `values:kuberay-operator: securityContext.seccompProfile.type`
+- unaccounted upstream setting `values:kuberay-operator: service.port`
 
-and 15 more — run `planton provider-parity --provider kubernetes --kind KubernetesKubeRayOperator`
+and 14 more — run `planton provider-parity --provider kubernetes --kind KubernetesKubeRayOperator`
 
 </details>
 
-<details><summary>KubernetesKyverno — 769 gaps</summary>
+<details><summary>KubernetesKyverno — 768 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:kyverno: admissionController.annotations`
 - unaccounted upstream setting `values:kyverno: admissionController.antiAffinity.enabled`
 - unaccounted upstream setting `values:kyverno: admissionController.apiPriorityAndFairness`
@@ -1986,12 +1968,13 @@ and 15 more — run `planton provider-parity --provider kubernetes --kind Kubern
 - unaccounted upstream setting `values:kyverno: admissionController.featuresOverride.admissionReports.backPressureThreshold`
 - unaccounted upstream setting `values:kyverno: admissionController.hostNetwork`
 - unaccounted upstream setting `values:kyverno: admissionController.imagePullSecrets`
+- unaccounted upstream setting `values:kyverno: admissionController.initContainer.extraArgs`
 
-and 719 more — run `planton provider-parity --provider kubernetes --kind KubernetesKyverno`
+and 718 more — run `planton provider-parity --provider kubernetes --kind KubernetesKyverno`
 
 </details>
 
-<details><summary>KubernetesLangfuse — 1150 gaps</summary>
+<details><summary>KubernetesLangfuse — 1146 gaps</summary>
 
 - unaccounted upstream setting `values:langfuse: clickhouse.auth.existingSecret`
 - unaccounted upstream setting `values:langfuse: clickhouse.auth.existingSecretKey`
@@ -2044,13 +2027,12 @@ and 719 more — run `planton provider-parity --provider kubernetes --kind Kuber
 - unaccounted upstream setting `values:langfuse: langfuse.aiFeatures.apiKey.secretKeyRef.key`
 - unaccounted upstream setting `values:langfuse: langfuse.aiFeatures.apiKey.secretKeyRef.name`
 
-and 1100 more — run `planton provider-parity --provider kubernetes --kind KubernetesLangfuse`
+and 1096 more — run `planton provider-parity --provider kubernetes --kind KubernetesLangfuse`
 
 </details>
 
-<details><summary>KubernetesLocust — 156 gaps</summary>
+<details><summary>KubernetesLocust — 155 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:locust: affinity`
 - unaccounted upstream setting `values:locust: extraConfigMaps`
 - unaccounted upstream setting `values:locust: extraLabels`
@@ -2100,14 +2082,14 @@ and 1100 more — run `planton provider-parity --provider kubernetes --kind Kube
 - unaccounted upstream setting `values:locust: master.initContainers`
 - unaccounted upstream setting `values:locust: master.lifecycle`
 - unaccounted upstream setting `values:locust: master.livenessProbe`
+- unaccounted upstream setting `values:locust: master.nodeSelector`
 
-and 106 more — run `planton provider-parity --provider kubernetes --kind KubernetesLocust`
+and 105 more — run `planton provider-parity --provider kubernetes --kind KubernetesLocust`
 
 </details>
 
-<details><summary>KubernetesLoki — 1975 gaps</summary>
+<details><summary>KubernetesLoki — 1974 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:loki: backend.affinity`
 - unaccounted upstream setting `values:loki: backend.annotations`
 - unaccounted upstream setting `values:loki: backend.automountServiceAccountToken`
@@ -2157,14 +2139,14 @@ and 106 more — run `planton provider-parity --provider kubernetes --kind Kuber
 - unaccounted upstream setting `values:loki: backend.persistence.whenDeleted`
 - unaccounted upstream setting `values:loki: backend.persistence.whenScaled`
 - unaccounted upstream setting `values:loki: backend.podAnnotations`
+- unaccounted upstream setting `values:loki: backend.podDisruptionBudget.annotations`
 
-and 1925 more — run `planton provider-parity --provider kubernetes --kind KubernetesLoki`
+and 1924 more — run `planton provider-parity --provider kubernetes --kind KubernetesLoki`
 
 </details>
 
-<details><summary>KubernetesMetricsServer — 114 gaps</summary>
+<details><summary>KubernetesMetricsServer — 113 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:metrics-server: addonResizer.enabled`
 - unaccounted upstream setting `values:metrics-server: addonResizer.image.repository`
 - unaccounted upstream setting `values:metrics-server: addonResizer.image.tag`
@@ -2214,8 +2196,9 @@ and 1925 more — run `planton provider-parity --provider kubernetes --kind Kube
 - unaccounted upstream setting `values:metrics-server: podDisruptionBudget.minAvailable`
 - unaccounted upstream setting `values:metrics-server: podDisruptionBudget.unhealthyPodEvictionPolicy`
 - unaccounted upstream setting `values:metrics-server: podLabels`
+- unaccounted upstream setting `values:metrics-server: podSecurityContext`
 
-and 64 more — run `planton provider-parity --provider kubernetes --kind KubernetesMetricsServer`
+and 63 more — run `planton provider-parity --provider kubernetes --kind KubernetesMetricsServer`
 
 </details>
 
@@ -2390,9 +2373,8 @@ and 152 more — run `planton provider-parity --provider kubernetes --kind Kuber
 
 </details>
 
-<details><summary>KubernetesOpenBao — 2173 gaps</summary>
+<details><summary>KubernetesOpenBao — 2172 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `api:batch/v1/CronJob: concurrencyPolicy`
 - unaccounted upstream setting `api:batch/v1/CronJob: failedJobsHistoryLimit`
 - unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.annotations`
@@ -2442,14 +2424,14 @@ and 152 more — run `planton provider-parity --provider kubernetes --kind Kuber
 - unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.scheduling.resourceClaims.name`
 - unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.scheduling.resourceClaims.resourceClaimName`
 - unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.scheduling.resourceClaims.resourceClaimTemplateName`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.scheduling.schedulingConstraints.topology.key`
 
-and 2123 more — run `planton provider-parity --provider kubernetes --kind KubernetesOpenBao`
+and 2122 more — run `planton provider-parity --provider kubernetes --kind KubernetesOpenBao`
 
 </details>
 
-<details><summary>KubernetesOpenFga — 213 gaps</summary>
+<details><summary>KubernetesOpenFga — 212 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:openfga: affinity`
 - unaccounted upstream setting `values:openfga: allowEvaluating1_0Models`
 - unaccounted upstream setting `values:openfga: allowWriting1_0Models`
@@ -2499,8 +2481,9 @@ and 2123 more — run `planton provider-parity --provider kubernetes --kind Kube
 - unaccounted upstream setting `values:openfga: extraInitContainers`
 - unaccounted upstream setting `values:openfga: extraObjects`
 - unaccounted upstream setting `values:openfga: extraVolumeMounts`
+- unaccounted upstream setting `values:openfga: extraVolumes`
 
-and 163 more — run `planton provider-parity --provider kubernetes --kind KubernetesOpenFga`
+and 162 more — run `planton provider-parity --provider kubernetes --kind KubernetesOpenFga`
 
 </details>
 
@@ -2618,9 +2601,8 @@ and 113 more — run `planton provider-parity --provider kubernetes --kind Kuber
 
 </details>
 
-<details><summary>KubernetesPerconaMysqlOperator — 38 gaps</summary>
+<details><summary>KubernetesPerconaMysqlOperator — 37 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:pxc-operator: affinity`
 - unaccounted upstream setting `values:pxc-operator: containerSecurityContext`
 - unaccounted upstream setting `values:pxc-operator: extraEnvVars`
@@ -2661,9 +2643,8 @@ and 113 more — run `planton provider-parity --provider kubernetes --kind Kuber
 
 </details>
 
-<details><summary>KubernetesPlantonOperator — 20 gaps</summary>
+<details><summary>KubernetesPlantonOperator — 19 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:planton-operator: affinity`
 - unaccounted upstream setting `values:planton-operator: crds.enabled`
 - unaccounted upstream setting `values:planton-operator: crds.keep`
@@ -2686,9 +2667,8 @@ and 113 more — run `planton provider-parity --provider kubernetes --kind Kuber
 
 </details>
 
-<details><summary>KubernetesPlantonRunner — 39 gaps</summary>
+<details><summary>KubernetesPlantonRunner — 38 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:planton-runner: affinity`
 - unaccounted upstream setting `values:planton-runner: build.rbac.create`
 - unaccounted upstream setting `values:planton-runner: build.webhookPort`
@@ -2730,9 +2710,8 @@ and 113 more — run `planton provider-parity --provider kubernetes --kind Kuber
 
 </details>
 
-<details><summary>KubernetesQdrant — 131 gaps</summary>
+<details><summary>KubernetesQdrant — 130 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:qdrant: additionalAnnotations`
 - unaccounted upstream setting `values:qdrant: additionalLabels`
 - unaccounted upstream setting `values:qdrant: additionalVolumeMounts`
@@ -2782,14 +2761,14 @@ and 113 more — run `planton provider-parity --provider kubernetes --kind Kuber
 - unaccounted upstream setting `values:qdrant: metrics.serviceMonitor.metricRelabelings`
 - unaccounted upstream setting `values:qdrant: metrics.serviceMonitor.relabelings`
 - unaccounted upstream setting `values:qdrant: metrics.serviceMonitor.scrapeInterval`
+- unaccounted upstream setting `values:qdrant: metrics.serviceMonitor.scrapeTimeout`
 
-and 81 more — run `planton provider-parity --provider kubernetes --kind KubernetesQdrant`
+and 80 more — run `planton provider-parity --provider kubernetes --kind KubernetesQdrant`
 
 </details>
 
-<details><summary>KubernetesSeaweedFs — 663 gaps</summary>
+<details><summary>KubernetesSeaweedFs — 662 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:seaweedfs: admin.affinity`
 - unaccounted upstream setting `values:seaweedfs: admin.annotations`
 - unaccounted upstream setting `values:seaweedfs: admin.containerSecurityContext`
@@ -2839,14 +2818,14 @@ and 81 more — run `planton provider-parity --provider kubernetes --kind Kubern
 - unaccounted upstream setting `values:seaweedfs: admin.priorityClassName`
 - unaccounted upstream setting `values:seaweedfs: admin.readinessProbe.enabled`
 - unaccounted upstream setting `values:seaweedfs: admin.readinessProbe.failureThreshold`
+- unaccounted upstream setting `values:seaweedfs: admin.readinessProbe.httpGet.path`
 
-and 613 more — run `planton provider-parity --provider kubernetes --kind KubernetesSeaweedFs`
+and 612 more — run `planton provider-parity --provider kubernetes --kind KubernetesSeaweedFs`
 
 </details>
 
-<details><summary>KubernetesSignoz — 553 gaps</summary>
+<details><summary>KubernetesSignoz — 552 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:signoz: clickhouse.affinity`
 - unaccounted upstream setting `values:signoz: clickhouse.allowedNetworkIps`
 - unaccounted upstream setting `values:signoz: clickhouse.annotations`
@@ -2896,14 +2875,14 @@ and 613 more — run `planton provider-parity --provider kubernetes --kind Kuber
 - unaccounted upstream setting `values:signoz: clickhouse.clickhouseOperator.serviceAccount.annotations`
 - unaccounted upstream setting `values:signoz: clickhouse.clickhouseOperator.serviceAccount.create`
 - unaccounted upstream setting `values:signoz: clickhouse.clickhouseOperator.serviceAccount.name`
+- unaccounted upstream setting `values:signoz: clickhouse.clickhouseOperator.sessionLog.flushInterval`
 
-and 503 more — run `planton provider-parity --provider kubernetes --kind KubernetesSignoz`
+and 502 more — run `planton provider-parity --provider kubernetes --kind KubernetesSignoz`
 
 </details>
 
-<details><summary>KubernetesSolrOperator — 45 gaps</summary>
+<details><summary>KubernetesSolrOperator — 44 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:solr-operator: affinity`
 - unaccounted upstream setting `values:solr-operator: annotations`
 - unaccounted upstream setting `values:solr-operator: envVars`
@@ -3014,9 +2993,8 @@ and 70 more — run `planton provider-parity --provider kubernetes --kind Kubern
 
 </details>
 
-<details><summary>KubernetesStrimziKafkaOperator — 104 gaps</summary>
+<details><summary>KubernetesStrimziKafkaOperator — 103 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:strimzi-kafka-operator: affinity`
 - unaccounted upstream setting `values:strimzi-kafka-operator: annotations`
 - unaccounted upstream setting `values:strimzi-kafka-operator: buildah.image.name`
@@ -3066,8 +3044,9 @@ and 70 more — run `planton provider-parity --provider kubernetes --kind Kubern
 - unaccounted upstream setting `values:strimzi-kafka-operator: kafkaInit.image.tag`
 - unaccounted upstream setting `values:strimzi-kafka-operator: kafkaMirrorMaker2.image.name`
 - unaccounted upstream setting `values:strimzi-kafka-operator: kafkaMirrorMaker2.image.registry`
+- unaccounted upstream setting `values:strimzi-kafka-operator: kafkaMirrorMaker2.image.repository`
 
-and 54 more — run `planton provider-parity --provider kubernetes --kind KubernetesStrimziKafkaOperator`
+and 53 more — run `planton provider-parity --provider kubernetes --kind KubernetesStrimziKafkaOperator`
 
 </details>
 
@@ -3242,9 +3221,8 @@ and 332 more — run `planton provider-parity --provider kubernetes --kind Kuber
 
 </details>
 
-<details><summary>KubernetesTrino — 241 gaps</summary>
+<details><summary>KubernetesTrino — 240 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:trino: accessControl`
 - unaccounted upstream setting `values:trino: additionalCatalogs`
 - unaccounted upstream setting `values:trino: additionalExchangeManagerProperties`
@@ -3294,14 +3272,14 @@ and 332 more — run `planton provider-parity --provider kubernetes --kind Kuber
 - unaccounted upstream setting `values:trino: gateway.enabled`
 - unaccounted upstream setting `values:trino: gateway.hostnames`
 - unaccounted upstream setting `values:trino: gateway.parentRefs`
+- unaccounted upstream setting `values:trino: gateway.rules`
 
-and 191 more — run `planton provider-parity --provider kubernetes --kind KubernetesTrino`
+and 190 more — run `planton provider-parity --provider kubernetes --kind KubernetesTrino`
 
 </details>
 
-<details><summary>KubernetesValkey — 172 gaps</summary>
+<details><summary>KubernetesValkey — 171 gaps</summary>
 
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
 - unaccounted upstream setting `values:valkey: affinity`
 - unaccounted upstream setting `values:valkey: auth.aclConfig`
 - unaccounted upstream setting `values:valkey: auth.aclUsers`
@@ -3351,8 +3329,9 @@ and 191 more — run `planton provider-parity --provider kubernetes --kind Kuber
 - unaccounted upstream setting `values:valkey: metrics.podMonitor.extraLabels`
 - unaccounted upstream setting `values:valkey: metrics.podMonitor.honorLabels`
 - unaccounted upstream setting `values:valkey: metrics.podMonitor.interval`
+- unaccounted upstream setting `values:valkey: metrics.podMonitor.metricRelabelings`
 
-and 122 more — run `planton provider-parity --provider kubernetes --kind KubernetesValkey`
+and 121 more — run `planton provider-parity --provider kubernetes --kind KubernetesValkey`
 
 </details>
 
@@ -3420,7 +3399,7 @@ with what would make it measurable.
 
 | Kind | Why it is not measured |
 |---|---|
-| KubernetesAgentSandboxController | installs the definitions other kinds are measured against (bundle:https://github.com/kubernetes-sigs/agent-sandbox/releases/download/{{version}}/sandbox.yaml@v1.0.7); its own settings configure upstream's release manifests, which publish no schema to measure them against |
+| KubernetesAgentSandboxController | installs the definitions other kinds are measured against (bundle:https://github.com/kubernetes-sigs/agent-sandbox/releases/download/{{version}}/sandbox.yaml@v1.0.15); its own settings configure upstream's release manifests, which publish no schema to measure them against |
 | KubernetesAgentSubstrate | installs the definitions other kinds are measured against (bundle:https://raw.githubusercontent.com/agent-substrate/substrate/{{version}}/manifests/ate-install/generated/ate.dev_csidriverconfigs.yaml@v1.0.1, bundle:https://raw.githubusercontent.com/agent-substrate/substrate/{{version}}/manifests/ate-install/generated/ate.dev_sandboxconfigs.yaml@v1.0.1, bundle:https://raw.githubusercontent.com/agent-substrate/substrate/{{version}}/manifests/ate-install/generated/ate.dev_workerpools.yaml@v1.0.1); its own settings configure upstream's release manifests, which publish no schema to measure them against |
 | KubernetesCertificate | the module renders custom resources (cert-manager.io/v1) but the kind declares no kubernetes_manifest_projection, so no upstream definition is tied to it; its prerequisites (KubernetesCertManager) install them |
 | KubernetesClickHouse | the module renders core Kubernetes objects itself (whose Kubernetes API is not measured against yet) and custom resources (clickhouse-keeper.altinity.com/v1, clickhouse.altinity.com/v1) that no kubernetes_manifest_projection ties to an upstream definition; its prerequisites (KubernetesAltinityOperator) install them |

@@ -111,9 +111,9 @@ spec:
 | `spec.tls.type` | `enum` |  | `self_signed` |  |
 | `spec.tls.certManagerIssuer` | [`CertManagerIssuerRef`](../../../_docs/types/dev.planton.kubernetes.CertManagerIssuerRef.md) |  |  |  |
 | `spec.tls.existingSecretName` | `string \| valueFrom` |  |  | KubernetesSecret (`status.outputs.secret_name`) |
-| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.priorityClassName` | `string` |  | `system-cluster-critical` |  |
 | `spec.podDisruptionBudget` | `bool` |  |  |  |
 | `spec.prometheus` | `KubernetesMetricsServerPrometheus` |  |  |  |
@@ -311,14 +311,15 @@ Name of the existing kubernetes.io/tls Secret (type existing_secret).
 
 ### spec.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-Container CPU/memory requests and limits. Chart default: requests
+Container requests and limits: cpu, memory, and any other resource
+Kubernetes takes. Chart default: requests
 cpu=100m memory=200Mi, no limits — upstream's envelope for clusters
 up to 100 nodes (≤70 pods/node). Beyond 100 nodes, upstream guidance
 is +1m CPU and +2Mi memory per additional node.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.nodeSelector
 
@@ -328,12 +329,14 @@ Node selector for the metrics-server pods.
 
 ### spec.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the metrics-server pods (e.g. to run on control-plane
 nodes).
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.priorityClassName
 

@@ -319,7 +319,7 @@ spec:
 | `spec.image.pullPolicy` | `string` |  | `IfNotPresent` |  |
 | `spec.image.pullSecretNames` | `[]string` |  |  |  |
 | `spec.replicas` | `int32` |  | `1` |  |
-| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.hpa` | `KubernetesGoFeatureFlagHpa` |  |  |  |
 | `spec.hpa.enabled` | `bool` |  |  |  |
 | `spec.hpa.minReplicas` | `int32` |  | `1` |  |
@@ -799,14 +799,15 @@ Ignored when hpa is enabled (the autoscaler owns the count).
 
 ### spec.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the relay container. The relay holds every flag in
-memory and evaluates in-process; these defaults suit hundreds of flags
-at moderate traffic - raise memory for very large flag files and CPU
-for heavy evaluation volume.
+Resources for the relay container (cpu, memory, or any other resource
+Kubernetes takes). The relay holds every flag in memory and evaluates
+in-process; these defaults suit hundreds of flags at moderate traffic -
+raise memory for very large flag files and CPU for heavy evaluation
+volume.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.hpa
 

@@ -4,6 +4,7 @@ import (
 	"sort"
 
 	"github.com/pkg/errors"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -60,8 +61,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	}
 
 	if s := spec.GetServer(); s != nil {
-		if r := resourcesBlock(s.GetResources()); r != nil {
-			server["resources"] = r
+		resources, err := specprojection.KubernetesValue(s.GetResources())
+		if err != nil {
+			return nil, errors.Wrap(err, "render server resources")
+		}
+		if resources != nil {
+			server["resources"] = resources
 		}
 		if s.LogLevel != nil && s.GetLogLevel() != "" {
 			server["logLevel"] = s.GetLogLevel()
@@ -73,8 +78,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 			if len(sched.GetNodeSelector()) > 0 {
 				server["nodeSelector"] = stringMapToInterface(sched.GetNodeSelector())
 			}
-			if len(sched.GetTolerations()) > 0 {
-				server["tolerations"] = tolerationsSlice(sched.GetTolerations())
+			tolerations, err := specprojection.KubernetesValues(sched.GetTolerations())
+			if err != nil {
+				return nil, errors.Wrap(err, "render server tolerations")
+			}
+			if tolerations != nil {
+				server["tolerations"] = tolerations
 			}
 		}
 
@@ -205,6 +214,10 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		uiEnabled = spec.GetUiEnabled()
 	}
 
+	injector, err := injectorBlock(locals)
+	if err != nil {
+		return nil, err
+	}
 	values := map[string]interface{}{
 		"global": map[string]interface{}{
 			"tlsDisable": !locals.TlsEnabled,
@@ -216,7 +229,7 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		// THE INJECTOR IS OPT-IN — a deliberate divergence from the
 		// chart default (which installs a cluster-wide mutating webhook
 		// on every install); rendered explicitly either way.
-		"injector": injectorBlock(locals),
+		"injector": injector,
 	}
 
 	if spec.GetMetrics().GetServiceMonitorEnabled() {
@@ -274,10 +287,10 @@ func disruptionBudgetBlock(replicas int, maxUnavailable int) map[string]interfac
 
 // injectorBlock renders the injector values (explicitly disabled unless
 // opted in — see the spec's blast-radius comment).
-func injectorBlock(locals *Locals) map[string]interface{} {
+func injectorBlock(locals *Locals) (map[string]interface{}, error) {
 	inj := locals.Spec.GetInjector()
 	if inj == nil || !inj.GetEnabled() {
-		return map[string]interface{}{"enabled": false}
+		return map[string]interface{}{"enabled": false}, nil
 	}
 	// The injector's pods name their organization and environment too.
 	block := map[string]interface{}{"enabled": true, "extraLabels": stringMapToInterface(locals.Labels)}
@@ -289,8 +302,12 @@ func injectorBlock(locals *Locals) map[string]interface{} {
 			"failurePolicy": inj.GetFailurePolicy(),
 		}
 	}
-	if r := resourcesBlock(inj.GetResources()); r != nil {
-		block["resources"] = r
+	resources, err := specprojection.KubernetesValue(inj.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "render injector resources")
 	}
-	return block
+	if resources != nil {
+		block["resources"] = resources
+	}
+	return block, nil
 }

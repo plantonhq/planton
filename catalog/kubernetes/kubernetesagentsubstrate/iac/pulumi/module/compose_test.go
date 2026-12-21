@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"encoding/pem"
 	"errors"
+	"fmt"
 	"math/big"
 	"net/http"
 	"net/http/httptest"
@@ -445,6 +446,39 @@ func TestTypedSettingsLandWhereUpstreamPutsThem(t *testing.T) {
 	}
 	if envOf(t, find(c, "Deployment", vars.PodCertificatesName), "controller", false)["WORKERS_PER_SIGNER"] != "4" {
 		t.Error("workers per signer reaches the manifest's WORKERS_PER_SIGNER")
+	}
+}
+
+func TestResourcesAndTolerationsTakeKubernetesOwnKeys(t *testing.T) {
+	spec := minimalSpec()
+	spec.NodeAgent = &v1.KubernetesAgentSubstrateNodeAgent{
+		Resources: &kubernetesprovider.KubernetesCoreV1ApiResourceRequirements{
+			Requests: map[string]string{"cpu": "500m", "ephemeral-storage": "10Gi"},
+			Limits:   map[string]string{"memory": "2Gi"},
+		},
+		Tolerations: []*kubernetesprovider.KubernetesCoreV1ApiToleration{{Key: "maintenance", Operator: proto.String("Exists"), Effect: proto.String("NoExecute"), TolerationSeconds: proto.Int64(300)}},
+	}
+	_, c := composeSpec(t, spec)
+	nodeAgent := find(c, "DaemonSet", vars.NodeAgentName)
+	container, _ := containerNamed(podSpec(nodeAgent), vars.NodeAgentName, false)
+	if got := lookup(container, "resources", "requests", "ephemeral-storage"); got != "10Gi" {
+		t.Errorf("every resource name the user sets reaches the container, got ephemeral-storage %v in %v", got, container["resources"])
+	}
+	if got := lookup(container, "resources", "limits", "memory"); got != "2Gi" {
+		t.Errorf("the memory limit reaches the container, got %v", got)
+	}
+	var found bool
+	for _, item := range podSpec(nodeAgent)["tolerations"].([]interface{}) {
+		tol := item.(map[string]interface{})
+		if tol["key"] == "maintenance" {
+			found = true
+			if tol["operator"] != "Exists" || tol["effect"] != "NoExecute" || fmt.Sprint(tol["tolerationSeconds"]) != "300" {
+				t.Errorf("the toleration lands as Kubernetes spells it: %v", tol)
+			}
+		}
+	}
+	if !found {
+		t.Errorf("the node agent's own toleration joins upstream's: %v", podSpec(nodeAgent)["tolerations"])
 	}
 }
 
@@ -1025,10 +1059,10 @@ func contains(list []string, want string) bool {
 // fullSurfaceSpec sets every field the generic platform admits, the shape
 // the parity test and the full-surface lane exercise.
 func fullSurfaceSpec() *v1.KubernetesAgentSubstrateSpec {
-	resources := func(cpu string) *kubernetesprovider.ContainerResources {
-		return &kubernetesprovider.ContainerResources{
-			Requests: &kubernetesprovider.CpuMemory{Cpu: cpu, Memory: "128Mi"},
-			Limits:   &kubernetesprovider.CpuMemory{Memory: "512Mi"},
+	resources := func(cpu string) *kubernetesprovider.KubernetesCoreV1ApiResourceRequirements {
+		return &kubernetesprovider.KubernetesCoreV1ApiResourceRequirements{
+			Requests: map[string]string{"cpu": cpu, "memory": "128Mi"},
+			Limits:   map[string]string{"memory": "512Mi"},
 		}
 	}
 	f64 := func(v float64) *float64 { return &v }
@@ -1061,7 +1095,7 @@ func fullSurfaceSpec() *v1.KubernetesAgentSubstrateSpec {
 		NodeAgent: &v1.KubernetesAgentSubstrateNodeAgent{
 			Resources: resources("100m"), LogLevel: v1.LogLevel_error,
 			NodeSelector:           map[string]string{"kubernetes.io/os": "linux"},
-			Tolerations:            []*kubernetesprovider.WorkloadToleration{{Key: "sandbox", Operator: "Exists", Effect: "NoSchedule"}},
+			Tolerations:            []*kubernetesprovider.KubernetesCoreV1ApiToleration{{Key: "sandbox", Operator: proto.String("Exists"), Effect: proto.String("NoSchedule")}},
 			ActorStatsPollInterval: str("30s"), DrainDelay: str("1s"), DrainTimeout: str("4m"),
 			ImageCache: &v1.KubernetesAgentSubstrateImageCache{
 				GcPeriod: str("10m"), HighPercent: i32(90), LowPercent: i32(70), MaxBytes: i64(10737418240), MinAge: str("5m"), DryRun: true,

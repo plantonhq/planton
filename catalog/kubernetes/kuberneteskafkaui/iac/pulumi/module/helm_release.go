@@ -5,8 +5,8 @@ import (
 	"strings"
 
 	"github.com/pkg/errors"
-	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
 	kuberneteskafkauiv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kuberneteskafkaui/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
 	helmv3 "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/helm/v3"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
@@ -143,14 +143,22 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		"yamlApplicationConfig": yamlApplicationConfig(locals),
 	}
 
-	if r := resourcesMap(spec.GetResources()); r != nil {
+	r, err := specprojection.KubernetesValue(spec.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render resources")
+	}
+	if r != nil {
 		values["resources"] = r
 	}
 	if len(spec.GetNodeSelector()) > 0 {
 		values["nodeSelector"] = stringMapToInterface(spec.GetNodeSelector())
 	}
-	if len(spec.GetTolerations()) > 0 {
-		values["tolerations"] = tolerationsSlice(spec.GetTolerations())
+	tolerations, err := specprojection.KubernetesValues(spec.GetTolerations())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render tolerations")
+	}
+	if tolerations != nil {
+		values["tolerations"] = tolerations
 	}
 	// Chart default is ghcr.io/kafbat/kafka-ui at the chart appVersion —
 	// only the registry seam is typed (air-gapped mirrors).
@@ -431,65 +439,6 @@ func tlsVolumeMounts(spec *kuberneteskafkauiv1alpha1.KubernetesKafkaUiSpec) []in
 }
 
 // ---- shared shape helpers (twins of the Terraform locals) ----------------
-
-// resourcesMap renders the shared ContainerResources message into the
-// chart's resources shape. Returns nil when nothing is set.
-func resourcesMap(r *kubernetesprovider.ContainerResources) map[string]interface{} {
-	if r == nil {
-		return nil
-	}
-	out := map[string]interface{}{}
-	if l := r.GetLimits(); l != nil && (l.GetCpu() != "" || l.GetMemory() != "") {
-		limits := map[string]interface{}{}
-		if l.GetCpu() != "" {
-			limits["cpu"] = l.GetCpu()
-		}
-		if l.GetMemory() != "" {
-			limits["memory"] = l.GetMemory()
-		}
-		out["limits"] = limits
-	}
-	if q := r.GetRequests(); q != nil && (q.GetCpu() != "" || q.GetMemory() != "") {
-		requests := map[string]interface{}{}
-		if q.GetCpu() != "" {
-			requests["cpu"] = q.GetCpu()
-		}
-		if q.GetMemory() != "" {
-			requests["memory"] = q.GetMemory()
-		}
-		out["requests"] = requests
-	}
-	if len(out) == 0 {
-		return nil
-	}
-	return out
-}
-
-// tolerationsSlice renders the shared WorkloadToleration list into the
-// chart's tolerations shape.
-func tolerationsSlice(tolerations []*kubernetesprovider.WorkloadToleration) []interface{} {
-	out := make([]interface{}, 0, len(tolerations))
-	for _, t := range tolerations {
-		tol := map[string]interface{}{}
-		if t.GetKey() != "" {
-			tol["key"] = t.GetKey()
-		}
-		if t.GetOperator() != "" {
-			tol["operator"] = t.GetOperator()
-		}
-		if t.GetValue() != "" {
-			tol["value"] = t.GetValue()
-		}
-		if t.GetEffect() != "" {
-			tol["effect"] = t.GetEffect()
-		}
-		if t.TolerationSeconds != nil {
-			tol["tolerationSeconds"] = t.GetTolerationSeconds()
-		}
-		out = append(out, tol)
-	}
-	return out
-}
 
 // mergeMaps deep-merges b over a with Helm's `-f` semantics: nested maps
 // merge recursively with b winning per key; everything else (scalars,

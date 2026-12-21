@@ -1520,7 +1520,8 @@ type KubernetesPlantonPlatformPostgresql struct {
 	// without them.
 	RecoverFrom *KubernetesPlantonPlatformPostgresqlRecoverFrom `protobuf:"bytes,5,opt,name=recover_from,json=recoverFrom,proto3" json:"recover_from,omitempty"`
 	// *
-	// The platform database (each instance)'s CPU and memory. Unset, it runs the operator's measured
+	// The platform database (each instance)'s resources: cpu, memory, or any other
+	// resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
 	// default: 250m CPU and 512Mi memory requested, a 2Gi memory limit, no
 	// CPU limit (a limit throttles cold starts, so the operator never sets one;
 	// set one if your cluster's policy requires it).
@@ -1535,7 +1536,7 @@ type KubernetesPlantonPlatformPostgresql struct {
 	// Changing it rolls the component's pods. Requires a planton-operator chart
 	// >= 0.23.0: an older operator's definition drops the field without a word,
 	// which the status's sizing then shows as the default.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,6,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,6,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1605,7 +1606,7 @@ func (x *KubernetesPlantonPlatformPostgresql) GetRecoverFrom() *KubernetesPlanto
 	return nil
 }
 
-func (x *KubernetesPlantonPlatformPostgresql) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesPlantonPlatformPostgresql) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -2427,7 +2428,8 @@ type KubernetesPlantonPlatformRedis struct {
 	// StorageClass override for the cache volume.
 	StorageClassName string `protobuf:"bytes,2,opt,name=storage_class_name,json=storageClassName,proto3" json:"storage_class_name,omitempty"`
 	// *
-	// The redis-protocol store (Valkey)'s CPU and memory. Unset, it runs the operator's measured
+	// The redis-protocol store (Valkey)'s resources: cpu, memory, or any other
+	// resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
 	// default: 100m CPU and 256Mi memory requested, a 1Gi memory limit, no
 	// CPU limit (a limit throttles cold starts, so the operator never sets one;
 	// set one if your cluster's policy requires it).
@@ -2441,7 +2443,7 @@ type KubernetesPlantonPlatformRedis struct {
 	// Changing it rolls the component's pods. Requires a planton-operator chart
 	// >= 0.23.0: an older operator's definition drops the field without a word,
 	// which the status's sizing then shows as the default.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// The store's dataset ceiling, in Valkey's own units ("768mb", "2gb";
 	// k, m and g are powers of 1000, kb, mb and gb powers of 1024). Unset, the
@@ -2497,7 +2499,7 @@ func (x *KubernetesPlantonPlatformRedis) GetStorageClassName() string {
 	return ""
 }
 
-func (x *KubernetesPlantonPlatformRedis) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesPlantonPlatformRedis) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -2876,7 +2878,8 @@ type KubernetesPlantonPlatformGateway struct {
 	// need distinct ports.
 	LocalPort *int32 `protobuf:"varint,1,opt,name=local_port,json=localPort,proto3,oneof" json:"local_port,omitempty"`
 	// *
-	// The front-door gateway's CPU and memory. Unset, it runs the operator's measured
+	// The front-door gateway's resources: cpu, memory, or any other
+	// resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
 	// default: 50m CPU and 64Mi memory requested, a 256Mi memory limit, no
 	// CPU limit (a limit throttles cold starts, so the operator never sets one;
 	// set one if your cluster's policy requires it).
@@ -2888,7 +2891,7 @@ type KubernetesPlantonPlatformGateway struct {
 	// Changing it rolls the component's pods. Requires a planton-operator chart
 	// >= 0.23.0: an older operator's definition drops the field without a word,
 	// which the status's sizing then shows as the default.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2930,7 +2933,7 @@ func (x *KubernetesPlantonPlatformGateway) GetLocalPort() int32 {
 	return 0
 }
 
-func (x *KubernetesPlantonPlatformGateway) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesPlantonPlatformGateway) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -2951,7 +2954,8 @@ type KubernetesPlantonPlatformIdentity struct {
 	// the setup-code flow — the first console visitor becomes the admin.
 	AdminEmail string `protobuf:"bytes,2,opt,name=admin_email,json=adminEmail,proto3" json:"admin_email,omitempty"`
 	// *
-	// The identity server's CPU and memory. Unset, it runs the operator's measured
+	// The identity server's resources: cpu, memory, or any other
+	// resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
 	// default: 250m CPU and 512Mi memory requested, a 1536Mi memory limit, no
 	// CPU limit (a limit throttles cold starts, so the operator never sets one;
 	// set one if your cluster's policy requires it).
@@ -2965,7 +2969,7 @@ type KubernetesPlantonPlatformIdentity struct {
 	// Changing it rolls the component's pods. Requires a planton-operator chart
 	// >= 0.23.0: an older operator's definition drops the field without a word,
 	// which the status's sizing then shows as the default.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3014,7 +3018,7 @@ func (x *KubernetesPlantonPlatformIdentity) GetAdminEmail() string {
 	return ""
 }
 
-func (x *KubernetesPlantonPlatformIdentity) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesPlantonPlatformIdentity) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -3361,7 +3365,8 @@ type KubernetesPlantonPlatformRunner struct {
 	// image under spec.image_registry at spec.version.
 	Image *KubernetesPlantonPlatformImage `protobuf:"bytes,6,opt,name=image,proto3" json:"image,omitempty"`
 	// *
-	// The in-cluster runner's CPU and memory. Unset, it runs the operator's measured
+	// The in-cluster runner's resources: cpu, memory, or any other
+	// resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
 	// default: 100m CPU and 2Gi memory requested, a 2Gi memory limit, no
 	// CPU limit (a limit throttles cold starts, so the operator never sets one;
 	// set one if your cluster's policy requires it).
@@ -3379,7 +3384,7 @@ type KubernetesPlantonPlatformRunner struct {
 	// Changing it rolls the component's pods. Requires a planton-operator chart
 	// >= 0.23.0: an older operator's definition drops the field without a word,
 	// which the status's sizing then shows as the default.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,7,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,7,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3456,7 +3461,7 @@ func (x *KubernetesPlantonPlatformRunner) GetImage() *KubernetesPlantonPlatformI
 	return nil
 }
 
-func (x *KubernetesPlantonPlatformRunner) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesPlantonPlatformRunner) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -3586,7 +3591,7 @@ type KubernetesPlantonPlatformBuildScheduling struct {
 	// *
 	// Tolerations that let build pods onto tainted nodes. A toleration only
 	// permits; pair it with `node_selector` so builds go nowhere else.
-	Tolerations   []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations   []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3628,7 +3633,7 @@ func (x *KubernetesPlantonPlatformBuildScheduling) GetNodeSelector() map[string]
 	return nil
 }
 
-func (x *KubernetesPlantonPlatformBuildScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesPlantonPlatformBuildScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -3702,7 +3707,8 @@ type KubernetesPlantonPlatformVault struct {
 	// backup's identities: this one only reaches the seal key.
 	ServiceAccountAnnotations map[string]string `protobuf:"bytes,7,rep,name=service_account_annotations,json=serviceAccountAnnotations,proto3" json:"service_account_annotations,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
-	// The vault (OpenBAO)'s CPU and memory. Unset, it runs the operator's measured
+	// The vault (OpenBAO)'s resources: cpu, memory, or any other
+	// resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
 	// default: 50m CPU and 128Mi memory requested, a 512Mi memory limit, no
 	// CPU limit (a limit throttles cold starts, so the operator never sets one;
 	// set one if your cluster's policy requires it).
@@ -3716,7 +3722,7 @@ type KubernetesPlantonPlatformVault struct {
 	// Changing it rolls the component's pods. Requires a planton-operator chart
 	// >= 0.23.0: an older operator's definition drops the field without a word,
 	// which the status's sizing then shows as the default.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,8,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,8,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3779,7 +3785,7 @@ func (x *KubernetesPlantonPlatformVault) GetServiceAccountAnnotations() map[stri
 	return nil
 }
 
-func (x *KubernetesPlantonPlatformVault) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesPlantonPlatformVault) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -4352,7 +4358,8 @@ type KubernetesPlantonPlatformGraph struct {
 	// StorageClass override for the graph volume.
 	StorageClassName string `protobuf:"bytes,3,opt,name=storage_class_name,json=storageClassName,proto3" json:"storage_class_name,omitempty"`
 	// *
-	// The graph database (Neo4j)'s CPU and memory. Unset, it runs the operator's measured
+	// The graph database (Neo4j)'s resources: cpu, memory, or any other
+	// resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
 	// default: 1000m CPU and 2Gi memory requested, a 2Gi memory limit, no
 	// CPU limit (a limit throttles cold starts, so the operator never sets one;
 	// set one if your cluster's policy requires it).
@@ -4366,7 +4373,7 @@ type KubernetesPlantonPlatformGraph struct {
 	// Changing it rolls the component's pods. Requires a planton-operator chart
 	// >= 0.23.0: an older operator's definition drops the field without a word,
 	// which the status's sizing then shows as the default.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4422,7 +4429,7 @@ func (x *KubernetesPlantonPlatformGraph) GetStorageClassName() string {
 	return ""
 }
 
-func (x *KubernetesPlantonPlatformGraph) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesPlantonPlatformGraph) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -4538,7 +4545,8 @@ type KubernetesPlantonPlatformControlPlane struct {
 	// controls nothing else (not the platform version, not the charts).
 	IacModulesVersion string `protobuf:"bytes,5,opt,name=iac_modules_version,json=iacModulesVersion,proto3" json:"iac_modules_version,omitempty"`
 	// *
-	// The control plane's CPU and memory. Unset, it runs the operator's measured
+	// The control plane's resources: cpu, memory, or any other
+	// resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
 	// default: 250m CPU and 1Gi memory requested, a 6Gi memory limit (the
 	// heaviest parallel-deploy wave measured, 4.52Gi, plus 25%), no CPU limit (a
 	// limit throttles cold starts, so the operator never sets one; set one if
@@ -4553,7 +4561,7 @@ type KubernetesPlantonPlatformControlPlane struct {
 	// Changing it rolls the component's pods. Requires a planton-operator chart
 	// >= 0.23.0: an older operator's definition drops the field without a word,
 	// which the status's sizing then shows as the default.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,6,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,6,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// A Secret you own, in the platform's namespace, holding the platform's
 	// secrets key: the key that seals every secret the platform keeps in its
@@ -4633,7 +4641,7 @@ func (x *KubernetesPlantonPlatformControlPlane) GetIacModulesVersion() string {
 	return ""
 }
 
-func (x *KubernetesPlantonPlatformControlPlane) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesPlantonPlatformControlPlane) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -4662,7 +4670,8 @@ type KubernetesPlantonPlatformConsole struct {
 	// injected into the console as environment variables.
 	ExternalConfigSecretName string `protobuf:"bytes,3,opt,name=external_config_secret_name,json=externalConfigSecretName,proto3" json:"external_config_secret_name,omitempty"`
 	// *
-	// The web console's CPU and memory. Unset, it runs the operator's measured
+	// The web console's resources: cpu, memory, or any other
+	// resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
 	// default: 250m CPU and 512Mi memory requested, a 2Gi memory limit, no
 	// CPU limit (a limit throttles cold starts, so the operator never sets one;
 	// set one if your cluster's policy requires it).
@@ -4674,7 +4683,7 @@ type KubernetesPlantonPlatformConsole struct {
 	// Changing it rolls the component's pods. Requires a planton-operator chart
 	// >= 0.23.0: an older operator's definition drops the field without a word,
 	// which the status's sizing then shows as the default.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4730,7 +4739,7 @@ func (x *KubernetesPlantonPlatformConsole) GetExternalConfigSecretName() string 
 	return ""
 }
 
-func (x *KubernetesPlantonPlatformConsole) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesPlantonPlatformConsole) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -4877,13 +4886,14 @@ func (x *KubernetesPlantonPlatformTemporal) GetWorker() *KubernetesPlantonPlatfo
 type KubernetesPlantonPlatformTemporalService struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
-	// The service's CPU and memory; its default is on the service's field in
+	// The service's resources (cpu, memory, or any other resource Kubernetes
+	// takes); its default is on the service's field in
 	// KubernetesPlantonPlatformTemporal. Every quantity is merged on its own
 	// with that default: a quantity set here wins, one left unset keeps the
 	// default. A request above its limit is refused before anything changes.
 	// Changing it rolls the service's pods. Requires a planton-operator chart
 	// >= 0.23.0.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4918,7 +4928,7 @@ func (*KubernetesPlantonPlatformTemporalService) Descriptor() ([]byte, []int) {
 	return file_catalog_kubernetes_kubernetesplantonplatform_v1alpha1_spec_proto_rawDescGZIP(), []int{53}
 }
 
-func (x *KubernetesPlantonPlatformTemporalService) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesPlantonPlatformTemporalService) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -4929,7 +4939,8 @@ func (x *KubernetesPlantonPlatformTemporalService) GetResources() *kubernetes.Co
 type KubernetesPlantonPlatformOpenFga struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
-	// The authorization engine (OpenFGA)'s CPU and memory. Unset, it runs the operator's measured
+	// The authorization engine (OpenFGA)'s resources: cpu, memory, or any other
+	// resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
 	// default: 50m CPU and 64Mi memory requested, a 256Mi memory limit, no
 	// CPU limit (a limit throttles cold starts, so the operator never sets one;
 	// set one if your cluster's policy requires it).
@@ -4941,7 +4952,7 @@ type KubernetesPlantonPlatformOpenFga struct {
 	// Changing it rolls the component's pods. Requires a planton-operator chart
 	// >= 0.23.0: an older operator's definition drops the field without a word,
 	// which the status's sizing then shows as the default.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4976,7 +4987,7 @@ func (*KubernetesPlantonPlatformOpenFga) Descriptor() ([]byte, []int) {
 	return file_catalog_kubernetes_kubernetesplantonplatform_v1alpha1_spec_proto_rawDescGZIP(), []int{54}
 }
 
-func (x *KubernetesPlantonPlatformOpenFga) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesPlantonPlatformOpenFga) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -4987,7 +4998,7 @@ var File_catalog_kubernetes_kubernetesplantonplatform_v1alpha1_spec_proto protor
 
 const file_catalog_kubernetes_kubernetesplantonplatform_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"@catalog/kubernetes/kubernetesplantonplatform/v1alpha1/spec.proto\x129dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a catalog/kubernetes/options.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xd0#\n" +
+	"@catalog/kubernetes/kubernetesplantonplatform/v1alpha1/spec.proto\x129dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a catalog/kubernetes/options.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xd0#\n" +
 	"\x1dKubernetesPlantonPlatformSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12!\n" +
@@ -5087,17 +5098,19 @@ const file_catalog_kubernetes_kubernetesplantonplatform_v1alpha1_spec_proto_rawD
 	"\n" +
 	"postgresql\x18\x01 \x01(\v2^.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformPostgresqlR\n" +
 	"postgresql\x12o\n" +
-	"\x05redis\x18\x02 \x01(\v2Y.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformRedisR\x05redis\"\xd5\x05\n" +
+	"\x05redis\x18\x02 \x01(\v2Y.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformRedisR\x05redis\"\x82\x06\n" +
 	"#KubernetesPlantonPlatformPostgresql\x12-\n" +
 	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12\xcf\x01\n" +
 	"\fstorage_size\x18\x02 \x01(\tB\xab\x01\xbaH\xa7\x01\xba\x01\xa0\x01\n" +
 	" postgresql.storage_size_quantity\x126storage_size must be a Kubernetes quantity like \"10Gi\"\x1aDthis.matches('^[0-9]+(\\\\.[0-9]+)?(Ei|Pi|Ti|Gi|Mi|Ki|E|P|T|G|M|K)?$')\xd8\x01\x01R\vstorageSize\x12,\n" +
 	"\x12storage_class_name\x18\x03 \x01(\tR\x10storageClassName\x12|\n" +
 	"\x06backup\x18\x04 \x01(\v2d.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformPostgresqlBackupR\x06backup\x12\x8c\x01\n" +
-	"\frecover_from\x18\x05 \x01(\v2i.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformPostgresqlRecoverFromR\vrecoverFrom\x12e\n" +
-	"\tresources\x18\x06 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB\x1b\xba\xfb\xa4\x02\x16\n" +
-	"\x05\x12\x032Gi\x12\r\n" +
-	"\x04250m\x12\x05512MiR\tresourcesB\v\n" +
+	"\frecover_from\x18\x05 \x01(\v2i.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformPostgresqlRecoverFromR\vrecoverFrom\x12\x91\x01\n" +
+	"\tresources\x18\x06 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsB2\xba\xfb\xa4\x02-\n" +
+	"\r\n" +
+	"\x06memory\x12\x032Gi\x12\v\n" +
+	"\x03cpu\x12\x04250m\x12\x0f\n" +
+	"\x06memory\x12\x05512MiR\tresourcesB\v\n" +
 	"\t_replicas\"\xac\b\n" +
 	")KubernetesPlantonPlatformPostgresqlBackup\x12\x8a\x01\n" +
 	"\fobject_store\x18\x01 \x01(\v2_.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformObjectStoreB\x06\xbaH\x03\xc8\x01\x01R\vobjectStore\x12\xfa\x01\n" +
@@ -5162,14 +5175,16 @@ const file_catalog_kubernetes_kubernetesplantonplatform_v1alpha1_spec_proto_rawD
 	"\vcredentials\x18\x03 \x01(\v2a.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformR2CredentialsB\x06\xbaH\x03\xc8\x01\x01R\vcredentials\"\xca\x02\n" +
 	"&KubernetesPlantonPlatformR2Credentials\x12\x86\x01\n" +
 	"\raccess_key_id\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB.\xbaH\x03\xc8\x01\x01\x88\xd4a\xca9\x92\xd4a\x1fstatus.outputs.r2_access_key_idR\vaccessKeyId\x12\x96\x01\n" +
-	"\x11secret_access_key\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB6\xbaH\x03\xc8\x01\x01\xa0\xa6\x1d\x01\x88\xd4a\xca9\x92\xd4a#status.outputs.r2_secret_access_keyR\x0fsecretAccessKey\"\xa4\x04\n" +
+	"\x11secret_access_key\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB6\xbaH\x03\xc8\x01\x01\xa0\xa6\x1d\x01\x88\xd4a\xca9\x92\xd4a#status.outputs.r2_secret_access_keyR\x0fsecretAccessKey\"\xd1\x04\n" +
 	"\x1eKubernetesPlantonPlatformRedis\x12\xc9\x01\n" +
 	"\fstorage_size\x18\x01 \x01(\tB\xa5\x01\xbaH\xa1\x01\xba\x01\x9a\x01\n" +
 	"\x1bredis.storage_size_quantity\x125storage_size must be a Kubernetes quantity like \"1Gi\"\x1aDthis.matches('^[0-9]+(\\\\.[0-9]+)?(Ei|Pi|Ti|Gi|Mi|Ki|E|P|T|G|M|K)?$')\xd8\x01\x01R\vstorageSize\x12,\n" +
-	"\x12storage_class_name\x18\x02 \x01(\tR\x10storageClassName\x12e\n" +
-	"\tresources\x18\x04 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB\x1b\xba\xfb\xa4\x02\x16\n" +
-	"\x05\x12\x031Gi\x12\r\n" +
-	"\x04100m\x12\x05256MiR\tresources\x12\xa0\x01\n" +
+	"\x12storage_class_name\x18\x02 \x01(\tR\x10storageClassName\x12\x91\x01\n" +
+	"\tresources\x18\x04 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsB2\xba\xfb\xa4\x02-\n" +
+	"\r\n" +
+	"\x06memory\x12\x031Gi\x12\v\n" +
+	"\x03cpu\x12\x04100m\x12\x0f\n" +
+	"\x06memory\x12\x05256MiR\tresources\x12\xa0\x01\n" +
 	"\n" +
 	"max_memory\x18\x03 \x01(\tB\x80\x01\xbaH}\xba\x01w\n" +
 	"\x15redis.max_memory_size\x121max_memory is a Valkey size like \"768mb\" or \"2gb\"\x1a+this.matches('^[0-9]+(b|kb|mb|gb|k|m|g)?$')\xd8\x01\x01R\tmaxMemory\"\x82\x0e\n" +
@@ -5202,22 +5217,27 @@ const file_catalog_kubernetes_kubernetesplantonplatform_v1alpha1_spec_proto_rawD
 	"*KubernetesPlantonPlatformCertManagerIssuer\x12\x1b\n" +
 	"\x04name\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x04name\x12A\n" +
 	"\x04kind\x18\x02 \x01(\tB(\xbaH\x1br\x19R\x00R\x06IssuerR\rClusterIssuer\x8a\xa6\x1d\x06IssuerH\x00R\x04kind\x88\x01\x01B\a\n" +
-	"\x05_kind\"\xd1\x01\n" +
+	"\x05_kind\"\xfe\x01\n" +
 	" KubernetesPlantonPlatformGateway\x127\n" +
 	"\n" +
-	"local_port\x18\x01 \x01(\x05B\x13\xbaH\b\x1a\x06\x18\xff\xff\x03(\x01\x8a\xa6\x1d\x048080H\x00R\tlocalPort\x88\x01\x01\x12e\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB\x1b\xba\xfb\xa4\x02\x16\n" +
-	"\a\x12\x05256Mi\x12\v\n" +
-	"\x0350m\x12\x0464MiR\tresourcesB\r\n" +
-	"\v_local_port\"\xf5\x02\n" +
+	"local_port\x18\x01 \x01(\x05B\x13\xbaH\b\x1a\x06\x18\xff\xff\x03(\x01\x8a\xa6\x1d\x048080H\x00R\tlocalPort\x88\x01\x01\x12\x91\x01\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsB2\xba\xfb\xa4\x02-\n" +
+	"\x0f\n" +
+	"\x06memory\x12\x05256Mi\x12\n" +
+	"\n" +
+	"\x03cpu\x12\x0350m\x12\x0e\n" +
+	"\x06memory\x12\x0464MiR\tresourcesB\r\n" +
+	"\v_local_port\"\xa2\x03\n" +
 	"!KubernetesPlantonPlatformIdentity\x12&\n" +
 	"\x05realm\x18\x01 \x01(\tB\v\x8a\xa6\x1d\aplantonH\x00R\x05realm\x88\x01\x01\x12\xb3\x01\n" +
 	"\vadmin_email\x18\x02 \x01(\tB\x91\x01\xbaH\x8d\x01\xba\x01\x86\x01\n" +
 	"\x1bidentity.admin_email_format\x12=admin_email must be an email address like \"admin@example.com\"\x1a(this.matches('^[^@ ]+@[^@ ]+\\\\.[^@ ]+$')\xd8\x01\x01R\n" +
-	"adminEmail\x12h\n" +
-	"\tresources\x18\x03 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB\x1e\xba\xfb\xa4\x02\x19\n" +
-	"\b\x12\x061536Mi\x12\r\n" +
-	"\x04250m\x12\x05512MiR\tresourcesB\b\n" +
+	"adminEmail\x12\x94\x01\n" +
+	"\tresources\x18\x03 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsB5\xba\xfb\xa4\x020\n" +
+	"\x10\n" +
+	"\x06memory\x12\x061536Mi\x12\v\n" +
+	"\x03cpu\x12\x04250m\x12\x0f\n" +
+	"\x06memory\x12\x05512MiR\tresourcesB\b\n" +
 	"\x06_realm\"\xd3\x03\n" +
 	"\"KubernetesPlantonPlatformBootstrap\x12\x84\x01\n" +
 	"\forganization\x18\x01 \x01(\v2`.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBootstrapOrgR\forganization\x12\x82\x01\n" +
@@ -5237,7 +5257,7 @@ const file_catalog_kubernetes_kubernetesplantonplatform_v1alpha1_spec_proto_rawD
 	"\x13aws_secrets_manager\x18\x02 \x01(\v2e.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformAwsSecretsManagerR\x11awsSecretsManager:\x81\x02\xbaH\xfd\x01\x1a\xfa\x01\n" +
 	"1spec.bootstrap.secret_backend.aws_requires_config\x12WawsSecretsManager needs its configuration block: aws_secrets_manager.region is required\x1althis.type != 'awsSecretsManager' || (has(this.aws_secrets_manager) && this.aws_secrets_manager.region != '')\"M\n" +
 	"*KubernetesPlantonPlatformAwsSecretsManager\x12\x1f\n" +
-	"\x06region\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06region\"\xf4\x06\n" +
+	"\x06region\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06region\"\xa1\a\n" +
 	"\x1fKubernetesPlantonPlatformRunner\x12'\n" +
 	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12\xca\x01\n" +
 	"\fstorage_size\x18\x02 \x01(\tB\xa6\x01\xbaH\xa2\x01\xba\x01\x9b\x01\n" +
@@ -5245,10 +5265,12 @@ const file_catalog_kubernetes_kubernetesplantonplatform_v1alpha1_spec_proto_rawD
 	"\x12storage_class_name\x18\x03 \x01(\tR\x10storageClassName\x12\xb9\x01\n" +
 	"\x1bservice_account_annotations\x18\x04 \x03(\v2y.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformRunner.ServiceAccountAnnotationsEntryR\x19serviceAccountAnnotations\x12A\n" +
 	"\x1dcloud_credentials_secret_name\x18\x05 \x01(\tR\x1acloudCredentialsSecretName\x12o\n" +
-	"\x05image\x18\x06 \x01(\v2Y.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformImageR\x05image\x12c\n" +
-	"\tresources\x18\a \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB\x19\xba\xfb\xa4\x02\x14\n" +
-	"\x05\x12\x032Gi\x12\v\n" +
-	"\x04100m\x12\x032GiR\tresources\x1aL\n" +
+	"\x05image\x18\x06 \x01(\v2Y.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformImageR\x05image\x12\x8f\x01\n" +
+	"\tresources\x18\a \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsB0\xba\xfb\xa4\x02+\n" +
+	"\r\n" +
+	"\x06memory\x12\x032Gi\x12\v\n" +
+	"\x03cpu\x12\x04100m\x12\r\n" +
+	"\x06memory\x12\x032GiR\tresources\x1aL\n" +
 	"\x1eServiceAccountAnnotationsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\n" +
@@ -5265,22 +5287,25 @@ const file_catalog_kubernetes_kubernetesplantonplatform_v1alpha1_spec_proto_rawD
 	"-build.allow_privileged_steps_requires_enabled\x12\x8f\x01build.allow_privileged_steps lets build steps run privileged, so it cannot be set with build.enabled: false; without builds it would do nothing\x1aB!this.allow_privileged_steps || !has(this.enabled) || this.enabled\x1a\xf1\x01\n" +
 	"#build.largest_size_requires_enabled\x12\x8a\x01build.largest_size describes the machines builds run on, so it cannot be set with build.enabled: false; without builds it would do nothing\x1a=this.largest_size == '' || !has(this.enabled) || this.enabledB\n" +
 	"\n" +
-	"\b_enabled\"\xd6\x02\n" +
+	"\b_enabled\"\xe1\x02\n" +
 	"(KubernetesPlantonPlatformBuildScheduling\x12\x9a\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2u.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBuildScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x1a?\n" +
+	"\rnode_selector\x18\x01 \x03(\v2u.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBuildScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x8e\b\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xbb\b\n" +
 	"\x1eKubernetesPlantonPlatformVault\x12'\n" +
 	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12\x84\x01\n" +
 	"\vauto_unseal\x18\x05 \x01(\v2c.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVaultAutoUnsealR\n" +
 	"autoUnseal\x12(\n" +
 	"\x10init_secret_name\x18\x06 \x01(\tR\x0einitSecretName\x12\xb8\x01\n" +
-	"\x1bservice_account_annotations\x18\a \x03(\v2x.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVault.ServiceAccountAnnotationsEntryR\x19serviceAccountAnnotations\x12f\n" +
-	"\tresources\x18\b \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB\x1c\xba\xfb\xa4\x02\x17\n" +
-	"\a\x12\x05512Mi\x12\f\n" +
-	"\x0350m\x12\x05128MiR\tresources\x1aL\n" +
+	"\x1bservice_account_annotations\x18\a \x03(\v2x.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVault.ServiceAccountAnnotationsEntryR\x19serviceAccountAnnotations\x12\x92\x01\n" +
+	"\tresources\x18\b \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsB3\xba\xfb\xa4\x02.\n" +
+	"\x0f\n" +
+	"\x06memory\x12\x05512Mi\x12\n" +
+	"\n" +
+	"\x03cpu\x12\x0350m\x12\x0f\n" +
+	"\x06memory\x12\x05128MiR\tresources\x1aL\n" +
 	"\x1eServiceAccountAnnotationsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xd5\x02\xbaH\xd1\x02\x1a\xce\x02\n" +
@@ -5322,68 +5347,88 @@ const file_catalog_kubernetes_kubernetesplantonplatform_v1alpha1_spec_proto_rawD
 	"\x05token\x18\x04 \x01(\tB\x04\xa0\xa6\x1d\x01R\x05tokenB\r\n" +
 	"\v_mount_path\"\x96\x01\n" +
 	"#KubernetesPlantonPlatformComponents\x12o\n" +
-	"\x05graph\x18\x03 \x01(\v2Y.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformGraphR\x05graph\"\x9b\x03\n" +
+	"\x05graph\x18\x03 \x01(\v2Y.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformGraphR\x05graph\"\xc8\x03\n" +
 	"\x1eKubernetesPlantonPlatformGraph\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\xca\x01\n" +
 	"\fstorage_size\x18\x02 \x01(\tB\xa6\x01\xbaH\xa2\x01\xba\x01\x9b\x01\n" +
 	"\x1bgraph.storage_size_quantity\x126storage_size must be a Kubernetes quantity like \"10Gi\"\x1aDthis.matches('^[0-9]+(\\\\.[0-9]+)?(Ei|Pi|Ti|Gi|Mi|Ki|E|P|T|G|M|K)?$')\xd8\x01\x01R\vstorageSize\x12,\n" +
-	"\x12storage_class_name\x18\x03 \x01(\tR\x10storageClassName\x12d\n" +
-	"\tresources\x18\x04 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB\x1a\xba\xfb\xa4\x02\x15\n" +
-	"\x05\x12\x032Gi\x12\f\n" +
-	"\x051000m\x12\x032GiR\tresources\"\xe2\x02\n" +
+	"\x12storage_class_name\x18\x03 \x01(\tR\x10storageClassName\x12\x90\x01\n" +
+	"\tresources\x18\x04 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsB1\xba\xfb\xa4\x02,\n" +
+	"\r\n" +
+	"\x06memory\x12\x032Gi\x12\f\n" +
+	"\x03cpu\x12\x051000m\x12\r\n" +
+	"\x06memory\x12\x032GiR\tresources\"\xe2\x02\n" +
 	"&KubernetesPlantonPlatformPrerequisites\x12M\n" +
 	"\x11postgres_operator\x18\x01 \x01(\tB\x1b\xbaH\x10r\x0eR\x00R\x04autoR\x04skip\x8a\xa6\x1d\x04autoH\x00R\x10postgresOperator\x88\x01\x01\x12K\n" +
 	"\x10tekton_pipelines\x18\x03 \x01(\tB\x1b\xbaH\x10r\x0eR\x00R\x04autoR\x04skip\x8a\xa6\x1d\x04autoH\x01R\x0ftektonPipelines\x88\x01\x01\x12V\n" +
 	"\x16postgres_backup_plugin\x18\x04 \x01(\tB\x1b\xbaH\x10r\x0eR\x00R\x04autoR\x04skip\x8a\xa6\x1d\x04autoH\x02R\x14postgresBackupPlugin\x88\x01\x01B\x14\n" +
 	"\x12_postgres_operatorB\x13\n" +
 	"\x11_tekton_pipelinesB\x19\n" +
-	"\x17_postgres_backup_plugin\"\x8b\x06\n" +
+	"\x17_postgres_backup_plugin\"\xb8\x06\n" +
 	"%KubernetesPlantonPlatformControlPlane\x12o\n" +
 	"\x05image\x18\x01 \x01(\v2Y.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformImageR\x05image\x12-\n" +
 	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12=\n" +
 	"\x1bexternal_config_secret_name\x18\x03 \x01(\tR\x18externalConfigSecretName\x12\xbf\x01\n" +
 	"\x1bservice_account_annotations\x18\x04 \x03(\v2\x7f.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformControlPlane.ServiceAccountAnnotationsEntryR\x19serviceAccountAnnotations\x12J\n" +
-	"\x13iac_modules_version\x18\x05 \x01(\tB\x1a\xbaH\x17\xd8\x01\x01r\x122\x10^v\\d+\\.\\d+\\.\\d+$R\x11iacModulesVersion\x12c\n" +
-	"\tresources\x18\x06 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB\x19\xba\xfb\xa4\x02\x14\n" +
-	"\x05\x12\x036Gi\x12\v\n" +
-	"\x04250m\x12\x031GiR\tresources\x125\n" +
+	"\x13iac_modules_version\x18\x05 \x01(\tB\x1a\xbaH\x17\xd8\x01\x01r\x122\x10^v\\d+\\.\\d+\\.\\d+$R\x11iacModulesVersion\x12\x8f\x01\n" +
+	"\tresources\x18\x06 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsB0\xba\xfb\xa4\x02+\n" +
+	"\r\n" +
+	"\x06memory\x12\x036Gi\x12\v\n" +
+	"\x03cpu\x12\x04250m\x12\r\n" +
+	"\x06memory\x12\x031GiR\tresources\x125\n" +
 	"\x17secrets_key_secret_name\x18\a \x01(\tR\x14secretsKeySecretName\x1aL\n" +
 	"\x1eServiceAccountAnnotationsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\v\n" +
-	"\t_replicas\"\xf5\x02\n" +
+	"\t_replicas\"\xa2\x03\n" +
 	" KubernetesPlantonPlatformConsole\x12o\n" +
 	"\x05image\x18\x01 \x01(\v2Y.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformImageR\x05image\x12-\n" +
 	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12=\n" +
-	"\x1bexternal_config_secret_name\x18\x03 \x01(\tR\x18externalConfigSecretName\x12e\n" +
-	"\tresources\x18\x04 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB\x1b\xba\xfb\xa4\x02\x16\n" +
-	"\x05\x12\x032Gi\x12\r\n" +
-	"\x04250m\x12\x05512MiR\tresourcesB\v\n" +
+	"\x1bexternal_config_secret_name\x18\x03 \x01(\tR\x18externalConfigSecretName\x12\x91\x01\n" +
+	"\tresources\x18\x04 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsB2\xba\xfb\xa4\x02-\n" +
+	"\r\n" +
+	"\x06memory\x12\x032Gi\x12\v\n" +
+	"\x03cpu\x12\x04250m\x12\x0f\n" +
+	"\x06memory\x12\x05512MiR\tresourcesB\v\n" +
 	"\t_replicas\"R\n" +
 	"\x1eKubernetesPlantonPlatformImage\x12\x1e\n" +
 	"\n" +
 	"repository\x18\x01 \x01(\tR\n" +
 	"repository\x12\x10\n" +
-	"\x03tag\x18\x02 \x01(\tR\x03tag\"\x9c\x05\n" +
-	"!KubernetesPlantonPlatformTemporal\x12\x9d\x01\n" +
-	"\bfrontend\x18\x01 \x01(\v2c.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformTemporalServiceB\x1c\xba\xfb\xa4\x02\x17\n" +
-	"\a\x12\x05512Mi\x12\f\n" +
-	"\x0350m\x12\x05128MiR\bfrontend\x12\x9a\x01\n" +
-	"\ahistory\x18\x02 \x01(\v2c.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformTemporalServiceB\x1b\xba\xfb\xa4\x02\x16\n" +
-	"\x05\x12\x031Gi\x12\r\n" +
-	"\x04100m\x12\x05256MiR\ahistory\x12\x9d\x01\n" +
-	"\bmatching\x18\x03 \x01(\v2c.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformTemporalServiceB\x1c\xba\xfb\xa4\x02\x17\n" +
-	"\a\x12\x05512Mi\x12\f\n" +
-	"\x0350m\x12\x05128MiR\bmatching\x12\x99\x01\n" +
-	"\x06worker\x18\x04 \x01(\v2c.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformTemporalServiceB\x1c\xba\xfb\xa4\x02\x17\n" +
-	"\a\x12\x05512Mi\x12\f\n" +
-	"\x0350m\x12\x05128MiR\x06worker\"t\n" +
-	"(KubernetesPlantonPlatformTemporalService\x12H\n" +
-	"\tresources\x18\x01 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\"\x89\x01\n" +
-	" KubernetesPlantonPlatformOpenFga\x12e\n" +
-	"\tresources\x18\x01 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB\x1b\xba\xfb\xa4\x02\x16\n" +
-	"\a\x12\x05256Mi\x12\v\n" +
-	"\x0350m\x12\x0464MiR\tresourcesB\xc9\x03\n" +
+	"\x03tag\x18\x02 \x01(\tR\x03tag\"\xf8\x05\n" +
+	"!KubernetesPlantonPlatformTemporal\x12\xb4\x01\n" +
+	"\bfrontend\x18\x01 \x01(\v2c.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformTemporalServiceB3\xba\xfb\xa4\x02.\n" +
+	"\x0f\n" +
+	"\x06memory\x12\x05512Mi\x12\n" +
+	"\n" +
+	"\x03cpu\x12\x0350m\x12\x0f\n" +
+	"\x06memory\x12\x05128MiR\bfrontend\x12\xb1\x01\n" +
+	"\ahistory\x18\x02 \x01(\v2c.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformTemporalServiceB2\xba\xfb\xa4\x02-\n" +
+	"\r\n" +
+	"\x06memory\x12\x031Gi\x12\v\n" +
+	"\x03cpu\x12\x04100m\x12\x0f\n" +
+	"\x06memory\x12\x05256MiR\ahistory\x12\xb4\x01\n" +
+	"\bmatching\x18\x03 \x01(\v2c.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformTemporalServiceB3\xba\xfb\xa4\x02.\n" +
+	"\x0f\n" +
+	"\x06memory\x12\x05512Mi\x12\n" +
+	"\n" +
+	"\x03cpu\x12\x0350m\x12\x0f\n" +
+	"\x06memory\x12\x05128MiR\bmatching\x12\xb0\x01\n" +
+	"\x06worker\x18\x04 \x01(\v2c.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformTemporalServiceB3\xba\xfb\xa4\x02.\n" +
+	"\x0f\n" +
+	"\x06memory\x12\x05512Mi\x12\n" +
+	"\n" +
+	"\x03cpu\x12\x0350m\x12\x0f\n" +
+	"\x06memory\x12\x05128MiR\x06worker\"\x89\x01\n" +
+	"(KubernetesPlantonPlatformTemporalService\x12]\n" +
+	"\tresources\x18\x01 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\"\xb6\x01\n" +
+	" KubernetesPlantonPlatformOpenFga\x12\x91\x01\n" +
+	"\tresources\x18\x01 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsB2\xba\xfb\xa4\x02-\n" +
+	"\x0f\n" +
+	"\x06memory\x12\x05256Mi\x12\n" +
+	"\n" +
+	"\x03cpu\x12\x0350m\x12\x0e\n" +
+	"\x06memory\x12\x0464MiR\tresourcesB\xc9\x03\n" +
 	"=com.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1B\tSpecProtoP\x01Ztgithub.com/plantonhq/planton/catalog/kubernetes/kubernetesplantonplatform/v1alpha1;kubernetesplantonplatformv1alpha1\xa2\x02\x04DPKK\xaa\x029Dev.Planton.Kubernetes.Kubernetesplantonplatform.V1alpha1\xca\x029Dev\\Planton\\Kubernetes\\Kubernetesplantonplatform\\V1alpha1\xe2\x02EDev\\Planton\\Kubernetes\\Kubernetesplantonplatform\\V1alpha1\\GPBMetadata\xea\x02=Dev::Planton::Kubernetes::Kubernetesplantonplatform::V1alpha1b\x06proto3"
 
 var (
@@ -5400,70 +5445,70 @@ func file_catalog_kubernetes_kubernetesplantonplatform_v1alpha1_spec_proto_rawDe
 
 var file_catalog_kubernetes_kubernetesplantonplatform_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 61)
 var file_catalog_kubernetes_kubernetesplantonplatform_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesPlantonPlatformSpec)(nil),                   // 0: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformSpec
-	(*KubernetesPlantonPlatformObservability)(nil),          // 1: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformObservability
-	(*KubernetesPlantonPlatformGithub)(nil),                 // 2: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformGithub
-	(*KubernetesPlantonPlatformGithubHost)(nil),             // 3: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformGithubHost
-	(*KubernetesPlantonPlatformGithubApp)(nil),              // 4: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformGithubApp
-	(*KubernetesPlantonPlatformEmail)(nil),                  // 5: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformEmail
-	(*KubernetesPlantonPlatformEmailFrom)(nil),              // 6: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformEmailFrom
-	(*KubernetesPlantonPlatformEmailSmtp)(nil),              // 7: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformEmailSmtp
-	(*KubernetesPlantonPlatformEmailSmtpOauth2)(nil),        // 8: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformEmailSmtpOauth2
-	(*KubernetesPlantonPlatformEmailResend)(nil),            // 9: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformEmailResend
-	(*KubernetesPlantonPlatformRemoteRunners)(nil),          // 10: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformRemoteRunners
-	(*KubernetesPlantonPlatformLicense)(nil),                // 11: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformLicense
-	(*KubernetesPlantonPlatformSecretKeyRef)(nil),           // 12: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformSecretKeyRef
-	(*KubernetesPlantonPlatformStorage)(nil),                // 13: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformStorage
-	(*KubernetesPlantonPlatformDatabase)(nil),               // 14: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformDatabase
-	(*KubernetesPlantonPlatformPostgresql)(nil),             // 15: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformPostgresql
-	(*KubernetesPlantonPlatformPostgresqlBackup)(nil),       // 16: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformPostgresqlBackup
-	(*KubernetesPlantonPlatformPostgresqlRecoverFrom)(nil),  // 17: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformPostgresqlRecoverFrom
-	(*KubernetesPlantonPlatformObjectStore)(nil),            // 18: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformObjectStore
-	(*KubernetesPlantonPlatformS3ObjectStore)(nil),          // 19: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformS3ObjectStore
-	(*KubernetesPlantonPlatformS3AccessKeys)(nil),           // 20: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformS3AccessKeys
-	(*KubernetesPlantonPlatformGcsObjectStore)(nil),         // 21: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformGcsObjectStore
-	(*KubernetesPlantonPlatformAzureBlobObjectStore)(nil),   // 22: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformAzureBlobObjectStore
-	(*KubernetesPlantonPlatformR2ObjectStore)(nil),          // 23: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformR2ObjectStore
-	(*KubernetesPlantonPlatformR2Credentials)(nil),          // 24: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformR2Credentials
-	(*KubernetesPlantonPlatformRedis)(nil),                  // 25: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformRedis
-	(*KubernetesPlantonPlatformIngress)(nil),                // 26: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformIngress
-	(*KubernetesPlantonPlatformGatewayRef)(nil),             // 27: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformGatewayRef
-	(*KubernetesPlantonPlatformIngressTls)(nil),             // 28: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformIngressTls
-	(*KubernetesPlantonPlatformCertManagerIssuer)(nil),      // 29: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformCertManagerIssuer
-	(*KubernetesPlantonPlatformGateway)(nil),                // 30: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformGateway
-	(*KubernetesPlantonPlatformIdentity)(nil),               // 31: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformIdentity
-	(*KubernetesPlantonPlatformBootstrap)(nil),              // 32: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBootstrap
-	(*KubernetesPlantonPlatformBootstrapOrg)(nil),           // 33: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBootstrapOrg
-	(*KubernetesPlantonPlatformBootstrapEnv)(nil),           // 34: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBootstrapEnv
-	(*KubernetesPlantonPlatformSecretBackend)(nil),          // 35: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformSecretBackend
-	(*KubernetesPlantonPlatformAwsSecretsManager)(nil),      // 36: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformAwsSecretsManager
-	(*KubernetesPlantonPlatformRunner)(nil),                 // 37: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformRunner
-	(*KubernetesPlantonPlatformBuild)(nil),                  // 38: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBuild
-	(*KubernetesPlantonPlatformBuildScheduling)(nil),        // 39: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBuildScheduling
-	(*KubernetesPlantonPlatformVault)(nil),                  // 40: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVault
-	(*KubernetesPlantonPlatformVaultAutoUnseal)(nil),        // 41: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVaultAutoUnseal
-	(*KubernetesPlantonPlatformVaultAwsKmsSeal)(nil),        // 42: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVaultAwsKmsSeal
-	(*KubernetesPlantonPlatformVaultGcpKmsSeal)(nil),        // 43: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVaultGcpKmsSeal
-	(*KubernetesPlantonPlatformVaultAzureKeyVaultSeal)(nil), // 44: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVaultAzureKeyVaultSeal
-	(*KubernetesPlantonPlatformVaultTransitSeal)(nil),       // 45: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVaultTransitSeal
-	(*KubernetesPlantonPlatformComponents)(nil),             // 46: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformComponents
-	(*KubernetesPlantonPlatformGraph)(nil),                  // 47: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformGraph
-	(*KubernetesPlantonPlatformPrerequisites)(nil),          // 48: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformPrerequisites
-	(*KubernetesPlantonPlatformControlPlane)(nil),           // 49: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformControlPlane
-	(*KubernetesPlantonPlatformConsole)(nil),                // 50: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformConsole
-	(*KubernetesPlantonPlatformImage)(nil),                  // 51: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformImage
-	(*KubernetesPlantonPlatformTemporal)(nil),               // 52: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformTemporal
-	(*KubernetesPlantonPlatformTemporalService)(nil),        // 53: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformTemporalService
-	(*KubernetesPlantonPlatformOpenFga)(nil),                // 54: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformOpenFga
-	nil,                                                     // 55: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformPostgresqlBackup.ServiceAccountAnnotationsEntry
-	nil,                                                     // 56: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformIngress.AnnotationsEntry
-	nil,                                                     // 57: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformRunner.ServiceAccountAnnotationsEntry
-	nil,                                                     // 58: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBuildScheduling.NodeSelectorEntry
-	nil,                                                     // 59: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVault.ServiceAccountAnnotationsEntry
-	nil,                                                     // 60: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformControlPlane.ServiceAccountAnnotationsEntry
-	(*v1.StringValueOrRef)(nil),                             // 61: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),                   // 62: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),                   // 63: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesPlantonPlatformSpec)(nil),                      // 0: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformSpec
+	(*KubernetesPlantonPlatformObservability)(nil),             // 1: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformObservability
+	(*KubernetesPlantonPlatformGithub)(nil),                    // 2: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformGithub
+	(*KubernetesPlantonPlatformGithubHost)(nil),                // 3: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformGithubHost
+	(*KubernetesPlantonPlatformGithubApp)(nil),                 // 4: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformGithubApp
+	(*KubernetesPlantonPlatformEmail)(nil),                     // 5: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformEmail
+	(*KubernetesPlantonPlatformEmailFrom)(nil),                 // 6: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformEmailFrom
+	(*KubernetesPlantonPlatformEmailSmtp)(nil),                 // 7: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformEmailSmtp
+	(*KubernetesPlantonPlatformEmailSmtpOauth2)(nil),           // 8: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformEmailSmtpOauth2
+	(*KubernetesPlantonPlatformEmailResend)(nil),               // 9: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformEmailResend
+	(*KubernetesPlantonPlatformRemoteRunners)(nil),             // 10: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformRemoteRunners
+	(*KubernetesPlantonPlatformLicense)(nil),                   // 11: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformLicense
+	(*KubernetesPlantonPlatformSecretKeyRef)(nil),              // 12: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformSecretKeyRef
+	(*KubernetesPlantonPlatformStorage)(nil),                   // 13: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformStorage
+	(*KubernetesPlantonPlatformDatabase)(nil),                  // 14: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformDatabase
+	(*KubernetesPlantonPlatformPostgresql)(nil),                // 15: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformPostgresql
+	(*KubernetesPlantonPlatformPostgresqlBackup)(nil),          // 16: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformPostgresqlBackup
+	(*KubernetesPlantonPlatformPostgresqlRecoverFrom)(nil),     // 17: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformPostgresqlRecoverFrom
+	(*KubernetesPlantonPlatformObjectStore)(nil),               // 18: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformObjectStore
+	(*KubernetesPlantonPlatformS3ObjectStore)(nil),             // 19: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformS3ObjectStore
+	(*KubernetesPlantonPlatformS3AccessKeys)(nil),              // 20: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformS3AccessKeys
+	(*KubernetesPlantonPlatformGcsObjectStore)(nil),            // 21: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformGcsObjectStore
+	(*KubernetesPlantonPlatformAzureBlobObjectStore)(nil),      // 22: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformAzureBlobObjectStore
+	(*KubernetesPlantonPlatformR2ObjectStore)(nil),             // 23: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformR2ObjectStore
+	(*KubernetesPlantonPlatformR2Credentials)(nil),             // 24: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformR2Credentials
+	(*KubernetesPlantonPlatformRedis)(nil),                     // 25: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformRedis
+	(*KubernetesPlantonPlatformIngress)(nil),                   // 26: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformIngress
+	(*KubernetesPlantonPlatformGatewayRef)(nil),                // 27: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformGatewayRef
+	(*KubernetesPlantonPlatformIngressTls)(nil),                // 28: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformIngressTls
+	(*KubernetesPlantonPlatformCertManagerIssuer)(nil),         // 29: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformCertManagerIssuer
+	(*KubernetesPlantonPlatformGateway)(nil),                   // 30: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformGateway
+	(*KubernetesPlantonPlatformIdentity)(nil),                  // 31: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformIdentity
+	(*KubernetesPlantonPlatformBootstrap)(nil),                 // 32: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBootstrap
+	(*KubernetesPlantonPlatformBootstrapOrg)(nil),              // 33: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBootstrapOrg
+	(*KubernetesPlantonPlatformBootstrapEnv)(nil),              // 34: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBootstrapEnv
+	(*KubernetesPlantonPlatformSecretBackend)(nil),             // 35: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformSecretBackend
+	(*KubernetesPlantonPlatformAwsSecretsManager)(nil),         // 36: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformAwsSecretsManager
+	(*KubernetesPlantonPlatformRunner)(nil),                    // 37: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformRunner
+	(*KubernetesPlantonPlatformBuild)(nil),                     // 38: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBuild
+	(*KubernetesPlantonPlatformBuildScheduling)(nil),           // 39: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBuildScheduling
+	(*KubernetesPlantonPlatformVault)(nil),                     // 40: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVault
+	(*KubernetesPlantonPlatformVaultAutoUnseal)(nil),           // 41: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVaultAutoUnseal
+	(*KubernetesPlantonPlatformVaultAwsKmsSeal)(nil),           // 42: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVaultAwsKmsSeal
+	(*KubernetesPlantonPlatformVaultGcpKmsSeal)(nil),           // 43: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVaultGcpKmsSeal
+	(*KubernetesPlantonPlatformVaultAzureKeyVaultSeal)(nil),    // 44: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVaultAzureKeyVaultSeal
+	(*KubernetesPlantonPlatformVaultTransitSeal)(nil),          // 45: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVaultTransitSeal
+	(*KubernetesPlantonPlatformComponents)(nil),                // 46: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformComponents
+	(*KubernetesPlantonPlatformGraph)(nil),                     // 47: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformGraph
+	(*KubernetesPlantonPlatformPrerequisites)(nil),             // 48: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformPrerequisites
+	(*KubernetesPlantonPlatformControlPlane)(nil),              // 49: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformControlPlane
+	(*KubernetesPlantonPlatformConsole)(nil),                   // 50: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformConsole
+	(*KubernetesPlantonPlatformImage)(nil),                     // 51: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformImage
+	(*KubernetesPlantonPlatformTemporal)(nil),                  // 52: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformTemporal
+	(*KubernetesPlantonPlatformTemporalService)(nil),           // 53: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformTemporalService
+	(*KubernetesPlantonPlatformOpenFga)(nil),                   // 54: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformOpenFga
+	nil,                                                        // 55: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformPostgresqlBackup.ServiceAccountAnnotationsEntry
+	nil,                                                        // 56: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformIngress.AnnotationsEntry
+	nil,                                                        // 57: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformRunner.ServiceAccountAnnotationsEntry
+	nil,                                                        // 58: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBuildScheduling.NodeSelectorEntry
+	nil,                                                        // 59: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVault.ServiceAccountAnnotationsEntry
+	nil,                                                        // 60: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformControlPlane.ServiceAccountAnnotationsEntry
+	(*v1.StringValueOrRef)(nil),                                // 61: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 62: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 63: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesplantonplatform_v1alpha1_spec_proto_depIdxs = []int32{
 	61, // 0: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -5505,7 +5550,7 @@ var file_catalog_kubernetes_kubernetesplantonplatform_v1alpha1_spec_proto_depIdx
 	25, // 36: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformDatabase.redis:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformRedis
 	16, // 37: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformPostgresql.backup:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformPostgresqlBackup
 	17, // 38: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformPostgresql.recover_from:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformPostgresqlRecoverFrom
-	62, // 39: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformPostgresql.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	62, // 39: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformPostgresql.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	18, // 40: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformPostgresqlBackup.object_store:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformObjectStore
 	55, // 41: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformPostgresqlBackup.service_account_annotations:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformPostgresqlBackup.ServiceAccountAnnotationsEntry
 	18, // 42: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformPostgresqlRecoverFrom.object_store:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformObjectStore
@@ -5519,28 +5564,28 @@ var file_catalog_kubernetes_kubernetesplantonplatform_v1alpha1_spec_proto_depIdx
 	24, // 50: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformR2ObjectStore.credentials:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformR2Credentials
 	61, // 51: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformR2Credentials.access_key_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	61, // 52: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformR2Credentials.secret_access_key:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	62, // 53: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformRedis.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	62, // 53: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformRedis.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	56, // 54: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformIngress.annotations:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformIngress.AnnotationsEntry
 	28, // 55: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformIngress.tls:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformIngressTls
 	27, // 56: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformIngress.gateway_ref:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformGatewayRef
 	61, // 57: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformGatewayRef.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	61, // 58: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformGatewayRef.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	29, // 59: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformIngressTls.issuer:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformCertManagerIssuer
-	62, // 60: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformGateway.resources:type_name -> dev.planton.kubernetes.ContainerResources
-	62, // 61: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformIdentity.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	62, // 60: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformGateway.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	62, // 61: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformIdentity.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	33, // 62: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBootstrap.organization:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBootstrapOrg
 	34, // 63: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBootstrap.environment:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBootstrapEnv
 	35, // 64: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBootstrap.secret_backend:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformSecretBackend
 	36, // 65: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformSecretBackend.aws_secrets_manager:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformAwsSecretsManager
 	57, // 66: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformRunner.service_account_annotations:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformRunner.ServiceAccountAnnotationsEntry
 	51, // 67: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformRunner.image:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformImage
-	62, // 68: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformRunner.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	62, // 68: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformRunner.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	39, // 69: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBuild.scheduling:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBuildScheduling
 	58, // 70: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBuildScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBuildScheduling.NodeSelectorEntry
-	63, // 71: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBuildScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	63, // 71: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBuildScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	41, // 72: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVault.auto_unseal:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVaultAutoUnseal
 	59, // 73: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVault.service_account_annotations:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVault.ServiceAccountAnnotationsEntry
-	62, // 74: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVault.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	62, // 74: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVault.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	42, // 75: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVaultAutoUnseal.aws_kms:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVaultAwsKmsSeal
 	43, // 76: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVaultAutoUnseal.gcp_kms:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVaultGcpKmsSeal
 	44, // 77: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVaultAutoUnseal.azure_key_vault:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVaultAzureKeyVaultSeal
@@ -5550,18 +5595,18 @@ var file_catalog_kubernetes_kubernetesplantonplatform_v1alpha1_spec_proto_depIdx
 	61, // 81: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVaultGcpKmsSeal.crypto_key:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	61, // 82: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformVaultGcpKmsSeal.workload_identity_service_account:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	47, // 83: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformComponents.graph:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformGraph
-	62, // 84: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformGraph.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	62, // 84: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformGraph.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	51, // 85: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformControlPlane.image:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformImage
 	60, // 86: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformControlPlane.service_account_annotations:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformControlPlane.ServiceAccountAnnotationsEntry
-	62, // 87: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformControlPlane.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	62, // 87: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformControlPlane.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	51, // 88: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformConsole.image:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformImage
-	62, // 89: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformConsole.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	62, // 89: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformConsole.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	53, // 90: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformTemporal.frontend:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformTemporalService
 	53, // 91: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformTemporal.history:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformTemporalService
 	53, // 92: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformTemporal.matching:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformTemporalService
 	53, // 93: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformTemporal.worker:type_name -> dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformTemporalService
-	62, // 94: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformTemporalService.resources:type_name -> dev.planton.kubernetes.ContainerResources
-	62, // 95: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformOpenFga.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	62, // 94: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformTemporalService.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	62, // 95: dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformOpenFga.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	96, // [96:96] is the sub-list for method output_type
 	96, // [96:96] is the sub-list for method input_type
 	96, // [96:96] is the sub-list for extension type_name

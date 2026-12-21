@@ -93,7 +93,7 @@ The operator installs into the namespace named in its `spec.namespace`. By defau
 5. **ClickHouseInstallation CRD Generation**  
    Builds a ClickHouseInstallation custom resource with:
    - Cluster topology (shards, replicas)
-   - Resource allocations (CPU, memory)
+   - Resource allocations (cpu, memory, and any other resource Kubernetes takes)
    - Persistence configuration (disk size, storage class)
    - Coordination settings (ClickHouse Keeper or ZooKeeper references)
    - Security settings (password references)

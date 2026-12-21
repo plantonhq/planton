@@ -34,7 +34,7 @@ const (
 // cannot take. The claimed sandbox then belongs to the claim, and goes with it.
 //
 // 100% fidelity with the upstream SandboxClaim custom resource
-// (extensions.agents.x-k8s.io/v1beta1), pinned to agent-sandbox v1.0.7 -- the
+// (extensions.agents.x-k8s.io/v1beta1), pinned to agent-sandbox v1.0.15 -- the
 // release KubernetesAgentSandboxController installs -- and held to its served
 // definition by the mirror test. The upstream spec follows the Planton envelope
 // directly: the pool, the lifecycle, the pod metadata, and the environment
@@ -87,7 +87,7 @@ type KubernetesAgentSandboxClaimSpec struct {
 	// named `<template name>-<sandbox name>`. Any template forces a cold start,
 	// and the pool's template must allow it through its
 	// `volume_claim_templates_policy`; otherwise the claim reports Ready=False
-	// with reason VolumeClaimTemplatesError.
+	// with reason VolumeClaimTemplatesError. At most 128.
 	VolumeClaimTemplates []*kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplate `protobuf:"bytes,8,rep,name=volume_claim_templates,json=volumeClaimTemplates,proto3" json:"volume_claim_templates,omitempty"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
@@ -236,18 +236,20 @@ type KubernetesAgentSandboxClaimLifecycle struct {
 	// When the claim expires, as an RFC 3339 time ("2026-12-31T18:00:00Z"). At
 	// that moment the controller deletes the claim's sandbox (pod, Service and
 	// claims) and applies `shutdown_policy` to the claim. The time is the
-	// claim's own and is not copied to the sandbox. Unset, the claim never
-	// expires.
+	// claim's own and is not copied to the sandbox. Unset, the claim expires at
+	// no set time, though `ttl_seconds_after_finished` can still expire it.
 	ShutdownTime *string `protobuf:"bytes,1,opt,name=shutdown_time,json=shutdownTime,proto3,oneof" json:"shutdown_time,omitempty"`
-	// How long a finished claim is kept, in seconds, counted from when its
-	// sandbox's pod finished (succeeded or failed) -- for sandboxes that run a
-	// task to completion. Unset, a finished claim is kept.
+	// How long after its sandbox's pod finishes (succeeds or fails) the claim
+	// expires, in seconds -- for sandboxes that run a task to completion. On
+	// expiry the sandbox is deleted, and `shutdown_policy` decides what happens
+	// to the claim. Whichever of this and `shutdown_time` comes first expires
+	// the claim. Unset, a finished claim does not expire.
 	TtlSecondsAfterFinished *int32 `protobuf:"varint,2,opt,name=ttl_seconds_after_finished,json=ttlSecondsAfterFinished,proto3,oneof" json:"ttl_seconds_after_finished,omitempty"`
 	// What happens to the claim when it expires (its sandbox is deleted
-	// either way): "Retain" keeps the claim, marked expired; "Delete" deletes
-	// it; "DeleteForeground" deletes it but keeps it visible, with a deletion
-	// timestamp, until its sandbox and pod are gone, so a watcher can follow
-	// the shutdown. Unset, the cluster writes "Retain". "Delete" and
+	// either way): "Retain" keeps the claim, with a Ready=False condition
+	// whose reason is ClaimExpired; "Delete" deletes it; "DeleteForeground"
+	// deletes it but keeps it visible, with a deletion timestamp, until its
+	// sandbox and pod are gone, so a watcher can follow the shutdown. Unset, the cluster writes "Retain". "Delete" and
 	// "DeleteForeground" remove an object Planton still declares, so the next
 	// apply recreates it; keep "Retain" for a declared claim.
 	ShutdownPolicy *string `protobuf:"bytes,3,opt,name=shutdown_policy,json=shutdownPolicy,proto3,oneof" json:"shutdown_policy,omitempty"`
@@ -379,7 +381,7 @@ var File_catalog_kubernetes_kubernetesagentsandboxclaim_v1alpha1_spec_proto prot
 
 const file_catalog_kubernetes_kubernetesagentsandboxclaim_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Bcatalog/kubernetes/kubernetesagentsandboxclaim/v1alpha1/spec.proto\x12;dev.planton.kubernetes.kubernetesagentsandboxclaim.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a*catalog/kubernetes/agent_sandbox_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xbd\r\n" +
+	"Bcatalog/kubernetes/kubernetesagentsandboxclaim/v1alpha1/spec.proto\x12;dev.planton.kubernetes.kubernetesagentsandboxclaim.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a*catalog/kubernetes/agent_sandbox_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xc3\r\n" +
 	"\x1fKubernetesAgentSandboxClaimSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12\xc6\x02\n" +
 	"\x06labels\x18\x02 \x03(\v2h.dev.planton.kubernetes.kubernetesagentsandboxclaim.v1alpha1.KubernetesAgentSandboxClaimSpec.LabelsEntryB\xc3\x01\xbaH\xbb\x01\x9a\x01\xb7\x01\"{ry\x10\x01\x18\xbd\x022r^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$*8r6\x18?22^([A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?)?$ئ\x1d\x01R\x06labels\x12\x95\x01\n" +
@@ -388,9 +390,9 @@ const file_catalog_kubernetes_kubernetesagentsandboxclaim_v1alpha1_spec_proto_ra
 	"\tlifecycle\x18\x05 \x01(\v2a.dev.planton.kubernetes.kubernetesagentsandboxclaim.v1alpha1.KubernetesAgentSandboxClaimLifecycleR\tlifecycle\x12t\n" +
 	"\x17additional_pod_metadata\x18\x06 \x01(\v2<.dev.planton.kubernetes.KubernetesAgentSandboxApiPodMetadataR\x15additionalPodMetadata\x12\x88\x02\n" +
 	"\x03env\x18\a \x03(\v2^.dev.planton.kubernetes.kubernetesagentsandboxclaim.v1alpha1.KubernetesAgentSandboxClaimEnvVarB\x95\x01\xbaH\x91\x01\xba\x01\x8d\x01\n" +
-	"\x10env.unique_names\x12BEach environment variable needs a unique name within its container\x1a5this.map(e, e.container_name + '/' + e.name).unique()R\x03env\x12\xbd\x02\n" +
-	"\x16volume_claim_templates\x18\b \x03(\v2N.dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplateB\xb6\x01\xbaH\xb2\x01\xba\x01\xae\x01\n" +
-	"#volume_claim_templates.unique_names\x12`Each volume claim template needs a unique name: the pod mounts each claim by its template's name\x1a%this.map(t, t.metadata.name).unique()R\x14volumeClaimTemplates\x1a9\n" +
+	"\x10env.unique_names\x12BEach environment variable needs a unique name within its container\x1a5this.map(e, e.container_name + '/' + e.name).unique()R\x03env\x12\xc3\x02\n" +
+	"\x16volume_claim_templates\x18\b \x03(\v2N.dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplateB\xbc\x01\xbaH\xb8\x01\xba\x01\xae\x01\n" +
+	"#volume_claim_templates.unique_names\x12`Each volume claim template needs a unique name: the pod mounts each claim by its template's name\x1a%this.map(t, t.metadata.name).unique()\x92\x01\x03\x10\x80\x01R\x14volumeClaimTemplates\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a>\n" +

@@ -85,31 +85,14 @@ locals {
     "${local.operator_image_repo}${local.operator_image_tag}"
   )
 
+  # Resources and tolerations arrive in Kubernetes' own keys and pass
+  # through, so every resource name the spec sets reaches the container.
   operator_resources = try(var.spec.resources, null) == null ? null : {
-    for k, v in {
-      requests = try(var.spec.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.resources.requests.cpu
-          memory = var.spec.resources.requests.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-      limits = try(var.spec.resources.limits, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.resources.limits.cpu
-          memory = var.spec.resources.limits.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-    } : k => v if v != null
+    for k, v in var.spec.resources : k => v if v != null && length(v) > 0
   }
 
   operator_tolerations = [
-    for t in try(var.spec.tolerations, []) : { for k, v in {
-      key               = t.key != "" ? t.key : null
-      operator          = t.operator != "" ? t.operator : null
-      value             = t.value != "" ? t.value : null
-      effect            = t.effect != "" ? t.effect : null
-      tolerationSeconds = t.toleration_seconds
-    } : k => v if v != null }
+    for t in try(var.spec.tolerations, []) : { for k, v in t : k => v if v != null && v != "" }
   ]
 
   image_pull_secret_names = distinct(concat(
@@ -134,7 +117,7 @@ locals {
       env = concat(try(local.original_container.env, []), local.extra_env)
     } : {},
     local.operator_image != "" ? { image = local.operator_image } : {},
-    local.operator_resources != null ? { resources = local.operator_resources } : {}
+    try(length(local.operator_resources), 0) > 0 ? { resources = local.operator_resources } : {}
   )
 
   patched_pod_spec = merge(

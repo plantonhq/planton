@@ -59,51 +59,21 @@ locals {
   )
 
   # ---- shared renderers -----------------------------------------------------------
-  # Single null-pruned comprehensions — never `cond ? {} : {for…}` (the
-  # HCL type-unification class; a for-comprehension is a map, {} is an
-  # object, and the ternary fails plan-time type-checking).
-  resources_block = {
-    for k, v in {
-      requests = try(var.spec.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.resources.requests.cpu
-          memory = var.spec.resources.requests.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-      limits = try(var.spec.resources.limits, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.resources.limits.cpu
-          memory = var.spec.resources.limits.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-    } : k => v if v != null
+  # Kubernetes' own ResourceRequirements and Toleration arrive spelled as
+  # Kubernetes spells them; each passes through with its unset keys
+  # dropped. Null-or-comprehension only — never `cond ? {} : {for…}` (the
+  # HCL type-unification class: the ternary fails plan-time
+  # type-checking).
+  resources_block = try(var.spec.resources, null) == null ? null : {
+    for k, v in var.spec.resources : k => v if v != null && length(v) > 0
   }
 
-  audit_resources_block = {
-    for k, v in {
-      requests = try(var.spec.audit.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.audit.resources.requests.cpu
-          memory = var.spec.audit.resources.requests.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-      limits = try(var.spec.audit.resources.limits, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.audit.resources.limits.cpu
-          memory = var.spec.audit.resources.limits.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-    } : k => v if v != null
+  audit_resources_block = try(var.spec.audit.resources, null) == null ? null : {
+    for k, v in var.spec.audit.resources : k => v if v != null && length(v) > 0
   }
 
   scheduling_tolerations = [
-    for t in try(var.spec.scheduling.tolerations, []) : { for k, v in {
-      key               = t.key != "" ? t.key : null
-      operator          = t.operator != "" ? t.operator : null
-      value             = t.value != "" ? t.value : null
-      effect            = t.effect != "" ? t.effect : null
-      tolerationSeconds = t.toleration_seconds
-    } : k => v if v != null }
+    for t in try(var.spec.scheduling.tolerations, []) : { for k, v in t : k => v if v != null && v != "" }
   ]
 
   # ---- controller-manager + audit blocks ----------------------------------------------
@@ -120,14 +90,14 @@ locals {
   controller_manager_block = merge(
     length(try(var.spec.exempt_namespaces, [])) > 0 ? { exemptNamespaces = var.spec.exempt_namespaces } : {},
     length(try(var.spec.exempt_namespace_prefixes, [])) > 0 ? { exemptNamespacePrefixes = var.spec.exempt_namespace_prefixes } : {},
-    length(local.resources_block) > 0 ? { resources = local.resources_block } : {},
+    try(length(local.resources_block), 0) > 0 ? { resources = local.resources_block } : {},
     length(try(var.spec.scheduling.node_selector, {})) > 0 ? { nodeSelector = var.spec.scheduling.node_selector } : {},
     length(local.scheduling_tolerations) > 0 ? { tolerations = local.scheduling_tolerations } : {},
     try(var.spec.external_cert, null) != null ? { disableCertRotation = true } : {}
   )
 
   audit_block = merge(
-    length(local.audit_resources_block) > 0 ? { resources = local.audit_resources_block } : {},
+    try(length(local.audit_resources_block), 0) > 0 ? { resources = local.audit_resources_block } : {},
     length(try(var.spec.scheduling.node_selector, {})) > 0 ? { nodeSelector = var.spec.scheduling.node_selector } : {},
     length(local.scheduling_tolerations) > 0 ? { tolerations = local.scheduling_tolerations } : {}
   )

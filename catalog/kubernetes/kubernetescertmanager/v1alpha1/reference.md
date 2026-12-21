@@ -115,7 +115,7 @@ spec:
 | `spec.crds.install` | `bool` |  | `true` |  |
 | `spec.crds.keepOnUninstall` | `bool` |  | `true` |  |
 | `spec.replicas` | `int32` |  | `1` |  |
-| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.logLevel` | `int32` |  | `2` |  |
 | `spec.clusterResourceNamespace` | `string` |  |  |  |
 | `spec.leaderElectionNamespace` | `string` |  | `kube-system` |  |
@@ -133,18 +133,18 @@ spec:
 | `spec.prometheus.serviceMonitorInterval` | `string` |  | `60s` |  |
 | `spec.prometheus.serviceMonitorLabels` | `map<string, string>` |  |  |  |
 | `spec.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.podDisruptionBudget` | `bool` |  |  |  |
 | `spec.webhook` | `KubernetesCertManagerWebhook` |  |  |  |
 | `spec.webhook.replicas` | `int32` |  | `1` |  |
 | `spec.webhook.timeoutSeconds` | `int32` |  | `30` |  |
 | `spec.webhook.hostNetwork` | `bool` |  |  |  |
 | `spec.webhook.securePort` | `int32` |  | `10250` |  |
-| `spec.webhook.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.webhook.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.cainjector` | `KubernetesCertManagerCainjector` |  |  |  |
 | `spec.cainjector.enabled` | `bool` |  | `true` |  |
 | `spec.cainjector.replicas` | `int32` |  | `1` |  |
-| `spec.cainjector.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.cainjector.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.startupapicheck` | `KubernetesCertManagerStartupApiCheck` |  |  |  |
 | `spec.startupapicheck.enabled` | `bool` |  | `true` |  |
 | `spec.startupapicheck.timeout` | `string` |  | `1m` |  |
@@ -234,12 +234,12 @@ extras hot standbys, not throughput).
 
 ### spec.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-Controller container CPU/memory requests and limits. Empty = chart
+Controller container resource requests and limits. Empty = chart
 defaults (no explicit resources).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.logLevel
 
@@ -391,13 +391,15 @@ Node selector for all cert-manager pods. Chart default:
 
 ### spec.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the controller pods (webhook/cainjector inherit their
 own chart defaults; set component-level tolerations via helm_values when
 they must differ).
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.podDisruptionBudget
 
@@ -453,11 +455,11 @@ pick a port unused on nodes (10250 collides with the kubelet).
 
 ### spec.webhook.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-Webhook container CPU/memory requests and limits.
+Webhook container resource requests and limits.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.cainjector
 
@@ -487,11 +489,11 @@ cainjector replica count. Chart default: 1.
 
 ### spec.cainjector.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-cainjector container CPU/memory requests and limits.
+cainjector container resource requests and limits.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.startupapicheck
 

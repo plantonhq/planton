@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetessolr.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -127,7 +126,7 @@ message KubernetesSolrSpec {
    * Solr node container resources. Empty = no requests/limits (set
    * them for any real deployment; pair memory with `java_mem`).
    */
-  dev.planton.kubernetes.ContainerResources resources = 12;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 12;
 
   /**
    * Basic-auth security bootstrap.
@@ -206,7 +205,7 @@ message KubernetesSolrSpec {
   /**
    * Tolerations for Solr pods.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 24;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 24;
 }
 
 /**
@@ -250,7 +249,7 @@ message KubernetesSolrProvidedZookeeper {
    * ZooKeeper container resources. Empty = zookeeper-operator
    * defaults.
    */
-  dev.planton.kubernetes.ContainerResources resources = 3;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 3;
 
   /**
    * The chroot Solr uses within the ensemble. Default "/".

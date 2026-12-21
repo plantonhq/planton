@@ -14,10 +14,10 @@ go_library(
     importpath = "github.com/plantonhq/planton/catalog/kubernetes/kubernetescnpgbarmancloudplugin/iac/pulumi/module",
     visibility = ["//visibility:public"],
     deps = [
-        "//catalog/kubernetes",
         "//catalog/kubernetes/kubernetescnpgbarmancloudplugin/v1alpha1",
         "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys",
         "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/pulumikubernetesprovider",
+        "//pkg/iac/specprojection",
         "//shared/catalogkind",
         "@com_github_pkg_errors//:errors",
         "@com_github_pulumi_pulumi_kubernetes_sdk_v4//go/kubernetes/core/v1:core",

@@ -6,6 +6,7 @@ import (
 	"buf.build/go/protovalidate"
 	"github.com/onsi/ginkgo/v2"
 	"github.com/onsi/gomega"
+	kubernetes "github.com/plantonhq/planton/catalog/kubernetes"
 	"github.com/plantonhq/planton/shared"
 	"github.com/plantonhq/planton/shared/catalogkind"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
@@ -16,8 +17,9 @@ func TestKubernetesFlinkDeployment(t *testing.T) {
 	ginkgo.RunSpecs(t, "KubernetesFlinkDeployment Suite")
 }
 
-func int32Ptr(i int32) *int32    { return &i }
-func stringPtr(s string) *string { return &s }
+func int32Ptr(i int32) *int32       { return &i }
+func stringPtr(s string) *string    { return &s }
+func float64Ptr(f float64) *float64 { return &f }
 
 func literal(value string) *foreignkeyv1.StringValueOrRef {
 	return &foreignkeyv1.StringValueOrRef{
@@ -160,8 +162,13 @@ var _ = ginkgo.Describe("KubernetesFlinkDeployment Validation Tests", func() {
 				AllowNonRestoredState: false,
 				SavepointTriggerNonce: 1,
 			}
-			input.Spec.JobManager = &KubernetesFlinkDeploymentJobManager{Replicas: int32Ptr(2)}
-			input.Spec.TaskManager = &KubernetesFlinkDeploymentTaskManager{}
+			input.Spec.JobManager = &KubernetesFlinkDeploymentJobManager{
+				Resources: &KubernetesFlinkDeploymentResource{Cpu: float64Ptr(0.5), Memory: stringPtr("1536Mi")},
+				Replicas:  int32Ptr(2),
+			}
+			input.Spec.TaskManager = &KubernetesFlinkDeploymentTaskManager{
+				Resources: &KubernetesFlinkDeploymentResource{Cpu: float64Ptr(2), Memory: stringPtr("4g"), EphemeralStorage: "10Gi"},
+			}
 			input.Spec.FlinkConfiguration = map[string]string{
 				"taskmanager.numberOfTaskSlots": "2",
 			}
@@ -181,6 +188,9 @@ var _ = ginkgo.Describe("KubernetesFlinkDeployment Validation Tests", func() {
 			}
 			input.Spec.Scheduling = &KubernetesFlinkDeploymentScheduling{
 				NodeSelector: map[string]string{"workload": "stream"},
+				Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{
+					{Key: "dedicated", Operator: stringPtr("Equal"), Value: "stream", Effect: stringPtr("NoSchedule")},
+				},
 			}
 			input.Spec.RestartNonce = 3
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
@@ -258,6 +268,13 @@ var _ = ginkgo.Describe("KubernetesFlinkDeployment Validation Tests", func() {
 
 		ginkgo.It("an unsupported mode should fail", func() {
 			input.Spec.Mode = stringPtr("session")
+			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("a tier with zero CPU cores should fail", func() {
+			input.Spec.TaskManager = &KubernetesFlinkDeploymentTaskManager{
+				Resources: &KubernetesFlinkDeploymentResource{Cpu: float64Ptr(0)},
+			}
 			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
 		})
 	})

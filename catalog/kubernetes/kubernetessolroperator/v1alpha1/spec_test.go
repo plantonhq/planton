@@ -10,6 +10,7 @@ import (
 	"github.com/plantonhq/planton/shared"
 	"github.com/plantonhq/planton/shared/catalogkind"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestKubernetesSolrOperator(t *testing.T) {
@@ -83,6 +84,14 @@ var _ = ginkgo.Describe("KubernetesSolrOperator Validation Tests", func() {
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
 		})
 
+		ginkgo.It("accepts any resource name Kubernetes takes (GPU, ephemeral storage)", func() {
+			input.Spec.Resources = &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+				Requests: map[string]string{"ephemeral-storage": "10Gi"},
+				Limits:   map[string]string{"nvidia.com/gpu": "1"},
+			}
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
+
 		ginkgo.It("full surface (replicas, mtls, resources, scheduling, image, helm values) should be valid", func() {
 			input.Spec.CreateNamespace = true
 			input.Spec.ChartVersion = stringPtr("0.9.1")
@@ -98,13 +107,13 @@ var _ = ginkgo.Describe("KubernetesSolrOperator Validation Tests", func() {
 				InsecureSkipVerify: boolPtr(true),
 				WatchForUpdates:    boolPtr(true),
 			}
-			input.Spec.Resources = &kubernetes.ContainerResources{
-				Requests: &kubernetes.CpuMemory{Cpu: "100m", Memory: "128Mi"},
-				Limits:   &kubernetes.CpuMemory{Cpu: "500m", Memory: "256Mi"},
+			input.Spec.Resources = &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+				Requests: map[string]string{"cpu": "100m", "memory": "128Mi"},
+				Limits:   map[string]string{"cpu": "500m", "memory": "256Mi"},
 			}
 			input.Spec.NodeSelector = map[string]string{"kubernetes.io/os": "linux"}
-			input.Spec.Tolerations = []*kubernetes.WorkloadToleration{
-				{Key: "dedicated", Operator: "Equal", Value: "search", Effect: "NoSchedule"},
+			input.Spec.Tolerations = []*kubernetes.KubernetesCoreV1ApiToleration{
+				{Key: "dedicated", Operator: proto.String("Equal"), Value: "search", Effect: proto.String("NoSchedule")},
 			}
 			input.Spec.ImagePullSecret = "mirror-pull"
 			input.Spec.Image = &KubernetesSolrOperatorImage{

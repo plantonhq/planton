@@ -63,25 +63,12 @@ locals {
     var.metadata.env != null && var.metadata.env != "" ? { "planton.ai/environment" = var.metadata.env } : {}
   )
 
-  # ---- operator container resources (shared ContainerResources shape) --------
-  # Twin of the Pulumi module's resourcesMap. Rendered values deep-merge
+  # ---- operator container resources (Kubernetes' own keys) -------------------
+  # Twin of the Pulumi module's specprojection.KubernetesValue. Rendered values deep-merge
   # OVER the chart's own resource defaults (requests 10m/256Mi, limits
   # 500m/512Mi) — a partial spec keeps the untouched halves.
   operator_resources = try(var.spec.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.resources.limits.cpu, "") != "" ? var.spec.resources.limits.cpu : null
-          memory = try(var.spec.resources.limits.memory, "") != "" ? var.spec.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.resources.requests.cpu, "") != "" ? var.spec.resources.requests.cpu : null
-          memory = try(var.spec.resources.requests.memory, "") != "" ? var.spec.resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+    for k, v in var.spec.resources : k => v if v != null && length(v) > 0
   }
 
   # ---- service account --------------------------------------------------------
@@ -138,17 +125,9 @@ locals {
       commonLabels   = length(try(var.spec.common_labels, {})) > 0 ? var.spec.common_labels : null
       podAnnotations = length(try(var.spec.pod_annotations, {})) > 0 ? var.spec.pod_annotations : null
       nodeSelector   = length(try(var.spec.node_selector, {})) > 0 ? var.spec.node_selector : null
-      tolerations = length(try(var.spec.tolerations, [])) > 0 ? [
-        for t in var.spec.tolerations : {
-          for tk, tv in {
-            key               = try(t.key, "") != "" ? t.key : null
-            operator          = try(t.operator, "") != "" ? t.operator : null
-            value             = try(t.value, "") != "" ? t.value : null
-            effect            = try(t.effect, "") != "" ? t.effect : null
-            tolerationSeconds = try(t.toleration_seconds, null)
-          } : tk => tv if tv != null
-        }
-      ] : null
+      tolerations = length(try(var.spec.tolerations, [])) == 0 ? null : [
+        for t in var.spec.tolerations : { for tk, tv in t : tk => tv if tv != null && tv != "" }
+      ]
 
       imagePullSecrets = length(try(var.spec.image_pull_secrets, [])) > 0 ? [
         for s in var.spec.image_pull_secrets : { name = s }

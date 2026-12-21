@@ -198,7 +198,11 @@ func collectorSpecBody(locals *Locals) (map[string]interface{}, error) {
 		body["ports"] = ports
 	}
 
-	if resources := resourcesBody(spec.GetResources()); len(resources) > 0 {
+	resources, err := specprojection.KubernetesValue(spec.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render resources")
+	}
+	if resources != nil {
 		body["resources"] = resources
 	}
 
@@ -210,15 +214,11 @@ func collectorSpecBody(locals *Locals) (map[string]interface{}, error) {
 			}
 			body["nodeSelector"] = nodeSelector
 		}
-		if len(sched.GetTolerations()) > 0 {
-			tolerations := make([]interface{}, 0, len(sched.GetTolerations()))
-			for _, t := range sched.GetTolerations() {
-				toleration, err := specprojection.Project(t, specprojection.JSONKeys)
-				if err != nil {
-					return nil, errors.Wrap(err, "failed to render scheduling.tolerations")
-				}
-				tolerations = append(tolerations, toleration)
-			}
+		tolerations, err := specprojection.KubernetesValues(sched.GetTolerations())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render scheduling.tolerations")
+		}
+		if tolerations != nil {
 			body["tolerations"] = tolerations
 		}
 		if sched.GetPriorityClassName() != "" {
@@ -373,34 +373,4 @@ func volumeMountBody(v *kubernetesprovider.VolumeMount) map[string]interface{} {
 		mount["bindMountOptions"] = opts
 	}
 	return mount
-}
-
-// resourcesBody renders the shared ContainerResources message into the
-// CR's resources shape. Returns an empty map when nothing is set.
-func resourcesBody(r *kubernetesprovider.ContainerResources) map[string]interface{} {
-	out := map[string]interface{}{}
-	if r == nil {
-		return out
-	}
-	if l := r.GetLimits(); l != nil && (l.GetCpu() != "" || l.GetMemory() != "") {
-		limits := map[string]interface{}{}
-		if l.GetCpu() != "" {
-			limits["cpu"] = l.GetCpu()
-		}
-		if l.GetMemory() != "" {
-			limits["memory"] = l.GetMemory()
-		}
-		out["limits"] = limits
-	}
-	if q := r.GetRequests(); q != nil && (q.GetCpu() != "" || q.GetMemory() != "") {
-		requests := map[string]interface{}{}
-		if q.GetCpu() != "" {
-			requests["cpu"] = q.GetCpu()
-		}
-		if q.GetMemory() != "" {
-			requests["memory"] = q.GetMemory()
-		}
-		out["requests"] = requests
-	}
-	return out
 }

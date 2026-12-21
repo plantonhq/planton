@@ -23,6 +23,16 @@ func literal(value string) *foreignkeyv1.StringValueOrRef {
 	}
 }
 
+// specBody renders the CR spec, failing the test on a rendering error.
+func specBody(t *testing.T, locals *Locals) map[string]interface{} {
+	t.Helper()
+	body, err := platformSpecBody(locals)
+	if err != nil {
+		t.Fatalf("platformSpecBody: %v", err)
+	}
+	return body
+}
+
 // localsFor builds the module's locals the way Resources does, from an IaC
 // input carrying the given spec. References arrive at the module already
 // resolved to values, so the fixtures use literals throughout.
@@ -56,9 +66,9 @@ func r2Store(path string) *kubernetesplantonplatformv1alpha1.KubernetesPlantonPl
 
 func postgresqlBody(t *testing.T, locals *Locals) map[string]interface{} {
 	t.Helper()
-	database, ok := platformSpecBody(locals)["database"].(map[string]interface{})
+	database, ok := specBody(t, locals)["database"].(map[string]interface{})
 	if !ok {
-		t.Fatalf("spec.database not rendered: %#v", platformSpecBody(locals))
+		t.Fatalf("spec.database not rendered: %#v", specBody(t, locals))
 	}
 	postgresql, ok := database["postgresql"].(map[string]interface{})
 	if !ok {
@@ -78,7 +88,7 @@ func TestPlatformSpecBody_NoBackupRendersNothing(t *testing.T) {
 			PostgresOperator: proto.String("auto"),
 		},
 	})
-	spec := platformSpecBody(locals)
+	spec := specBody(t, locals)
 
 	postgresql := postgresqlBody(t, locals)
 	for _, key := range []string{"backup", "recoverFrom"} {
@@ -128,7 +138,7 @@ func TestPlatformSpecBody_R2BackupNamesTheMaterializedSecret(t *testing.T) {
 		t.Errorf("backup rendered\n got: %#v\nwant: %#v", got, want)
 	}
 
-	prerequisites := platformSpecBody(locals)["prerequisites"].(map[string]interface{})
+	prerequisites := specBody(t, locals)["prerequisites"].(map[string]interface{})
 	if prerequisites["postgresBackupPlugin"] != "auto" {
 		t.Errorf("prerequisites.postgresBackupPlugin = %#v, want auto", prerequisites["postgresBackupPlugin"])
 	}
@@ -294,9 +304,9 @@ func TestObjectStoreBody_S3WithKeysAndPrivateCA(t *testing.T) {
 
 func vaultBody(t *testing.T, locals *Locals) map[string]interface{} {
 	t.Helper()
-	vault, ok := platformSpecBody(locals)["vault"].(map[string]interface{})
+	vault, ok := specBody(t, locals)["vault"].(map[string]interface{})
 	if !ok {
-		t.Fatalf("spec.vault not rendered: %#v", platformSpecBody(locals))
+		t.Fatalf("spec.vault not rendered: %#v", specBody(t, locals))
 	}
 	return vault
 }
@@ -488,12 +498,12 @@ func TestPlatformSpecBody_GcpWorkloadIdentityBecomesTheAnnotationAndExplicitEntr
 // names one keeps producing a CR an older operator definition accepts; the
 // runner's image override renders like the control plane's and console's.
 func TestPlatformSpecBody_ImageRegistryAndRunnerImageRenderOnlyWhenDeclared(t *testing.T) {
-	spec := platformSpecBody(localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{}))
+	spec := specBody(t, localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{}))
 	if _, present := spec["imageRegistry"]; present {
 		t.Errorf("imageRegistry rendered when the manifest never set it: %#v", spec)
 	}
 
-	spec = platformSpecBody(localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{
+	spec = specBody(t, localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{
 		ImageRegistry: "us-central1-docker.pkg.dev/plantonhq/planton",
 		Runner: &kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformRunner{
 			Image: &kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformImage{Repository: "mirror.example.com/runner"},
@@ -517,13 +527,13 @@ func TestPlatformSpecBody_ObservabilityRendersOnlyWhenDeclared(t *testing.T) {
 		"absent": {},
 		"empty":  {Observability: &kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformObservability{}},
 	} {
-		if got, present := platformSpecBody(localsFor(spec))["observability"]; present {
+		if got, present := specBody(t, localsFor(spec))["observability"]; present {
 			t.Errorf("%s: observability rendered when nothing is traced: %#v", name, got)
 		}
 	}
 
 	const endpoint = "http://cluster-traces-collector.observability.svc.cluster.local:4318"
-	spec := platformSpecBody(localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{
+	spec := specBody(t, localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{
 		Observability: &kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformObservability{
 			OtlpHttpEndpoint: literal(endpoint),
 		},
@@ -539,12 +549,12 @@ func TestPlatformSpecBody_ObservabilityRendersOnlyWhenDeclared(t *testing.T) {
 // so the CRD's own default (auto) decides an omitted one. The Terraform
 // module renders the same map (iac/tf/locals.tf).
 func TestPlatformSpecBody_GithubRendersTheDeclarationAsDeclared(t *testing.T) {
-	spec := platformSpecBody(localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{}))
+	spec := specBody(t, localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{}))
 	if _, present := spec["github"]; present {
 		t.Errorf("github rendered when the manifest never set it: %#v", spec)
 	}
 
-	spec = platformSpecBody(localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{
+	spec = specBody(t, localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{
 		Github: &kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformGithub{
 			Hosts: []*kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformGithubHost{
 				{
@@ -589,17 +599,17 @@ func TestPlatformSpecBody_GithubRendersTheDeclarationAsDeclared(t *testing.T) {
 // manifest that never names build renders no build block at all, so the
 // operator's defaults (builds on, scheduled anywhere) stay authoritative.
 func TestPlatformSpecBody_BuildScheduling(t *testing.T) {
-	spec := platformSpecBody(localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{}))
+	spec := specBody(t, localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{}))
 	if _, present := spec["build"]; present {
 		t.Errorf("build rendered when the manifest never set it: %#v", spec["build"])
 	}
 
-	spec = platformSpecBody(localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{
+	spec = specBody(t, localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{
 		Build: &kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformBuild{
 			Scheduling: &kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformBuildScheduling{
 				NodeSelector: map[string]string{"planton.ai/workload": "build"},
-				Tolerations: []*kubernetes.WorkloadToleration{{
-					Key: "planton.ai/workload", Operator: "Equal", Value: "build", Effect: "NoSchedule",
+				Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{{
+					Key: "planton.ai/workload", Operator: proto.String("Equal"), Value: "build", Effect: proto.String("NoSchedule"),
 				}},
 			},
 		},
@@ -620,14 +630,14 @@ func TestPlatformSpecBody_BuildScheduling(t *testing.T) {
 // Privileged build steps reach the CR only when the manifest allows them, so
 // an installation that never names the setting keeps the operator's refusal.
 func TestPlatformSpecBody_BuildAllowPrivilegedSteps(t *testing.T) {
-	spec := platformSpecBody(localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{
+	spec := specBody(t, localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{
 		Build: &kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformBuild{},
 	}))
 	if _, present := spec["build"]; present {
 		t.Errorf("build rendered for an empty build block: %#v", spec["build"])
 	}
 
-	spec = platformSpecBody(localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{
+	spec = specBody(t, localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{
 		Build: &kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformBuild{AllowPrivilegedSteps: true},
 	}))
 	want := map[string]interface{}{"allowPrivilegedSteps": true}
@@ -639,7 +649,7 @@ func TestPlatformSpecBody_BuildAllowPrivilegedSteps(t *testing.T) {
 // The largest build size reaches the CR only when the manifest declares it, so
 // an installation that never names it keeps the runner's "unknown".
 func TestPlatformSpecBody_BuildLargestSize(t *testing.T) {
-	spec := platformSpecBody(localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{
+	spec := specBody(t, localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{
 		Build: &kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformBuild{LargestSize: "large"},
 	}))
 	want := map[string]interface{}{"largestSize": "large"}

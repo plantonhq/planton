@@ -197,11 +197,11 @@ func setDefault(out map[string]any, key string, value any) {
 // estimator reads too, so the footprint and the pod agree.
 func flagdDefaultResources() map[string]any {
 	fd := (&kubernetesflagdv1alpha1.KubernetesFlagdContainer{}).ProtoReflect().Descriptor().Fields().ByName("resources")
-	declared, _ := proto.GetExtension(fd.Options(), kubernetesv1.E_DefaultContainerResources).(*kubernetesv1.ContainerResources)
+	declared, _ := proto.GetExtension(fd.Options(), kubernetesv1.E_DefaultContainerResources).(*kubernetesv1.KubernetesCoreV1ApiResourceRequirements)
 	if declared == nil {
 		return nil
 	}
-	return containerResources(declared)
+	return resourceRequirements(declared)
 }
 
 // setFlagdAvailability writes the Deployment's rollout settings, as the
@@ -264,29 +264,22 @@ func secretKeyVolume(volume, secret, key string) map[string]any {
 	}}
 }
 
-// containerResources writes Planton's cpu/memory resources as Kubernetes
-// ResourceRequirements, or nil when neither requests nor limits are set.
-func containerResources(r *kubernetesv1.ContainerResources) map[string]any {
+// resourceRequirements writes a ResourceRequirements as the object's
+// resources value, or nil when neither requests nor limits are set.
+func resourceRequirements(r *kubernetesv1.KubernetesCoreV1ApiResourceRequirements) map[string]any {
 	out := map[string]any{}
-	if m := cpuMemory(r.GetRequests()); len(m) > 0 {
-		out["requests"] = m
-	}
-	if m := cpuMemory(r.GetLimits()); len(m) > 0 {
-		out["limits"] = m
+	for name, list := range map[string]map[string]string{"requests": r.GetRequests(), "limits": r.GetLimits()} {
+		if len(list) == 0 {
+			continue
+		}
+		m := make(map[string]any, len(list))
+		for k, v := range list {
+			m[k] = v
+		}
+		out[name] = m
 	}
 	if len(out) == 0 {
 		return nil
-	}
-	return out
-}
-
-func cpuMemory(c *kubernetesv1.CpuMemory) map[string]any {
-	out := map[string]any{}
-	if c.GetCpu() != "" {
-		out["cpu"] = c.GetCpu()
-	}
-	if c.GetMemory() != "" {
-		out["memory"] = c.GetMemory()
 	}
 	return out
 }

@@ -3,8 +3,10 @@ package module
 import (
 	"strings"
 
+	"github.com/pkg/errors"
 	kubernetes "github.com/plantonhq/planton/catalog/kubernetes"
 	kubernetestektonoperatorv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetestektonoperator/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -84,7 +86,23 @@ func autoInstallTransformation() func(state map[string]interface{}, opts ...pulu
 //     moved, so each component the operator installs pulls from it too.
 //
 // images is nil when image_registry is empty.
-func deploymentTransformation(spec *kubernetestektonoperatorv1alpha1.KubernetesTektonOperatorSpec, images *tektonImages) func(state map[string]interface{}, opts ...pulumi.ResourceOption) {
+func deploymentTransformation(spec *kubernetestektonoperatorv1alpha1.KubernetesTektonOperatorSpec, images *tektonImages) (func(state map[string]interface{}, opts ...pulumi.ResourceOption), error) {
+	// Kubernetes' own ResourceRequirements and Toleration keys, every
+	// resource name the user sets included; nil keeps the release
+	// manifest's defaults (none set at the pin).
+	operatorResources, err := specprojection.KubernetesValue(spec.GetOperatorResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render operator_resources")
+	}
+	webhookResources, err := specprojection.KubernetesValue(spec.GetWebhookResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render webhook_resources")
+	}
+	tolerations, err := specprojection.KubernetesValues(spec.GetTolerations())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render tolerations")
+	}
+
 	return func(state map[string]interface{}, _ ...pulumi.ResourceOption) {
 		if state["kind"] != "Deployment" {
 			return
@@ -100,11 +118,11 @@ func deploymentTransformation(spec *kubernetestektonoperatorv1alpha1.KubernetesT
 		switch metadata["name"] {
 		case vars.OperatorDeploymentName:
 			image = joinImage(spec.GetOperatorImage())
-			resources = resourcesMap(spec.GetOperatorResources())
+			resources = operatorResources
 			isOperator = true
 		case vars.WebhookDeploymentName:
 			image = joinImage(spec.GetWebhookImage())
-			resources = resourcesMap(spec.GetWebhookResources())
+			resources = webhookResources
 		default:
 			return
 		}
@@ -143,7 +161,7 @@ func deploymentTransformation(spec *kubernetestektonoperatorv1alpha1.KubernetesT
 			}
 			podSpec["nodeSelector"] = nodeSelector
 		}
-		if tolerations := tolerationsSlice(spec); tolerations != nil {
+		if tolerations != nil {
 			podSpec["tolerations"] = tolerations
 		}
 		if names := pullSecretNames(spec); len(names) > 0 {
@@ -153,7 +171,7 @@ func deploymentTransformation(spec *kubernetestektonoperatorv1alpha1.KubernetesT
 			}
 			podSpec["imagePullSecrets"] = pullSecrets
 		}
-	}
+	}, nil
 }
 
 // mirroredImageEnv moves the lifecycle container's IMAGE_* values to the
@@ -230,67 +248,4 @@ func pullSecretNames(spec *kubernetestektonoperatorv1alpha1.KubernetesTektonOper
 		}
 	}
 	return names
-}
-
-// resourcesMap renders a container resources override; nil keeps the
-// release manifest's defaults (none set at the pin).
-func resourcesMap(resources *kubernetes.ContainerResources) map[string]interface{} {
-	if resources == nil {
-		return nil
-	}
-
-	out := map[string]interface{}{}
-	if requests := quantityEntries(resources.GetRequests().GetCpu(), resources.GetRequests().GetMemory()); requests != nil {
-		out["requests"] = requests
-	}
-	if limits := quantityEntries(resources.GetLimits().GetCpu(), resources.GetLimits().GetMemory()); limits != nil {
-		out["limits"] = limits
-	}
-	if len(out) == 0 {
-		return nil
-	}
-	return out
-}
-
-func quantityEntries(cpu string, memory string) map[string]interface{} {
-	quantities := map[string]interface{}{}
-	if cpu != "" {
-		quantities["cpu"] = cpu
-	}
-	if memory != "" {
-		quantities["memory"] = memory
-	}
-	if len(quantities) == 0 {
-		return nil
-	}
-	return quantities
-}
-
-// tolerationsSlice renders the pod tolerations override; nil when empty.
-func tolerationsSlice(spec *kubernetestektonoperatorv1alpha1.KubernetesTektonOperatorSpec) []interface{} {
-	if len(spec.GetTolerations()) == 0 {
-		return nil
-	}
-
-	out := []interface{}{}
-	for _, toleration := range spec.GetTolerations() {
-		entry := map[string]interface{}{}
-		if toleration.GetKey() != "" {
-			entry["key"] = toleration.GetKey()
-		}
-		if toleration.GetOperator() != "" {
-			entry["operator"] = toleration.GetOperator()
-		}
-		if toleration.GetValue() != "" {
-			entry["value"] = toleration.GetValue()
-		}
-		if toleration.GetEffect() != "" {
-			entry["effect"] = toleration.GetEffect()
-		}
-		if toleration.TolerationSeconds != nil {
-			entry["tolerationSeconds"] = int(toleration.GetTolerationSeconds())
-		}
-		out = append(out, entry)
-	}
-	return out
 }

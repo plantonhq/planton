@@ -140,30 +140,30 @@ spec:
 | `spec.rayVersion` | `string` | yes |  |  |
 | `spec.image` | `string` |  |  |  |
 | `spec.head` | `KubernetesRayClusterHead` | yes |  |  |
-| `spec.head.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) | yes |  |  |
+| `spec.head.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) | yes |  |  |
 | `spec.head.scheduleTasksOnHead` | `bool` |  | `false` |  |
 | `spec.head.rayStartParams` | `map<string, string>` |  |  |  |
 | `spec.head.scheduling` | `KubernetesRayClusterScheduling` |  |  |  |
 | `spec.head.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.head.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.head.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.head.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.workerGroups` | `[]KubernetesRayClusterWorkerGroup` |  |  |  |
 | `spec.workerGroups[].name` | `string` | yes |  |  |
 | `spec.workerGroups[].replicas` | `int32` |  | `1` |  |
 | `spec.workerGroups[].minReplicas` | `int32` |  |  |  |
 | `spec.workerGroups[].maxReplicas` | `int32` |  |  |  |
-| `spec.workerGroups[].resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) | yes |  |  |
+| `spec.workerGroups[].resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) | yes |  |  |
 | `spec.workerGroups[].rayStartParams` | `map<string, string>` |  |  |  |
 | `spec.workerGroups[].scheduling` | `KubernetesRayClusterScheduling` |  |  |  |
 | `spec.workerGroups[].scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.workerGroups[].scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.workerGroups[].scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.workerGroups[].scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.workerGroups[].extraResourceLimits` | `map<string, string>` |  |  |  |
 | `spec.autoscaling` | `KubernetesRayClusterAutoscaling` |  |  |  |
 | `spec.autoscaling.enabled` | `bool` |  |  |  |
 | `spec.autoscaling.idleTimeoutSeconds` | `int32` |  |  |  |
 | `spec.autoscaling.upscalingMode` | `string` |  |  |  |
-| `spec.autoscaling.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.autoscaling.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.gcsFaultTolerance` | `KubernetesRayClusterGcsFaultTolerance` |  |  |  |
 | `spec.gcsFaultTolerance.enabled` | `bool` |  |  |  |
 | `spec.gcsFaultTolerance.redisAddress` | `string \| valueFrom` |  |  | KubernetesValkey (`status.outputs.kube_endpoint`) |
@@ -235,14 +235,15 @@ is on.
 
 ### spec.head.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) · required
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) · required
 
-CPU and memory for the head container. REQUIRED: an unsized head
+Resources for the head container: cpu, memory, or any other resource
+Kubernetes takes. REQUIRED: an unsized head
 is the classic Ray outage (GCS + dashboard + scheduler share it;
 upstream guidance starts production heads at 4 CPU / 8Gi —
 scale with cluster size; labs run smaller consciously).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 - rule: {"required":true}
 
@@ -284,11 +285,13 @@ Node selector for the pods.
 
 ### spec.head.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for tainted nodes (GPU taints live here).
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.head.scheduling.priorityClassName
 
@@ -348,14 +351,15 @@ group). Meaningful only with spec.autoscaling enabled.
 
 ### spec.workerGroups[].resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) · required
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) · required
 
-CPU and memory for each worker container — REQUIRED (Ray
-schedules against declared capacity; unsized workers make its
-scheduler blind). Accelerators are declared separately in
-extra_resource_limits.
+Resources for each worker container — REQUIRED (Ray schedules
+against declared capacity; unsized workers make its scheduler
+blind). Any resource Kubernetes takes is accepted, accelerators
+included ("nvidia.com/gpu" in limits); extra_resource_limits
+merges over these limits.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 - rule: {"required":true}
 
@@ -381,11 +385,13 @@ Node selector for the pods.
 
 ### spec.workerGroups[].scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for tainted nodes (GPU taints live here).
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.workerGroups[].scheduling.priorityClassName
 
@@ -442,12 +448,12 @@ demand as it arrives), "Aggressive" (upscale speculatively), or
 
 ### spec.autoscaling.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the autoscaler sidecar container. Empty = the
+Resources for the autoscaler sidecar container. Empty = the
 operator defaults.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.gcsFaultTolerance
 

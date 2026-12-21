@@ -372,7 +372,7 @@ func (KubernetesAgentSandboxControllerRouterTls_MtlsMode) EnumDescriptor() ([]by
 // access path when sandboxes run under gVisor or Kata, where port-forward
 // does not work.
 //
-// DISTRIBUTION AND VERSION: the modules install agent-sandbox v1.0.7 from
+// DISTRIBUTION AND VERSION: the modules install agent-sandbox v1.0.15 from
 // upstream's own release manifest (`sandbox.yaml`, or
 // `sandbox-with-extensions.yaml` when extensions are on) and the router from
 // upstream's deployment files at the same tag, and apply the typed settings
@@ -454,8 +454,8 @@ type KubernetesAgentSandboxControllerSpec struct {
 	// (the controller and the router, both published on registry.k8s.io) -
 	// the air-gap and private-mirror path. Each image keeps its path and tag,
 	// so "mirror.example.com/k8s" pulls
-	// registry.k8s.io/agent-sandbox/agent-sandbox-controller:v1.0.7 as
-	// mirror.example.com/k8s/agent-sandbox/agent-sandbox-controller:v1.0.7.
+	// registry.k8s.io/agent-sandbox/agent-sandbox-controller:v1.0.15 as
+	// mirror.example.com/k8s/agent-sandbox/agent-sandbox-controller:v1.0.15.
 	// An image override on the controller or router wins over this for that
 	// image. Sandbox images are your own and never move. Empty =
 	// registry.k8s.io.
@@ -844,7 +844,8 @@ type KubernetesAgentSandboxControllerWarmPoolSettings struct {
 	// How long a pool member may stay not Ready, counted from when its pod was
 	// scheduled, before the controller replaces it, or holds it when its pod
 	// cannot be scheduled (Go duration). Raise it for images that take long to
-	// initialize.
+	// initialize. A pool's own `readinessGracePeriodSeconds`
+	// (KubernetesAgentSandboxWarmPool) overrides it for that pool.
 	ReadinessGracePeriod *string `protobuf:"bytes,5,opt,name=readiness_grace_period,json=readinessGracePeriod,proto3,oneof" json:"readiness_grace_period,omitempty"`
 	// *
 	// How often a pool holding unschedulable members past their grace period
@@ -1003,15 +1004,17 @@ type KubernetesAgentSandboxControllerManager struct {
 	// than one needs leader election (on by default).
 	Replicas *int32 `protobuf:"varint,2,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// Resources for the controller container. Empty = none set (upstream's
-	// manifest sets none); set requests on clusters with resource quotas.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resource requests and limits for the controller container: cpu, memory,
+	// or any resource Kubernetes takes (e.g. ephemeral-storage). Empty = none
+	// set (upstream's manifest sets none); set requests on clusters with
+	// resource quotas.
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Node selector for the controller pods.
 	NodeSelector map[string]string `protobuf:"bytes,4,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the controller pods.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,5,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,5,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Leader election among controller pods.
 	LeaderElection *KubernetesAgentSandboxControllerLeaderElection `protobuf:"bytes,6,opt,name=leader_election,json=leaderElection,proto3" json:"leader_election,omitempty"`
@@ -1046,9 +1049,17 @@ type KubernetesAgentSandboxControllerManager struct {
 	Profiling *KubernetesAgentSandboxControllerProfiling `protobuf:"bytes,13,opt,name=profiling,proto3" json:"profiling,omitempty"`
 	// *
 	// Log format and verbosity. Empty = JSON at info level.
-	Logging       *KubernetesAgentSandboxControllerLogging `protobuf:"bytes,14,opt,name=logging,proto3" json:"logging,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Logging *KubernetesAgentSandboxControllerLogging `protobuf:"bytes,14,opt,name=logging,proto3" json:"logging,omitempty"`
+	// *
+	// Namespaces whose sandboxes, templates, warm pools and claims the
+	// controller runs. Empty = every namespace. Set it to run sandboxes only
+	// in the namespaces named, for example to keep one team's controller out
+	// of the rest of a shared cluster; an object in any other namespace is
+	// never acted on. The controller's permissions stay cluster-wide (they are
+	// upstream's), so this narrows what it does, not what it may do.
+	WatchNamespaces []string `protobuf:"bytes,15,rep,name=watch_namespaces,json=watchNamespaces,proto3" json:"watch_namespaces,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *KubernetesAgentSandboxControllerManager) Reset() {
@@ -1095,7 +1106,7 @@ func (x *KubernetesAgentSandboxControllerManager) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesAgentSandboxControllerManager) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesAgentSandboxControllerManager) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1109,7 +1120,7 @@ func (x *KubernetesAgentSandboxControllerManager) GetNodeSelector() map[string]s
 	return nil
 }
 
-func (x *KubernetesAgentSandboxControllerManager) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesAgentSandboxControllerManager) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -1175,6 +1186,13 @@ func (x *KubernetesAgentSandboxControllerManager) GetProfiling() *KubernetesAgen
 func (x *KubernetesAgentSandboxControllerManager) GetLogging() *KubernetesAgentSandboxControllerLogging {
 	if x != nil {
 		return x.Logging
+	}
+	return nil
+}
+
+func (x *KubernetesAgentSandboxControllerManager) GetWatchNamespaces() []string {
+	if x != nil {
+		return x.WatchNamespaces
 	}
 	return nil
 }
@@ -1822,15 +1840,16 @@ type KubernetesAgentSandboxControllerRouter struct {
 	// request rates.
 	Replicas *int32 `protobuf:"varint,3,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// Resources for the router container. Empty = upstream's: requests 250m
-	// CPU and 256Mi memory, limits 2 CPU and 1Gi.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resource requests and limits for the router container: cpu, memory, or
+	// any resource Kubernetes takes (e.g. ephemeral-storage). Empty =
+	// upstream's: requests 250m CPU and 256Mi memory, limits 2 CPU and 1Gi.
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Node selector for the router pods.
 	NodeSelector map[string]string `protobuf:"bytes,5,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the router pods.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,6,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,6,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Router pods that must stay up during voluntary disruptions such as node
 	// drains (the router's PodDisruptionBudget). It must be lower than
@@ -1919,7 +1938,7 @@ func (x *KubernetesAgentSandboxControllerRouter) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesAgentSandboxControllerRouter) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesAgentSandboxControllerRouter) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1933,7 +1952,7 @@ func (x *KubernetesAgentSandboxControllerRouter) GetNodeSelector() map[string]st
 	return nil
 }
 
-func (x *KubernetesAgentSandboxControllerRouter) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesAgentSandboxControllerRouter) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -2532,9 +2551,15 @@ type KubernetesAgentSandboxControllerRouterTls struct {
 	// *
 	// Cipher suites the listener offers, by Go name. TLS 1.3 suites are not
 	// configurable. Empty = Go's defaults.
-	CipherSuites  []string `protobuf:"bytes,8,rep,name=cipher_suites,json=cipherSuites,proto3" json:"cipher_suites,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	CipherSuites []string `protobuf:"bytes,8,rep,name=cipher_suites,json=cipherSuites,proto3" json:"cipher_suites,omitempty"`
+	// *
+	// Serve the router's /metrics endpoint over TLS too, with the same
+	// certificate. Scrapers must then use HTTPS and trust the certificate; the
+	// router's pods are annotated `prometheus.io/scheme: https` for scrapers
+	// that read the annotations.
+	MetricsEnabled bool `protobuf:"varint,9,opt,name=metrics_enabled,json=metricsEnabled,proto3" json:"metrics_enabled,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *KubernetesAgentSandboxControllerRouterTls) Reset() {
@@ -2623,16 +2648,25 @@ func (x *KubernetesAgentSandboxControllerRouterTls) GetCipherSuites() []string {
 	return nil
 }
 
+func (x *KubernetesAgentSandboxControllerRouterTls) GetMetricsEnabled() bool {
+	if x != nil {
+		return x.MetricsEnabled
+	}
+	return false
+}
+
 // *
 // How the router forwards requests.
 type KubernetesAgentSandboxControllerRouterProxy struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
-	// Total time budget for proxying one request (Go duration). Long-running
-	// requests and streams need more.
+	// Total time budget for proxying one plain HTTP request (Go duration).
+	// Long-running requests and streams need more. gRPC calls are bounded by
+	// grpc_timeout instead.
 	Timeout *string `protobuf:"bytes,1,opt,name=timeout,proto3,oneof" json:"timeout,omitempty"`
 	// *
-	// Longest wait for a sandbox's response headers (Go duration).
+	// Longest wait for a sandbox's response headers to a plain HTTP request
+	// (Go duration). gRPC calls use their own deadline instead.
 	ResponseHeaderTimeout *string `protobuf:"bytes,2,opt,name=response_header_timeout,json=responseHeaderTimeout,proto3,oneof" json:"response_header_timeout,omitempty"`
 	// *
 	// Time to drain in-flight requests when a router pod stops (Go duration).
@@ -2666,6 +2700,35 @@ type KubernetesAgentSandboxControllerRouterProxy struct {
 	// *
 	// Longest wait between retries (Go duration).
 	UpstreamRetryMaxDelay *string `protobuf:"bytes,9,opt,name=upstream_retry_max_delay,json=upstreamRetryMaxDelay,proto3,oneof" json:"upstream_retry_max_delay,omitempty"`
+	// *
+	// Longest total time for one gRPC call through the router, authorization
+	// included (Go duration). "0s" = no cap from the router; the caller's own
+	// deadline still applies.
+	GrpcTimeout *string `protobuf:"bytes,10,opt,name=grpc_timeout,json=grpcTimeout,proto3,oneof" json:"grpc_timeout,omitempty"`
+	// *
+	// Forward a path-routed request with its whole path, prefix included,
+	// instead of stripping <prefix>/<namespace>/<id>/<port>. For a sandbox app
+	// that serves under that base path itself (JupyterLab started with
+	// `--ServerApp.base_url=<prefix>/<namespace>/<id>/<port>/`), so the URLs it
+	// writes into its pages and redirects already carry the prefix. Needs
+	// path_routing_prefix.
+	PathRoutingPreservePrefix bool `protobuf:"varint,11,opt,name=path_routing_preserve_prefix,json=pathRoutingPreservePrefix,proto3" json:"path_routing_preserve_prefix,omitempty"`
+	// *
+	// Keep path-routed responses under the routing prefix: the router rewrites
+	// a sandbox's Set-Cookie paths, and its redirects unless
+	// path_routing_preserve_prefix is on (the app prefixes those itself). Turn
+	// it off only for an app that must see its redirects and cookies
+	// unchanged; an app with no base-path setting then sends browsers outside
+	// the prefix.
+	PathRoutingRewriteResponses *bool `protobuf:"varint,12,opt,name=path_routing_rewrite_responses,json=pathRoutingRewriteResponses,proto3,oneof" json:"path_routing_rewrite_responses,omitempty"`
+	// *
+	// Browser origins (scheme://host[:port]) that may call sandboxes through
+	// the router with gRPC-Web. Listed origins get CORS headers, and their
+	// preflight requests are answered by the router. Same-origin pages are
+	// always allowed. Empty = same-origin only: the router still forwards a
+	// cross-origin call, but the browser blocks the answer. Other HTTP
+	// traffic and non-browser clients are unaffected.
+	GrpcWebAllowedOrigins []string `protobuf:"bytes,13,rep,name=grpc_web_allowed_origins,json=grpcWebAllowedOrigins,proto3" json:"grpc_web_allowed_origins,omitempty"`
 	unknownFields         protoimpl.UnknownFields
 	sizeCache             protoimpl.SizeCache
 }
@@ -2761,6 +2824,34 @@ func (x *KubernetesAgentSandboxControllerRouterProxy) GetUpstreamRetryMaxDelay()
 		return *x.UpstreamRetryMaxDelay
 	}
 	return ""
+}
+
+func (x *KubernetesAgentSandboxControllerRouterProxy) GetGrpcTimeout() string {
+	if x != nil && x.GrpcTimeout != nil {
+		return *x.GrpcTimeout
+	}
+	return ""
+}
+
+func (x *KubernetesAgentSandboxControllerRouterProxy) GetPathRoutingPreservePrefix() bool {
+	if x != nil {
+		return x.PathRoutingPreservePrefix
+	}
+	return false
+}
+
+func (x *KubernetesAgentSandboxControllerRouterProxy) GetPathRoutingRewriteResponses() bool {
+	if x != nil && x.PathRoutingRewriteResponses != nil {
+		return *x.PathRoutingRewriteResponses
+	}
+	return false
+}
+
+func (x *KubernetesAgentSandboxControllerRouterProxy) GetGrpcWebAllowedOrigins() []string {
+	if x != nil {
+		return x.GrpcWebAllowedOrigins
+	}
+	return nil
 }
 
 // *
@@ -3003,10 +3094,13 @@ type KubernetesAgentSandboxControllerRouterNetworkPolicy struct {
 	// Namespace whose pods may scrape the router's metrics.
 	MetricsNamespace *string `protobuf:"bytes,3,opt,name=metrics_namespace,json=metricsNamespace,proto3,oneof" json:"metrics_namespace,omitempty"`
 	// *
-	// Ports the router may open to sandboxes. A sandbox serving on any other
-	// port is unreachable through the router behind this policy, so list every
-	// port your sandboxes serve. Empty = 8888, upstream's default sandbox
-	// port.
+	// Ports the router may open to sandboxes. The policy only ever lets the
+	// router reach sandbox pods (pods carrying the controller's
+	// `agents.x-k8s.io/sandbox-name-hash` label), in any namespace. Empty =
+	// every port, upstream's choice, because a caller picks the port per
+	// request (`X-Sandbox-Port`, 8888 by default; sandboxd's gRPC serves on
+	// 9090). List ports to narrow it further; a sandbox serving on any other
+	// port is then unreachable through the router.
 	SandboxPorts  []int32 `protobuf:"varint,4,rep,packed,name=sandbox_ports,json=sandboxPorts,proto3" json:"sandbox_ports,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -3074,7 +3168,7 @@ var File_catalog_kubernetes_kubernetesagentsandboxcontroller_v1alpha1_spec_proto
 
 const file_catalog_kubernetes_kubernetesagentsandboxcontroller_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Gcatalog/kubernetes/kubernetesagentsandboxcontroller/v1alpha1/spec.proto\x12@dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xce\f\n" +
+	"Gcatalog/kubernetes/kubernetesagentsandboxcontroller/v1alpha1/spec.proto\x12@dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xce\f\n" +
 	"$KubernetesAgentSandboxControllerSpec\x12\xd5\x02\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x82\x02\xbaH\xec\x01\xba\x01\xe5\x01\n" +
 	"\x0fnamespace_fixed\x12\x97\x01namespace must be \"agent-sandbox-system\": upstream's manifests, RBAC and the default sandbox network policy name it, so agent-sandbox runs nowhere else\x1a8!has(this.value) || this.value == 'agent-sandbox-system'\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
@@ -3137,13 +3231,13 @@ const file_catalog_kubernetes_kubernetesagentsandboxcontroller_v1alpha1_spec_pro
 	"\x11_eviction_enabled\"\x8b\x01\n" +
 	"0KubernetesAgentSandboxControllerTemplateSettings\x12@\n" +
 	"\x12concurrent_workers\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02 \x00\x8a\xa6\x1d\x011H\x00R\x11concurrentWorkers\x88\x01\x01B\x15\n" +
-	"\x13_concurrent_workers\"\xcb\x11\n" +
+	"\x13_concurrent_workers\"\xc7\x12\n" +
 	"'KubernetesAgentSandboxControllerManager\x12<\n" +
 	"\x05image\x18\x01 \x01(\v2&.dev.planton.kubernetes.ContainerImageR\x05image\x12-\n" +
-	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x03 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12\xa0\x01\n" +
-	"\rnode_selector\x18\x04 \x03(\v2{.dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerManager.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x05 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12\x99\x01\n" +
+	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x03 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12\xa0\x01\n" +
+	"\rnode_selector\x18\x04 \x03(\v2{.dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerManager.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x05 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12\x99\x01\n" +
 	"\x0fleader_election\x18\x06 \x01(\v2p.dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerLeaderElectionR\x0eleaderElection\x12\x83\x01\n" +
 	"\ametrics\x18\a \x01(\v2i.dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerMetricsR\ametrics\x12D\n" +
 	"\x11health_probe_port\x18\b \x01(\x05B\x13\xbaH\b\x1a\x06\x18\xff\xff\x03(\x01\x8a\xa6\x1d\x048081H\x01R\x0fhealthProbePort\x88\x01\x01\x12\x8b\x01\n" +
@@ -3153,7 +3247,8 @@ const file_catalog_kubernetes_kubernetesagentsandboxcontroller_v1alpha1_spec_pro
 	"\bkube_api\x18\v \x01(\v2i.dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerKubeApiR\akubeApi\x12\x83\x01\n" +
 	"\atracing\x18\f \x01(\v2i.dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerTracingR\atracing\x12\x89\x01\n" +
 	"\tprofiling\x18\r \x01(\v2k.dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerProfilingR\tprofiling\x12\x83\x01\n" +
-	"\alogging\x18\x0e \x01(\v2i.dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerLoggingR\alogging\x1a?\n" +
+	"\alogging\x18\x0e \x01(\v2i.dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerLoggingR\alogging\x12Z\n" +
+	"\x10watch_namespaces\x18\x0f \x03(\tB/\xbaH,\x92\x01)\x18\x01\"%r#\x18?2\x1f^[a-z0-9]([-a-z0-9]*[a-z0-9])?$R\x0fwatchNamespaces\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xca\x04\xbaH\xc6\x04\x1a\xd8\x02\n" +
@@ -3237,14 +3332,14 @@ const file_catalog_kubernetes_kubernetesagentsandboxcontroller_v1alpha1_spec_pro
 	"\x04nano\x10\x03\x12\v\n" +
 	"\aiso8601\x10\x04\x12\v\n" +
 	"\arfc3339\x10\x05\x12\x0f\n" +
-	"\vrfc3339nano\x10\x06\"\xa4\x1d\n" +
+	"\vrfc3339nano\x10\x06\"\xc4\x1d\n" +
 	"&KubernetesAgentSandboxControllerRouter\x12'\n" +
 	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12<\n" +
 	"\x05image\x18\x02 \x01(\v2&.dev.planton.kubernetes.ContainerImageR\x05image\x12-\n" +
-	"\breplicas\x18\x03 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x012H\x01R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x04 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12\x9f\x01\n" +
-	"\rnode_selector\x18\x05 \x03(\v2z.dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerRouter.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x06 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x126\n" +
+	"\breplicas\x18\x03 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x012H\x01R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x04 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12\x9f\x01\n" +
+	"\rnode_selector\x18\x05 \x03(\v2z.dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerRouter.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x06 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x126\n" +
 	"\rmin_available\x18\a \x01(\x05B\f\xbaH\x04\x1a\x02(\x00\x8a\xa6\x1d\x011H\x02R\fminAvailable\x88\x01\x01\x12\xa3\x01\n" +
 	"\rauthorization\x18\b \x01(\v2u.dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerRouterAuthorizationB\x06\xbaH\x03\xc8\x01\x01R\rauthorization\x12}\n" +
 	"\x03tls\x18\t \x01(\v2k.dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerRouterTlsR\x03tls\x12\x83\x01\n" +
@@ -3314,7 +3409,7 @@ const file_catalog_kubernetes_kubernetesagentsandboxcontroller_v1alpha1_spec_pro
 	"\n" +
 	"\x06strict\x10\x02\x12\b\n" +
 	"\x04none\x10\x03:\xb0\x01\xbaH\xac\x01\x1a\xa9\x01\n" +
-	"\"cookie.same_site_none_needs_secure\x12Zcookie.same_site none needs a Secure cookie, so it cannot be combined with cookie.insecure\x1a'!(this.same_site == 3 && this.insecure)\"\xc9\f\n" +
+	"\"cookie.same_site_none_needs_secure\x12Zcookie.same_site none needs a Secure cookie, so it cannot be combined with cookie.insecure\x1a'!(this.same_site == 3 && this.insecure)\"\xf2\f\n" +
 	")KubernetesAgentSandboxControllerRouterTls\x12'\n" +
 	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12\xdf\x01\n" +
 	"\x12certificate_secret\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB|\xbaH\x03\xc8\x01\x01\xaa\xa6\x1dOName of an existing kubernetes.io/tls Secret (a reference), not secret material\x88\xd4a\xc1\x1f\x92\xd4a\x1astatus.outputs.secret_nameR\x11certificateSecret\x12,\n" +
@@ -3325,7 +3420,8 @@ const file_catalog_kubernetes_kubernetesagentsandboxcontroller_v1alpha1_spec_pro
 	"\vmin_version\x18\a \x01(\x0e2l.dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerTlsVersionR\n" +
 	"minVersion\x12\xd8\x01\n" +
 	"\rcipher_suites\x18\b \x03(\tB\xb2\x01\xbaH\xae\x01\x92\x01\xaa\x01\x18\x01\"\xa5\x01\xba\x01\xa1\x01\n" +
-	"\x1brouter_cipher_suites_format\x12`each cipher suite must be a Go cipher-suite name such as \"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256\"\x1a this.matches('^TLS_[A-Z0-9_]+$')R\fcipherSuites\"J\n" +
+	"\x1brouter_cipher_suites_format\x12`each cipher suite must be a Go cipher-suite name such as \"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256\"\x1a this.matches('^TLS_[A-Z0-9_]+$')R\fcipherSuites\x12'\n" +
+	"\x0fmetrics_enabled\x18\t \x01(\bR\x0emetricsEnabled\"J\n" +
 	"\bMtlsMode\x12\x19\n" +
 	"\x15mtls_mode_unspecified\x10\x00\x12\a\n" +
 	"\x03off\x10\x01\x12\f\n" +
@@ -3336,7 +3432,7 @@ const file_catalog_kubernetes_kubernetesagentsandboxcontroller_v1alpha1_spec_pro
 	"\n" +
 	"\b_enabledB\a\n" +
 	"\x05_portB\x0f\n" +
-	"\r_http_enabled\"\x90\x0f\n" +
+	"\r_http_enabled\"\xc8\x16\n" +
 	"+KubernetesAgentSandboxControllerRouterProxy\x12\xfb\x01\n" +
 	"\atimeout\x18\x01 \x01(\tB\xdb\x01\xbaH\xcf\x01\xba\x01\xcb\x01\n" +
 	"\x16proxy_timeout_positive\x12Dproxy.timeout must be a positive Go duration such as \"180s\" or \"10m\"\x1akthis.matches('^([0-9]+(\\\\.[0-9]+)?(ns|us|ms|s|m|h))+$') && !this.matches('^(0+(\\\\.0+)?(ns|us|ms|s|m|h))+$')\x8a\xa6\x1d\x04180sH\x00R\atimeout\x88\x01\x01\x12\xae\x02\n" +
@@ -3352,14 +3448,24 @@ const file_catalog_kubernetes_kubernetesagentsandboxcontroller_v1alpha1_spec_pro
 	"\x1cupstream_retry_initial_delay\x18\b \x01(\tB\xb9\x01\xbaH\xac\x01\xba\x01\xa8\x01\n" +
 	"#upstream_retry_initial_delay_format\x12Hproxy.upstream_retry_initial_delay must be a Go duration such as \"200ms\"\x1a7this.matches('^([0-9]+(\\\\.[0-9]+)?(ns|us|ms|s|m|h))+$')\x8a\xa6\x1d\x05200msH\x04R\x19upstreamRetryInitialDelay\x88\x01\x01\x12\xf8\x01\n" +
 	"\x18upstream_retry_max_delay\x18\t \x01(\tB\xb9\x01\xbaH\xac\x01\xba\x01\xa8\x01\n" +
-	"\x1fupstream_retry_max_delay_format\x12Lproxy.upstream_retry_max_delay must be a Go duration such as \"800ms\" or \"2s\"\x1a7this.matches('^([0-9]+(\\\\.[0-9]+)?(ns|us|ms|s|m|h))+$')\x8a\xa6\x1d\x05800msH\x05R\x15upstreamRetryMaxDelay\x88\x01\x01B\n" +
+	"\x1fupstream_retry_max_delay_format\x12Lproxy.upstream_retry_max_delay must be a Go duration such as \"800ms\" or \"2s\"\x1a7this.matches('^([0-9]+(\\\\.[0-9]+)?(ns|us|ms|s|m|h))+$')\x8a\xa6\x1d\x05800msH\x05R\x15upstreamRetryMaxDelay\x88\x01\x01\x12\xe4\x01\n" +
+	"\fgrpc_timeout\x18\n" +
+	" \x01(\tB\xbb\x01\xbaH\xb1\x01\xba\x01\xad\x01\n" +
+	"\x19proxy_grpc_timeout_format\x12Wproxy.grpc_timeout must be a Go duration such as \"5m\" (\"0s\" leaves gRPC calls uncapped)\x1a7this.matches('^([0-9]+(\\\\.[0-9]+)?(ns|us|ms|s|m|h))+$')\x8a\xa6\x1d\x020sH\x06R\vgrpcTimeout\x88\x01\x01\x12?\n" +
+	"\x1cpath_routing_preserve_prefix\x18\v \x01(\bR\x19pathRoutingPreservePrefix\x12R\n" +
+	"\x1epath_routing_rewrite_responses\x18\f \x01(\bB\b\x8a\xa6\x1d\x04trueH\aR\x1bpathRoutingRewriteResponses\x88\x01\x01\x12\x96\x02\n" +
+	"\x18grpc_web_allowed_origins\x18\r \x03(\tB\xdc\x01\xbaH\xd8\x01\x92\x01\xd4\x01\x18\x01\"\xcf\x01\xba\x01\xcb\x01\n" +
+	"\x1fgrpc_web_allowed_origins_format\x12ueach gRPC-Web origin must be scheme://host[:port], such as \"https://app.example.com\", with no path, query or fragment\x1a1this.matches('^[a-z][a-z0-9+.-]*://[^/?#\\\\s@]+$')R\x15grpcWebAllowedOrigins:\xec\x01\xbaH\xe8\x01\x1a\xe5\x01\n" +
+	"(proxy.preserve_prefix_needs_path_routing\x12sproxy.path_routing_preserve_prefix needs proxy.path_routing_prefix: only a path-routed request has a prefix to keep\x1aD!this.path_routing_preserve_prefix || this.path_routing_prefix != ''B\n" +
 	"\n" +
 	"\b_timeoutB\x1a\n" +
 	"\x18_response_header_timeoutB\x13\n" +
 	"\x11_shutdown_timeoutB\x17\n" +
 	"\x15_upstream_max_retriesB\x1f\n" +
 	"\x1d_upstream_retry_initial_delayB\x1b\n" +
-	"\x19_upstream_retry_max_delay\"\xf3\x02\n" +
+	"\x19_upstream_retry_max_delayB\x0f\n" +
+	"\r_grpc_timeoutB!\n" +
+	"\x1f_path_routing_rewrite_responses\"\xf3\x02\n" +
 	"+KubernetesAgentSandboxControllerRouterCache\x12'\n" +
 	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12\x8e\x02\n" +
 	"\tnamespace\x18\x02 \x01(\tB\xef\x01\xbaH\xeb\x01\xba\x01\xe0\x01\n" +
@@ -3453,13 +3559,13 @@ var file_catalog_kubernetes_kubernetesagentsandboxcontroller_v1alpha1_spec_proto
 	(*KubernetesAgentSandboxControllerRouterTelemetry)(nil),      // 31: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerRouterTelemetry
 	(*KubernetesAgentSandboxControllerRouterPorts)(nil),          // 32: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerRouterPorts
 	(*KubernetesAgentSandboxControllerRouterNetworkPolicy)(nil),  // 33: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerRouterNetworkPolicy
-	nil,                                   // 34: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerManager.NodeSelectorEntry
-	nil,                                   // 35: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerRouter.NodeSelectorEntry
-	nil,                                   // 36: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerRouterNetworkPolicy.ClientNamespaceLabelsEntry
-	(*v1.StringValueOrRef)(nil),           // 37: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerImage)(nil),     // 38: dev.planton.kubernetes.ContainerImage
-	(*kubernetes.ContainerResources)(nil), // 39: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil), // 40: dev.planton.kubernetes.WorkloadToleration
+	nil,                               // 34: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerManager.NodeSelectorEntry
+	nil,                               // 35: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerRouter.NodeSelectorEntry
+	nil,                               // 36: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerRouterNetworkPolicy.ClientNamespaceLabelsEntry
+	(*v1.StringValueOrRef)(nil),       // 37: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.ContainerImage)(nil), // 38: dev.planton.kubernetes.ContainerImage
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 39: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 40: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesagentsandboxcontroller_v1alpha1_spec_proto_depIdxs = []int32{
 	37, // 0: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -3471,9 +3577,9 @@ var file_catalog_kubernetes_kubernetesagentsandboxcontroller_v1alpha1_spec_proto
 	10, // 6: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerExtensions.warm_pool:type_name -> dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerWarmPoolSettings
 	11, // 7: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerExtensions.template:type_name -> dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerTemplateSettings
 	38, // 8: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerManager.image:type_name -> dev.planton.kubernetes.ContainerImage
-	39, // 9: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerManager.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	39, // 9: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerManager.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	34, // 10: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerManager.node_selector:type_name -> dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerManager.NodeSelectorEntry
-	40, // 11: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerManager.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	40, // 11: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerManager.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	13, // 12: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerManager.leader_election:type_name -> dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerLeaderElection
 	14, // 13: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerManager.metrics:type_name -> dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerMetrics
 	16, // 14: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerManager.sandbox:type_name -> dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerSandboxSettings
@@ -3489,9 +3595,9 @@ var file_catalog_kubernetes_kubernetesagentsandboxcontroller_v1alpha1_spec_proto
 	2,  // 24: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerLogging.stacktrace_level:type_name -> dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerLogging.StacktraceLevel
 	3,  // 25: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerLogging.time_encoding:type_name -> dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerLogging.TimeEncoding
 	38, // 26: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerRouter.image:type_name -> dev.planton.kubernetes.ContainerImage
-	39, // 27: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerRouter.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	39, // 27: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerRouter.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	35, // 28: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerRouter.node_selector:type_name -> dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerRouter.NodeSelectorEntry
-	40, // 29: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerRouter.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	40, // 29: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerRouter.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	22, // 30: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerRouter.authorization:type_name -> dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerRouterAuthorization
 	28, // 31: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerRouter.tls:type_name -> dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerRouterTls
 	29, // 32: dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerRouter.proxy:type_name -> dev.planton.kubernetes.kubernetesagentsandboxcontroller.v1alpha1.KubernetesAgentSandboxControllerRouterProxy

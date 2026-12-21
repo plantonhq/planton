@@ -187,6 +187,7 @@ func buildZookeeperRef(zookeeper *kubernetessolrv1alpha1.KubernetesSolrZookeeper
 			Resources: solrv1beta1.SolrCloudSpecZookeeperRefProvidedZookeeperPodPolicyResourcesArgs{
 				Limits:   limits,
 				Requests: requests,
+				Claims:   zookeeperResourceClaims(resources.GetClaims()),
 			},
 		}
 	}
@@ -247,6 +248,7 @@ func buildPodOptions(spec *kubernetessolrv1alpha1.KubernetesSolrSpec) solrv1beta
 		podOptions.Resources = solrv1beta1.SolrCloudSpecCustomSolrKubeOptionsPodOptionsResourcesArgs{
 			Limits:   limits,
 			Requests: requests,
+			Claims:   podResourceClaims(resources.GetClaims()),
 		}
 		hasAny = true
 	}
@@ -527,23 +529,59 @@ func buildBackupRepositories(repositories []*kubernetessolrv1alpha1.KubernetesSo
 	return repositoryArgs
 }
 
-// resourceMaps translates the shared ContainerResources message into the
-// limits/requests quantity maps the CRD expects — nil sides stay nil so
-// only declared sides render.
-func resourceMaps(resources *kubernetesprovider.ContainerResources) (limits, requests pulumi.MapInput) {
-	if resourceLimits := resources.GetLimits(); resourceLimits != nil {
-		limits = pulumi.Map{
-			"cpu":    pulumi.String(resourceLimits.GetCpu()),
-			"memory": pulumi.String(resourceLimits.GetMemory()),
-		}
+// resourceMaps passes Kubernetes' own ResourceRequirements maps straight to
+// the CRD: every resource name the user sets (cpu, memory, nvidia.com/gpu,
+// ephemeral-storage) renders, and an unset side stays nil so only declared
+// sides render.
+func resourceMaps(resources *kubernetesprovider.KubernetesCoreV1ApiResourceRequirements) (limits, requests pulumi.MapInput) {
+	return quantityMap(resources.GetLimits()), quantityMap(resources.GetRequests())
+}
+
+// podResourceClaims and zookeeperResourceClaims carry the container's
+// DynamicResourceAllocation claims; nil when none are declared.
+func podResourceClaims(claims []*kubernetesprovider.KubernetesCoreV1ApiResourceClaim) solrv1beta1.SolrCloudSpecCustomSolrKubeOptionsPodOptionsResourcesClaimsArrayInput {
+	if len(claims) == 0 {
+		return nil
 	}
-	if resourceRequests := resources.GetRequests(); resourceRequests != nil {
-		requests = pulumi.Map{
-			"cpu":    pulumi.String(resourceRequests.GetCpu()),
-			"memory": pulumi.String(resourceRequests.GetMemory()),
+	out := solrv1beta1.SolrCloudSpecCustomSolrKubeOptionsPodOptionsResourcesClaimsArray{}
+	for _, claim := range claims {
+		args := solrv1beta1.SolrCloudSpecCustomSolrKubeOptionsPodOptionsResourcesClaimsArgs{
+			Name: pulumi.String(claim.GetName()),
 		}
+		if claim.GetRequest() != "" {
+			args.Request = pulumi.String(claim.GetRequest())
+		}
+		out = append(out, args)
 	}
-	return limits, requests
+	return out
+}
+
+func zookeeperResourceClaims(claims []*kubernetesprovider.KubernetesCoreV1ApiResourceClaim) solrv1beta1.SolrCloudSpecZookeeperRefProvidedZookeeperPodPolicyResourcesClaimsArrayInput {
+	if len(claims) == 0 {
+		return nil
+	}
+	out := solrv1beta1.SolrCloudSpecZookeeperRefProvidedZookeeperPodPolicyResourcesClaimsArray{}
+	for _, claim := range claims {
+		args := solrv1beta1.SolrCloudSpecZookeeperRefProvidedZookeeperPodPolicyResourcesClaimsArgs{
+			Name: pulumi.String(claim.GetName()),
+		}
+		if claim.GetRequest() != "" {
+			args.Request = pulumi.String(claim.GetRequest())
+		}
+		out = append(out, args)
+	}
+	return out
+}
+
+func quantityMap(quantities map[string]string) pulumi.MapInput {
+	if len(quantities) == 0 {
+		return nil
+	}
+	out := pulumi.Map{}
+	for name, quantity := range quantities {
+		out[name] = pulumi.String(quantity)
+	}
+	return out
 }
 
 // intOrString honors the CRD's int-or-string semantics for the managed

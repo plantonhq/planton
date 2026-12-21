@@ -68,9 +68,10 @@ the Secret with renamed keys, or set the chart's
 
 See the Terraform module README (`../tf/README.md`) for the full
 field-by-field table — both engines render byte-identical values. Notable
-mechanics: `neo4j.resources` renders requests into the chart's flat
-`{cpu, memory}` shape plus declared limits into the full-format `limits`
-sub-map; `volumes.data` ALWAYS renders (the chart requires a mode) —
+mechanics: `neo4j.resources` renders the requests' cpu and memory into
+the chart's flat `{cpu, memory}` shape (the chart builds requests from
+those alone) plus the declared limits, any resource Kubernetes takes,
+into the full-format `limits` sub-map, with claims beside it; `volumes.data` ALWAYS renders (the chart requires a mode) —
 `dynamic` with the declared StorageClass, else `defaultStorageClass`; the
 typed `memory` block merges over `spec.config` with TYPED KEYS WINNING on
 collision; the chart REJECTS resources below its floor (500m CPU / 2Gi

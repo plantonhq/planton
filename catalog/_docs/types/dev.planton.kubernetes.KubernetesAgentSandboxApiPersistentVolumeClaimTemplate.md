@@ -9,9 +9,10 @@
 KubernetesAgentSandboxApiPersistentVolumeClaimTemplate is a volume a sandbox
 owns: the controller creates one PersistentVolumeClaim per template, named
 `<template name>-<sandbox name>`, and the pod mounts it by the template's
-name. The claim belongs to the sandbox, so it survives the pod (a suspended
-sandbox keeps its files) and goes with the sandbox when the sandbox is
-deleted. Faithful to upstream PersistentVolumeClaimTemplate.
+name. The claim survives the pod, so a suspended sandbox keeps its files;
+whether it also survives the sandbox is the sandbox's
+`persistent_volume_claim_retention_policy`. Faithful to upstream
+PersistentVolumeClaimTemplate.
 
 ## Fields
 

@@ -14,11 +14,11 @@ go_library(
     importpath = "github.com/plantonhq/planton/catalog/kubernetes/kubernetessolroperator/iac/pulumi/module",
     visibility = ["//visibility:public"],
     deps = [
-        "//catalog/kubernetes",
         "//catalog/kubernetes/kubernetessolroperator/v1alpha1",
         "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/keptcrds",
         "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys",
         "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/pulumikubernetesprovider",
+        "//pkg/iac/specprojection",
         "//pkg/kubernetes/helmcrds",
         "//shared/catalogkind",
         "@com_github_pkg_errors//:errors",

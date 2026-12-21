@@ -66,6 +66,7 @@ func controllerFlags(s *settings) []flag {
 	var l flagList
 	l.add(!c.leaderElect, "leader-elect", is("false"))
 	l.add(c.leaderElectionNamespace != "", "leader-election-namespace", is(c.leaderElectionNamespace))
+	l.add(len(c.watchNamespaces) > 0, "namespace", joined(c.watchNamespaces))
 	l.add(s.clusterDomain != "cluster.local", "cluster-domain", is(s.clusterDomain))
 	l.add(c.metricsPort != 8080, "metrics-bind-address", port(c.metricsPort))
 	l.add(c.healthProbePort != 8081, "health-probe-bind-address", port(c.healthProbePort))
@@ -133,16 +134,20 @@ func routerFlags(s *settings) []flag {
 		l.add(true, "https-bind-address", port(t.port))
 		l.add(true, "tls-cert-file", is(vars.RouterTLSMountPath+"/tls.crt"))
 		l.add(true, "tls-key-file", is(vars.RouterTLSMountPath+"/tls.key"))
+		l.add(t.metrics, "metrics-secure-serving", is("true"))
 		l.add(t.mtlsMode != "" && t.mtlsMode != "off", "mtls-mode", is(t.mtlsMode))
 		l.add(t.clientCA != nil, "tls-client-ca-file", func() string { return vars.RouterClientCAMountPath + "/" + t.clientCA.key })
 		l.add(t.minVersion != "", "tls-min-version", is(t.minVersion))
 		l.add(len(t.cipherSuites) > 0, "tls-cipher-suites", joined(t.cipherSuites))
 	}
 	l.add(r.responseHeaderTimeout != "30s", "response-header-timeout", is(r.responseHeaderTimeout))
+	l.add(r.grpcTimeout != "0s", "grpc-proxy-timeout", is(r.grpcTimeout))
 	l.add(r.shutdownTimeout != "30s", "shutdown-timeout", is(r.shutdownTimeout))
 	l.add(r.maxRequestBodyBytes != 0, "max-request-body-bytes", is(strconv.FormatInt(r.maxRequestBodyBytes, 10)))
 	l.add(r.allowLoopbackPodIP, "allow-loopback-pod-ip", is("true"))
 	l.add(r.pathRoutingPrefix != "", "path-routing-prefix", is(r.pathRoutingPrefix))
+	l.add(r.pathPreservePrefix, "path-routing-preserve-prefix", is("true"))
+	l.add(!r.pathRewriteResponses, "path-routing-rewrite-responses", is("false"))
 	l.add(r.upstreamRetryInitialDelay != "200ms", "upstream-retry-initial-delay", is(r.upstreamRetryInitialDelay))
 	l.add(r.upstreamRetryMaxDelay != "800ms", "upstream-retry-max-delay", is(r.upstreamRetryMaxDelay))
 	// Both are stated whenever telemetry is configured: upstream turns them
@@ -169,6 +174,7 @@ func routerFlags(s *settings) []flag {
 		l.add(len(ck.allowedOrigins) > 0, "authz-cookie-allowed-origins", joined(ck.allowedOrigins))
 		l.add(ck.trustForwardedProto, "authz-trust-forwarded-proto", is("true"))
 	}
+	l.add(len(r.grpcWebAllowedOrigins) > 0, "grpc-web-allowed-origins", joined(r.grpcWebAllowedOrigins))
 	l.add(r.cacheNamespace != "", "cache-namespace", is(r.cacheNamespace))
 	return l
 }

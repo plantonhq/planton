@@ -39,10 +39,10 @@ func valueFrom(kind catalogkind.CatalogKind, name, fieldPath string) *foreignkey
 	}
 }
 
-func smallResources() *kubernetes.ContainerResources {
-	return &kubernetes.ContainerResources{
-		Limits:   &kubernetes.CpuMemory{Cpu: "1000m", Memory: "2Gi"},
-		Requests: &kubernetes.CpuMemory{Cpu: "500m", Memory: "1Gi"},
+func smallResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
+	return &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+		Limits:   map[string]string{"cpu": "1000m", "memory": "2Gi"},
+		Requests: map[string]string{"cpu": "500m", "memory": "1Gi"},
 	}
 }
 
@@ -129,9 +129,9 @@ var _ = ginkgo.Describe("KubernetesRayCluster Validation Tests", func() {
 			input.Spec.WorkerGroups = []*KubernetesRayClusterWorkerGroup{
 				{Name: "cpu", Replicas: int32Ptr(2), Resources: smallResources()},
 				{
-					Name: "gpu", Replicas: int32Ptr(1), Resources: &kubernetes.ContainerResources{
-						Limits:   &kubernetes.CpuMemory{Cpu: "4000m", Memory: "16Gi"},
-						Requests: &kubernetes.CpuMemory{Cpu: "2000m", Memory: "8Gi"},
+					Name: "gpu", Replicas: int32Ptr(1), Resources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+						Limits:   map[string]string{"cpu": "4000m", "memory": "16Gi"},
+						Requests: map[string]string{"cpu": "2000m", "memory": "8Gi"},
 					},
 					Scheduling: &KubernetesRayClusterScheduling{
 						NodeSelector: map[string]string{"accelerator": "nvidia"},

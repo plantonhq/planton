@@ -103,7 +103,7 @@ type KubernetesPlantonOperatorSpec struct {
 	// 10m/256Mi, limits 500m/512Mi) — comfortable for the reconcile loops of
 	// several platforms; the heavy lifting happens in the platforms' own
 	// workloads, never in the operator.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,7,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,7,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// The operator's Kubernetes ServiceAccount. Empty = the chart creates
 	// one named after the release. The operator talks only to the Kubernetes
@@ -123,7 +123,7 @@ type KubernetesPlantonOperatorSpec struct {
 	NodeSelector map[string]string `protobuf:"bytes,11,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the operator pod.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,12,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,12,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Names of image-pull secrets (in the installation namespace) for
 	// pulling the operator image from a private mirror.
@@ -225,7 +225,7 @@ func (x *KubernetesPlantonOperatorSpec) GetLeaderElection() bool {
 	return false
 }
 
-func (x *KubernetesPlantonOperatorSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesPlantonOperatorSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -260,7 +260,7 @@ func (x *KubernetesPlantonOperatorSpec) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesPlantonOperatorSpec) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesPlantonOperatorSpec) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -499,21 +499,21 @@ var File_catalog_kubernetes_kubernetesplantonoperator_v1alpha1_spec_proto protor
 
 const file_catalog_kubernetes_kubernetesplantonoperator_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"@catalog/kubernetes/kubernetesplantonoperator/v1alpha1/spec.proto\x129dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x9c\x11\n" +
+	"@catalog/kubernetes/kubernetesplantonoperator/v1alpha1/spec.proto\x129dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xbc\x11\n" +
 	"\x1dKubernetesPlantonOperatorSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12\xd4\x01\n" +
 	"\rchart_version\x18\x03 \x01(\tB\xa9\x01\xbaH\x9b\x01\xba\x01\x97\x01\n" +
 	"\x14chart_version_format\x12Schart version must be an exact semver like \"0.15.0\" — ranges are not reproducible\x1a*this.matches('^[0-9]+\\\\.[0-9]+\\\\.[0-9]+$')\x8a\xa6\x1d\x060.30.2H\x00R\fchartVersion\x88\x01\x01\x12-\n" +
 	"\breplicas\x18\x05 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x126\n" +
-	"\x0fleader_election\x18\x06 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x02R\x0eleaderElection\x88\x01\x01\x12H\n" +
-	"\tresources\x18\a \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12\x8b\x01\n" +
+	"\x0fleader_election\x18\x06 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x02R\x0eleaderElection\x88\x01\x01\x12]\n" +
+	"\tresources\x18\a \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12\x8b\x01\n" +
 	"\x0fservice_account\x18\b \x01(\v2b.dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorServiceAccountR\x0eserviceAccount\x12\x8f\x01\n" +
 	"\rcommon_labels\x18\t \x03(\v2j.dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorSpec.CommonLabelsEntryR\fcommonLabels\x12\x95\x01\n" +
 	"\x0fpod_annotations\x18\n" +
 	" \x03(\v2l.dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorSpec.PodAnnotationsEntryR\x0epodAnnotations\x12\x8f\x01\n" +
-	"\rnode_selector\x18\v \x03(\v2j.dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorSpec.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\f \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12x\n" +
+	"\rnode_selector\x18\v \x03(\v2j.dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorSpec.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\f \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12x\n" +
 	"\x12image_pull_secrets\x18\r \x03(\tBJ\xaa\xa6\x1dFNames of existing Kubernetes Secrets (references), not secret materialR\x10imagePullSecrets\x12o\n" +
 	"\x05image\x18\x0e \x01(\v2Y.dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorImageR\x05image\x12\x1f\n" +
 	"\vhelm_values\x18\x0f \x01(\tR\n" +
@@ -578,17 +578,17 @@ var file_catalog_kubernetes_kubernetesplantonoperator_v1alpha1_spec_proto_goType
 	nil,                                             // 6: dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorSpec.NodeSelectorEntry
 	nil,                                             // 7: dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorServiceAccount.AnnotationsEntry
 	(*v1.StringValueOrRef)(nil),                     // 8: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),           // 9: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),           // 10: dev.planton.kubernetes.WorkloadToleration
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 9: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 10: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesplantonoperator_v1alpha1_spec_proto_depIdxs = []int32{
 	8,  // 0: dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	9,  // 1: dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	9,  // 1: dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	2,  // 2: dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorSpec.service_account:type_name -> dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorServiceAccount
 	4,  // 3: dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorSpec.common_labels:type_name -> dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorSpec.CommonLabelsEntry
 	5,  // 4: dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorSpec.pod_annotations:type_name -> dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorSpec.PodAnnotationsEntry
 	6,  // 5: dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorSpec.node_selector:type_name -> dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorSpec.NodeSelectorEntry
-	10, // 6: dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorSpec.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	10, // 6: dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorSpec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	3,  // 7: dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorSpec.image:type_name -> dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorImage
 	1,  // 8: dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorSpec.crds:type_name -> dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorCrds
 	7,  // 9: dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorServiceAccount.annotations:type_name -> dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1.KubernetesPlantonOperatorServiceAccount.AnnotationsEntry

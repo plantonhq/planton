@@ -107,7 +107,7 @@ type KubernetesSolrSpec struct {
 	// *
 	// Solr node container resources. Empty = no requests/limits (set
 	// them for any real deployment; pair memory with `java_mem`).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,12,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,12,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Basic-auth security bootstrap.
 	Security *KubernetesSolrSecurity `protobuf:"bytes,13,opt,name=security,proto3" json:"security,omitempty"`
@@ -158,7 +158,7 @@ type KubernetesSolrSpec struct {
 	NodeSelector map[string]string `protobuf:"bytes,23,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for Solr pods.
-	Tolerations   []*kubernetes.WorkloadToleration `protobuf:"bytes,24,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations   []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,24,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -270,7 +270,7 @@ func (x *KubernetesSolrSpec) GetGcTune() string {
 	return ""
 }
 
-func (x *KubernetesSolrSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesSolrSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -354,7 +354,7 @@ func (x *KubernetesSolrSpec) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesSolrSpec) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesSolrSpec) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -466,7 +466,7 @@ type KubernetesSolrProvidedZookeeper struct {
 	// *
 	// ZooKeeper container resources. Empty = zookeeper-operator
 	// defaults.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// The chroot Solr uses within the ensemble. Default "/".
 	Chroot        *string `protobuf:"bytes,4,opt,name=chroot,proto3,oneof" json:"chroot,omitempty"`
@@ -518,7 +518,7 @@ func (x *KubernetesSolrProvidedZookeeper) GetPersistence() *KubernetesSolrProvid
 	return nil
 }
 
-func (x *KubernetesSolrProvidedZookeeper) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesSolrProvidedZookeeper) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1782,7 +1782,7 @@ var File_catalog_kubernetes_kubernetessolr_v1alpha1_spec_proto protoreflect.File
 
 const file_catalog_kubernetes_kubernetessolr_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"5catalog/kubernetes/kubernetessolr/v1alpha1/spec.proto\x12.dev.planton.kubernetes.kubernetessolr.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xe7\x0f\n" +
+	"5catalog/kubernetes/kubernetessolr/v1alpha1/spec.proto\x12.dev.planton.kubernetes.kubernetessolr.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x87\x10\n" +
 	"\x12KubernetesSolrSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12-\n" +
@@ -1796,8 +1796,8 @@ const file_catalog_kubernetes_kubernetessolr_v1alpha1_spec_proto_rawDesc = "" +
 	"\tlog_level\x18\n" +
 	" \x01(\tB\x9e\x01\xbaH\x92\x01\xba\x01\x8e\x01\n" +
 	"\x13spec.log_level_enum\x124log level must be ERROR, WARN, INFO, DEBUG, or TRACE\x1aAthis == '' || this in ['ERROR', 'WARN', 'INFO', 'DEBUG', 'TRACE']\x8a\xa6\x1d\x04INFOH\x01R\blogLevel\x88\x01\x01\x12\x17\n" +
-	"\agc_tune\x18\v \x01(\tR\x06gcTune\x12H\n" +
-	"\tresources\x18\f \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12b\n" +
+	"\agc_tune\x18\v \x01(\tR\x06gcTune\x12]\n" +
+	"\tresources\x18\f \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12b\n" +
 	"\bsecurity\x18\r \x01(\v2F.dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrSecurityR\bsecurity\x12S\n" +
 	"\x03tls\x18\x0e \x01(\v2A.dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrTlsR\x03tls\x12\x7f\n" +
 	"\x13backup_repositories\x18\x0f \x03(\v2N.dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrBackupRepositoryR\x12backupRepositories\x12!\n" +
@@ -1808,8 +1808,8 @@ const file_catalog_kubernetes_kubernetessolr_v1alpha1_spec_proto_rawDesc = "" +
 	"\ascaling\x18\x14 \x01(\v2E.dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrScalingR\ascaling\x12b\n" +
 	"\bexternal\x18\x15 \x01(\v2F.dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrExternalR\bexternal\x123\n" +
 	"\bpod_port\x18\x16 \x01(\x05B\x13\xbaH\b\x1a\x06\x18\xff\xff\x03(\x01\x8a\xa6\x1d\x048983H\x02R\apodPort\x88\x01\x01\x12y\n" +
-	"\rnode_selector\x18\x17 \x03(\v2T.dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrSpec.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x18 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x1a?\n" +
+	"\rnode_selector\x18\x17 \x03(\v2T.dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrSpec.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x18 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\v\n" +
@@ -1820,11 +1820,11 @@ const file_catalog_kubernetes_kubernetessolr_v1alpha1_spec_proto_rawDesc = "" +
 	"\x17KubernetesSolrZookeeper\x12m\n" +
 	"\bprovided\x18\x01 \x01(\v2O.dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrProvidedZookeeperH\x00R\bprovided\x12m\n" +
 	"\bexternal\x18\x02 \x01(\v2O.dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrExternalZookeeperH\x00R\bexternalB\b\n" +
-	"\x06source\"\xd4\x02\n" +
+	"\x06source\"\xe9\x02\n" +
 	"\x1fKubernetesSolrProvidedZookeeper\x12-\n" +
 	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x013H\x00R\breplicas\x88\x01\x01\x12|\n" +
-	"\vpersistence\x18\x02 \x01(\v2Z.dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrProvidedZookeeperPersistenceR\vpersistence\x12H\n" +
-	"\tresources\x18\x03 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12\"\n" +
+	"\vpersistence\x18\x02 \x01(\v2Z.dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrProvidedZookeeperPersistenceR\vpersistence\x12]\n" +
+	"\tresources\x18\x03 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12\"\n" +
 	"\x06chroot\x18\x04 \x01(\tB\x05\x8a\xa6\x1d\x01/H\x01R\x06chroot\x88\x01\x01B\v\n" +
 	"\t_replicasB\t\n" +
 	"\a_chroot\"\xc6\x01\n" +
@@ -1935,36 +1935,36 @@ func file_catalog_kubernetes_kubernetessolr_v1alpha1_spec_proto_rawDescGZIP() []
 
 var file_catalog_kubernetes_kubernetessolr_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_catalog_kubernetes_kubernetessolr_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesSolrSpec)(nil),                         // 0: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrSpec
-	(*KubernetesSolrZookeeper)(nil),                    // 1: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrZookeeper
-	(*KubernetesSolrProvidedZookeeper)(nil),            // 2: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrProvidedZookeeper
-	(*KubernetesSolrProvidedZookeeperPersistence)(nil), // 3: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrProvidedZookeeperPersistence
-	(*KubernetesSolrExternalZookeeper)(nil),            // 4: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrExternalZookeeper
-	(*KubernetesSolrStorage)(nil),                      // 5: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrStorage
-	(*KubernetesSolrPersistentStorage)(nil),            // 6: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrPersistentStorage
-	(*KubernetesSolrEphemeralStorage)(nil),             // 7: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrEphemeralStorage
-	(*KubernetesSolrSecurity)(nil),                     // 8: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrSecurity
-	(*KubernetesSolrSecretKeyRef)(nil),                 // 9: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrSecretKeyRef
-	(*KubernetesSolrTls)(nil),                          // 10: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrTls
-	(*KubernetesSolrBackupRepository)(nil),             // 11: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrBackupRepository
-	(*KubernetesSolrS3Repository)(nil),                 // 12: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrS3Repository
-	(*KubernetesSolrS3Credentials)(nil),                // 13: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrS3Credentials
-	(*KubernetesSolrGcsRepository)(nil),                // 14: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrGcsRepository
-	(*KubernetesSolrVolumeRepository)(nil),             // 15: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrVolumeRepository
-	(*KubernetesSolrUpdateStrategy)(nil),               // 16: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrUpdateStrategy
-	(*KubernetesSolrAvailability)(nil),                 // 17: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrAvailability
-	(*KubernetesSolrScaling)(nil),                      // 18: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrScaling
-	(*KubernetesSolrExternal)(nil),                     // 19: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrExternal
-	nil,                                                // 20: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrSpec.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),                        // 21: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),              // 22: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),              // 23: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesSolrSpec)(nil),                                 // 0: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrSpec
+	(*KubernetesSolrZookeeper)(nil),                            // 1: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrZookeeper
+	(*KubernetesSolrProvidedZookeeper)(nil),                    // 2: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrProvidedZookeeper
+	(*KubernetesSolrProvidedZookeeperPersistence)(nil),         // 3: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrProvidedZookeeperPersistence
+	(*KubernetesSolrExternalZookeeper)(nil),                    // 4: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrExternalZookeeper
+	(*KubernetesSolrStorage)(nil),                              // 5: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrStorage
+	(*KubernetesSolrPersistentStorage)(nil),                    // 6: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrPersistentStorage
+	(*KubernetesSolrEphemeralStorage)(nil),                     // 7: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrEphemeralStorage
+	(*KubernetesSolrSecurity)(nil),                             // 8: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrSecurity
+	(*KubernetesSolrSecretKeyRef)(nil),                         // 9: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrSecretKeyRef
+	(*KubernetesSolrTls)(nil),                                  // 10: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrTls
+	(*KubernetesSolrBackupRepository)(nil),                     // 11: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrBackupRepository
+	(*KubernetesSolrS3Repository)(nil),                         // 12: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrS3Repository
+	(*KubernetesSolrS3Credentials)(nil),                        // 13: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrS3Credentials
+	(*KubernetesSolrGcsRepository)(nil),                        // 14: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrGcsRepository
+	(*KubernetesSolrVolumeRepository)(nil),                     // 15: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrVolumeRepository
+	(*KubernetesSolrUpdateStrategy)(nil),                       // 16: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrUpdateStrategy
+	(*KubernetesSolrAvailability)(nil),                         // 17: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrAvailability
+	(*KubernetesSolrScaling)(nil),                              // 18: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrScaling
+	(*KubernetesSolrExternal)(nil),                             // 19: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrExternal
+	nil,                                                        // 20: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrSpec.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),                                // 21: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 22: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 23: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetessolr_v1alpha1_spec_proto_depIdxs = []int32{
 	21, // 0: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	1,  // 1: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrSpec.zookeeper:type_name -> dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrZookeeper
 	5,  // 2: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrSpec.storage:type_name -> dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrStorage
-	22, // 3: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	22, // 3: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	8,  // 4: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrSpec.security:type_name -> dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrSecurity
 	10, // 5: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrSpec.tls:type_name -> dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrTls
 	11, // 6: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrSpec.backup_repositories:type_name -> dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrBackupRepository
@@ -1973,11 +1973,11 @@ var file_catalog_kubernetes_kubernetessolr_v1alpha1_spec_proto_depIdxs = []int32
 	18, // 9: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrSpec.scaling:type_name -> dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrScaling
 	19, // 10: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrSpec.external:type_name -> dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrExternal
 	20, // 11: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrSpec.node_selector:type_name -> dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrSpec.NodeSelectorEntry
-	23, // 12: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrSpec.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	23, // 12: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrSpec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	2,  // 13: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrZookeeper.provided:type_name -> dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrProvidedZookeeper
 	4,  // 14: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrZookeeper.external:type_name -> dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrExternalZookeeper
 	3,  // 15: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrProvidedZookeeper.persistence:type_name -> dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrProvidedZookeeperPersistence
-	22, // 16: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrProvidedZookeeper.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	22, // 16: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrProvidedZookeeper.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	21, // 17: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrProvidedZookeeperPersistence.storage_class:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	6,  // 18: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrStorage.persistent:type_name -> dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrPersistentStorage
 	7,  // 19: dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrStorage.ephemeral:type_name -> dev.planton.kubernetes.kubernetessolr.v1alpha1.KubernetesSolrEphemeralStorage

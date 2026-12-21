@@ -213,22 +213,36 @@ func buildPersistence(spec *kubernetesrabbitmqv1alpha1.KubernetesRabbitMqSpec) r
 	return persistence
 }
 
-// buildResources renders requests/limits; nil when nothing is declared so
-// the operator's own defaults (1 CPU / 2Gi requests, 2 CPU / 2Gi limits)
-// apply.
-func buildResources(resources *kubernetesprovider.ContainerResources) rabbitmqv1beta1.RabbitmqClusterSpecResourcesPtrInput {
+// buildResources renders Kubernetes' own requests, limits and claims, every
+// resource name the spec sets included; nil when nothing is declared so the
+// operator's own defaults (1 CPU / 2Gi requests, 2 CPU / 2Gi limits) apply.
+func buildResources(resources *kubernetesprovider.KubernetesCoreV1ApiResourceRequirements) rabbitmqv1beta1.RabbitmqClusterSpecResourcesPtrInput {
 	if resources == nil {
 		return nil
 	}
 
 	out := rabbitmqv1beta1.RabbitmqClusterSpecResourcesArgs{}
 	rendered := false
-	if requests := quantityMap(resources.GetRequests().GetCpu(), resources.GetRequests().GetMemory()); requests != nil {
+	if requests := quantityMap(resources.GetRequests()); requests != nil {
 		out.Requests = requests
 		rendered = true
 	}
-	if limits := quantityMap(resources.GetLimits().GetCpu(), resources.GetLimits().GetMemory()); limits != nil {
+	if limits := quantityMap(resources.GetLimits()); limits != nil {
 		out.Limits = limits
+		rendered = true
+	}
+	if len(resources.GetClaims()) > 0 {
+		claims := rabbitmqv1beta1.RabbitmqClusterSpecResourcesClaimsArray{}
+		for _, claim := range resources.GetClaims() {
+			claimArgs := rabbitmqv1beta1.RabbitmqClusterSpecResourcesClaimsArgs{
+				Name: pulumi.String(claim.GetName()),
+			}
+			if claim.GetRequest() != "" {
+				claimArgs.Request = pulumi.String(claim.GetRequest())
+			}
+			claims = append(claims, claimArgs)
+		}
+		out.Claims = claims
 		rendered = true
 	}
 	if !rendered {
@@ -237,18 +251,15 @@ func buildResources(resources *kubernetesprovider.ContainerResources) rabbitmqv1
 	return out
 }
 
-func quantityMap(cpu string, memory string) pulumi.Map {
-	quantities := pulumi.Map{}
-	if cpu != "" {
-		quantities["cpu"] = pulumi.String(cpu)
-	}
-	if memory != "" {
-		quantities["memory"] = pulumi.String(memory)
-	}
+func quantityMap(quantities map[string]string) pulumi.Map {
 	if len(quantities) == 0 {
 		return nil
 	}
-	return quantities
+	out := pulumi.Map{}
+	for name, quantity := range quantities {
+		out[name] = pulumi.String(quantity)
+	}
+	return out
 }
 
 // buildRabbitmqConfiguration renders the rabbitmq configuration block; nil
@@ -308,9 +319,9 @@ func buildTls(tls *kubernetesrabbitmqv1alpha1.KubernetesRabbitMqTls) rabbitmqv1b
 	return out
 }
 
-// buildTolerations renders the shared WorkloadToleration list into the
+// buildTolerations renders Kubernetes' own tolerations into the
 // CR's typed tolerations; nil when the list is empty.
-func buildTolerations(tolerations []*kubernetesprovider.WorkloadToleration) rabbitmqv1beta1.RabbitmqClusterSpecTolerationsArrayInput {
+func buildTolerations(tolerations []*kubernetesprovider.KubernetesCoreV1ApiToleration) rabbitmqv1beta1.RabbitmqClusterSpecTolerationsArrayInput {
 	if len(tolerations) == 0 {
 		return nil
 	}

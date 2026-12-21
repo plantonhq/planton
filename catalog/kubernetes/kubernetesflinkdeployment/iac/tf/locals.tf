@@ -108,36 +108,35 @@ locals {
   }
 
   # ---- jobManager / taskManager --------------------------------------------------------
-  # The CR's Resource takes cpu as a NUMBER and memory as a string, and
-  # the operator's validator REQUIRES resource memory on BOTH tiers
+  # The spec carries each tier's resource in the CR's own Resource shape:
+  # cpu as a NUMBER of cores, memory and ephemeralStorage as strings. The
+  # operator's validator REQUIRES resource memory on BOTH tiers
   # (DefaultValidator: "JobManager resource memory must be defined…" /
   # "TaskManager resource memory must be defined…") — so both blocks
-  # render ALWAYS, defaulting to cpu 1.0 / memory "2Gi" (the spec's
-  # default_container_resources values) when the tier or its resources
-  # are unset.
-  #
-  # quantityToCores: the spec carries Kubernetes CPU quantities
-  # (requests.cpu preferred, else limits.cpu); the CR wants cores as a
-  # number — "1000m" → 1.0, "500m" → 0.5, "2" → 2.0. Millicores are
-  # detected by regex and divided by 1000; anything else parses as a
-  # plain number. Identical semantics in the Pulumi twin
-  # (quantityToCores in flinkdeployment_cr.go).
-  jm_cpu_quantity = try(var.spec.job_manager.resources.requests.cpu, "") != "" ? var.spec.job_manager.resources.requests.cpu : try(var.spec.job_manager.resources.limits.cpu, "")
-  jm_cpu          = local.jm_cpu_quantity == "" ? 1.0 : (can(regex("^([0-9.]+)m$", local.jm_cpu_quantity)) ? tonumber(replace(local.jm_cpu_quantity, "m", "")) / 1000 : tonumber(local.jm_cpu_quantity))
+  # render ALWAYS, cpu and memory defaulting independently to 1.0 /
+  # "2Gi" (the spec's declared defaults) when unset; ephemeralStorage
+  # renders only when set. Identical semantics in the Pulumi twin
+  # (resourceBody in flinkdeployment_cr.go).
+  jm_resource = merge(
+    {
+      cpu    = try(var.spec.job_manager.resources.cpu, null) != null ? var.spec.job_manager.resources.cpu : 1.0
+      memory = try(var.spec.job_manager.resources.memory, "") != "" ? var.spec.job_manager.resources.memory : "2Gi"
+    },
+    try(var.spec.job_manager.resources.ephemeral_storage, "") != "" ? { ephemeralStorage = var.spec.job_manager.resources.ephemeral_storage } : {}
+  )
 
-  # memory: limits.memory preferred (the ceiling Flink sizes its JVM
-  # from), else requests.memory, else the "2Gi" default.
-  jm_memory = try(var.spec.job_manager.resources.limits.memory, "") != "" ? var.spec.job_manager.resources.limits.memory : (try(var.spec.job_manager.resources.requests.memory, "") != "" ? var.spec.job_manager.resources.requests.memory : "2Gi")
-
-  tm_cpu_quantity = try(var.spec.task_manager.resources.requests.cpu, "") != "" ? var.spec.task_manager.resources.requests.cpu : try(var.spec.task_manager.resources.limits.cpu, "")
-  tm_cpu          = local.tm_cpu_quantity == "" ? 1.0 : (can(regex("^([0-9.]+)m$", local.tm_cpu_quantity)) ? tonumber(replace(local.tm_cpu_quantity, "m", "")) / 1000 : tonumber(local.tm_cpu_quantity))
-
-  tm_memory = try(var.spec.task_manager.resources.limits.memory, "") != "" ? var.spec.task_manager.resources.limits.memory : (try(var.spec.task_manager.resources.requests.memory, "") != "" ? var.spec.task_manager.resources.requests.memory : "2Gi")
+  tm_resource = merge(
+    {
+      cpu    = try(var.spec.task_manager.resources.cpu, null) != null ? var.spec.task_manager.resources.cpu : 1.0
+      memory = try(var.spec.task_manager.resources.memory, "") != "" ? var.spec.task_manager.resources.memory : "2Gi"
+    },
+    try(var.spec.task_manager.resources.ephemeral_storage, "") != "" ? { ephemeralStorage = var.spec.task_manager.resources.ephemeral_storage } : {}
+  )
 
   # JobManager replicas render only past 1 (standbys — the spec-level
   # rule requires state.high_availability for them).
   job_manager_block = merge(
-    { resource = { cpu = local.jm_cpu, memory = local.jm_memory } },
+    { resource = local.jm_resource },
     try(var.spec.job_manager.replicas, null) != null && try(var.spec.job_manager.replicas, 1) > 1 ? { replicas = var.spec.job_manager.replicas } : {}
   )
 
@@ -145,7 +144,7 @@ locals {
   # standalone mode only (native mode derives worker count from the
   # job's parallelism).
   task_manager_block = merge(
-    { resource = { cpu = local.tm_cpu, memory = local.tm_memory } },
+    { resource = local.tm_resource },
     try(var.spec.task_manager.replicas, null) != null ? { replicas = var.spec.task_manager.replicas } : {}
   )
 
@@ -198,13 +197,7 @@ locals {
   s3_env = [for e in local.s3_env_json : jsondecode(e)]
 
   scheduling_tolerations = [
-    for t in try(var.spec.scheduling.tolerations, []) : { for k, v in {
-      key               = t.key != "" ? t.key : null
-      operator          = t.operator != "" ? t.operator : null
-      value             = t.value != "" ? t.value : null
-      effect            = t.effect != "" ? t.effect : null
-      tolerationSeconds = t.toleration_seconds
-    } : k => v if v != null }
+    for t in try(var.spec.scheduling.tolerations, []) : { for k, v in t : k => v if v != null && v != "" }
   ]
 
   pod_template_spec = merge(

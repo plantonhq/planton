@@ -1,8 +1,9 @@
 package module
 
 import (
-	kubernetes "github.com/plantonhq/planton/catalog/kubernetes"
+	"github.com/pkg/errors"
 	kuberneteskeycloakoperatorv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kuberneteskeycloakoperator/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -99,7 +100,20 @@ func namespaceTransformation(namespace string) func(state map[string]interface{}
 //     300m/450Mi, limits 700m/450Mi — the spec's proto defaults),
 //   - pod nodeSelector / tolerations (spec.scheduling; upstream ships
 //     none).
-func deploymentTransformation(spec *kuberneteskeycloakoperatorv1alpha1.KubernetesKeycloakOperatorSpec) func(state map[string]interface{}, opts ...pulumi.ResourceOption) {
+func deploymentTransformation(spec *kuberneteskeycloakoperatorv1alpha1.KubernetesKeycloakOperatorSpec) (func(state map[string]interface{}, opts ...pulumi.ResourceOption), error) {
+	// The overrides are Kubernetes' own ResourceRequirements and
+	// Tolerations, rendered as Kubernetes writes them (every resource name
+	// the user sets reaches the container). Unset keeps the bundle's own
+	// values (requests 300m/450Mi, limits 700m/450Mi — identical to the
+	// spec's proto defaults, so an unset spec drifts nothing).
+	resources, err := specprojection.KubernetesValue(spec.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "render resources")
+	}
+	tolerations, err := specprojection.KubernetesValues(spec.GetScheduling().GetTolerations())
+	if err != nil {
+		return nil, errors.Wrap(err, "render scheduling tolerations")
+	}
 	return func(state map[string]interface{}, _ ...pulumi.ResourceOption) {
 		if state["kind"] != "Deployment" {
 			return
@@ -116,7 +130,6 @@ func deploymentTransformation(spec *kuberneteskeycloakoperatorv1alpha1.Kubernete
 			return
 		}
 
-		resources := resourcesMap(spec.GetResources())
 		containers, _ := podSpec["containers"].([]interface{})
 		for _, entry := range containers {
 			container, _ := entry.(map[string]interface{})
@@ -149,73 +162,8 @@ func deploymentTransformation(spec *kuberneteskeycloakoperatorv1alpha1.Kubernete
 			}
 			podSpec["nodeSelector"] = nodeSelector
 		}
-		if tolerations := tolerationsSlice(scheduling.GetTolerations()); tolerations != nil {
+		if tolerations != nil {
 			podSpec["tolerations"] = tolerations
 		}
-	}
-}
-
-// resourcesMap renders the operator container resources override; nil
-// keeps the bundle's own values (requests 300m/450Mi, limits
-// 700m/450Mi — identical to the spec's proto defaults, so an unset
-// spec drifts nothing).
-func resourcesMap(resources *kubernetes.ContainerResources) map[string]interface{} {
-	if resources == nil {
-		return nil
-	}
-
-	out := map[string]interface{}{}
-	if requests := quantityEntries(resources.GetRequests().GetCpu(), resources.GetRequests().GetMemory()); requests != nil {
-		out["requests"] = requests
-	}
-	if limits := quantityEntries(resources.GetLimits().GetCpu(), resources.GetLimits().GetMemory()); limits != nil {
-		out["limits"] = limits
-	}
-	if len(out) == 0 {
-		return nil
-	}
-	return out
-}
-
-func quantityEntries(cpu string, memory string) map[string]interface{} {
-	quantities := map[string]interface{}{}
-	if cpu != "" {
-		quantities["cpu"] = cpu
-	}
-	if memory != "" {
-		quantities["memory"] = memory
-	}
-	if len(quantities) == 0 {
-		return nil
-	}
-	return quantities
-}
-
-// tolerationsSlice renders the pod tolerations override; nil when empty.
-func tolerationsSlice(tolerations []*kubernetes.WorkloadToleration) []interface{} {
-	if len(tolerations) == 0 {
-		return nil
-	}
-
-	out := []interface{}{}
-	for _, toleration := range tolerations {
-		entry := map[string]interface{}{}
-		if toleration.GetKey() != "" {
-			entry["key"] = toleration.GetKey()
-		}
-		if toleration.GetOperator() != "" {
-			entry["operator"] = toleration.GetOperator()
-		}
-		if toleration.GetValue() != "" {
-			entry["value"] = toleration.GetValue()
-		}
-		if toleration.GetEffect() != "" {
-			entry["effect"] = toleration.GetEffect()
-		}
-		if toleration.TolerationSeconds != nil {
-			entry["tolerationSeconds"] = int(toleration.GetTolerationSeconds())
-		}
-		out = append(out, entry)
-	}
-	return out
+	}, nil
 }

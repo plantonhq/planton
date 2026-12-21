@@ -10,6 +10,7 @@ import (
 	"github.com/plantonhq/planton/shared"
 	"github.com/plantonhq/planton/shared/catalogkind"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestKubernetesGhaRunnerScaleSetController(t *testing.T) {
@@ -84,8 +85,8 @@ var _ = ginkgo.Describe("KubernetesGhaRunnerScaleSetController Validation Tests"
 		ginkgo.It("metrics, image, resources and scheduling should be valid", func() {
 			input.Spec.Replicas = int32Ptr(2)
 			input.Spec.Image = &kubernetes.ContainerImage{Repo: "mirror.example.com/gha-rs-controller", Tag: "0.14.2"}
-			input.Spec.Resources = &kubernetes.ContainerResources{
-				Requests: &kubernetes.CpuMemory{Cpu: "100m", Memory: "128Mi"},
+			input.Spec.Resources = &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+				Requests: map[string]string{"cpu": "100m", "memory": "128Mi", "ephemeral-storage": "1Gi"},
 			}
 			input.Spec.Metrics = &KubernetesGhaRunnerScaleSetControllerMetrics{
 				ControllerManagerAddr: ":8080",
@@ -95,8 +96,8 @@ var _ = ginkgo.Describe("KubernetesGhaRunnerScaleSetController Validation Tests"
 			input.Spec.ImagePullSecrets = []string{"mirror-pull"}
 			input.Spec.Scheduling = &KubernetesGhaRunnerScaleSetControllerScheduling{
 				NodeSelector: map[string]string{"role": "platform"},
-				Tolerations: []*kubernetes.WorkloadToleration{
-					{Key: "platform", Operator: "Exists", Effect: "NoSchedule"},
+				Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{
+					{Key: "platform", Operator: proto.String("Exists"), Effect: proto.String("NoSchedule")},
 				},
 			}
 			input.Spec.HelmValues = "podLabels:\n  team: platform\n"

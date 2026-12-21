@@ -14,7 +14,7 @@ import (
 // Terraform module renders the same maps (iac/tf/locals.tf).
 
 func TestPlatformSpecBody_NoSizingRendersNoResources(t *testing.T) {
-	body := platformSpecBody(localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{
+	body := specBody(t, localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{
 		ControlPlane: &kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformControlPlane{},
 		Temporal:     &kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformTemporal{},
 	}))
@@ -26,9 +26,9 @@ func TestPlatformSpecBody_NoSizingRendersNoResources(t *testing.T) {
 }
 
 func TestPlatformSpecBody_OneQuantityRendersAlone(t *testing.T) {
-	body := platformSpecBody(localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{
+	body := specBody(t, localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{
 		ControlPlane: &kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformControlPlane{
-			Resources: &kubernetes.ContainerResources{Limits: &kubernetes.CpuMemory{Memory: "8Gi"}},
+			Resources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{Limits: map[string]string{"memory": "8Gi"}},
 		},
 	}))
 	want := map[string]interface{}{"resources": map[string]interface{}{"limits": map[string]interface{}{"memory": "8Gi"}}}
@@ -37,13 +37,33 @@ func TestPlatformSpecBody_OneQuantityRendersAlone(t *testing.T) {
 	}
 }
 
+// Every resource name the manifest sets reaches the operator, not only cpu and
+// memory: ephemeral-storage and extended resources ride the same maps.
+func TestPlatformSpecBody_AnyResourceNameRendersAsSet(t *testing.T) {
+	body := specBody(t, localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{
+		Runner: &kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformRunner{
+			Resources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+				Requests: map[string]string{"ephemeral-storage": "20Gi"},
+				Limits:   map[string]string{"ephemeral-storage": "40Gi", "nvidia.com/gpu": "1"},
+			},
+		},
+	}))
+	want := map[string]interface{}{"resources": map[string]interface{}{
+		"requests": map[string]interface{}{"ephemeral-storage": "20Gi"},
+		"limits":   map[string]interface{}{"ephemeral-storage": "40Gi", "nvidia.com/gpu": "1"},
+	}}
+	if got := body["runner"]; !reflect.DeepEqual(got, want) {
+		t.Errorf("runner rendered\n got: %#v\nwant: %#v", got, want)
+	}
+}
+
 // Each component's resources land at the operator's path for it, including
 // the store's ceiling beside its size, the gateway without a local port, and
 // Temporal's services by name.
 func TestPlatformSpecBody_EveryComponentRendersAtItsOperatorPath(t *testing.T) {
-	sized := &kubernetes.ContainerResources{Requests: &kubernetes.CpuMemory{Cpu: "500m"}}
+	sized := &kubernetes.KubernetesCoreV1ApiResourceRequirements{Requests: map[string]string{"cpu": "500m"}}
 	res := map[string]interface{}{"requests": map[string]interface{}{"cpu": "500m"}}
-	body := platformSpecBody(localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{
+	body := specBody(t, localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{
 		ControlPlane: &kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformControlPlane{Resources: sized},
 		Console:      &kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformConsole{Resources: sized},
 		Runner:       &kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformRunner{Resources: sized},

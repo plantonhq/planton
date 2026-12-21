@@ -1,16 +1,14 @@
-# upstream: bundle:https://github.com/kubernetes-sigs/agent-sandbox/releases/download/{{version}}/sandbox-with-extensions.yaml@v1.0.7
+# upstream: bundle:https://github.com/kubernetes-sigs/agent-sandbox/releases/download/{{version}}/sandbox-with-extensions.yaml@v1.0.15
 # document: crd
-# The SandboxTemplate custom resource definition (extensions.agents.x-k8s.io/v1beta1) as Kubernetes
-# SIG Apps' agent-sandbox publishes it at the release the pin names: the
-# release KubernetesAgentSandboxController installs, and the one the
-# KubernetesAgentSandboxTemplate spec mirrors. It is upstream's own generated definition,
-# byte for byte: the document the release's sandbox-with-extensions.yaml carries, and
-#
-#   git show <release>:k8s/crds/extensions.agents.x-k8s.io_sandboxtemplates.yaml
-#
-# in github.com/kubernetes-sigs/agent-sandbox. Never edit it by hand;
-# when the module's release moves, `make generate-kubernetes-schemas`
-# replaces it, header and all.
+# The SandboxTemplate custom resource definition (extensions.agents.x-k8s.io)
+# as the manifest
+# https://github.com/kubernetes-sigs/agent-sandbox/releases/download/v1.0.15/sandbox-with-extensions.yaml
+# carries it at v1.0.15, the release KubernetesAgentSandboxController
+# installs, and the one the KubernetesAgentSandboxTemplate spec mirrors.
+# It is upstream's own document, byte for byte. Written by
+# `make generate-kubernetes-schemas`; never edit by hand. When the installer's
+# pin moves, re-run it: it replaces this file, header and all.
+
 apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
@@ -28,7 +26,15 @@ spec:
     singular: sandboxtemplate
   scope: Namespaced
   versions:
-  - name: v1beta1
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - jsonPath: .spec.podTemplate.spec.runtimeClassName
+      name: Runtime
+      priority: 1
+      type: string
+    name: v1beta1
     schema:
       openAPIV3Schema:
         properties:
@@ -46,6 +52,12 @@ spec:
                 - Allowed
                 - Overrides
                 - Disallowed
+                type: string
+              failedPodPolicy:
+                default: Retain
+                enum:
+                - Retain
+                - Recreate
                 type: string
               networkPolicy:
                 properties:
@@ -238,6 +250,15 @@ spec:
                 - Managed
                 - Unmanaged
                 type: string
+              persistentVolumeClaimRetentionPolicy:
+                properties:
+                  whenDeleted:
+                    default: Delete
+                    enum:
+                    - Delete
+                    - Retain
+                    type: string
+                type: object
               podTemplate:
                 properties:
                   metadata:
@@ -4171,6 +4192,7 @@ spec:
                             type: string
                           type: object
                         name:
+                          maxLength: 63
                           type: string
                       type: object
                     spec:
@@ -4264,8 +4286,18 @@ spec:
                   required:
                   - spec
                   type: object
+                  x-kubernetes-validations:
+                  - message: metadata.name must not be empty
+                    rule: has(self.metadata) && has(self.metadata.name) && size(self.metadata.name)
+                      > 0
+                maxItems: 128
                 type: array
                 x-kubernetes-list-type: atomic
+                x-kubernetes-validations:
+                - message: volumeClaimTemplates names must be unique
+                  rule: self.all(a, !has(a.metadata) || !has(a.metadata.name) || self.exists_one(b,
+                    has(b.metadata) && has(b.metadata.name) && b.metadata.name ==
+                    a.metadata.name))
               volumeClaimTemplatesPolicy:
                 default: Disallowed
                 enum:
@@ -4281,3 +4313,4 @@ spec:
         type: object
     served: true
     storage: true
+    subresources: {}

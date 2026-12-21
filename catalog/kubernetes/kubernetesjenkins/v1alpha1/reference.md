@@ -54,7 +54,7 @@ spec:
 |---|---|---|---|---|
 | `spec.namespace` | `string \| valueFrom` | yes |  | KubernetesNamespace (`spec.name`) |
 | `spec.createNamespace` | `bool` |  |  |  |
-| `spec.containerResources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.containerResources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.helmValues` | `map<string, string>` |  |  |  |
 | `spec.ingress` | `KubernetesJenkinsIngress` |  |  |  |
 | `spec.ingress.enabled` | `bool` |  |  |  |
@@ -80,11 +80,12 @@ flag to indicate if the namespace should be created
 
 ### spec.containerResources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-The CPU and memory resources allocated to the Jenkins container.
+The resource requests and limits of the Jenkins container: cpu, memory, or
+any resource Kubernetes takes (e.g. ephemeral-storage).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.helmValues
 

@@ -219,20 +219,7 @@ locals {
 
   # ---- container resources ------------------------------------------------------
   resources = try(var.spec.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.resources.limits.cpu, "") != "" ? var.spec.resources.limits.cpu : null
-          memory = try(var.spec.resources.limits.memory, "") != "" ? var.spec.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.resources.requests.cpu, "") != "" ? var.spec.resources.requests.cpu : null
-          memory = try(var.spec.resources.requests.memory, "") != "" ? var.spec.resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+    for k, v in var.spec.resources : k => v if v != null && length(v) > 0
   }
 
   # ---- pod security context ----------------------------------------------------
@@ -281,7 +268,7 @@ locals {
 
       ports = length(local.cr_ports) > 0 ? local.cr_ports : null
 
-      resources = local.resources != null && length(local.resources) > 0 ? local.resources : null
+      resources = try(length(local.resources), 0) > 0 ? local.resources : null
 
       nodeSelector      = length(try(var.spec.scheduling.node_selector, {})) > 0 ? var.spec.scheduling.node_selector : null
       tolerations       = length(try(var.spec.scheduling.tolerations, [])) > 0 ? var.spec.scheduling.tolerations : null

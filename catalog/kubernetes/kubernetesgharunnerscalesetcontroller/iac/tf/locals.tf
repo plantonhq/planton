@@ -55,21 +55,8 @@ locals {
   }
 
   # ---- resources -------------------------------------------------------------------
-  resources_block = {
-    for k, v in {
-      requests = try(var.spec.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.resources.requests.cpu
-          memory = var.spec.resources.requests.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-      limits = try(var.spec.resources.limits, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.resources.limits.cpu
-          memory = var.spec.resources.limits.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-    } : k => v if v != null
+  resources_block = try(var.spec.resources, null) == null ? null : {
+    for k, v in var.spec.resources : k => v if v != null && length(v) > 0
   }
 
   # ---- image pull secrets (joined + deduplicated, Pulumi twin: pullSecretNames) -----
@@ -98,13 +85,7 @@ locals {
 
   # ---- scheduling --------------------------------------------------------------------
   scheduling_tolerations = [
-    for t in try(var.spec.scheduling.tolerations, []) : { for k, v in {
-      key               = t.key != "" ? t.key : null
-      operator          = t.operator != "" ? t.operator : null
-      value             = t.value != "" ? t.value : null
-      effect            = t.effect != "" ? t.effect : null
-      tolerationSeconds = t.toleration_seconds
-    } : k => v if v != null }
+    for t in try(var.spec.scheduling.tolerations, []) : { for k, v in t : k => v if v != null && v != "" }
   ]
 
   # ---- typed chart values (Pulumi twin: buildHelmValues) ------------------------------
@@ -118,7 +99,7 @@ locals {
       replicaCount     = try(var.spec.replicas, null) != null ? var.spec.replicas : 1
     },
     length(local.image_block) > 0 ? { image = local.image_block } : {},
-    length(local.resources_block) > 0 ? { resources = local.resources_block } : {},
+    try(length(local.resources_block), 0) > 0 ? { resources = local.resources_block } : {},
     length(local.image_pull_secret_names) > 0 ? {
       imagePullSecrets = [for n in local.image_pull_secret_names : { name = n }]
     } : {},

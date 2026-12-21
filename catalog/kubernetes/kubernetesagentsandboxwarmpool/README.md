@@ -1,6 +1,6 @@
 # KubernetesAgentSandboxWarmPool
 
-Declares a Kubernetes SIG Apps agent-sandbox `SandboxWarmPool`: a number of sandboxes from one template kept running and ready, so a claim gets one in the time it takes to hand it over. The spec mirrors the upstream `extensions.agents.x-k8s.io/v1beta1` SandboxWarmPool field for field (pinned to agent-sandbox v1.0.7, the release `KubernetesAgentSandboxController` installs), after a small Planton envelope: the namespace, and the object's own labels and annotations.
+Declares a Kubernetes SIG Apps agent-sandbox `SandboxWarmPool`: a number of sandboxes from one template kept running and ready, so a claim gets one in the time it takes to hand it over. The spec mirrors the upstream `extensions.agents.x-k8s.io/v1beta1` SandboxWarmPool field for field (pinned to agent-sandbox v1.0.15, the release `KubernetesAgentSandboxController` installs), after a small Planton envelope: the namespace, and the object's own labels and annotations.
 
 ## What Gets Created
 

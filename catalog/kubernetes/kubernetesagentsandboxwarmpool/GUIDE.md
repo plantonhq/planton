@@ -34,11 +34,11 @@ Labels, annotations and the template's network and claim policies never make a m
 
 - The pool's status reports `readyReplicas`; ready below the declared size for long means claims are starting cold.
 - The controller exports `agent_sandbox_warmpool_size` and claim start-up latency on its metrics endpoint (KubernetesAgentSandboxController's metrics Service).
-- The controller's warm-pool settings (refill batch size and rate, replenish delay, readiness grace period, eviction) are on KubernetesAgentSandboxController, because they apply to every pool on the cluster.
+- The controller's warm-pool settings (refill batch size and rate, replenish delay, readiness grace period, eviction) are on KubernetesAgentSandboxController, because they apply to every pool on the cluster. A pool whose runtime starts slowly sets its own `readinessGracePeriodSeconds` (at least 30) instead of raising the cluster-wide grace period for every pool.
 
 ## Parity accounting
 
-Built for 100% parity with the upstream SandboxWarmPool (`extensions.agents.x-k8s.io/v1beta1`) at agent-sandbox v1.0.7. Every key of its served schema is modeled under the same name, and the mirror test holds the spec to the pinned definition in both directions.
+Built for 100% parity with the upstream SandboxWarmPool (`extensions.agents.x-k8s.io/v1beta1`) at agent-sandbox v1.0.15. Every key of its served schema is modeled under the same name, and the mirror test holds the spec to the pinned definition in both directions.
 
 | Upstream field | Spec field |
 |----------------|------------|
@@ -46,11 +46,13 @@ Built for 100% parity with the upstream SandboxWarmPool (`extensions.agents.x-k8
 | `spec.replicas` | `replicas` |
 | `spec.sandboxTemplateRef.name` | `sandboxTemplateRef.name`, a reference to a KubernetesAgentSandboxTemplate |
 | `spec.updateStrategy.type` | `updateStrategy.type` |
+| `spec.readinessGracePeriodSeconds` | `readinessGracePeriodSeconds` |
 
 ### What the spec adds beyond upstream's schema
 
 - **The template as a reference**, so the resource graph draws template, then pool, and deploys the template first.
 - **The update strategy as a closed set**, refused before the apply instead of by the API server.
+- **The readiness grace period's floor of 30 seconds**, upstream's own rule, checked before the apply.
 
 ### Not modeled
 

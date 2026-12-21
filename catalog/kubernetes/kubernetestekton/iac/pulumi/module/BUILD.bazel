@@ -15,6 +15,7 @@ go_library(
         "//catalog/kubernetes/kubernetestekton/v1alpha1",
         "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys",
         "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/pulumikubernetesprovider",
+        "//pkg/iac/specprojection",
         "//shared/catalogkind",
         "@com_github_pkg_errors//:errors",
         "@com_github_pulumi_pulumi_kubernetes_sdk_v4//go/kubernetes/apiextensions",
@@ -27,5 +28,9 @@ go_test(
     name = "module_test",
     srcs = ["tekton_config_test.go"],
     embed = [":module"],
-    deps = ["//catalog/kubernetes/kubernetestekton/v1alpha1"],
+    deps = [
+        "//catalog/kubernetes",
+        "//catalog/kubernetes/kubernetestekton/v1alpha1",
+        "@org_golang_google_protobuf//proto",
+    ],
 )

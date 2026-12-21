@@ -56,8 +56,13 @@ var vars = struct {
 	// on the controller's pod template, so a change restarts the controller
 	// (upstream reads the ConfigMap only at startup).
 	ConfigChecksumAnnotation string
+
+	// RouterMetricsSchemeAnnotation tells annotation-driven scrapers to use
+	// HTTPS once the router serves its metrics over TLS (upstream's
+	// deployment file names it for that case).
+	RouterMetricsSchemeAnnotation string
 }{
-	Release:                     "v1.0.7",
+	Release:                     "v1.0.15",
 	BundleName:                  "agent-sandbox",
 	Namespace:                   "agent-sandbox-system",
 	UpstreamRegistry:            "registry.k8s.io",
@@ -78,6 +83,8 @@ var vars = struct {
 	RouterScopedTokenV2Mount:    "/etc/sandbox-router/scoped-token-v2",
 	RouterTerminationGraceExtra: 15,
 	ConfigChecksumAnnotation:    "planton.ai/config-sha256",
+
+	RouterMetricsSchemeAnnotation: "prometheus.io/scheme",
 }
 
 // releaseAssetBaseURL serves the release's assets; the asset is chosen by

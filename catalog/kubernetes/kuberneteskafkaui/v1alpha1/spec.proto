@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kuberneteskafkaui.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -85,9 +84,10 @@ message KubernetesKafkaUiSpec {
   ];
 
   /**
-   * CPU/memory for the console pods.
+   * Resource requests and limits for the console pods: cpu, memory,
+   * or any resource Kubernetes takes (e.g. ephemeral-storage).
    */
-  dev.planton.kubernetes.ContainerResources resources = 7;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 7;
 
   /**
    * Service exposure: "ClusterIP" (default), "NodePort", or
@@ -120,7 +120,7 @@ message KubernetesKafkaUiSpec {
   /**
    * Tolerations for the console pods.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 11;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 11;
 
   /**
    * Container image registry override (air-gapped mirrors). Empty =

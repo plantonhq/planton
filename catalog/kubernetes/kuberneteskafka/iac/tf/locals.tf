@@ -215,39 +215,14 @@ locals {
     } : k => v if v != null
   } : null
 
-  # ---- resources helper (shared ContainerResources shape) ---------------------
+  # ---- Kubernetes' own ResourceRequirements, spelled as Kubernetes spells it;
+  # ---- unset keys drop out -----------------------------------------------------
   cruise_control_resources = try(var.spec.cruise_control.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.cruise_control.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.cruise_control.resources.limits.cpu, "") != "" ? var.spec.cruise_control.resources.limits.cpu : null
-          memory = try(var.spec.cruise_control.resources.limits.memory, "") != "" ? var.spec.cruise_control.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.cruise_control.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.cruise_control.resources.requests.cpu, "") != "" ? var.spec.cruise_control.resources.requests.cpu : null
-          memory = try(var.spec.cruise_control.resources.requests.memory, "") != "" ? var.spec.cruise_control.resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+    for k, v in var.spec.cruise_control.resources : k => v if v != null && length(v) > 0
   }
 
   kafka_exporter_resources = try(var.spec.kafka_exporter.resources, null) == null ? null : {
-    for k, v in {
-      limits = try(var.spec.kafka_exporter.resources.limits, null) == null ? null : {
-        for lk, lv in {
-          cpu    = try(var.spec.kafka_exporter.resources.limits.cpu, "") != "" ? var.spec.kafka_exporter.resources.limits.cpu : null
-          memory = try(var.spec.kafka_exporter.resources.limits.memory, "") != "" ? var.spec.kafka_exporter.resources.limits.memory : null
-        } : lk => lv if lv != null
-      }
-      requests = try(var.spec.kafka_exporter.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = try(var.spec.kafka_exporter.resources.requests.cpu, "") != "" ? var.spec.kafka_exporter.resources.requests.cpu : null
-          memory = try(var.spec.kafka_exporter.resources.requests.memory, "") != "" ? var.spec.kafka_exporter.resources.requests.memory : null
-        } : rk => rv if rv != null
-      }
-    } : k => v if v != null && length(v) > 0
+    for k, v in var.spec.kafka_exporter.resources : k => v if v != null && length(v) > 0
   }
 
   # ---- optional cluster companions ---------------------------------------------
@@ -376,36 +351,8 @@ locals {
           }
 
           resources = try(pool.resources, null) == null ? null : (
-            length({
-              for k2, v2 in {
-                limits = try(pool.resources.limits, null) == null ? null : {
-                  for lk, lv in {
-                    cpu    = try(pool.resources.limits.cpu, "") != "" ? pool.resources.limits.cpu : null
-                    memory = try(pool.resources.limits.memory, "") != "" ? pool.resources.limits.memory : null
-                  } : lk => lv if lv != null
-                }
-                requests = try(pool.resources.requests, null) == null ? null : {
-                  for rk, rv in {
-                    cpu    = try(pool.resources.requests.cpu, "") != "" ? pool.resources.requests.cpu : null
-                    memory = try(pool.resources.requests.memory, "") != "" ? pool.resources.requests.memory : null
-                  } : rk => rv if rv != null
-                }
-              } : k2 => v2 if v2 != null && length(v2) > 0
-            }) > 0 ? {
-              for k2, v2 in {
-                limits = try(pool.resources.limits, null) == null ? null : {
-                  for lk, lv in {
-                    cpu    = try(pool.resources.limits.cpu, "") != "" ? pool.resources.limits.cpu : null
-                    memory = try(pool.resources.limits.memory, "") != "" ? pool.resources.limits.memory : null
-                  } : lk => lv if lv != null
-                }
-                requests = try(pool.resources.requests, null) == null ? null : {
-                  for rk, rv in {
-                    cpu    = try(pool.resources.requests.cpu, "") != "" ? pool.resources.requests.cpu : null
-                    memory = try(pool.resources.requests.memory, "") != "" ? pool.resources.requests.memory : null
-                  } : rk => rv if rv != null
-                }
-              } : k2 => v2 if v2 != null && length(v2) > 0
+            length({ for k2, v2 in pool.resources : k2 => v2 if v2 != null && length(v2) > 0 }) > 0 ? {
+              for k2, v2 in pool.resources : k2 => v2 if v2 != null && length(v2) > 0
             } : null
           )
 
@@ -413,15 +360,7 @@ locals {
             pod = {
               for pk, pv in {
                 tolerations = length(try(pool.tolerations, [])) > 0 ? [
-                  for t in pool.tolerations : {
-                    for tk, tv in {
-                      key               = try(t.key, "") != "" ? t.key : null
-                      operator          = try(t.operator, "") != "" ? t.operator : null
-                      value             = try(t.value, "") != "" ? t.value : null
-                      effect            = try(t.effect, "") != "" ? t.effect : null
-                      tolerationSeconds = try(t.toleration_seconds, null)
-                    } : tk => tv if tv != null
-                  }
+                  for t in pool.tolerations : { for tk, tv in t : tk => tv if tv != null && tv != "" }
                 ] : null
                 affinity = length(try(pool.node_selector, {})) > 0 ? {
                   nodeAffinity = {

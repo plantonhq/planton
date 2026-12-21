@@ -81,9 +81,11 @@ type KubernetesGhaRunnerScaleSetControllerSpec struct {
 	// chart's appVersion.
 	Image *kubernetes.ContainerImage `protobuf:"bytes,5,opt,name=image,proto3" json:"image,omitempty"`
 	// *
-	// CPU and memory for the controller container. Empty = no
-	// requests/limits (the chart default).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,6,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resource requests and limits for the controller container: cpu,
+	// memory, or any resource Kubernetes takes (e.g.
+	// ephemeral-storage). Empty = no requests/limits (the chart
+	// default).
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,6,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Controller behavior flags.
 	Flags *KubernetesGhaRunnerScaleSetControllerFlags `protobuf:"bytes,7,opt,name=flags,proto3" json:"flags,omitempty"`
@@ -177,7 +179,7 @@ func (x *KubernetesGhaRunnerScaleSetControllerSpec) GetImage() *kubernetes.Conta
 	return nil
 }
 
-func (x *KubernetesGhaRunnerScaleSetControllerSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesGhaRunnerScaleSetControllerSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -467,7 +469,7 @@ type KubernetesGhaRunnerScaleSetControllerScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the controller pod.
-	Tolerations   []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations   []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -509,7 +511,7 @@ func (x *KubernetesGhaRunnerScaleSetControllerScheduling) GetNodeSelector() map[
 	return nil
 }
 
-func (x *KubernetesGhaRunnerScaleSetControllerScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesGhaRunnerScaleSetControllerScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -520,15 +522,15 @@ var File_catalog_kubernetes_kubernetesgharunnerscalesetcontroller_v1alpha1_spec_
 
 const file_catalog_kubernetes_kubernetesgharunnerscalesetcontroller_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Lcatalog/kubernetes/kubernetesgharunnerscalesetcontroller/v1alpha1/spec.proto\x12Edev.planton.kubernetes.kubernetesgharunnerscalesetcontroller.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xa6\b\n" +
+	"Lcatalog/kubernetes/kubernetesgharunnerscalesetcontroller/v1alpha1/spec.proto\x12Edev.planton.kubernetes.kubernetesgharunnerscalesetcontroller.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xbb\b\n" +
 	")KubernetesGhaRunnerScaleSetControllerSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
 	"\rchart_version\x18\x03 \x01(\tB\n" +
 	"\x8a\xa6\x1d\x060.14.2H\x00R\fchartVersion\x88\x01\x01\x12-\n" +
 	"\breplicas\x18\x04 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12<\n" +
-	"\x05image\x18\x05 \x01(\v2&.dev.planton.kubernetes.ContainerImageR\x05image\x12H\n" +
-	"\tresources\x18\x06 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12\x87\x01\n" +
+	"\x05image\x18\x05 \x01(\v2&.dev.planton.kubernetes.ContainerImageR\x05image\x12]\n" +
+	"\tresources\x18\x06 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12\x87\x01\n" +
 	"\x05flags\x18\a \x01(\v2q.dev.planton.kubernetes.kubernetesgharunnerscalesetcontroller.v1alpha1.KubernetesGhaRunnerScaleSetControllerFlagsR\x05flags\x12\x8d\x01\n" +
 	"\ametrics\x18\b \x01(\v2s.dev.planton.kubernetes.kubernetesgharunnerscalesetcontroller.v1alpha1.KubernetesGhaRunnerScaleSetControllerMetricsR\ametrics\x12\x81\x01\n" +
 	"\x12image_pull_secrets\x18\t \x03(\tBS\xaa\xa6\x1dONames of existing Kubernetes imagePullSecrets (references), not secret materialR\x10imagePullSecrets\x12\x96\x01\n" +
@@ -565,10 +567,10 @@ const file_catalog_kubernetes_kubernetesgharunnerscalesetcontroller_v1alpha1_spe
 	",KubernetesGhaRunnerScaleSetControllerMetrics\x12>\n" +
 	"\x17controller_manager_addr\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x15controllerManagerAddr\x12+\n" +
 	"\rlistener_addr\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\flistenerAddr\x123\n" +
-	"\x11listener_endpoint\x18\x03 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x10listenerEndpoint\"\xf1\x02\n" +
+	"\x11listener_endpoint\x18\x03 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x10listenerEndpoint\"\xfc\x02\n" +
 	"/KubernetesGhaRunnerScaleSetControllerScheduling\x12\xae\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2\x88\x01.dev.planton.kubernetes.kubernetesgharunnerscalesetcontroller.v1alpha1.KubernetesGhaRunnerScaleSetControllerScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x1a?\n" +
+	"\rnode_selector\x18\x01 \x03(\v2\x88\x01.dev.planton.kubernetes.kubernetesgharunnerscalesetcontroller.v1alpha1.KubernetesGhaRunnerScaleSetControllerScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x9e\x04\n" +
@@ -592,21 +594,21 @@ var file_catalog_kubernetes_kubernetesgharunnerscalesetcontroller_v1alpha1_spec_
 	(*KubernetesGhaRunnerScaleSetControllerFlags)(nil),      // 1: dev.planton.kubernetes.kubernetesgharunnerscalesetcontroller.v1alpha1.KubernetesGhaRunnerScaleSetControllerFlags
 	(*KubernetesGhaRunnerScaleSetControllerMetrics)(nil),    // 2: dev.planton.kubernetes.kubernetesgharunnerscalesetcontroller.v1alpha1.KubernetesGhaRunnerScaleSetControllerMetrics
 	(*KubernetesGhaRunnerScaleSetControllerScheduling)(nil), // 3: dev.planton.kubernetes.kubernetesgharunnerscalesetcontroller.v1alpha1.KubernetesGhaRunnerScaleSetControllerScheduling
-	nil,                                   // 4: dev.planton.kubernetes.kubernetesgharunnerscalesetcontroller.v1alpha1.KubernetesGhaRunnerScaleSetControllerScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),           // 5: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerImage)(nil),     // 6: dev.planton.kubernetes.ContainerImage
-	(*kubernetes.ContainerResources)(nil), // 7: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil), // 8: dev.planton.kubernetes.WorkloadToleration
+	nil,                               // 4: dev.planton.kubernetes.kubernetesgharunnerscalesetcontroller.v1alpha1.KubernetesGhaRunnerScaleSetControllerScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),       // 5: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.ContainerImage)(nil), // 6: dev.planton.kubernetes.ContainerImage
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 7: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 8: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesgharunnerscalesetcontroller_v1alpha1_spec_proto_depIdxs = []int32{
 	5, // 0: dev.planton.kubernetes.kubernetesgharunnerscalesetcontroller.v1alpha1.KubernetesGhaRunnerScaleSetControllerSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	6, // 1: dev.planton.kubernetes.kubernetesgharunnerscalesetcontroller.v1alpha1.KubernetesGhaRunnerScaleSetControllerSpec.image:type_name -> dev.planton.kubernetes.ContainerImage
-	7, // 2: dev.planton.kubernetes.kubernetesgharunnerscalesetcontroller.v1alpha1.KubernetesGhaRunnerScaleSetControllerSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	7, // 2: dev.planton.kubernetes.kubernetesgharunnerscalesetcontroller.v1alpha1.KubernetesGhaRunnerScaleSetControllerSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	1, // 3: dev.planton.kubernetes.kubernetesgharunnerscalesetcontroller.v1alpha1.KubernetesGhaRunnerScaleSetControllerSpec.flags:type_name -> dev.planton.kubernetes.kubernetesgharunnerscalesetcontroller.v1alpha1.KubernetesGhaRunnerScaleSetControllerFlags
 	2, // 4: dev.planton.kubernetes.kubernetesgharunnerscalesetcontroller.v1alpha1.KubernetesGhaRunnerScaleSetControllerSpec.metrics:type_name -> dev.planton.kubernetes.kubernetesgharunnerscalesetcontroller.v1alpha1.KubernetesGhaRunnerScaleSetControllerMetrics
 	3, // 5: dev.planton.kubernetes.kubernetesgharunnerscalesetcontroller.v1alpha1.KubernetesGhaRunnerScaleSetControllerSpec.scheduling:type_name -> dev.planton.kubernetes.kubernetesgharunnerscalesetcontroller.v1alpha1.KubernetesGhaRunnerScaleSetControllerScheduling
 	4, // 6: dev.planton.kubernetes.kubernetesgharunnerscalesetcontroller.v1alpha1.KubernetesGhaRunnerScaleSetControllerScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesgharunnerscalesetcontroller.v1alpha1.KubernetesGhaRunnerScaleSetControllerScheduling.NodeSelectorEntry
-	8, // 7: dev.planton.kubernetes.kubernetesgharunnerscalesetcontroller.v1alpha1.KubernetesGhaRunnerScaleSetControllerScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	8, // 7: dev.planton.kubernetes.kubernetesgharunnerscalesetcontroller.v1alpha1.KubernetesGhaRunnerScaleSetControllerScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	8, // [8:8] is the sub-list for method output_type
 	8, // [8:8] is the sub-list for method input_type
 	8, // [8:8] is the sub-list for extension type_name

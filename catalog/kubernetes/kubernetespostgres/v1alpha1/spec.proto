@@ -3,9 +3,8 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetespostgres.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/workload_identity.proto";
-import "catalog/kubernetes/workload_pod.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -102,11 +101,12 @@ message KubernetesPostgresSpec {
   KubernetesPostgresStorage wal_storage = 6;
 
   /**
-   * CPU/memory for every PostgreSQL instance pod. Empty = no
+   * Resources for every PostgreSQL instance pod: cpu, memory, or any other
+   * resource Kubernetes takes (ephemeral-storage, hugepages-2Mi). Empty = no
    * requests/limits (fine for evaluation, not production — the operator
    * derives PostgreSQL memory tuning hints from the limits).
    */
-  dev.planton.kubernetes.ContainerResources resources = 7;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 7;
 
   /**
    * The PostgreSQL server configuration: postgresql.conf parameters,
@@ -1409,7 +1409,7 @@ message KubernetesPostgresScheduling {
   /**
    * Tolerations for the instance pods.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 4;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 4;
 
   /**
    * PriorityClass for the instance pods — databases should outlive

@@ -10,6 +10,7 @@ import (
 	"github.com/plantonhq/planton/shared"
 	"github.com/plantonhq/planton/shared/catalogkind"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestKubernetesSolr(t *testing.T) {
@@ -236,9 +237,9 @@ var _ = ginkgo.Describe("KubernetesSolr Validation Tests", func() {
 			input.Spec.SolrOpts = "-Dsolr.autoSoftCommit.maxTime=10000"
 			input.Spec.LogLevel = stringPtr("INFO")
 			input.Spec.GcTune = "-XX:+UseG1GC -XX:MaxGCPauseMillis=200"
-			input.Spec.Resources = &kubernetes.ContainerResources{
-				Requests: &kubernetes.CpuMemory{Cpu: "1", Memory: "2Gi"},
-				Limits:   &kubernetes.CpuMemory{Cpu: "2", Memory: "2Gi"},
+			input.Spec.Resources = &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+				Requests: map[string]string{"cpu": "1", "memory": "2Gi"},
+				Limits:   map[string]string{"cpu": "2", "memory": "2Gi"},
 			}
 			input.Spec.Security = &KubernetesSolrSecurity{AuthenticationType: stringPtr("basic")}
 			input.Spec.Tls = minimalTls()
@@ -273,8 +274,16 @@ var _ = ginkgo.Describe("KubernetesSolr Validation Tests", func() {
 			}
 			input.Spec.PodPort = int32Ptr(8983)
 			input.Spec.NodeSelector = map[string]string{"kubernetes.io/os": "linux"}
-			input.Spec.Tolerations = []*kubernetes.WorkloadToleration{
-				{Key: "dedicated", Operator: "Equal", Value: "search", Effect: "NoSchedule"},
+			input.Spec.Tolerations = []*kubernetes.KubernetesCoreV1ApiToleration{
+				{Key: "dedicated", Operator: proto.String("Equal"), Value: "search", Effect: proto.String("NoSchedule")},
+			}
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("accepts any resource name Kubernetes takes (GPU, ephemeral storage)", func() {
+			input.Spec.Resources = &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+				Requests: map[string]string{"ephemeral-storage": "10Gi"},
+				Limits:   map[string]string{"nvidia.com/gpu": "1"},
 			}
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
 		})

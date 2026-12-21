@@ -32,10 +32,11 @@ const (
 // gives a ready member to each claim, and replaces what it hands out.
 //
 // 100% fidelity with the upstream SandboxWarmPool custom resource
-// (extensions.agents.x-k8s.io/v1beta1), pinned to agent-sandbox v1.0.7 -- the
+// (extensions.agents.x-k8s.io/v1beta1), pinned to agent-sandbox v1.0.15 -- the
 // release KubernetesAgentSandboxController installs -- and held to its served
 // definition by the mirror test. The upstream spec follows the Planton envelope
-// directly: the size, the template, and how stale members are replaced.
+// directly: the size, the template, how stale members are replaced, and how
+// long a member may take to become ready.
 //
 // The pool is what a product claims from: its name and namespace are what
 // agent-sandbox's SDKs take (`create_sandbox(warmpool=..., namespace=...)`).
@@ -68,13 +69,25 @@ type KubernetesAgentSandboxWarmPoolSpec struct {
 	// The template the pool's members are built from, in the pool's namespace.
 	SandboxTemplateRef *KubernetesAgentSandboxWarmPoolTemplateRef `protobuf:"bytes,5,opt,name=sandbox_template_ref,json=sandboxTemplateRef,proto3" json:"sandbox_template_ref,omitempty"`
 	// How the pool replaces members that no longer match their template (a
-	// change to the template's pod, volume claim templates or `service`, or to
-	// `sandbox_template_ref`). Labels, annotations and the template's claim
-	// and network policies never make a member stale. Claimed sandboxes are
-	// never touched: they belong to their claims.
+	// change to the template's pod, volume claim templates, `service` or
+	// failed-pod policy, or to `sandbox_template_ref`). Labels, annotations and
+	// the template's claim, retention and network policies never make a member
+	// stale. Claimed sandboxes are never touched: they belong to their claims.
 	UpdateStrategy *KubernetesAgentSandboxWarmPoolUpdateStrategy `protobuf:"bytes,6,opt,name=update_strategy,json=updateStrategy,proto3" json:"update_strategy,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// How long, in seconds, a member may stay not ready before the controller
+	// treats it as stuck and replaces it. The time counts from the later of the
+	// member's creation and its pod being scheduled, so a member whose pod
+	// cannot be scheduled, or waits on scheduling gates, is held rather than
+	// replaced. Pools on slow-starting runtimes need a longer period than pools
+	// on fast ones. At least 30: a shorter period would delete members before
+	// they could start, and the pool would keep recreating them. A change never
+	// makes members stale, though a shorter period can replace a not-ready
+	// member already older than it. Unset, the controller's own setting
+	// applies (KubernetesAgentSandboxController's
+	// `extensions.warm_pool.readiness_grace_period`, 5 minutes unless changed).
+	ReadinessGracePeriodSeconds *int32 `protobuf:"varint,7,opt,name=readiness_grace_period_seconds,json=readinessGracePeriodSeconds,proto3,oneof" json:"readiness_grace_period_seconds,omitempty"`
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
 }
 
 func (x *KubernetesAgentSandboxWarmPoolSpec) Reset() {
@@ -149,6 +162,13 @@ func (x *KubernetesAgentSandboxWarmPoolSpec) GetUpdateStrategy() *KubernetesAgen
 	return nil
 }
 
+func (x *KubernetesAgentSandboxWarmPoolSpec) GetReadinessGracePeriodSeconds() int32 {
+	if x != nil && x.ReadinessGracePeriodSeconds != nil {
+		return *x.ReadinessGracePeriodSeconds
+	}
+	return 0
+}
+
 // KubernetesAgentSandboxWarmPoolTemplateRef names the SandboxTemplate a pool's
 // members are built from. Faithful to upstream SandboxTemplateRef.
 type KubernetesAgentSandboxWarmPoolTemplateRef struct {
@@ -205,10 +225,12 @@ type KubernetesAgentSandboxWarmPoolUpdateStrategy struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// "Recreate" deletes stale unclaimed members at once, so the pool holds
 	// only sandboxes matching the current template (a rollout with a dip in
-	// ready members while replacements start). "OnReplenish" leaves stale
-	// members until each is claimed or deleted, and builds every replacement
-	// from the current template (no dip, but claims may get the old shape for
-	// a while). Unset, the cluster writes "OnReplenish".
+	// ready members while replacements start); it also applies a change to the
+	// template pod's labels and annotations to unclaimed members in place,
+	// without restarting their pods. "OnReplenish" leaves stale members, labels
+	// and annotations included, until each is claimed or deleted, and builds
+	// every replacement from the current template (no dip, but claims may get
+	// the old shape for a while). Unset, the cluster writes "OnReplenish".
 	Type          *string `protobuf:"bytes,1,opt,name=type,proto3,oneof" json:"type,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -255,21 +277,23 @@ var File_catalog_kubernetes_kubernetesagentsandboxwarmpool_v1alpha1_spec_proto p
 
 const file_catalog_kubernetes_kubernetesagentsandboxwarmpool_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Ecatalog/kubernetes/kubernetesagentsandboxwarmpool/v1alpha1/spec.proto\x12>dev.planton.kubernetes.kubernetesagentsandboxwarmpool.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xed\b\n" +
+	"Ecatalog/kubernetes/kubernetesagentsandboxwarmpool/v1alpha1/spec.proto\x12>dev.planton.kubernetes.kubernetesagentsandboxwarmpool.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xe3\t\n" +
 	"\"KubernetesAgentSandboxWarmPoolSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12\xcc\x02\n" +
 	"\x06labels\x18\x02 \x03(\v2n.dev.planton.kubernetes.kubernetesagentsandboxwarmpool.v1alpha1.KubernetesAgentSandboxWarmPoolSpec.LabelsEntryB\xc3\x01\xbaH\xbb\x01\x9a\x01\xb7\x01\"{ry\x10\x01\x18\xbd\x022r^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$*8r6\x18?22^([A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?)?$ئ\x1d\x01R\x06labels\x12\x9b\x01\n" +
 	"\vannotations\x18\x03 \x03(\v2s.dev.planton.kubernetes.kubernetesagentsandboxwarmpool.v1alpha1.KubernetesAgentSandboxWarmPoolSpec.AnnotationsEntryB\x04ئ\x1d\x02R\vannotations\x12(\n" +
 	"\breplicas\x18\x04 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00H\x00R\breplicas\x88\x01\x01\x12\xa3\x01\n" +
 	"\x14sandbox_template_ref\x18\x05 \x01(\v2i.dev.planton.kubernetes.kubernetesagentsandboxwarmpool.v1alpha1.KubernetesAgentSandboxWarmPoolTemplateRefB\x06\xbaH\x03\xc8\x01\x01R\x12sandboxTemplateRef\x12\x95\x01\n" +
-	"\x0fupdate_strategy\x18\x06 \x01(\v2l.dev.planton.kubernetes.kubernetesagentsandboxwarmpool.v1alpha1.KubernetesAgentSandboxWarmPoolUpdateStrategyR\x0eupdateStrategy\x1a9\n" +
+	"\x0fupdate_strategy\x18\x06 \x01(\v2l.dev.planton.kubernetes.kubernetesagentsandboxwarmpool.v1alpha1.KubernetesAgentSandboxWarmPoolUpdateStrategyR\x0eupdateStrategy\x12Q\n" +
+	"\x1ereadiness_grace_period_seconds\x18\a \x01(\x05B\a\xbaH\x04\x1a\x02(\x1eH\x01R\x1breadinessGracePeriodSeconds\x88\x01\x01\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a>\n" +
 	"\x10AnnotationsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\v\n" +
-	"\t_replicas\"\xb5\x01\n" +
+	"\t_replicasB!\n" +
+	"\x1f_readiness_grace_period_seconds\"\xb5\x01\n" +
 	")KubernetesAgentSandboxWarmPoolTemplateRef\x12\x87\x01\n" +
 	"\x04name\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB?\xbaH\x03\xc8\x01\x01\xb2\xa6\x1d\btemplate\x88\xd4a\xd6 \x92\xd4a$status.outputs.sandbox_template_nameR\x04name\"n\n" +
 	",KubernetesAgentSandboxWarmPoolUpdateStrategy\x125\n" +

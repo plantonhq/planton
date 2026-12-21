@@ -233,32 +233,16 @@ locals {
 
   rest_volumes = local.kafka_volumes
 
-  # ---- resources (null-pruned; omitted maps let Kubernetes default) ------------------
-  registry_resource_limits = {
-    for k, v in {
-      cpu    = try(var.spec.resources.limits.cpu, "")
-      memory = try(var.spec.resources.limits.memory, "")
-    } : k => v if v != ""
-  }
-  registry_resource_requests = {
-    for k, v in {
-      cpu    = try(var.spec.resources.requests.cpu, "")
-      memory = try(var.spec.resources.requests.memory, "")
-    } : k => v if v != ""
-  }
+  # ---- resources: Kubernetes' own ResourceRequirements, key for key ------------------
+  # Every resource name the spec sets (cpu, memory, ephemeral-storage,
+  # nvidia.com/gpu) passes through; omitted maps let Kubernetes default.
+  # The provider's typed container takes limits and requests only, so
+  # resource claims ride the Pulumi module alone.
+  registry_resource_limits   = try(var.spec.resources.limits, null) == null ? {} : var.spec.resources.limits
+  registry_resource_requests = try(var.spec.resources.requests, null) == null ? {} : var.spec.resources.requests
 
-  rest_resource_limits = {
-    for k, v in {
-      cpu    = try(var.spec.rest_proxy.resources.limits.cpu, "")
-      memory = try(var.spec.rest_proxy.resources.limits.memory, "")
-    } : k => v if v != ""
-  }
-  rest_resource_requests = {
-    for k, v in {
-      cpu    = try(var.spec.rest_proxy.resources.requests.cpu, "")
-      memory = try(var.spec.rest_proxy.resources.requests.memory, "")
-    } : k => v if v != ""
-  }
+  rest_resource_limits   = try(var.spec.rest_proxy.resources.limits, null) == null ? {} : var.spec.rest_proxy.resources.limits
+  rest_resource_requests = try(var.spec.rest_proxy.resources.requests, null) == null ? {} : var.spec.rest_proxy.resources.requests
 
   # ---- probe scheme ---------------------------------------------------------------------
   # PROBES ON /_health: the engine's health endpoint is in config.py's

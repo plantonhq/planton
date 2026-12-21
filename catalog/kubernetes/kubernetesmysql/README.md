@@ -103,7 +103,9 @@ node, detects failures, and re-routes without client changes.
 - **`spec.image_name`**: the Percona XtraDB Cluster image, tag form
   (e.g. `percona/percona-xtradb-cluster:8.4.8-8.1` — MySQL 8.4); empty
   = the module's default for the pinned operator
-- **`spec.resources`**: CPU/memory for every database node pod
+- **`spec.resources`**: requests and limits for every database node pod
+  (cpu, memory, and any other resource Kubernetes takes, such as
+  ephemeral-storage)
 - **`spec.mysql_config`**: extra my.cnf appended to the operator's
   defaults — Galera/wsrep and SST essentials are operator-managed;
   override them only when you know the interaction

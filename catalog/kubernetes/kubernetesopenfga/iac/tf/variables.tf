@@ -92,14 +92,12 @@ variable "spec" {
       experimentals = optional(list(string), [])
     }))
     resources = optional(object({
-      requests = optional(object({
-        cpu    = optional(string, "")
-        memory = optional(string, "")
-      }))
-      limits = optional(object({
-        cpu    = optional(string, "")
-        memory = optional(string, "")
-      }))
+      limits   = optional(map(string))
+      requests = optional(map(string))
+      claims = optional(list(object({
+        name    = string
+        request = optional(string)
+      })))
     }))
     hpa = optional(object({
       enabled                           = optional(bool, false)
@@ -111,11 +109,11 @@ variable "spec" {
     scheduling = optional(object({
       node_selector = optional(map(string), {})
       tolerations = optional(list(object({
-        key                = optional(string, "")
-        operator           = optional(string, "")
-        value              = optional(string, "")
-        effect             = optional(string, "")
-        toleration_seconds = optional(number)
+        key               = optional(string)
+        operator          = optional(string)
+        value             = optional(string)
+        effect            = optional(string)
+        tolerationSeconds = optional(number)
       })), [])
     }))
     service_account_annotations = optional(map(string), {})

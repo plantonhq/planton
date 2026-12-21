@@ -4,6 +4,7 @@ go_library(
     name = "capacityestimator",
     srcs = [
         "capacityestimator.go",
+        "flinkresource.go",
         "quantity.go",
     ],
     importpath = "github.com/plantonhq/planton/pkg/finops/capacityestimator",
@@ -19,12 +20,16 @@ go_library(
         "@org_golang_google_protobuf//proto",
         "@org_golang_google_protobuf//reflect/protoreflect",
         "@org_golang_google_protobuf//types/descriptorpb",
+        "@org_golang_google_protobuf//types/dynamicpb",
     ],
 )
 
 go_test(
     name = "capacityestimator_test",
-    srcs = ["capacityestimator_test.go"],
+    srcs = [
+        "capacityestimator_test.go",
+        "flinkresource_test.go",
+    ],
     embed = [":capacityestimator"],
     deps = [
         "//catalog/kubernetes",

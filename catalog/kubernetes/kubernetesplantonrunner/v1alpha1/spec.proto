@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesplantonrunner.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -140,13 +139,14 @@ message KubernetesPlantonRunnerSpec {
   ];
 
   /**
-   * CPU/memory for the runner container. When omitted, the chart's own
+   * Resources for the runner container: cpu, memory, or any other resource
+   * Kubernetes takes (ephemeral-storage, nvidia.com/gpu). When omitted, the chart's own
    * defaults apply (requests 100m/2Gi, limits 1/2Gi). The runner starts an
    * IaC operation only when it fits under the memory limit and queues the
    * rest; raise the memory limit to run more at once, and keep the memory
    * request equal to it, so the node reserves what the runner counts on.
    */
-  dev.planton.kubernetes.ContainerResources resources = 9;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 9;
 
   /**
    * Enables the runner's build worker: the runner then also executes
@@ -291,5 +291,5 @@ message KubernetesPlantonRunnerBuildScheduling {
    * Tolerations that let build pods onto tainted nodes. A toleration only
    * permits; pair it with `node_selector` so builds go nowhere else.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 2;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
 }

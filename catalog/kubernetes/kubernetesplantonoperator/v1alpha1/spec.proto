@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesplantonoperator.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -116,7 +115,7 @@ message KubernetesPlantonOperatorSpec {
    * several platforms; the heavy lifting happens in the platforms' own
    * workloads, never in the operator.
    */
-  dev.planton.kubernetes.ContainerResources resources = 7;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 7;
 
   /**
    * The operator's Kubernetes ServiceAccount. Empty = the chart creates
@@ -146,7 +145,7 @@ message KubernetesPlantonOperatorSpec {
   /**
    * Tolerations for the operator pod.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 12;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 12;
 
   /**
    * Names of image-pull secrets (in the installation namespace) for

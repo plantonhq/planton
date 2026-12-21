@@ -3,9 +3,8 @@ syntax = "proto3";
 package dev.planton.kubernetes.kuberneteskafkaconnect.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/strimzi_kafka_client.proto";
-import "catalog/kubernetes/workload_pod.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -203,11 +202,13 @@ message KubernetesKafkaConnectSpec {
   KubernetesKafkaConnectBuild build = 15;
 
   /**
-   * CPU/memory for each worker pod. Empty = no requests/limits
+   * Resource requests and limits for each worker pod: cpu, memory,
+   * or any resource Kubernetes takes (e.g. ephemeral-storage).
+   * Empty = no requests/limits
    * (fine for kind/dev; always set for production — the JVM heap
    * default derives from the memory limit).
    */
-  dev.planton.kubernetes.ContainerResources resources = 16;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 16;
 
   /**
    * JVM heap for the workers (rendered as -Xms/-Xmx). Empty =
@@ -239,7 +240,7 @@ message KubernetesKafkaConnectSpec {
   /**
    * Tolerations for the worker pods.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 21;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 21;
 
   option (buf.validate.message).cel = {
     id: "spec.image_xor_build"

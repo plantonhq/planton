@@ -2,6 +2,7 @@ package module
 
 import (
 	"github.com/pkg/errors"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -43,7 +44,11 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		values["image"] = image
 	}
 
-	if resources := resourcesBlock(spec.GetResources()); resources != nil {
+	resources, err := specprojection.KubernetesValue(spec.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render resources")
+	}
+	if resources != nil {
 		values["resources"] = resources
 	}
 
@@ -124,8 +129,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if len(scheduling.GetNodeSelector()) > 0 {
 			values["nodeSelector"] = stringMapToInterface(scheduling.GetNodeSelector())
 		}
-		if len(scheduling.GetTolerations()) > 0 {
-			values["tolerations"] = tolerationsSlice(scheduling.GetTolerations())
+		tolerations, err := specprojection.KubernetesValues(scheduling.GetTolerations())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render tolerations")
+		}
+		if tolerations != nil {
+			values["tolerations"] = tolerations
 		}
 	}
 

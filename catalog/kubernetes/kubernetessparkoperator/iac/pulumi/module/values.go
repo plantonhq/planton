@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/pkg/errors"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -52,8 +53,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	if spec.GetJvmArgs() != "" {
 		operatorContainer["jvmArgs"] = spec.GetJvmArgs()
 	}
-	if r := resourcesMap(spec.GetResources()); r != nil {
-		operatorContainer["resources"] = r
+	resources, err := specprojection.KubernetesValue(spec.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render resources")
+	}
+	if resources != nil {
+		operatorContainer["resources"] = resources
 	}
 
 	// ---- operator pod (scheduling + container) ----------------------------
@@ -65,8 +70,12 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if len(sched.GetNodeSelector()) > 0 {
 			operatorPod["nodeSelector"] = stringMapToInterface(sched.GetNodeSelector())
 		}
-		if len(sched.GetTolerations()) > 0 {
-			operatorPod["tolerations"] = tolerationsSlice(sched.GetTolerations())
+		tolerations, err := specprojection.KubernetesValues(sched.GetTolerations())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render tolerations")
+		}
+		if tolerations != nil {
+			operatorPod["tolerations"] = tolerations
 		}
 		if sched.GetPriorityClassName() != "" {
 			operatorPod["priorityClassName"] = sched.GetPriorityClassName()

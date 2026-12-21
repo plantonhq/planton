@@ -1,8 +1,9 @@
 package module
 
 import (
-	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
+	"github.com/pkg/errors"
 	kuberneteskafkav1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kuberneteskafka/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes"
 	"github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/apiextensions"
 	kubernetesmeta "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/meta/v1"
@@ -37,10 +38,18 @@ func createNodePools(ctx *pulumi.Context, locals *Locals,
 			"roles":    stringSliceToInterface(pool.GetRoles()),
 			"storage":  storageBody(pool.GetStorage()),
 		}
-		if resources := resourcesMap(pool.GetResources()); resources != nil {
+		resources, err := specprojection.KubernetesValue(pool.GetResources())
+		if err != nil {
+			return nil, errors.Wrapf(err, "failed to render node pool %s resources", pool.GetName())
+		}
+		if resources != nil {
 			specBody["resources"] = resources
 		}
-		if template := poolTemplateBody(pool); template != nil {
+		template, err := poolTemplateBody(pool)
+		if err != nil {
+			return nil, errors.Wrapf(err, "failed to render node pool %s template", pool.GetName())
+		}
+		if template != nil {
 			specBody["template"] = template
 		}
 
@@ -127,11 +136,15 @@ func jbodVolumeBody(volume *kuberneteskafkav1alpha1.KubernetesKafkaStorageVolume
 // requiredDuringSchedulingIgnoredDuringExecution nodeAffinity with one
 // matchExpressions entry per label (semantically identical for exact-match
 // selection; the Terraform module renders the same translation).
-func poolTemplateBody(pool *kuberneteskafkav1alpha1.KubernetesKafkaNodePool) map[string]interface{} {
+func poolTemplateBody(pool *kuberneteskafkav1alpha1.KubernetesKafkaNodePool) (map[string]interface{}, error) {
 	podBody := map[string]interface{}{}
 
-	if len(pool.GetTolerations()) > 0 {
-		podBody["tolerations"] = tolerationsSlice(pool.GetTolerations())
+	tolerations, err := specprojection.KubernetesValues(pool.GetTolerations())
+	if err != nil {
+		return nil, err
+	}
+	if tolerations != nil {
+		podBody["tolerations"] = tolerations
 	}
 
 	if len(pool.GetNodeSelector()) > 0 {
@@ -159,35 +172,11 @@ func poolTemplateBody(pool *kuberneteskafkav1alpha1.KubernetesKafkaNodePool) map
 	}
 
 	if len(podBody) == 0 {
-		return nil
+		return nil, nil
 	}
 	return map[string]interface{}{
 		"pod": podBody,
-	}
-}
-
-func tolerationsSlice(tolerations []*kubernetesprovider.WorkloadToleration) []interface{} {
-	out := make([]interface{}, 0, len(tolerations))
-	for _, t := range tolerations {
-		tol := map[string]interface{}{}
-		if t.GetKey() != "" {
-			tol["key"] = t.GetKey()
-		}
-		if t.GetOperator() != "" {
-			tol["operator"] = t.GetOperator()
-		}
-		if t.GetValue() != "" {
-			tol["value"] = t.GetValue()
-		}
-		if t.GetEffect() != "" {
-			tol["effect"] = t.GetEffect()
-		}
-		if t.TolerationSeconds != nil {
-			tol["tolerationSeconds"] = t.GetTolerationSeconds()
-		}
-		out = append(out, tol)
-	}
-	return out
+	}, nil
 }
 
 func sortedKeys(in map[string]string) []string {

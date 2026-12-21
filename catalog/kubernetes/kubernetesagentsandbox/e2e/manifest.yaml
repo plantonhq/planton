@@ -377,3 +377,6 @@ spec:
   shutdownTime: "2099-01-01T00:00:00Z"
   shutdownPolicy: Retain
   operatingMode: Running
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+  failedPodPolicy: Recreate

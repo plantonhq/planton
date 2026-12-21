@@ -154,7 +154,7 @@ type KubernetesCiliumSpec struct {
 	// *
 	// Agent (cilium DaemonSet) container resources. Empty = chart defaults
 	// (no requests/limits — size deliberately for production).
-	AgentResources *kubernetes.ContainerResources `protobuf:"bytes,18,opt,name=agent_resources,json=agentResources,proto3" json:"agent_resources,omitempty"`
+	AgentResources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,18,opt,name=agent_resources,json=agentResources,proto3" json:"agent_resources,omitempty"`
 	// *
 	// Cilium's own Prometheus telemetry (agent + operator metrics and
 	// optional ServiceMonitors). Hubble METRICS are separate — see
@@ -321,7 +321,7 @@ func (x *KubernetesCiliumSpec) GetOperator() *KubernetesCiliumOperator {
 	return nil
 }
 
-func (x *KubernetesCiliumSpec) GetAgentResources() *kubernetes.ContainerResources {
+func (x *KubernetesCiliumSpec) GetAgentResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.AgentResources
 	}
@@ -910,7 +910,7 @@ type KubernetesCiliumOperator struct {
 	Replicas *int32 `protobuf:"varint,1,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
 	// Operator container resources. Empty = chart defaults.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -952,7 +952,7 @@ func (x *KubernetesCiliumOperator) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesCiliumOperator) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesCiliumOperator) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1023,7 +1023,7 @@ var File_catalog_kubernetes_kubernetescilium_v1alpha1_spec_proto protoreflect.Fi
 
 const file_catalog_kubernetes_kubernetescilium_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"7catalog/kubernetes/kubernetescilium/v1alpha1/spec.proto\x120dev.planton.kubernetes.kubernetescilium.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x9c\x13\n" +
+	"7catalog/kubernetes/kubernetescilium/v1alpha1/spec.proto\x120dev.planton.kubernetes.kubernetescilium.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xb1\x13\n" +
 	"\x14KubernetesCiliumSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
@@ -1047,8 +1047,8 @@ const file_catalog_kubernetes_kubernetescilium_v1alpha1_spec_proto_rawDesc = "" 
 	"\vgateway_api\x18\x0f \x01(\bR\n" +
 	"gatewayApi\x12\x7f\n" +
 	"\x11bandwidth_manager\x18\x10 \x01(\v2R.dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumBandwidthManagerR\x10bandwidthManager\x12f\n" +
-	"\boperator\x18\x11 \x01(\v2J.dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumOperatorR\boperator\x12S\n" +
-	"\x0fagent_resources\x18\x12 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\x0eagentResources\x12l\n" +
+	"\boperator\x18\x11 \x01(\v2J.dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumOperatorR\boperator\x12h\n" +
+	"\x0fagent_resources\x18\x12 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\x0eagentResources\x12l\n" +
 	"\n" +
 	"prometheus\x18\x13 \x01(\v2L.dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumPrometheusR\n" +
 	"prometheus\x12\x1f\n" +
@@ -1115,10 +1115,10 @@ const file_catalog_kubernetes_kubernetescilium_v1alpha1_spec_proto_rawDesc = "" 
 	" KubernetesCiliumBandwidthManager\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x10\n" +
 	"\x03bbr\x18\x02 \x01(\bR\x03bbr:\x7f\xbaH|\x1az\n" +
-	"+spec.bandwidth_manager.bbr_requires_enabled\x120bbr requires the bandwidth manager to be enabled\x1a\x19!this.bbr || this.enabled\"\xa0\x01\n" +
+	"+spec.bandwidth_manager.bbr_requires_enabled\x120bbr requires the bandwidth manager to be enabled\x1a\x19!this.bbr || this.enabled\"\xb5\x01\n" +
 	"\x18KubernetesCiliumOperator\x12-\n" +
-	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x012H\x00R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\v\n" +
+	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x012H\x00R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\v\n" +
 	"\t_replicas\"\xb5\x02\n" +
 	"\x1aKubernetesCiliumPrometheus\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12'\n" +
@@ -1140,18 +1140,18 @@ func file_catalog_kubernetes_kubernetescilium_v1alpha1_spec_proto_rawDescGZIP() 
 
 var file_catalog_kubernetes_kubernetescilium_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_catalog_kubernetes_kubernetescilium_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesCiliumSpec)(nil),             // 0: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumSpec
-	(*KubernetesCiliumIpam)(nil),             // 1: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumIpam
-	(*KubernetesCiliumRouting)(nil),          // 2: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumRouting
-	(*KubernetesCiliumCni)(nil),              // 3: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumCni
-	(*KubernetesCiliumCloudIntegration)(nil), // 4: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumCloudIntegration
-	(*KubernetesCiliumHubble)(nil),           // 5: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumHubble
-	(*KubernetesCiliumEncryption)(nil),       // 6: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumEncryption
-	(*KubernetesCiliumBandwidthManager)(nil), // 7: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumBandwidthManager
-	(*KubernetesCiliumOperator)(nil),         // 8: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumOperator
-	(*KubernetesCiliumPrometheus)(nil),       // 9: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumPrometheus
-	(*v1.StringValueOrRef)(nil),              // 10: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),    // 11: dev.planton.kubernetes.ContainerResources
+	(*KubernetesCiliumSpec)(nil),                               // 0: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumSpec
+	(*KubernetesCiliumIpam)(nil),                               // 1: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumIpam
+	(*KubernetesCiliumRouting)(nil),                            // 2: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumRouting
+	(*KubernetesCiliumCni)(nil),                                // 3: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumCni
+	(*KubernetesCiliumCloudIntegration)(nil),                   // 4: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumCloudIntegration
+	(*KubernetesCiliumHubble)(nil),                             // 5: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumHubble
+	(*KubernetesCiliumEncryption)(nil),                         // 6: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumEncryption
+	(*KubernetesCiliumBandwidthManager)(nil),                   // 7: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumBandwidthManager
+	(*KubernetesCiliumOperator)(nil),                           // 8: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumOperator
+	(*KubernetesCiliumPrometheus)(nil),                         // 9: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumPrometheus
+	(*v1.StringValueOrRef)(nil),                                // 10: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 11: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 }
 var file_catalog_kubernetes_kubernetescilium_v1alpha1_spec_proto_depIdxs = []int32{
 	10, // 0: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -1163,9 +1163,9 @@ var file_catalog_kubernetes_kubernetescilium_v1alpha1_spec_proto_depIdxs = []int
 	6,  // 6: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumSpec.encryption:type_name -> dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumEncryption
 	7,  // 7: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumSpec.bandwidth_manager:type_name -> dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumBandwidthManager
 	8,  // 8: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumSpec.operator:type_name -> dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumOperator
-	11, // 9: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumSpec.agent_resources:type_name -> dev.planton.kubernetes.ContainerResources
+	11, // 9: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumSpec.agent_resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	9,  // 10: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumSpec.prometheus:type_name -> dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumPrometheus
-	11, // 11: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumOperator.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	11, // 11: dev.planton.kubernetes.kubernetescilium.v1alpha1.KubernetesCiliumOperator.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	12, // [12:12] is the sub-list for method output_type
 	12, // [12:12] is the sub-list for method input_type
 	12, // [12:12] is the sub-list for extension type_name

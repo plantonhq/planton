@@ -1,8 +1,9 @@
 package module
 
 import (
-	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
+	"github.com/pkg/errors"
 	kubernetesmysqlv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesmysql/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes"
 	"github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/apiextensions"
 	kubernetesmeta "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/meta/v1"
@@ -30,6 +31,23 @@ func createCluster(ctx *pulumi.Context, locals *Locals,
 ) (pulumi.Resource, error) {
 	spec := locals.Spec
 
+	pxc, err := pxcBody(locals)
+	if err != nil {
+		return nil, errors.Wrap(err, "render pxc")
+	}
+	haproxy, err := haproxyBody(locals)
+	if err != nil {
+		return nil, errors.Wrap(err, "render haproxy")
+	}
+	proxysql, err := proxysqlBody(locals)
+	if err != nil {
+		return nil, errors.Wrap(err, "render proxysql")
+	}
+	logcollector, err := logcollectorBody(spec)
+	if err != nil {
+		return nil, errors.Wrap(err, "render logcollector")
+	}
+
 	specBody := map[string]interface{}{
 		"crVersion":      vars.CrVersion,
 		"secretsName":    locals.RootPasswordSecretName,
@@ -38,10 +56,10 @@ func createCluster(ctx *pulumi.Context, locals *Locals,
 			"versionServiceEndpoint": vars.VersionServiceEndpoint,
 			"apply":                  vars.UpgradeApply,
 		},
-		"pxc":          pxcBody(locals),
-		"haproxy":      haproxyBody(locals),
-		"proxysql":     proxysqlBody(locals),
-		"logcollector": logcollectorBody(spec),
+		"pxc":          pxc,
+		"haproxy":      haproxy,
+		"proxysql":     proxysql,
+		"logcollector": logcollector,
 	}
 
 	if spec.GetPause() {
@@ -109,7 +127,7 @@ func serviceType(exposeType string) string {
 }
 
 // pxcBody is the twin of TF's pxc_body.
-func pxcBody(locals *Locals) map[string]interface{} {
+func pxcBody(locals *Locals) (map[string]interface{}, error) {
 	spec := locals.Spec
 
 	body := map[string]interface{}{
@@ -131,7 +149,11 @@ func pxcBody(locals *Locals) map[string]interface{} {
 		body["autoRecovery"] = false
 	}
 
-	if resources := containerResourcesBody(spec.GetResources()); resources != nil {
+	resources, err := specprojection.KubernetesValue(spec.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "render resources")
+	}
+	if resources != nil {
 		body["resources"] = resources
 	}
 
@@ -144,7 +166,11 @@ func pxcBody(locals *Locals) map[string]interface{} {
 	if len(scheduling.GetNodeSelector()) > 0 {
 		body["nodeSelector"] = scheduling.GetNodeSelector()
 	}
-	if tolerations := tolerationsBody(scheduling.GetTolerations()); len(tolerations) > 0 {
+	tolerations, err := specprojection.KubernetesValues(scheduling.GetTolerations())
+	if err != nil {
+		return nil, errors.Wrap(err, "render scheduling tolerations")
+	}
+	if tolerations != nil {
 		body["tolerations"] = tolerations
 	}
 	if scheduling.GetPriorityClassName() != "" {
@@ -167,7 +193,7 @@ func pxcBody(locals *Locals) map[string]interface{} {
 		body["imagePullSecrets"] = pullSecrets
 	}
 
-	return body
+	return body, nil
 }
 
 // pvcBody renders a persistentVolumeClaim block for the pxc and proxysql
@@ -187,59 +213,6 @@ func pvcBody(storageClass, size string) map[string]interface{} {
 	return body
 }
 
-// containerResourcesBody is the twin of the TF resources sub-object: the
-// limits/requests keys render whenever their block is present in the spec —
-// even when they prune to an empty object — and the whole body renders
-// whenever the resources block is present.
-func containerResourcesBody(resources *kubernetesprovider.ContainerResources) map[string]interface{} {
-	if resources == nil {
-		return nil
-	}
-	body := map[string]interface{}{}
-	if limits := resources.GetLimits(); limits != nil {
-		body["limits"] = cpuMemoryBody(limits.GetCpu(), limits.GetMemory())
-	}
-	if requests := resources.GetRequests(); requests != nil {
-		body["requests"] = cpuMemoryBody(requests.GetCpu(), requests.GetMemory())
-	}
-	return body
-}
-
-func cpuMemoryBody(cpu, memory string) map[string]interface{} {
-	body := map[string]interface{}{}
-	if cpu != "" {
-		body["cpu"] = cpu
-	}
-	if memory != "" {
-		body["memory"] = memory
-	}
-	return body
-}
-
-func tolerationsBody(tolerations []*kubernetesprovider.WorkloadToleration) []interface{} {
-	var result []interface{}
-	for _, toleration := range tolerations {
-		body := map[string]interface{}{}
-		if toleration.GetKey() != "" {
-			body["key"] = toleration.GetKey()
-		}
-		if toleration.GetOperator() != "" {
-			body["operator"] = toleration.GetOperator()
-		}
-		if toleration.GetValue() != "" {
-			body["value"] = toleration.GetValue()
-		}
-		if toleration.GetEffect() != "" {
-			body["effect"] = toleration.GetEffect()
-		}
-		if toleration.TolerationSeconds != nil {
-			body["tolerationSeconds"] = int(toleration.GetTolerationSeconds())
-		}
-		result = append(result, body)
-	}
-	return result
-}
-
 func imagePullSecretsBody(names []string) []interface{} {
 	if len(names) == 0 {
 		return nil
@@ -253,9 +226,9 @@ func imagePullSecretsBody(names []string) []interface{} {
 
 // haproxyBody is the twin of TF's haproxy_body: the disabled arm renders
 // as just {enabled: false} when ProxySQL owns the proxy role.
-func haproxyBody(locals *Locals) map[string]interface{} {
+func haproxyBody(locals *Locals) (map[string]interface{}, error) {
 	if !locals.IsHaproxy {
-		return map[string]interface{}{"enabled": false}
+		return map[string]interface{}{"enabled": false}, nil
 	}
 
 	spec := locals.Spec
@@ -275,7 +248,11 @@ func haproxyBody(locals *Locals) map[string]interface{} {
 	if haproxy.GetConfig() != "" {
 		body["configuration"] = haproxy.GetConfig()
 	}
-	if resources := containerResourcesBody(haproxy.GetResources()); resources != nil {
+	resources, err := specprojection.KubernetesValue(haproxy.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "render resources")
+	}
+	if resources != nil {
 		body["resources"] = resources
 	}
 	if exposePrimary := haproxy.GetExposePrimary(); exposePrimary != nil {
@@ -288,7 +265,7 @@ func haproxyBody(locals *Locals) map[string]interface{} {
 		body["imagePullSecrets"] = pullSecrets
 	}
 
-	return body
+	return body, nil
 }
 
 func proxyServiceBody(expose *kubernetesmysqlv1alpha1.KubernetesMysqlProxyService) map[string]interface{} {
@@ -323,9 +300,9 @@ func haproxyExposeReplicasBody(expose *kubernetesmysqlv1alpha1.KubernetesMysqlHa
 
 // proxysqlBody is the twin of TF's proxysql_body: the disabled arm renders
 // as just {enabled: false} when HAProxy owns the proxy role.
-func proxysqlBody(locals *Locals) map[string]interface{} {
+func proxysqlBody(locals *Locals) (map[string]interface{}, error) {
 	if locals.IsHaproxy {
-		return map[string]interface{}{"enabled": false}
+		return map[string]interface{}{"enabled": false}, nil
 	}
 
 	spec := locals.Spec
@@ -350,7 +327,11 @@ func proxysqlBody(locals *Locals) map[string]interface{} {
 	if proxysql.GetConfig() != "" {
 		body["configuration"] = proxysql.GetConfig()
 	}
-	if resources := containerResourcesBody(proxysql.GetResources()); resources != nil {
+	resources, err := specprojection.KubernetesValue(proxysql.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "render resources")
+	}
+	if resources != nil {
 		body["resources"] = resources
 	}
 	if exposePrimary := proxysql.GetExposePrimary(); exposePrimary != nil {
@@ -360,7 +341,7 @@ func proxysqlBody(locals *Locals) map[string]interface{} {
 		body["imagePullSecrets"] = pullSecrets
 	}
 
-	return body
+	return body, nil
 }
 
 // tlsBody is the twin of TF's tls_body: omitted entirely when the spec
@@ -571,7 +552,7 @@ func pitrBody(backup *kubernetesmysqlv1alpha1.KubernetesMysqlBackup) map[string]
 // logcollectorBody is the twin of TF's logcollector_body: always rendered
 // — an absent spec block still yields enabled=true plus the pinned image
 // (the upstream default posture).
-func logcollectorBody(spec *kubernetesmysqlv1alpha1.KubernetesMysqlSpec) map[string]interface{} {
+func logcollectorBody(spec *kubernetesmysqlv1alpha1.KubernetesMysqlSpec) (map[string]interface{}, error) {
 	logCollector := spec.GetLogCollector()
 
 	enabled := true
@@ -582,10 +563,14 @@ func logcollectorBody(spec *kubernetesmysqlv1alpha1.KubernetesMysqlSpec) map[str
 		"enabled": enabled,
 		"image":   vars.LogCollectorImage,
 	}
-	if resources := containerResourcesBody(logCollector.GetResources()); resources != nil {
+	resources, err := specprojection.KubernetesValue(logCollector.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "render resources")
+	}
+	if resources != nil {
 		body["resources"] = resources
 	}
-	return body
+	return body, nil
 }
 
 // unsafeFlagsBody is the twin of TF's unsafe_flags: only flags that are

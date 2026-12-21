@@ -33,23 +33,21 @@ variable "spec" {
       heap_headroom_per_node    = optional(string, "")
       include_in_scheduling     = optional(bool, false)
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       scheduling = optional(object({
         node_selector = optional(map(string), {})
         tolerations = optional(list(object({
-          key                = optional(string, "")
-          operator           = optional(string, "")
-          value              = optional(string, "")
-          effect             = optional(string, "")
-          toleration_seconds = optional(number)
+          key               = optional(string)
+          operator          = optional(string)
+          value             = optional(string)
+          effect            = optional(string)
+          tolerationSeconds = optional(number)
         })), [])
       }))
     }))
@@ -62,23 +60,21 @@ variable "spec" {
       max_query_memory_per_node = optional(string)
       heap_headroom_per_node    = optional(string, "")
       resources = optional(object({
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       scheduling = optional(object({
         node_selector = optional(map(string), {})
         tolerations = optional(list(object({
-          key                = optional(string, "")
-          operator           = optional(string, "")
-          value              = optional(string, "")
-          effect             = optional(string, "")
-          toleration_seconds = optional(number)
+          key               = optional(string)
+          operator          = optional(string)
+          value             = optional(string)
+          effect            = optional(string)
+          tolerationSeconds = optional(number)
         })), [])
       }))
       graceful_shutdown = optional(object({

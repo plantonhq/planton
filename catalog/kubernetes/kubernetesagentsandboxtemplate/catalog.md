@@ -1,6 +1,6 @@
 # Agent Sandbox Template
 
-Declares an agent-sandbox SandboxTemplate: the hardened blueprint of a sandbox — its pod, its volumes, its network fence, and what a claim may change — from which warm pools keep sandboxes ready and claims hand them out. A template runs nothing by itself; the agent-sandbox controller fences its sandboxes with a shared NetworkPolicy, and every sandbox a pool or a claim creates runs its pod. The spec is faithful to the upstream `extensions.agents.x-k8s.io/v1beta1` SandboxTemplate (pinned to agent-sandbox v1.0.7), Kubernetes' full pod specification included — this is the node a platform team owns and hardens once for every sandbox a product hands out.
+Declares an agent-sandbox SandboxTemplate: the hardened blueprint of a sandbox — its pod, its volumes, its network fence, and what a claim may change — from which warm pools keep sandboxes ready and claims hand them out. A template runs nothing by itself; the agent-sandbox controller fences its sandboxes with a shared NetworkPolicy, and every sandbox a pool or a claim creates runs its pod. The spec is faithful to the upstream `extensions.agents.x-k8s.io/v1beta1` SandboxTemplate (pinned to agent-sandbox v1.0.15), Kubernetes' full pod specification included — this is the node a platform team owns and hardens once for every sandbox a product hands out.
 
 ## What Gets Created
 

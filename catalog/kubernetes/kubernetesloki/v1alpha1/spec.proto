@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesloki.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -305,11 +304,12 @@ message KubernetesLokiMonolithic {
   ];
 
   /**
-   * CPU and memory for the Loki container. Empty = no requests/limits
-   * (the chart default). Loki's memory scales with active streams and
+   * Resources for the Loki container (cpu, memory, and any other
+   * resource Kubernetes takes). Empty = no requests/limits (the chart
+   * default). Loki's memory scales with active streams and
    * query concurrency.
    */
-  dev.planton.kubernetes.ContainerResources resources = 4;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 4;
 }
 
 /**
@@ -364,11 +364,11 @@ message KubernetesLokiSimpleScalable {
   ];
 
   /**
-   * CPU and memory applied to each tier's containers. Empty = no
-   * requests/limits (the chart default). Size the write tier first —
+   * Resources applied to each tier's containers (cpu, memory, and any
+   * other resource Kubernetes takes). Empty = no requests/limits (the chart default). Size the write tier first —
    * it holds the ingest path's memory.
    */
-  dev.planton.kubernetes.ContainerResources resources = 6;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 6;
 }
 
 /**
@@ -780,10 +780,11 @@ message KubernetesLokiGateway {
   ];
 
   /**
-   * CPU and memory for the gateway container. Empty = no
-   * requests/limits (nginx is light).
+   * Resources for the gateway container (cpu, memory, and any other
+   * resource Kubernetes takes). Empty = no requests/limits (nginx is
+   * light).
    */
-  dev.planton.kubernetes.ContainerResources resources = 3;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 3;
 }
 
 /**
@@ -857,7 +858,7 @@ message KubernetesLokiScheduling {
   /**
    * Tolerations for the Loki pods.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 2;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
 
   /**
    * Priority class name for the Loki pods.

@@ -380,7 +380,7 @@ type KubernetesOpenSearchNodePool struct {
 	// Node container resources. Empty = operator defaults. Size memory
 	// together with `jvm` — the JVM heap should be about half the
 	// container memory.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// JVM options for the pool's nodes, e.g. "-Xmx1G -Xms1G". Operator
 	// default: 512M heap. Set heap to roughly half the container
@@ -404,7 +404,7 @@ type KubernetesOpenSearchNodePool struct {
 	NodeSelector map[string]string `protobuf:"bytes,9,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the pool's pods.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,10,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,10,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// PodDisruptionBudget for the pool. Declare at most one bound.
 	Pdb           *KubernetesOpenSearchPdb `protobuf:"bytes,11,opt,name=pdb,proto3" json:"pdb,omitempty"`
@@ -463,7 +463,7 @@ func (x *KubernetesOpenSearchNodePool) GetRoles() []string {
 	return nil
 }
 
-func (x *KubernetesOpenSearchNodePool) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesOpenSearchNodePool) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -505,7 +505,7 @@ func (x *KubernetesOpenSearchNodePool) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesOpenSearchNodePool) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesOpenSearchNodePool) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -779,7 +779,7 @@ type KubernetesOpenSearchBootstrap struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
 	// Bootstrap container resources. Empty = operator defaults.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,1,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// JVM options for the bootstrap node, e.g. "-Xmx512M -Xms512M".
 	Jvm string `protobuf:"bytes,2,opt,name=jvm,proto3" json:"jvm,omitempty"`
@@ -821,7 +821,7 @@ func (*KubernetesOpenSearchBootstrap) Descriptor() ([]byte, []int) {
 	return file_catalog_kubernetes_kubernetesopensearch_v1alpha1_spec_proto_rawDescGZIP(), []int{6}
 }
 
-func (x *KubernetesOpenSearchBootstrap) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesOpenSearchBootstrap) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1173,7 +1173,7 @@ type KubernetesOpenSearchDashboards struct {
 	Version string `protobuf:"bytes,3,opt,name=version,proto3" json:"version,omitempty"`
 	// *
 	// Dashboards container resources. Empty = operator defaults.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Serve Dashboards over HTTPS with an operator-generated (or
 	// provided) certificate.
@@ -1253,7 +1253,7 @@ func (x *KubernetesOpenSearchDashboards) GetVersion() string {
 	return ""
 }
 
-func (x *KubernetesOpenSearchDashboards) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesOpenSearchDashboards) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1745,7 +1745,7 @@ var File_catalog_kubernetes_kubernetesopensearch_v1alpha1_spec_proto protoreflec
 
 const file_catalog_kubernetes_kubernetesopensearch_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	";catalog/kubernetes/kubernetesopensearch/v1alpha1/spec.proto\x124dev.planton.kubernetes.kubernetesopensearch.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xe3\x12\n" +
+	";catalog/kubernetes/kubernetesopensearch/v1alpha1/spec.proto\x124dev.planton.kubernetes.kubernetesopensearch.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xe3\x12\n" +
 	"\x18KubernetesOpenSearchSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12 \n" +
@@ -1781,20 +1781,20 @@ const file_catalog_kubernetes_kubernetesopensearch_v1alpha1_spec_proto_rawDesc =
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\f\n" +
 	"\n" +
 	"_http_portB\x17\n" +
-	"\x15_set_vm_max_map_count\"\xf2\a\n" +
+	"\x15_set_vm_max_map_count\"\x92\b\n" +
 	"\x1cKubernetesOpenSearchNodePool\x12?\n" +
 	"\x04name\x18\x01 \x01(\tB+\xbaH(\xc8\x01\x01r#\x18\x142\x1f^[a-z0-9]([-a-z0-9]*[a-z0-9])?$R\x04name\x12&\n" +
 	"\breplicas\x18\x02 \x01(\x05B\n" +
 	"\xbaH\a\xc8\x01\x01\x1a\x02(\x01R\breplicas\x12\x1e\n" +
-	"\x05roles\x18\x03 \x03(\tB\b\xbaH\x05\x92\x01\x02\b\x01R\x05roles\x12H\n" +
-	"\tresources\x18\x04 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12\x10\n" +
+	"\x05roles\x18\x03 \x03(\tB\b\xbaH\x05\x92\x01\x02\b\x01R\x05roles\x12]\n" +
+	"\tresources\x18\x04 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12\x10\n" +
 	"\x03jvm\x18\x05 \x01(\tR\x03jvm\x12\x1b\n" +
 	"\tdisk_size\x18\x06 \x01(\tR\bdiskSize\x12w\n" +
 	"\vpersistence\x18\a \x01(\v2U.dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchPersistenceR\vpersistence\x12\x95\x01\n" +
 	"\x11additional_config\x18\b \x03(\v2h.dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchNodePool.AdditionalConfigEntryR\x10additionalConfig\x12\x89\x01\n" +
-	"\rnode_selector\x18\t \x03(\v2d.dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchNodePool.NodeSelectorEntryR\fnodeSelector\x12L\n" +
+	"\rnode_selector\x18\t \x03(\v2d.dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchNodePool.NodeSelectorEntryR\fnodeSelector\x12W\n" +
 	"\vtolerations\x18\n" +
-	" \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12_\n" +
+	" \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12_\n" +
 	"\x03pdb\x18\v \x01(\v2M.dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchPdbR\x03pdb\x1aC\n" +
 	"\x15AdditionalConfigEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -1815,9 +1815,9 @@ const file_catalog_kubernetes_kubernetesopensearch_v1alpha1_spec_proto_rawDesc =
 	"\x06enable\x18\x01 \x01(\bR\x06enable\x12)\n" +
 	"\rmin_available\x18\x02 \x01(\tB\x04\xe0\xa6\x1d\x01R\fminAvailable\x12-\n" +
 	"\x0fmax_unavailable\x18\x03 \x01(\tB\x04\xe0\xa6\x1d\x01R\x0emaxUnavailable:\x8a\x01\xbaH\x86\x01\x1a\x83\x01\n" +
-	"\x12spec.pdb.one_bound\x122declare min_available or max_unavailable, not both\x1a9!(this.min_available != '' && this.max_unavailable != '')\"\xd9\x02\n" +
-	"\x1dKubernetesOpenSearchBootstrap\x12H\n" +
-	"\tresources\x18\x01 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12\x10\n" +
+	"\x12spec.pdb.one_bound\x122declare min_available or max_unavailable, not both\x1a9!(this.min_available != '' && this.max_unavailable != '')\"\xee\x02\n" +
+	"\x1dKubernetesOpenSearchBootstrap\x12]\n" +
+	"\tresources\x18\x01 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12\x10\n" +
 	"\x03jvm\x18\x02 \x01(\tR\x03jvm\x12\x96\x01\n" +
 	"\x11additional_config\x18\x03 \x03(\v2i.dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchBootstrap.AdditionalConfigEntryR\x10additionalConfig\x1aC\n" +
 	"\x15AdditionalConfigEntry\x12\x10\n" +
@@ -1843,12 +1843,12 @@ const file_catalog_kubernetes_kubernetesopensearch_v1alpha1_spec_proto_rawDesc =
 	"\"KubernetesOpenSearchSecurityConfig\x12\xd7\x01\n" +
 	"\x16security_config_secret\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefBm\xaa\xa6\x1dFName of an existing Kubernetes Secret (reference), not secret material\x88\xd4a\xa7\x1f\x92\xd4a\x1astatus.outputs.secret_nameR\x14securityConfigSecret\x12\xc4\x01\n" +
 	"\fadmin_secret\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefBm\xaa\xa6\x1dFName of an existing Kubernetes Secret (reference), not secret material\x88\xd4a\xa7\x1f\x92\xd4a\x1astatus.outputs.secret_nameR\vadminSecret\x12\xdb\x01\n" +
-	"\x18admin_credentials_secret\x18\x03 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefBm\xaa\xa6\x1dFName of an existing Kubernetes Secret (reference), not secret material\x88\xd4a\xa7\x1f\x92\xd4a\x1astatus.outputs.secret_nameR\x16adminCredentialsSecret\"\xc3\a\n" +
+	"\x18admin_credentials_secret\x18\x03 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefBm\xaa\xa6\x1dFName of an existing Kubernetes Secret (reference), not secret material\x88\xd4a\xa7\x1f\x92\xd4a\x1astatus.outputs.secret_nameR\x16adminCredentialsSecret\"\xd8\a\n" +
 	"\x1eKubernetesOpenSearchDashboards\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12-\n" +
 	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12\x18\n" +
-	"\aversion\x18\x03 \x01(\tR\aversion\x12H\n" +
-	"\tresources\x18\x04 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12i\n" +
+	"\aversion\x18\x03 \x01(\tR\aversion\x12]\n" +
+	"\tresources\x18\x04 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12i\n" +
 	"\x03tls\x18\x05 \x01(\v2W.dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchDashboardsTlsR\x03tls\x12\x1b\n" +
 	"\tbase_path\x18\x06 \x01(\tR\bbasePath\x12\x97\x01\n" +
 	"\x11additional_config\x18\a \x03(\v2j.dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchDashboards.AdditionalConfigEntryR\x10additionalConfig\x12\xe5\x01\n" +
@@ -1932,18 +1932,18 @@ var file_catalog_kubernetes_kubernetesopensearch_v1alpha1_spec_proto_goTypes = [
 	(*KubernetesOpenSearchKeystoreValue)(nil),     // 15: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchKeystoreValue
 	(*KubernetesOpenSearchSnapshotRepo)(nil),      // 16: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchSnapshotRepo
 	(*KubernetesOpenSearchAdditionalVolume)(nil),  // 17: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchAdditionalVolume
-	nil,                                   // 18: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchSpec.AdditionalConfigEntry
-	nil,                                   // 19: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchSpec.ServiceAnnotationsEntry
-	nil,                                   // 20: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchNodePool.AdditionalConfigEntry
-	nil,                                   // 21: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchNodePool.NodeSelectorEntry
-	nil,                                   // 22: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchBootstrap.AdditionalConfigEntry
-	nil,                                   // 23: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchDashboards.AdditionalConfigEntry
-	nil,                                   // 24: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchKeystoreValue.KeyMappingsEntry
-	nil,                                   // 25: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchSnapshotRepo.SettingsEntry
-	(*v1.StringValueOrRef)(nil),           // 26: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerImage)(nil),     // 27: dev.planton.kubernetes.ContainerImage
-	(*kubernetes.ContainerResources)(nil), // 28: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil), // 29: dev.planton.kubernetes.WorkloadToleration
+	nil,                               // 18: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchSpec.AdditionalConfigEntry
+	nil,                               // 19: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchSpec.ServiceAnnotationsEntry
+	nil,                               // 20: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchNodePool.AdditionalConfigEntry
+	nil,                               // 21: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchNodePool.NodeSelectorEntry
+	nil,                               // 22: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchBootstrap.AdditionalConfigEntry
+	nil,                               // 23: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchDashboards.AdditionalConfigEntry
+	nil,                               // 24: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchKeystoreValue.KeyMappingsEntry
+	nil,                               // 25: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchSnapshotRepo.SettingsEntry
+	(*v1.StringValueOrRef)(nil),       // 26: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.ContainerImage)(nil), // 27: dev.planton.kubernetes.ContainerImage
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 28: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 29: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesopensearch_v1alpha1_spec_proto_depIdxs = []int32{
 	26, // 0: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -1958,16 +1958,16 @@ var file_catalog_kubernetes_kubernetesopensearch_v1alpha1_spec_proto_depIdxs = [
 	16, // 9: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchSpec.snapshot_repositories:type_name -> dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchSnapshotRepo
 	17, // 10: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchSpec.additional_volumes:type_name -> dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchAdditionalVolume
 	27, // 11: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchSpec.image:type_name -> dev.planton.kubernetes.ContainerImage
-	28, // 12: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchNodePool.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	28, // 12: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchNodePool.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	2,  // 13: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchNodePool.persistence:type_name -> dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchPersistence
 	20, // 14: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchNodePool.additional_config:type_name -> dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchNodePool.AdditionalConfigEntry
 	21, // 15: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchNodePool.node_selector:type_name -> dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchNodePool.NodeSelectorEntry
-	29, // 16: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchNodePool.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	29, // 16: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchNodePool.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	5,  // 17: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchNodePool.pdb:type_name -> dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchPdb
 	3,  // 18: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchPersistence.pvc:type_name -> dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchPvc
 	4,  // 19: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchPersistence.empty_dir:type_name -> dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchEmptyDir
 	26, // 20: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchPvc.storage_class:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	28, // 21: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchBootstrap.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	28, // 21: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchBootstrap.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	22, // 22: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchBootstrap.additional_config:type_name -> dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchBootstrap.AdditionalConfigEntry
 	8,  // 23: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchSecurity.transport_tls:type_name -> dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchTlsTransport
 	9,  // 24: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchSecurity.http_tls:type_name -> dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchTlsHttp
@@ -1978,7 +1978,7 @@ var file_catalog_kubernetes_kubernetesopensearch_v1alpha1_spec_proto_depIdxs = [
 	26, // 29: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchSecurityConfig.security_config_secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	26, // 30: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchSecurityConfig.admin_secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	26, // 31: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchSecurityConfig.admin_credentials_secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	28, // 32: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchDashboards.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	28, // 32: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchDashboards.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	12, // 33: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchDashboards.tls:type_name -> dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchDashboardsTls
 	23, // 34: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchDashboards.additional_config:type_name -> dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchDashboards.AdditionalConfigEntry
 	26, // 35: dev.planton.kubernetes.kubernetesopensearch.v1alpha1.KubernetesOpenSearchDashboards.opensearch_credentials_secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef

@@ -22,31 +22,26 @@ variable "spec" {
     # flag to indicate if the namespace should be created
     create_namespace = optional(bool, false)
 
-    # The CPU and memory resources allocated to the Jenkins container.
-    container_resources = object({
+    # The resource requests and limits of the Jenkins container, in
+    # Kubernetes' own keys: cpu, memory, or any resource Kubernetes takes
+    # (e.g. "ephemeral-storage").
+    container_resources = optional(object({
 
-      # The resource limits for the container.
-      # Specify the maximum amount of CPU and memory that the container can use.
-      limits = object({
+      # The maximum amount of each resource the container can use
+      # (e.g. { cpu = "1000m", memory = "1Gi" }).
+      limits = optional(map(string))
 
-        # The amount of CPU allocated (e.g., "500m" for 0.5 CPU cores).
-        cpu = string
+      # The minimum amount of each resource the container is guaranteed
+      # (e.g. { cpu = "50m", memory = "100Mi" }).
+      requests = optional(map(string))
 
-        # The amount of memory allocated (e.g., "256Mi" for 256 mebibytes).
-        memory = string
-      })
-
-      # The resource requests for the container.
-      # Specify the minimum amount of CPU and memory that the container is guaranteed.
-      requests = object({
-
-        # The amount of CPU allocated (e.g., "500m" for 0.5 CPU cores).
-        cpu = string
-
-        # The amount of memory allocated (e.g., "256Mi" for 256 mebibytes).
-        memory = string
-      })
-    })
+      # Dynamic resource claims (pod.spec.resourceClaims entries) the
+      # container uses.
+      claims = optional(list(object({
+        name    = string
+        request = optional(string)
+      })))
+    }))
 
     # A map of key-value pairs that provide additional customization options for the Helm chart used to deploy Jenkins.
     # These values allow for further refinement of the deployment, such as customizing resource limits, setting environment variables,

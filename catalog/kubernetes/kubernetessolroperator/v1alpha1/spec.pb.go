@@ -113,13 +113,13 @@ type KubernetesSolrOperatorSpec struct {
 	// *
 	// Operator container resources. Empty = the chart defaults (none
 	// set — the operator is lightweight).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,10,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,10,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Node selector for the operator pod.
 	NodeSelector map[string]string `protobuf:"bytes,11,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the operator pod.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,12,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,12,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Name of an image-pull secret (in the installation namespace) for
 	// pulling the operator image from a private mirror. The chart
@@ -240,7 +240,7 @@ func (x *KubernetesSolrOperatorSpec) GetMtls() *KubernetesSolrOperatorMtls {
 	return nil
 }
 
-func (x *KubernetesSolrOperatorSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesSolrOperatorSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -254,7 +254,7 @@ func (x *KubernetesSolrOperatorSpec) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesSolrOperatorSpec) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesSolrOperatorSpec) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -579,7 +579,7 @@ var File_catalog_kubernetes_kubernetessolroperator_v1alpha1_spec_proto protorefl
 
 const file_catalog_kubernetes_kubernetessolroperator_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"=catalog/kubernetes/kubernetessolroperator/v1alpha1/spec.proto\x126dev.planton.kubernetes.kubernetessolroperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xda\v\n" +
+	"=catalog/kubernetes/kubernetessolroperator/v1alpha1/spec.proto\x126dev.planton.kubernetes.kubernetessolroperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xfa\v\n" +
 	"\x1aKubernetesSolrOperatorSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x123\n" +
@@ -589,11 +589,11 @@ const file_catalog_kubernetes_kubernetessolroperator_v1alpha1_spec_proto_rawDesc
 	"\x12zookeeper_operator\x18\x06 \x01(\v2_.dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorZookeeperOperatorR\x11zookeeperOperator\x12E\n" +
 	"\x17leader_election_enabled\x18\a \x01(\bB\b\x8a\xa6\x1d\x04trueH\x02R\x15leaderElectionEnabled\x88\x01\x01\x126\n" +
 	"\x0fmetrics_enabled\x18\b \x01(\bB\b\x8a\xa6\x1d\x04trueH\x03R\x0emetricsEnabled\x88\x01\x01\x12f\n" +
-	"\x04mtls\x18\t \x01(\v2R.dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorMtlsR\x04mtls\x12H\n" +
+	"\x04mtls\x18\t \x01(\v2R.dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorMtlsR\x04mtls\x12]\n" +
 	"\tresources\x18\n" +
-	" \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12\x89\x01\n" +
-	"\rnode_selector\x18\v \x03(\v2d.dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorSpec.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\f \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12v\n" +
+	" \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12\x89\x01\n" +
+	"\rnode_selector\x18\v \x03(\v2d.dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorSpec.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\f \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12v\n" +
 	"\x11image_pull_secret\x18\r \x01(\tBJ\xaa\xa6\x1dFName of an existing Kubernetes Secret (reference), not secret materialR\x0fimagePullSecret\x12i\n" +
 	"\x05image\x18\x0e \x01(\v2S.dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorImageR\x05image\x12\x1f\n" +
 	"\vhelm_values\x18\x0f \x01(\tR\n" +
@@ -647,23 +647,23 @@ func file_catalog_kubernetes_kubernetessolroperator_v1alpha1_spec_proto_rawDescG
 
 var file_catalog_kubernetes_kubernetessolroperator_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_catalog_kubernetes_kubernetessolroperator_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesSolrOperatorSpec)(nil),              // 0: dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorSpec
-	(*KubernetesSolrOperatorCrds)(nil),              // 1: dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorCrds
-	(*KubernetesSolrOperatorZookeeperOperator)(nil), // 2: dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorZookeeperOperator
-	(*KubernetesSolrOperatorMtls)(nil),              // 3: dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorMtls
-	(*KubernetesSolrOperatorImage)(nil),             // 4: dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorImage
-	nil,                                             // 5: dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorSpec.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),                     // 6: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),           // 7: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),           // 8: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesSolrOperatorSpec)(nil),                         // 0: dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorSpec
+	(*KubernetesSolrOperatorCrds)(nil),                         // 1: dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorCrds
+	(*KubernetesSolrOperatorZookeeperOperator)(nil),            // 2: dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorZookeeperOperator
+	(*KubernetesSolrOperatorMtls)(nil),                         // 3: dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorMtls
+	(*KubernetesSolrOperatorImage)(nil),                        // 4: dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorImage
+	nil,                                                        // 5: dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorSpec.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),                                // 6: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 7: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 8: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetessolroperator_v1alpha1_spec_proto_depIdxs = []int32{
 	6,  // 0: dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	2,  // 1: dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorSpec.zookeeper_operator:type_name -> dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorZookeeperOperator
 	3,  // 2: dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorSpec.mtls:type_name -> dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorMtls
-	7,  // 3: dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	7,  // 3: dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	5,  // 4: dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorSpec.node_selector:type_name -> dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorSpec.NodeSelectorEntry
-	8,  // 5: dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorSpec.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	8,  // 5: dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorSpec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	4,  // 6: dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorSpec.image:type_name -> dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorImage
 	1,  // 7: dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorSpec.crds:type_name -> dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorCrds
 	6,  // 8: dev.planton.kubernetes.kubernetessolroperator.v1alpha1.KubernetesSolrOperatorMtls.client_cert_secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef

@@ -88,20 +88,7 @@ locals {
   # 100m/2Gi, limits 1/2Gi) are the documented baseline, and an empty
   # requests/limits map would REPLACE them with nothing.
   resources_block = try(var.spec.resources, null) == null ? null : {
-    for k, v in {
-      requests = try(var.spec.resources.requests, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.resources.requests.cpu
-          memory = var.spec.resources.requests.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-      limits = try(var.spec.resources.limits, null) == null ? null : {
-        for rk, rv in {
-          cpu    = var.spec.resources.limits.cpu
-          memory = var.spec.resources.limits.memory
-        } : rk => rv if rv != null && rv != ""
-      }
-    } : k => v if v != null
+    for k, v in var.spec.resources : k => v if v != null && length(v) > 0
   }
 
   # ---- build worker -----------------------------------------------------------------
@@ -110,17 +97,9 @@ locals {
   build_scheduling_block = {
     for k, v in {
       nodeSelector = length(try(var.spec.build.scheduling.node_selector, {})) > 0 ? var.spec.build.scheduling.node_selector : null
-      tolerations = length(try(var.spec.build.scheduling.tolerations, [])) > 0 ? [
-        for t in var.spec.build.scheduling.tolerations : {
-          for tk, tv in {
-            key               = t.key != "" ? t.key : null
-            operator          = t.operator != "" ? t.operator : null
-            value             = t.value != "" ? t.value : null
-            effect            = t.effect != "" ? t.effect : null
-            tolerationSeconds = try(t.toleration_seconds, null)
-          } : tk => tv if tv != null
-        }
-      ] : null
+      tolerations = length(try(var.spec.build.scheduling.tolerations, [])) == 0 ? null : [
+        for t in var.spec.build.scheduling.tolerations : { for tk, tv in t : tk => tv if tv != null && tv != "" }
+      ]
     } : k => v if v != null
   }
   build_block = try(var.spec.build, null) == null || !try(var.spec.build.enabled, false) ? null : merge(

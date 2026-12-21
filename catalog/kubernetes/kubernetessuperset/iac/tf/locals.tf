@@ -258,57 +258,15 @@ locals {
     local.web_resources_block,
   )
 
-  web_resources = {
-    requests_cpu    = try(var.spec.web.resources.requests.cpu, "")
-    requests_memory = try(var.spec.web.resources.requests.memory, "")
-    limits_cpu      = try(var.spec.web.resources.limits.cpu, "")
-    limits_memory   = try(var.spec.web.resources.limits.memory, "")
+  web_resources = try(var.spec.web.resources, null) == null ? null : {
+    for k, v in var.spec.web.resources : k => v if v != null && length(v) > 0
   }
-  web_resources_block = (
-    local.web_resources.requests_cpu != "" || local.web_resources.requests_memory != "" ||
-    local.web_resources.limits_cpu != "" || local.web_resources.limits_memory != ""
-    ) ? {
-    resources = merge(
-      local.web_resources.requests_cpu != "" || local.web_resources.requests_memory != "" ? {
-        requests = merge(
-          local.web_resources.requests_cpu != "" ? { cpu = local.web_resources.requests_cpu } : {},
-          local.web_resources.requests_memory != "" ? { memory = local.web_resources.requests_memory } : {},
-        )
-      } : {},
-      local.web_resources.limits_cpu != "" || local.web_resources.limits_memory != "" ? {
-        limits = merge(
-          local.web_resources.limits_cpu != "" ? { cpu = local.web_resources.limits_cpu } : {},
-          local.web_resources.limits_memory != "" ? { memory = local.web_resources.limits_memory } : {},
-        )
-      } : {},
-    )
-  } : {}
+  web_resources_block = try(length(local.web_resources), 0) > 0 ? { resources = local.web_resources } : {}
 
-  worker_resources = {
-    requests_cpu    = try(var.spec.worker.resources.requests.cpu, "")
-    requests_memory = try(var.spec.worker.resources.requests.memory, "")
-    limits_cpu      = try(var.spec.worker.resources.limits.cpu, "")
-    limits_memory   = try(var.spec.worker.resources.limits.memory, "")
+  worker_resources = try(var.spec.worker.resources, null) == null ? null : {
+    for k, v in var.spec.worker.resources : k => v if v != null && length(v) > 0
   }
-  worker_resources_block = (
-    local.worker_resources.requests_cpu != "" || local.worker_resources.requests_memory != "" ||
-    local.worker_resources.limits_cpu != "" || local.worker_resources.limits_memory != ""
-    ) ? {
-    resources = merge(
-      local.worker_resources.requests_cpu != "" || local.worker_resources.requests_memory != "" ? {
-        requests = merge(
-          local.worker_resources.requests_cpu != "" ? { cpu = local.worker_resources.requests_cpu } : {},
-          local.worker_resources.requests_memory != "" ? { memory = local.worker_resources.requests_memory } : {},
-        )
-      } : {},
-      local.worker_resources.limits_cpu != "" || local.worker_resources.limits_memory != "" ? {
-        limits = merge(
-          local.worker_resources.limits_cpu != "" ? { cpu = local.worker_resources.limits_cpu } : {},
-          local.worker_resources.limits_memory != "" ? { memory = local.worker_resources.limits_memory } : {},
-        )
-      } : {},
-    )
-  } : {}
+  worker_resources_block = try(length(local.worker_resources), 0) > 0 ? { resources = local.worker_resources } : {}
 
   # No cache (or explicitly disabled): the worker runs at ZERO
   # replicas. KNOW THIS (chart truth at the pin, verified live): the
@@ -361,13 +319,9 @@ locals {
     local.websockets_enabled ? { replicaCount = coalesce(try(var.spec.websockets.replicas, null), 1) } : {},
   )
 
-  tolerations = [for t in try(var.spec.scheduling.tolerations, []) : jsondecode(jsonencode(merge(
-    t.key != "" ? { key = t.key } : {},
-    t.operator != "" ? { operator = t.operator } : {},
-    t.value != "" ? { value = t.value } : {},
-    t.effect != "" ? { effect = t.effect } : {},
-    try(t.toleration_seconds, null) != null ? { tolerationSeconds = t.toleration_seconds } : {},
-  )))]
+  tolerations = length(try(var.spec.scheduling.tolerations, [])) == 0 ? null : [
+    for t in var.spec.scheduling.tolerations : { for k, v in t : k => v if v != null && v != "" }
+  ]
 
   # ---------------------------- typed values -------------------------------
   helm_values = merge(
@@ -452,7 +406,7 @@ locals {
     length(try(var.spec.extra_env, {})) > 0 ? { extraEnv = var.spec.extra_env } : {},
     length(try(var.spec.feature_flags, {})) > 0 ? { featureFlags = var.spec.feature_flags } : {},
     length(try(var.spec.scheduling.node_selector, {})) > 0 ? { nodeSelector = var.spec.scheduling.node_selector } : {},
-    length(local.tolerations) > 0 ? { tolerations = local.tolerations } : {},
+    local.tolerations != null ? { tolerations = local.tolerations } : {},
     length(try(var.spec.image_pull_secrets, [])) > 0 ? {
       imagePullSecrets = [for s in var.spec.image_pull_secrets : { name = s }]
     } : {},

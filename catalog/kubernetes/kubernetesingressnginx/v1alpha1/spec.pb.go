@@ -298,11 +298,12 @@ type KubernetesIngressNginxSpec struct {
 	// HPA owns the replica count between min and max.
 	Autoscaling *KubernetesIngressNginxAutoscaling `protobuf:"bytes,6,opt,name=autoscaling,proto3" json:"autoscaling,omitempty"`
 	// *
-	// Controller container CPU/memory requests and limits. Chart default:
+	// Controller container requests and limits: cpu, memory, or any
+	// resource Kubernetes takes (e.g. ephemeral-storage). Chart default:
 	// requests cpu=100m memory=90Mi, no limits (upstream recommends leaving
 	// CPU unlimited — throttling an entry point converts load spikes into
 	// cluster-wide latency).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,7,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,7,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// The controller Service — the cluster's traffic entry and THE cloud
 	// integration surface. On managed clouds the `annotations` map is how the
@@ -381,7 +382,7 @@ type KubernetesIngressNginxSpec struct {
 	// *
 	// Tolerations for controller pods (e.g. a dedicated ingress node pool's
 	// taint).
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,21,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,21,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// PriorityClass for controller pods. An entry point should usually
 	// outrank ordinary workloads — consider a high-priority class (or
@@ -474,7 +475,7 @@ func (x *KubernetesIngressNginxSpec) GetAutoscaling() *KubernetesIngressNginxAut
 	return nil
 }
 
-func (x *KubernetesIngressNginxSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesIngressNginxSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -572,7 +573,7 @@ func (x *KubernetesIngressNginxSpec) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesIngressNginxSpec) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesIngressNginxSpec) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -1091,8 +1092,9 @@ type KubernetesIngressNginxDefaultBackend struct {
 	// Empty = the chart's registry.k8s.io/defaultbackend-amd64 image.
 	Image string `protobuf:"bytes,3,opt,name=image,proto3" json:"image,omitempty"`
 	// *
-	// Default backend container CPU/memory requests and limits.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Default backend container requests and limits: cpu, memory, or any
+	// resource Kubernetes takes (e.g. ephemeral-storage).
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1148,7 +1150,7 @@ func (x *KubernetesIngressNginxDefaultBackend) GetImage() string {
 	return ""
 }
 
-func (x *KubernetesIngressNginxDefaultBackend) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesIngressNginxDefaultBackend) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1313,7 +1315,7 @@ var File_catalog_kubernetes_kubernetesingressnginx_v1alpha1_spec_proto protorefl
 
 const file_catalog_kubernetes_kubernetesingressnginx_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"=catalog/kubernetes/kubernetesingressnginx/v1alpha1/spec.proto\x126dev.planton.kubernetes.kubernetesingressnginx.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xfe\x1b\n" +
+	"=catalog/kubernetes/kubernetesingressnginx/v1alpha1/spec.proto\x126dev.planton.kubernetes.kubernetesingressnginx.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x9e\x1c\n" +
 	"\x1aKubernetesIngressNginxSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
@@ -1321,8 +1323,8 @@ const file_catalog_kubernetes_kubernetesingressnginx_v1alpha1_spec_proto_rawDesc
 	"\x8a\xa6\x1d\x064.15.1H\x00R\fchartVersion\x88\x01\x01\x12\x7f\n" +
 	"\ringress_class\x18\x04 \x01(\v2Z.dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxIngressClassR\fingressClass\x12-\n" +
 	"\breplicas\x18\x05 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12{\n" +
-	"\vautoscaling\x18\x06 \x01(\v2Y.dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxAutoscalingR\vautoscaling\x12H\n" +
-	"\tresources\x18\a \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12o\n" +
+	"\vautoscaling\x18\x06 \x01(\v2Y.dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxAutoscalingR\vautoscaling\x12]\n" +
+	"\tresources\x18\a \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12o\n" +
 	"\aservice\x18\b \x01(\v2U.dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxServiceR\aservice\x12\x9a\x01\n" +
 	"\x0fcontroller_kind\x18\t \x01(\x0e2\\.dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxControllerKindB\x0e\x8a\xa6\x1d\n" +
 	"deploymentH\x02R\x0econtrollerKind\x88\x01\x01\x12!\n" +
@@ -1342,8 +1344,8 @@ const file_catalog_kubernetes_kubernetesingressnginx_v1alpha1_spec_proto_rawDesc
 	"\fudp_services\x18\x13 \x03(\v2c.dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxSpec.UdpServicesEntryB\xe5\x02\xbaH\xe1\x02\x9a\x01\xdd\x02\"\xa8\x01\xba\x01\xa4\x01\n" +
 	"\x1aspec.udp_services.port_key\x12DUDP service keys must be port numbers between 1 and 65535, e.g. \"53\"\x1a@this.matches('^[0-9]+$') && int(this) >= 1 && int(this) <= 65535*\xaf\x01\xba\x01\xab\x01\n" +
 	"\x1fspec.udp_services.target_format\x12XEach UDP service target must be 'namespace/service:port', e.g. 'kube-system/kube-dns:53'\x1a.this.matches('^[a-z0-9-]+/[a-z0-9-]+:[0-9]+$')R\vudpServices\x12\x89\x01\n" +
-	"\rnode_selector\x18\x14 \x03(\v2d.dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxSpec.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x15 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12.\n" +
+	"\rnode_selector\x18\x14 \x03(\v2d.dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxSpec.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x15 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12.\n" +
 	"\x13priority_class_name\x18\x16 \x01(\tR\x11priorityClassName\x12%\n" +
 	"\x0eimage_registry\x18\x17 \x01(\tR\rimageRegistry\x12\x1f\n" +
 	"\vhelm_values\x18\x18 \x01(\tR\n" +
@@ -1415,12 +1417,12 @@ const file_catalog_kubernetes_kubernetesingressnginx_v1alpha1_spec_proto_rawDesc
 	"+KubernetesIngressNginxDefaultTlsCertificate\x12~\n" +
 	"\vsecret_name\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB)\xbaH\x03\xc8\x01\x01\x88\xd4a\xc1\x1f\x92\xd4a\x1astatus.outputs.secret_nameR\n" +
 	"secretName\x12\x1c\n" +
-	"\tnamespace\x18\x02 \x01(\tR\tnamespace\"\xdc\x01\n" +
+	"\tnamespace\x18\x02 \x01(\tR\tnamespace\"\xf1\x01\n" +
 	"$KubernetesIngressNginxDefaultBackend\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12-\n" +
 	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12\x14\n" +
-	"\x05image\x18\x03 \x01(\tR\x05image\x12H\n" +
-	"\tresources\x18\x04 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\v\n" +
+	"\x05image\x18\x03 \x01(\tR\x05image\x12]\n" +
+	"\tresources\x18\x04 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\v\n" +
 	"\t_replicas\"\xd9\x02\n" +
 	"'KubernetesIngressNginxAdmissionWebhooks\x12'\n" +
 	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12\x98\x01\n" +
@@ -1495,14 +1497,14 @@ var file_catalog_kubernetes_kubernetesingressnginx_v1alpha1_spec_proto_goTypes =
 	nil,                                                 // 18: dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxInternalService.AnnotationsEntry
 	nil,                                                 // 19: dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxMetrics.ServiceMonitorLabelsEntry
 	(*v1.StringValueOrRef)(nil),                         // 20: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),               // 21: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),               // 22: dev.planton.kubernetes.WorkloadToleration
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 21: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 22: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesingressnginx_v1alpha1_spec_proto_depIdxs = []int32{
 	20, // 0: dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	5,  // 1: dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxSpec.ingress_class:type_name -> dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxIngressClass
 	6,  // 2: dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxSpec.autoscaling:type_name -> dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxAutoscaling
-	21, // 3: dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	21, // 3: dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	7,  // 4: dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxSpec.service:type_name -> dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxService
 	0,  // 5: dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxSpec.controller_kind:type_name -> dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxControllerKind
 	13, // 6: dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxSpec.nginx_config:type_name -> dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxSpec.NginxConfigEntry
@@ -1513,14 +1515,14 @@ var file_catalog_kubernetes_kubernetesingressnginx_v1alpha1_spec_proto_depIdxs =
 	14, // 11: dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxSpec.tcp_services:type_name -> dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxSpec.TcpServicesEntry
 	15, // 12: dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxSpec.udp_services:type_name -> dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxSpec.UdpServicesEntry
 	16, // 13: dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxSpec.node_selector:type_name -> dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxSpec.NodeSelectorEntry
-	22, // 14: dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxSpec.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	22, // 14: dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxSpec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	1,  // 15: dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxService.type:type_name -> dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxServiceType
 	17, // 16: dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxService.annotations:type_name -> dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxService.AnnotationsEntry
 	2,  // 17: dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxService.external_traffic_policy:type_name -> dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxExternalTrafficPolicy
 	8,  // 18: dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxService.internal:type_name -> dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxInternalService
 	18, // 19: dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxInternalService.annotations:type_name -> dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxInternalService.AnnotationsEntry
 	20, // 20: dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxDefaultTlsCertificate.secret_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	21, // 21: dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxDefaultBackend.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	21, // 21: dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxDefaultBackend.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	3,  // 22: dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxAdmissionWebhooks.failure_policy:type_name -> dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxWebhookFailurePolicy
 	19, // 23: dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxMetrics.service_monitor_labels:type_name -> dev.planton.kubernetes.kubernetesingressnginx.v1alpha1.KubernetesIngressNginxMetrics.ServiceMonitorLabelsEntry
 	24, // [24:24] is the sub-list for method output_type

@@ -2,9 +2,9 @@
 # object's own labels and annotations, a hardened pod with resources and a
 # probe, a workspace claim template, the headless Service, custom network
 # rules (the router and the template's own namespace in; cluster DNS and HTTPS
-# out), and both claim policies opened. The verifier reads every field back
-# and proves the controller's shared NetworkPolicy carries exactly the
-# declared rules.
+# out), both claim policies opened, the claims' retention stated, and failed
+# pods recreated. The verifier reads every field back and proves the
+# controller's shared NetworkPolicy carries exactly the declared rules.
 apiVersion: kubernetes.planton.dev/v1alpha1
 kind: KubernetesAgentSandboxTemplate
 metadata:
@@ -94,3 +94,6 @@ spec:
   networkPolicyManagement: Managed
   envVarsInjectionPolicy: Allowed
   volumeClaimTemplatesPolicy: Overrides
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Delete
+  failedPodPolicy: Recreate

@@ -342,16 +342,12 @@ locals {
     minAvailable   = try(var.spec.pdb.max_unavailable, "") == "" && try(var.spec.pdb.min_available, "") != "" ? try(tonumber(regex("^[0-9]+$", var.spec.pdb.min_available)), var.spec.pdb.min_available) : null
   } : k => v if v != null } : null
 
-  resources_block = { for k, v in {
-    requests = try(var.spec.resources.requests, null) == null ? null : { for rk, rv in {
-      cpu    = var.spec.resources.requests.cpu
-      memory = var.spec.resources.requests.memory
-    } : rk => rv if rv != null && rv != "" }
-    limits = try(var.spec.resources.limits, null) == null ? null : { for rk, rv in {
-      cpu    = var.spec.resources.limits.cpu
-      memory = var.spec.resources.limits.memory
-    } : rk => rv if rv != null && rv != "" }
-  } : k => v if v != null && length(v) > 0 }
+  # Resources arrive in Kubernetes' own ResourceRequirements shape (every
+  # resource name the user sets, GPU and ephemeral-storage included) and pass
+  # through with unset parts dropped (Pulumi twin: specprojection).
+  resources_block = try(var.spec.resources, null) == null ? null : {
+    for k, v in var.spec.resources : k => v if v != null && length(v) > 0
+  }
 
   # Tolerations, affinity and both security contexts arrive in Kubernetes' own
   # shape (Kubernetes JSON keys) and the chart passes them straight through with
@@ -391,7 +387,7 @@ locals {
     commonLabels       = length(try(var.spec.common_labels, {})) > 0 ? var.spec.common_labels : null
     podSecurityContext = local.pod_security_context != null && try(length(local.pod_security_context), 0) > 0 ? local.pod_security_context : null
     securityContext    = local.container_security_context != null && try(length(local.container_security_context), 0) > 0 ? local.container_security_context : null
-    resources          = length(local.resources_block) > 0 ? local.resources_block : null
+    resources          = try(length(local.resources_block), 0) > 0 ? local.resources_block : null
     env                = length(local.env_values) > 0 ? local.env_values : null
     nodeSelector       = length(try(var.spec.scheduling.node_selector, {})) > 0 ? var.spec.scheduling.node_selector : null
     tolerations        = local.tolerations

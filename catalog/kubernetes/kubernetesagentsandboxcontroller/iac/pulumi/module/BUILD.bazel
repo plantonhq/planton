@@ -23,6 +23,7 @@ go_library(
         "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys",
         "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/pulumikubernetesprovider",
         "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/workloadowner",
+        "//pkg/iac/specprojection",
         "//pkg/kubernetes/helmcrds",
         "//shared",
         "//shared/catalogkind",

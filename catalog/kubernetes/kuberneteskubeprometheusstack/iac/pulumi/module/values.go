@@ -5,6 +5,7 @@ import (
 
 	"github.com/pkg/errors"
 	kuberneteskubeprometheusstackv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kuberneteskubeprometheusstack/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -83,13 +84,21 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	values["alertmanager"] = alertmanager
 
 	// ---- bundled grafana ---------------------------------------------------------------
-	values["grafana"] = buildGrafanaValues(locals)
+	grafana, err := buildGrafanaValues(locals)
+	if err != nil {
+		return nil, err
+	}
+	values["grafana"] = grafana
 
 	// ---- operator -------------------------------------------------------------------------
 	// Pruned when empty so the rendered values document matches the
 	// Terraform twin key-for-key (Helm treats an empty map as a no-op
 	// either way).
-	if operator := buildOperatorValues(locals); len(operator) > 0 {
+	operator, err := buildOperatorValues(locals)
+	if err != nil {
+		return nil, err
+	}
+	if len(operator) > 0 {
 		values["prometheusOperator"] = operator
 	}
 
@@ -110,11 +119,19 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	}
 	values["kubeStateMetrics"] = map[string]interface{}{"enabled": ksmEnabled}
 	values["nodeExporter"] = map[string]interface{}{"enabled": neEnabled}
-	if r := resourcesValue(exporters.GetKubeStateMetricsResources()); r != nil {
-		values["kube-state-metrics"] = map[string]interface{}{"resources": r}
+	ksmResources, err := specprojection.KubernetesValue(exporters.GetKubeStateMetricsResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "render kube-state-metrics resources")
 	}
-	if r := resourcesValue(exporters.GetNodeExporterResources()); r != nil {
-		values["prometheus-node-exporter"] = map[string]interface{}{"resources": r}
+	if ksmResources != nil {
+		values["kube-state-metrics"] = map[string]interface{}{"resources": ksmResources}
+	}
+	nodeExporterResources, err := specprojection.KubernetesValue(exporters.GetNodeExporterResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "render node-exporter resources")
+	}
+	if nodeExporterResources != nil {
+		values["prometheus-node-exporter"] = map[string]interface{}{"resources": nodeExporterResources}
 	}
 
 	// ---- control-plane scrapers ------------------------------------------------------------------
@@ -215,8 +232,12 @@ func buildPrometheusSpec(locals *Locals) (map[string]interface{}, error) {
 		prometheusSpec["storageSpec"] = volumeClaimTemplate(diskSize, prom.GetStorageClass().GetValue())
 	}
 
-	if r := resourcesValue(prom.GetResources()); r != nil {
-		prometheusSpec["resources"] = r
+	resources, err := specprojection.KubernetesValue(prom.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "render prometheus resources")
+	}
+	if resources != nil {
+		prometheusSpec["resources"] = resources
 	}
 	if len(prom.GetExternalLabels()) > 0 {
 		prometheusSpec["externalLabels"] = stringMapToInterface(prom.GetExternalLabels())
@@ -328,7 +349,9 @@ func buildPrometheusSpec(locals *Locals) (map[string]interface{}, error) {
 		prometheusSpec["additionalScrapeConfigs"] = scrapeConfigs
 	}
 
-	applyScheduling(prometheusSpec, prom.GetScheduling())
+	if err := applyScheduling(prometheusSpec, prom.GetScheduling()); err != nil {
+		return nil, err
+	}
 	return prometheusSpec, nil
 }
 
@@ -366,10 +389,16 @@ func buildAlertmanagerValues(locals *Locals) (map[string]interface{}, error) {
 		alertmanagerSpec["storage"] = volumeClaimTemplate(diskSize, am.GetStorageClass().GetValue())
 	}
 
-	if r := resourcesValue(am.GetResources()); r != nil {
-		alertmanagerSpec["resources"] = r
+	resources, err := specprojection.KubernetesValue(am.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "render alertmanager resources")
 	}
-	applyScheduling(alertmanagerSpec, am.GetScheduling())
+	if resources != nil {
+		alertmanagerSpec["resources"] = resources
+	}
+	if err := applyScheduling(alertmanagerSpec, am.GetScheduling()); err != nil {
+		return nil, err
+	}
 	alertmanager["alertmanagerSpec"] = alertmanagerSpec
 
 	// Typed notifications (notifications.go): the routing tree and
@@ -403,11 +432,11 @@ func buildAlertmanagerValues(locals *Locals) (map[string]interface{}, error) {
 
 // buildGrafanaValues renders the spec's bundled-grafana block into the
 // grafana subchart's values.
-func buildGrafanaValues(locals *Locals) map[string]interface{} {
+func buildGrafanaValues(locals *Locals) (map[string]interface{}, error) {
 	g := locals.Spec.GetGrafana()
 	grafana := map[string]interface{}{"enabled": locals.GrafanaEnabled}
 	if !locals.GrafanaEnabled {
-		return grafana
+		return grafana, nil
 	}
 
 	if g != nil && g.DefaultDashboardsEnabled != nil && !g.GetDefaultDashboardsEnabled() {
@@ -452,21 +481,29 @@ func buildGrafanaValues(locals *Locals) map[string]interface{} {
 		grafana["persistence"] = persistence
 	}
 
-	if r := resourcesValue(g.GetResources()); r != nil {
-		grafana["resources"] = r
+	resources, err := specprojection.KubernetesValue(g.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "render grafana resources")
+	}
+	if resources != nil {
+		grafana["resources"] = resources
 	}
 
-	return grafana
+	return grafana, nil
 }
 
 // buildOperatorValues renders the spec's operator block into the chart's
 // prometheusOperator value.
-func buildOperatorValues(locals *Locals) map[string]interface{} {
+func buildOperatorValues(locals *Locals) (map[string]interface{}, error) {
 	op := locals.Spec.GetOperator()
 	operator := map[string]interface{}{}
 
-	if r := resourcesValue(op.GetResources()); r != nil {
-		operator["resources"] = r
+	resources, err := specprojection.KubernetesValue(op.GetResources())
+	if err != nil {
+		return nil, errors.Wrap(err, "render operator resources")
+	}
+	if resources != nil {
+		operator["resources"] = resources
 	}
 
 	// Admission webhooks: chart-default ON with the self-contained
@@ -491,10 +528,12 @@ func buildOperatorValues(locals *Locals) map[string]interface{} {
 	}
 
 	if sched := op.GetScheduling(); sched != nil {
-		applyScheduling(operator, sched)
+		if err := applyScheduling(operator, sched); err != nil {
+			return nil, err
+		}
 	}
 
-	return operator
+	return operator, nil
 }
 
 // volumeClaimTemplate renders the operator's storage shape (the
@@ -519,19 +558,24 @@ func volumeClaimTemplate(size, storageClass string) map[string]interface{} {
 // applyScheduling folds the shared scheduling block into one component's
 // spec map (nodeSelector/tolerations/priorityClassName are the same keys
 // on prometheusSpec, alertmanagerSpec and the operator's top level).
-func applyScheduling(target map[string]interface{}, sched *kuberneteskubeprometheusstackv1alpha1.KubernetesKubePrometheusStackScheduling) {
+func applyScheduling(target map[string]interface{}, sched *kuberneteskubeprometheusstackv1alpha1.KubernetesKubePrometheusStackScheduling) error {
 	if sched == nil {
-		return
+		return nil
 	}
 	if len(sched.GetNodeSelector()) > 0 {
 		target["nodeSelector"] = stringMapToInterface(sched.GetNodeSelector())
 	}
-	if len(sched.GetTolerations()) > 0 {
-		target["tolerations"] = tolerationsSlice(sched.GetTolerations())
+	tolerations, err := specprojection.KubernetesValues(sched.GetTolerations())
+	if err != nil {
+		return errors.Wrap(err, "render scheduling tolerations")
+	}
+	if tolerations != nil {
+		target["tolerations"] = tolerations
 	}
 	if sched.GetPriorityClassName() != "" {
 		target["priorityClassName"] = sched.GetPriorityClassName()
 	}
+	return nil
 }
 
 // renderScraperToggle renders one control-plane scraper's enabled value —

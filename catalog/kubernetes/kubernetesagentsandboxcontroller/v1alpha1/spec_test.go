@@ -156,15 +156,16 @@ var _ = ginkgo.Describe("KubernetesAgentSandboxController Validation Tests", fun
 					Template: &KubernetesAgentSandboxControllerTemplateSettings{ConcurrentWorkers: int32Ptr(2)},
 				},
 				Controller: &KubernetesAgentSandboxControllerManager{
-					Image:    &kubernetes.ContainerImage{Repo: "mirror.example.com/agent-sandbox-controller", Tag: "v1.0.7"},
+					Image:    &kubernetes.ContainerImage{Repo: "mirror.example.com/agent-sandbox-controller", Tag: "v1.0.15"},
 					Replicas: int32Ptr(2),
-					Resources: &kubernetes.ContainerResources{
-						Requests: &kubernetes.CpuMemory{Cpu: "100m", Memory: "128Mi"},
-						Limits:   &kubernetes.CpuMemory{Cpu: "1", Memory: "512Mi"},
+					Resources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+						Requests: map[string]string{"cpu": "100m", "memory": "128Mi"},
+						Limits:   map[string]string{"cpu": "1", "memory": "512Mi", "ephemeral-storage": "1Gi"},
 					},
-					NodeSelector:   map[string]string{"role": "platform"},
-					Tolerations:    []*kubernetes.WorkloadToleration{{Key: "platform", Operator: "Exists", Effect: "NoSchedule"}},
-					LeaderElection: &KubernetesAgentSandboxControllerLeaderElection{Enabled: boolPtr(true), Namespace: "agent-sandbox-system"},
+					NodeSelector:    map[string]string{"role": "platform"},
+					Tolerations:     []*kubernetes.KubernetesCoreV1ApiToleration{{Key: "platform", Operator: stringPtr("Exists"), Effect: stringPtr("NoSchedule")}},
+					LeaderElection:  &KubernetesAgentSandboxControllerLeaderElection{Enabled: boolPtr(true), Namespace: "agent-sandbox-system"},
+					WatchNamespaces: []string{"team-a", "team-b"},
 					Metrics: &KubernetesAgentSandboxControllerMetrics{
 						Port:                     int32Ptr(8443),
 						RestClientMetricsEnabled: boolPtr(false),
@@ -191,7 +192,7 @@ var _ = ginkgo.Describe("KubernetesAgentSandboxController Validation Tests", fun
 				},
 				Router: &KubernetesAgentSandboxControllerRouter{
 					Enabled:      boolPtr(true),
-					Image:        &kubernetes.ContainerImage{Repo: "mirror.example.com/sandbox-router-go", Tag: "v1.0.7"},
+					Image:        &kubernetes.ContainerImage{Repo: "mirror.example.com/sandbox-router-go", Tag: "v1.0.15"},
 					Replicas:     int32Ptr(3),
 					MinAvailable: int32Ptr(2),
 					Authorization: &KubernetesAgentSandboxControllerRouterAuthorization{
@@ -218,17 +219,22 @@ var _ = ginkgo.Describe("KubernetesAgentSandboxController Validation Tests", fun
 						MtlsMode:          KubernetesAgentSandboxControllerRouterTls_required,
 						ClientCa:          secretKey("router-tls", "ca.crt"),
 						MinVersion:        KubernetesAgentSandboxControllerTlsVersion_tls13,
+						MetricsEnabled:    true,
 					},
 					Proxy: &KubernetesAgentSandboxControllerRouterProxy{
-						Timeout:                   stringPtr("10m"),
-						ResponseHeaderTimeout:     stringPtr("1m"),
-						ShutdownTimeout:           stringPtr("0s"),
-						MaxRequestBodyBytes:       10485760,
-						AllowLoopbackPodIp:        true,
-						PathRoutingPrefix:         "/sandboxes",
-						UpstreamMaxRetries:        int32Ptr(0),
-						UpstreamRetryInitialDelay: stringPtr("100ms"),
-						UpstreamRetryMaxDelay:     stringPtr("2s"),
+						Timeout:                     stringPtr("10m"),
+						ResponseHeaderTimeout:       stringPtr("1m"),
+						ShutdownTimeout:             stringPtr("0s"),
+						MaxRequestBodyBytes:         10485760,
+						AllowLoopbackPodIp:          true,
+						PathRoutingPrefix:           "/sandboxes",
+						UpstreamMaxRetries:          int32Ptr(0),
+						UpstreamRetryInitialDelay:   stringPtr("100ms"),
+						UpstreamRetryMaxDelay:       stringPtr("2s"),
+						GrpcTimeout:                 stringPtr("5m"),
+						PathRoutingPreservePrefix:   true,
+						PathRoutingRewriteResponses: boolPtr(false),
+						GrpcWebAllowedOrigins:       []string{"https://app.example.com"},
 					},
 					Cache:            &KubernetesAgentSandboxControllerRouterCache{Enabled: boolPtr(true), Namespace: "sandboxes"},
 					Telemetry:        &KubernetesAgentSandboxControllerRouterTelemetry{OtlpEndpoint: "http://otel-collector.observability:4317", Insecure: true, TracesEnabled: boolPtr(true), MetricsEnabled: boolPtr(false)},
@@ -414,6 +420,25 @@ var _ = ginkgo.Describe("KubernetesAgentSandboxController Validation Tests", fun
 			input.Spec.Controller.Logging.Level = "0"
 			refusedBy("logging_level_format")
 		})
+
+		ginkgo.It("refuses watched namespaces that are not namespace names, or repeated", func() {
+			input.Spec.Controller = &KubernetesAgentSandboxControllerManager{WatchNamespaces: []string{"Team-A"}}
+			refusedBy("string.pattern")
+			input.Spec.Controller = &KubernetesAgentSandboxControllerManager{WatchNamespaces: []string{"team-a", "team-a"}}
+			refusedBy("repeated.unique")
+			input.Spec.Controller = &KubernetesAgentSandboxControllerManager{WatchNamespaces: []string{"team-a", "team-b"}}
+			valid()
+		})
+
+		ginkgo.It("accepts Kubernetes' own resources and tolerations, any resource name included", func() {
+			input.Spec.Controller = &KubernetesAgentSandboxControllerManager{
+				Resources:   &kubernetes.KubernetesCoreV1ApiResourceRequirements{Limits: map[string]string{"ephemeral-storage": "2Gi"}},
+				Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{{Operator: stringPtr("Exists")}},
+			}
+			valid()
+			input.Spec.Controller.Resources.Limits["memory"] = "lots"
+			refusedBy("string.pattern")
+		})
 	})
 
 	ginkgo.Describe("the router", func() {
@@ -590,6 +615,33 @@ var _ = ginkgo.Describe("KubernetesAgentSandboxController Validation Tests", fun
 				refusedBy("upstream_retry_initial_delay_format")
 				input.Spec.Router.Proxy = &KubernetesAgentSandboxControllerRouterProxy{UpstreamRetryMaxDelay: stringPtr("1 second")}
 				refusedBy("upstream_retry_max_delay_format")
+			})
+
+			ginkgo.It("accepts an uncapped or capped gRPC timeout and refuses one that is not a duration", func() {
+				input.Spec.Router.Proxy = &KubernetesAgentSandboxControllerRouterProxy{GrpcTimeout: stringPtr("0s")}
+				valid()
+				input.Spec.Router.Proxy = &KubernetesAgentSandboxControllerRouterProxy{GrpcTimeout: stringPtr("10m")}
+				valid()
+				input.Spec.Router.Proxy = &KubernetesAgentSandboxControllerRouterProxy{GrpcTimeout: stringPtr("ten minutes")}
+				refusedBy("proxy_grpc_timeout_format")
+			})
+
+			ginkgo.It("refuses keeping the path prefix without one", func() {
+				input.Spec.Router.Proxy = &KubernetesAgentSandboxControllerRouterProxy{PathRoutingPreservePrefix: true}
+				refusedBy("proxy.preserve_prefix_needs_path_routing")
+				input.Spec.Router.Proxy.PathRoutingPrefix = "/sandboxes"
+				valid()
+			})
+
+			ginkgo.It("refuses gRPC-Web origins that are not scheme://host[:port], or repeated", func() {
+				for _, bad := range []string{"app.example.com", "https://app.example.com/ui", "https://user@app.example.com", "https://app.example.com?x=1"} {
+					input.Spec.Router.Proxy = &KubernetesAgentSandboxControllerRouterProxy{GrpcWebAllowedOrigins: []string{bad}}
+					refusedBy("grpc_web_allowed_origins_format")
+				}
+				input.Spec.Router.Proxy = &KubernetesAgentSandboxControllerRouterProxy{GrpcWebAllowedOrigins: []string{"https://a.example.com", "https://a.example.com"}}
+				refusedBy("repeated.unique")
+				input.Spec.Router.Proxy = &KubernetesAgentSandboxControllerRouterProxy{GrpcWebAllowedOrigins: []string{"https://a.example.com:8443", "http://localhost:3000"}}
+				valid()
 			})
 
 			ginkgo.It("accepts a path prefix and refuses one without a leading slash, with a trailing slash, or with spaces", func() {

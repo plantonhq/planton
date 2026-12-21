@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kuberneteskubeprometheusstack.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -261,12 +260,13 @@ message KubernetesKubePrometheusStackPrometheus {
   bool ephemeral = 6;
 
   /**
-   * CPU and memory for the Prometheus container. Memory scales with
-   * active series count — undersized limits are the most common cause of
-   * a crash-looping Prometheus on busy clusters. Empty = no
-   * requests/limits (the chart default).
+   * Resources for the Prometheus container: cpu, memory, and any other
+   * resource Kubernetes takes. Memory scales with active series count
+   * — undersized limits are the most common cause of a crash-looping
+   * Prometheus on busy clusters. Empty = no requests/limits (the chart
+   * default).
    */
-  dev.planton.kubernetes.ContainerResources resources = 7;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 7;
 
   /**
    * Labels attached to every sample and alert leaving this Prometheus
@@ -553,11 +553,11 @@ message KubernetesKubePrometheusStackAlertmanager {
   bool ephemeral = 6;
 
   /**
-   * CPU and memory for the Alertmanager container. Empty = no
-   * requests/limits (the chart default). Alertmanager is light — small
+   * Resources for the Alertmanager container (cpu, memory, and any other
+   * resource Kubernetes takes). Empty = no requests/limits (the chart default). Alertmanager is light — small
    * requests suffice.
    */
-  dev.planton.kubernetes.ContainerResources resources = 7;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 7;
 
   /**
    * The Alertmanager configuration document (route/receivers/
@@ -1073,10 +1073,11 @@ message KubernetesKubePrometheusStackGrafana {
   KubernetesKubePrometheusStackGrafanaStorage storage = 4;
 
   /**
-   * CPU and memory for the Grafana container. Empty = no requests/limits
-   * (the chart default).
+   * Resources for the Grafana container (cpu, memory, and any other
+   * resource Kubernetes takes). Empty = no requests/limits (the chart
+   * default).
    */
-  dev.planton.kubernetes.ContainerResources resources = 5;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 5;
 }
 
 /**
@@ -1129,10 +1130,10 @@ message KubernetesKubePrometheusStackGrafanaStorage {
  */
 message KubernetesKubePrometheusStackOperator {
   /**
-   * CPU and memory for the operator container. Empty = no
-   * requests/limits (the chart default).
+   * Resources for the operator container (cpu, memory, and any other
+   * resource Kubernetes takes). Empty = no requests/limits (the chart default).
    */
-  dev.planton.kubernetes.ContainerResources resources = 1;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 1;
 
   /**
    * The operator's admission webhooks — they validate PrometheusRule and
@@ -1185,9 +1186,10 @@ message KubernetesKubePrometheusStackExporters {
   optional bool kube_state_metrics_enabled = 1 [(dev.planton.shared.options.default) = "true"];
 
   /**
-   * CPU and memory for kube-state-metrics. Empty = chart defaults.
+   * Resources for kube-state-metrics (cpu, memory, and any other
+   * resource Kubernetes takes). Empty = chart defaults.
    */
-  dev.planton.kubernetes.ContainerResources kube_state_metrics_resources = 2;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements kube_state_metrics_resources = 2;
 
   /**
    * Deploy node-exporter (DaemonSet on every node) — host-level CPU,
@@ -1197,9 +1199,10 @@ message KubernetesKubePrometheusStackExporters {
   optional bool node_exporter_enabled = 3 [(dev.planton.shared.options.default) = "true"];
 
   /**
-   * CPU and memory for each node-exporter pod. Empty = chart defaults.
+   * Resources for each node-exporter pod (cpu, memory, and any other
+   * resource Kubernetes takes). Empty = chart defaults.
    */
-  dev.planton.kubernetes.ContainerResources node_exporter_resources = 4;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements node_exporter_resources = 4;
 }
 
 /**
@@ -1387,7 +1390,7 @@ message KubernetesKubePrometheusStackScheduling {
   /**
    * Tolerations for the component's pods.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 2;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
 
   /**
    * Priority class name for the component's pods.

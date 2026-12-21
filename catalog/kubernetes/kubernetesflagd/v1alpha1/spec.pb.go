@@ -2379,18 +2379,22 @@ const file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDesc = "" +
 	"\x06limits\x18\r \x01(\v2F.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdLimitsR\x06limits\x12w\n" +
 	"\x0fservice_account\x18\x0e \x01(\v2N.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServiceAccountR\x0eserviceAccount\x12a\n" +
 	"\ametrics\x18\x0f \x01(\v2G.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdMetricsR\ametrics:\xbd\x02\xbaH\xb9\x02\x1a\xb6\x02\n" +
-	"2spec.service_account.annotations_only_when_created\x12\x80\x01service_account.annotations apply to the account the module creates; with pod.serviceAccount set, annotate that account instead.\x1a}!has(this.pod) || !has(this.pod.service_account) || !has(this.service_account) || size(this.service_account.annotations) == 0\"\x94\x11\n" +
+	"2spec.service_account.annotations_only_when_created\x12\x80\x01service_account.annotations apply to the account the module creates; with pod.serviceAccount set, annotate that account instead.\x1a}!has(this.pod) || !has(this.pod.service_account) || !has(this.service_account) || size(this.service_account.annotations) == 0\"\xb2\x11\n" +
 	"\x18KubernetesFlagdContainer\x12[\n" +
 	"\x05image\x18\x01 \x01(\v2E.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdImageR\x05image\x12S\n" +
 	"\x11image_pull_policy\x18\x02 \x01(\tB\"\xbaH\x1fr\x1dR\x06AlwaysR\x05NeverR\fIfNotPresentH\x00R\x0fimagePullPolicy\x88\x01\x01\x12\x1f\n" +
 	"\vworking_dir\x18\x03 \x01(\tR\n" +
 	"workingDir\x12\xa2\x02\n" +
 	"\x03env\x18\x04 \x01(\v2$.dev.planton.kubernetes.ContainerEnvB\xe9\x01\xbaH\xe5\x01\xba\x01\xe1\x01\n" +
-	"%spec.container.env.no_flagd_overrides\x12NFLAGD_* variables override flagd's own settings; use the typed fields instead.\x1ahthis.variables.all(v, !v.name.startsWith('FLAGD_')) && this.secrets.all(v, !v.name.startsWith('FLAGD_'))R\x03env\x12\x80\x01\n" +
-	"\tresources\x18\x05 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsB!\xba\xfb\xa4\x02\x1c\n" +
-	"\r\n" +
-	"\x04500m\x12\x05256Mi\x12\v\n" +
-	"\x0350m\x12\x0464MiR\tresources\x12e\n" +
+	"%spec.container.env.no_flagd_overrides\x12NFLAGD_* variables override flagd's own settings; use the typed fields instead.\x1ahthis.variables.all(v, !v.name.startsWith('FLAGD_')) && this.secrets.all(v, !v.name.startsWith('FLAGD_'))R\x03env\x12\x9e\x01\n" +
+	"\tresources\x18\x05 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsB?\xba\xfb\xa4\x02:\n" +
+	"\v\n" +
+	"\x03cpu\x12\x04500m\n" +
+	"\x0f\n" +
+	"\x06memory\x12\x05256Mi\x12\n" +
+	"\n" +
+	"\x03cpu\x12\x0350m\x12\x0e\n" +
+	"\x06memory\x12\x0464MiR\tresources\x12e\n" +
 	"\rresize_policy\x18\x06 \x03(\v2@.dev.planton.kubernetes.KubernetesCoreV1ApiContainerResizePolicyR\fresizePolicy\x12K\n" +
 	"\x0erestart_policy\x18\a \x01(\tB\x1f\xbaH\x1cr\x1aR\x06AlwaysR\x05NeverR\tOnFailureH\x01R\rrestartPolicy\x88\x01\x01\x12q\n" +
 	"\x14restart_policy_rules\x18\b \x03(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiContainerRestartRuleR\x12restartPolicyRules\x12\xff\x02\n" +

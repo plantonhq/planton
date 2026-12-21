@@ -10,6 +10,7 @@ import (
 	"github.com/plantonhq/planton/shared"
 	"github.com/plantonhq/planton/shared/catalogkind"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestKubernetesCloudNativePgOperator(t *testing.T) {
@@ -109,9 +110,9 @@ var _ = ginkgo.Describe("KubernetesCloudNativePgOperator Validation Tests", func
 					Install: boolPtr(true),
 				},
 				Replicas: int32Ptr(2),
-				Resources: &kubernetes.ContainerResources{
-					Requests: &kubernetes.CpuMemory{Cpu: "100m", Memory: "128Mi"},
-					Limits:   &kubernetes.CpuMemory{Cpu: "500m", Memory: "512Mi"},
+				Resources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+					Requests: map[string]string{"cpu": "100m", "memory": "128Mi"},
+					Limits:   map[string]string{"cpu": "500m", "memory": "512Mi"},
 				},
 				Watch: &KubernetesCloudNativePgOperatorWatch{
 					ClusterWide: boolPtr(false),
@@ -128,8 +129,8 @@ var _ = ginkgo.Describe("KubernetesCloudNativePgOperator Validation Tests", func
 				},
 				PriorityClassName: "system-cluster-critical",
 				NodeSelector:      map[string]string{"node-role": "control"},
-				Tolerations: []*kubernetes.WorkloadToleration{
-					{Key: "dedicated", Operator: "Equal", Value: "operators", Effect: "NoSchedule"},
+				Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{
+					{Key: "dedicated", Operator: proto.String("Equal"), Value: "operators", Effect: proto.String("NoSchedule")},
 				},
 				ImagePullSecrets: []string{"registry-pull"},
 				Image: &KubernetesCloudNativePgOperatorImage{

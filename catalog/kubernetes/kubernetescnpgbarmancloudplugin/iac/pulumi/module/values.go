@@ -2,6 +2,7 @@ package module
 
 import (
 	"github.com/pkg/errors"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"sigs.k8s.io/yaml"
 )
 
@@ -38,7 +39,9 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	if spec.Replicas != nil {
 		values["replicaCount"] = int(spec.GetReplicas())
 	}
-	if r := resourcesMap(spec.GetResources()); r != nil {
+	if r, err := specprojection.KubernetesValue(spec.GetResources()); err != nil {
+		return nil, errors.Wrap(err, "render spec resources")
+	} else if r != nil {
 		values["resources"] = r
 	}
 
@@ -72,8 +75,10 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	if len(spec.GetNodeSelector()) > 0 {
 		values["nodeSelector"] = stringMapToInterface(spec.GetNodeSelector())
 	}
-	if len(spec.GetTolerations()) > 0 {
-		values["tolerations"] = tolerationsSlice(spec.GetTolerations())
+	if tolerations, err := specprojection.KubernetesValues(spec.GetTolerations()); err != nil {
+		return nil, errors.Wrap(err, "render tolerations")
+	} else if len(tolerations) > 0 {
+		values["tolerations"] = tolerations
 	}
 
 	// ---- escape hatch (merged LAST, helm -f semantics) --------------------------

@@ -194,7 +194,7 @@ spec:
 | `spec.hub.allowNamedServers` | `bool` |  |  |  |
 | `spec.hub.namedServerLimitPerUser` | `int32` |  |  |  |
 | `spec.hub.shutdownOnLogout` | `bool` |  |  |  |
-| `spec.hub.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.hub.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.authentication` | `KubernetesJupyterHubAuth` |  |  |  |
 | `spec.authentication.sharedPassword` | `KubernetesJupyterHubDummyAuth` |  |  |  |
 | `spec.authentication.sharedPassword.passwordSecret` | `KubernetesJupyterHubExistingSecretRef` |  |  |  |
@@ -234,7 +234,7 @@ spec:
 | `spec.proxy` | `KubernetesJupyterHubProxy` |  |  |  |
 | `spec.proxy.serviceType` | `string` |  | `ClusterIP` |  |
 | `spec.proxy.serviceAnnotations` | `map<string, string>` |  |  |  |
-| `spec.proxy.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.proxy.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.singleUser` | `KubernetesJupyterHubSingleUser` |  |  |  |
 | `spec.singleUser.image` | `KubernetesJupyterHubImage` |  |  |  |
 | `spec.singleUser.image.repository` | `string` | yes |  |  |
@@ -571,13 +571,15 @@ abandonment better than logout does.
 
 ### spec.hub.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for the hub container. Empty = the chart's defaults
+Resource requests and limits for the hub container: cpu, memory,
+or any resource Kubernetes takes (e.g. ephemeral-storage).
+Empty = the chart's defaults
 (no requests). The hub is light — 512Mi/0.5cpu carries hundreds
 of users.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.authentication
 
@@ -914,12 +916,14 @@ static IPs) when `service_type` is LoadBalancer.
 
 ### spec.proxy.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for the CHP container. Empty = the chart's defaults
+Resource requests and limits for the CHP container: cpu, memory,
+or any resource Kubernetes takes (e.g. ephemeral-storage).
+Empty = the chart's defaults
 (no requests).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.singleUser
 

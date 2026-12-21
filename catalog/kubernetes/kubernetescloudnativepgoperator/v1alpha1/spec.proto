@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetescloudnativepgoperator.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -103,7 +102,7 @@ message KubernetesCloudNativePgOperatorSpec {
    * Operator container resources. Empty = no requests/limits (the chart
    * ships none by default).
    */
-  dev.planton.kubernetes.ContainerResources resources = 6;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 6;
 
   /**
    * What the operator watches: the whole cluster (chart default) or a
@@ -149,7 +148,7 @@ message KubernetesCloudNativePgOperatorSpec {
   /**
    * Tolerations for the operator pod.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 13;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 13;
 
   /**
    * Names of image-pull secrets (in the installation namespace) for

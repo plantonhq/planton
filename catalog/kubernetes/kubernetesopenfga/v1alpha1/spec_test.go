@@ -135,9 +135,9 @@ var _ = ginkgo.Describe("KubernetesOpenFga Validation Tests", func() {
 				},
 				Experimentals: []string{"enable-check-optimizations"},
 			}
-			input.Spec.Resources = &kubernetes.ContainerResources{
-				Requests: &kubernetes.CpuMemory{Cpu: "100m", Memory: "128Mi"},
-				Limits:   &kubernetes.CpuMemory{Cpu: "1", Memory: "512Mi"},
+			input.Spec.Resources = &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+				Requests: map[string]string{"cpu": "100m", "memory": "128Mi"},
+				Limits:   map[string]string{"cpu": "1", "memory": "512Mi"},
 			}
 			input.Spec.Hpa = &KubernetesOpenFgaHpa{
 				Enabled:                        true,

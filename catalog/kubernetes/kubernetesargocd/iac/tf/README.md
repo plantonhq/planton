@@ -55,7 +55,7 @@ This module deploys the following resources:
 
 The module reads configuration from the `KubernetesArgocd` manifest and applies it to the Helm chart values:
 
-- **Container Resources**: CPU and memory limits/requests for all components
+- **Container Resources**: limits/requests for all components, by any resource name Kubernetes takes (cpu, memory, ephemeral-storage, ...)
 - **Ingress**: Optional ingress configuration for external access
 - **Labels**: Resource labels for organization and tracking
 - **Namespace Management**: Control whether the namespace should be created or use an existing one

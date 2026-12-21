@@ -3,8 +3,8 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesgrafana.v1alpha1;
 
 import "buf/validate/validate.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -106,10 +106,12 @@ message KubernetesGrafanaSpec {
   ];
 
   /**
-   * CPU and memory for the Grafana container. Empty = no requests/limits
-   * (the chart default).
+   * Resource requests and limits for the Grafana container: cpu,
+   * memory, or any resource Kubernetes takes (e.g.
+   * ephemeral-storage). Empty = no requests/limits (the chart
+   * default).
    */
-  dev.planton.kubernetes.ContainerResources resources = 5;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 5;
 
   /**
    * Read the admin credentials from an existing Secret. Empty = the
@@ -796,7 +798,7 @@ message KubernetesGrafanaScheduling {
   /**
    * Tolerations for the Grafana pods.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 2;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
 
   /**
    * Priority class name for the Grafana pods.

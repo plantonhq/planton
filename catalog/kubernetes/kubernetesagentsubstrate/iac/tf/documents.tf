@@ -126,12 +126,12 @@ locals {
     pod_certs  = local.pod_certs.resources
     postgres   = local.db.resources
   }
+  # Kubernetes' own keys pass through as given (any resource name: cpu,
+  # memory, nvidia.com/gpu, ephemeral-storage; claims); unset fields drop.
   res = {
-    for component, r in local.resource_sources : component => {
-      for field, cm in { requests = try(r.requests, null), limits = try(r.limits, null) } : field => {
-        for k, v in { cpu = try(cm.cpu, ""), memory = try(cm.memory, "") } : k => v if v != ""
-      } if length({ for k, v in { cpu = try(cm.cpu, ""), memory = try(cm.memory, "") } : k => v if v != "" }) > 0
-    }
+    for component, r in local.resource_sources : component => try({
+      for k, v in r : k => v if v != null && length(v) > 0
+    }, {})
   }
 
   # ---- the bundled database (patchPostgres) ------------------------------------

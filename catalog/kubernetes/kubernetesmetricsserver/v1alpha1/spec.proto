@@ -4,8 +4,7 @@ package dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1;
 
 import "buf/validate/validate.proto";
 import "catalog/kubernetes/cert_manager_issuer.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -128,12 +127,13 @@ message KubernetesMetricsServerSpec {
   KubernetesMetricsServerTls tls = 10;
 
   /**
-   * Container CPU/memory requests and limits. Chart default: requests
+   * Container requests and limits: cpu, memory, and any other resource
+   * Kubernetes takes. Chart default: requests
    * cpu=100m memory=200Mi, no limits — upstream's envelope for clusters
    * up to 100 nodes (≤70 pods/node). Beyond 100 nodes, upstream guidance
    * is +1m CPU and +2Mi memory per additional node.
    */
-  dev.planton.kubernetes.ContainerResources resources = 11;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 11;
 
   /**
    * Node selector for the metrics-server pods.
@@ -144,7 +144,7 @@ message KubernetesMetricsServerSpec {
    * Tolerations for the metrics-server pods (e.g. to run on control-plane
    * nodes).
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 13;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 13;
 
   /**
    * PriorityClass for the metrics-server pods. Chart default:

@@ -1386,7 +1386,7 @@ type KubernetesClusterAutoscalerDeployment struct {
 	// *
 	// Container resources. Empty = no requests/limits (upstream's example
 	// starting point is 100m/300Mi).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// PriorityClass for the autoscaler pod. Chart default:
 	// "system-cluster-critical" — the component that adds capacity must
@@ -1398,7 +1398,7 @@ type KubernetesClusterAutoscalerDeployment struct {
 	NodeSelector map[string]string `protobuf:"bytes,4,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the autoscaler pod.
-	Tolerations   []*kubernetes.WorkloadToleration `protobuf:"bytes,5,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations   []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,5,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1440,7 +1440,7 @@ func (x *KubernetesClusterAutoscalerDeployment) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesClusterAutoscalerDeployment) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesClusterAutoscalerDeployment) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1461,7 +1461,7 @@ func (x *KubernetesClusterAutoscalerDeployment) GetNodeSelector() map[string]str
 	return nil
 }
 
-func (x *KubernetesClusterAutoscalerDeployment) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesClusterAutoscalerDeployment) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -1535,7 +1535,7 @@ var File_catalog_kubernetes_kubernetesclusterautoscaler_v1alpha1_spec_proto prot
 
 const file_catalog_kubernetes_kubernetesclusterautoscaler_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Bcatalog/kubernetes/kubernetesclusterautoscaler/v1alpha1/spec.proto\x12;dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xf0\f\n" +
+	"Bcatalog/kubernetes/kubernetesclusterautoscaler/v1alpha1/spec.proto\x12;dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xf0\f\n" +
 	"\x1fKubernetesClusterAutoscalerSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
@@ -1659,13 +1659,13 @@ const file_catalog_kubernetes_kubernetesclusterautoscaler_v1alpha1_spec_proto_ra
 	"\x13delay_after_failure\x18\x06 \x01(\tB\x9e\x01\xbaH\x9a\x01\xba\x01\x96\x01\n" +
 	"*spec.scale_down.delay_after_failure_format\x126delay_after_failure must be a Go duration such as \"3m\"\x1a0this == '' || this.matches('^([0-9]+(s|m|h))+$')R\x11delayAfterFailureB\n" +
 	"\n" +
-	"\b_enabled\"\xc2\x04\n" +
+	"\b_enabled\"\xe2\x04\n" +
 	"%KubernetesClusterAutoscalerDeployment\x12-\n" +
-	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12P\n" +
+	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12P\n" +
 	"\x13priority_class_name\x18\x03 \x01(\tB\x1b\x8a\xa6\x1d\x17system-cluster-criticalH\x01R\x11priorityClassName\x88\x01\x01\x12\x99\x01\n" +
-	"\rnode_selector\x18\x04 \x03(\v2t.dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerDeployment.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x05 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x1a?\n" +
+	"\rnode_selector\x18\x04 \x03(\v2t.dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerDeployment.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x05 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\v\n" +
@@ -1706,11 +1706,11 @@ var file_catalog_kubernetes_kubernetesclusterautoscaler_v1alpha1_spec_proto_goTy
 	(*KubernetesClusterAutoscalerScaleDown)(nil),             // 13: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerScaleDown
 	(*KubernetesClusterAutoscalerDeployment)(nil),            // 14: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerDeployment
 	(*KubernetesClusterAutoscalerPrometheus)(nil),            // 15: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerPrometheus
-	nil,                                   // 16: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerSpec.ExtraArgsEntry
-	nil,                                   // 17: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerDeployment.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),           // 18: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil), // 19: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil), // 20: dev.planton.kubernetes.WorkloadToleration
+	nil,                         // 16: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerSpec.ExtraArgsEntry
+	nil,                         // 17: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerDeployment.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil), // 18: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 19: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 20: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesclusterautoscaler_v1alpha1_spec_proto_depIdxs = []int32{
 	18, // 0: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -1732,9 +1732,9 @@ var file_catalog_kubernetes_kubernetesclusterautoscaler_v1alpha1_spec_proto_depI
 	6,  // 16: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerAzureIdentity.service_principal:type_name -> dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerAzureServicePrincipal
 	11, // 17: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerGce.instance_group_prefixes:type_name -> dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerNodeGroup
 	13, // 18: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerScaling.scale_down:type_name -> dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerScaleDown
-	19, // 19: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerDeployment.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	19, // 19: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerDeployment.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	17, // 20: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerDeployment.node_selector:type_name -> dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerDeployment.NodeSelectorEntry
-	20, // 21: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerDeployment.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	20, // 21: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerDeployment.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	22, // [22:22] is the sub-list for method output_type
 	22, // [22:22] is the sub-list for method input_type
 	22, // [22:22] is the sub-list for extension type_name

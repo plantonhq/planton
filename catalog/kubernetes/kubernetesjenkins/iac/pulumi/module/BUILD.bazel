@@ -17,9 +17,9 @@ go_library(
     deps = [
         "//catalog/kubernetes/kubernetesjenkins/v1alpha1",
         "//pkg/iac/pulumi/pulumimodule/datatypes/stringmaps/mergestringmaps",
-        "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/containerresources",
         "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys",
         "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/pulumikubernetesprovider",
+        "//pkg/iac/specprojection",
         "//pkg/kubernetes/kubernetestypes/certmanager/kubernetes/cert_manager/v1:cert_manager",
         "//pkg/kubernetes/kubernetestypes/gatewayapis/kubernetes/gateway/v1:gateway",
         "//shared/catalogkind",

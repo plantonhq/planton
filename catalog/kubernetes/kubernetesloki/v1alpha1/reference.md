@@ -175,14 +175,14 @@ spec:
 | `spec.monolithic.replicas` | `int32` |  | `1` |  |
 | `spec.monolithic.diskSize` | `string` |  | `10Gi` |  |
 | `spec.monolithic.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
-| `spec.monolithic.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.monolithic.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.simpleScalable` | `KubernetesLokiSimpleScalable` |  |  |  |
 | `spec.simpleScalable.writeReplicas` | `int32` |  | `3` |  |
 | `spec.simpleScalable.readReplicas` | `int32` |  | `3` |  |
 | `spec.simpleScalable.backendReplicas` | `int32` |  | `3` |  |
 | `spec.simpleScalable.diskSize` | `string` |  | `10Gi` |  |
 | `spec.simpleScalable.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
-| `spec.simpleScalable.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.simpleScalable.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.storage` | `KubernetesLokiStorage` |  |  |  |
 | `spec.storage.filesystem` | `KubernetesLokiFilesystemStorage` |  |  |  |
 | `spec.storage.s3` | `KubernetesLokiS3Storage` |  |  |  |
@@ -235,7 +235,7 @@ spec:
 | `spec.gateway` | `KubernetesLokiGateway` |  |  |  |
 | `spec.gateway.enabled` | `bool` |  | `true` |  |
 | `spec.gateway.replicas` | `int32` |  | `1` |  |
-| `spec.gateway.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.gateway.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.caching` | `KubernetesLokiCaching` |  |  |  |
 | `spec.caching.chunksCacheEnabled` | `bool` |  | `true` |  |
 | `spec.caching.chunksCacheMemoryMb` | `int32` |  |  |  |
@@ -251,7 +251,7 @@ spec:
 | `spec.imagePullSecrets` | `[]string` |  |  |  |
 | `spec.scheduling` | `KubernetesLokiScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
+| `spec.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.helmValues` | `string` |  |  |  |
 
@@ -330,13 +330,14 @@ cluster's default class.
 
 ### spec.monolithic.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the Loki container. Empty = no requests/limits
-(the chart default). Loki's memory scales with active streams and
+Resources for the Loki container (cpu, memory, and any other
+resource Kubernetes takes). Empty = no requests/limits (the chart
+default). Loki's memory scales with active streams and
 query concurrency.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.simpleScalable
 
@@ -400,13 +401,13 @@ default class.
 
 ### spec.simpleScalable.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory applied to each tier's containers. Empty = no
-requests/limits (the chart default). Size the write tier first —
+Resources applied to each tier's containers (cpu, memory, and any
+other resource Kubernetes takes). Empty = no requests/limits (the chart default). Size the write tier first —
 it holds the ingest path's memory.
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.storage
 
@@ -881,12 +882,13 @@ Number of gateway replicas.
 
 ### spec.gateway.resources
 
-[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the gateway container. Empty = no
-requests/limits (nginx is light).
+Resources for the gateway container (cpu, memory, and any other
+resource Kubernetes takes). Empty = no requests/limits (nginx is
+light).
 
-Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.caching
 
@@ -1037,11 +1039,13 @@ Node selector for the Loki pods.
 
 ### spec.scheduling.tolerations
 
-[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the Loki pods.
 
-Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.scheduling.priorityClassName
 

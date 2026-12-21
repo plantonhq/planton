@@ -106,8 +106,8 @@ planton pulumi up --manifest e2e/manifest.yaml --module-dir <path-to-this-module
   https endpoint rationale, the admin-secret handle) — kept in lockstep
   with the Terraform module's `locals.tf`
 - `module/cluster.go`: the OpenSearchCluster resource (general,
-  bootstrap, node pools, security, dashboards) with the shared
-  ContainerResources/WorkloadToleration translations and the intstr
-  PDB-bound rendering
+  bootstrap, node pools, security, dashboards), handing Kubernetes' own
+  resources (every resource name, GPUs and ephemeral-storage included)
+  and tolerations straight to the CR, and the intstr PDB-bound rendering
 - `module/vars.go`: the module-owned constants (vendor `"opensearch"`,
   the fixed Dashboards port 5601)

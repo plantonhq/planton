@@ -36,7 +36,7 @@ Deploying Jenkins on Kubernetes involves complex configurations, including conta
 
 ### Container Specification
 
-- **Jenkins Container Resources**: Define CPU and memory resources for the Jenkins container to optimize performance and resource utilization. Recommended defaults are:
+- **Jenkins Container Resources**: Define resource requests and limits for the Jenkins container (CPU, memory, or any resource Kubernetes takes, such as `ephemeral-storage`) to optimize performance and resource utilization. Recommended defaults are:
 - **CPU Requests**: 50m
 - **Memory Requests**: 256Mi
 - **CPU Limits**: 1

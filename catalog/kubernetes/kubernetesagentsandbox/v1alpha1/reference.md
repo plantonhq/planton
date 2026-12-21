@@ -16,11 +16,12 @@ the pod, keeps it running, suspends it on request and tears it down when the
 sandbox expires.
 
 100% fidelity with the upstream Sandbox custom resource
-(agents.x-k8s.io/v1beta1), pinned to agent-sandbox v1.0.7 -- the release
+(agents.x-k8s.io/v1beta1), pinned to agent-sandbox v1.0.15 -- the release
 KubernetesAgentSandboxController installs -- and held to its served
 definition by the mirror test. The upstream spec follows the Planton envelope
-directly: the pod template, the volume claim templates and `service` (the
-blueprint a SandboxTemplate shares), the lifecycle, and the operating mode.
+directly: the pod template, the volume claim templates and their retention,
+`service` and the failed-pod policy (the blueprint a SandboxTemplate
+shares), the lifecycle, and the operating mode.
 
 Declare a Sandbox for a sandbox that should exist as long as the declaration
 does: an always-on agent, a long-lived dev box, a service an agent hosts.
@@ -420,6 +421,9 @@ spec:
   shutdownTime: "2099-01-01T00:00:00Z"
   shutdownPolicy: Retain
   operatingMode: Running
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+  failedPodPolicy: Recreate
 ```
 
 ## Spec Fields
@@ -435,6 +439,8 @@ spec:
 | `spec.shutdownTime` | `string` |  |  |  |
 | `spec.shutdownPolicy` | `string` |  |  |  |
 | `spec.operatingMode` | `string` |  |  |  |
+| `spec.persistentVolumeClaimRetentionPolicy` | [`KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy`](../../../_docs/types/dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy.md) |  |  |  |
+| `spec.failedPodPolicy` | `string` |  |  |  |
 
 ## Field Details
 
@@ -473,7 +479,9 @@ Annotations on the Sandbox object itself (its metadata.annotations).
 The pod the sandbox runs: Kubernetes' full pod specification, and the
 labels and annotations the pod carries. The controller names the pod
 after the sandbox and recreates it if it is deleted while the sandbox is
-Running.
+Running. A change to the pod's labels and annotations reaches the running
+pod; any other change takes effect the next time the controller creates
+the pod (after it is deleted, or when a suspended sandbox resumes).
 
 Its fields are described once, on the [KubernetesAgentSandboxApiPodTemplate](../../../_docs/types/dev.planton.kubernetes.KubernetesAgentSandboxApiPodTemplate.md) page.
 
@@ -487,9 +495,9 @@ Volumes the sandbox owns. The controller creates one
 PersistentVolumeClaim per template, named `<template name>-<sandbox
 name>`, and the pod mounts it by the template's name (a volume with that
 name is added to the pod; mount it with a `volumeMounts` entry). The
-claims belong to the sandbox: they outlive its pod, so a suspended or
-restarted sandbox keeps its files, and they go when the sandbox is
-deleted.
+claims outlive the pod, so a suspended or restarted sandbox keeps its
+files; when the sandbox is deleted they go with it, unless
+`persistent_volume_claim_retention_policy` retains them. At most 128.
 
 Fixed once the sandbox exists: the API server refuses any change to this
 list (add, remove or edit), so changing a sandbox's volumes means
@@ -498,6 +506,7 @@ replacing the sandbox.
 Its fields are described once, on the [[]KubernetesAgentSandboxApiPersistentVolumeClaimTemplate](../../../_docs/types/dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplate.md) page.
 
 - rule: Each volume claim template needs a unique name: the pod mounts each claim by its template's name
+- rule: {"repeated":{"maxItems":"128"}}
 
 ### spec.service
 
@@ -541,10 +550,36 @@ for a bounded job.
 The state the sandbox should be in: "Running" keeps its pod running, and
 "Suspended" deletes the pod while keeping the Sandbox object, its claims
 (and so its files) and its Service, so a later "Running" brings it back
-where it left off. The Ready and Suspended conditions report what the
-controller has reached. Unset, the cluster writes "Running".
+where it left off. Resuming creates a new pod from the current
+`pod_template`, which mounts the same claims. The Ready and Suspended
+conditions report what the controller has reached. Unset, the cluster
+writes "Running".
 
 - rule: {"string":{"in":["Running","Suspended"]}}
+
+### spec.persistentVolumeClaimRetentionPolicy
+
+[`KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy`](../../../_docs/types/dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy.md)
+
+What happens to the claims `volume_claim_templates` created when the
+sandbox is deleted: deleted with it, or kept with their data. Unset, they
+are deleted with it.
+
+Its fields are described once, on the [KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy](../../../_docs/types/dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy.md) page.
+
+### spec.failedPodPolicy
+
+`string` · optional (explicit presence)
+
+What happens when the sandbox's pod fails (its phase becomes Failed):
+"Retain" leaves the failed pod in place and reports Finished=True, and
+"Recreate" deletes it so the controller starts a new one, keeping the
+sandbox's name and its claims. A pod that keeps failing is recreated with
+a growing wait (5 seconds, doubling up to 5 minutes, reset once a pod has
+run for 10 minutes), so a crash loop cannot flood the API server. Unset,
+the cluster writes "Retain".
+
+- rule: {"string":{"in":["Retain","Recreate"]}}
 
 ## Outputs
 

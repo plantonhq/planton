@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kuberneteskyverno.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -401,10 +400,10 @@ message KubernetesKyvernoAdmissionController {
   ];
 
   /**
-   * CPU and memory for the controller container. Empty = the chart
-   * defaults.
+   * Resources for the controller container (cpu, memory, and any other
+   * resource Kubernetes takes). Empty = the chart defaults.
    */
-  dev.planton.kubernetes.ContainerResources resources = 2;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 2;
 
   /**
    * Scheduling for the controller pods (node selector +
@@ -474,10 +473,10 @@ message KubernetesKyvernoOptionalController {
   ];
 
   /**
-   * CPU and memory for the controller container. Empty = the chart
-   * defaults.
+   * Resources for the controller container (cpu, memory, and any other
+   * resource Kubernetes takes). Empty = the chart defaults.
    */
-  dev.planton.kubernetes.ContainerResources resources = 3;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 3;
 
   /**
    * Scheduling for the controller pods (node selector +
@@ -498,7 +497,7 @@ message KubernetesKyvernoScheduling {
   /**
    * Tolerations for the controller pods.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 2;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
 }
 
 /**

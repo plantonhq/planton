@@ -276,7 +276,7 @@ type KubernetesSeaweedFsMaster struct {
 	VolumeSizeLimitMb *int32 `protobuf:"varint,3,opt,name=volume_size_limit_mb,json=volumeSizeLimitMb,proto3,oneof" json:"volume_size_limit_mb,omitempty"`
 	// *
 	// Container resources for master pods.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -332,7 +332,7 @@ func (x *KubernetesSeaweedFsMaster) GetVolumeSizeLimitMb() int32 {
 	return 0
 }
 
-func (x *KubernetesSeaweedFsMaster) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesSeaweedFsMaster) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -367,7 +367,7 @@ type KubernetesSeaweedFsVolume struct {
 	MinFreeSpacePercent *int32 `protobuf:"varint,5,opt,name=min_free_space_percent,json=minFreeSpacePercent,proto3,oneof" json:"min_free_space_percent,omitempty"`
 	// *
 	// Container resources for volume-server pods.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,6,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,6,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -437,7 +437,7 @@ func (x *KubernetesSeaweedFsVolume) GetMinFreeSpacePercent() int32 {
 	return 0
 }
 
-func (x *KubernetesSeaweedFsVolume) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesSeaweedFsVolume) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -474,7 +474,7 @@ type KubernetesSeaweedFsFiler struct {
 	ExtraEnvironmentVars map[string]string `protobuf:"bytes,4,rep,name=extra_environment_vars,json=extraEnvironmentVars,proto3" json:"extra_environment_vars,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Container resources for filer pods.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,5,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,5,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -537,7 +537,7 @@ func (x *KubernetesSeaweedFsFiler) GetExtraEnvironmentVars() map[string]string {
 	return nil
 }
 
-func (x *KubernetesSeaweedFsFiler) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesSeaweedFsFiler) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -759,7 +759,7 @@ type KubernetesSeaweedFsS3Dedicated struct {
 	Replicas *int32 `protobuf:"varint,1,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
 	// Container resources for gateway pods.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -801,7 +801,7 @@ func (x *KubernetesSeaweedFsS3Dedicated) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesSeaweedFsS3Dedicated) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesSeaweedFsS3Dedicated) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -828,7 +828,7 @@ type KubernetesSeaweedFsAdmin struct {
 	DataVolume *KubernetesSeaweedFsDataVolume `protobuf:"bytes,3,opt,name=data_volume,json=dataVolume,proto3" json:"data_volume,omitempty"`
 	// *
 	// Container resources for the console pod.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources     *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -884,7 +884,7 @@ func (x *KubernetesSeaweedFsAdmin) GetDataVolume() *KubernetesSeaweedFsDataVolum
 	return nil
 }
 
-func (x *KubernetesSeaweedFsAdmin) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesSeaweedFsAdmin) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1028,7 +1028,7 @@ var File_catalog_kubernetes_kubernetesseaweedfs_v1alpha1_spec_proto protoreflect
 
 const file_catalog_kubernetes_kubernetesseaweedfs_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	":catalog/kubernetes/kubernetesseaweedfs/v1alpha1/spec.proto\x123dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xe9\b\n" +
+	":catalog/kubernetes/kubernetesseaweedfs/v1alpha1/spec.proto\x123dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xe9\b\n" +
 	"\x17KubernetesSeaweedFsSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
@@ -1046,15 +1046,15 @@ const file_catalog_kubernetes_kubernetesseaweedfs_v1alpha1_spec_proto_rawDesc = 
 	"\x05image\x18\v \x01(\v2M.dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsImageR\x05image\x12\x1f\n" +
 	"\vhelm_values\x18\f \x01(\tR\n" +
 	"helmValuesB\x10\n" +
-	"\x0e_chart_version\"\xf6\x02\n" +
+	"\x0e_chart_version\"\x8b\x03\n" +
 	"\x19KubernetesSeaweedFsMaster\x12-\n" +
 	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12s\n" +
 	"\vdata_volume\x18\x02 \x01(\v2R.dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsDataVolumeR\n" +
 	"dataVolume\x12E\n" +
-	"\x14volume_size_limit_mb\x18\x03 \x01(\x05B\x0f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x041000H\x01R\x11volumeSizeLimitMb\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x04 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\v\n" +
+	"\x14volume_size_limit_mb\x18\x03 \x01(\x05B\x0f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x041000H\x01R\x11volumeSizeLimitMb\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x04 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\v\n" +
 	"\t_replicasB\x17\n" +
-	"\x15_volume_size_limit_mb\"\xff\x04\n" +
+	"\x15_volume_size_limit_mb\"\x94\x05\n" +
 	"\x19KubernetesSeaweedFsVolume\x12-\n" +
 	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12s\n" +
 	"\vdata_volume\x18\x02 \x01(\v2R.dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsDataVolumeR\n" +
@@ -1064,17 +1064,17 @@ const file_catalog_kubernetes_kubernetesseaweedfs_v1alpha1_spec_proto_rawDesc = 
 	"\n" +
 	"index_mode\x18\x04 \x01(\tB\xb7\x01\xbaH\xb3\x01\xba\x01\xaf\x01\n" +
 	"\x1bspec.volume.index_mode_enum\x12Bindex_mode must be memory, leveldb, leveldbMedium, or leveldbLarge\x1aLthis == '' || this in ['memory', 'leveldb', 'leveldbMedium', 'leveldbLarge']R\tindexMode\x12H\n" +
-	"\x16min_free_space_percent\x18\x05 \x01(\x05B\x0e\xbaH\x06\x1a\x04\x18d(\x00\x8a\xa6\x1d\x011H\x01R\x13minFreeSpacePercent\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x06 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\v\n" +
+	"\x16min_free_space_percent\x18\x05 \x01(\x05B\x0e\xbaH\x06\x1a\x04\x18d(\x00\x8a\xa6\x1d\x011H\x01R\x13minFreeSpacePercent\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x06 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\v\n" +
 	"\t_replicasB\x19\n" +
-	"\x17_min_free_space_percent\"\xae\x04\n" +
+	"\x17_min_free_space_percent\"\xc3\x04\n" +
 	"\x18KubernetesSeaweedFsFiler\x12-\n" +
 	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12s\n" +
 	"\vdata_volume\x18\x02 \x01(\v2R.dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsDataVolumeR\n" +
 	"dataVolume\x12.\n" +
 	"\x13encrypt_volume_data\x18\x03 \x01(\bR\x11encryptVolumeData\x12\x9d\x01\n" +
-	"\x16extra_environment_vars\x18\x04 \x03(\v2g.dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsFiler.ExtraEnvironmentVarsEntryR\x14extraEnvironmentVars\x12H\n" +
-	"\tresources\x18\x05 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x1aG\n" +
+	"\x16extra_environment_vars\x18\x04 \x03(\v2g.dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsFiler.ExtraEnvironmentVarsEntryR\x14extraEnvironmentVars\x12]\n" +
+	"\tresources\x18\x05 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x1aG\n" +
 	"\x19ExtraEnvironmentVarsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\v\n" +
@@ -1101,17 +1101,17 @@ const file_catalog_kubernetes_kubernetesseaweedfs_v1alpha1_spec_proto_rawDesc = 
 	"objectLock\x12\x1e\n" +
 	"\n" +
 	"versioning\x18\x05 \x01(\bR\n" +
-	"versioning\"\xa6\x01\n" +
+	"versioning\"\xbb\x01\n" +
 	"\x1eKubernetesSeaweedFsS3Dedicated\x12-\n" +
-	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\v\n" +
-	"\t_replicas\"\xf1\x02\n" +
+	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresourcesB\v\n" +
+	"\t_replicas\"\x86\x03\n" +
 	"\x18KubernetesSeaweedFsAdmin\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12|\n" +
 	"\x14existing_auth_secret\x18\x02 \x01(\tBJ\xaa\xa6\x1dFName of an existing Kubernetes Secret (reference), not secret materialR\x12existingAuthSecret\x12s\n" +
 	"\vdata_volume\x18\x03 \x01(\v2R.dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsDataVolumeR\n" +
-	"dataVolume\x12H\n" +
-	"\tresources\x18\x04 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\"\xf6\x02\n" +
+	"dataVolume\x12]\n" +
+	"\tresources\x18\x04 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\"\xf6\x02\n" +
 	"\x1dKubernetesSeaweedFsDataVolume\x12\xce\x01\n" +
 	"\x04size\x18\x01 \x01(\tB\xb9\x01\xbaH\xb5\x01\xba\x01\xb1\x01\n" +
 	"\x1espec.data_volume.size_quantity\x129size must be a Kubernetes quantity like '30Gi' or '500Mi'\x1aTthis == '' || this.matches('^[0-9]+(\\\\.[0-9]+)?(Ei|Pi|Ti|Gi|Mi|Ki|E|P|T|G|M|k|m)?$')R\x04size\x12\x83\x01\n" +
@@ -1138,19 +1138,19 @@ func file_catalog_kubernetes_kubernetesseaweedfs_v1alpha1_spec_proto_rawDescGZIP
 
 var file_catalog_kubernetes_kubernetesseaweedfs_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_catalog_kubernetes_kubernetesseaweedfs_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesSeaweedFsSpec)(nil),        // 0: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsSpec
-	(*KubernetesSeaweedFsMaster)(nil),      // 1: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsMaster
-	(*KubernetesSeaweedFsVolume)(nil),      // 2: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsVolume
-	(*KubernetesSeaweedFsFiler)(nil),       // 3: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsFiler
-	(*KubernetesSeaweedFsS3)(nil),          // 4: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsS3
-	(*KubernetesSeaweedFsS3Bucket)(nil),    // 5: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsS3Bucket
-	(*KubernetesSeaweedFsS3Dedicated)(nil), // 6: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsS3Dedicated
-	(*KubernetesSeaweedFsAdmin)(nil),       // 7: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsAdmin
-	(*KubernetesSeaweedFsDataVolume)(nil),  // 8: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsDataVolume
-	(*KubernetesSeaweedFsImage)(nil),       // 9: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsImage
-	nil,                                    // 10: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsFiler.ExtraEnvironmentVarsEntry
-	(*v1.StringValueOrRef)(nil),            // 11: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),  // 12: dev.planton.kubernetes.ContainerResources
+	(*KubernetesSeaweedFsSpec)(nil),                            // 0: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsSpec
+	(*KubernetesSeaweedFsMaster)(nil),                          // 1: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsMaster
+	(*KubernetesSeaweedFsVolume)(nil),                          // 2: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsVolume
+	(*KubernetesSeaweedFsFiler)(nil),                           // 3: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsFiler
+	(*KubernetesSeaweedFsS3)(nil),                              // 4: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsS3
+	(*KubernetesSeaweedFsS3Bucket)(nil),                        // 5: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsS3Bucket
+	(*KubernetesSeaweedFsS3Dedicated)(nil),                     // 6: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsS3Dedicated
+	(*KubernetesSeaweedFsAdmin)(nil),                           // 7: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsAdmin
+	(*KubernetesSeaweedFsDataVolume)(nil),                      // 8: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsDataVolume
+	(*KubernetesSeaweedFsImage)(nil),                           // 9: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsImage
+	nil,                                                        // 10: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsFiler.ExtraEnvironmentVarsEntry
+	(*v1.StringValueOrRef)(nil),                                // 11: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 12: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 }
 var file_catalog_kubernetes_kubernetesseaweedfs_v1alpha1_spec_proto_depIdxs = []int32{
 	11, // 0: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -1161,17 +1161,17 @@ var file_catalog_kubernetes_kubernetesseaweedfs_v1alpha1_spec_proto_depIdxs = []
 	7,  // 5: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsSpec.admin:type_name -> dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsAdmin
 	9,  // 6: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsSpec.image:type_name -> dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsImage
 	8,  // 7: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsMaster.data_volume:type_name -> dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsDataVolume
-	12, // 8: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsMaster.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	12, // 8: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsMaster.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	8,  // 9: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsVolume.data_volume:type_name -> dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsDataVolume
-	12, // 10: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsVolume.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	12, // 10: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsVolume.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	8,  // 11: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsFiler.data_volume:type_name -> dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsDataVolume
 	10, // 12: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsFiler.extra_environment_vars:type_name -> dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsFiler.ExtraEnvironmentVarsEntry
-	12, // 13: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsFiler.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	12, // 13: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsFiler.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	5,  // 14: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsS3.buckets:type_name -> dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsS3Bucket
 	6,  // 15: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsS3.dedicated:type_name -> dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsS3Dedicated
-	12, // 16: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsS3Dedicated.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	12, // 16: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsS3Dedicated.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	8,  // 17: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsAdmin.data_volume:type_name -> dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsDataVolume
-	12, // 18: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsAdmin.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	12, // 18: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsAdmin.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	11, // 19: dev.planton.kubernetes.kubernetesseaweedfs.v1alpha1.KubernetesSeaweedFsDataVolume.storage_class:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	20, // [20:20] is the sub-list for method output_type
 	20, // [20:20] is the sub-list for method input_type

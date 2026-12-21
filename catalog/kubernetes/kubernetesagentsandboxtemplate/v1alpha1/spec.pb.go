@@ -34,12 +34,13 @@ const (
 // from it runs its pod.
 //
 // 100% fidelity with the upstream SandboxTemplate custom resource
-// (extensions.agents.x-k8s.io/v1beta1), pinned to agent-sandbox v1.0.7 -- the
+// (extensions.agents.x-k8s.io/v1beta1), pinned to agent-sandbox v1.0.15 -- the
 // release KubernetesAgentSandboxController installs -- and held to its served
 // definition by the mirror test. The upstream spec follows the Planton envelope
 // directly: the blueprint a Sandbox shares (the pod template, the volume claim
-// templates, `service`), the network policy and how it is managed, and the two
-// policies that govern claims.
+// templates and their retention, `service`, the failed-pod policy), the
+// network policy and how it is managed, and the two policies that govern
+// claims.
 //
 // A template is the node a platform team owns and hardens once: the runtime
 // class that isolates every sandbox, the security context, the egress fence,
@@ -63,14 +64,17 @@ type KubernetesAgentSandboxTemplateSpec struct {
 	// metadata.annotations).
 	Annotations map[string]string `protobuf:"bytes,3,rep,name=annotations,proto3" json:"annotations,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// The pod every sandbox from this template runs: Kubernetes' full pod
-	// specification, and the labels and annotations the pod carries. A warm
-	// pool rolls its members to a changed template according to its update
-	// strategy.
+	// specification, and the labels and annotations the pod carries. A change
+	// never edits an existing sandbox's pod spec: a warm pool rolls its
+	// unclaimed members to it according to its update strategy ("Recreate"
+	// replaces them, and also applies a change to the pod's labels and
+	// annotations to them in place), and claimed sandboxes are never touched.
 	PodTemplate *kubernetes.KubernetesAgentSandboxApiPodTemplate `protobuf:"bytes,4,opt,name=pod_template,json=podTemplate,proto3" json:"pod_template,omitempty"`
 	// Volumes every sandbox from this template owns: one PersistentVolumeClaim
 	// per template, named `<template name>-<sandbox name>`, mounted by the
 	// template's name and kept for the sandbox's life (suspended included).
 	// Whether a claim may add or replace them is `volume_claim_templates_policy`.
+	// At most 128.
 	VolumeClaimTemplates []*kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplate `protobuf:"bytes,5,rep,name=volume_claim_templates,json=volumeClaimTemplates,proto3" json:"volume_claim_templates,omitempty"`
 	// Whether each sandbox from this template gets a headless Service named
 	// after it (the stable DNS name `<sandbox>.<namespace>.svc`). True creates
@@ -115,8 +119,24 @@ type KubernetesAgentSandboxTemplateSpec struct {
 	// template's own by name. Like environment variables, a claim that sets
 	// any starts a cold sandbox. Unset, the cluster writes "Disallowed".
 	VolumeClaimTemplatesPolicy *string `protobuf:"bytes,10,opt,name=volume_claim_templates_policy,json=volumeClaimTemplatesPolicy,proto3,oneof" json:"volume_claim_templates_policy,omitempty"`
-	unknownFields              protoimpl.UnknownFields
-	sizeCache                  protoimpl.SizeCache
+	// What happens to a sandbox's claims (from `volume_claim_templates`) when
+	// the sandbox is deleted: deleted with it, or kept with their data. A warm
+	// pool's members carry no policy while they wait, so the claims of a member
+	// the pool removes before any claim takes it are deleted. A member a
+	// SandboxClaim takes gets this policy at handover ("Retain" if the template
+	// cannot be read then); a later change here never reaches a claimed
+	// sandbox. Unset, the claims are deleted with their sandbox.
+	PersistentVolumeClaimRetentionPolicy *kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy `protobuf:"bytes,11,opt,name=persistent_volume_claim_retention_policy,json=persistentVolumeClaimRetentionPolicy,proto3" json:"persistent_volume_claim_retention_policy,omitempty"`
+	// What happens when a sandbox's pod fails (its phase becomes Failed):
+	// "Retain" leaves the failed pod in place and reports Finished=True, and
+	// "Recreate" deletes it so the controller starts a new one, keeping the
+	// sandbox's name and its claims. A pod that keeps failing is recreated with
+	// a growing wait (5 seconds, doubling up to 5 minutes, reset once a pod has
+	// run for 10 minutes), so a crash loop cannot flood the API server. Unset,
+	// the cluster writes "Retain".
+	FailedPodPolicy *string `protobuf:"bytes,12,opt,name=failed_pod_policy,json=failedPodPolicy,proto3,oneof" json:"failed_pod_policy,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *KubernetesAgentSandboxTemplateSpec) Reset() {
@@ -219,6 +239,20 @@ func (x *KubernetesAgentSandboxTemplateSpec) GetVolumeClaimTemplatesPolicy() str
 	return ""
 }
 
+func (x *KubernetesAgentSandboxTemplateSpec) GetPersistentVolumeClaimRetentionPolicy() *kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy {
+	if x != nil {
+		return x.PersistentVolumeClaimRetentionPolicy
+	}
+	return nil
+}
+
+func (x *KubernetesAgentSandboxTemplateSpec) GetFailedPodPolicy() string {
+	if x != nil && x.FailedPodPolicy != nil {
+		return *x.FailedPodPolicy
+	}
+	return ""
+}
+
 // KubernetesAgentSandboxTemplateNetworkPolicy is the network fence of a
 // template's sandboxes: the ingress and egress rules of the shared
 // NetworkPolicy. Faithful to upstream NetworkPolicySpec (agent-sandbox's
@@ -289,14 +323,14 @@ var File_catalog_kubernetes_kubernetesagentsandboxtemplate_v1alpha1_spec_proto p
 
 const file_catalog_kubernetes_kubernetesagentsandboxtemplate_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Ecatalog/kubernetes/kubernetesagentsandboxtemplate/v1alpha1/spec.proto\x12>dev.planton.kubernetes.kubernetesagentsandboxtemplate.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a*catalog/kubernetes/agent_sandbox_api.proto\x1a*catalog/kubernetes/networking_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xf1\r\n" +
+	"Ecatalog/kubernetes/kubernetesagentsandboxtemplate/v1alpha1/spec.proto\x12>dev.planton.kubernetes.kubernetesagentsandboxtemplate.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a*catalog/kubernetes/agent_sandbox_api.proto\x1a*catalog/kubernetes/networking_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x87\x10\n" +
 	"\"KubernetesAgentSandboxTemplateSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12\xcc\x02\n" +
 	"\x06labels\x18\x02 \x03(\v2n.dev.planton.kubernetes.kubernetesagentsandboxtemplate.v1alpha1.KubernetesAgentSandboxTemplateSpec.LabelsEntryB\xc3\x01\xbaH\xbb\x01\x9a\x01\xb7\x01\"{ry\x10\x01\x18\xbd\x022r^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$*8r6\x18?22^([A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?)?$ئ\x1d\x01R\x06labels\x12\x9b\x01\n" +
 	"\vannotations\x18\x03 \x03(\v2s.dev.planton.kubernetes.kubernetesagentsandboxtemplate.v1alpha1.KubernetesAgentSandboxTemplateSpec.AnnotationsEntryB\x04ئ\x1d\x02R\vannotations\x12g\n" +
-	"\fpod_template\x18\x04 \x01(\v2<.dev.planton.kubernetes.KubernetesAgentSandboxApiPodTemplateB\x06\xbaH\x03\xc8\x01\x01R\vpodTemplate\x12\xbd\x02\n" +
-	"\x16volume_claim_templates\x18\x05 \x03(\v2N.dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplateB\xb6\x01\xbaH\xb2\x01\xba\x01\xae\x01\n" +
-	"#volume_claim_templates.unique_names\x12`Each volume claim template needs a unique name: the pod mounts each claim by its template's name\x1a%this.map(t, t.metadata.name).unique()R\x14volumeClaimTemplates\x12\x1d\n" +
+	"\fpod_template\x18\x04 \x01(\v2<.dev.planton.kubernetes.KubernetesAgentSandboxApiPodTemplateB\x06\xbaH\x03\xc8\x01\x01R\vpodTemplate\x12\xc3\x02\n" +
+	"\x16volume_claim_templates\x18\x05 \x03(\v2N.dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplateB\xbc\x01\xbaH\xb8\x01\xba\x01\xae\x01\n" +
+	"#volume_claim_templates.unique_names\x12`Each volume claim template needs a unique name: the pod mounts each claim by its template's name\x1a%this.map(t, t.metadata.name).unique()\x92\x01\x03\x10\x80\x01R\x14volumeClaimTemplates\x12\x1d\n" +
 	"\aservice\x18\x06 \x01(\bH\x00R\aservice\x88\x01\x01\x12\x92\x01\n" +
 	"\x0enetwork_policy\x18\a \x01(\v2k.dev.planton.kubernetes.kubernetesagentsandboxtemplate.v1alpha1.KubernetesAgentSandboxTemplateNetworkPolicyR\rnetworkPolicy\x12Z\n" +
 	"\x19network_policy_management\x18\b \x01(\tB\x19\xbaH\x16r\x14R\aManagedR\tUnmanagedH\x01R\x17networkPolicyManagement\x88\x01\x01\x12e\n" +
@@ -304,7 +338,9 @@ const file_catalog_kubernetes_kubernetesagentsandboxtemplate_v1alpha1_spec_proto
 	"DisallowedR\aAllowedR\tOverridesH\x02R\x16envVarsInjectionPolicy\x88\x01\x01\x12m\n" +
 	"\x1dvolume_claim_templates_policy\x18\n" +
 	" \x01(\tB%\xbaH\"r R\n" +
-	"DisallowedR\aAllowedR\tOverridesH\x03R\x1avolumeClaimTemplatesPolicy\x88\x01\x01\x1a9\n" +
+	"DisallowedR\aAllowedR\tOverridesH\x03R\x1avolumeClaimTemplatesPolicy\x88\x01\x01\x12\xad\x01\n" +
+	"(persistent_volume_claim_retention_policy\x18\v \x01(\v2U.dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicyR$persistentVolumeClaimRetentionPolicy\x12H\n" +
+	"\x11failed_pod_policy\x18\f \x01(\tB\x17\xbaH\x14r\x12R\x06RetainR\bRecreateH\x04R\x0ffailedPodPolicy\x88\x01\x01\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a>\n" +
@@ -315,7 +351,8 @@ const file_catalog_kubernetes_kubernetesagentsandboxtemplate_v1alpha1_spec_proto
 	"\b_serviceB\x1c\n" +
 	"\x1a_network_policy_managementB\x1c\n" +
 	"\x1a_env_vars_injection_policyB \n" +
-	"\x1e_volume_claim_templates_policy\"\xf4\x01\n" +
+	"\x1e_volume_claim_templates_policyB\x14\n" +
+	"\x12_failed_pod_policy\"\xf4\x01\n" +
 	"+KubernetesAgentSandboxTemplateNetworkPolicy\x12c\n" +
 	"\aingress\x18\x01 \x03(\v2I.dev.planton.kubernetes.KubernetesNetworkingV1ApiNetworkPolicyIngressRuleR\aingress\x12`\n" +
 	"\x06egress\x18\x02 \x03(\v2H.dev.planton.kubernetes.KubernetesNetworkingV1ApiNetworkPolicyEgressRuleR\x06egressB\xec\x03\n" +
@@ -340,10 +377,11 @@ var file_catalog_kubernetes_kubernetesagentsandboxtemplate_v1alpha1_spec_proto_g
 	nil,                         // 2: dev.planton.kubernetes.kubernetesagentsandboxtemplate.v1alpha1.KubernetesAgentSandboxTemplateSpec.LabelsEntry
 	nil,                         // 3: dev.planton.kubernetes.kubernetesagentsandboxtemplate.v1alpha1.KubernetesAgentSandboxTemplateSpec.AnnotationsEntry
 	(*v1.StringValueOrRef)(nil), // 4: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.KubernetesAgentSandboxApiPodTemplate)(nil),                   // 5: dev.planton.kubernetes.KubernetesAgentSandboxApiPodTemplate
-	(*kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplate)(nil), // 6: dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplate
-	(*kubernetes.KubernetesNetworkingV1ApiNetworkPolicyIngressRule)(nil),      // 7: dev.planton.kubernetes.KubernetesNetworkingV1ApiNetworkPolicyIngressRule
-	(*kubernetes.KubernetesNetworkingV1ApiNetworkPolicyEgressRule)(nil),       // 8: dev.planton.kubernetes.KubernetesNetworkingV1ApiNetworkPolicyEgressRule
+	(*kubernetes.KubernetesAgentSandboxApiPodTemplate)(nil),                          // 5: dev.planton.kubernetes.KubernetesAgentSandboxApiPodTemplate
+	(*kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplate)(nil),        // 6: dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplate
+	(*kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy)(nil), // 7: dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy
+	(*kubernetes.KubernetesNetworkingV1ApiNetworkPolicyIngressRule)(nil),             // 8: dev.planton.kubernetes.KubernetesNetworkingV1ApiNetworkPolicyIngressRule
+	(*kubernetes.KubernetesNetworkingV1ApiNetworkPolicyEgressRule)(nil),              // 9: dev.planton.kubernetes.KubernetesNetworkingV1ApiNetworkPolicyEgressRule
 }
 var file_catalog_kubernetes_kubernetesagentsandboxtemplate_v1alpha1_spec_proto_depIdxs = []int32{
 	4, // 0: dev.planton.kubernetes.kubernetesagentsandboxtemplate.v1alpha1.KubernetesAgentSandboxTemplateSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -352,13 +390,14 @@ var file_catalog_kubernetes_kubernetesagentsandboxtemplate_v1alpha1_spec_proto_d
 	5, // 3: dev.planton.kubernetes.kubernetesagentsandboxtemplate.v1alpha1.KubernetesAgentSandboxTemplateSpec.pod_template:type_name -> dev.planton.kubernetes.KubernetesAgentSandboxApiPodTemplate
 	6, // 4: dev.planton.kubernetes.kubernetesagentsandboxtemplate.v1alpha1.KubernetesAgentSandboxTemplateSpec.volume_claim_templates:type_name -> dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplate
 	1, // 5: dev.planton.kubernetes.kubernetesagentsandboxtemplate.v1alpha1.KubernetesAgentSandboxTemplateSpec.network_policy:type_name -> dev.planton.kubernetes.kubernetesagentsandboxtemplate.v1alpha1.KubernetesAgentSandboxTemplateNetworkPolicy
-	7, // 6: dev.planton.kubernetes.kubernetesagentsandboxtemplate.v1alpha1.KubernetesAgentSandboxTemplateNetworkPolicy.ingress:type_name -> dev.planton.kubernetes.KubernetesNetworkingV1ApiNetworkPolicyIngressRule
-	8, // 7: dev.planton.kubernetes.kubernetesagentsandboxtemplate.v1alpha1.KubernetesAgentSandboxTemplateNetworkPolicy.egress:type_name -> dev.planton.kubernetes.KubernetesNetworkingV1ApiNetworkPolicyEgressRule
-	8, // [8:8] is the sub-list for method output_type
-	8, // [8:8] is the sub-list for method input_type
-	8, // [8:8] is the sub-list for extension type_name
-	8, // [8:8] is the sub-list for extension extendee
-	0, // [0:8] is the sub-list for field type_name
+	7, // 6: dev.planton.kubernetes.kubernetesagentsandboxtemplate.v1alpha1.KubernetesAgentSandboxTemplateSpec.persistent_volume_claim_retention_policy:type_name -> dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimRetentionPolicy
+	8, // 7: dev.planton.kubernetes.kubernetesagentsandboxtemplate.v1alpha1.KubernetesAgentSandboxTemplateNetworkPolicy.ingress:type_name -> dev.planton.kubernetes.KubernetesNetworkingV1ApiNetworkPolicyIngressRule
+	9, // 8: dev.planton.kubernetes.kubernetesagentsandboxtemplate.v1alpha1.KubernetesAgentSandboxTemplateNetworkPolicy.egress:type_name -> dev.planton.kubernetes.KubernetesNetworkingV1ApiNetworkPolicyEgressRule
+	9, // [9:9] is the sub-list for method output_type
+	9, // [9:9] is the sub-list for method input_type
+	9, // [9:9] is the sub-list for extension type_name
+	9, // [9:9] is the sub-list for extension extendee
+	0, // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_catalog_kubernetes_kubernetesagentsandboxtemplate_v1alpha1_spec_proto_init() }

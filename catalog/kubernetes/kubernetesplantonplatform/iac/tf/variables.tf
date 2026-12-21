@@ -32,14 +32,12 @@ variable "spec" {
     database = optional(object({
       postgresql = optional(object({
         resources = optional(object({
-          requests = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
-          limits = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
+          limits   = optional(map(string))
+          requests = optional(map(string))
+          claims = optional(list(object({
+            name    = string
+            request = optional(string)
+          })))
         }))
         replicas           = optional(number)
         storage_size       = optional(string, "")
@@ -120,14 +118,12 @@ variable "spec" {
       }))
       redis = optional(object({
         resources = optional(object({
-          requests = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
-          limits = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
+          limits   = optional(map(string))
+          requests = optional(map(string))
+          claims = optional(list(object({
+            name    = string
+            request = optional(string)
+          })))
         }))
         max_memory         = optional(string, "")
         storage_size       = optional(string, "")
@@ -158,27 +154,23 @@ variable "spec" {
     }))
     gateway = optional(object({
       resources = optional(object({
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       local_port = optional(number)
     }))
     identity = optional(object({
       resources = optional(object({
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       realm       = optional(string)
       admin_email = optional(string, "")
@@ -202,14 +194,12 @@ variable "spec" {
     }))
     runner = optional(object({
       resources = optional(object({
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       enabled                       = optional(bool)
       storage_size                  = optional(string, "")
@@ -226,11 +216,11 @@ variable "spec" {
       scheduling = optional(object({
         node_selector = optional(map(string), {})
         tolerations = optional(list(object({
-          key                = optional(string, "")
-          operator           = optional(string, "")
-          value              = optional(string, "")
-          effect             = optional(string, "")
-          toleration_seconds = optional(number)
+          key               = optional(string)
+          operator          = optional(string)
+          value             = optional(string)
+          effect            = optional(string)
+          tolerationSeconds = optional(number)
         })), [])
       }))
       allow_privileged_steps = optional(bool, false)
@@ -305,14 +295,12 @@ variable "spec" {
     }))
     vault = optional(object({
       resources = optional(object({
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       enabled = optional(bool)
       # Exactly one seal arm (the spec's CEL holds it). The GCP arm's
@@ -354,14 +342,12 @@ variable "spec" {
     components = optional(object({
       graph = optional(object({
         resources = optional(object({
-          requests = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
-          limits = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
+          limits   = optional(map(string))
+          requests = optional(map(string))
+          claims = optional(list(object({
+            name    = string
+            request = optional(string)
+          })))
         }))
         enabled            = optional(bool, false)
         storage_size       = optional(string, "")
@@ -371,63 +357,53 @@ variable "spec" {
     temporal = optional(object({
       frontend = optional(object({
         resources = optional(object({
-          requests = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
-          limits = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
+          limits   = optional(map(string))
+          requests = optional(map(string))
+          claims = optional(list(object({
+            name    = string
+            request = optional(string)
+          })))
         }))
       }))
       history = optional(object({
         resources = optional(object({
-          requests = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
-          limits = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
+          limits   = optional(map(string))
+          requests = optional(map(string))
+          claims = optional(list(object({
+            name    = string
+            request = optional(string)
+          })))
         }))
       }))
       matching = optional(object({
         resources = optional(object({
-          requests = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
-          limits = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
+          limits   = optional(map(string))
+          requests = optional(map(string))
+          claims = optional(list(object({
+            name    = string
+            request = optional(string)
+          })))
         }))
       }))
       worker = optional(object({
         resources = optional(object({
-          requests = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
-          limits = optional(object({
-            cpu    = optional(string, "")
-            memory = optional(string, "")
-          }))
+          limits   = optional(map(string))
+          requests = optional(map(string))
+          claims = optional(list(object({
+            name    = string
+            request = optional(string)
+          })))
         }))
       }))
     }))
     openfga = optional(object({
       resources = optional(object({
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
     }))
     prerequisites = optional(object({
@@ -437,14 +413,12 @@ variable "spec" {
     }))
     control_plane = optional(object({
       resources = optional(object({
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       image = optional(object({
         repository = optional(string, "")
@@ -462,14 +436,12 @@ variable "spec" {
     }))
     console = optional(object({
       resources = optional(object({
-        requests = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
-        limits = optional(object({
-          cpu    = optional(string, "")
-          memory = optional(string, "")
-        }))
+        limits   = optional(map(string))
+        requests = optional(map(string))
+        claims = optional(list(object({
+          name    = string
+          request = optional(string)
+        })))
       }))
       image = optional(object({
         repository = optional(string, "")

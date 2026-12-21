@@ -744,9 +744,9 @@ type KubernetesKyvernoAdmissionController struct {
 	// high-availability matters to you, not functionally.
 	Replicas *int32 `protobuf:"varint,1,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// CPU and memory for the controller container. Empty = the chart
-	// defaults.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resources for the controller container (cpu, memory, and any other
+	// resource Kubernetes takes). Empty = the chart defaults.
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Scheduling for the controller pods (node selector +
 	// tolerations; affinity and spread ride `helm_values`).
@@ -797,7 +797,7 @@ func (x *KubernetesKyvernoAdmissionController) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesKyvernoAdmissionController) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesKyvernoAdmissionController) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -903,9 +903,9 @@ type KubernetesKyvernoOptionalController struct {
 	// rejects 0 — disable with `enabled: false` instead).
 	Replicas *int32 `protobuf:"varint,2,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// CPU and memory for the controller container. Empty = the chart
-	// defaults.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resources for the controller container (cpu, memory, and any other
+	// resource Kubernetes takes). Empty = the chart defaults.
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Scheduling for the controller pods (node selector +
 	// tolerations; affinity and spread ride `helm_values`).
@@ -958,7 +958,7 @@ func (x *KubernetesKyvernoOptionalController) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesKyvernoOptionalController) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesKyvernoOptionalController) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -981,7 +981,7 @@ type KubernetesKyvernoScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the controller pods.
-	Tolerations   []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations   []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1023,7 +1023,7 @@ func (x *KubernetesKyvernoScheduling) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesKyvernoScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesKyvernoScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -1199,7 +1199,7 @@ var File_catalog_kubernetes_kuberneteskyverno_v1alpha1_spec_proto protoreflect.F
 
 const file_catalog_kubernetes_kuberneteskyverno_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"8catalog/kubernetes/kuberneteskyverno/v1alpha1/spec.proto\x121dev.planton.kubernetes.kuberneteskyverno.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xdb\f\n" +
+	"8catalog/kubernetes/kuberneteskyverno/v1alpha1/spec.proto\x121dev.planton.kubernetes.kuberneteskyverno.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xdb\f\n" +
 	"\x15KubernetesKyvernoSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x123\n" +
@@ -1261,10 +1261,10 @@ const file_catalog_kubernetes_kuberneteskyverno_v1alpha1_spec_proto_rawDesc = ""
 	"\n" +
 	"\b_enabledB\n" +
 	"\n" +
-	"\b_workers\"\x87\x03\n" +
+	"\b_workers\"\x9c\x03\n" +
 	"$KubernetesKyvernoAdmissionController\x12-\n" +
-	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12n\n" +
+	"\breplicas\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x02 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12n\n" +
 	"\n" +
 	"scheduling\x18\x03 \x01(\v2N.dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoSchedulingR\n" +
 	"scheduling\x12i\n" +
@@ -1276,20 +1276,20 @@ const file_catalog_kubernetes_kuberneteskyverno_v1alpha1_spec_proto_rawDesc = ""
 	"\xbaH\a\xc8\x01\x01\x1a\x02(\x01R\vmaxReplicas\x12_\n" +
 	"!target_cpu_utilization_percentage\x18\x03 \x01(\x05B\x0f\xbaH\x06\x1a\x04\x18d(\x01\x8a\xa6\x1d\x0280H\x01R\x1etargetCpuUtilizationPercentage\x88\x01\x01B\x0f\n" +
 	"\r_min_replicasB$\n" +
-	"\"_target_cpu_utilization_percentage\"\xd0\x02\n" +
+	"\"_target_cpu_utilization_percentage\"\xe5\x02\n" +
 	"#KubernetesKyvernoOptionalController\x12'\n" +
 	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12-\n" +
-	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x03 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12n\n" +
+	"\breplicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\x03 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12n\n" +
 	"\n" +
 	"scheduling\x18\x04 \x01(\v2N.dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoSchedulingR\n" +
 	"schedulingB\n" +
 	"\n" +
 	"\b_enabledB\v\n" +
-	"\t_replicas\"\xb4\x02\n" +
+	"\t_replicas\"\xbf\x02\n" +
 	"\x1bKubernetesKyvernoScheduling\x12\x85\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2`.dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x1a?\n" +
+	"\rnode_selector\x18\x01 \x03(\v2`.dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x9f\x01\n" +
@@ -1319,22 +1319,22 @@ func file_catalog_kubernetes_kuberneteskyverno_v1alpha1_spec_proto_rawDescGZIP()
 
 var file_catalog_kubernetes_kuberneteskyverno_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_catalog_kubernetes_kuberneteskyverno_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesKyvernoSpec)(nil),                    // 0: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoSpec
-	(*KubernetesKyvernoCrds)(nil),                    // 1: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoCrds
-	(*KubernetesKyvernoConfig)(nil),                  // 2: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoConfig
-	(*KubernetesKyvernoFeatures)(nil),                // 3: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoFeatures
-	(*KubernetesKyvernoBackgroundScan)(nil),          // 4: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoBackgroundScan
-	(*KubernetesKyvernoAdmissionController)(nil),     // 5: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoAdmissionController
-	(*KubernetesKyvernoHpa)(nil),                     // 6: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoHpa
-	(*KubernetesKyvernoOptionalController)(nil),      // 7: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoOptionalController
-	(*KubernetesKyvernoScheduling)(nil),              // 8: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoScheduling
-	(*KubernetesKyvernoCertificates)(nil),            // 9: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoCertificates
-	(*KubernetesKyvernoCertManagerCertificates)(nil), // 10: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoCertManagerCertificates
-	(*KubernetesKyvernoMetrics)(nil),                 // 11: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoMetrics
-	nil,                                              // 12: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),                      // 13: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),            // 14: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),            // 15: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesKyvernoSpec)(nil),                              // 0: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoSpec
+	(*KubernetesKyvernoCrds)(nil),                              // 1: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoCrds
+	(*KubernetesKyvernoConfig)(nil),                            // 2: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoConfig
+	(*KubernetesKyvernoFeatures)(nil),                          // 3: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoFeatures
+	(*KubernetesKyvernoBackgroundScan)(nil),                    // 4: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoBackgroundScan
+	(*KubernetesKyvernoAdmissionController)(nil),               // 5: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoAdmissionController
+	(*KubernetesKyvernoHpa)(nil),                               // 6: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoHpa
+	(*KubernetesKyvernoOptionalController)(nil),                // 7: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoOptionalController
+	(*KubernetesKyvernoScheduling)(nil),                        // 8: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoScheduling
+	(*KubernetesKyvernoCertificates)(nil),                      // 9: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoCertificates
+	(*KubernetesKyvernoCertManagerCertificates)(nil),           // 10: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoCertManagerCertificates
+	(*KubernetesKyvernoMetrics)(nil),                           // 11: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoMetrics
+	nil,                                                        // 12: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),                                // 13: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 14: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 15: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kuberneteskyverno_v1alpha1_spec_proto_depIdxs = []int32{
 	13, // 0: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -1348,13 +1348,13 @@ var file_catalog_kubernetes_kuberneteskyverno_v1alpha1_spec_proto_depIdxs = []in
 	9,  // 8: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoSpec.certificates:type_name -> dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoCertificates
 	11, // 9: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoSpec.metrics:type_name -> dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoMetrics
 	4,  // 10: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoFeatures.background_scan:type_name -> dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoBackgroundScan
-	14, // 11: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoAdmissionController.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	14, // 11: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoAdmissionController.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	8,  // 12: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoAdmissionController.scheduling:type_name -> dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoScheduling
 	6,  // 13: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoAdmissionController.autoscaling:type_name -> dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoHpa
-	14, // 14: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoOptionalController.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	14, // 14: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoOptionalController.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	8,  // 15: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoOptionalController.scheduling:type_name -> dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoScheduling
 	12, // 16: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoScheduling.node_selector:type_name -> dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoScheduling.NodeSelectorEntry
-	15, // 17: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	15, // 17: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	10, // 18: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoCertificates.cert_manager:type_name -> dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoCertManagerCertificates
 	13, // 19: dev.planton.kubernetes.kuberneteskyverno.v1alpha1.KubernetesKyvernoCertManagerCertificates.issuer_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	20, // [20:20] is the sub-list for method output_type

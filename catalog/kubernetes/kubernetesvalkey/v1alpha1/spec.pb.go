@@ -131,11 +131,12 @@ type KubernetesValkeySpec struct {
 	// ...) for managed clusters.
 	Service *KubernetesValkeyService `protobuf:"bytes,10,opt,name=service,proto3" json:"service,omitempty"`
 	// *
-	// CPU/memory for the Valkey container. Empty = no requests/limits
-	// (the chart default — fine for evaluation, not production). Size
+	// Resources for the Valkey container (cpu, memory, or any other
+	// resource Kubernetes takes). Empty = no requests/limits (the chart
+	// default — fine for evaluation, not production). Size
 	// memory ABOVE `config.max_memory`: Valkey needs headroom for
 	// replication buffers and fork-based persistence.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,11,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,11,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Prometheus metrics via the redis_exporter sidecar the chart ships.
 	Metrics *KubernetesValkeyMetrics `protobuf:"bytes,12,opt,name=metrics,proto3" json:"metrics,omitempty"`
@@ -268,7 +269,7 @@ func (x *KubernetesValkeySpec) GetService() *KubernetesValkeyService {
 	return nil
 }
 
-func (x *KubernetesValkeySpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesValkeySpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -1110,7 +1111,7 @@ type KubernetesValkeyScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the pods.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// PriorityClass for the pods — a shared cache should outlive
 	// stateless workloads under node pressure.
@@ -1156,7 +1157,7 @@ func (x *KubernetesValkeyScheduling) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesValkeyScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesValkeyScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -1245,7 +1246,7 @@ var File_catalog_kubernetes_kubernetesvalkey_v1alpha1_spec_proto protoreflect.Fi
 
 const file_catalog_kubernetes_kubernetesvalkey_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"7catalog/kubernetes/kubernetesvalkey/v1alpha1/spec.proto\x120dev.planton.kubernetes.kubernetesvalkey.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xd6\x0f\n" +
+	"7catalog/kubernetes/kubernetesvalkey/v1alpha1/spec.proto\x120dev.planton.kubernetes.kubernetesvalkey.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xeb\x0f\n" +
 	"\x14KubernetesValkeySpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
@@ -1258,8 +1259,8 @@ const file_catalog_kubernetes_kubernetesvalkey_v1alpha1_spec_proto_rawDesc = "" 
 	"\x04auth\x18\b \x01(\v2F.dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyAuthR\x04auth\x12W\n" +
 	"\x03tls\x18\t \x01(\v2E.dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyTlsR\x03tls\x12c\n" +
 	"\aservice\x18\n" +
-	" \x01(\v2I.dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyServiceR\aservice\x12H\n" +
-	"\tresources\x18\v \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12c\n" +
+	" \x01(\v2I.dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyServiceR\aservice\x12]\n" +
+	"\tresources\x18\v \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12c\n" +
 	"\ametrics\x18\f \x01(\v2I.dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyMetricsR\ametrics\x12l\n" +
 	"\n" +
 	"scheduling\x18\r \x01(\v2L.dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeySchedulingR\n" +
@@ -1348,10 +1349,10 @@ const file_catalog_kubernetes_kubernetesvalkey_v1alpha1_spec_proto_rawDesc = "" 
 	"\x17KubernetesValkeyMetrics\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x126\n" +
 	"\x17service_monitor_enabled\x18\x02 \x01(\bR\x15serviceMonitorEnabled:\xa5\x01\xbaH\xa1\x01\x1a\x9e\x01\n" +
-	"#spec.metrics.monitor_needs_exporter\x12Ha ServiceMonitor scrapes the exporter sidecar — enable metrics with it\x1a-!this.service_monitor_enabled || this.enabled\"\xe1\x02\n" +
+	"#spec.metrics.monitor_needs_exporter\x12Ha ServiceMonitor scrapes the exporter sidecar — enable metrics with it\x1a-!this.service_monitor_enabled || this.enabled\"\xec\x02\n" +
 	"\x1aKubernetesValkeyScheduling\x12\x83\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2^.dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12.\n" +
+	"\rnode_selector\x18\x01 \x03(\v2^.dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12.\n" +
 	"\x13priority_class_name\x18\x03 \x01(\tR\x11priorityClassName\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -1390,12 +1391,12 @@ var file_catalog_kubernetes_kubernetesvalkey_v1alpha1_spec_proto_goTypes = []any
 	(*KubernetesValkeyMetrics)(nil),             // 10: dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyMetrics
 	(*KubernetesValkeyScheduling)(nil),          // 11: dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyScheduling
 	(*KubernetesValkeyPodDisruptionBudget)(nil), // 12: dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyPodDisruptionBudget
-	nil,                                   // 13: dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyReadService.AnnotationsEntry
-	nil,                                   // 14: dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyService.AnnotationsEntry
-	nil,                                   // 15: dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),           // 16: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil), // 17: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil), // 18: dev.planton.kubernetes.WorkloadToleration
+	nil,                         // 13: dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyReadService.AnnotationsEntry
+	nil,                         // 14: dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyService.AnnotationsEntry
+	nil,                         // 15: dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil), // 16: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 17: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 18: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesvalkey_v1alpha1_spec_proto_depIdxs = []int32{
 	16, // 0: dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeySpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -1406,7 +1407,7 @@ var file_catalog_kubernetes_kubernetesvalkey_v1alpha1_spec_proto_depIdxs = []int
 	6,  // 5: dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeySpec.auth:type_name -> dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyAuth
 	8,  // 6: dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeySpec.tls:type_name -> dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyTls
 	9,  // 7: dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeySpec.service:type_name -> dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyService
-	17, // 8: dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeySpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	17, // 8: dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeySpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	10, // 9: dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeySpec.metrics:type_name -> dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyMetrics
 	11, // 10: dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeySpec.scheduling:type_name -> dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyScheduling
 	12, // 11: dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeySpec.pod_disruption_budget:type_name -> dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyPodDisruptionBudget
@@ -1418,7 +1419,7 @@ var file_catalog_kubernetes_kubernetesvalkey_v1alpha1_spec_proto_depIdxs = []int
 	16, // 17: dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyTls.certificate_secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	14, // 18: dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyService.annotations:type_name -> dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyService.AnnotationsEntry
 	15, // 19: dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyScheduling.NodeSelectorEntry
-	18, // 20: dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	18, // 20: dev.planton.kubernetes.kubernetesvalkey.v1alpha1.KubernetesValkeyScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	21, // [21:21] is the sub-list for method output_type
 	21, // [21:21] is the sub-list for method input_type
 	21, // [21:21] is the sub-list for extension type_name

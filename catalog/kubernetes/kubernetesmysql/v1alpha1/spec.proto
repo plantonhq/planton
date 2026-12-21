@@ -3,8 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesmysql.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -93,10 +92,11 @@ message KubernetesMysqlSpec {
   KubernetesMysqlStorage storage = 5 [(buf.validate.field).required = true];
 
   /**
-   * CPU/memory for every database node pod. Empty = no requests/limits
-   * (fine for evaluation, not production).
+   * Resources for every database node pod (cpu, memory, and any other
+   * resource Kubernetes takes). Empty = no requests/limits (fine for
+   * evaluation, not production).
    */
-  dev.planton.kubernetes.ContainerResources resources = 6;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 6;
 
   /**
    * Extra my.cnf configuration appended to the operator's defaults
@@ -281,9 +281,10 @@ message KubernetesMysqlHaproxy {
   ];
 
   /**
-   * CPU/memory for each HAProxy pod.
+   * Resources for each HAProxy pod (cpu, memory, and any other resource
+   * Kubernetes takes).
    */
-  dev.planton.kubernetes.ContainerResources resources = 2;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 2;
 
   /**
    * Extra haproxy.cfg content replacing the operator's global/defaults
@@ -353,9 +354,10 @@ message KubernetesMysqlProxysql {
   ];
 
   /**
-   * CPU/memory for each ProxySQL pod.
+   * Resources for each ProxySQL pod (cpu, memory, and any other
+   * resource Kubernetes takes).
    */
-  dev.planton.kubernetes.ContainerResources resources = 2;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 2;
 
   /**
    * Storage for ProxySQL's own configuration database. Required —
@@ -777,7 +779,7 @@ message KubernetesMysqlScheduling {
   /**
    * Tolerations for the database pods.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 3;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 3;
 
   /**
    * PriorityClass for the database pods — databases should outlive
@@ -820,9 +822,10 @@ message KubernetesMysqlLogCollector {
   optional bool enabled = 1 [(dev.planton.shared.options.default) = "true"];
 
   /**
-   * CPU/memory for the sidecar.
+   * Resources for the sidecar (cpu, memory, and any other resource
+   * Kubernetes takes).
    */
-  dev.planton.kubernetes.ContainerResources resources = 2;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 2;
 }
 
 /**

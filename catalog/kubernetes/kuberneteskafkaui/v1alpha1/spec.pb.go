@@ -76,8 +76,9 @@ type KubernetesKafkaUiSpec struct {
 	// are an availability measure.
 	Replicas *int32 `protobuf:"varint,6,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
 	// *
-	// CPU/memory for the console pods.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,7,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resource requests and limits for the console pods: cpu, memory,
+	// or any resource Kubernetes takes (e.g. ephemeral-storage).
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,7,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Service exposure: "ClusterIP" (default), "NodePort", or
 	// "LoadBalancer". Prefer ClusterIP + a composed
@@ -91,7 +92,7 @@ type KubernetesKafkaUiSpec struct {
 	NodeSelector map[string]string `protobuf:"bytes,10,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the console pods.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,11,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,11,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Container image registry override (air-gapped mirrors). Empty =
 	// ghcr.io.
@@ -180,7 +181,7 @@ func (x *KubernetesKafkaUiSpec) GetReplicas() int32 {
 	return 0
 }
 
-func (x *KubernetesKafkaUiSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesKafkaUiSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -208,7 +209,7 @@ func (x *KubernetesKafkaUiSpec) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesKafkaUiSpec) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesKafkaUiSpec) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -912,7 +913,7 @@ var File_catalog_kubernetes_kuberneteskafkaui_v1alpha1_spec_proto protoreflect.F
 
 const file_catalog_kubernetes_kuberneteskafkaui_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"8catalog/kubernetes/kuberneteskafkaui/v1alpha1/spec.proto\x121dev.planton.kubernetes.kuberneteskafkaui.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xa3\n" +
+	"8catalog/kubernetes/kuberneteskafkaui/v1alpha1/spec.proto\x121dev.planton.kubernetes.kuberneteskafkaui.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xc3\n" +
 	"\n" +
 	"\x15KubernetesKafkaUiSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
@@ -921,14 +922,14 @@ const file_catalog_kubernetes_kuberneteskafkaui_v1alpha1_spec_proto_rawDesc = ""
 	"\bclusters\x18\x04 \x03(\v2K.dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiClusterBv\xbaHs\xba\x01k\n" +
 	"\x1aspec.clusters.unique_names\x12/cluster names must be unique within the console\x1a\x1cthis.map(c, c.name).unique()\x92\x01\x02\b\x01R\bclusters\x12\\\n" +
 	"\x04auth\x18\x05 \x01(\v2H.dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiAuthR\x04auth\x12-\n" +
-	"\breplicas\x18\x06 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12H\n" +
-	"\tresources\x18\a \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12\xd2\x01\n" +
+	"\breplicas\x18\x06 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12]\n" +
+	"\tresources\x18\a \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12\xd2\x01\n" +
 	"\fservice_type\x18\b \x01(\tB\xa9\x01\xbaH\x98\x01\xba\x01\x94\x01\n" +
 	"\x16spec.service_type_enum\x129service_type must be ClusterIP, NodePort, or LoadBalancer\x1a?this == '' || this in ['ClusterIP', 'NodePort', 'LoadBalancer']\x8a\xa6\x1d\tClusterIPH\x01R\vserviceType\x88\x01\x01\x129\n" +
 	"\fservice_port\x18\t \x01(\x05B\x11\xbaH\b\x1a\x06\x18\xff\xff\x03(\x01\x8a\xa6\x1d\x0280H\x02R\vservicePort\x88\x01\x01\x12\x7f\n" +
 	"\rnode_selector\x18\n" +
-	" \x03(\v2Z.dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiSpec.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\v \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12%\n" +
+	" \x03(\v2Z.dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiSpec.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\v \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12%\n" +
 	"\x0eimage_registry\x18\f \x01(\tR\rimageRegistry\x12\x1f\n" +
 	"\vhelm_values\x18\r \x01(\tR\n" +
 	"helmValues\x1a?\n" +
@@ -1007,29 +1008,29 @@ func file_catalog_kubernetes_kuberneteskafkaui_v1alpha1_spec_proto_rawDescGZIP()
 
 var file_catalog_kubernetes_kuberneteskafkaui_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_catalog_kubernetes_kuberneteskafkaui_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesKafkaUiSpec)(nil),                    // 0: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiSpec
-	(*KubernetesKafkaUiCluster)(nil),                 // 1: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiCluster
-	(*KubernetesKafkaUiClusterTls)(nil),              // 2: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiClusterTls
-	(*KubernetesKafkaUiClusterSasl)(nil),             // 3: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiClusterSasl
-	(*KubernetesKafkaUiPasswordSecret)(nil),          // 4: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiPasswordSecret
-	(*KubernetesKafkaUiBasicAuthPasswordSecret)(nil), // 5: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiBasicAuthPasswordSecret
-	(*KubernetesKafkaUiSchemaRegistry)(nil),          // 6: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiSchemaRegistry
-	(*KubernetesKafkaUiConnectCluster)(nil),          // 7: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiConnectCluster
-	(*KubernetesKafkaUiAuth)(nil),                    // 8: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiAuth
-	(*KubernetesKafkaUiUser)(nil),                    // 9: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiUser
-	nil,                                              // 10: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiSpec.NodeSelectorEntry
-	nil,                                              // 11: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiCluster.PropertiesEntry
-	(*v1.StringValueOrRef)(nil),                      // 12: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),            // 13: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),            // 14: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesKafkaUiSpec)(nil),                              // 0: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiSpec
+	(*KubernetesKafkaUiCluster)(nil),                           // 1: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiCluster
+	(*KubernetesKafkaUiClusterTls)(nil),                        // 2: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiClusterTls
+	(*KubernetesKafkaUiClusterSasl)(nil),                       // 3: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiClusterSasl
+	(*KubernetesKafkaUiPasswordSecret)(nil),                    // 4: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiPasswordSecret
+	(*KubernetesKafkaUiBasicAuthPasswordSecret)(nil),           // 5: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiBasicAuthPasswordSecret
+	(*KubernetesKafkaUiSchemaRegistry)(nil),                    // 6: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiSchemaRegistry
+	(*KubernetesKafkaUiConnectCluster)(nil),                    // 7: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiConnectCluster
+	(*KubernetesKafkaUiAuth)(nil),                              // 8: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiAuth
+	(*KubernetesKafkaUiUser)(nil),                              // 9: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiUser
+	nil,                                                        // 10: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiSpec.NodeSelectorEntry
+	nil,                                                        // 11: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiCluster.PropertiesEntry
+	(*v1.StringValueOrRef)(nil),                                // 12: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 13: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 14: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kuberneteskafkaui_v1alpha1_spec_proto_depIdxs = []int32{
 	12, // 0: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	1,  // 1: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiSpec.clusters:type_name -> dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiCluster
 	8,  // 2: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiSpec.auth:type_name -> dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiAuth
-	13, // 3: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	13, // 3: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	10, // 4: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiSpec.node_selector:type_name -> dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiSpec.NodeSelectorEntry
-	14, // 5: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiSpec.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	14, // 5: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiSpec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	12, // 6: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiCluster.bootstrap_servers:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	2,  // 7: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiCluster.tls:type_name -> dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiClusterTls
 	3,  // 8: dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiCluster.sasl:type_name -> dev.planton.kubernetes.kuberneteskafkaui.v1alpha1.KubernetesKafkaUiClusterSasl

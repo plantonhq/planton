@@ -26,6 +26,7 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/types/descriptorpb"
+	"google.golang.org/protobuf/types/dynamicpb"
 
 	"github.com/plantonhq/planton/catalog/kubernetes"
 	capacityv1 "github.com/plantonhq/planton/finops/catalogkindcapacityderivation/v1"
@@ -211,10 +212,9 @@ func instanceCount(specMsg protoreflect.Message, workload *capacityv1.WorkloadBi
 // annotation -- the defaults the modules apply at deploy time, so a
 // manifest relying on them reserves exactly what the footprint states --
 // with the basis naming the defaults' origin. A field carrying neither a
-// manifest value nor the annotation contributes nothing -- the case of
-// every KubernetesCoreV1ApiResourceRequirements field, which has no
-// default annotation: a block left unset is sized by whatever deploys the
-// workload, and the derivation's notes say so instead of a guessed number.
+// manifest value nor the annotation contributes nothing: a block left unset
+// is sized by whatever deploys the workload, and the derivation's notes say
+// so instead of a guessed number.
 func workloadResources(specMsg protoreflect.Message, workload *capacityv1.WorkloadBinding, count *big.Int, totals *footprintTotals) (bool, string, error) {
 	path := workload.GetResourcesPath()
 	if path == "" {
@@ -230,6 +230,12 @@ func workloadResources(specMsg protoreflect.Message, workload *capacityv1.Worklo
 		resources = resolved.Value.Message()
 	} else {
 		declared := declaredDefaultResources(resolved.Field)
+		if declared == nil && resolved.Field != nil && resolved.Field.Message() != nil &&
+			resolved.Field.Message().FullName() == flinkResourceMessage {
+			// A Flink Resource states its defaults on its own fields: an
+			// unset block deploys at them.
+			declared = dynamicpb.NewMessage(resolved.Field.Message())
+		}
 		if declared == nil {
 			return false, "", nil
 		}
@@ -285,7 +291,7 @@ func workloadResources(specMsg protoreflect.Message, workload *capacityv1.Worklo
 
 // declaredDefaultResources reads the spec field's
 // (dev.planton.kubernetes.default_container_resources) annotation -- the
-// ContainerResources the modules apply when a manifest omits the field.
+// ResourceRequirements the modules apply when a manifest omits the field.
 // Returns nil when the field carries no annotation.
 func declaredDefaultResources(field protoreflect.FieldDescriptor) protoreflect.Message {
 	options, ok := field.Options().(*descriptorpb.FieldOptions)
@@ -295,7 +301,7 @@ func declaredDefaultResources(field protoreflect.FieldDescriptor) protoreflect.M
 	if !proto.HasExtension(options, kubernetes.E_DefaultContainerResources) {
 		return nil
 	}
-	declared, ok := proto.GetExtension(options, kubernetes.E_DefaultContainerResources).(*kubernetes.ContainerResources)
+	declared, ok := proto.GetExtension(options, kubernetes.E_DefaultContainerResources).(*kubernetes.KubernetesCoreV1ApiResourceRequirements)
 	if !ok || declared == nil {
 		return nil
 	}
@@ -306,12 +312,12 @@ func declaredDefaultResources(field protoreflect.FieldDescriptor) protoreflect.M
 // requests/limits types a workload binding's resources_path may terminate
 // at -- capacity is read by TYPE, never by guessed field names:
 //
-//   - ContainerResources, the catalog's narrowed shape: requests and limits
-//     as CpuMemory messages;
-//   - KubernetesCoreV1ApiResourceRequirements, the full Kubernetes type:
+//   - KubernetesCoreV1ApiResourceRequirements, Kubernetes' own type:
 //     requests and limits as resource lists keyed by resource name, of
 //     which cpu and memory are read (other resources and claims reserve
-//     nothing this footprint states).
+//     nothing this footprint states);
+//   - a Flink pod's Resource (flinkResourceMessage): one cpu number and one
+//     memory size that Flink requests and limits alike.
 func IsResourcesMessage(message protoreflect.MessageDescriptor) bool {
 	_, ok := resourcesMessages[message.FullName()]
 	return ok
@@ -319,9 +325,15 @@ func IsResourcesMessage(message protoreflect.MessageDescriptor) bool {
 
 // resourcesMessages is IsResourcesMessage's set, keyed by full name.
 var resourcesMessages = map[protoreflect.FullName]struct{}{
-	(&kubernetes.ContainerResources{}).ProtoReflect().Descriptor().FullName():                      {},
 	(&kubernetes.KubernetesCoreV1ApiResourceRequirements{}).ProtoReflect().Descriptor().FullName(): {},
+	flinkResourceMessage: {},
 }
+
+// flinkResourceMessage is KubernetesFlinkDeployment's Resource, Flink's own
+// sizing of a JobManager or TaskManager pod (named, not imported: the
+// estimator depends on no kind's package). Flink sets the pod's requests and
+// limits both from it.
+const flinkResourceMessage protoreflect.FullName = "dev.planton.kubernetes.kubernetesflinkdeployment.v1alpha1.KubernetesFlinkDeploymentResource"
 
 // ResourcesMessageNames lists IsResourcesMessage's types for a refusal.
 func ResourcesMessageNames() string {
@@ -335,9 +347,12 @@ func ResourcesMessageNames() string {
 
 // cpuMemory reads one block ("requests" or "limits") off a resources
 // message (IsResourcesMessage), returning empty strings for absent halves:
-// a CpuMemory message's cpu and memory fields, or a resource list's cpu and
-// memory keys.
+// a resource list's cpu and memory keys, or a Flink Resource's cpu and
+// memory fields (the same for both blocks).
 func cpuMemory(resources protoreflect.Message, block string) (string, string) {
+	if resources.Descriptor().FullName() == flinkResourceMessage {
+		return flinkCPUMemory(resources)
+	}
 	field := resources.Descriptor().Fields().ByName(protoreflect.Name(block))
 	if field == nil || !resources.Has(field) {
 		return "", ""
@@ -475,7 +490,7 @@ func declaredDefaultString(field protoreflect.FieldDescriptor) string {
 
 // CheckDeclaredDefaults validates a bound field's default annotations at
 // gate time, so a malformed spec annotation fails CI naming the file
-// instead of erroring at replay: a ContainerResources field's
+// instead of erroring at replay: a resources field's
 // (default_container_resources) quantities must parse, and a size
 // field's (options.default) must parse as a Kubernetes quantity.
 // Exported for the capacity-derivation conformance gate -- the

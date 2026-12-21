@@ -114,7 +114,8 @@ the CR — migration-only, discouraged.
   KubernetesStorageClass reference; empty = the cluster default)
 - **`spec.ephemeral`**: run on emptyDir — throwaway dev only;
   excludes `disk_size` / `storage_class`
-- **`spec.resources`**: CPU/memory per node — same memory value for
+- **`spec.resources`**: Kubernetes resources per node (CPU, memory, any
+  resource name) — same memory value for
   requests and limits (the watermark rule); empty = operator defaults
 - **`spec.configuration`**: `additional_plugins`,
   `additional_config` (rabbitmq.conf lines), `advanced_config`,

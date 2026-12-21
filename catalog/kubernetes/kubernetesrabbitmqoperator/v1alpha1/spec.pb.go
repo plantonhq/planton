@@ -107,13 +107,13 @@ type KubernetesRabbitMqOperatorSpec struct {
 	// *
 	// Operator container resources. Empty = the release manifest's
 	// defaults (200m CPU / 500Mi memory for both requests and limits).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,5,opt,name=resources,proto3" json:"resources,omitempty"`
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,5,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Node selector for the operator pod.
 	NodeSelector map[string]string `protobuf:"bytes,6,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the operator pod.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,7,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,7,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Names of image-pull secrets (in the rabbitmq-system namespace)
 	// for pulling the operator image from a private mirror.
@@ -180,7 +180,7 @@ func (x *KubernetesRabbitMqOperatorSpec) GetOperatorImage() *kubernetes.Containe
 	return nil
 }
 
-func (x *KubernetesRabbitMqOperatorSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesRabbitMqOperatorSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -194,7 +194,7 @@ func (x *KubernetesRabbitMqOperatorSpec) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesRabbitMqOperatorSpec) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesRabbitMqOperatorSpec) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -212,15 +212,15 @@ var File_catalog_kubernetes_kubernetesrabbitmqoperator_v1alpha1_spec_proto proto
 
 const file_catalog_kubernetes_kubernetesrabbitmqoperator_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Acatalog/kubernetes/kubernetesrabbitmqoperator/v1alpha1/spec.proto\x12:dev.planton.kubernetes.kubernetesrabbitmqoperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a\x1cshared/options/options.proto\"\xa1\x06\n" +
+	"Acatalog/kubernetes/kubernetesrabbitmqoperator/v1alpha1/spec.proto\x12:dev.planton.kubernetes.kubernetesrabbitmqoperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a\x1cshared/options/options.proto\"\xc1\x06\n" +
 	"\x1eKubernetesRabbitMqOperatorSpec\x12V\n" +
 	"\x10watch_namespaces\x18\x01 \x03(\tB+\xbaH(\x92\x01%\"#r!2\x1f^[a-z0-9]([-a-z0-9]*[a-z0-9])?$R\x0fwatchNamespaces\x124\n" +
 	"\x16default_rabbitmq_image\x18\x02 \x01(\tR\x14defaultRabbitmqImage\x12;\n" +
 	"\x1adefault_user_updater_image\x18\x03 \x01(\tR\x17defaultUserUpdaterImage\x12M\n" +
-	"\x0eoperator_image\x18\x04 \x01(\v2&.dev.planton.kubernetes.ContainerImageR\roperatorImage\x12H\n" +
-	"\tresources\x18\x05 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12\x91\x01\n" +
-	"\rnode_selector\x18\x06 \x03(\v2l.dev.planton.kubernetes.kubernetesrabbitmqoperator.v1alpha1.KubernetesRabbitMqOperatorSpec.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\a \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12x\n" +
+	"\x0eoperator_image\x18\x04 \x01(\v2&.dev.planton.kubernetes.ContainerImageR\roperatorImage\x12]\n" +
+	"\tresources\x18\x05 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12\x91\x01\n" +
+	"\rnode_selector\x18\x06 \x03(\v2l.dev.planton.kubernetes.kubernetesrabbitmqoperator.v1alpha1.KubernetesRabbitMqOperatorSpec.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\a \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12x\n" +
 	"\x12image_pull_secrets\x18\b \x03(\tBJ\xaa\xa6\x1dFNames of existing Kubernetes Secrets (references), not secret materialR\x10imagePullSecrets\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -244,14 +244,14 @@ var file_catalog_kubernetes_kubernetesrabbitmqoperator_v1alpha1_spec_proto_goTyp
 	(*KubernetesRabbitMqOperatorSpec)(nil), // 0: dev.planton.kubernetes.kubernetesrabbitmqoperator.v1alpha1.KubernetesRabbitMqOperatorSpec
 	nil,                                    // 1: dev.planton.kubernetes.kubernetesrabbitmqoperator.v1alpha1.KubernetesRabbitMqOperatorSpec.NodeSelectorEntry
 	(*kubernetes.ContainerImage)(nil),      // 2: dev.planton.kubernetes.ContainerImage
-	(*kubernetes.ContainerResources)(nil),  // 3: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),  // 4: dev.planton.kubernetes.WorkloadToleration
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 3: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 4: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesrabbitmqoperator_v1alpha1_spec_proto_depIdxs = []int32{
 	2, // 0: dev.planton.kubernetes.kubernetesrabbitmqoperator.v1alpha1.KubernetesRabbitMqOperatorSpec.operator_image:type_name -> dev.planton.kubernetes.ContainerImage
-	3, // 1: dev.planton.kubernetes.kubernetesrabbitmqoperator.v1alpha1.KubernetesRabbitMqOperatorSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	3, // 1: dev.planton.kubernetes.kubernetesrabbitmqoperator.v1alpha1.KubernetesRabbitMqOperatorSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	1, // 2: dev.planton.kubernetes.kubernetesrabbitmqoperator.v1alpha1.KubernetesRabbitMqOperatorSpec.node_selector:type_name -> dev.planton.kubernetes.kubernetesrabbitmqoperator.v1alpha1.KubernetesRabbitMqOperatorSpec.NodeSelectorEntry
-	4, // 3: dev.planton.kubernetes.kubernetesrabbitmqoperator.v1alpha1.KubernetesRabbitMqOperatorSpec.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	4, // 3: dev.planton.kubernetes.kubernetesrabbitmqoperator.v1alpha1.KubernetesRabbitMqOperatorSpec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	4, // [4:4] is the sub-list for method output_type
 	4, // [4:4] is the sub-list for method input_type
 	4, // [4:4] is the sub-list for extension type_name

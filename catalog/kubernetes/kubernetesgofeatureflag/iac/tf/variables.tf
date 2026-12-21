@@ -59,25 +59,12 @@ variable "spec" {
     # Ignored when hpa is enabled (the autoscaler owns the count).
     replicas = optional(number)
 
-    # CPU and memory for the relay container. The relay holds every flag in
-    # memory and evaluates in-process; these defaults suit hundreds of flags
-    # at moderate traffic - raise memory for very large flag files and CPU
-    # for heavy evaluation volume.
-    resources = optional(object({
-      # The resource limits for the container.
-      # Specify the maximum amount of CPU and memory that the container can use.
-      limits = optional(object({
-        cpu    = optional(string, "")
-        memory = optional(string, "")
-      }))
-
-      # The resource requests for the container.
-      # Specify the minimum amount of CPU and memory that the container is guaranteed.
-      requests = optional(object({
-        cpu    = optional(string, "")
-        memory = optional(string, "")
-      }))
-    }))
+    # Resources for the relay container (cpu, memory, or any other resource
+    # Kubernetes takes). The relay holds every flag in memory and evaluates
+    # in-process; these defaults suit hundreds of flags at moderate traffic -
+    # raise memory for very large flag files and CPU for heavy evaluation
+    # volume.
+    resources = optional(any)
 
     # Horizontal pod autoscaling on CPU and memory utilization.
     hpa = optional(object({

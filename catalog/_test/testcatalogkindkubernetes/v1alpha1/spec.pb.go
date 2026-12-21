@@ -26,27 +26,27 @@ const (
 )
 
 // TestCatalogKindKubernetesSpec is permanent test infrastructure for
-// Kubernetes-specific proto processing tests: ContainerResources defaults,
+// Kubernetes-specific proto processing tests: resources sizing defaults,
 // ContainerEnv handling, and Flatten/HCL generation for Terraform modules.
 //
 // For generic (non-Kubernetes) test fields, use TestCatalogKindGeneric instead.
 //
 // Field coverage:
 //   - StringValueOrRef namespace (singular flatten testing)
-//   - ContainerResources with default_container_resources (default strategy testing)
+//   - Kubernetes ResourceRequirements with default_container_resources (sizing default testing)
 //   - ContainerEnv with list-based variables/secrets
 //   - map<string, StringValueOrRef> (Flatten map-value rule testing)
 //   - repeated string command (plain repeated field)
 //   - Scalar with default (schedule-like field for mixed testing)
 type TestCatalogKindKubernetesSpec struct {
-	state           protoimpl.MessageState          `protogen:"open.v1"`
-	Namespace       *v1.StringValueOrRef            `protobuf:"bytes,2,opt,name=namespace,proto3" json:"namespace,omitempty"`
-	CreateNamespace bool                            `protobuf:"varint,3,opt,name=create_namespace,json=createNamespace,proto3" json:"create_namespace,omitempty"`
-	Resources       *kubernetes.ContainerResources  `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
-	Env             *kubernetes.ContainerEnv        `protobuf:"bytes,5,opt,name=env,proto3" json:"env,omitempty"`
-	RefMap          map[string]*v1.StringValueOrRef `protobuf:"bytes,6,rep,name=ref_map,json=refMap,proto3" json:"ref_map,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	Command         []string                        `protobuf:"bytes,7,rep,name=command,proto3" json:"command,omitempty"`
-	Schedule        *string                         `protobuf:"bytes,8,opt,name=schedule,proto3,oneof" json:"schedule,omitempty"`
+	state           protoimpl.MessageState                              `protogen:"open.v1"`
+	Namespace       *v1.StringValueOrRef                                `protobuf:"bytes,2,opt,name=namespace,proto3" json:"namespace,omitempty"`
+	CreateNamespace bool                                                `protobuf:"varint,3,opt,name=create_namespace,json=createNamespace,proto3" json:"create_namespace,omitempty"`
+	Resources       *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
+	Env             *kubernetes.ContainerEnv                            `protobuf:"bytes,5,opt,name=env,proto3" json:"env,omitempty"`
+	RefMap          map[string]*v1.StringValueOrRef                     `protobuf:"bytes,6,rep,name=ref_map,json=refMap,proto3" json:"ref_map,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Command         []string                                            `protobuf:"bytes,7,rep,name=command,proto3" json:"command,omitempty"`
+	Schedule        *string                                             `protobuf:"bytes,8,opt,name=schedule,proto3,oneof" json:"schedule,omitempty"`
 	// A word the manifest carries so an empty block can say what it means; the
 	// wire spells it by the absence of other fields. The generators must drop it
 	// from tfvars and declare no variable for it.
@@ -99,7 +99,7 @@ func (x *TestCatalogKindKubernetesSpec) GetCreateNamespace() bool {
 	return false
 }
 
-func (x *TestCatalogKindKubernetesSpec) GetResources() *kubernetes.ContainerResources {
+func (x *TestCatalogKindKubernetesSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -145,14 +145,18 @@ var File_catalog__test_testcatalogkindkubernetes_v1alpha1_spec_proto protoreflec
 
 const file_catalog__test_testcatalogkindkubernetes_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	";catalog/_test/testcatalogkindkubernetes/v1alpha1/spec.proto\x124dev.planton._test.testcatalogkindkubernetes.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&catalog/kubernetes/container_env.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a catalog/kubernetes/options.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xd4\x05\n" +
+	";catalog/_test/testcatalogkindkubernetes/v1alpha1/spec.proto\x124dev.planton._test.testcatalogkindkubernetes.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&catalog/kubernetes/container_env.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a catalog/kubernetes/options.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x88\x06\n" +
 	"\x1dTestCatalogKindKubernetesSpec\x12j\n" +
 	"\tnamespace\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
-	"\x10create_namespace\x18\x03 \x01(\bR\x0fcreateNamespace\x12k\n" +
-	"\tresources\x18\x04 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB!\xba\xfb\xa4\x02\x1c\n" +
+	"\x10create_namespace\x18\x03 \x01(\bR\x0fcreateNamespace\x12\x9e\x01\n" +
+	"\tresources\x18\x04 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsB?\xba\xfb\xa4\x02:\n" +
 	"\f\n" +
-	"\x051000m\x12\x031Gi\x12\f\n" +
-	"\x0350m\x12\x05100MiR\tresources\x126\n" +
+	"\x03cpu\x12\x051000m\n" +
+	"\r\n" +
+	"\x06memory\x12\x031Gi\x12\n" +
+	"\n" +
+	"\x03cpu\x12\x0350m\x12\x0f\n" +
+	"\x06memory\x12\x05100MiR\tresources\x126\n" +
 	"\x03env\x18\x05 \x01(\v2$.dev.planton.kubernetes.ContainerEnvR\x03env\x12x\n" +
 	"\aref_map\x18\x06 \x03(\v2_.dev.planton._test.testcatalogkindkubernetes.v1alpha1.TestCatalogKindKubernetesSpec.RefMapEntryR\x06refMap\x12\x18\n" +
 	"\acommand\x18\a \x03(\tR\acommand\x12.\n" +
@@ -183,12 +187,12 @@ var file_catalog__test_testcatalogkindkubernetes_v1alpha1_spec_proto_goTypes = [
 	(*TestCatalogKindKubernetesSpec)(nil), // 0: dev.planton._test.testcatalogkindkubernetes.v1alpha1.TestCatalogKindKubernetesSpec
 	nil,                                   // 1: dev.planton._test.testcatalogkindkubernetes.v1alpha1.TestCatalogKindKubernetesSpec.RefMapEntry
 	(*v1.StringValueOrRef)(nil),           // 2: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil), // 3: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.ContainerEnv)(nil),       // 4: dev.planton.kubernetes.ContainerEnv
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 3: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.ContainerEnv)(nil),                            // 4: dev.planton.kubernetes.ContainerEnv
 }
 var file_catalog__test_testcatalogkindkubernetes_v1alpha1_spec_proto_depIdxs = []int32{
 	2, // 0: dev.planton._test.testcatalogkindkubernetes.v1alpha1.TestCatalogKindKubernetesSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	3, // 1: dev.planton._test.testcatalogkindkubernetes.v1alpha1.TestCatalogKindKubernetesSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	3, // 1: dev.planton._test.testcatalogkindkubernetes.v1alpha1.TestCatalogKindKubernetesSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	4, // 2: dev.planton._test.testcatalogkindkubernetes.v1alpha1.TestCatalogKindKubernetesSpec.env:type_name -> dev.planton.kubernetes.ContainerEnv
 	1, // 3: dev.planton._test.testcatalogkindkubernetes.v1alpha1.TestCatalogKindKubernetesSpec.ref_map:type_name -> dev.planton._test.testcatalogkindkubernetes.v1alpha1.TestCatalogKindKubernetesSpec.RefMapEntry
 	2, // 4: dev.planton._test.testcatalogkindkubernetes.v1alpha1.TestCatalogKindKubernetesSpec.RefMapEntry.value:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef

@@ -98,8 +98,10 @@ type KubernetesNeo4JSpec struct {
 	ClusterName string `protobuf:"bytes,7,opt,name=cluster_name,json=clusterName,proto3" json:"cluster_name,omitempty"`
 	// *
 	// Container resources. Chart minimum: 500m CPU / 2Gi memory —
-	// the chart REJECTS installs below its floor.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,8,opt,name=resources,proto3" json:"resources,omitempty"`
+	// the chart REJECTS installs below its floor. The chart builds the
+	// container's requests from cpu and memory alone; limits and claims
+	// take any resource Kubernetes takes (a GPU, ephemeral-storage).
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,8,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Data volume. Empty = a 10Gi PVC on the cluster's default
 	// StorageClass.
@@ -244,7 +246,7 @@ func (x *KubernetesNeo4JSpec) GetClusterName() string {
 	return ""
 }
 
-func (x *KubernetesNeo4JSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesNeo4JSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -738,7 +740,7 @@ type KubernetesNeo4JScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for the server pod.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Pod anti-affinity against other Neo4j pods. Chart default: true
 	// (meaningful for enterprise cluster members; harmless
@@ -788,7 +790,7 @@ func (x *KubernetesNeo4JScheduling) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesNeo4JScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesNeo4JScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -883,7 +885,7 @@ var File_catalog_kubernetes_kubernetesneo4j_v1alpha1_spec_proto protoreflect.Fil
 
 const file_catalog_kubernetes_kubernetesneo4j_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"6catalog/kubernetes/kubernetesneo4j/v1alpha1/spec.proto\x12/dev.planton.kubernetes.kubernetesneo4j.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xe1\x11\n" +
+	"6catalog/kubernetes/kubernetesneo4j/v1alpha1/spec.proto\x12/dev.planton.kubernetes.kubernetesneo4j.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xf6\x11\n" +
 	"\x13KubernetesNeo4jSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x126\n" +
@@ -892,8 +894,8 @@ const file_catalog_kubernetes_kubernetesneo4j_v1alpha1_spec_proto_rawDesc = "" +
 	"\x11spec.edition_enum\x12'edition must be community or enterprise\x1a1this == '' || this in ['community', 'enterprise']\x8a\xa6\x1d\tcommunityH\x01R\aedition\x88\x01\x01\x128\n" +
 	"\x18accept_license_agreement\x18\x05 \x01(\bR\x16acceptLicenseAgreement\x12X\n" +
 	"\x04auth\x18\x06 \x01(\v2D.dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jAuthR\x04auth\x12!\n" +
-	"\fcluster_name\x18\a \x01(\tR\vclusterName\x12H\n" +
-	"\tresources\x18\b \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12k\n" +
+	"\fcluster_name\x18\a \x01(\tR\vclusterName\x12]\n" +
+	"\tresources\x18\b \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12k\n" +
 	"\vdata_volume\x18\t \x01(\v2J.dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jDataVolumeR\n" +
 	"dataVolume\x12^\n" +
 	"\x06memory\x18\n" +
@@ -949,10 +951,10 @@ const file_catalog_kubernetes_kubernetesneo4j_v1alpha1_spec_proto_rawDesc = "" +
 	"\x04bolt\x18\x01 \x01(\v2H.dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jSslScopeR\x04bolt\x12^\n" +
 	"\x05https\x18\x02 \x01(\v2H.dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jSslScopeR\x05https\"\xd5\x01\n" +
 	"\x17KubernetesNeo4jSslScope\x12\xb9\x01\n" +
-	"\x06secret\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefBm\xaa\xa6\x1dFName of an existing Kubernetes Secret (reference), not secret material\x88\xd4a\xc1\x1f\x92\xd4a\x1astatus.outputs.secret_nameR\x06secret\"\xaf\x03\n" +
+	"\x06secret\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefBm\xaa\xa6\x1dFName of an existing Kubernetes Secret (reference), not secret material\x88\xd4a\xc1\x1f\x92\xd4a\x1astatus.outputs.secret_nameR\x06secret\"\xba\x03\n" +
 	"\x19KubernetesNeo4jScheduling\x12\x81\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2\\.dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x129\n" +
+	"\rnode_selector\x18\x01 \x03(\v2\\.dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x129\n" +
 	"\x11pod_anti_affinity\x18\x03 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\x0fpodAntiAffinity\x88\x01\x01\x12.\n" +
 	"\x13priority_class_name\x18\x04 \x01(\tR\x11priorityClassName\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
@@ -981,27 +983,27 @@ func file_catalog_kubernetes_kubernetesneo4j_v1alpha1_spec_proto_rawDescGZIP() [
 
 var file_catalog_kubernetes_kubernetesneo4j_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_catalog_kubernetes_kubernetesneo4j_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesNeo4JSpec)(nil),           // 0: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jSpec
-	(*KubernetesNeo4JAuth)(nil),           // 1: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jAuth
-	(*KubernetesNeo4JDataVolume)(nil),     // 2: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jDataVolume
-	(*KubernetesNeo4JMemory)(nil),         // 3: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jMemory
-	(*KubernetesNeo4JService)(nil),        // 4: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jService
-	(*KubernetesNeo4JSsl)(nil),            // 5: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jSsl
-	(*KubernetesNeo4JSslScope)(nil),       // 6: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jSslScope
-	(*KubernetesNeo4JScheduling)(nil),     // 7: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jScheduling
-	(*KubernetesNeo4JImage)(nil),          // 8: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jImage
-	nil,                                   // 9: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jSpec.ConfigEntry
-	nil,                                   // 10: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jSpec.ApocConfigEntry
-	nil,                                   // 11: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jService.AnnotationsEntry
-	nil,                                   // 12: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),           // 13: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil), // 14: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil), // 15: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesNeo4JSpec)(nil),       // 0: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jSpec
+	(*KubernetesNeo4JAuth)(nil),       // 1: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jAuth
+	(*KubernetesNeo4JDataVolume)(nil), // 2: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jDataVolume
+	(*KubernetesNeo4JMemory)(nil),     // 3: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jMemory
+	(*KubernetesNeo4JService)(nil),    // 4: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jService
+	(*KubernetesNeo4JSsl)(nil),        // 5: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jSsl
+	(*KubernetesNeo4JSslScope)(nil),   // 6: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jSslScope
+	(*KubernetesNeo4JScheduling)(nil), // 7: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jScheduling
+	(*KubernetesNeo4JImage)(nil),      // 8: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jImage
+	nil,                               // 9: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jSpec.ConfigEntry
+	nil,                               // 10: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jSpec.ApocConfigEntry
+	nil,                               // 11: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jService.AnnotationsEntry
+	nil,                               // 12: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),       // 13: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 14: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 15: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesneo4j_v1alpha1_spec_proto_depIdxs = []int32{
 	13, // 0: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	1,  // 1: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jSpec.auth:type_name -> dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jAuth
-	14, // 2: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	14, // 2: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
 	2,  // 3: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jSpec.data_volume:type_name -> dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jDataVolume
 	3,  // 4: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jSpec.memory:type_name -> dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jMemory
 	9,  // 5: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jSpec.config:type_name -> dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jSpec.ConfigEntry
@@ -1016,7 +1018,7 @@ var file_catalog_kubernetes_kubernetesneo4j_v1alpha1_spec_proto_depIdxs = []int3
 	6,  // 14: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jSsl.https:type_name -> dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jSslScope
 	13, // 15: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jSslScope.secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	12, // 16: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jScheduling.NodeSelectorEntry
-	15, // 17: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	15, // 17: dev.planton.kubernetes.kubernetesneo4j.v1alpha1.KubernetesNeo4jScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	18, // [18:18] is the sub-list for method output_type
 	18, // [18:18] is the sub-list for method input_type
 	18, // [18:18] is the sub-list for extension type_name
