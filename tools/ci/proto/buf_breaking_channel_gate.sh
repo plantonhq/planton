@@ -14,12 +14,30 @@
 #   internal (qa/, iac/) -- ADVISORY. Internal
 #                               tooling formats, not API resources on the
 #                               maturity ladder.
+#   provider root (catalog/<provider>/<file>.proto, no version folder) --
+#                               the provider's building blocks (a pod model,
+#                               a resources type, an option). Such a file is
+#                               only ever embedded by that provider's kinds,
+#                               so it takes the STRICTEST channel among the
+#                               versioned files that import it, transitively,
+#                               in either the baseline or the working tree
+#                               (read from `buf build` of both). A file
+#                               nothing imports takes the strictest channel
+#                               of its provider's kinds. While every kind
+#                               that embeds a building block is alpha, the
+#                               block breaks as alpha does: visibly, never
+#                               blocking; the day a beta or stable kind
+#                               imports it, its breaks block by themselves.
 #   shared   (everything else, e.g. shared/) -- BLOCKING.
 #                               Shared types are embedded in every kind's
 #                               contract; breaking them breaks everything at
 #                               once, so it must be a deliberate, reviewed
 #                               act (change this script's policy in the same
-#                               PR if the break is intended).
+#                               change if the break is intended).
+#
+# Where it runs: the release recipe runs this gate against the previous
+# release tag before every tag; that run is the gate. CI's lint.protos lane
+# runs it on pull requests only.
 #
 # Usage:
 #   tools/ci/proto/buf_breaking_channel_gate.sh [<against-ref>]
@@ -28,6 +46,40 @@
 #       verifies the classifier against fixture paths; used by CI lint.
 # =============================================================================
 set -uo pipefail
+
+# The channel of every provider-root file, computed once from the import
+# graph of the trees `buf build` describes (FileDescriptorSet JSON documents
+# on stdin, one per tree): the strictest channel among the versioned files
+# that import it, transitively, else the strictest among its provider's
+# versioned files. Prints one "<path> <channel>" line per provider-root file.
+PROVIDER_ROOT_JQ='
+def rank: if test("/v[0-9]+alpha[0-9]+/") then 1
+  elif test("/v[0-9]+beta[0-9]+/") then 2
+  elif test("/v[0-9]+/") then 3 else 0 end;
+def channel: if . == 1 then "alpha" elif . == 2 then "beta" else "stable" end;
+def closure($edges; $set):
+  ([$edges[] | select(.to as $t | $set | index($t)) | .from] + $set | unique) as $u
+  | if ($u | length) == ($set | length) then $set else closure($edges; $u) end;
+[.[] | .file[]? | {n: .name, d: (.dependency // [])}] as $files
+| [$files[] | .n as $n | .d[] | {from: $n, to: .}] | unique as $edges
+| [$files[].n] | unique as $names
+| $names[] | select(test("^catalog/[^/]+/[^/]+\\.proto$")) as $root
+| ($root | capture("^catalog/(?<p>[^/]+)/").p) as $provider
+| ([closure($edges; [$root])[] | rank] | max) as $imported
+| (if $imported > 0 then $imported
+   else ([$names[] | select(startswith("catalog/" + $provider + "/")) | rank] | max // 0) end) as $r
+| "\($root) \(if $r > 0 then ($r | channel) else "shared" end)"
+'
+
+is_provider_root() {
+  echo "$1" | grep -qE '^catalog/[^/]+/[^/]+\.proto$'
+}
+
+provider_root_channel() {
+  local found
+  found=$(echo "${PROVIDER_ROOT_CHANNELS:-}" | awk -v p="$1" '$1 == p { print $2; exit }')
+  echo "${found:-shared}"
+}
 
 classify() {
   # classify <path> -> prints alpha|beta|stable|internal|shared
@@ -40,6 +92,10 @@ classify() {
   esac
   vdir=$(echo "$path" | grep -oE '/v[0-9]+((alpha|beta)[0-9]+)?/' | head -1 | tr -d '/')
   if [ -z "$vdir" ]; then
+    if is_provider_root "$path"; then
+      provider_root_channel "$path"
+      return
+    fi
     echo shared
     return
   fi
@@ -79,6 +135,35 @@ if [ "${1:-}" = "--self-test" ]; then
   check "shared/catalogkind/catalog_kind.proto" shared
   check "qa/catalogkinde2eprofile/v1/api.proto" internal
   check "iac/catalogkindimportmap/v1/api.proto" internal
+  # Provider-root files take the strictest channel of their importers,
+  # through other provider-root files and across both trees.
+  PROVIDER_ROOT_CHANNELS=$(jq -rs "$PROVIDER_ROOT_JQ" <<'FIXTURE'
+{"file":[
+ {"name":"catalog/kubernetes/core.proto"},
+ {"name":"catalog/kubernetes/pod.proto","dependency":["catalog/kubernetes/core.proto"]},
+ {"name":"catalog/kubernetes/kubernetesdeployment/v1alpha1/spec.proto","dependency":["catalog/kubernetes/pod.proto"]},
+ {"name":"catalog/kubernetes/probe.proto"},
+ {"name":"catalog/kubernetes/kubernetesjob/v1alpha1/spec.proto","dependency":["catalog/kubernetes/probe.proto"]},
+ {"name":"catalog/aws/network.proto"},
+ {"name":"catalog/aws/awsvpc/v1alpha1/spec.proto"},
+ {"name":"catalog/aws/awssubnet/v1beta1/spec.proto","dependency":["catalog/aws/network.proto"]},
+ {"name":"catalog/gcp/orphan.proto"},
+ {"name":"catalog/gcp/gcpvpc/v1/spec.proto"}
+]}
+{"file":[
+ {"name":"catalog/kubernetes/core.proto"},
+ {"name":"catalog/kubernetes/lonely.proto"},
+ {"name":"catalog/kubernetes/kubernetesdeployment/v1alpha1/spec.proto"}
+]}
+FIXTURE
+)
+  check "catalog/kubernetes/core.proto" alpha     # imported only through pod.proto
+  check "catalog/kubernetes/probe.proto" alpha    # deleted: its importers live in the baseline
+  check "catalog/kubernetes/lonely.proto" alpha   # no importer: the provider's strictest kind
+  check "catalog/aws/network.proto" beta          # a beta kind imports it: blocking
+  check "catalog/gcp/orphan.proto" stable         # no importer, a stable kind beside it
+  check "catalog/kubernetes/unknown.proto" shared # not in either tree: never guessed
+  PROVIDER_ROOT_CHANNELS=""
   check_deleted() {
     local got
     got=$(deleted_path_from_message "$1")
@@ -100,6 +185,17 @@ fi
 
 AGAINST="${1:-.git#branch=main}"
 
+if ! command -v jq >/dev/null 2>&1; then
+  echo "ERROR: jq is required to classify buf breaking findings." >&2
+  exit 2
+fi
+
+# The import graph of both trees, for the provider-root files' channels.
+if ! PROVIDER_ROOT_CHANNELS=$( { buf build "$AGAINST" -o -#format=json && buf build -o -#format=json; } | jq -rs "$PROVIDER_ROOT_JQ"); then
+  echo "ERROR: could not read the import graph of both trees (buf build)." >&2
+  exit 2
+fi
+
 BUF_STDERR=$(mktemp)
 FINDINGS_JSON=$(buf breaking --against "$AGAINST" --error-format=json 2>"$BUF_STDERR")
 BUF_EXIT=$?
@@ -120,11 +216,6 @@ if [ -z "$FINDINGS_JSON" ]; then
   exit 2
 fi
 rm -f "$BUF_STDERR"
-
-if ! command -v jq >/dev/null 2>&1; then
-  echo "ERROR: jq is required to classify buf breaking findings." >&2
-  exit 2
-fi
 
 advisory=0
 blocking=0
