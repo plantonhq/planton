@@ -955,6 +955,11 @@ the same change:
   choose it over its neighbors (`skills/planton/references/cloud.<provider>-architecture.md`
   and the planning examples in `skills/planton/SKILL.md`). Then run
   `go test ./pkg/skills/... ./skills/...`.
+- **The eval bank.** Add a question to
+  `pkg/explain/refgen/eval_questions.yaml` that an agent composing the kind
+  would ask, with its ground-truth `answer` and `checks` pinned to the new
+  reference page or guide, so the teaching is tested rather than assumed.
+  Then run `go test ./pkg/explain/...`.
 
 ### Phase 10: Logo (Rule 021)
 

@@ -151,6 +151,11 @@ rg -n "^## (Storage engine|Backups|Disaster recovery|Restore)" -A 40 <kind-dir>/
   (`pack-layout.md`, "What the pack does not carry").
 - Never claim a keyless posture the client does not support: the pack
   states it per arm in the field's own doc block (`### spec.backup...keyless`).
+- An operator that reads the store itself needs an identity of its own,
+  bound and granted like the database's: Percona's MongoDB operator checks a
+  backup before a restore and deletes a backup's data, so a keyless MongoDB
+  on GKE carries two Workload Identity bindings, one per identity. A store
+  read only by the database's own pods needs one.
 - Read the operational truths the module enforces or prints from the
   reference page before promising anything: the `KubernetesOpenBao` page
   states the name budget that applies once `backup` is declared (in the
@@ -186,6 +191,33 @@ a restore that violates one fails on the bad day, not at validation:
    namespace re-runs the four-command recipe.
 6. Never delete the finished restore Job to tidy up -- a changed
    declaration is how a restore runs again.
+
+### MongoDB: backups, restores and the move in
+
+MongoDB spreads its recovery story over four kinds, so read all four heads
+and the guides before composing:
+
+```
+rg -n "^### spec.backup.storages.(gcs|s3).(bucket|keyless)" -A 10 kubernetes/kubernetesmongodb/v1alpha1/reference.md
+rg -n "^## Disaster recovery on GKE" -A 14 kubernetes/kubernetesmongodb/GUIDE.md          # the GKE set, both identities
+rg -n "^## (In place|Which backup)" -A 20 kubernetes/kubernetesmongodbrestore/GUIDE.md    # where a restore lands
+rg -n "^## The migration" -A 24 kubernetes/kubernetesmongodbclustersync/GUIDE.md         # the cutover
+```
+
+- The store's bucket is a reference (`gcs.bucket` onto the `GcpGcsBucket` in
+  the same composition), never a name typed twice.
+- A backup before a risky change is a `KubernetesMongodbBackup` in the same
+  composition; the restore that would undo the change references it through
+  `backupName`, and Percona starts that restore only once the backup is
+  ready. Declaring a restore runs it, so it is declared only once the change
+  has gone wrong, never up front beside the backup.
+- A backup, a restore and a live migration are runs: the apply hands each to
+  the operator and returns. Their reference pages name where the outcome
+  lands (`status.state`, the reason beside it); read it before promising
+  the user the backup exists or the restore is done.
+- Moving an existing MongoDB in with the application online is a
+  `KubernetesMongodbClusterSync`, not a restore; its guide holds the cutover
+  order and what deleting it leaves behind.
 
 ### Self-hosted Planton: one archive for records and secrets
 

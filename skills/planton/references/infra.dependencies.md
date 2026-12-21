@@ -231,6 +231,18 @@ Implications for chart authors:
 - Undeploy walks the same graph in reverse: each resource is destroyed only
   after everything that consumes it, so a cluster outlives the workloads on
   it.
+- An edge waits for the producer's deploy, and a deploy ends when its apply
+  does. A kind whose apply waits for its resource to be usable says so in
+  its reference page (a database cluster waits until it reports ready). A
+  kind whose reference says its apply does NOT wait for the work it starts
+  is a run handed to an operator (a database backup, a restore, a live
+  migration): it counts as deployed the moment the operator accepts it, and
+  a consumer ordered after it starts while the work is still running.
+  A chart cannot pause between the two: put the work that needs the run's
+  result in a later run, and start it only once the outcome reads success
+  where the kind's reference says it lands (`status.state` for a MongoDB
+  backup or restore). The order resources appear in a chart file sets no
+  order; only the edges above do.
 
 ## metadata.relationships — real ordering edges
 

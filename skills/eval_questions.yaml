@@ -1707,3 +1707,28 @@ questions:
       - skill: planton
         file: references/service.managed-pipelines.md
         pattern: 'runs at a Custom size of its own: its largest step''s CPU limit and its largest step''s memory limit'
+  - id: engineer-migration-after-backup
+    persona: platform engineer
+    question: >
+      My chart declares a MongoDB backup and, after it, the job that runs
+      tonight's schema migration. Will the migration wait until the backup
+      has finished?
+    answer: >
+      No. The backup is a run handed to the operator: its apply ends, and the
+      chart counts it deployed, the moment the operator accepts it, so a
+      consumer ordered after it starts while the backup is still running.
+      A chart cannot pause between the two, so run the migration in a later
+      run, once the outcome reads `ready` where the kind's reference says it
+      lands (`status.state`; `error` carries the reason). A restore that
+      references the backup is the exception: Percona starts it only once
+      the backup is ready.
+    checks:
+      - skill: planton
+        file: references/infra.dependencies.md
+        pattern: 'kind\s+whose\s+reference\s+says\s+its\s+apply\s+does\s+NOT\s+wait'
+      - skill: planton
+        file: references/infra.dependencies.md
+        pattern: 'a\s+consumer\s+ordered\s+after\s+it\s+starts\s+while\s+the\s+work\s+is\s+still\s+running'
+      - skill: planton
+        file: references/infra.dependencies.md
+        pattern: '`status\.state`\s+for\s+a\s+MongoDB\s+backup\s+or\s+restore'

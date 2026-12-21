@@ -158,35 +158,49 @@ var _ = ginkgo.Describe("KubernetesMongodb validation", func() {
 			expectViolation(validate(cluster(three, `backup:
   enabled: true
   storages:
-    a: {type: gcs, gcs: {bucket: a}}
+    a: {type: gcs, gcs: {bucket: {value: a}}}
 `)), "gcs.keyless_or_secret")
 		})
 		ginkgo.It("refuses a gcs storage with both keyless and a Secret", func() {
 			expectViolation(validate(cluster(three, `backup:
   enabled: true
   storages:
-    a: {type: gcs, gcs: {bucket: a, keyless: true, credentialsSecret: {value: key}}}
+    a: {type: gcs, gcs: {bucket: {value: a}, keyless: true, credentialsSecret: {value: key}}}
 `)), "gcs.keyless_or_secret")
+		})
+		ginkgo.It("accepts a gcs bucket by reference to a GcpGcsBucket", func() {
+			gomega.Expect(validate(cluster(three+"  serviceAccountName: {value: mongo}\n", `backup:
+  enabled: true
+  storages:
+    a: {type: gcs, main: true, gcs: {bucket: {valueFrom: {kind: GcpGcsBucket, name: mongo-backups, fieldPath: status.outputs.bucket_name}}, keyless: true}}
+`))).To(gomega.Succeed())
+		})
+		ginkgo.It("refuses a gcs storage that names no bucket", func() {
+			expectViolation(validate(cluster(three+"  serviceAccountName: {value: mongo}\n", `backup:
+  enabled: true
+  storages:
+    a: {type: gcs, gcs: {prefix: mongo, keyless: true}}
+`)), "required")
 		})
 		ginkgo.It("refuses keyless storage when a pod group has no ServiceAccount", func() {
 			expectViolation(validate(cluster(three, `backup:
   enabled: true
   storages:
-    a: {type: gcs, gcs: {bucket: a, keyless: true}}
+    a: {type: gcs, gcs: {bucket: {value: a}, keyless: true}}
 `)), "spec.keyless_storage_needs_service_accounts")
 		})
 		ginkgo.It("refuses keyless storage when the hidden members have no ServiceAccount", func() {
 			expectViolation(validate(cluster(three+"  serviceAccountName: {value: mongo}\n  hidden: {enabled: true, size: 1}\n", `backup:
   enabled: true
   storages:
-    a: {type: gcs, gcs: {bucket: a, keyless: true}}
+    a: {type: gcs, gcs: {bucket: {value: a}, keyless: true}}
 `)), "spec.keyless_storage_needs_service_accounts")
 		})
 		ginkgo.It("accepts keyless storage when every agent-running group has a ServiceAccount", func() {
 			gomega.Expect(validate(cluster(three+"  serviceAccountName: {value: mongo}\n", `backup:
   enabled: true
   storages:
-    a: {type: gcs, main: true, gcs: {bucket: a, keyless: true}}
+    a: {type: gcs, main: true, gcs: {bucket: {value: a}, keyless: true}}
   pitr: {enabled: true}
   tasks:
   - {name: nightly, enabled: true, schedule: "0 3 * * *", storageName: a, type: logical}

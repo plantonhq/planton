@@ -215,14 +215,20 @@ misconfigurations fail at validation rather than at deploy.
 **A "keyless" or "ambient identity" claim is verified against the CLIENT,
 never inferred from a sibling arm:** "leave the key empty and the pods' cloud
 identity takes over" is a property of one storage client's credential
-constructor, not of a cloud. Before a spec field says it, read two sources at
-the pin: the operator's CRD `required` list for the credential field (Percona
-Server for MongoDB requires `credentialsSecret` on every `gcs` block — a
-keyless manifest is rejected at apply), and the storage client's constructor
-in the pinned clone, searching for the error it raises when credentials are
-absent (Percona Backup for MongoDB's Google client: "clientEmail and
-privateKey are required" — no ADC path exists, while the same project's S3
-arm is keyless through the AWS SDK's chain). A keyed client gets a REQUIRED
+constructor at one pin, not of a cloud. Before a spec field says it, read two
+sources at the pin: the operator's CRD `required` list for the credential
+field, and the storage client's constructor in the pinned clone, searching
+for the error it raises when credentials are absent. Percona Server for
+MongoDB shows why the pin decides: up to operator 1.22.0 every `gcs` block
+required `credentialsSecret` and Percona Backup for MongoDB's Google client
+refused to start without "clientEmail and privateKey"; from 1.23.0 the field
+is optional and the client falls back to Application Default Credentials when
+`workloadIdentity` is set (`pbm/storage/gcs/gcs.go`, PBM v2.17.0), so the arm
+became keyless. An operator that reads the storage itself needs an identity
+of its own, bound and granted like the pods': Percona's operator checks a
+backup before a restore and deletes a backup's data, so a keyless MongoDB on
+GKE carries two Workload Identity bindings, and the kind's docs say so before
+any manifest relies on them. A keyed client gets a REQUIRED
 credential referenceable from the catalog's identity kind (`StringValueOrRef`
 onto the identity's exported key), never an optional string whose emptiness
 quietly means "nothing". A keyless client gets the EXACT IAM grant its calls
@@ -1343,6 +1349,18 @@ After all updates, **execute validation commands in sequence**:
    ownership: the kind's own enablement, `api_enabled_by`, or
    `caller_project_services`). Validate with
    `go test ./pkg/finops/... ./pkg/compliance/... ./pkg/iac/permissions/... ./pkg/iac/actioninventory/`
+5c. **The shipped knowledge moves with the kind, in the same change**: what an
+   agent reads about the kind must describe the change. Regenerate the
+   reference (`make generate-reference`); update `GUIDE.md` and any
+   `_patterns/` file that names the kind (judgment only, rule 019); bring
+   `catalog.md` to the page standard if the change touches it
+   (`go test ./pkg/catalogpage/...`); add or update an eval question in
+   `pkg/explain/refgen/eval_questions.yaml` with an `answer` and `checks`
+   pinned to the reference or the guide for anything an agent composing the
+   kind would now answer differently; and grep both customer skills
+   (`skills/planton`, `skills/planton-infra-catalog`) for the kind by name and
+   fix what the change made wrong. Validate with
+   `go test ./pkg/explain/... ./pkg/skills/... ./skills/...`
    (the last proves every permission name exists in the provider's inventory
    snapshot; a new service prefix needs `make generate-action-inventory
    ARMS=<provider>` in the same change).

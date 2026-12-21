@@ -913,3 +913,86 @@ questions:
       - kind: KubernetesMongodbRestore
         file: reference.md
         pattern: 'KubernetesMongodbBackup'
+  - id: q36
+    class: composition
+    question: >
+      An engineer runs MongoDB outside the catalog and wants to move it onto
+      a catalog cluster with the application online until a short cutover.
+      What do they declare, in what order is the cutover done, and what does
+      deleting the sync leave behind?
+    answer: >
+      A KubernetesMongodb as the target, a KubernetesSecret with the source
+      user's username and password, and a KubernetesMongodbClusterSync in the
+      target's namespace: clusterName referencing the target, source.uri the
+      source's connection string without credentials (a KubernetesMongodb's
+      connection_uri when the source is a catalog cluster), and
+      source.credentialsSecret referencing the Secret. The cutover: stop
+      writes to the source, wait for status.lagTimeSeconds to reach 0, set
+      mode finalized (one-way; it builds the indexes and ends the sync), then
+      point the application at the target. Deleting the sync stops it and
+      releases the target: the copied data stays on the target (without the
+      indexes unless finalized), the source is untouched, and the
+      clustersync-<name> user stays on the target. Backups and restores on
+      the target wait while the sync holds it.
+    checks:
+      - kind: KubernetesMongodbClusterSync
+        file: reference.md
+        pattern: 'lagTimeSeconds'
+      - kind: KubernetesMongodbClusterSync
+        file: reference.md
+        pattern: 'clustersync-<name>'
+      - kind: KubernetesMongodbClusterSync
+        file: reference.md
+        pattern: 'finalizing\s+is\s+one-way'
+      - kind: KubernetesMongodbClusterSync
+        file: GUIDE.md
+        pattern: 'The\s+cutover'
+  - id: q37
+    class: composition
+    question: >
+      An engineer declared a KubernetesMongodbBackup and wants to know whether
+      it succeeded before running a migration that depends on it. Where is
+      the outcome, and what does a restore that references the backup do if
+      the backup failed?
+    answer: >
+      The apply does not wait for the backup; its outcome is the object's
+      status: status.state ready (with the destination in storage) or error
+      (with the operator's reason), read with kubectl get psmdb-backup
+      <name> -n <namespace>. Anything ordered after the backup starts while
+      it is still running, so check the state first. A KubernetesMongodbRestore
+      that references the backup through backupName waits for it: Percona
+      starts the restore only once the backup is ready, and fails the run if
+      the backup failed.
+    checks:
+      - kind: KubernetesMongodbBackup
+        file: reference.md
+        pattern: 'The\s+apply\s+does\s+not\s+wait\s+for\s+the\s+backup'
+      - kind: KubernetesMongodbBackup
+        file: reference.md
+        pattern: 'kubectl\s+get\s+psmdb-backup'
+      - kind: KubernetesMongodbRestore
+        file: reference.md
+        pattern: 'fails\s+the\s+run\s+if\s+the\s+backup\s+failed'
+  - id: q38
+    class: composition
+    question: >
+      On GKE, an engineer declares a GcpGcsBucket and a KubernetesMongodb in
+      the same composition and wants the cluster's keyless backups to land in
+      that bucket without typing its name twice. How is the storage written?
+    answer: >
+      A gcs storage under backup.storages with keyless: true and bucket
+      referencing the GcpGcsBucket (valueFrom kind GcpGcsBucket, its
+      status.outputs.bucket_name), so the bucket deploys first and its name
+      fills in; serviceAccountName on every data-bearing pod group
+      references the KubernetesServiceAccount whose workload identity the
+      bucket grants, and the operator carries its own identity on the bucket.
+    checks:
+      - kind: KubernetesMongodb
+        file: reference.md
+        pattern: 'GcpGcsBucket'
+      - kind: KubernetesMongodb
+        file: reference.md
+        pattern: 'status\.outputs\.bucket_name'
+      - kind: KubernetesMongodb
+        file: GUIDE.md
+        pattern: 'whose\s+`bucket`\s+references\s+the\s+`GcpGcsBucket`'

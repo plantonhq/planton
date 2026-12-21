@@ -1091,6 +1091,8 @@ Fields on other kinds that can point at this resource:
 | KubernetesLangfuse | `spec.blobStorage.target.gcs.bucket` | `status.outputs.bucket_name` |
 | KubernetesLangfuse | `spec.blobStorage.mediaUpload.target.gcs.bucket` | `status.outputs.bucket_name` |
 | KubernetesLangfuse | `spec.blobStorage.batchExport.target.gcs.bucket` | `status.outputs.bucket_name` |
+| KubernetesMongodb | `spec.backup.storages.*.gcs.bucket` | `status.outputs.bucket_name` |
+| KubernetesMongodbRestore | `spec.backupSource.gcs.bucket` | `status.outputs.bucket_name` |
 | KubernetesOpenBao | `spec.backup.objectStore.gcs.bucket` | `status.outputs.bucket_name` |
 
 ## See Also

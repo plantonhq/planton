@@ -2734,12 +2734,10 @@ func (x *KubernetesPerconaMongodbApiSearchReplsetOverride) GetPodSecurityContext
 	return nil
 }
 
-// KubernetesPerconaMongodbApiReplsetSpec is a replica set: its members,
-// their storage and resources, how they are exposed, and its optional
-// arbiter,
+// KubernetesPerconaMongodbApiReplsetSpec is a replica set: its members, their
+// storage and resources, how they are exposed, and its optional arbiter,
 // hidden and non-voting members. Faithful to upstream ReplsetSpec. Used for
-// each
-// `spec.replsets` entry and for the config servers.
+// each `spec.replsets` entry and for the config servers.
 type KubernetesPerconaMongodbApiReplsetSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Where the group's pods may run. `antiAffinityTopologyKey` spreads members
@@ -3908,8 +3906,10 @@ func (x *KubernetesPerconaMongodbApiGCSRetryer) GetBackoffMultiplier() float64 {
 // keyless.
 type KubernetesPerconaMongodbApiBackupStorageGCSSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The bucket's name.
-	Bucket string `protobuf:"bytes,1,opt,name=bucket,proto3" json:"bucket,omitempty"`
+	// The bucket's name. A GcpGcsBucket by default, through its `bucket_name`
+	// output, so the storage follows the bucket the same resource set declares;
+	// a literal names a bucket outside the catalog.
+	Bucket *v1.StringValueOrRef `protobuf:"bytes,1,opt,name=bucket,proto3" json:"bucket,omitempty"`
 	// A path inside the bucket that backups go under.
 	Prefix string `protobuf:"bytes,2,opt,name=prefix,proto3" json:"prefix,omitempty"`
 	// A Secret holding a service account key, under the keys `GCS_CLIENT_EMAIL`
@@ -3925,7 +3925,10 @@ type KubernetesPerconaMongodbApiBackupStorageGCSSpec struct {
 	// bound to through Workload Identity (PBM uses Application Default
 	// Credentials). Set it instead of `credentialsSecret`; every pod group
 	// that runs the backup agent then needs `serviceAccountName`. The bucket
-	// grants that Google service account object access.
+	// grants that Google service account object access. The Percona Operator
+	// for MongoDB reads the bucket too (it checks a backup before a restore
+	// and deletes a backup's data), so the KubernetesPerconaMongoOperator
+	// carries a keyless identity of its own that the bucket also grants.
 	//
 	// The manifest's own word: the operator spells keyless as a storage with
 	// no `credentialsSecret`, so this field never reaches the object.
@@ -3964,11 +3967,11 @@ func (*KubernetesPerconaMongodbApiBackupStorageGCSSpec) Descriptor() ([]byte, []
 	return file_catalog_kubernetes_percona_mongodb_api_proto_rawDescGZIP(), []int{34}
 }
 
-func (x *KubernetesPerconaMongodbApiBackupStorageGCSSpec) GetBucket() string {
+func (x *KubernetesPerconaMongodbApiBackupStorageGCSSpec) GetBucket() *v1.StringValueOrRef {
 	if x != nil {
 		return x.Bucket
 	}
-	return ""
+	return nil
 }
 
 func (x *KubernetesPerconaMongodbApiBackupStorageGCSSpec) GetPrefix() string {
@@ -4707,16 +4710,15 @@ func (x *KubernetesPerconaMongodbApiBackupStorageOCISpec) GetUploadConcurrency()
 	return 0
 }
 
-// KubernetesPerconaMongodbApiBackupStorageSpec is one backup storage:
-// its type and the matching block. Faithful to upstream BackupStorageSpec.
+// KubernetesPerconaMongodbApiBackupStorageSpec is one backup storage: its
+// type and the matching block. Faithful to upstream BackupStorageSpec.
 //
 // Keyless is the production choice where the cloud allows it: `gcs` with
 // `keyless: true` on GKE (Workload Identity), `s3` with `keyless: true` on
-// EKS
-// (IRSA or EKS Pod Identity), `oci` with `okeWorkloadIdentity` on OKE. Each
-// authenticates as the pod group's ServiceAccount. The operator reads storage
-// too (to check a backup before a restore and to delete old ones), so the
-// KubernetesPerconaMongoOperator's own workload identity needs the same
+// EKS (IRSA or EKS Pod Identity), `oci` with `okeWorkloadIdentity` on OKE.
+// Each authenticates as the pod group's ServiceAccount. The operator reads
+// storage too (to check a backup before a restore and to delete old ones), so
+// the KubernetesPerconaMongoOperator's own workload identity needs the same
 // access.
 type KubernetesPerconaMongodbApiBackupStorageSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -5651,8 +5653,7 @@ type KubernetesPerconaMongodbApiPMMSpec struct {
 	// QuerySource defines the source for Query Analytics (QAN) data collection.
 	// Use "profiler" to collect queries via the MongoDB profiler (default),
 	// or "mongolog" to collect queries from mongod log files (requires PMM >=
-	// 3.3.0
-	// and mongod configured to write logs to /data/db/logs/).
+	// 3.3.0 and mongod configured to write logs to /data/db/logs/).
 	QuerySource string `protobuf:"bytes,10,opt,name=query_source,json=querySource,proto3" json:"query_source,omitempty"`
 	// LivenessProbe overrides the default liveness probe of the pmm-client
 	// container. When not set the Operator uses its built-in liveness probe.
@@ -7295,10 +7296,9 @@ type KubernetesPerconaMongodbApiLogRotateSpec struct {
 	// Configuration allows overriding the default logrotate configuration.
 	Configuration string `protobuf:"bytes,1,opt,name=configuration,proto3" json:"configuration,omitempty"`
 	// ExtraConfig allows specifying logrotate configuration file in addition to
-	// the main configuration file.
-	// This should be a reference to a ConfigMap or a Secret in the same
-	// namespace.
-	// Key must contain the .conf extension to be processed correctly.
+	// the main configuration file. This should be a reference to a ConfigMap or
+	// a Secret in the same namespace. Key must contain the .conf extension to
+	// be processed correctly.
 	//
 	// NOTE: mongodb.conf is reserved for the default configuration specified by
 	// .configuration field.
@@ -7407,8 +7407,7 @@ type KubernetesPerconaMongodbApiLogCollectorSpec struct {
 	// When not set the container has no liveness probe.
 	LivenessProbe *KubernetesCoreV1ApiProbe `protobuf:"bytes,10,opt,name=liveness_probe,json=livenessProbe,proto3" json:"liveness_probe,omitempty"`
 	// ReadinessProbe sets a readiness probe for the logs (fluent-bit)
-	// container.
-	// When not set the container has no readiness probe.
+	// container. When not set the container has no readiness probe.
 	ReadinessProbe *KubernetesCoreV1ApiProbe `protobuf:"bytes,11,opt,name=readiness_probe,json=readinessProbe,proto3" json:"readiness_probe,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
@@ -7658,9 +7657,8 @@ type KubernetesPerconaMongodbApiStorageScalingSpec struct {
 	// the spec
 	EnableVolumeScaling bool `protobuf:"varint,2,opt,name=enable_volume_scaling,json=enableVolumeScaling,proto3" json:"enable_volume_scaling,omitempty"`
 	// EnableVolumeShrink allows PVC shrink operations by deleting and
-	// recreating PVCs
-	// Requires initial sync for data recovery; only enable when replica set is
-	// healthy
+	// recreating PVCs. It requires an initial sync for data recovery; only
+	// enable it when the replica set is healthy.
 	EnableVolumeShrink bool `protobuf:"varint,3,opt,name=enable_volume_shrink,json=enableVolumeShrink,proto3" json:"enable_volume_shrink,omitempty"`
 	// ShrinkOpts configures PVC shrink behavior
 	ShrinkOpts *KubernetesPerconaMongodbApiShrinkOptsSpec `protobuf:"bytes,4,opt,name=shrink_opts,json=shrinkOpts,proto3" json:"shrink_opts,omitempty"`
@@ -7836,11 +7834,9 @@ type KubernetesPerconaMongodbApiVaultSpec struct {
 	// How often the operator re-authenticates to Vault, as a Go duration.
 	ReinitInterval *string `protobuf:"bytes,4,opt,name=reinit_interval,json=reinitInterval,proto3,oneof" json:"reinit_interval,omitempty"`
 	// RequestInterval controls how often the operator queries Vault for the
-	// users secret.
-	// If unset, Vault is queried on every reconciliation. Set this to reduce
-	// the request
-	// rate against Vault for clusters that don't need near-instant credential
-	// propagation.
+	// users secret. If unset, Vault is queried on every reconciliation. Set
+	// this to reduce the request rate against Vault for clusters that don't
+	// need near-instant credential propagation.
 	RequestInterval *string `protobuf:"bytes,5,opt,name=request_interval,json=requestInterval,proto3,oneof" json:"request_interval,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
@@ -7912,9 +7908,8 @@ func (x *KubernetesPerconaMongodbApiVaultSpec) GetRequestInterval() string {
 }
 
 // VPASpec configures how the operator reads and applies VPA recommendations
-// cluster-wide.
-// The operator never creates or modifies VPA objects — an external tool (e.g.
-// VPA Recommender,
+// cluster-wide. The operator never creates or modifies VPA objects — an
+// external tool (e.g. VPA Recommender,
 // Goldilocks) must create and populate them. The operator only reads
 // status.recommendation.
 type KubernetesPerconaMongodbApiVPASpec struct {
@@ -7922,8 +7917,7 @@ type KubernetesPerconaMongodbApiVPASpec struct {
 	// Enabled activates VPA recommendation reading. Defaults to false.
 	Enabled *bool `protobuf:"varint,1,opt,name=enabled,proto3,oneof" json:"enabled,omitempty"`
 	// UpdateMode controls whether recommendations are applied (Auto) or only
-	// observed (Off).
-	// Defaults to Off.
+	// observed (Off). Defaults to Off.
 	UpdateMode string `protobuf:"bytes,2,opt,name=update_mode,json=updateMode,proto3" json:"update_mode,omitempty"`
 	// ControlledValues selects which resource fields are updated.
 	// Defaults to RequestsOnly.
@@ -7935,14 +7929,13 @@ type KubernetesPerconaMongodbApiVPASpec struct {
 	// Per-component MaxAllowed takes precedence when both are set.
 	MaxAllowed map[string]string `protobuf:"bytes,5,rep,name=max_allowed,json=maxAllowed,proto3" json:"max_allowed,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// StabilizationWindow is the minimum time between adopting new
-	// recommendations.
-	// Prevents thrashing when recommendations change frequently.
+	// recommendations. Prevents thrashing when recommendations change
+	// frequently.
 	StabilizationWindow string `protobuf:"bytes,6,opt,name=stabilization_window,json=stabilizationWindow,proto3" json:"stabilization_window,omitempty"`
 	// InPlaceResize applies committed resources by resizing running pods in
-	// place
-	// instead of recreating them, and falls back to recreating a pod when the
-	// resize is not possible. It requires Kubernetes 1.33+ and updateStrategy
-	// SmartUpdate, and only takes effect with updateMode Auto.
+	// place instead of recreating them, and falls back to recreating a pod when
+	// the resize is not possible. It requires Kubernetes 1.33+ and
+	// updateStrategy SmartUpdate, and only takes effect with updateMode Auto.
 	//
 	// Enabling or disabling it changes how the WiredTiger cache size is passed
 	// to mongod, which causes one rolling restart. While it is enabled, applies
@@ -8434,12 +8427,10 @@ func (x *KubernetesPerconaMongodbApiSnapshotInfos) GetSnapshotName() string {
 }
 
 // KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus locates a
-// backup
-// in storage. Faithful to upstream PerconaServerMongoDBBackupStatus, which a
-// restore's `backupSource` reuses: a restore reads `type`, `destination` and
-// the
-// storage block; the other fields are a backup's recorded status and are
-// ignored here.
+// backup in storage. Faithful to upstream PerconaServerMongoDBBackupStatus,
+// which a restore's `backupSource` reuses: a restore reads `type`,
+// `destination` and the storage block; the other fields are a backup's
+// recorded status and are ignored here.
 type KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The backup's type: `logical`, `physical`, `incremental` or `external`.
@@ -9462,9 +9453,9 @@ const file_catalog_kubernetes_percona_mongodb_api_proto_rawDesc = "" +
 	"\x12backoff_multiplier\x18\x03 \x01(\x01B\x06\xbaH\x03\xc8\x01\x01H\x02R\x11backoffMultiplier\x88\x01\x01B\x12\n" +
 	"\x10_backoff_initialB\x0e\n" +
 	"\f_backoff_maxB\x15\n" +
-	"\x13_backoff_multiplier\"\xcd\x05\n" +
-	"/KubernetesPerconaMongodbApiBackupStorageGCSSpec\x12#\n" +
-	"\x06bucket\x18\x01 \x01(\tB\v\xbaH\x04r\x02\x10\x01\x88\xa7\x1d\x01R\x06bucket\x12\x16\n" +
+	"\x13_backoff_multiplier\"\xa3\x06\n" +
+	"/KubernetesPerconaMongodbApiBackupStorageGCSSpec\x12y\n" +
+	"\x06bucket\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB-\xbaH\x03\xc8\x01\x01\x88\xa7\x1d\x01\x88\xd4a\xbe\x17\x92\xd4a\x1astatus.outputs.bucket_nameR\x06bucket\x12\x16\n" +
 	"\x06prefix\x18\x02 \x01(\tR\x06prefix\x12\xc9\x01\n" +
 	"\x12credentials_secret\x18\x03 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefBf\xaa\xa6\x1d;the name of a Secret; its keys never appear in the manifest\x88\xa7\x1d\x01\x88\xd4a\xa7\x1f\x92\xd4a\x1astatus.outputs.secret_nameR\x11credentialsSecret\x12\x1d\n" +
 	"\n" +
@@ -10322,142 +10313,143 @@ var file_catalog_kubernetes_percona_mongodb_api_proto_depIdxs = []int32{
 	140, // 153: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageMinioSpec.credentials_secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	163, // 154: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageMinioSpec.ca_bundle:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecretKeySelector
 	31,  // 155: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageMinioSpec.retryer:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiMinioRetryer
-	140, // 156: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageGCSSpec.credentials_secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	33,  // 157: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageGCSSpec.retryer:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiGCSRetryer
-	140, // 158: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageAzureSpec.credentials_secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	140, // 159: dev.planton.kubernetes.KubernetesPerconaMongodbApiOSSServerSideEncryption.secret_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	140, // 160: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageOSSSpec.credentials_secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	36,  // 161: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageOSSSpec.retryer:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiOSSRetryer
-	37,  // 162: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageOSSSpec.server_side_encryption:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiOSSServerSideEncryption
-	140, // 163: dev.planton.kubernetes.KubernetesPerconaMongodbApiOCICredentialsSpec.secret_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	140, // 164: dev.planton.kubernetes.KubernetesPerconaMongodbApiOCIServerSideEncryptionSpec.secret_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	40,  // 165: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageOCISpec.credentials:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiOCICredentialsSpec
-	41,  // 166: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageOCISpec.retryer:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiOCIRetryerSpec
-	42,  // 167: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageOCISpec.server_side_encryption:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiOCIServerSideEncryptionSpec
-	30,  // 168: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageSpec.s3:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageS3Spec
-	32,  // 169: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageSpec.minio:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageMinioSpec
-	34,  // 170: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageSpec.gcs:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageGCSSpec
-	35,  // 171: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageSpec.azure:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageAzureSpec
-	38,  // 172: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageSpec.oss:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageOSSSpec
-	39,  // 173: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageSpec.filesystem:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageFilesystemSpec
-	43,  // 174: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageSpec.oci:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageOCISpec
-	45,  // 175: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupTaskSpec.retention:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupTaskSpecRetention
-	120, // 176: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupOptions.priority:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupOptions.PriorityEntry
-	48,  // 177: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupOptions.timeouts:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupTimeouts
-	121, // 178: dev.planton.kubernetes.KubernetesPerconaMongodbApiRestoreOptions.mongod_location_map:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiRestoreOptions.MongodLocationMapEntry
-	49,  // 179: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupConfig.backup_options:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupOptions
-	50,  // 180: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupConfig.restore_options:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiRestoreOptions
-	122, // 181: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.annotations:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.AnnotationsEntry
-	123, // 182: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.labels:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.LabelsEntry
-	124, // 183: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.storages:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.StoragesEntry
-	46,  // 184: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.tasks:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupTaskSpec
-	158, // 185: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.pod_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
-	159, // 186: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.container_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
-	143, // 187: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
-	47,  // 188: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.pitr:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiPITRSpec
-	51,  // 189: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.configuration:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupConfig
-	164, // 190: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.volume_mounts:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiVolumeMount
-	4,   // 191: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.hook_script:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiHookScriptSpec
-	157, // 192: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.liveness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
-	157, // 193: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.readiness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
-	159, // 194: dev.planton.kubernetes.KubernetesPerconaMongodbApiPMMSpec.container_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
-	143, // 195: dev.planton.kubernetes.KubernetesPerconaMongodbApiPMMSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
-	157, // 196: dev.planton.kubernetes.KubernetesPerconaMongodbApiPMMSpec.liveness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
-	157, // 197: dev.planton.kubernetes.KubernetesPerconaMongodbApiPMMSpec.readiness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
-	125, // 198: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosExpose.annotations:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosExpose.AnnotationsEntry
-	126, // 199: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosExpose.service_annotations:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosExpose.ServiceAnnotationsEntry
-	127, // 200: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosExpose.labels:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosExpose.LabelsEntry
-	128, // 201: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosExpose.service_labels:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosExpose.ServiceLabelsEntry
-	6,   // 202: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosExpose.external_dns:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiExternalDNSConfig
-	8,   // 203: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosLogsSpec.persistent_volume_claim:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiPVCSpec
-	1,   // 204: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.affinity:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiPodAffinity
-	141, // 205: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.topology_spread_constraints:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint
-	129, // 206: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.node_selector:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.NodeSelectorEntry
-	142, // 207: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
-	140, // 208: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.priority_class_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	140, // 209: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.service_account_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	130, // 210: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.annotations:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.AnnotationsEntry
-	131, // 211: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.labels:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.LabelsEntry
-	2,   // 212: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.pod_disruption_budget:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiPodDisruptionBudgetSpec
-	4,   // 213: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.hook_script:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiHookScriptSpec
-	143, // 214: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
-	144, // 215: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.sidecars:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiContainer
-	145, // 216: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.sidecar_volumes:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiVolume
-	146, // 217: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.sidecar_pv_cs:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaim
-	55,  // 218: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.set_parameter:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpecSetParameter
-	56,  // 219: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.expose:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosExpose
-	157, // 220: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.readiness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
-	10,  // 221: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.liveness_probe:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiLivenessProbeExtended
-	158, // 222: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.pod_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
-	159, // 223: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.container_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
-	161, // 224: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.env:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEnvVar
-	162, // 225: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.env_from:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEnvFromSource
-	160, // 226: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.host_aliases:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiHostAlias
-	20,  // 227: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.vpa:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiComponentVPASpec
-	57,  // 228: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.logs:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosLogsSpec
-	26,  // 229: dev.planton.kubernetes.KubernetesPerconaMongodbApiSharding.configsvr_repl_set:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiReplsetSpec
-	58,  // 230: dev.planton.kubernetes.KubernetesPerconaMongodbApiSharding.mongos:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec
-	59,  // 231: dev.planton.kubernetes.KubernetesPerconaMongodbApiSharding.balancer:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBalancerSpec
-	140, // 232: dev.planton.kubernetes.KubernetesPerconaMongodbApiIssuerReference.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	62,  // 233: dev.planton.kubernetes.KubernetesPerconaMongodbApiTLSSpec.issuer_conf:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiIssuerReference
-	140, // 234: dev.planton.kubernetes.KubernetesPerconaMongodbApiSecretKeySelector.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	64,  // 235: dev.planton.kubernetes.KubernetesPerconaMongodbApiUser.password_secret_ref:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiSecretKeySelector
-	65,  // 236: dev.planton.kubernetes.KubernetesPerconaMongodbApiUser.roles:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiUserRole
-	67,  // 237: dev.planton.kubernetes.KubernetesPerconaMongodbApiRolePrivilege.resource:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiRoleResource
-	68,  // 238: dev.planton.kubernetes.KubernetesPerconaMongodbApiRole.privileges:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiRolePrivilege
-	69,  // 239: dev.planton.kubernetes.KubernetesPerconaMongodbApiRole.authentication_restrictions:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiRoleAuthenticationRestriction
-	70,  // 240: dev.planton.kubernetes.KubernetesPerconaMongodbApiRole.roles:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiInheritenceRole
-	165, // 241: dev.planton.kubernetes.KubernetesPerconaMongodbApiLogRotateSpec.extra_config:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLocalObjectReference
-	157, // 242: dev.planton.kubernetes.KubernetesPerconaMongodbApiLogRotateSpec.liveness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
-	157, // 243: dev.planton.kubernetes.KubernetesPerconaMongodbApiLogRotateSpec.readiness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
-	143, // 244: dev.planton.kubernetes.KubernetesPerconaMongodbApiLogCollectorSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
-	159, // 245: dev.planton.kubernetes.KubernetesPerconaMongodbApiLogCollectorSpec.container_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
-	161, // 246: dev.planton.kubernetes.KubernetesPerconaMongodbApiLogCollectorSpec.env:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEnvVar
-	162, // 247: dev.planton.kubernetes.KubernetesPerconaMongodbApiLogCollectorSpec.env_from:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEnvFromSource
-	72,  // 248: dev.planton.kubernetes.KubernetesPerconaMongodbApiLogCollectorSpec.logrotate:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiLogRotateSpec
-	157, // 249: dev.planton.kubernetes.KubernetesPerconaMongodbApiLogCollectorSpec.liveness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
-	157, // 250: dev.planton.kubernetes.KubernetesPerconaMongodbApiLogCollectorSpec.readiness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
-	74,  // 251: dev.planton.kubernetes.KubernetesPerconaMongodbApiStorageScalingSpec.shrink_opts:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiShrinkOptsSpec
-	75,  // 252: dev.planton.kubernetes.KubernetesPerconaMongodbApiStorageScalingSpec.autoscaling:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiAutoscalingSpec
-	140, // 253: dev.planton.kubernetes.KubernetesPerconaMongodbApiSyncUsersSpec.token_secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	140, // 254: dev.planton.kubernetes.KubernetesPerconaMongodbApiSyncUsersSpec.service_account_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	140, // 255: dev.planton.kubernetes.KubernetesPerconaMongodbApiVaultSpec.endpoint_url:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	140, // 256: dev.planton.kubernetes.KubernetesPerconaMongodbApiVaultSpec.tls_secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	77,  // 257: dev.planton.kubernetes.KubernetesPerconaMongodbApiVaultSpec.sync_users:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiSyncUsersSpec
-	132, // 258: dev.planton.kubernetes.KubernetesPerconaMongodbApiVPASpec.min_allowed:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiVPASpec.MinAllowedEntry
-	133, // 259: dev.planton.kubernetes.KubernetesPerconaMongodbApiVPASpec.max_allowed:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiVPASpec.MaxAllowedEntry
-	9,   // 260: dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.storage:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiVolumeSpec
-	143, // 261: dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
-	1,   // 262: dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.affinity:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiPodAffinity
-	134, // 263: dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.node_selector:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.NodeSelectorEntry
-	142, // 264: dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
-	135, // 265: dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.annotations:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.AnnotationsEntry
-	136, // 266: dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.labels:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.LabelsEntry
-	159, // 267: dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.container_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
-	158, // 268: dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.pod_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
-	157, // 269: dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.liveness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
-	157, // 270: dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.readiness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
-	81,  // 271: dev.planton.kubernetes.KubernetesPerconaMongodbApiDefaultRWConcern.write_concern:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiDefaultWriteConcernSpec
-	30,  // 272: dev.planton.kubernetes.KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus.s3:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageS3Spec
-	32,  // 273: dev.planton.kubernetes.KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus.minio:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageMinioSpec
-	34,  // 274: dev.planton.kubernetes.KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus.gcs:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageGCSSpec
-	35,  // 275: dev.planton.kubernetes.KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus.azure:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageAzureSpec
-	38,  // 276: dev.planton.kubernetes.KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus.oss:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageOSSSpec
-	39,  // 277: dev.planton.kubernetes.KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus.filesystem:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageFilesystemSpec
-	43,  // 278: dev.planton.kubernetes.KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus.oci:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageOCISpec
-	83,  // 279: dev.planton.kubernetes.KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus.snapshots:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiSnapshotInfos
-	137, // 280: dev.planton.kubernetes.KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus.pbm_pods:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus.PbmPodsEntry
-	140, // 281: dev.planton.kubernetes.KubernetesPerconaMongodbApiClusterSyncSource.uri:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	140, // 282: dev.planton.kubernetes.KubernetesPerconaMongodbApiClusterSyncSource.credentials_secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	138, // 283: dev.planton.kubernetes.KubernetesPerconaMongodbApiSplitHorizon.entries:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiSplitHorizon.EntriesEntry
-	89,  // 284: dev.planton.kubernetes.KubernetesPerconaMongodbApiReplsetSpec.SplitHorizonsEntry.value:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiSplitHorizon
-	24,  // 285: dev.planton.kubernetes.KubernetesPerconaMongodbApiReplsetSpec.ReplsetOverridesEntry.value:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiReplsetOverride
-	44,  // 286: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.StoragesEntry.value:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageSpec
-	287, // [287:287] is the sub-list for method output_type
-	287, // [287:287] is the sub-list for method input_type
-	287, // [287:287] is the sub-list for extension type_name
-	287, // [287:287] is the sub-list for extension extendee
-	0,   // [0:287] is the sub-list for field type_name
+	140, // 156: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageGCSSpec.bucket:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	140, // 157: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageGCSSpec.credentials_secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	33,  // 158: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageGCSSpec.retryer:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiGCSRetryer
+	140, // 159: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageAzureSpec.credentials_secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	140, // 160: dev.planton.kubernetes.KubernetesPerconaMongodbApiOSSServerSideEncryption.secret_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	140, // 161: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageOSSSpec.credentials_secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	36,  // 162: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageOSSSpec.retryer:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiOSSRetryer
+	37,  // 163: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageOSSSpec.server_side_encryption:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiOSSServerSideEncryption
+	140, // 164: dev.planton.kubernetes.KubernetesPerconaMongodbApiOCICredentialsSpec.secret_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	140, // 165: dev.planton.kubernetes.KubernetesPerconaMongodbApiOCIServerSideEncryptionSpec.secret_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	40,  // 166: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageOCISpec.credentials:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiOCICredentialsSpec
+	41,  // 167: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageOCISpec.retryer:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiOCIRetryerSpec
+	42,  // 168: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageOCISpec.server_side_encryption:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiOCIServerSideEncryptionSpec
+	30,  // 169: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageSpec.s3:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageS3Spec
+	32,  // 170: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageSpec.minio:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageMinioSpec
+	34,  // 171: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageSpec.gcs:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageGCSSpec
+	35,  // 172: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageSpec.azure:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageAzureSpec
+	38,  // 173: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageSpec.oss:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageOSSSpec
+	39,  // 174: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageSpec.filesystem:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageFilesystemSpec
+	43,  // 175: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageSpec.oci:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageOCISpec
+	45,  // 176: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupTaskSpec.retention:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupTaskSpecRetention
+	120, // 177: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupOptions.priority:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupOptions.PriorityEntry
+	48,  // 178: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupOptions.timeouts:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupTimeouts
+	121, // 179: dev.planton.kubernetes.KubernetesPerconaMongodbApiRestoreOptions.mongod_location_map:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiRestoreOptions.MongodLocationMapEntry
+	49,  // 180: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupConfig.backup_options:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupOptions
+	50,  // 181: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupConfig.restore_options:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiRestoreOptions
+	122, // 182: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.annotations:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.AnnotationsEntry
+	123, // 183: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.labels:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.LabelsEntry
+	124, // 184: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.storages:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.StoragesEntry
+	46,  // 185: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.tasks:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupTaskSpec
+	158, // 186: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.pod_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
+	159, // 187: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.container_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
+	143, // 188: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	47,  // 189: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.pitr:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiPITRSpec
+	51,  // 190: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.configuration:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupConfig
+	164, // 191: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.volume_mounts:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiVolumeMount
+	4,   // 192: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.hook_script:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiHookScriptSpec
+	157, // 193: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.liveness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
+	157, // 194: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.readiness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
+	159, // 195: dev.planton.kubernetes.KubernetesPerconaMongodbApiPMMSpec.container_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
+	143, // 196: dev.planton.kubernetes.KubernetesPerconaMongodbApiPMMSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	157, // 197: dev.planton.kubernetes.KubernetesPerconaMongodbApiPMMSpec.liveness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
+	157, // 198: dev.planton.kubernetes.KubernetesPerconaMongodbApiPMMSpec.readiness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
+	125, // 199: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosExpose.annotations:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosExpose.AnnotationsEntry
+	126, // 200: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosExpose.service_annotations:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosExpose.ServiceAnnotationsEntry
+	127, // 201: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosExpose.labels:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosExpose.LabelsEntry
+	128, // 202: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosExpose.service_labels:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosExpose.ServiceLabelsEntry
+	6,   // 203: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosExpose.external_dns:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiExternalDNSConfig
+	8,   // 204: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosLogsSpec.persistent_volume_claim:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiPVCSpec
+	1,   // 205: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.affinity:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiPodAffinity
+	141, // 206: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.topology_spread_constraints:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint
+	129, // 207: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.node_selector:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.NodeSelectorEntry
+	142, // 208: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	140, // 209: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.priority_class_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	140, // 210: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.service_account_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	130, // 211: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.annotations:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.AnnotationsEntry
+	131, // 212: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.labels:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.LabelsEntry
+	2,   // 213: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.pod_disruption_budget:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiPodDisruptionBudgetSpec
+	4,   // 214: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.hook_script:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiHookScriptSpec
+	143, // 215: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	144, // 216: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.sidecars:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiContainer
+	145, // 217: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.sidecar_volumes:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiVolume
+	146, // 218: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.sidecar_pv_cs:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaim
+	55,  // 219: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.set_parameter:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpecSetParameter
+	56,  // 220: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.expose:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosExpose
+	157, // 221: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.readiness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
+	10,  // 222: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.liveness_probe:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiLivenessProbeExtended
+	158, // 223: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.pod_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
+	159, // 224: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.container_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
+	161, // 225: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.env:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEnvVar
+	162, // 226: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.env_from:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEnvFromSource
+	160, // 227: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.host_aliases:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiHostAlias
+	20,  // 228: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.vpa:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiComponentVPASpec
+	57,  // 229: dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec.logs:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosLogsSpec
+	26,  // 230: dev.planton.kubernetes.KubernetesPerconaMongodbApiSharding.configsvr_repl_set:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiReplsetSpec
+	58,  // 231: dev.planton.kubernetes.KubernetesPerconaMongodbApiSharding.mongos:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiMongosSpec
+	59,  // 232: dev.planton.kubernetes.KubernetesPerconaMongodbApiSharding.balancer:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBalancerSpec
+	140, // 233: dev.planton.kubernetes.KubernetesPerconaMongodbApiIssuerReference.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	62,  // 234: dev.planton.kubernetes.KubernetesPerconaMongodbApiTLSSpec.issuer_conf:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiIssuerReference
+	140, // 235: dev.planton.kubernetes.KubernetesPerconaMongodbApiSecretKeySelector.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	64,  // 236: dev.planton.kubernetes.KubernetesPerconaMongodbApiUser.password_secret_ref:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiSecretKeySelector
+	65,  // 237: dev.planton.kubernetes.KubernetesPerconaMongodbApiUser.roles:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiUserRole
+	67,  // 238: dev.planton.kubernetes.KubernetesPerconaMongodbApiRolePrivilege.resource:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiRoleResource
+	68,  // 239: dev.planton.kubernetes.KubernetesPerconaMongodbApiRole.privileges:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiRolePrivilege
+	69,  // 240: dev.planton.kubernetes.KubernetesPerconaMongodbApiRole.authentication_restrictions:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiRoleAuthenticationRestriction
+	70,  // 241: dev.planton.kubernetes.KubernetesPerconaMongodbApiRole.roles:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiInheritenceRole
+	165, // 242: dev.planton.kubernetes.KubernetesPerconaMongodbApiLogRotateSpec.extra_config:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLocalObjectReference
+	157, // 243: dev.planton.kubernetes.KubernetesPerconaMongodbApiLogRotateSpec.liveness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
+	157, // 244: dev.planton.kubernetes.KubernetesPerconaMongodbApiLogRotateSpec.readiness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
+	143, // 245: dev.planton.kubernetes.KubernetesPerconaMongodbApiLogCollectorSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	159, // 246: dev.planton.kubernetes.KubernetesPerconaMongodbApiLogCollectorSpec.container_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
+	161, // 247: dev.planton.kubernetes.KubernetesPerconaMongodbApiLogCollectorSpec.env:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEnvVar
+	162, // 248: dev.planton.kubernetes.KubernetesPerconaMongodbApiLogCollectorSpec.env_from:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEnvFromSource
+	72,  // 249: dev.planton.kubernetes.KubernetesPerconaMongodbApiLogCollectorSpec.logrotate:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiLogRotateSpec
+	157, // 250: dev.planton.kubernetes.KubernetesPerconaMongodbApiLogCollectorSpec.liveness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
+	157, // 251: dev.planton.kubernetes.KubernetesPerconaMongodbApiLogCollectorSpec.readiness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
+	74,  // 252: dev.planton.kubernetes.KubernetesPerconaMongodbApiStorageScalingSpec.shrink_opts:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiShrinkOptsSpec
+	75,  // 253: dev.planton.kubernetes.KubernetesPerconaMongodbApiStorageScalingSpec.autoscaling:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiAutoscalingSpec
+	140, // 254: dev.planton.kubernetes.KubernetesPerconaMongodbApiSyncUsersSpec.token_secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	140, // 255: dev.planton.kubernetes.KubernetesPerconaMongodbApiSyncUsersSpec.service_account_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	140, // 256: dev.planton.kubernetes.KubernetesPerconaMongodbApiVaultSpec.endpoint_url:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	140, // 257: dev.planton.kubernetes.KubernetesPerconaMongodbApiVaultSpec.tls_secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	77,  // 258: dev.planton.kubernetes.KubernetesPerconaMongodbApiVaultSpec.sync_users:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiSyncUsersSpec
+	132, // 259: dev.planton.kubernetes.KubernetesPerconaMongodbApiVPASpec.min_allowed:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiVPASpec.MinAllowedEntry
+	133, // 260: dev.planton.kubernetes.KubernetesPerconaMongodbApiVPASpec.max_allowed:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiVPASpec.MaxAllowedEntry
+	9,   // 261: dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.storage:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiVolumeSpec
+	143, // 262: dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	1,   // 263: dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.affinity:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiPodAffinity
+	134, // 264: dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.node_selector:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.NodeSelectorEntry
+	142, // 265: dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	135, // 266: dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.annotations:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.AnnotationsEntry
+	136, // 267: dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.labels:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.LabelsEntry
+	159, // 268: dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.container_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
+	158, // 269: dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.pod_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
+	157, // 270: dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.liveness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
+	157, // 271: dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.readiness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
+	81,  // 272: dev.planton.kubernetes.KubernetesPerconaMongodbApiDefaultRWConcern.write_concern:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiDefaultWriteConcernSpec
+	30,  // 273: dev.planton.kubernetes.KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus.s3:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageS3Spec
+	32,  // 274: dev.planton.kubernetes.KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus.minio:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageMinioSpec
+	34,  // 275: dev.planton.kubernetes.KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus.gcs:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageGCSSpec
+	35,  // 276: dev.planton.kubernetes.KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus.azure:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageAzureSpec
+	38,  // 277: dev.planton.kubernetes.KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus.oss:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageOSSSpec
+	39,  // 278: dev.planton.kubernetes.KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus.filesystem:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageFilesystemSpec
+	43,  // 279: dev.planton.kubernetes.KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus.oci:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageOCISpec
+	83,  // 280: dev.planton.kubernetes.KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus.snapshots:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiSnapshotInfos
+	137, // 281: dev.planton.kubernetes.KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus.pbm_pods:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus.PbmPodsEntry
+	140, // 282: dev.planton.kubernetes.KubernetesPerconaMongodbApiClusterSyncSource.uri:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	140, // 283: dev.planton.kubernetes.KubernetesPerconaMongodbApiClusterSyncSource.credentials_secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	138, // 284: dev.planton.kubernetes.KubernetesPerconaMongodbApiSplitHorizon.entries:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiSplitHorizon.EntriesEntry
+	89,  // 285: dev.planton.kubernetes.KubernetesPerconaMongodbApiReplsetSpec.SplitHorizonsEntry.value:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiSplitHorizon
+	24,  // 286: dev.planton.kubernetes.KubernetesPerconaMongodbApiReplsetSpec.ReplsetOverridesEntry.value:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiReplsetOverride
+	44,  // 287: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.StoragesEntry.value:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageSpec
+	288, // [288:288] is the sub-list for method output_type
+	288, // [288:288] is the sub-list for method input_type
+	288, // [288:288] is the sub-list for extension type_name
+	288, // [288:288] is the sub-list for extension extendee
+	0,   // [0:288] is the sub-list for field type_name
 }
 
 func init() { file_catalog_kubernetes_percona_mongodb_api_proto_init() }

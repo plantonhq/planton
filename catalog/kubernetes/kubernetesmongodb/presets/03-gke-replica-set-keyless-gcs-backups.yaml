@@ -39,7 +39,13 @@ spec:
         type: gcs
         main: true
         gcs:
-          bucket: <backups-bucket>
+          # The bucket the same resource set declares; the stack deploys it
+          # first and fills in its name.
+          bucket:
+            valueFrom:
+              kind: GcpGcsBucket
+              name: prod-mongo-backups
+              fieldPath: status.outputs.bucket_name
           # One prefix per cluster: a restore reads the backups from here.
           prefix: prod-mongo
           # No key: PBM uses the pods' workload identity.

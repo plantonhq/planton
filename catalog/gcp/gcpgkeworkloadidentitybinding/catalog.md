@@ -110,7 +110,7 @@ These are the most important decisions when configuring a Workload Identity bind
 |------------|-------|-------------------|
 | **GCP Project** | `projectId` | `status.outputs.project_id` |
 | **GCP Service Account** | `serviceAccountEmail` | `status.outputs.email` |
-| **Kubernetes ServiceAccount** (or a kind that creates its own: KubernetesPerconaMongoOperator, KubernetesOpenBao, KubernetesCertManager, KubernetesExternalDns, KubernetesVelero, KubernetesKeda) | `ksaNamespace`, `ksaName` | `status.outputs.namespace`, `status.outputs.service_account_name` (OpenBao's backup job: `backup_service_account_name`; KEDA: `operator_service_account_name`) |
+| **Kubernetes ServiceAccount** (or a kind that creates its own: `KubernetesPerconaMongoOperator`, `KubernetesOpenBao`, `KubernetesCertManager`, `KubernetesExternalDns`, `KubernetesVelero`, `KubernetesKeda`) | `ksaNamespace`, `ksaName` | `status.outputs.namespace`, `status.outputs.service_account_name` (OpenBao's backup job: `backup_service_account_name`; KEDA: `operator_service_account_name`) |
 
 ### What This Kind Provides
 

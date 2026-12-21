@@ -10,24 +10,21 @@ import "shared/options/options.proto";
 
 // KubernetesMongodbSpec is a Percona Server for MongoDB cluster: the
 // psmdb.percona.com/v1 PerconaServerMongoDB custom resource, field for field,
-// as
-// Percona's documentation and its sample `cr.yaml` show it. The Percona
-// Operator
-// for MongoDB (a KubernetesPerconaMongoOperator) runs it: replica sets, an
-// optional sharded topology with config servers and mongos routers, TLS,
-// users and roles, backups with point-in-time recovery, monitoring and logs.
+// as Percona's documentation and its sample `cr.yaml` show it. The Percona
+// Operator for MongoDB (a KubernetesPerconaMongoOperator) runs it: replica
+// sets, an optional sharded topology with config servers and mongos routers,
+// TLS, users and roles, backups with point-in-time recovery, monitoring and
+// logs.
 //
 // Start from the essential settings (`crVersion`, the images, `replsets` with
 // their size, resources and volume, `sharding`, `tls`, `users`, `backup`):
-// every
-// other setting is one level down, typed and checked the same way. Settings
-// added in a crVersion only take effect when `crVersion` is at least that
-// version, and the operator kind must install a chart that serves them.
+// every other setting is one level down, typed and checked the same way.
+// Settings added in a crVersion only take effect when `crVersion` is at least
+// that version, and the operator kind must install a chart that serves them.
 //
 // The apply finishes when the cluster reports ready (`status.state: ready`),
-// so
-// anything that depends on it (an application, a KubernetesMongodbRestore, a
-// KubernetesMongodbClusterSync) starts against a database that takes
+// so anything that depends on it (an application, a KubernetesMongodbRestore,
+// a KubernetesMongodbClusterSync) starts against a database that takes
 // connections. A paused or unmanaged cluster never reports ready and is not
 // waited on.
 //

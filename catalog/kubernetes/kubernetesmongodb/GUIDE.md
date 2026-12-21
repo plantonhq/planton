@@ -59,7 +59,7 @@ own `<name>-ssl` / `<name>-ssl-internal` Secrets (`secrets.ssl`, `secrets.sslInt
 3. A `GcpGkeWorkloadIdentityBinding` letting the Kubernetes ServiceAccount act as it, its `ksaNamespace` and `ksaName` referencing the KubernetesServiceAccount.
 4. The KubernetesPerconaMongoOperator's own identity: a second keyless `GcpServiceAccount`, `workloadIdentity.gke` on the operator naming it (its `02-gke-workload-identity` preset), and a binding whose `ksaNamespace` and `ksaName` reference the operator's `namespace` and `service_account_name` outputs. The operator reads storage to check a backup before a restore and to delete a backup's data; without its own identity a keyless restore fails before it starts.
 5. A `GcpGcsBucket` granting both identities object access.
-6. The `KubernetesMongodb`: a three-member replica set, `serviceAccountName` on every data-bearing group, a `gcs` storage with `keyless: true`, a nightly task and point-in-time recovery. The `03-gke-replica-set-keyless-gcs-backups` preset is this resource.
+6. The `KubernetesMongodb`: a three-member replica set, `serviceAccountName` on every data-bearing group, a `gcs` storage with `keyless: true` whose `bucket` references the `GcpGcsBucket` (so the bucket is created first and its name never typed twice), a nightly task and point-in-time recovery. The `03-gke-replica-set-keyless-gcs-backups` preset is this resource.
 7. Before a risky change, a `KubernetesMongodbBackup` of the cluster; when it matters, a `KubernetesMongodbRestore` whose `backupName` references it, or one into a fresh cluster that declares the same storage, with the source's system users Secret in `secrets.users`.
 
 Outside GKE, the `04-replica-set-r2-backups` preset backs up to Cloudflare R2 with its keys in a `KubernetesSecret`; R2 charges no egress, so restoring elsewhere costs nothing to read.
@@ -78,6 +78,13 @@ sharded topology lives inside this one spec — it does not add nodes.
 - KubernetesNamespace — the shared namespace's owner (pattern above).
 - Application workloads — connect via `connection_uri` and the
   operator-generated credentials Secret.
+- KubernetesMongodbBackup — a backup taken when declared, before a risky
+  change; its guide says when to take one.
+- KubernetesMongodbRestore — the bad day; [its guide](../kubernetesmongodbrestore/GUIDE.md)
+  weighs restoring in place against restoring into a new cluster.
+- KubernetesMongodbClusterSync — moving an existing MongoDB into this one
+  with the application online; [its guide](../kubernetesmongodbclustersync/GUIDE.md)
+  holds the cutover.
 - KubernetesMongodbBackup, KubernetesMongodbRestore and
   KubernetesMongodbClusterSync — the on-demand backups, restore runs and
   live migrations that target this cluster.

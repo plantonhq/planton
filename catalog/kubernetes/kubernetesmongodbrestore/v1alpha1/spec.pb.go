@@ -27,24 +27,24 @@ const (
 
 // KubernetesMongodbRestoreSpec restores a backup into a Percona Server for
 // MongoDB cluster: the psmdb.percona.com/v1 PerconaServerMongoDBRestore
-// custom
-// resource, field for field.
+// custom resource, field for field.
 //
 // A restore is a run, not a state: the operator runs it once and never reads
 // its spec again. So each declaration is its own run: the object is named
-// after
-// the resource plus a hash of its spec, an unchanged spec applies as a no-op,
-// and a changed spec (another backup, a later point in time) starts a new
-// run.
-// The outcome is the object's `status.state` (`ready` or `error`); read it
-// with
-// `kubectl get perconaservermongodbrestore -n <namespace>`.
+// after the resource plus a hash of its spec, an unchanged spec applies as a
+// no-op, and a changed spec (another backup, a later point in time) starts a
+// new run. The outcome is the object's `status.state` (`ready` or `error`);
+// read it with `kubectl get perconaservermongodbrestore -n <namespace>`.
+//
+// A restore from a physical or incremental backup stops every mongod and
+// rebuilds the cluster's StatefulSets, so the cluster takes no connections
+// until the run is ready; a restore from a logical backup writes into the
+// running cluster.
 //
 // Name the backup (`backupName`, usually a reference to a
-// KubernetesMongodbBackup), or point at it in storage (`backupSource`
-// with its destination). With point-in-time recovery on, `pitr` replays the
-// oplog up to a moment or to the latest chunk. The cluster must be ready
-// first,
+// KubernetesMongodbBackup), or point at it in storage (`backupSource` with
+// its destination). With point-in-time recovery on, `pitr` replays the oplog
+// up to a moment or to the latest chunk. The cluster must be ready first,
 // which the KubernetesMongodb apply already waits for.
 type KubernetesMongodbRestoreSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -58,12 +58,11 @@ type KubernetesMongodbRestoreSpec struct {
 	ClusterName *v1.StringValueOrRef `protobuf:"bytes,2,opt,name=cluster_name,json=clusterName,proto3" json:"cluster_name,omitempty"`
 	// A backup the cluster knows, by its PerconaServerMongoDBBackup name. A
 	// KubernetesMongodbBackup by default (its `backup_name`): declare the
-	// backup and reference it, and the restore starts once that backup is
-	// ready (Percona waits for it, and fails the run if the backup failed).
-	// For a scheduled task's backup, give its name as a value: list them,
-	// newest last, with `kubectl get psmdb-backup -n <namespace>
-	// --sort-by=.status.completed`; they are named after the task and the
-	// time.
+	// backup and reference it, and the restore starts once that backup is ready
+	// (Percona waits for it, and fails the run if the backup failed). For a
+	// scheduled task's backup, give its name as a value: list them, newest
+	// last, with `kubectl get psmdb-backup -n <namespace>
+	// --sort-by=.status.completed`; they are named after the task and the time.
 	BackupName *v1.StringValueOrRef `protobuf:"bytes,3,opt,name=backup_name,json=backupName,proto3" json:"backup_name,omitempty"`
 	// A backup's location in storage, for a backup the cluster does not know
 	// (another cluster's, or one taken before a rebuild): its `type`,
@@ -76,7 +75,9 @@ type KubernetesMongodbRestoreSpec struct {
 	// Replays the oplog after the backup: to a `date` or to the `latest` chunk.
 	// Needs point-in-time recovery on when the backup was taken.
 	Pitr *kubernetes.KubernetesPerconaMongodbApiPITRestoreSpec `protobuf:"bytes,6,opt,name=pitr,proto3" json:"pitr,omitempty"`
-	// Restores only some namespaces, optionally renaming one.
+	// Restores only some namespaces, optionally renaming one. Works only with a
+	// logical backup: the operator refuses it for a physical or incremental
+	// one.
 	Selective *kubernetes.KubernetesPerconaMongodbApiSelectiveRestoreOpts `protobuf:"bytes,7,opt,name=selective,proto3" json:"selective,omitempty"`
 	// Maps the backup's replica set names to the cluster's, when they differ.
 	ReplsetRemapping map[string]string `protobuf:"bytes,8,rep,name=replset_remapping,json=replsetRemapping,proto3" json:"replset_remapping,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`

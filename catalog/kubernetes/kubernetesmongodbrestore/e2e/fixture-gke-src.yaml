@@ -39,7 +39,8 @@ spec:
         type: gcs
         main: true
         gcs:
-          bucket: ${E2E_ENV:PLANTON_E2E_GKE_BACKUP_BUCKET}
+          bucket:
+            value: ${E2E_ENV:PLANTON_E2E_GKE_BACKUP_BUCKET}
           prefix: mongo/${E2E_RUN_ID}/e2e-mdb-gke-src
           keyless: true
     pitr:

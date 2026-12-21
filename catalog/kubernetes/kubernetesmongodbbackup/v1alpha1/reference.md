@@ -23,8 +23,8 @@ whether its data goes with it), then the new one takes a new backup under
 the same name. A change to `finalizers` alone is applied in place.
 
 The apply does not wait for the backup: its outcome is the object's
-status, `ready` (with the destination in storage) or `error` (with the
-operator's reason):
+`status.state`, `ready` (with the destination in storage) or `error`
+(with the operator's reason):
 
   kubectl get psmdb-backup <name> -n <namespace>
 

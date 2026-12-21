@@ -8,6 +8,34 @@ explain` (the CLI arm), once restricted to the reference pack's files (the
 pack arm) -- grading correctness and counting the operations each side
 needed. Newest run at the top. Never edit past runs.
 
+## 2026-12-22 — the MongoDB family (q33 to q38)
+
+- **Catalog state**: commit `a81139604c` plus the MongoDB change this entry lands with (the GCS bucket as a reference, the Restore and ClusterSync guides, q36 to q38). Every question's freshness checks green before the run.
+- **Runners**: one fresh-context agent per arm answered q36 to q38, then q33 to q35 in the same context (so the second batch reuses reads from the first); arm restrictions prompt-enforced. A third fresh agent answered the `planton` skill's new question (`engineer-migration-after-backup`) from the skill and the pack.
+- **Headline**: the pack arm answered **6/6 correct in 15 operations**. The CLI arm answered **4/6 correct and 2 partial in 27 operations**. Both partial answers missed the same fact: the Percona operator reads the bucket and needs a keyless identity of its own. It was in the guide and the disaster-recovery pattern but not on the `gcs.keyless` field, the only layer the CLI shows. The field now states it, and a fresh CLI agent asked q38 again answered it correctly in 12 operations.
+
+| Q | Class | CLI grade | CLI ops | Pack grade | Pack ops |
+|---|---|---|---|---|---|
+| q33 | composition | correct | 4 (1 new) | correct | 6 (1 new) |
+| q34 | composition | correct | 5 | correct | 6 (1 new) |
+| q35 | composition | correct | 3 (1 new) | correct | 5 (1 new, shared with q34) |
+| q36 | composition | correct | 7 | correct | 6 |
+| q37 | composition | correct | 2 | correct | 5 |
+| q38 | composition | partial (no operator identity), then correct after the field fix (12) | 7 | correct | 7 |
+| **Total** | | **4 correct, 2 partial** | **27** (first asking) | **6 correct** | **15** distinct |
+
+- **The skill question**: correct in 5 operations. It found the routing (`infra.dependencies.md`), the reference's "the apply does not wait for the backup", and the restore's own wait.
+- **Fixed at the source during the run**:
+  - The `gcs.keyless` field names the operator's own identity (above).
+  - The Restore guide said a restore by reference "is safe to declare next to the backup". A reader could put the rollback in the chart up front, and declaring a restore runs it, over the migration's writes. The guide, the recipe in `planton-infra-catalog` and the Backup catalog page now say to declare the way back only once the change has gone wrong.
+  - The skill implied a chart can wait on a run's outcome. It now says a chart cannot pause between the two, so the dependent work goes in a later run.
+  - The Backup reference said "the object's status" where the Restore and the skill say `status.state`. It now says `status.state`.
+- **Recorded, not fixed here**:
+  - Neither surface lets an agent read a backup's or a restore's outcome through Planton; only `kubectl` reaches it. Reporting a run's outcome in its infra job is planned work.
+  - The bucket's exact roles for the two identities: the kind's field says "object access", and the disaster-recovery pattern names `roles/storage.objectAdmin` and `roles/storage.legacyBucketReader`. The live GKE run settles them.
+  - The CLI's OUTPUTS sections print camelCase names (`bucketName`, `backupName`) beside snake_case `valueFrom` paths. The introduction run recorded this too, and it cost the CLI arm a verification step again.
+  - The MongoDB presets, including the GKE keyless set, are not in the pack; the pattern says presets ship in `presets.zip`.
+
 ## 2026-08-06 — introduction run
 
 - **Catalog state**: commit `0ca2ec6a6` (all 15 questions' freshness checks green before the run).

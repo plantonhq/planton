@@ -10,24 +10,21 @@
 
 KubernetesMongodbSpec is a Percona Server for MongoDB cluster: the
 psmdb.percona.com/v1 PerconaServerMongoDB custom resource, field for field,
-as
-Percona's documentation and its sample `cr.yaml` show it. The Percona
-Operator
-for MongoDB (a KubernetesPerconaMongoOperator) runs it: replica sets, an
-optional sharded topology with config servers and mongos routers, TLS,
-users and roles, backups with point-in-time recovery, monitoring and logs.
+as Percona's documentation and its sample `cr.yaml` show it. The Percona
+Operator for MongoDB (a KubernetesPerconaMongoOperator) runs it: replica
+sets, an optional sharded topology with config servers and mongos routers,
+TLS, users and roles, backups with point-in-time recovery, monitoring and
+logs.
 
 Start from the essential settings (`crVersion`, the images, `replsets` with
 their size, resources and volume, `sharding`, `tls`, `users`, `backup`):
-every
-other setting is one level down, typed and checked the same way. Settings
-added in a crVersion only take effect when `crVersion` is at least that
-version, and the operator kind must install a chart that serves them.
+every other setting is one level down, typed and checked the same way.
+Settings added in a crVersion only take effect when `crVersion` is at least
+that version, and the operator kind must install a chart that serves them.
 
 The apply finishes when the cluster reports ready (`status.state: ready`),
-so
-anything that depends on it (an application, a KubernetesMongodbRestore, a
-KubernetesMongodbClusterSync) starts against a database that takes
+so anything that depends on it (an application, a KubernetesMongodbRestore,
+a KubernetesMongodbClusterSync) starts against a database that takes
 connections. A paused or unmanaged cluster never reports ready and is not
 waited on.
 
@@ -194,7 +191,8 @@ spec:
         type: gcs
         main: true
         gcs:
-          bucket: acme-mongo-backups
+          bucket:
+            value: acme-mongo-backups
           prefix: test-mongodb
           keyless: true
       minio:
@@ -266,7 +264,7 @@ The settings most deployments decide. Every other setting is listed under Spec F
 | `spec.backup.storages.*.s3.credentialsSecret` | `string \| valueFrom` |  | A Secret holding keys, under `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` (and `AWS_SESSION_TOKEN` for temporary keys). |
 | `spec.backup.storages.*.s3.keyless` | `bool` |  | Authenticates as the pod's workload identity instead of keys: on EKS, the IAM role the pod group's KubernetesServiceAccount assumes through IRSA or EKS Pod Identity (PBM uses the AWS SDK's default credential chain). |
 | `spec.backup.storages.*.gcs` | `KubernetesPerconaMongodbApiBackupStorageGCSSpec` |  | Google Cloud Storage. |
-| `spec.backup.storages.*.gcs.bucket` | `string` |  | The bucket's name. |
+| `spec.backup.storages.*.gcs.bucket` | `string \| valueFrom` |  | The bucket's name. |
 | `spec.backup.storages.*.gcs.credentialsSecret` | `string \| valueFrom` |  | A Secret holding a service account key, under the keys `GCS_CLIENT_EMAIL` and `GCS_PRIVATE_KEY`. |
 | `spec.backup.storages.*.gcs.keyless` | `bool` |  | Authenticates as the pod's workload identity instead of a key: on GKE, the Google service account the pod group's KubernetesServiceAccount is bound to through Workload Identity (PBM uses Application Default Credentials). |
 | `spec.backup.tasks` | `[]KubernetesPerconaMongodbApiBackupTaskSpec` |  | Scheduled backups: each a cron schedule, a storage and a type. |
@@ -4043,7 +4041,7 @@ The settings most deployments decide. Every other setting is listed under Spec F
 | `spec.backup.storages.*.minio.retryer.numMaxRetries` | `int32` | yes |  |  |
 | `spec.backup.storages.*.minio.secure` | `bool` |  |  |  |
 | `spec.backup.storages.*.gcs` | `KubernetesPerconaMongodbApiBackupStorageGCSSpec` |  |  |  |
-| `spec.backup.storages.*.gcs.bucket` | `string` | yes |  |  |
+| `spec.backup.storages.*.gcs.bucket` | `string \| valueFrom` | yes |  | GcpGcsBucket (`status.outputs.bucket_name`) |
 | `spec.backup.storages.*.gcs.prefix` | `string` |  |  |  |
 | `spec.backup.storages.*.gcs.credentialsSecret` | `string \| valueFrom` |  |  | KubernetesSecret (`status.outputs.secret_name`) |
 | `spec.backup.storages.*.gcs.chunkSize` | `int32` |  |  |  |
@@ -43831,11 +43829,15 @@ Google Cloud Storage.
 
 ### spec.backup.storages.*.gcs.bucket
 
-`string` · required
+`string | valueFrom` · required
 
-The bucket's name.
+The bucket's name. A GcpGcsBucket by default, through its `bucket_name`
+output, so the storage follows the bucket the same resource set declares;
+a literal names a bucket outside the catalog.
 
-- rule: {"string":{"minLen":"1"}}
+- references: GcpGcsBucket (`status.outputs.bucket_name`)
+- rule: {"required":true}
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.backup.storages.*.gcs.prefix
 
@@ -43899,7 +43901,10 @@ the Google service account the pod group's KubernetesServiceAccount is
 bound to through Workload Identity (PBM uses Application Default
 Credentials). Set it instead of `credentialsSecret`; every pod group
 that runs the backup agent then needs `serviceAccountName`. The bucket
-grants that Google service account object access.
+grants that Google service account object access. The Percona Operator
+for MongoDB reads the bucket too (it checks a backup before a restore
+and deletes a backup's data), so the KubernetesPerconaMongoOperator
+carries a keyless identity of its own that the bucket also grants.
 
 The manifest's own word: the operator spells keyless as a storage with
 no `credentialsSecret`, so this field never reaches the object.
@@ -45953,8 +45958,7 @@ authenticate the clusterMonitor user against mongod/mongos.
 QuerySource defines the source for Query Analytics (QAN) data collection.
 Use "profiler" to collect queries via the MongoDB profiler (default),
 or "mongolog" to collect queries from mongod log files (requires PMM >=
-3.3.0
-and mongod configured to write logs to /data/db/logs/).
+3.3.0 and mongod configured to write logs to /data/db/logs/).
 
 - rule: {"ignore":"IGNORE_IF_ZERO_VALUE","string":{"in":["profiler","mongolog"]}}
 
@@ -89335,10 +89339,9 @@ Configuration allows overriding the default logrotate configuration.
 `KubernetesCoreV1ApiLocalObjectReference`
 
 ExtraConfig allows specifying logrotate configuration file in addition to
-the main configuration file.
-This should be a reference to a ConfigMap or a Secret in the same
-namespace.
-Key must contain the .conf extension to be processed correctly.
+the main configuration file. This should be a reference to a ConfigMap or
+a Secret in the same namespace. Key must contain the .conf extension to
+be processed correctly.
 
 NOTE: mongodb.conf is reserved for the default configuration specified by
 .configuration field.
@@ -90007,8 +90010,7 @@ is 1. spec.terminationGracePeriodSeconds is used if unset.
 `KubernetesCoreV1ApiProbe`
 
 ReadinessProbe sets a readiness probe for the logs (fluent-bit)
-container.
-When not set the container has no readiness probe.
+container. When not set the container has no readiness probe.
 
 - rule: Set at most one of exec, httpGet, tcpSocket, grpc
 
@@ -90252,9 +90254,8 @@ the spec
 `bool`
 
 EnableVolumeShrink allows PVC shrink operations by deleting and
-recreating PVCs
-Requires initial sync for data recovery; only enable when replica set is
-healthy
+recreating PVCs. It requires an initial sync for data recovery; only
+enable it when the replica set is healthy.
 
 ### spec.storageScaling.shrinkOpts
 
@@ -90388,11 +90389,9 @@ How often the operator re-authenticates to Vault, as a Go duration.
 `string` · optional (explicit presence)
 
 RequestInterval controls how often the operator queries Vault for the
-users secret.
-If unset, Vault is queried on every reconciliation. Set this to reduce
-the request
-rate against Vault for clusters that don't need near-instant credential
-propagation.
+users secret. If unset, Vault is queried on every reconciliation. Set
+this to reduce the request rate against Vault for clusters that don't
+need near-instant credential propagation.
 
 ### spec.vpa
 
@@ -90414,8 +90413,7 @@ Enabled activates VPA recommendation reading. Defaults to false.
 `string`
 
 UpdateMode controls whether recommendations are applied (Auto) or only
-observed (Off).
-Defaults to Off.
+observed (Off). Defaults to Off.
 
 - rule: {"ignore":"IGNORE_IF_ZERO_VALUE","string":{"in":["Off","Auto"]}}
 
@@ -90447,18 +90445,17 @@ Per-component MaxAllowed takes precedence when both are set.
 `string`
 
 StabilizationWindow is the minimum time between adopting new
-recommendations.
-Prevents thrashing when recommendations change frequently.
+recommendations. Prevents thrashing when recommendations change
+frequently.
 
 ### spec.vpa.inPlaceResize
 
 `bool`
 
 InPlaceResize applies committed resources by resizing running pods in
-place
-instead of recreating them, and falls back to recreating a pod when the
-resize is not possible. It requires Kubernetes 1.33+ and updateStrategy
-SmartUpdate, and only takes effect with updateMode Auto.
+place instead of recreating them, and falls back to recreating a pod when
+the resize is not possible. It requires Kubernetes 1.33+ and
+updateStrategy SmartUpdate, and only takes effect with updateMode Auto.
 
 Enabling or disabling it changes how the WiredTiger cache size is passed
 to mongod, which causes one rolling restart. While it is enabled, applies
@@ -93066,6 +93063,7 @@ Fields that can point at another resource's outputs:
 | `spec.backup.storages.*.s3.credentialsSecret` | KubernetesSecret | `status.outputs.secret_name` |
 | `spec.backup.storages.*.minio.credentialsSecret` | KubernetesSecret | `status.outputs.secret_name` |
 | `spec.backup.storages.*.minio.caBundle.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.backup.storages.*.gcs.bucket` | GcpGcsBucket | `status.outputs.bucket_name` |
 | `spec.backup.storages.*.gcs.credentialsSecret` | KubernetesSecret | `status.outputs.secret_name` |
 | `spec.backup.storages.*.azure.credentialsSecret` | KubernetesSecret | `status.outputs.secret_name` |
 | `spec.backup.storages.*.oss.credentialsSecret` | KubernetesSecret | `status.outputs.secret_name` |

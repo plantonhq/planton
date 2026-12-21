@@ -29,6 +29,6 @@ Start with:
 | [cloudflare](../cloudflare/reference-index.md) | 66 | 66 | 66 |
 | [digitalocean](../digitalocean/reference-index.md) | 31 | 31 | 31 |
 | [gcp](../gcp/reference-index.md) | 186 | 186 | 184 |
-| [kubernetes](../kubernetes/reference-index.md) | 146 | 146 | 96 |
+| [kubernetes](../kubernetes/reference-index.md) | 146 | 146 | 98 |
 | [openfga](../openfga/reference-index.md) | 3 | 3 | 0 |
 | [stripe](../stripe/reference-index.md) | 16 | 16 | 16 |

@@ -6,30 +6,27 @@
 
 **apiVersion**: `kubernetes.planton.dev/v1alpha1`
 
+**Guide**: [GUIDE.md](../GUIDE.md) -- authored operational judgment for this kind: conventions, trade-offs, and what pairs well with it.
+
 KubernetesMongodbClusterSyncSpec copies a live MongoDB into a Percona
 Server for MongoDB cluster and keeps it in sync: the psmdb.percona.com/v1
 PerconaServerMongoDBClusterSync custom resource, field for field. The
-operator
-runs Percona ClusterSync for MongoDB (PCSM) against the target.
+operator runs Percona ClusterSync for MongoDB (PCSM) against the target.
 
 The resource existing is what runs the sync. The operator creates the
 `clustersync-<name>` user on the target, starts PCSM, and copies the
-source's
-data, then follows its changes. Set `mode: paused` to hold it (for example
-during a cutover window) and `mode: finalized` to build the indexes and end
-it;
-finalizing is one-way. Deleting the resource stops the sync and releases
-the
-target: the data copied so far stays on the target (without the indexes
-only
-finalizing builds), the source is untouched, the `clustersync-<name>` user
-stays on the target, and creating it again starts a fresh copy.
+source's data, then follows its changes. Set `mode: paused` to hold it (for
+example during a cutover window) and `mode: finalized` to build the indexes
+and end it; finalizing is one-way. Deleting the resource stops the sync and
+releases the target: the data copied so far stays on the target (without
+the indexes only finalizing builds), the source is untouched, the
+`clustersync-<name>` user stays on the target, and creating it again starts
+a fresh copy.
 
 A sync starts or resumes only while no backup or restore runs on the
-target,
-and backups wait while a sync holds the target. PCSM's TLS to the target,
-its
-probes and its default spreading need the target at crVersion 1.24.0.
+target, and backups wait while a sync holds the target. PCSM's TLS to the
+target, its probes and its default spreading need the target at crVersion
+1.24.0.
 
 ## Example
 
@@ -2512,7 +2509,9 @@ them into the URI.
 
 `[]string`
 
-ExcludeNamespaces lists MongoDB namespaces
+MongoDB namespaces the sync skips, each a database (`analytics`) or a
+collection (`orders.audit_log`). PCSM reads the list when the sync
+starts, so a change to it reaches only a sync started after it.
 
 ### spec.mode
 

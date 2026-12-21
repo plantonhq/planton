@@ -6,26 +6,28 @@
 
 **apiVersion**: `kubernetes.planton.dev/v1alpha1`
 
+**Guide**: [GUIDE.md](../GUIDE.md) -- authored operational judgment for this kind: conventions, trade-offs, and what pairs well with it.
+
 KubernetesMongodbRestoreSpec restores a backup into a Percona Server for
 MongoDB cluster: the psmdb.percona.com/v1 PerconaServerMongoDBRestore
-custom
-resource, field for field.
+custom resource, field for field.
 
 A restore is a run, not a state: the operator runs it once and never reads
 its spec again. So each declaration is its own run: the object is named
-after
-the resource plus a hash of its spec, an unchanged spec applies as a no-op,
-and a changed spec (another backup, a later point in time) starts a new
-run.
-The outcome is the object's `status.state` (`ready` or `error`); read it
-with
-`kubectl get perconaservermongodbrestore -n <namespace>`.
+after the resource plus a hash of its spec, an unchanged spec applies as a
+no-op, and a changed spec (another backup, a later point in time) starts a
+new run. The outcome is the object's `status.state` (`ready` or `error`);
+read it with `kubectl get perconaservermongodbrestore -n <namespace>`.
+
+A restore from a physical or incremental backup stops every mongod and
+rebuilds the cluster's StatefulSets, so the cluster takes no connections
+until the run is ready; a restore from a logical backup writes into the
+running cluster.
 
 Name the backup (`backupName`, usually a reference to a
-KubernetesMongodbBackup), or point at it in storage (`backupSource`
-with its destination). With point-in-time recovery on, `pitr` replays the
-oplog up to a moment or to the latest chunk. The cluster must be ready
-first,
+KubernetesMongodbBackup), or point at it in storage (`backupSource` with
+its destination). With point-in-time recovery on, `pitr` replays the oplog
+up to a moment or to the latest chunk. The cluster must be ready first,
 which the KubernetesMongodb apply already waits for.
 
 ## Example
@@ -74,7 +76,7 @@ The settings most deployments decide. Every other setting is listed under Spec F
 | `spec.backupSource.s3.region` | `string` |  | The bucket's region. |
 | `spec.backupSource.s3.credentialsSecret` | `string \| valueFrom` |  | A Secret holding keys, under `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` (and `AWS_SESSION_TOKEN` for temporary keys). |
 | `spec.backupSource.s3.keyless` | `bool` |  | Authenticates as the pod's workload identity instead of keys: on EKS, the IAM role the pod group's KubernetesServiceAccount assumes through IRSA or EKS Pod Identity (PBM uses the AWS SDK's default credential chain). |
-| `spec.backupSource.gcs.bucket` | `string` |  | The bucket's name. |
+| `spec.backupSource.gcs.bucket` | `string \| valueFrom` |  | The bucket's name. |
 | `spec.backupSource.gcs.credentialsSecret` | `string \| valueFrom` |  | A Secret holding a service account key, under the keys `GCS_CLIENT_EMAIL` and `GCS_PRIVATE_KEY`. |
 | `spec.backupSource.gcs.keyless` | `bool` |  | Authenticates as the pod's workload identity instead of a key: on GKE, the Google service account the pod group's KubernetesServiceAccount is bound to through Workload Identity (PBM uses Application Default Credentials). |
 | `spec.pitr` | `KubernetesPerconaMongodbApiPITRestoreSpec` |  | Replays the oplog after the backup: to a `date` or to the `latest` chunk. |
@@ -132,7 +134,7 @@ The settings most deployments decide. Every other setting is listed under Spec F
 | `spec.backupSource.minio.retryer.numMaxRetries` | `int32` | yes |  |  |
 | `spec.backupSource.minio.secure` | `bool` |  |  |  |
 | `spec.backupSource.gcs` | `KubernetesPerconaMongodbApiBackupStorageGCSSpec` |  |  |  |
-| `spec.backupSource.gcs.bucket` | `string` | yes |  |  |
+| `spec.backupSource.gcs.bucket` | `string \| valueFrom` | yes |  | GcpGcsBucket (`status.outputs.bucket_name`) |
 | `spec.backupSource.gcs.prefix` | `string` |  |  |  |
 | `spec.backupSource.gcs.credentialsSecret` | `string \| valueFrom` |  |  | KubernetesSecret (`status.outputs.secret_name`) |
 | `spec.backupSource.gcs.chunkSize` | `int32` |  |  |  |
@@ -241,12 +243,11 @@ The cluster to restore into. A KubernetesMongodb by default (its
 
 A backup the cluster knows, by its PerconaServerMongoDBBackup name. A
 KubernetesMongodbBackup by default (its `backup_name`): declare the
-backup and reference it, and the restore starts once that backup is
-ready (Percona waits for it, and fails the run if the backup failed).
-For a scheduled task's backup, give its name as a value: list them,
-newest last, with `kubectl get psmdb-backup -n <namespace>
---sort-by=.status.completed`; they are named after the task and the
-time.
+backup and reference it, and the restore starts once that backup is ready
+(Percona waits for it, and fails the run if the backup failed). For a
+scheduled task's backup, give its name as a value: list them, newest
+last, with `kubectl get psmdb-backup -n <namespace>
+--sort-by=.status.completed`; they are named after the task and the time.
 
 - references: KubernetesMongodbBackup (`status.outputs.backup_name`)
 - rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesMongodbBackup, name: <that resource's name>, fieldPath: status.outputs.backup_name}}
@@ -576,11 +577,15 @@ bucket.
 
 ### spec.backupSource.gcs.bucket
 
-`string` · required
+`string | valueFrom` · required
 
-The bucket's name.
+The bucket's name. A GcpGcsBucket by default, through its `bucket_name`
+output, so the storage follows the bucket the same resource set declares;
+a literal names a bucket outside the catalog.
 
-- rule: {"string":{"minLen":"1"}}
+- references: GcpGcsBucket (`status.outputs.bucket_name`)
+- rule: {"required":true}
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.backupSource.gcs.prefix
 
@@ -644,7 +649,10 @@ the Google service account the pod group's KubernetesServiceAccount is
 bound to through Workload Identity (PBM uses Application Default
 Credentials). Set it instead of `credentialsSecret`; every pod group
 that runs the backup agent then needs `serviceAccountName`. The bucket
-grants that Google service account object access.
+grants that Google service account object access. The Percona Operator
+for MongoDB reads the bucket too (it checks a backup before a restore
+and deletes a backup's data), so the KubernetesPerconaMongoOperator
+carries a keyless identity of its own that the bucket also grants.
 
 The manifest's own word: the operator spells keyless as a storage with
 no `credentialsSecret`, so this field never reaches the object.
@@ -1077,7 +1085,9 @@ The moment to stop at, in UTC: `YYYY-MM-DD HH:MM:SS`.
 
 `KubernetesPerconaMongodbApiSelectiveRestoreOpts`
 
-Restores only some namespaces, optionally renaming one.
+Restores only some namespaces, optionally renaming one. Works only with a
+logical backup: the operator refuses it for a physical or incremental
+one.
 
 - rule: Set nsFrom and nsTo together, and to different namespaces.
 
@@ -1137,6 +1147,7 @@ Fields that can point at another resource's outputs:
 | `spec.backupSource.s3.credentialsSecret` | KubernetesSecret | `status.outputs.secret_name` |
 | `spec.backupSource.minio.credentialsSecret` | KubernetesSecret | `status.outputs.secret_name` |
 | `spec.backupSource.minio.caBundle.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.backupSource.gcs.bucket` | GcpGcsBucket | `status.outputs.bucket_name` |
 | `spec.backupSource.gcs.credentialsSecret` | KubernetesSecret | `status.outputs.secret_name` |
 | `spec.backupSource.azure.credentialsSecret` | KubernetesSecret | `status.outputs.secret_name` |
 | `spec.backupSource.oss.credentialsSecret` | KubernetesSecret | `status.outputs.secret_name` |

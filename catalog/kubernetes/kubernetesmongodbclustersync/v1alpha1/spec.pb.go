@@ -28,27 +28,22 @@ const (
 // KubernetesMongodbClusterSyncSpec copies a live MongoDB into a Percona
 // Server for MongoDB cluster and keeps it in sync: the psmdb.percona.com/v1
 // PerconaServerMongoDBClusterSync custom resource, field for field. The
-// operator
-// runs Percona ClusterSync for MongoDB (PCSM) against the target.
+// operator runs Percona ClusterSync for MongoDB (PCSM) against the target.
 //
 // The resource existing is what runs the sync. The operator creates the
 // `clustersync-<name>` user on the target, starts PCSM, and copies the
-// source's
-// data, then follows its changes. Set `mode: paused` to hold it (for example
-// during a cutover window) and `mode: finalized` to build the indexes and end
-// it;
-// finalizing is one-way. Deleting the resource stops the sync and releases
-// the
-// target: the data copied so far stays on the target (without the indexes
-// only
-// finalizing builds), the source is untouched, the `clustersync-<name>` user
-// stays on the target, and creating it again starts a fresh copy.
+// source's data, then follows its changes. Set `mode: paused` to hold it (for
+// example during a cutover window) and `mode: finalized` to build the indexes
+// and end it; finalizing is one-way. Deleting the resource stops the sync and
+// releases the target: the data copied so far stays on the target (without
+// the indexes only finalizing builds), the source is untouched, the
+// `clustersync-<name>` user stays on the target, and creating it again starts
+// a fresh copy.
 //
 // A sync starts or resumes only while no backup or restore runs on the
-// target,
-// and backups wait while a sync holds the target. PCSM's TLS to the target,
-// its
-// probes and its default spreading need the target at crVersion 1.24.0.
+// target, and backups wait while a sync holds the target. PCSM's TLS to the
+// target, its probes and its default spreading need the target at crVersion
+// 1.24.0.
 type KubernetesMongodbClusterSyncSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The namespace the sync runs in: the target cluster's, which the operator
@@ -95,7 +90,9 @@ type KubernetesMongodbClusterSyncSpec struct {
 	PodDisruptionBudget *kubernetes.KubernetesPerconaMongodbApiPodDisruptionBudgetSpec `protobuf:"bytes,18,opt,name=pod_disruption_budget,json=podDisruptionBudget,proto3" json:"pod_disruption_budget,omitempty"`
 	// The MongoDB to copy from.
 	Source *kubernetes.KubernetesPerconaMongodbApiClusterSyncSource `protobuf:"bytes,19,opt,name=source,proto3" json:"source,omitempty"`
-	// ExcludeNamespaces lists MongoDB namespaces
+	// MongoDB namespaces the sync skips, each a database (`analytics`) or a
+	// collection (`orders.audit_log`). PCSM reads the list when the sync
+	// starts, so a change to it reaches only a sync started after it.
 	ExcludeNamespaces []string `protobuf:"bytes,20,rep,name=exclude_namespaces,json=excludeNamespaces,proto3" json:"exclude_namespaces,omitempty"`
 	// `running` (the default: copy and follow changes), `paused` (hold, for a
 	// cutover window) or `finalized` (build the indexes and end the sync;

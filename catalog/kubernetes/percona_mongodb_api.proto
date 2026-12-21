@@ -884,12 +884,10 @@ message KubernetesPerconaMongodbApiSearchReplsetOverride {
   KubernetesCoreV1ApiPodSecurityContext pod_security_context = 11;
 }
 
-// KubernetesPerconaMongodbApiReplsetSpec is a replica set: its members,
-// their storage and resources, how they are exposed, and its optional
-// arbiter,
+// KubernetesPerconaMongodbApiReplsetSpec is a replica set: its members, their
+// storage and resources, how they are exposed, and its optional arbiter,
 // hidden and non-voting members. Faithful to upstream ReplsetSpec. Used for
-// each
-// `spec.replsets` entry and for the config servers.
+// each `spec.replsets` entry and for the config servers.
 message KubernetesPerconaMongodbApiReplsetSpec {
   // Where the group's pods may run. `antiAffinityTopologyKey` spreads members
   // across a topology (the operator's default is `kubernetes.io/hostname`,
@@ -1327,9 +1325,13 @@ message KubernetesPerconaMongodbApiBackupStorageGCSSpec {
     expression: "this.keyless != has(this.credentials_secret)"
   };
 
-  // The bucket's name.
-  string bucket = 1 [
-    (buf.validate.field).string.min_len = 1,
+  // The bucket's name. A GcpGcsBucket by default, through its `bucket_name`
+  // output, so the storage follows the bucket the same resource set declares;
+  // a literal names a bucket outside the catalog.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef bucket = 1 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = GcpGcsBucket,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.bucket_name",
+    (buf.validate.field).required = true,
     (dev.planton.shared.options.essential) = true
   ];
 
@@ -1357,7 +1359,10 @@ message KubernetesPerconaMongodbApiBackupStorageGCSSpec {
   // bound to through Workload Identity (PBM uses Application Default
   // Credentials). Set it instead of `credentialsSecret`; every pod group
   // that runs the backup agent then needs `serviceAccountName`. The bucket
-  // grants that Google service account object access.
+  // grants that Google service account object access. The Percona Operator
+  // for MongoDB reads the bucket too (it checks a backup before a restore
+  // and deletes a backup's data), so the KubernetesPerconaMongoOperator
+  // carries a keyless identity of its own that the bucket also grants.
   //
   // The manifest's own word: the operator spells keyless as a storage with
   // no `credentialsSecret`, so this field never reaches the object.
@@ -1568,16 +1573,15 @@ message KubernetesPerconaMongodbApiBackupStorageOCISpec {
   int32 upload_concurrency = 10;
 }
 
-// KubernetesPerconaMongodbApiBackupStorageSpec is one backup storage:
-// its type and the matching block. Faithful to upstream BackupStorageSpec.
+// KubernetesPerconaMongodbApiBackupStorageSpec is one backup storage: its
+// type and the matching block. Faithful to upstream BackupStorageSpec.
 //
 // Keyless is the production choice where the cloud allows it: `gcs` with
 // `keyless: true` on GKE (Workload Identity), `s3` with `keyless: true` on
-// EKS
-// (IRSA or EKS Pod Identity), `oci` with `okeWorkloadIdentity` on OKE. Each
-// authenticates as the pod group's ServiceAccount. The operator reads storage
-// too (to check a backup before a restore and to delete old ones), so the
-// KubernetesPerconaMongoOperator's own workload identity needs the same
+// EKS (IRSA or EKS Pod Identity), `oci` with `okeWorkloadIdentity` on OKE.
+// Each authenticates as the pod group's ServiceAccount. The operator reads
+// storage too (to check a backup before a restore and to delete old ones), so
+// the KubernetesPerconaMongoOperator's own workload identity needs the same
 // access.
 message KubernetesPerconaMongodbApiBackupStorageSpec {
   option (buf.validate.message).cel = {
@@ -1906,8 +1910,7 @@ message KubernetesPerconaMongodbApiPMMSpec {
   // QuerySource defines the source for Query Analytics (QAN) data collection.
   // Use "profiler" to collect queries via the MongoDB profiler (default),
   // or "mongolog" to collect queries from mongod log files (requires PMM >=
-  // 3.3.0
-  // and mongod configured to write logs to /data/db/logs/).
+  // 3.3.0 and mongod configured to write logs to /data/db/logs/).
   string query_source = 10 [
     (buf.validate.field).string = {
       in: [
@@ -2355,10 +2358,9 @@ message KubernetesPerconaMongodbApiLogRotateSpec {
   string configuration = 1;
 
   // ExtraConfig allows specifying logrotate configuration file in addition to
-  // the main configuration file.
-  // This should be a reference to a ConfigMap or a Secret in the same
-  // namespace.
-  // Key must contain the .conf extension to be processed correctly.
+  // the main configuration file. This should be a reference to a ConfigMap or
+  // a Secret in the same namespace. Key must contain the .conf extension to
+  // be processed correctly.
   //
   // NOTE: mongodb.conf is reserved for the default configuration specified by
   // .configuration field.
@@ -2412,8 +2414,7 @@ message KubernetesPerconaMongodbApiLogCollectorSpec {
   KubernetesCoreV1ApiProbe liveness_probe = 10;
 
   // ReadinessProbe sets a readiness probe for the logs (fluent-bit)
-  // container.
-  // When not set the container has no readiness probe.
+  // container. When not set the container has no readiness probe.
   KubernetesCoreV1ApiProbe readiness_probe = 11;
 }
 
@@ -2468,9 +2469,8 @@ message KubernetesPerconaMongodbApiStorageScalingSpec {
   bool enable_volume_scaling = 2;
 
   // EnableVolumeShrink allows PVC shrink operations by deleting and
-  // recreating PVCs
-  // Requires initial sync for data recovery; only enable when replica set is
-  // healthy
+  // recreating PVCs. It requires an initial sync for data recovery; only
+  // enable it when the replica set is healthy.
   bool enable_volume_shrink = 3;
 
   // ShrinkOpts configures PVC shrink behavior
@@ -2542,18 +2542,15 @@ message KubernetesPerconaMongodbApiVaultSpec {
   optional string reinit_interval = 4;
 
   // RequestInterval controls how often the operator queries Vault for the
-  // users secret.
-  // If unset, Vault is queried on every reconciliation. Set this to reduce
-  // the request
-  // rate against Vault for clusters that don't need near-instant credential
-  // propagation.
+  // users secret. If unset, Vault is queried on every reconciliation. Set
+  // this to reduce the request rate against Vault for clusters that don't
+  // need near-instant credential propagation.
   optional string request_interval = 5;
 }
 
 // VPASpec configures how the operator reads and applies VPA recommendations
-// cluster-wide.
-// The operator never creates or modifies VPA objects — an external tool (e.g.
-// VPA Recommender,
+// cluster-wide. The operator never creates or modifies VPA objects — an
+// external tool (e.g. VPA Recommender,
 // Goldilocks) must create and populate them. The operator only reads
 // status.recommendation.
 message KubernetesPerconaMongodbApiVPASpec {
@@ -2561,8 +2558,7 @@ message KubernetesPerconaMongodbApiVPASpec {
   optional bool enabled = 1 [(buf.validate.field).required = true];
 
   // UpdateMode controls whether recommendations are applied (Auto) or only
-  // observed (Off).
-  // Defaults to Off.
+  // observed (Off). Defaults to Off.
   string update_mode = 2 [
     (buf.validate.field).string = {
       in: [
@@ -2594,15 +2590,14 @@ message KubernetesPerconaMongodbApiVPASpec {
   map<string, string> max_allowed = 5;
 
   // StabilizationWindow is the minimum time between adopting new
-  // recommendations.
-  // Prevents thrashing when recommendations change frequently.
+  // recommendations. Prevents thrashing when recommendations change
+  // frequently.
   string stabilization_window = 6;
 
   // InPlaceResize applies committed resources by resizing running pods in
-  // place
-  // instead of recreating them, and falls back to recreating a pod when the
-  // resize is not possible. It requires Kubernetes 1.33+ and updateStrategy
-  // SmartUpdate, and only takes effect with updateMode Auto.
+  // place instead of recreating them, and falls back to recreating a pod when
+  // the resize is not possible. It requires Kubernetes 1.33+ and
+  // updateStrategy SmartUpdate, and only takes effect with updateMode Auto.
   //
   // Enabling or disabling it changes how the WiredTiger cache size is passed
   // to mongod, which causes one rolling restart. While it is enabled, applies
@@ -2742,12 +2737,10 @@ message KubernetesPerconaMongodbApiSnapshotInfos {
 }
 
 // KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus locates a
-// backup
-// in storage. Faithful to upstream PerconaServerMongoDBBackupStatus, which a
-// restore's `backupSource` reuses: a restore reads `type`, `destination` and
-// the
-// storage block; the other fields are a backup's recorded status and are
-// ignored here.
+// backup in storage. Faithful to upstream PerconaServerMongoDBBackupStatus,
+// which a restore's `backupSource` reuses: a restore reads `type`,
+// `destination` and the storage block; the other fields are a backup's
+// recorded status and are ignored here.
 message KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus {
   // The backup's type: `logical`, `physical`, `incremental` or `external`.
   string type = 1;
