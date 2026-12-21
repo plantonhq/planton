@@ -9,6 +9,7 @@ go_library(
         "path.go",
         "render.go",
         "render_markdown.go",
+        "render_type_markdown.go",
         "walker.go",
     ],
     importpath = "github.com/plantonhq/planton/pkg/explain",
