@@ -1,8 +1,11 @@
-load("@rules_go//go:def.bzl", "go_library")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "pulumikubernetesprovider",
-    srcs = ["provider.go"],
+    srcs = [
+        "fieldmanager.go",
+        "provider.go",
+    ],
     importpath = "github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/pulumikubernetesprovider",
     visibility = ["//visibility:public"],
     deps = [
@@ -11,6 +14,16 @@ go_library(
         "//pkg/kubernetes/kubeconfig",
         "@com_github_pkg_errors//:errors",
         "@com_github_pulumi_pulumi_kubernetes_sdk_v4//go/kubernetes",
+        "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
+    ],
+)
+
+go_test(
+    name = "pulumikubernetesprovider_test",
+    srcs = ["fieldmanager_test.go"],
+    embed = [":pulumikubernetesprovider"],
+    deps = [
+        "@com_github_pulumi_pulumi_sdk_v3//go/common/resource",
         "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
     ],
 )

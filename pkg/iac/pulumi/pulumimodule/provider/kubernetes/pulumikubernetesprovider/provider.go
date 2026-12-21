@@ -1,7 +1,9 @@
 // Pulumi kubernetes provider construction from a Planton Kubernetes connection.
 // Runs INSIDE the pulumi module process; the kubeconfig itself comes from the shared
 // builder (pkg/kubernetes/kubeconfig) so this path and the tofu env-var path cannot
-// drift on how a provider's credentials are wired.
+// drift on how a provider's credentials are wired. Building any provider here
+// also makes every Kubernetes resource of the program apply under the catalog's
+// field manager, `planton` (fieldmanager.go).
 package pulumikubernetesprovider
 
 import (
@@ -21,6 +23,10 @@ import (
 func GetWithKubernetesProviderConfig(ctx *pulumi.Context,
 	kubernetesProviderConfig *kubernetesprovider.KubernetesProviderConfig,
 	providerName string) (*kubernetes.Provider, error) {
+	if err := registerFieldManager(ctx); err != nil {
+		return nil, err
+	}
+
 
 	if kubernetesProviderConfig == nil {
 		kubeContext := os.Getenv(kubeconfig.KubeContextEnvVar)
@@ -73,6 +79,10 @@ func GetWithKubernetesProviderConfig(ctx *pulumi.Context,
 func GetWithKubernetesProviderConfigUpsert(ctx *pulumi.Context,
 	kubernetesProviderConfig *kubernetesprovider.KubernetesProviderConfig,
 	providerName string) (*kubernetes.Provider, error) {
+	if err := registerFieldManager(ctx); err != nil {
+		return nil, err
+	}
+
 
 	if kubernetesProviderConfig == nil {
 		kubeContext := os.Getenv(kubeconfig.KubeContextEnvVar)
@@ -126,6 +136,10 @@ func GetWithKubernetesProviderConfigUpsert(ctx *pulumi.Context,
 func GetWithKubernetesProviderConfigAndNamespace(ctx *pulumi.Context,
 	kubernetesProviderConfig *kubernetesprovider.KubernetesProviderConfig,
 	providerName string, defaultNamespace string) (*kubernetes.Provider, error) {
+	if err := registerFieldManager(ctx); err != nil {
+		return nil, err
+	}
+
 
 	if kubernetesProviderConfig == nil {
 		kubeContext := os.Getenv(kubeconfig.KubeContextEnvVar)
