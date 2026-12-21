@@ -498,7 +498,7 @@ name output. Changing it replaces the gateway.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.name
 
@@ -520,7 +520,7 @@ instances plus Azure-reserved addresses).
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.sku
 
@@ -616,7 +616,7 @@ Allowed values (use exactly as shown):
 The user-assigned identities attached to the gateway, by ARM ID.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.frontendIpConfigurations
 
@@ -650,7 +650,7 @@ advertises, by ARM ID. References a first-class AzurePublicIp so the
 address is visible in the resource graph and reusable.
 
 - references: AzurePublicIp (`status.outputs.public_ip_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzurePublicIp, name: <that resource's name>, fieldPath: status.outputs.public_ip_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzurePublicIp, name: <that resource's name>, fieldPath: status.outputs.public_ip_id}}
 
 ### spec.frontendIpConfigurations[].subnetId
 
@@ -661,7 +661,7 @@ For a PRIVATE frontend: the subnet the frontend takes an address in
 allocation choice below.
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.frontendIpConfigurations[].privateIpAddress
 
@@ -983,7 +983,7 @@ A per-listener WAF policy overriding the gateway-wide one, by ARM ID
 (WAF_V2 only).
 
 - references: AzureWebApplicationFirewallPolicy (`status.outputs.policy_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureWebApplicationFirewallPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureWebApplicationFirewallPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_id}}
 
 ### spec.httpListeners[].customErrorConfigurations
 
@@ -1209,7 +1209,7 @@ A per-route WAF policy overriding the listener's and gateway's, by
 ARM ID (WAF_V2 only).
 
 - references: AzureWebApplicationFirewallPolicy (`status.outputs.policy_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureWebApplicationFirewallPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureWebApplicationFirewallPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_id}}
 
 ### spec.probes
 
@@ -1372,7 +1372,7 @@ identity with GET on the vault's secrets. Mutually exclusive with
 inline data.
 
 - references: AzureKeyVaultCertificate (`status.outputs.versionless_secret_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureKeyVaultCertificate, name: <that resource's name>, fieldPath: status.outputs.versionless_secret_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureKeyVaultCertificate, name: <that resource's name>, fieldPath: status.outputs.versionless_secret_id}}
 
 ### spec.sslCertificates[].data
 
@@ -1413,7 +1413,7 @@ The Key Vault secret holding the CA certificate, by data-plane
 secret ID. Mutually exclusive with inline data.
 
 - references: AzureKeyVaultCertificate (`status.outputs.versionless_secret_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureKeyVaultCertificate, name: <that resource's name>, fieldPath: status.outputs.versionless_secret_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureKeyVaultCertificate, name: <that resource's name>, fieldPath: status.outputs.versionless_secret_id}}
 
 ### spec.trustedRootCertificates[].data
 
@@ -2062,7 +2062,7 @@ only), by ARM ID. Listeners and path rules can override it with their
 own policies -- most specific wins.
 
 - references: AzureWebApplicationFirewallPolicy (`status.outputs.policy_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureWebApplicationFirewallPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureWebApplicationFirewallPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_id}}
 
 ### spec.forceFirewallPolicyAssociation
 
@@ -2151,7 +2151,7 @@ The subnet the allocation takes an address in, by ARM ID.
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.privateLinkConfigurations[].ipConfigurations[].privateIpAddress
 

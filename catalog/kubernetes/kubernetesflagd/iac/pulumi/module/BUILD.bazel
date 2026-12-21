@@ -10,6 +10,7 @@ go_library(
         "namespace.go",
         "outputs.go",
         "scaling.go",
+        "secret.go",
         "service_monitor.go",
         "vars.go",
     ],
@@ -19,6 +20,7 @@ go_library(
         "//catalog/kubernetes/kubernetesflagd/v1alpha1",
         "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/pulumikubernetesprovider",
         "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/workloadreplicas",
+        "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/workloadsecret",
         "//pkg/kubernetes/flagdconfig",
         "//pkg/kubernetes/workload",
         "@com_github_pkg_errors//:errors",
@@ -30,7 +32,6 @@ go_library(
         "@com_github_pulumi_pulumi_kubernetes_sdk_v4//go/kubernetes/policy/v1:policy",
         "@com_github_pulumi_pulumi_kubernetes_sdk_v4//go/kubernetes/rbac/v1:rbac",
         "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
-        "@org_golang_google_protobuf//proto",
     ],
 )
 

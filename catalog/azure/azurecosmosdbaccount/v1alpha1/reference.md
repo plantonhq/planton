@@ -233,7 +233,7 @@ Can be a literal string or a reference to an AzureResourceGroup output.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.accountName
 
@@ -463,7 +463,7 @@ The subnet, by ARM ID. The subnet must have the
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.virtualNetworkRules[].ignoreMissingVnetServiceEndpoint
 
@@ -631,7 +631,7 @@ AzureUserAssignedIdentity resources so grants (Key Vault crypto
 access for CMK) compose before the account is created.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.defaultIdentity
 
@@ -673,7 +673,7 @@ For USER_ASSIGNED: the identity the account acts as, by ARM ID.
 Must also be attached in `identity.identity_ids`.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.keyVaultKeyId
 
@@ -689,7 +689,7 @@ and the unwrapping identity (see `default_identity`) needs
 get/wrapKey/unwrapKey on the key. Fixed at creation.
 
 - references: AzureKeyVaultKey (`status.outputs.versionless_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureKeyVaultKey, name: <that resource's name>, fieldPath: status.outputs.versionless_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureKeyVaultKey, name: <that resource's name>, fieldPath: status.outputs.versionless_id}}
 
 ### spec.analyticalStorageEnabled
 

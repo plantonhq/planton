@@ -101,7 +101,7 @@ from its cluster_id output). Changing it replaces the pool.
 
 - references: DigitalOceanKubernetesCluster (`status.outputs.cluster_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanKubernetesCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanKubernetesCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}}
 
 ### spec.size
 

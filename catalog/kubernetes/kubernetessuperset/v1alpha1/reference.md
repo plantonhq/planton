@@ -259,7 +259,7 @@ reference to a KubernetesNamespace resource.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -335,7 +335,7 @@ resource's read-write Service.
 
 - references: KubernetesPostgres (`status.outputs.rw_service`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}}
 
 ### spec.metadataDatabase.port
 
@@ -387,7 +387,7 @@ Same-namespace constraint applies.
 
 - references: KubernetesPostgres (`status.outputs.password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}}
 
 ### spec.metadataDatabase.passwordSecret.secretKey
 
@@ -438,7 +438,7 @@ literal value.
 
 - references: KubernetesValkey (`status.outputs.service`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.service}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.service}}
 
 ### spec.cache.port
 
@@ -476,7 +476,7 @@ resource's password Secret. Same-namespace constraint applies.
 
 - references: KubernetesValkey (`status.outputs.password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}}
 
 ### spec.cache.passwordSecret.secretKey
 

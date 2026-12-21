@@ -264,7 +264,7 @@ must allow the CloudWatch Logs service principal
 disassociating the key updates the log group in place (no replacement).
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.logGroupClass
 
@@ -466,7 +466,7 @@ No default kind is set because all destination types are equally common —
 reference the specific resource kind's ARN output, or provide a literal ARN.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.subscriptionFilters[].filterPattern
 
@@ -489,7 +489,7 @@ to the destination. REQUIRED for Kinesis stream and Firehose destinations
 those authorize via a Lambda resource-based permission instead.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.subscriptionFilters[].distribution
 

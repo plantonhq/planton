@@ -142,7 +142,7 @@ references an AzureVpnGateway's ARM ID. Fixed at creation.
 
 - references: AzureVpnGateway (`status.outputs.vpn_gateway_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVpnGateway, name: <that resource's name>, fieldPath: status.outputs.vpn_gateway_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVpnGateway, name: <that resource's name>, fieldPath: status.outputs.vpn_gateway_id}}
 
 ### spec.remoteVpnSiteId
 
@@ -154,7 +154,7 @@ prefixes). Fixed at creation.
 
 - references: AzureVpnSite (`status.outputs.vpn_site_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVpnSite, name: <that resource's name>, fieldPath: status.outputs.vpn_site_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVpnSite, name: <that resource's name>, fieldPath: status.outputs.vpn_site_id}}
 
 ### spec.internetSecurityEnabled
 
@@ -186,7 +186,7 @@ fieldPath "status.outputs.route_table_ids.branches".
 
 - references: AzureVirtualHub (`status.outputs.default_route_table_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.default_route_table_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.default_route_table_id}}
 
 ### spec.routing.inboundRouteMapId
 
@@ -197,7 +197,7 @@ references the hub's name-keyed route_map_ids output, e.g.
 valueFrom fieldPath "status.outputs.route_map_ids.strip-communities".
 
 - references: AzureVirtualHub (`status.outputs.route_map_ids`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.route_map_ids}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.route_map_ids}}
 
 ### spec.routing.outboundRouteMapId
 
@@ -207,7 +207,7 @@ A route map applied to routes ADVERTISED to the branch -- same
 referencing shape as inbound_route_map_id.
 
 - references: AzureVirtualHub (`status.outputs.route_map_ids`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.route_map_ids}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.route_map_ids}}
 
 ### spec.routing.propagatedRouteTable
 
@@ -229,7 +229,7 @@ provider's contract on a configured block).
 
 - references: AzureVirtualHub (`status.outputs.default_route_table_id`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.default_route_table_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.default_route_table_id}}
 
 ### spec.routing.propagatedRouteTable.labels
 
@@ -270,7 +270,7 @@ creation (ARM cannot repoint a tunnel at a different link).
 
 - references: AzureVpnSite (`status.outputs.link_ids`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVpnSite, name: <that resource's name>, fieldPath: status.outputs.link_ids}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVpnSite, name: <that resource's name>, fieldPath: status.outputs.link_ids}}
 
 ### spec.vpnLinks[].bandwidthMbps
 
@@ -343,7 +343,7 @@ this resource (reads return it empty), so when the branch
 device must be configured with the key, set it explicitly via
 a secret reference instead of relying on retrieval.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.vpnLinks[].bgpEnabled
 
@@ -385,7 +385,7 @@ name-keyed nat_rule_ids output, e.g. valueFrom fieldPath
 "status.outputs.nat_rule_ids.branch-overlap".
 
 - references: AzureVpnGateway (`status.outputs.nat_rule_ids`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVpnGateway, name: <that resource's name>, fieldPath: status.outputs.nat_rule_ids}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVpnGateway, name: <that resource's name>, fieldPath: status.outputs.nat_rule_ids}}
 
 ### spec.vpnLinks[].ingressNatRuleIds
 
@@ -396,7 +396,7 @@ Azure) traffic, by ARM id -- same referencing shape as
 egress_nat_rule_ids.
 
 - references: AzureVpnGateway (`status.outputs.nat_rule_ids`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVpnGateway, name: <that resource's name>, fieldPath: status.outputs.nat_rule_ids}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVpnGateway, name: <that resource's name>, fieldPath: status.outputs.nat_rule_ids}}
 
 ### spec.vpnLinks[].ipsecPolicies
 

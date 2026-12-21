@@ -219,7 +219,7 @@ Valkey or replicate the Secret.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -658,7 +658,7 @@ reference to a KubernetesValkey resource (its write Service
 endpoint — always the primary).
 
 - references: KubernetesValkey (`status.outputs.kube_endpoint`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.kube_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.kube_endpoint}}
 
 ### spec.gcsFaultTolerance.redisPasswordSecret
 
@@ -679,7 +679,7 @@ KubernetesValkey resource (its `<name>-auth` Secret).
 
 - references: KubernetesValkey (`status.outputs.password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}}
 
 ### spec.gcsFaultTolerance.redisPasswordSecret.key
 

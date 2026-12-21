@@ -65,7 +65,7 @@ topics compose in one manifest set.
 
 - references: AzureEventgridDomain (`status.outputs.domain_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureEventgridDomain, name: <that resource's name>, fieldPath: status.outputs.domain_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureEventgridDomain, name: <that resource's name>, fieldPath: status.outputs.domain_id}}
 
 ### spec.name
 

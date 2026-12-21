@@ -113,7 +113,7 @@ re-issues the certificate. Cloudflare never reads it back, so an adopted
 keyless certificate declares it in the manifest.
 
 - references: CloudflareDnsZone (`status.outputs.zone_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}}
 
 ## Validation Rules
 

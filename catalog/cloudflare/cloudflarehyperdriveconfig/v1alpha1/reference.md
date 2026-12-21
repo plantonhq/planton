@@ -158,7 +158,7 @@ Password for the database user. Provide a managed-secret reference; the
 platform resolves it just-in-time at deploy and never stores it in plaintext.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.origin.accessClientId
 
@@ -175,7 +175,7 @@ access_client_secret.
 Cloudflare Access client secret for the service token in access_client_id.
 Provide a managed-secret reference; resolved just-in-time at deploy.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.origin.serviceId
 

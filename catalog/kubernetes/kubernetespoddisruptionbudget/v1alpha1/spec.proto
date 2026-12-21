@@ -83,11 +83,14 @@ message KubernetesPodDisruptionBudgetSpec {
    * drains, so use it only for pods that must never move. Set exactly one of
    * min_available or max_unavailable.
    */
-  string min_available = 6 [(buf.validate.field).cel = {
-    id: "min_available.int_or_percent"
-    message: "min_available must be an absolute number (\"2\") or a percentage between 0% and 100% (\"50%\")"
-    expression: "this == '' || this.matches('^[0-9]+$') || this.matches('^([0-9]|[1-9][0-9]|100)%$')"
-  }];
+  string min_available = 6 [
+    (dev.planton.shared.options.kubernetes_int_or_string) = true,
+    (buf.validate.field).cel = {
+      id: "min_available.int_or_percent"
+      message: "min_available must be an absolute number (\"2\") or a percentage between 0% and 100% (\"50%\")"
+      expression: "this == '' || this.matches('^[0-9]+$') || this.matches('^([0-9]|[1-9][0-9]|100)%$')"
+    }
+  ];
 
   /**
    * Maximum pods that may be down — absolute or percentage (percentages
@@ -96,11 +99,14 @@ message KubernetesPodDisruptionBudgetSpec {
    * that scale, prefer max_unavailable — it tracks replica count where an
    * absolute min_available floor goes stale.
    */
-  string max_unavailable = 7 [(buf.validate.field).cel = {
-    id: "max_unavailable.int_or_percent"
-    message: "max_unavailable must be an absolute number (\"1\") or a percentage between 0% and 100% (\"25%\")"
-    expression: "this == '' || this.matches('^[0-9]+$') || this.matches('^([0-9]|[1-9][0-9]|100)%$')"
-  }];
+  string max_unavailable = 7 [
+    (dev.planton.shared.options.kubernetes_int_or_string) = true,
+    (buf.validate.field).cel = {
+      id: "max_unavailable.int_or_percent"
+      message: "max_unavailable must be an absolute number (\"1\") or a percentage between 0% and 100% (\"25%\")"
+      expression: "this == '' || this.matches('^[0-9]+$') || this.matches('^([0-9]|[1-9][0-9]|100)%$')"
+    }
+  ];
 
   /**
    * **KubernetesPodDisruptionBudgetUnhealthyPodEvictionPolicy** is how the

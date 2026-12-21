@@ -7,6 +7,7 @@ import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/workload_container.proto";
 import "catalog/kubernetes/workload_pod.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
+import "shared/options/options.proto";
 
 /**
  * **KubernetesStatefulSetSpec** deploys a stateful application on a Kubernetes
@@ -206,13 +207,13 @@ message KubernetesStatefulSetPodDisruptionBudget {
    * For a quorum system of N members, set the quorum size (e.g. "2" for a 3-member
    * cluster) so voluntary disruptions can never take availability below it.
    */
-  string min_available = 2;
+  string min_available = 2 [(dev.planton.shared.options.kubernetes_int_or_string) = true];
 
   /**
    * Maximum pods that may be down — absolute or percentage. Alternative to
    * min_available; do not set both.
    */
-  string max_unavailable = 3;
+  string max_unavailable = 3 [(dev.planton.shared.options.kubernetes_int_or_string) = true];
 
   option (buf.validate.message).cel = {
     id: "spec.pdb.exactly_one_bound"
@@ -255,7 +256,7 @@ message KubernetesStatefulSetUpdateStrategy {
    * cluster — leave empty for the universally supported one-at-a-time default, and
    * note it has little effect under the OrderedReady pod management policy.
    */
-  string max_unavailable = 3;
+  string max_unavailable = 3 [(dev.planton.shared.options.kubernetes_int_or_string) = true];
 }
 
 /**

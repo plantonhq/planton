@@ -370,6 +370,9 @@ func printSourcesKindAccounting(acc providerparity.Accounting, kind string) {
 		for _, stale := range k.ManifestStale {
 			fmt.Printf("  STALE judgment: %s\n", stale)
 		}
+		for _, field := range k.UnmarkedIntOrString {
+			fmt.Printf("  UNMARKED IntOrString: %s\n", field)
+		}
 		if k.Accounted() {
 			cliprint.PrintSuccess("kind is at total accounting")
 			return
@@ -389,6 +392,9 @@ func printSourcesKindAccounting(acc providerparity.Accounting, kind string) {
 		}
 		if len(k.DelegationGaps) > 0 {
 			fmt.Println("  DELEGATION: a chart value the kind models with a Kubernetes type, that the type does not account for -- each line names the fix.")
+		}
+		if len(k.UnmarkedIntOrString) > 0 {
+			fmt.Println("  UNMARKED IntOrString: a field that takes Kubernetes' number-or-name is a plain string -- mark it (dev.planton.shared.options.kubernetes_int_or_string) = true, so a manifest takes a number there and every engine writes the value as Kubernetes reads it.")
 		}
 		if len(k.WaitingOn) > 0 {
 			fmt.Printf("  WAITING ON: %s -- a shared type this kind uses is not at total accounting; its gaps (above) are this kind's too. Model the field with the exact KubernetesCoreV1Api type, or close the type's gaps.\n", strings.Join(k.WaitingOn, ", "))

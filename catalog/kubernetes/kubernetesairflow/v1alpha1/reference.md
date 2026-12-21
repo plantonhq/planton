@@ -360,7 +360,7 @@ reference to a KubernetesNamespace resource.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -457,7 +457,7 @@ literal value.
 
 - references: KubernetesPostgres (`status.outputs.rw_service`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}}
 
 ### spec.database.postgres.port
 
@@ -513,7 +513,7 @@ the Secret must live in the namespace Airflow installs into.
 
 - references: KubernetesPostgres (`status.outputs.password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}}
 
 ### spec.database.postgres.passwordSecret.secretKey
 
@@ -553,7 +553,7 @@ literal value.
 
 - references: KubernetesMysql (`status.outputs.primary_service`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesMysql, name: <that resource's name>, fieldPath: status.outputs.primary_service}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesMysql, name: <that resource's name>, fieldPath: status.outputs.primary_service}}
 
 ### spec.database.mysql.port
 
@@ -604,7 +604,7 @@ Same-namespace constraint applies.
 
 - references: KubernetesMysql (`status.outputs.root_password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesMysql, name: <that resource's name>, fieldPath: status.outputs.root_password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesMysql, name: <that resource's name>, fieldPath: status.outputs.root_password_secret.name}}
 
 ### spec.database.mysql.passwordSecret.secretKey
 
@@ -705,7 +705,7 @@ literal value.
 
 - references: KubernetesValkey (`status.outputs.service`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.service}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.service}}
 
 ### spec.broker.valkey.port
 
@@ -744,7 +744,7 @@ constraint applies.
 
 - references: KubernetesValkey (`status.outputs.password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}}
 
 ### spec.broker.valkey.passwordSecret.secretKey
 
@@ -1483,7 +1483,7 @@ KubernetesOpenSearch resource's client Service.
 
 - references: KubernetesOpenSearch (`status.outputs.service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesOpenSearch, name: <that resource's name>, fieldPath: status.outputs.service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesOpenSearch, name: <that resource's name>, fieldPath: status.outputs.service_name}}
 
 ### spec.logging.elasticsearch.port
 
@@ -1533,7 +1533,7 @@ installs into.
 
 - references: KubernetesOpenSearch (`status.outputs.admin_credentials_secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesOpenSearch, name: <that resource's name>, fieldPath: status.outputs.admin_credentials_secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesOpenSearch, name: <that resource's name>, fieldPath: status.outputs.admin_credentials_secret_name}}
 
 ### spec.logging.elasticsearch.passwordSecret.secretKey
 
@@ -1562,7 +1562,7 @@ KubernetesOpenSearch resource's client Service.
 
 - references: KubernetesOpenSearch (`status.outputs.service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesOpenSearch, name: <that resource's name>, fieldPath: status.outputs.service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesOpenSearch, name: <that resource's name>, fieldPath: status.outputs.service_name}}
 
 ### spec.logging.opensearch.port
 
@@ -1612,7 +1612,7 @@ installs into.
 
 - references: KubernetesOpenSearch (`status.outputs.admin_credentials_secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesOpenSearch, name: <that resource's name>, fieldPath: status.outputs.admin_credentials_secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesOpenSearch, name: <that resource's name>, fieldPath: status.outputs.admin_credentials_secret_name}}
 
 ### spec.logging.opensearch.passwordSecret.secretKey
 

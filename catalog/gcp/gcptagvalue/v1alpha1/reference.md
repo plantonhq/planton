@@ -68,7 +68,7 @@ Immutable.
 - references: GcpTagKey (`status.outputs.name`)
 - rule: tag_key must be the key's resource name in the form tagKeys/{numeric_id} (a GcpTagKey's name output) or a reference to a GcpTagKey
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpTagKey, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpTagKey, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.shortName
 

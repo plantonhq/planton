@@ -591,7 +591,7 @@ If omitted, the provider's default project is used.
 Immutable: changing it destroys and recreates the URL map.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.urlMapName
 
@@ -645,7 +645,7 @@ default_service, default_url_redirect, or default_route_action must be
 set. Mutable.
 
 - references: GcpBackendService (`status.outputs.self_link`), GcpBackendBucket (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.defaultUrlRedirect
 
@@ -733,7 +733,7 @@ GcpBackendService or provide a self-link directly.
 
 - references: GcpBackendService (`status.outputs.self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.defaultRouteAction.weightedBackendServices[].weight
 
@@ -967,7 +967,7 @@ directly. Responses from this backend are discarded.
 
 - references: GcpBackendService (`status.outputs.self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.defaultRouteAction.corsPolicy
 
@@ -1407,7 +1407,7 @@ The backend bucket serving the error pages. Reference a GcpBackendBucket
 or provide a self-link directly.
 
 - references: GcpBackendBucket (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBackendBucket, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBackendBucket, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.defaultCustomErrorResponsePolicy.errorResponseRules
 
@@ -1589,7 +1589,7 @@ self-link. Set exactly one of default_service, default_url_redirect, or
 default_route_action.
 
 - references: GcpBackendService (`status.outputs.self_link`), GcpBackendBucket (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.pathMatchers[].defaultUrlRedirect
 
@@ -1677,7 +1677,7 @@ GcpBackendService or provide a self-link directly.
 
 - references: GcpBackendService (`status.outputs.self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.pathMatchers[].defaultRouteAction.weightedBackendServices[].weight
 
@@ -1911,7 +1911,7 @@ directly. Responses from this backend are discarded.
 
 - references: GcpBackendService (`status.outputs.self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.pathMatchers[].defaultRouteAction.corsPolicy
 
@@ -2350,7 +2350,7 @@ The backend bucket serving the error pages. Reference a GcpBackendBucket
 or provide a self-link directly.
 
 - references: GcpBackendBucket (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBackendBucket, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBackendBucket, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.pathMatchers[].defaultCustomErrorResponsePolicy.errorResponseRules
 
@@ -2504,7 +2504,7 @@ Reference a GcpBackendService (the default kind) or a GcpBackendBucket
 of service, url_redirect, or route_action.
 
 - references: GcpBackendService (`status.outputs.self_link`), GcpBackendBucket (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.pathMatchers[].pathRules[].routeAction
 
@@ -2529,7 +2529,7 @@ GcpBackendService or provide a self-link directly.
 
 - references: GcpBackendService (`status.outputs.self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.pathMatchers[].pathRules[].routeAction.weightedBackendServices[].weight
 
@@ -2763,7 +2763,7 @@ directly. Responses from this backend are discarded.
 
 - references: GcpBackendService (`status.outputs.self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.pathMatchers[].pathRules[].routeAction.corsPolicy
 
@@ -3259,7 +3259,7 @@ The backend bucket serving the error pages. Reference a GcpBackendBucket
 or provide a self-link directly.
 
 - references: GcpBackendBucket (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBackendBucket, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBackendBucket, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.pathMatchers[].pathRules[].customErrorResponsePolicy.errorResponseRules
 
@@ -3328,7 +3328,7 @@ services only (not buckets). Set exactly one of service, url_redirect, or
 route_action.
 
 - references: GcpBackendService (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.pathMatchers[].routeRules[].matchRules
 
@@ -3550,7 +3550,7 @@ GcpBackendService or provide a self-link directly.
 
 - references: GcpBackendService (`status.outputs.self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.pathMatchers[].routeRules[].routeAction.weightedBackendServices[].weight
 
@@ -3784,7 +3784,7 @@ directly. Responses from this backend are discarded.
 
 - references: GcpBackendService (`status.outputs.self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.pathMatchers[].routeRules[].routeAction.corsPolicy
 
@@ -4360,7 +4360,7 @@ The backend bucket serving the error pages. Reference a GcpBackendBucket
 or provide a self-link directly.
 
 - references: GcpBackendBucket (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBackendBucket, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBackendBucket, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.pathMatchers[].routeRules[].customErrorResponsePolicy.errorResponseRules
 
@@ -4435,7 +4435,7 @@ expected_redirect_response_code. Required on a regional map, whose
 tests can only assert a service.
 
 - references: GcpBackendService (`status.outputs.self_link`), GcpBackendBucket (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.tests[].description
 

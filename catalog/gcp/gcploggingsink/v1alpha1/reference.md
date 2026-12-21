@@ -143,7 +143,7 @@ Project sink: the owning project — a literal project ID or a reference
 to a GcpProject resource.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.scope.folderId
 
@@ -155,7 +155,7 @@ folder_id output). The sink lives in the folder and, with
 include_children, sees every project and folder beneath it.
 
 - references: GcpFolder (`status.outputs.folder_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpFolder, name: <that resource's name>, fieldPath: status.outputs.folder_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpFolder, name: <that resource's name>, fieldPath: status.outputs.folder_id}}
 
 ### spec.scope.organizationId
 
@@ -200,7 +200,7 @@ GcpGcsBucketIamMember whose member references the writer_identity
 output.
 
 - references: GcpGcsBucket (`status.outputs.bucket_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.destination.bigqueryDataset
 
@@ -219,7 +219,7 @@ containment-exempt: the sink EXPORTS INTO the dataset, it does not live
 inside it (the sink's home is its scope).
 
 - references: GcpBigQueryDataset (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBigQueryDataset, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBigQueryDataset, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.destination.usePartitionedTables
 
@@ -243,7 +243,7 @@ GcpPubSubTopicIamMember whose member references the writer_identity
 output.
 
 - references: GcpPubSubTopic (`status.outputs.topic_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpPubSubTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpPubSubTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}}
 
 ### spec.destination.rawUri
 

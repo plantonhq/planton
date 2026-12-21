@@ -261,7 +261,7 @@ the Secret.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -338,7 +338,7 @@ resource (its read-write Service — always the current primary).
 Required for real vendors; ignored by the sandbox vendors.
 
 - references: KubernetesPostgres (`status.outputs.rw_service`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}}
 
 ### spec.db.port
 
@@ -373,7 +373,7 @@ Secret, maintained by the operator across failovers).
 
 - references: KubernetesPostgres (`status.outputs.password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}}
 
 ### spec.db.usernameSecret.key
 
@@ -400,7 +400,7 @@ Secret, maintained by the operator across failovers).
 
 - references: KubernetesPostgres (`status.outputs.password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}}
 
 ### spec.db.passwordSecret.key
 
@@ -461,7 +461,7 @@ posture. The operator mounts it as REQUIRED: a missing Secret
 blocks pod scheduling.
 
 - references: KubernetesCertificate (`status.outputs.secret_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.http.httpEnabled
 
@@ -657,7 +657,7 @@ an operator one): the Secret must live in the namespace Keycloak
 installs into.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.additionalOptions[].secret.key
 

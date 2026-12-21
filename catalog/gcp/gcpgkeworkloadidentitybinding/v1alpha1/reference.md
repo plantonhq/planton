@@ -75,7 +75,7 @@ If omitted, the provider's default project is used — the common case
 when the cluster lives in the credentials' project.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.serviceAccountEmail
 
@@ -87,7 +87,7 @@ Example: "cert-manager@my-project.iam.gserviceaccount.com"
 
 - references: GcpServiceAccount (`status.outputs.email`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.ksaNamespace
 
@@ -103,7 +103,7 @@ syntactically valid but permanently broken principal.
 - references: KubernetesServiceAccount (`status.outputs.namespace`), KubernetesPerconaMongoOperator (`status.outputs.namespace`), KubernetesOpenBao (`status.outputs.namespace`), KubernetesVelero (`status.outputs.namespace`), KubernetesExternalDns (`status.outputs.namespace`), KubernetesCertManager (`status.outputs.namespace`), KubernetesKeda (`status.outputs.namespace`)
 - rule: ksa_namespace must be an RFC 1123 label: lowercase letters, digits and '-', at most 63 characters, starting and ending with a letter or digit.
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesServiceAccount, name: <that resource's name>, fieldPath: status.outputs.namespace}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesServiceAccount, name: <that resource's name>, fieldPath: status.outputs.namespace}}
 
 ### spec.ksaName
 
@@ -122,7 +122,7 @@ RFC 1123 DNS subdomain (Kubernetes object-name rules).
 - references: KubernetesServiceAccount (`status.outputs.service_account_name`), KubernetesPerconaMongoOperator (`status.outputs.service_account_name`), KubernetesOpenBao (`status.outputs.backup_service_account_name`), KubernetesOpenBao (`status.outputs.service_account_name`), KubernetesVelero (`status.outputs.service_account_name`), KubernetesExternalDns (`status.outputs.service_account_name`), KubernetesCertManager (`status.outputs.service_account_name`), KubernetesKeda (`status.outputs.operator_service_account_name`)
 - rule: ksa_name must be an RFC 1123 DNS subdomain: lowercase letters, digits, '-' and '.', at most 253 characters, starting and ending with a letter or digit.
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesServiceAccount, name: <that resource's name>, fieldPath: status.outputs.service_account_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesServiceAccount, name: <that resource's name>, fieldPath: status.outputs.service_account_name}}
 
 ### spec.condition
 

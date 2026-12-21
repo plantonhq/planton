@@ -80,7 +80,7 @@ omitted, the provider's default project is used.
 Immutable: changing the project destroys and recreates the schedule.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.instance
 
@@ -90,7 +90,7 @@ The Spanner instance hosting the database. Immutable.
 
 - references: GcpSpannerInstance (`status.outputs.instance_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSpannerInstance, name: <that resource's name>, fieldPath: status.outputs.instance_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSpannerInstance, name: <that resource's name>, fieldPath: status.outputs.instance_name}}
 
 ### spec.database
 
@@ -100,7 +100,7 @@ The database this schedule backs up. Immutable.
 
 - references: GcpSpannerDatabase (`status.outputs.database_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSpannerDatabase, name: <that resource's name>, fieldPath: status.outputs.database_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSpannerDatabase, name: <that resource's name>, fieldPath: status.outputs.database_name}}
 
 ### spec.scheduleName
 
@@ -183,7 +183,7 @@ Format: projects/{project}/locations/{location}/keyRings/{ring}/cryptoKeys/{key}
 Only valid with CUSTOMER_MANAGED_ENCRYPTION.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.encryptionConfig.kmsKeyNames
 
@@ -194,7 +194,7 @@ region of the instance's multi-region configuration.
 Only valid with CUSTOMER_MANAGED_ENCRYPTION.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.deletionPolicy
 

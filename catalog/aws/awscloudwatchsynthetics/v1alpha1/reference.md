@@ -138,7 +138,7 @@ bucket name.
 
 - references: AwsS3Bucket (`status.outputs.bucket_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.canary.artifactPrefix
 
@@ -160,7 +160,7 @@ role_arn output or pass a literal ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.canary.handler
 
@@ -204,7 +204,7 @@ bucket_id output or pass a literal bucket name.
 
 - references: AwsS3Bucket (`status.outputs.bucket_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.canary.code.s3Key
 
@@ -326,7 +326,7 @@ subnet_id outputs or pass literal IDs.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.canary.vpcConfig.securityGroupIds
 
@@ -336,7 +336,7 @@ The security groups on the canary's network interfaces. Reference
 AwsSecurityGroup security_group_id outputs or pass literal IDs.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.canary.vpcConfig.ipv6AllowedForDualStack
 
@@ -361,7 +361,7 @@ The customer-managed key for SSE_KMS artifact encryption.
 Reference an AwsKmsKey key_arn output or pass a literal ARN.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.canary.failureRetentionPeriod
 

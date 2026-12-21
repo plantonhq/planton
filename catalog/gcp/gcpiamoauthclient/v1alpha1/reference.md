@@ -124,7 +124,7 @@ ID or a reference to a GcpProject resource. If omitted, the
 provider's default project is used.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.location
 
@@ -209,7 +209,7 @@ deployed app's address and the client's registration.
 
 - references: GcpCloudRun (`status.outputs.url`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCloudRun, name: <that resource's name>, fieldPath: status.outputs.url}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudRun, name: <that resource's name>, fieldPath: status.outputs.url}}
 
 ### spec.credentials
 

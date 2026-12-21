@@ -108,7 +108,7 @@ requires first and a chart then orders before the scope). Empty means
 the provider's default project. Immutable.
 
 - references: GcpGkeFleet (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGkeFleet, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGkeFleet, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.scopeId
 
@@ -200,7 +200,7 @@ CI or workload identity that deploys into the team's namespaces.
 Exactly one of user or group.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.rbacRoleBindings[].group
 
@@ -211,7 +211,7 @@ a literal ("team-a@example.com") or a GcpCloudIdentityGroup reference.
 Exactly one of user or group.
 
 - references: GcpCloudIdentityGroup (`status.outputs.group_email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCloudIdentityGroup, name: <that resource's name>, fieldPath: status.outputs.group_email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudIdentityGroup, name: <that resource's name>, fieldPath: status.outputs.group_email}}
 
 ### spec.rbacRoleBindings[].role
 
@@ -285,7 +285,7 @@ binding.
 - references: GcpGkeFleetMembership (`status.outputs.name`), GcpGkeCluster (`status.outputs.fleet_membership`)
 - rule: membership must be a full membership name: projects/{project}/locations/{location}/memberships/{id}, optionally prefixed with //gkehub.googleapis.com/ as a GKE cluster's fleet_membership output is
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGkeFleetMembership, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGkeFleetMembership, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.membershipBindings[].labels
 

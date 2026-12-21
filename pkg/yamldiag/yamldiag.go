@@ -30,6 +30,7 @@ import (
 	"strings"
 
 	"github.com/plantonhq/planton/pkg/explain"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"github.com/plantonhq/planton/pkg/refannotations"
 	"github.com/plantonhq/planton/shared/catalogkind"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -240,12 +241,14 @@ func (w *walker) walkElement(node *yaml.Node, fd protoreflect.FieldDescriptor, p
 		// An unquoted number/bool where the schema says string is the classic
 		// YAML quoting trap ("1.29" vs 1.29). Only string fields are checked:
 		// numeric fields legally accept string forms, so flagging the inverse
-		// would contradict the parser.
-		if node.Kind == yaml.ScalarNode &&
-			(node.Tag == "!!int" || node.Tag == "!!float" || node.Tag == "!!bool") {
-			w.report(path, node.Line,
-				fmt.Sprintf("expects a string; got an unquoted %s (%s) -- quote it: \"%s\"",
-					strings.TrimPrefix(node.Tag, "!!"), node.Value, node.Value), "")
+		// would contradict the parser. A Kubernetes IntOrString field takes a
+		// whole number as Kubernetes writes it (`port: 8080`); the loader
+		// turns it into its text, so only a fraction is a quoting error there.
+		if node.Kind == yaml.ScalarNode && node.Tag == "!!int" && specprojection.IsKubernetesIntOrStringField(fd) {
+			return
+		}
+		if isUnquotedNonString(node) {
+			w.reportUnquoted(node, path)
 		} else if node.Kind != yaml.ScalarNode {
 			w.report(path, node.Line, fmt.Sprintf("expects a string; got %s", nodeLabel(node)), "")
 		}
@@ -256,6 +259,21 @@ func (w *walker) walkElement(node *yaml.Node, fd protoreflect.FieldDescriptor, p
 			w.report(path, node.Line, fmt.Sprintf("expects a %s; got %s", fd.Kind(), nodeLabel(node)), "")
 		}
 	}
+}
+
+// isUnquotedNonString reports whether a scalar resolved to a number or a
+// bool, where the schema wants a string.
+func isUnquotedNonString(node *yaml.Node) bool {
+	return node.Kind == yaml.ScalarNode &&
+		(node.Tag == "!!int" || node.Tag == "!!float" || node.Tag == "!!bool")
+}
+
+// reportUnquoted teaches the quoting fix for a number or bool written where
+// a string belongs.
+func (w *walker) reportUnquoted(node *yaml.Node, path string) {
+	w.report(path, node.Line,
+		fmt.Sprintf("expects a string; got an unquoted %s (%s) -- quote it: \"%s\"",
+			strings.TrimPrefix(node.Tag, "!!"), node.Value, node.Value), "")
 }
 
 // walkMessageElement checks a value against a message-typed field.
@@ -277,12 +295,21 @@ func (w *walker) walkMessageElement(node *yaml.Node, fd protoreflect.FieldDescri
 	}
 
 	if node.Kind != yaml.MappingNode {
-		// THE classic: a bare string where the foreign-key wrapper expects
-		// {value: ...} or {valueFrom: ...}. Teach the exact contract, using
-		// the field's declared reference target.
+		// The foreign-key wrapper takes a literal as Kubernetes writes it
+		// (`storageClassName: fast-ssd`), {value: ...} or {valueFrom: ...}.
+		// The loader wraps a bare string itself; an unquoted number or bool
+		// is the quoting trap, and a list is wrong outright -- taught with
+		// the exact contract and the field's declared reference target.
 		if full == stringValueOrRefFullName {
+			if isUnquotedNonString(node) {
+				w.reportUnquoted(node, path)
+				return
+			}
+			if node.Kind == yaml.ScalarNode {
+				return
+			}
 			w.report(path, node.Line,
-				fmt.Sprintf("got a bare %s -- %s", nodeLabel(node), explain.ValueFromContract(refTarget(fd))),
+				fmt.Sprintf("got %s -- %s", nodeLabel(node), explain.ValueFromContract(refTarget(fd))),
 				"")
 			return
 		}

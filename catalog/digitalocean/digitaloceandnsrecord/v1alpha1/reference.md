@@ -97,7 +97,7 @@ Changing it recreates the record. Example: "example.com"
 
 - references: DigitalOceanDnsZone (`status.outputs.zone_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_name}}
 
 ### spec.name
 
@@ -153,7 +153,7 @@ with a trailing dot, and the provider forgives only those two spellings
 re-applied on every run, forever.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.ttlSeconds
 

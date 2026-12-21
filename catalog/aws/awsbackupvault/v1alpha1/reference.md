@@ -117,7 +117,7 @@ default service key the field cannot be cleared back to empty.
 Unset = the AWS Backup service key.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.standard.forceDestroy
 
@@ -196,7 +196,7 @@ must allow backup.amazonaws.com to publish.
 
 - references: AwsSnsTopic (`status.outputs.topic_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}}
 
 ### spec.standard.notifications.events
 
@@ -247,7 +247,7 @@ in its default the field cannot be cleared. Unset = the AWS-owned
 key.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ## Outputs
 

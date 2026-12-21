@@ -207,7 +207,7 @@ namespace name or a reference to a KubernetesNamespace resource. When
 omitted, the autoscaler lands in the cluster's `default` namespace.
 
 - references: KubernetesNamespace (`spec.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.name
 
@@ -273,7 +273,7 @@ Accepts a literal name or a reference to a KubernetesDeployment resource
 
 - references: KubernetesDeployment (`status.outputs.deployment_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesDeployment, name: <that resource's name>, fieldPath: status.outputs.deployment_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesDeployment, name: <that resource's name>, fieldPath: status.outputs.deployment_name}}
 
 ### spec.minReplicas
 

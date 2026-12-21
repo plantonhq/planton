@@ -254,7 +254,7 @@ publish).
 
 - references: AwsSnsTopic (`status.outputs.topic_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}}
 
 ### spec.subscriptions[].subscribers[].type
 

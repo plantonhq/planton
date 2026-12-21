@@ -29,6 +29,10 @@ resource "kubectl_manifest" "this" {
   depends_on = [
     kubernetes_namespace_v1.flagd,
     kubernetes_secret_v1.sources,
+    kubernetes_secret_v1.env_secrets,
+    kubectl_manifest.env_external_secret,
+    terraform_data.env_secret_delivery,
+    kubernetes_secret_v1.image_pull,
     kubernetes_service_account_v1.flagd,
     kubernetes_role_binding_v1.flag_reader,
   ]
@@ -47,9 +51,10 @@ resource "kubectl_manifest" "this" {
 
 # The size has its own owner.
 #
-# While the module owns the size (the HPA is off), this second apply holds
-# spec.replicas (1 when unset) under its own field manager. With the HPA on it
-# does not exist, and the HPA owns the live count. Pulumi twin: the
+# While the module owns the size (availability.replicas set, the HPA off), this
+# second apply holds spec.replicas under its own field manager. Otherwise it
+# does not exist, and the HPA, Kubernetes or an external autoscaler owns the
+# live count. Pulumi twin: the
 # workloadreplicas package.
 #
 # Why a separate manifest rather than replicas in the workload object:

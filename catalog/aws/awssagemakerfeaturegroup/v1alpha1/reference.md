@@ -167,7 +167,7 @@ the S3 AccessDenied (live-verified 2026-08-25).
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.featureDefinitions
 
@@ -234,7 +234,7 @@ Turn the online store on. Changing it replaces the group.
 KMS key encrypting the online store at rest.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.onlineStore.storageType
 
@@ -291,7 +291,7 @@ S3 URI records are written under. Example: "s3://my-features/"
 KMS key encrypting offline-store objects.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.offlineStore.disableGlueTableCreation
 

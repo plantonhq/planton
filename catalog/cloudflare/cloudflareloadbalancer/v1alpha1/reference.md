@@ -255,7 +255,7 @@ reference to a CloudflareDnsZone.
 
 - references: CloudflareDnsZone (`status.outputs.zone_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}}
 
 ### spec.proxied
 
@@ -309,7 +309,7 @@ CloudflareLoadBalancerPool. At least one is required.
 
 - references: CloudflareLoadBalancerPool (`status.outputs.pool_id`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareLoadBalancerPool, name: <that resource's name>, fieldPath: status.outputs.pool_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareLoadBalancerPool, name: <that resource's name>, fieldPath: status.outputs.pool_id}}
 
 ### spec.fallbackPool
 
@@ -320,7 +320,7 @@ pool ID or a reference to a CloudflareLoadBalancerPool.
 
 - references: CloudflareLoadBalancerPool (`status.outputs.pool_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareLoadBalancerPool, name: <that resource's name>, fieldPath: status.outputs.pool_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareLoadBalancerPool, name: <that resource's name>, fieldPath: status.outputs.pool_id}}
 
 ### spec.description
 
@@ -439,7 +439,7 @@ or a reference to a CloudflareLoadBalancerPool.
 
 - references: CloudflareLoadBalancerPool (`status.outputs.pool_id`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareLoadBalancerPool, name: <that resource's name>, fieldPath: status.outputs.pool_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareLoadBalancerPool, name: <that resource's name>, fieldPath: status.outputs.pool_id}}
 
 ### spec.countryPools
 
@@ -467,7 +467,7 @@ or a reference to a CloudflareLoadBalancerPool.
 
 - references: CloudflareLoadBalancerPool (`status.outputs.pool_id`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareLoadBalancerPool, name: <that resource's name>, fieldPath: status.outputs.pool_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareLoadBalancerPool, name: <that resource's name>, fieldPath: status.outputs.pool_id}}
 
 ### spec.popPools
 
@@ -495,7 +495,7 @@ or a reference to a CloudflareLoadBalancerPool.
 
 - references: CloudflareLoadBalancerPool (`status.outputs.pool_id`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareLoadBalancerPool, name: <that resource's name>, fieldPath: status.outputs.pool_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareLoadBalancerPool, name: <that resource's name>, fieldPath: status.outputs.pool_id}}
 
 ### spec.adaptiveRouting
 
@@ -689,7 +689,7 @@ or a reference to a CloudflareLoadBalancerPool.
 
 - references: CloudflareLoadBalancerPool (`status.outputs.pool_id`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareLoadBalancerPool, name: <that resource's name>, fieldPath: status.outputs.pool_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareLoadBalancerPool, name: <that resource's name>, fieldPath: status.outputs.pool_id}}
 
 ### spec.rules[].overrides.defaultPools
 
@@ -699,7 +699,7 @@ Ordered default pool list override (by failover priority). Each is a
 literal pool ID or a reference to a CloudflareLoadBalancerPool.
 
 - references: CloudflareLoadBalancerPool (`status.outputs.pool_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareLoadBalancerPool, name: <that resource's name>, fieldPath: status.outputs.pool_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareLoadBalancerPool, name: <that resource's name>, fieldPath: status.outputs.pool_id}}
 
 ### spec.rules[].overrides.fallbackPool
 
@@ -709,7 +709,7 @@ Fallback (pool-of-last-resort) override. A literal pool ID or a reference
 to a CloudflareLoadBalancerPool.
 
 - references: CloudflareLoadBalancerPool (`status.outputs.pool_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareLoadBalancerPool, name: <that resource's name>, fieldPath: status.outputs.pool_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareLoadBalancerPool, name: <that resource's name>, fieldPath: status.outputs.pool_id}}
 
 ### spec.rules[].overrides.locationStrategy
 
@@ -760,7 +760,7 @@ or a reference to a CloudflareLoadBalancerPool.
 
 - references: CloudflareLoadBalancerPool (`status.outputs.pool_id`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareLoadBalancerPool, name: <that resource's name>, fieldPath: status.outputs.pool_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareLoadBalancerPool, name: <that resource's name>, fieldPath: status.outputs.pool_id}}
 
 ### spec.rules[].overrides.randomSteering
 
@@ -809,7 +809,7 @@ or a reference to a CloudflareLoadBalancerPool.
 
 - references: CloudflareLoadBalancerPool (`status.outputs.pool_id`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareLoadBalancerPool, name: <that resource's name>, fieldPath: status.outputs.pool_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareLoadBalancerPool, name: <that resource's name>, fieldPath: status.outputs.pool_id}}
 
 ### spec.rules[].overrides.sessionAffinity
 
@@ -1047,7 +1047,7 @@ The ordered pools to route matched requests to. Each is a literal pool ID
 or a reference to a CloudflareLoadBalancerPool.
 
 - references: CloudflareLoadBalancerPool (`status.outputs.pool_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareLoadBalancerPool, name: <that resource's name>, fieldPath: status.outputs.pool_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareLoadBalancerPool, name: <that resource's name>, fieldPath: status.outputs.pool_id}}
 
 ### spec.poolSets[].overrides.fallbackPool
 
@@ -1057,7 +1057,7 @@ The pool to use when every other pool is unhealthy. A literal pool ID or a
 reference to a CloudflareLoadBalancerPool.
 
 - references: CloudflareLoadBalancerPool (`status.outputs.pool_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareLoadBalancerPool, name: <that resource's name>, fieldPath: status.outputs.pool_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareLoadBalancerPool, name: <that resource's name>, fieldPath: status.outputs.pool_id}}
 
 ### spec.poolSets[].overrides.steeringPolicy
 

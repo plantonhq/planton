@@ -86,7 +86,7 @@ Immutable.
 - references: GcpTagValue (`status.outputs.name`)
 - rule: tag_value must be tagValues/{numeric_id} (a GcpTagValue's name output) or the namespaced form {parent}/{key}/{value}, or a reference to a GcpTagValue
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpTagValue, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpTagValue, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.parent
 
@@ -110,7 +110,7 @@ module looks the number up once at apply time (a read of the project,
 which the deploying identity can already see).
 
 - references: GcpProject (`status.outputs.project_number`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_number}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_number}}
 
 ### spec.parent.folderId
 
@@ -121,7 +121,7 @@ GcpFolder resource (its folder_id output). Every project and folder
 beneath it inherits the tag.
 
 - references: GcpFolder (`status.outputs.folder_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpFolder, name: <that resource's name>, fieldPath: status.outputs.folder_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpFolder, name: <that resource's name>, fieldPath: status.outputs.folder_id}}
 
 ### spec.parent.organizationId
 

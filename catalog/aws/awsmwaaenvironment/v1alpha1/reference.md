@@ -140,7 +140,7 @@ The execution role must have permissions to read from this bucket.
 
 - references: AwsS3Bucket (`status.outputs.bucket_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_arn}}
 
 ### spec.dagS3Path
 
@@ -207,7 +207,7 @@ and any AWS services your DAGs interact with (e.g., Glue, EMR, Redshift, Lambda)
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.subnetIds
 
@@ -219,7 +219,7 @@ Requires exactly 2 subnets in different Availability Zones. Must be private subn
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
 - rule: {"repeated":{"minItems":"2"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.securityGroupIds
 
@@ -235,7 +235,7 @@ groups can be changed in place after creation.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.kmsKeyArn
 
@@ -247,7 +247,7 @@ If omitted, AWS uses the default aws/airflow service key.
 ForceNew: changing the KMS key forces environment replacement.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.environmentClass
 

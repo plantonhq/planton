@@ -63,7 +63,7 @@ CDN endpoint.
 
 - references: DigitalOceanBucket (`status.outputs.bucket_domain_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_domain_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_domain_name}}
 
 ### spec.ttl
 
@@ -88,7 +88,7 @@ DigitalOceanCertificate exports as certificate_id). The literal value
 edge-provisioned certificate instead of an account-managed one.
 
 - references: DigitalOceanCertificate (`status.outputs.certificate_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanCertificate, name: <that resource's name>, fieldPath: status.outputs.certificate_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanCertificate, name: <that resource's name>, fieldPath: status.outputs.certificate_id}}
 
 ### spec.customDomain
 

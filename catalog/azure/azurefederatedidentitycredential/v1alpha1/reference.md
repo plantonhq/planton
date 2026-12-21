@@ -89,7 +89,7 @@ the identity, and the resource group is derived from this ID).
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.issuer
 
@@ -110,7 +110,7 @@ Updatable in place.
 
 - references: AzureAksCluster (`status.outputs.oidc_issuer_url`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureAksCluster, name: <that resource's name>, fieldPath: status.outputs.oidc_issuer_url}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureAksCluster, name: <that resource's name>, fieldPath: status.outputs.oidc_issuer_url}}
 
 ### spec.subject
 

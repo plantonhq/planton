@@ -147,7 +147,7 @@ reference. Empty means the provider's default project. The delivery
 pipelines that deploy to it must be in the same project. Immutable.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.location
 
@@ -233,7 +233,7 @@ then needs access there.
 
 - references: GcpGkeCluster (`status.outputs.cluster_id`)
 - rule: cluster must be a full cluster name: projects/{project}/locations/{location}/clusters/{name}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGkeCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGkeCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}}
 
 ### spec.gke.internalIp
 
@@ -279,7 +279,7 @@ through fleet_project), or the literal name.
 
 - references: GcpGkeFleetMembership (`status.outputs.name`), GcpGkeCluster (`status.outputs.fleet_membership`)
 - rule: membership must be a full membership name: projects/{project}/locations/{location}/memberships/{id}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGkeFleetMembership, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGkeFleetMembership, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.run
 
@@ -320,7 +320,7 @@ parallel. At least one.
 - references: GcpDeployTarget (`status.outputs.target_id`)
 - rule: each target ID must be a bare target ID (a lowercase letter followed by lowercase letters, digits, or hyphens), not a full resource name
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpDeployTarget, name: <that resource's name>, fieldPath: status.outputs.target_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpDeployTarget, name: <that resource's name>, fieldPath: status.outputs.target_id}}
 
 ### spec.customTarget
 
@@ -342,7 +342,7 @@ name. Required.
 - references: GcpDeployCustomTargetType (`status.outputs.name`)
 - rule: custom_target_type must be a full name: projects/{project}/locations/{location}/customTargetTypes/{id}
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpDeployCustomTargetType, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpDeployCustomTargetType, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.associatedEntities
 
@@ -380,7 +380,7 @@ GcpGkeCluster reference (its cluster_id output) or the literal name.
 
 - references: GcpGkeCluster (`status.outputs.cluster_id`)
 - rule: cluster must be a full cluster name: projects/{project}/locations/{location}/clusters/{name}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGkeCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGkeCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}}
 
 ### spec.associatedEntities[].gkeClusters[].internalIp
 
@@ -412,7 +412,7 @@ reference (its fleet_membership output), or the literal name.
 
 - references: GcpGkeFleetMembership (`status.outputs.name`), GcpGkeCluster (`status.outputs.fleet_membership`)
 - rule: membership must be a full membership name: projects/{project}/locations/{location}/memberships/{id}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGkeFleetMembership, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGkeFleetMembership, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.executionConfigs
 
@@ -457,7 +457,7 @@ private_pool blocks express the same choice; use one form.
 
 - references: GcpCloudBuildWorkerPool (`status.outputs.name`)
 - rule: worker_pool must be a full name: projects/{project}/locations/{location}/workerPools/{id}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCloudBuildWorkerPool, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudBuildWorkerPool, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.executionConfigs[].serviceAccount
 
@@ -469,7 +469,7 @@ service account. It needs roles/clouddeploy.jobRunner, and the caller
 creating releases needs roles/iam.serviceAccountUser on it.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.executionConfigs[].artifactStorage
 
@@ -483,7 +483,7 @@ The service account needs write access to it.
 
 - references: GcpGcsBucket (`status.outputs.url`)
 - rule: artifact_storage must be a gs:// bucket or path
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.url}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.url}}
 
 ### spec.executionConfigs[].executionTimeout
 
@@ -517,7 +517,7 @@ reference or a literal. Empty means the project's default compute
 service account.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.executionConfigs[].defaultPool.artifactStorage
 
@@ -529,7 +529,7 @@ default bucket in the target's region.
 
 - references: GcpGcsBucket (`status.outputs.url`)
 - rule: artifact_storage must be a gs:// bucket or path
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.url}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.url}}
 
 ### spec.executionConfigs[].privatePool
 
@@ -550,7 +550,7 @@ projects/{project}/locations/{location}/workerPools/{id}. Required.
 - references: GcpCloudBuildWorkerPool (`status.outputs.name`)
 - rule: worker_pool must be a full name: projects/{project}/locations/{location}/workerPools/{id}
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCloudBuildWorkerPool, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudBuildWorkerPool, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.executionConfigs[].privatePool.serviceAccount
 
@@ -561,7 +561,7 @@ reference or a literal. Empty means the project's default compute
 service account.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.executionConfigs[].privatePool.artifactStorage
 
@@ -573,7 +573,7 @@ default bucket in the target's region.
 
 - references: GcpGcsBucket (`status.outputs.url`)
 - rule: artifact_storage must be a gs:// bucket or path
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.url}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.url}}
 
 ### spec.deletionPolicy
 

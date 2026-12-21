@@ -123,7 +123,7 @@ above before this instance is created.
 
 - references: AzureDataProtectionBackupVault (`status.outputs.backup_vault_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataProtectionBackupVault, name: <that resource's name>, fieldPath: status.outputs.backup_vault_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataProtectionBackupVault, name: <that resource's name>, fieldPath: status.outputs.backup_vault_id}}
 
 ### spec.name
 
@@ -157,7 +157,7 @@ path there).
 
 - references: AzureDataProtectionBackupPolicy (`status.outputs.backup_policy_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataProtectionBackupPolicy, name: <that resource's name>, fieldPath: status.outputs.backup_policy_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataProtectionBackupPolicy, name: <that resource's name>, fieldPath: status.outputs.backup_policy_id}}
 
 ### spec.blobStorage
 
@@ -180,7 +180,7 @@ the rule the Kubernetes variant's cluster already carries.
 
 - references: AzureStorageAccount (`status.outputs.storage_account_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_id}}
 
 ### spec.blobStorage.storageAccountContainerNames
 
@@ -210,7 +210,7 @@ before create.
 
 - references: AzureManagedDisk (`status.outputs.disk_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureManagedDisk, name: <that resource's name>, fieldPath: status.outputs.disk_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureManagedDisk, name: <that resource's name>, fieldPath: status.outputs.disk_id}}
 
 ### spec.disk.snapshotResourceGroupName
 
@@ -226,7 +226,7 @@ placement.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.disk.snapshotSubscriptionId
 
@@ -261,7 +261,7 @@ vault, so the reference is access, not placement, on a diagram.
 
 - references: AzureAksCluster (`status.outputs.cluster_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureAksCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureAksCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}}
 
 ### spec.kubernetesCluster.snapshotResourceGroupName
 
@@ -276,7 +276,7 @@ placement.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.kubernetesCluster.backupDatasourceParameters
 
@@ -356,7 +356,7 @@ server before create.
 
 - references: AzureMysqlFlexibleServer (`status.outputs.server_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureMysqlFlexibleServer, name: <that resource's name>, fieldPath: status.outputs.server_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureMysqlFlexibleServer, name: <that resource's name>, fieldPath: status.outputs.server_id}}
 
 ### spec.postgresqlFlexibleServer
 
@@ -375,7 +375,7 @@ server before create.
 
 - references: AzurePostgresqlFlexibleServer (`status.outputs.server_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzurePostgresqlFlexibleServer, name: <that resource's name>, fieldPath: status.outputs.server_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzurePostgresqlFlexibleServer, name: <that resource's name>, fieldPath: status.outputs.server_id}}
 
 ### spec.dataLakeStorage
 
@@ -399,7 +399,7 @@ placement.
 
 - references: AzureStorageAccount (`status.outputs.storage_account_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_id}}
 
 ### spec.dataLakeStorage.storageContainerNames
 

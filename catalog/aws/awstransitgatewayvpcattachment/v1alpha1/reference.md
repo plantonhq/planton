@@ -96,7 +96,7 @@ transit_gateway_id output or pass a literal ID.
 
 - references: AwsTransitGateway (`status.outputs.transit_gateway_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsTransitGateway, name: <that resource's name>, fieldPath: status.outputs.transit_gateway_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsTransitGateway, name: <that resource's name>, fieldPath: status.outputs.transit_gateway_id}}
 
 ### spec.vpcId
 
@@ -107,7 +107,7 @@ attachment. Reference an AwsVpc's vpc_id output or pass a literal ID.
 
 - references: AwsVpc (`status.outputs.vpc_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}}
 
 ### spec.subnetIds
 
@@ -122,7 +122,7 @@ references to AwsSubnet resources.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
 - rule: {"required":true,"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.dnsSupport
 

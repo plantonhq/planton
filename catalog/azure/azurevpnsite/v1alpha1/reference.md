@@ -113,7 +113,7 @@ AzureResourceGroup's name output.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.name
 
@@ -137,7 +137,7 @@ gateway in the WAN can connect to them. Fixed at creation.
 
 - references: AzureVirtualWan (`status.outputs.virtual_wan_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualWan, name: <that resource's name>, fieldPath: status.outputs.virtual_wan_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualWan, name: <that resource's name>, fieldPath: status.outputs.virtual_wan_id}}
 
 ### spec.addressCidrs
 

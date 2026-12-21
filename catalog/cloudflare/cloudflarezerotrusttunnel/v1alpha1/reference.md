@@ -201,7 +201,7 @@ protects compose as an explicit graph edge.
 
 - references: CloudflareZeroTrustAccessApplication (`status.outputs.aud`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareZeroTrustAccessApplication, name: <that resource's name>, fieldPath: status.outputs.aud}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareZeroTrustAccessApplication, name: <that resource's name>, fieldPath: status.outputs.aud}}
 
 ### spec.ingress[].originRequest.access.teamName
 
@@ -340,7 +340,7 @@ protects compose as an explicit graph edge.
 
 - references: CloudflareZeroTrustAccessApplication (`status.outputs.aud`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareZeroTrustAccessApplication, name: <that resource's name>, fieldPath: status.outputs.aud}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareZeroTrustAccessApplication, name: <that resource's name>, fieldPath: status.outputs.aud}}
 
 ### spec.originRequest.access.teamName
 

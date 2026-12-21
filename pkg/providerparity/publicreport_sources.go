@@ -265,6 +265,9 @@ func sourcesKindGaps(k KindAccounting) []string {
 		gaps = append(gaps, fmt.Sprintf("waiting on the shared type %s, which is not at total accounting (see Shared types)", t))
 	}
 	gaps = append(gaps, k.DelegationGaps...)
+	for _, field := range k.UnmarkedIntOrString {
+		gaps = append(gaps, unmarkedIntOrStringFinding(field))
+	}
 	for _, a := range k.UnaccountedArgs {
 		gaps = append(gaps, fmt.Sprintf("unaccounted upstream setting `%s`", a))
 	}

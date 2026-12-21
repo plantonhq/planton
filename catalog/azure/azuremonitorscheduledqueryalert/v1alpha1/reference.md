@@ -153,7 +153,7 @@ Can be a literal string or a reference to an AzureResourceGroup output.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.alertName
 
@@ -179,7 +179,7 @@ Azure allows exactly one scope per rule.
 
 - references: AzureLogAnalyticsWorkspace (`status.outputs.workspace_id`), AzureApplicationInsights (`status.outputs.application_insights_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureLogAnalyticsWorkspace, name: <that resource's name>, fieldPath: status.outputs.workspace_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureLogAnalyticsWorkspace, name: <that resource's name>, fieldPath: status.outputs.workspace_id}}
 
 ### spec.displayName
 
@@ -465,7 +465,7 @@ meaningful when) type is USER_ASSIGNED. Each entry references an
 AzureUserAssignedIdentity's ARM id.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.targetResourceTypes
 
@@ -491,7 +491,7 @@ The action groups to notify. Each entry can be a literal ARM ID or a
 reference to an AzureMonitorActionGroup output.
 
 - references: AzureMonitorActionGroup (`status.outputs.action_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureMonitorActionGroup, name: <that resource's name>, fieldPath: status.outputs.action_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureMonitorActionGroup, name: <that resource's name>, fieldPath: status.outputs.action_group_id}}
 
 ### spec.action.customProperties
 

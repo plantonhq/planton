@@ -86,7 +86,7 @@ output. Changing it replaces the certificate.
 
 - references: AzureContainerAppEnvironment (`status.outputs.environment_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureContainerAppEnvironment, name: <that resource's name>, fieldPath: status.outputs.environment_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureContainerAppEnvironment, name: <that resource's name>, fieldPath: status.outputs.environment_id}}
 
 ### spec.certificateBlobBase64
 
@@ -132,7 +132,7 @@ follows renewals; a versioned URL pins that version forever.
 
 - references: AzureKeyVaultCertificate (`status.outputs.versionless_secret_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureKeyVaultCertificate, name: <that resource's name>, fieldPath: status.outputs.versionless_secret_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureKeyVaultCertificate, name: <that resource's name>, fieldPath: status.outputs.versionless_secret_id}}
 
 ### spec.certificateKeyVault.identity
 
@@ -149,7 +149,7 @@ RBAC) -- Azure checks that at deploy time, across two resources, so
 it cannot be validated here.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.tags
 

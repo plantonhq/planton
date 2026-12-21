@@ -123,7 +123,7 @@ policy, plus write access to the delivery bucket.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.recordingEnabled
 
@@ -254,7 +254,7 @@ spec comment).
 
 - references: AwsS3Bucket (`status.outputs.bucket_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.deliveryChannel.s3KeyPrefix
 
@@ -270,7 +270,7 @@ KMS key that encrypts delivered files (the key policy must let
 AWS Config use it). Unset = SSE-S3.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.deliveryChannel.snsTopicArn
 
@@ -280,7 +280,7 @@ SNS topic notified when configuration history files are
 delivered. Unset = no notifications.
 
 - references: AwsSnsTopic (`status.outputs.topic_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}}
 
 ### spec.deliveryChannel.snapshotDeliveryFrequency
 

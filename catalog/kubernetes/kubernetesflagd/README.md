@@ -12,19 +12,23 @@ Choose **KubernetesGoFeatureFlag** instead for readable YAML flag files read thr
 |---|---|---|
 | Namespace | `spec.namespace` | only when `createNamespace` is true |
 | Secret | `<name>-sources` | always -- holds flagd's SourceConfig array under the data key `sources`, read into `FLAGD_SOURCES` |
-| ServiceAccount | `<name>` | unless `serviceAccount.existingName` names an existing account |
+| ServiceAccount | `<name>` | unless `pod.serviceAccount` names an existing account |
 | Role + RoleBinding | `<name>-flag-reader` | one pair per namespace a `featureFlag` source reads, granting get/list/watch on `featureflags.core.openfeature.dev` |
 | Deployment | `<name>` | always -- the flagd pods |
 | Service | `<name>` | always -- ports `evaluation` (8013), `management` (8014), `sync` (8015), `ofrep` (8016) |
-| HorizontalPodAutoscaler | `<name>` | only when `hpa.enabled` is true |
-| PodDisruptionBudget | `<name>` | only when `pdb.enabled` is true |
+| HorizontalPodAutoscaler | `<name>` | only when `availability.horizontalPodAutoscaling.enabled` is true |
+| PodDisruptionBudget | `<name>` | only when `availability.podDisruptionBudget.enabled` is true |
+| Secret | `<name>-env-secrets` | only when the containers declare literal secret env values |
+| ExternalSecret | `<name>-env-external` | only when `pod.secretDelivery.externalSecret` is set and the containers declare secrets |
+| Secret | `<name>-image-pull` | only when `pod.imageRegistries` declares a registry login |
 | ServiceMonitor | `<name>-metrics` | only when `metrics.serviceMonitorEnabled` is true (requires the Prometheus Operator CRDs) |
 
 ## Spec Walkthrough
 
 - **`namespace`** (required) -- a literal or a reference to a KubernetesNamespace. ConfigMap sources and every referenced Secret must live in this same namespace: pod volumes cannot cross namespaces.
-- **`image`** -- repository `ghcr.io/open-feature/flagd`, tag `v0.17.0`, `fips` appends `-fips` to the tag, `pullPolicy`, and `pullSecretNames` for a private mirror.
-- **`replicas`**, **`resources`**, **`hpa`**, **`pdb`** -- flagd is stateless; every replica reads the same sources. The default resources are 50m CPU / 64Mi requests and 500m / 256Mi limits.
+- **`container`** -- flagd's container: `image` (repository `ghcr.io/open-feature/flagd`, tag `v0.17.0`; `fips` appends `-fips` to the tag), and every Kubernetes Container setting at Kubernetes' own key -- `resources` (default 50m CPU / 64Mi requests and 500m / 256Mi limits), `securityContext`, `env` (variables, ConfigMap and field references, secrets), `volumeMounts`, the three probes (a set probe replaces flagd's own `/healthz` or `/readyz` check), `lifecycle` and the rest. The container's name, arguments and ports are flagd's. `FLAGD_*` variables are refused in `env` (the typed fields own them).
+- **`pod`** -- the same pod the workload kinds carry: scheduling, the security context, priority, DNS, init containers (native sidecars included), extra `volumes`, and the envelope -- `serviceAccount` (an existing account to run as), `imagePullSecrets`, `imageRegistries`, `secretDelivery`, and the pod's `labels` and `annotations`.
+- **`availability`** -- `replicas`, `horizontalPodAutoscaling`, `strategy`, `podDisruptionBudget`, `minReadySeconds`, `revisionHistoryLimit`, `progressDeadlineSeconds` and `paused`, the same shape as a KubernetesDeployment's. flagd is stateless; every replica reads the same sources.
 - **`sources`** (at least one) -- a list where each entry is exactly one of:
   - `configMap` -- a ConfigMap (typically a KubernetesFlagdFlagFile's) mounted as a DIRECTORY at `/etc/flagd/sources/<index>`; `key` (a literal, or a reference to the flag file's `status.outputs.key`) must end in `.json`, `.yaml` or `.yml`; `watcher` picks `fsnotify` or `fileinfo`.
   - `http` -- an http(s) URL polled every `intervalSeconds` (default 5), with an optional request `timeoutSeconds`, plain or credential `headers`, and one way to authenticate: an `authHeader`, or `oauth` client credentials (`clientId`, a sensitive `clientSecret`, `tokenUrl`) that flagd exchanges for a token.
@@ -36,7 +40,7 @@ Choose **KubernetesGoFeatureFlag** instead for readable YAML flag files read thr
 - **`server`** -- the four ports, `tlsSecretName` (a kubernetes.io/tls Secret served on the evaluation and sync listeners; the OFREP and management listeners stay plain HTTP) and `serviceType`.
 - **`evaluation`** -- static `contextValues`, `contextFromHeader` (request header to context key) and browser `corsOrigins` -- an empty list allows ANY origin, so list the origins to restrict browser access.
 - **`ofrepSse`**, **`sync`**, **`log`**, **`telemetry`**, **`limits`** -- the remaining `flagd start` settings: the OFREP change stream, the sync service's HTTP document and metadata, log format and debug, the Prometheus or OpenTelemetry metrics exporter with collector TLS, and request size limits.
-- **`scheduling`**, **`serviceAccount`**, **`podAnnotations`**, **`podLabels`**, **`podSecurityContext`**, **`containerSecurityContext`**, **`extraEnv`**, **`extraEnvFromSecret`**, **`metrics`** -- the pod's placement, identity, security and environment, and the optional ServiceMonitor. `FLAGD_*` variables are refused in the extra environment (the typed fields own them), and a variable may appear in only one of the two maps.
+- **`serviceAccount`**, **`metrics`** -- annotations on the ServiceAccount the module creates when `pod.serviceAccount` names none, and the optional ServiceMonitor.
 
 ## Outputs
 

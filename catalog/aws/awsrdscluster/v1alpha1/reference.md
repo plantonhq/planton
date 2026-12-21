@@ -215,7 +215,7 @@ itself (pure glue: a named list of subnets); alternatively point
 db_subnet_group_name at an existing group.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.dbSubnetGroupName
 
@@ -236,7 +236,7 @@ rules belong on the referenced AwsSecurityGroup node, never inside
 this cluster.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.availabilityZones
 
@@ -427,7 +427,7 @@ or pass a literal key ARN. Cannot change after Performance
 Insights is first enabled on the instance.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.instances[].performanceInsightsRetentionPeriod
 
@@ -468,7 +468,7 @@ policy). Empty uses the cluster's monitoring_role_arn. Reference
 an AwsIamRole role_arn output or pass a literal ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.instances[].applyImmediately
 
@@ -657,7 +657,7 @@ account's default aws/secretsmanager key. Reference an AwsKmsKey
 key_arn output or pass a literal key ARN.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.masterPassword
 
@@ -687,7 +687,7 @@ Empty uses the AWS-managed aws/rds key. Reference an AwsKmsKey
 key_arn output or pass a literal key ARN. Create-time only.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.backupRetentionPeriod
 
@@ -810,7 +810,7 @@ permissions") otherwise; no plan-time check catches it. Required.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.iamRoles[].featureName
 
@@ -861,7 +861,7 @@ literal key ARN. Cannot change after Performance Insights is first
 enabled.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.performanceInsightsRetentionPeriod
 
@@ -889,7 +889,7 @@ when monitoring_interval is set. Reference an AwsIamRole role_arn
 output or pass a literal ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.databaseInsightsMode
 
@@ -1140,7 +1140,7 @@ AwsIamRole role_arn output or pass a literal role ARN. Required.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.s3Import.sourceEngine
 
@@ -1241,7 +1241,7 @@ AwsKmsKey key_arn output or pass a literal key ARN. Required.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.activityStream.engineNativeAuditFieldsIncluded
 

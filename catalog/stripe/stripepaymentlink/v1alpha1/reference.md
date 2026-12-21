@@ -230,7 +230,7 @@ price is the price sold (price_...). Reference a StripePrice. Changing it REPLAC
 - references: StripePrice (`status.outputs.id`)
 - rule: price is a Stripe price id (price_...), or a reference to a StripePrice
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: StripePrice, name: <that resource's name>, fieldPath: status.outputs.id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: StripePrice, name: <that resource's name>, fieldPath: status.outputs.id}}
 
 ### spec.lineItems[].quantity
 
@@ -288,7 +288,7 @@ price is the price offered (price_...). Reference a StripePrice.
 - references: StripePrice (`status.outputs.id`)
 - rule: price is a Stripe price id (price_...), or a reference to a StripePrice
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: StripePrice, name: <that resource's name>, fieldPath: status.outputs.id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: StripePrice, name: <that resource's name>, fieldPath: status.outputs.id}}
 
 ### spec.optionalItems[].quantity
 
@@ -1037,7 +1037,7 @@ shipping_rate is the rate (shr_...). Reference a StripeShippingRate.
 - references: StripeShippingRate (`status.outputs.id`)
 - rule: shipping_rate is a Stripe shipping rate id (shr_...), or a reference to a StripeShippingRate
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: StripeShippingRate, name: <that resource's name>, fieldPath: status.outputs.id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: StripeShippingRate, name: <that resource's name>, fieldPath: status.outputs.id}}
 
 ### spec.submitType
 

@@ -100,7 +100,7 @@ ForceNew: changing the VPC forces group replacement.
 
 - references: AwsVpc (`status.outputs.vpc_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}}
 
 ### spec.description
 
@@ -180,7 +180,7 @@ source_security_group_ids is the list of Security Group IDs that can send traffi
 Typically used for internal traffic between resources. Can reference other AwsSecurityGroup resources.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.ingress[].destinationSecurityGroupIds
 
@@ -190,7 +190,7 @@ destination_security_group_ids is the list of Security Group IDs that receive tr
 Useful for restricting outbound traffic to specific groups. Can reference other AwsSecurityGroup resources.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.ingress[].prefixListIds
 
@@ -293,7 +293,7 @@ source_security_group_ids is the list of Security Group IDs that can send traffi
 Typically used for internal traffic between resources. Can reference other AwsSecurityGroup resources.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.egress[].destinationSecurityGroupIds
 
@@ -303,7 +303,7 @@ destination_security_group_ids is the list of Security Group IDs that receive tr
 Useful for restricting outbound traffic to specific groups. Can reference other AwsSecurityGroup resources.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.egress[].prefixListIds
 
@@ -366,7 +366,7 @@ DIFFERENT VPC than the one a packet traverses are ignored by AWS in that
 VPC — prefer CIDR/prefix-list rules on multi-VPC groups.
 
 - references: AwsVpc (`status.outputs.vpc_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}}
 
 ## Validation Rules
 

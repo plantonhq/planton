@@ -150,7 +150,7 @@ The GCP project the certificate is issued in (its pool's project): a literal pro
 If omitted, the provider's default project is used. Immutable.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.location
 
@@ -172,7 +172,7 @@ must be in this resource's project and location. Immutable.
 
 - references: GcpPrivateCaPool (`status.outputs.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpPrivateCaPool, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpPrivateCaPool, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.certificateId
 
@@ -193,7 +193,7 @@ literal full name or bare ID; the modules derive the ID. Empty lets
 the pool choose an enabled authority. Immutable.
 
 - references: GcpPrivateCaCertificateAuthority (`status.outputs.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpPrivateCaCertificateAuthority, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpPrivateCaCertificateAuthority, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.certificateTemplate
 
@@ -205,7 +205,7 @@ projects/*/locations/*/certificateTemplates/*, in the certificate's
 location. The caller needs privateca.templateUser on it. Immutable.
 
 - references: GcpPrivateCaCertificateTemplate (`status.outputs.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpPrivateCaCertificateTemplate, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpPrivateCaCertificateTemplate, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.lifetime
 

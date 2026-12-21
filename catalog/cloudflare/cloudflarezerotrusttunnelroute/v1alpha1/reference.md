@@ -69,7 +69,7 @@ CloudflareZeroTrustTunnel resource.
 
 - references: CloudflareZeroTrustTunnel (`status.outputs.tunnel_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareZeroTrustTunnel, name: <that resource's name>, fieldPath: status.outputs.tunnel_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareZeroTrustTunnel, name: <that resource's name>, fieldPath: status.outputs.tunnel_id}}
 
 ### spec.virtualNetworkId
 
@@ -81,7 +81,7 @@ default virtual network. Use distinct virtual networks to advertise overlapping
 CIDRs through different tunnels without collision.
 
 - references: CloudflareZeroTrustTunnelVirtualNetwork (`status.outputs.virtual_network_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareZeroTrustTunnelVirtualNetwork, name: <that resource's name>, fieldPath: status.outputs.virtual_network_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareZeroTrustTunnelVirtualNetwork, name: <that resource's name>, fieldPath: status.outputs.virtual_network_id}}
 
 ### spec.comment
 

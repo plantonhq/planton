@@ -162,7 +162,7 @@ resource group and location are derived from it. Fixed at creation.
 
 - references: AzureMssqlServer (`status.outputs.server_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureMssqlServer, name: <that resource's name>, fieldPath: status.outputs.server_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureMssqlServer, name: <that resource's name>, fieldPath: status.outputs.server_id}}
 
 ### spec.databaseName
 
@@ -197,7 +197,7 @@ must set sku_name to "ElasticPool" and must NOT set
 maintenance_configuration_name (it inherits the pool's).
 
 - references: AzureMssqlElasticPool (`status.outputs.elastic_pool_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureMssqlElasticPool, name: <that resource's name>, fieldPath: status.outputs.elastic_pool_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureMssqlElasticPool, name: <that resource's name>, fieldPath: status.outputs.elastic_pool_id}}
 
 ### spec.maxSizeGb
 
@@ -341,7 +341,7 @@ AzureMssqlDatabase's database_id output, so copy/DR topologies
 compose in one manifest set. Fixed at creation.
 
 - references: AzureMssqlDatabase (`status.outputs.database_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureMssqlDatabase, name: <that resource's name>, fieldPath: status.outputs.database_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureMssqlDatabase, name: <that resource's name>, fieldPath: status.outputs.database_id}}
 
 ### spec.secondaryType
 
@@ -439,7 +439,7 @@ User-assigned identities attached to the DATABASE (database-scoped
 customer-managed keys unwrap through them), by ARM ID.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.transparentDataEncryptionEnabled
 
@@ -461,7 +461,7 @@ an AzureKeyVaultKey's key_id output. Requires an attached
 user-assigned identity with wrap/unwrap access on the key's vault.
 
 - references: AzureKeyVaultKey (`status.outputs.key_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureKeyVaultKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureKeyVaultKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.transparentDataEncryptionKeyAutomaticRotationEnabled
 
@@ -495,7 +495,7 @@ The storage credential that reads the bacpac: the account's access
 key or a SAS token, per storage_key_type.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.import.storageKeyType
 
@@ -527,7 +527,7 @@ Entra login, per authentication_type.
 The password for administrator_login.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.import.authenticationType
 
@@ -691,7 +691,7 @@ exported to. Set together with storage_account_access_key.
 
 The access key of the export storage account.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.tags
 

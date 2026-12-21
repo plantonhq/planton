@@ -249,13 +249,13 @@ message KubernetesDeploymentStrategy {
    * percentage ("25%"). Zero-downtime rollouts set 0 with max_surge >= 1. Ignored for
    * Recreate.
    */
-  string max_unavailable = 2;
+  string max_unavailable = 2 [(dev.planton.shared.options.kubernetes_int_or_string) = true];
 
   /**
    * Maximum pods above the desired count during a rolling update — absolute ("1") or
    * percentage ("25%"). Cannot be 0 when max_unavailable is 0. Ignored for Recreate.
    */
-  string max_surge = 3;
+  string max_surge = 3 [(dev.planton.shared.options.kubernetes_int_or_string) = true];
 
   option (buf.validate.message).cel = {
     id: "spec.strategy.not_both_zero"
@@ -276,13 +276,13 @@ message KubernetesDeploymentPodDisruptionBudget {
    * Minimum pods that must stay available — absolute ("1") or percentage ("50%").
    * For an N-replica service, "N-1 as a number" allows one disruption at a time.
    */
-  string min_available = 2;
+  string min_available = 2 [(dev.planton.shared.options.kubernetes_int_or_string) = true];
 
   /**
    * Maximum pods that may be down — absolute or percentage. Alternative to
    * min_available; do not set both.
    */
-  string max_unavailable = 3;
+  string max_unavailable = 3 [(dev.planton.shared.options.kubernetes_int_or_string) = true];
 
   option (buf.validate.message).cel = {
     id: "spec.pdb.exactly_one_bound"

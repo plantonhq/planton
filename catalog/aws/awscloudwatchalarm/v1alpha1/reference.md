@@ -459,7 +459,7 @@ cap on alarm_actions is provider looseness — the spec holds AWS's
 contract.)
 
 - references: AwsSnsTopic (`status.outputs.topic_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}}
 
 ### spec.okActions
 
@@ -469,7 +469,7 @@ Actions to execute when the alarm transitions to OK state.
 Maximum 5 actions.
 
 - references: AwsSnsTopic (`status.outputs.topic_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}}
 
 ### spec.insufficientDataActions
 
@@ -479,7 +479,7 @@ Actions to execute when the alarm transitions to INSUFFICIENT_DATA state.
 Maximum 5 actions.
 
 - references: AwsSnsTopic (`status.outputs.topic_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}}
 
 ### spec.alarmDescription
 

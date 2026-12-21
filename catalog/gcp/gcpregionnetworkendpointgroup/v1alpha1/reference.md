@@ -100,7 +100,7 @@ If omitted, the provider's default project is used.
 Immutable: changing it destroys and recreates the NEG.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.networkEndpointGroupName
 
@@ -156,7 +156,7 @@ directly. Not used by (and rejected for) SERVERLESS NEGs — serverless
 platforms are not attached to a VPC here. Immutable.
 
 - references: GcpVpcNetwork (`status.outputs.network_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}}
 
 ### spec.subnetwork
 
@@ -167,7 +167,7 @@ Reference a GcpSubnetwork or provide a subnetwork self-link directly.
 Not used by serverless or internet NEGs. Immutable.
 
 - references: GcpSubnetwork (`status.outputs.subnetwork_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}}
 
 ### spec.pscTargetService
 
@@ -213,7 +213,7 @@ provide the service name directly. GCP resolves endpoints at serving time,
 so the service need not exist when the NEG is created. Immutable.
 
 - references: GcpCloudRun (`status.outputs.service_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCloudRun, name: <that resource's name>, fieldPath: status.outputs.service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudRun, name: <that resource's name>, fieldPath: status.outputs.service_name}}
 
 ### spec.cloudRun.tag
 
@@ -251,7 +251,7 @@ a literal name or a reference to a GcpCloudFunction resource. GCP
 resolves endpoints at serving time. Immutable.
 
 - references: GcpCloudFunction (`status.outputs.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCloudFunction, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudFunction, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.cloudFunction.urlMask
 

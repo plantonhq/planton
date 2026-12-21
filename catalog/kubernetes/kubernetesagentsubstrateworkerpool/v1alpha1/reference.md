@@ -170,7 +170,7 @@ level refuses them.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.labels
 
@@ -225,7 +225,7 @@ image works too, pinned by digest.
 
 - references: KubernetesAgentSubstrate (`status.outputs.gvisor_worker_image`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesAgentSubstrate, name: <that resource's name>, fieldPath: status.outputs.gvisor_worker_image}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesAgentSubstrate, name: <that resource's name>, fieldPath: status.outputs.gvisor_worker_image}}
 
 ### spec.template
 
@@ -331,7 +331,7 @@ reference (its priority_class_name output); pass the literal name with
 `value:` for one Planton does not manage.
 
 - references: KubernetesPriorityClass (`status.outputs.priority_class_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPriorityClass, name: <that resource's name>, fieldPath: status.outputs.priority_class_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPriorityClass, name: <that resource's name>, fieldPath: status.outputs.priority_class_name}}
 
 ### spec.template.nodeAffinity
 
@@ -605,7 +605,7 @@ KubernetesServiceAccount reference (its service_account_name output);
 pass the literal name with `value:` for one Planton does not manage.
 
 - references: KubernetesServiceAccount (`status.outputs.service_account_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesServiceAccount, name: <that resource's name>, fieldPath: status.outputs.service_account_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesServiceAccount, name: <that resource's name>, fieldPath: status.outputs.service_account_name}}
 
 ### spec.sandboxClasses
 
@@ -657,7 +657,7 @@ output), so the config is created first; pass the literal name with
 - references: KubernetesAgentSubstrateSandboxConfig (`status.outputs.sandbox_config_name`)
 - rule: a SandboxConfig name is at most 253 characters
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesAgentSubstrateSandboxConfig, name: <that resource's name>, fieldPath: status.outputs.sandbox_config_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesAgentSubstrateSandboxConfig, name: <that resource's name>, fieldPath: status.outputs.sandbox_config_name}}
 
 ## Outputs
 

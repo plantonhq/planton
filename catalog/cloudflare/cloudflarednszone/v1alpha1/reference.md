@@ -322,7 +322,7 @@ or a validation target (an Auth0CustomDomain's status.outputs.dns_record_value,
 a GcpCertManagerDnsAuthorization's status.outputs.dns_record_data). A
 referenced record is created after the resource it reads.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.records[].proxied
 
@@ -527,7 +527,7 @@ Target hostname (".": the owner name; or a specific endpoint).
 A literal or a reference to another resource's output.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.records[].https.value
 
@@ -759,7 +759,7 @@ Hostname of the machine providing the service.
 A literal or a reference to another resource's output.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.records[].sshfp
 
@@ -813,7 +813,7 @@ Target hostname (".": the owner name; or a specific endpoint).
 A literal or a reference to another resource's output.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.records[].svcb.value
 
@@ -889,7 +889,7 @@ The target URI (e.g. "https://example.com/path").
 A literal or a reference to another resource's output.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.records[].tags
 
@@ -1141,7 +1141,7 @@ The zone to fall back to for resolution. Can be a literal zone ID or a
 reference to another CloudflareDnsZone.
 
 - references: CloudflareDnsZone (`status.outputs.zone_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}}
 
 ### spec.dnssec
 

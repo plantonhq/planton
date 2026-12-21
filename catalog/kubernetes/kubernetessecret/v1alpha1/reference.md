@@ -92,7 +92,7 @@ and the Secret in one run. When omitted, the Secret lands in the cluster's `defa
 namespace — the same behavior as kubectl without a namespace flag.
 
 - references: KubernetesNamespace (`spec.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.labels
 
@@ -280,7 +280,7 @@ long-lived token in one run.
 
 - references: KubernetesServiceAccount (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesServiceAccount, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesServiceAccount, name: <that resource's name>, fieldPath: spec.name}}
 
 ## Validation Rules
 
@@ -393,6 +393,18 @@ Fields on other kinds that can point at this resource:
 | KubernetesDeployment | `spec.pod.volumes[].scaleIO.secretRef.name` | `status.outputs.secret_name` |
 | KubernetesDeployment | `spec.pod.volumes[].storageos.secretRef.name` | `status.outputs.secret_name` |
 | KubernetesDeployment | `spec.pod.volumes[].csi.nodePublishSecretRef.name` | `status.outputs.secret_name` |
+| KubernetesFlagd | `spec.pod.imagePullSecrets` | `spec.name` |
+| KubernetesFlagd | `spec.pod.volumes[].secret.secretName` | `status.outputs.secret_name` |
+| KubernetesFlagd | `spec.pod.volumes[].iscsi.secretRef.name` | `status.outputs.secret_name` |
+| KubernetesFlagd | `spec.pod.volumes[].rbd.secretRef.name` | `status.outputs.secret_name` |
+| KubernetesFlagd | `spec.pod.volumes[].flexVolume.secretRef.name` | `status.outputs.secret_name` |
+| KubernetesFlagd | `spec.pod.volumes[].cinder.secretRef.name` | `status.outputs.secret_name` |
+| KubernetesFlagd | `spec.pod.volumes[].cephfs.secretRef.name` | `status.outputs.secret_name` |
+| KubernetesFlagd | `spec.pod.volumes[].azureFile.secretName` | `status.outputs.secret_name` |
+| KubernetesFlagd | `spec.pod.volumes[].projected.sources[].secret.name` | `status.outputs.secret_name` |
+| KubernetesFlagd | `spec.pod.volumes[].scaleIO.secretRef.name` | `status.outputs.secret_name` |
+| KubernetesFlagd | `spec.pod.volumes[].storageos.secretRef.name` | `status.outputs.secret_name` |
+| KubernetesFlagd | `spec.pod.volumes[].csi.nodePublishSecretRef.name` | `status.outputs.secret_name` |
 | KubernetesGateway | `spec.listeners[].tls.certificateRefs[].name` | `status.outputs.secret_name` |
 | KubernetesGateway | `spec.tls.backend.clientCertificateRef.name` | `status.outputs.secret_name` |
 | KubernetesIngress | `spec.tls[].secretName` | `status.outputs.secret_name` |

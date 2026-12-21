@@ -263,7 +263,7 @@ If omitted, the provider's default project is used.
 Example: "my-prod-project-123"
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.instanceName
 
@@ -452,7 +452,7 @@ or instance creation fails. Can be set or changed in place, but never
 removed — removing it forces instance replacement.
 
 - references: GcpVpcNetwork (`status.outputs.network_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_id}}
 
 ### spec.network.ipv4Enabled
 
@@ -541,7 +541,7 @@ in the instance's region.
 
 - references: GcpPrivateCaPool (`status.outputs.name`)
 - rule: a literal server_ca_pool must be projects/{project}/locations/{region}/caPools/{pool}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpPrivateCaPool, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpPrivateCaPool, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.network.customSubjectAlternativeNames
 
@@ -1095,7 +1095,7 @@ to a GcpKmsKey resource. The key MUST be in the same region as the
 instance. Immutable: CMEK cannot be added or changed after creation.
 
 - references: GcpKmsKey (`status.outputs.key_id`), GcpKmsKeyHandle (`status.outputs.kms_key`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.deletionProtection
 
@@ -1134,7 +1134,7 @@ instance_type to CLOUD_SQL_INSTANCE and clear this field and
 replica_configuration in the same change (the instance restarts).
 
 - references: GcpCloudSql (`status.outputs.instance_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCloudSql, name: <that resource's name>, fieldPath: status.outputs.instance_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudSql, name: <that resource's name>, fieldPath: status.outputs.instance_name}}
 
 ### spec.replicaConfiguration
 

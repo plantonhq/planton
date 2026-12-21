@@ -86,7 +86,7 @@ owning project from it) — set this only when the network's project
 differs from the provider's default project.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.network
 
@@ -99,7 +99,7 @@ self-link. Immutable: changing it destroys and recreates the connection
 
 - references: GcpVpcNetwork (`status.outputs.network_self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}}
 
 ### spec.service
 
@@ -128,7 +128,7 @@ the common default): producers cannot use ranges that are too fragmented.
 
 - references: GcpGlobalAddress (`status.outputs.name`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGlobalAddress, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGlobalAddress, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.updateOnCreationFail
 

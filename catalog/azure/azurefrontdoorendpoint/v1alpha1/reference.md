@@ -62,7 +62,7 @@ endpoints compose in one manifest set. Fixed at creation.
 
 - references: AzureFrontDoorProfile (`status.outputs.profile_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureFrontDoorProfile, name: <that resource's name>, fieldPath: status.outputs.profile_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureFrontDoorProfile, name: <that resource's name>, fieldPath: status.outputs.profile_id}}
 
 ### spec.endpointName
 

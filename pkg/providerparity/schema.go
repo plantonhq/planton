@@ -105,6 +105,9 @@ type Arg struct {
 	Required   bool
 	Sensitive  bool
 	Deprecated bool // set on the attribute itself or inherited from a deprecated enclosing block
+	// IntOrString marks a Kubernetes IntOrString leaf (a number or a name;
+	// the Kubernetes lane only).
+	IntOrString bool
 }
 
 // ConfigurableArgs flattens a block's configurable surface (Required or
@@ -168,10 +171,11 @@ func collectAttributeArgs(attrs map[string]*Attribute, prefix string, deprecated
 			continue
 		}
 		*out = append(*out, Arg{
-			Path:       path,
-			Required:   a.Required,
-			Sensitive:  sens,
-			Deprecated: dep,
+			Path:        path,
+			Required:    a.Required,
+			Sensitive:   sens,
+			Deprecated:  dep,
+			IntOrString: string(a.Type) == `"`+intOrStringType+`"`,
 		})
 	}
 }

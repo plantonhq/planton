@@ -87,7 +87,7 @@ Identity for the resource scope - changing it replaces the policy.
 Mutually exclusive with policy_name.
 
 - references: AwsCloudwatchLogGroup (`status.outputs.log_group_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_arn}}
 
 ### spec.policyDocument
 

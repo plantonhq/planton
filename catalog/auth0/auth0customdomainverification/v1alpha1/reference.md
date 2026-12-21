@@ -92,7 +92,7 @@ resolves to its status.outputs.id.
 
 - references: Auth0CustomDomain (`status.outputs.id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: Auth0CustomDomain, name: <that resource's name>, fieldPath: status.outputs.id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: Auth0CustomDomain, name: <that resource's name>, fieldPath: status.outputs.id}}
 
 ## Outputs
 

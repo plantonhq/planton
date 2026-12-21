@@ -90,7 +90,7 @@ If omitted, the provider's default project is used.
 Immutable: changing the project destroys and recreates the database.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.locationId
 
@@ -227,7 +227,7 @@ Format: projects/{project}/locations/{location}/keyRings/{ring}/cryptoKeys/{key}
 If not set, Google-managed encryption is used (default).
 
 - references: GcpKmsKey (`status.outputs.key_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.appEngineIntegrationMode
 

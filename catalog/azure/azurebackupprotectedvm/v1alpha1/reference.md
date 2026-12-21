@@ -77,7 +77,7 @@ or a reference to an AzureResourceGroup's name output.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.recoveryVaultName
 
@@ -89,7 +89,7 @@ creation.
 
 - references: AzureRecoveryServicesVault (`status.outputs.recovery_services_vault_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureRecoveryServicesVault, name: <that resource's name>, fieldPath: status.outputs.recovery_services_vault_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureRecoveryServicesVault, name: <that resource's name>, fieldPath: status.outputs.recovery_services_vault_name}}
 
 ### spec.sourceVmId
 
@@ -102,7 +102,7 @@ soft-delete rules).
 
 - references: AzureVirtualMachine (`status.outputs.vm_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualMachine, name: <that resource's name>, fieldPath: status.outputs.vm_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualMachine, name: <that resource's name>, fieldPath: status.outputs.vm_id}}
 
 ### spec.backupPolicyId
 
@@ -113,7 +113,7 @@ ID. Re-pointing to a different policy updates in place.
 
 - references: AzureBackupPolicyVm (`status.outputs.backup_policy_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureBackupPolicyVm, name: <that resource's name>, fieldPath: status.outputs.backup_policy_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureBackupPolicyVm, name: <that resource's name>, fieldPath: status.outputs.backup_policy_id}}
 
 ### spec.excludeDiskLuns
 

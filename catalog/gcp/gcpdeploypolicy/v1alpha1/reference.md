@@ -172,7 +172,7 @@ targets it governs: a literal project ID or a GcpProject reference.
 Empty means the provider's default project. Immutable.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.location
 
@@ -574,7 +574,7 @@ alone.
 
 - references: GcpDeliveryPipeline (`status.outputs.delivery_pipeline_id`)
 - rule: delivery_pipeline.id must be a pipeline ID (lowercase letters, digits, hyphens) or "*"
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpDeliveryPipeline, name: <that resource's name>, fieldPath: status.outputs.delivery_pipeline_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpDeliveryPipeline, name: <that resource's name>, fieldPath: status.outputs.delivery_pipeline_id}}
 
 ### spec.selectors[].deliveryPipeline.labels
 
@@ -598,7 +598,7 @@ project and location): a GcpDeployTarget reference, a literal ID, or
 
 - references: GcpDeployTarget (`status.outputs.target_id`)
 - rule: target.id must be a target ID (lowercase letters, digits, hyphens) or "*"
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpDeployTarget, name: <that resource's name>, fieldPath: status.outputs.target_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpDeployTarget, name: <that resource's name>, fieldPath: status.outputs.target_id}}
 
 ### spec.selectors[].target.labels
 

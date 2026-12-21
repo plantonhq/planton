@@ -85,7 +85,7 @@ or a reference to a GcpProject resource. If omitted, the provider's
 default project is used.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.region
 
@@ -167,7 +167,7 @@ Either way, the module grants exactly that account read access to the
 runner's own token secret, nothing else.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.vpcAccess
 
@@ -188,7 +188,7 @@ The VPC network. Accepts a literal name or a GcpVpcNetwork reference.
 
 - references: GcpVpcNetwork (`status.outputs.network_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_name}}
 
 ### spec.vpcAccess.subnetwork
 
@@ -199,7 +199,7 @@ region.
 
 - references: GcpSubnetwork (`status.outputs.subnetwork_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_name}}
 
 ### spec.vpcAccess.tags
 

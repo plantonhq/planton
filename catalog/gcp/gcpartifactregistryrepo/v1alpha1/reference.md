@@ -147,7 +147,7 @@ If omitted, the provider's default project is used.
 Immutable after creation.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.repositoryId
 
@@ -242,7 +242,7 @@ If omitted, artifacts are encrypted with Google-managed keys.
 Immutable after creation.
 
 - references: GcpKmsKey (`status.outputs.key_id`), GcpKmsKeyHandle (`status.outputs.kms_key`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.dockerConfig
 
@@ -548,7 +548,7 @@ exactly the AR form of this value).
 
 - references: GcpArtifactRegistryRepo (`status.outputs.repository_path`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpArtifactRegistryRepo, name: <that resource's name>, fieldPath: status.outputs.repository_path}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpArtifactRegistryRepo, name: <that resource's name>, fieldPath: status.outputs.repository_path}}
 
 ### spec.remoteRepositoryConfig.upstreamCredentials
 
@@ -638,7 +638,7 @@ Accepts a literal or a reference to a GcpArtifactRegistryRepo resource.
 
 - references: GcpArtifactRegistryRepo (`status.outputs.repository_path`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpArtifactRegistryRepo, name: <that resource's name>, fieldPath: status.outputs.repository_path}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpArtifactRegistryRepo, name: <that resource's name>, fieldPath: status.outputs.repository_path}}
 
 ### spec.virtualRepositoryConfig.upstreamPolicies[].priority
 
@@ -701,7 +701,7 @@ The identity receiving the grant, in GCP IAM member format:
 
 - references: GcpServiceAccount (`status.outputs.member`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.member}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.member}}
 
 ### spec.iamMembers[].condition
 

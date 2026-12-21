@@ -115,7 +115,7 @@ subnet_id outputs or pass literal subnet IDs. Create-only in AWS
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
 - rule: {"required":true,"repeated":{"minItems":"2"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.clusterRoleArn
 
@@ -130,7 +130,7 @@ role_arn output or pass a literal ARN. Create-only in AWS.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.version
 
@@ -153,7 +153,7 @@ reach for this only for legacy rules that must ride along. Reference
 AwsSecurityGroup security_group_id outputs or pass literal IDs.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.endpointPublicAccess
 
@@ -240,7 +240,7 @@ replacement). Reference an AwsKmsKey's key_arn output or pass a literal
 ARN.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.accessConfig
 
@@ -317,7 +317,7 @@ capacity). Required by AWS when node_pools is non-empty. Reference an
 AwsIamRole's role_arn output or pass a literal ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.upgradeSupportType
 

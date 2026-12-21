@@ -92,7 +92,7 @@ to it. Immutable.
 
 - references: GcpSharedVpcHost (`status.outputs.host_project_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSharedVpcHost, name: <that resource's name>, fieldPath: status.outputs.host_project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSharedVpcHost, name: <that resource's name>, fieldPath: status.outputs.host_project_id}}
 
 ### spec.serviceProjectId
 
@@ -105,7 +105,7 @@ provider has no ambient default for this one. Immutable.
 
 - references: GcpProject (`status.outputs.project_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.deletionPolicy
 

@@ -161,7 +161,7 @@ GCP project ID where the Cloud Router and NAT will be created.
 If not specified, the provider's default project is used.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.routerName
 
@@ -203,7 +203,7 @@ Immutable after creation.
 
 - references: GcpVpcNetwork (`status.outputs.network_self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}}
 
 ### spec.routerBgp
 
@@ -338,7 +338,7 @@ The subnetwork to NAT. Accepts a subnetwork self link.
 
 - references: GcpSubnetwork (`status.outputs.subnetwork_self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}}
 
 ### spec.subnetworks[].sourceIpRangesToNat
 
@@ -371,7 +371,7 @@ allowlistable egress IPs. Empty selects AUTO_ONLY (GCP manages the
 pool). Public NAT only.
 
 - references: GcpAddress (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpAddress, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpAddress, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.drainNatIps
 
@@ -382,7 +382,7 @@ Each entry must already be present in nat_ips (the API enforces this and
 rejects drain entries on a brand-new NAT). Public NAT only.
 
 - references: GcpAddress (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpAddress, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpAddress, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.autoNetworkTier
 
@@ -529,7 +529,7 @@ Static external IPs to NAT matching traffic through (public NAT only).
 Each entry references a GcpAddress reservation by self link.
 
 - references: GcpAddress (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpAddress, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpAddress, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.rules[].action.sourceNatDrainIps
 
@@ -540,7 +540,7 @@ connections continue, no new connections are established. An IP must
 already be in source_nat_active_ips before it can be drained.
 
 - references: GcpAddress (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpAddress, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpAddress, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.rules[].action.sourceNatActiveRanges
 
@@ -550,7 +550,7 @@ Subnetworks whose primary ranges provide the NAT addresses for matching
 traffic (private NAT only).
 
 - references: GcpSubnetwork (`status.outputs.subnetwork_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}}
 
 ### spec.rules[].action.sourceNatDrainRanges
 
@@ -559,7 +559,7 @@ traffic (private NAT only).
 Subnetwork ranges being drained (private NAT only).
 
 - references: GcpSubnetwork (`status.outputs.subnetwork_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}}
 
 ### spec.logFilter
 
@@ -634,7 +634,7 @@ subnetwork here selects LIST_OF_IPV6_SUBNETWORKS mode (mirroring how
 subnetworks implies LIST_OF_SUBNETWORKS).
 
 - references: GcpSubnetwork (`status.outputs.subnetwork_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}}
 
 ## Validation Rules
 

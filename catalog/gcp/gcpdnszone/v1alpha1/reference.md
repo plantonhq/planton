@@ -76,7 +76,7 @@ or a reference to a GcpProject resource. If omitted, the provider's
 default project is used.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.dnsName
 
@@ -125,7 +125,7 @@ supply the full URL (projects/{project}/global/networks/{network}).
 
 - references: GcpVpcNetwork (`status.outputs.network_self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}}
 
 ### spec.privateVisibilityConfig.gkeClusters
 
@@ -140,7 +140,7 @@ Reference a GcpGkeCluster or supply the path directly.
 
 - references: GcpGkeCluster (`status.outputs.cluster_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGkeCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGkeCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}}
 
 ### spec.dnssecConfig
 
@@ -248,7 +248,7 @@ VPC network to peer with. Reference a GcpVpcNetwork or supply the self-link.
 
 - references: GcpVpcNetwork (`status.outputs.network_self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}}
 
 ### spec.cloudLoggingConfig
 

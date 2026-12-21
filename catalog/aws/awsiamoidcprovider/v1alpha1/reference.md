@@ -81,7 +81,7 @@ this defaults to that cluster's status.outputs.oidc_issuer_url.
 
 - references: AwsEksCluster (`status.outputs.oidc_issuer_url`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsEksCluster, name: <that resource's name>, fieldPath: status.outputs.oidc_issuer_url}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsEksCluster, name: <that resource's name>, fieldPath: status.outputs.oidc_issuer_url}}
 
 ### spec.clientIdList
 

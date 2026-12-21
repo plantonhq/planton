@@ -173,7 +173,7 @@ derived from this id. Changing it replaces the group.
 
 - references: AzureFirewallPolicy (`status.outputs.firewall_policy_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureFirewallPolicy, name: <that resource's name>, fieldPath: status.outputs.firewall_policy_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureFirewallPolicy, name: <that resource's name>, fieldPath: status.outputs.firewall_policy_id}}
 
 ### spec.name
 
@@ -307,7 +307,7 @@ Source IP Groups -- references to AzureIpGroup ARM ids, the reusable
 alternative to literal source_addresses.
 
 - references: AzureIpGroup (`status.outputs.ip_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureIpGroup, name: <that resource's name>, fieldPath: status.outputs.ip_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureIpGroup, name: <that resource's name>, fieldPath: status.outputs.ip_group_id}}
 
 ### spec.applicationRuleCollections[].rules[].destinationAddresses
 
@@ -483,7 +483,7 @@ Source IP addresses/CIDRs (or "*" for any).
 Source IP Groups -- references to AzureIpGroup ARM ids.
 
 - references: AzureIpGroup (`status.outputs.ip_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureIpGroup, name: <that resource's name>, fieldPath: status.outputs.ip_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureIpGroup, name: <that resource's name>, fieldPath: status.outputs.ip_group_id}}
 
 ### spec.networkRuleCollections[].rules[].destinationAddresses
 
@@ -501,7 +501,7 @@ Destination IP addresses/CIDRs, "*", or Azure service tags
 Destination IP Groups -- references to AzureIpGroup ARM ids.
 
 - references: AzureIpGroup (`status.outputs.ip_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureIpGroup, name: <that resource's name>, fieldPath: status.outputs.ip_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureIpGroup, name: <that resource's name>, fieldPath: status.outputs.ip_group_id}}
 
 ### spec.networkRuleCollections[].rules[].destinationFqdns
 
@@ -600,7 +600,7 @@ Source IP addresses/CIDRs (or "*" for any).
 Source IP Groups -- references to AzureIpGroup ARM ids.
 
 - references: AzureIpGroup (`status.outputs.ip_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureIpGroup, name: <that resource's name>, fieldPath: status.outputs.ip_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureIpGroup, name: <that resource's name>, fieldPath: status.outputs.ip_group_id}}
 
 ### spec.natRuleCollections[].rules[].destinationAddress
 

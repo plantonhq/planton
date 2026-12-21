@@ -122,7 +122,7 @@ the NLB's scheme (public subnet for internet-facing, private for internal).
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.subnetMappings[].allocationId
 
@@ -133,7 +133,7 @@ Only valid for internet-facing NLBs. Each subnet mapping can have at most
 one Elastic IP.
 
 - references: AwsElasticIp (`status.outputs.allocation_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsElasticIp, name: <that resource's name>, fieldPath: status.outputs.allocation_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsElasticIp, name: <that resource's name>, fieldPath: status.outputs.allocation_id}}
 
 ### spec.subnetMappings[].privateIpv4Address
 
@@ -166,7 +166,7 @@ Important: once security groups are attached to an NLB, they cannot be
 fully removed -- at least one must remain. Plan accordingly.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.internal
 
@@ -253,7 +253,7 @@ The S3 bucket receiving the logs.
 
 - references: AwsS3Bucket (`status.outputs.bucket_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.accessLogs.prefix
 
@@ -283,7 +283,7 @@ Route53 hosted zone ID where alias records are created.
 Required when enabled is true.
 
 - references: AwsRoute53Zone (`status.outputs.zone_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsRoute53Zone, name: <that resource's name>, fieldPath: status.outputs.zone_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsRoute53Zone, name: <that resource's name>, fieldPath: status.outputs.zone_id}}
 
 ### spec.dns.hostnames
 

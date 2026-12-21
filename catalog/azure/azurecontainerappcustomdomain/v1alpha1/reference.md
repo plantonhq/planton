@@ -91,7 +91,7 @@ ingress enabled. Changing it replaces the binding.
 
 - references: AzureContainerApp (`status.outputs.container_app_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureContainerApp, name: <that resource's name>, fieldPath: status.outputs.container_app_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureContainerApp, name: <that resource's name>, fieldPath: status.outputs.container_app_id}}
 
 ### spec.containerAppEnvironmentCertificateId
 
@@ -105,7 +105,7 @@ unset for the Azure-managed-certificate flow. Changing it replaces
 the binding.
 
 - references: AzureContainerAppEnvironmentCertificate (`status.outputs.certificate_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureContainerAppEnvironmentCertificate, name: <that resource's name>, fieldPath: status.outputs.certificate_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureContainerAppEnvironmentCertificate, name: <that resource's name>, fieldPath: status.outputs.certificate_id}}
 
 ### spec.certificateBindingType
 

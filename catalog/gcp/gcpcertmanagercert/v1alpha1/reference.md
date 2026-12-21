@@ -82,7 +82,7 @@ If omitted, the provider's default project is used.
 Immutable: changing the project destroys and recreates the certificate.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.certName
 
@@ -153,7 +153,7 @@ ID; reference GcpCertManagerDnsAuthorization resources.
 Omit (with no issuance_config) for load-balancer authorization.
 
 - references: GcpCertManagerDnsAuthorization (`status.outputs.authorization_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCertManagerDnsAuthorization, name: <that resource's name>, fieldPath: status.outputs.authorization_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCertManagerDnsAuthorization, name: <that resource's name>, fieldPath: status.outputs.authorization_id}}
 
 ### spec.managed.issuanceConfig
 
@@ -169,7 +169,7 @@ after the config. Mutually exclusive with dns_authorizations. Immutable.
 
 - references: GcpCertManagerIssuanceConfig (`status.outputs.issuance_config_id`)
 - rule: a literal issuance_config must be projects/{project}/locations/{location}/certificateIssuanceConfigs/{name}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCertManagerIssuanceConfig, name: <that resource's name>, fieldPath: status.outputs.issuance_config_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCertManagerIssuanceConfig, name: <that resource's name>, fieldPath: status.outputs.issuance_config_id}}
 
 ### spec.selfManaged
 

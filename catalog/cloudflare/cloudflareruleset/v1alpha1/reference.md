@@ -296,7 +296,7 @@ Exactly one of zone_id or account_id must be set.
 When using value_from, defaults to CloudflareDnsZone kind and status.outputs.zone_id field path.
 
 - references: CloudflareDnsZone (`status.outputs.zone_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}}
 
 ### spec.accountId
 
@@ -884,7 +884,7 @@ the list's name (not its id).
 
 - references: CloudflareList (`status.outputs.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareList, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareList, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.rules[].actionParameters.fromList.key
 

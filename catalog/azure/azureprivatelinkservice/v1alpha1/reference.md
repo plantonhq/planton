@@ -113,7 +113,7 @@ output. Changing it replaces the service.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.name
 
@@ -163,7 +163,7 @@ configuration's subnet cannot change after creation.
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.natIpConfigurations[].privateIpAddress
 
@@ -206,7 +206,7 @@ of this or destination_ip_address. FIXED AT CREATION -- changing the
 frontend set replaces the service.
 
 - references: AzureLoadBalancer (`status.outputs.frontend_ip_configuration_ids`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureLoadBalancer, name: <that resource's name>, fieldPath: status.outputs.frontend_ip_configuration_ids}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureLoadBalancer, name: <that resource's name>, fieldPath: status.outputs.frontend_ip_configuration_ids}}
 
 ### spec.destinationIpAddress
 

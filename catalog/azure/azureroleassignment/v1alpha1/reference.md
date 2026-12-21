@@ -99,7 +99,7 @@ valueFrom (kind + fieldPath override the default annotation), e.g.:
 
 - references: AzureResourceGroup (`status.outputs.resource_group_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_id}}
 
 ### spec.roleDefinitionName
 
@@ -136,7 +136,7 @@ Format:
 tenant-level built-in definitions).
 
 - references: AzureRoleDefinition (`status.outputs.role_definition_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureRoleDefinition, name: <that resource's name>, fieldPath: status.outputs.role_definition_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureRoleDefinition, name: <that resource's name>, fieldPath: status.outputs.role_definition_id}}
 
 ### spec.principalId
 
@@ -155,7 +155,7 @@ managed service principals, pass the object ID as a literal value.
 
 - references: AzureUserAssignedIdentity (`status.outputs.principal_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.principal_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.principal_id}}
 
 ### spec.principalType
 

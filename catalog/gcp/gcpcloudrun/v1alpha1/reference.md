@@ -326,7 +326,7 @@ or a reference to a GcpProject resource. If omitted, the provider's
 default project is used.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.region
 
@@ -1003,7 +1003,7 @@ Accepts literal values or references to GcpCloudSql resources.
 
 - references: GcpCloudSql (`status.outputs.connection_name`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCloudSql, name: <that resource's name>, fieldPath: status.outputs.connection_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudSql, name: <that resource's name>, fieldPath: status.outputs.connection_name}}
 
 ### spec.volumes[].secret
 
@@ -1103,7 +1103,7 @@ GcpGcsBucket resource.
 
 - references: GcpGcsBucket (`status.outputs.bucket_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.volumes[].gcs.readOnly
 
@@ -1164,7 +1164,7 @@ used — fine for experiments, too broad for production; give real
 services a dedicated least-privilege identity.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.scaling
 
@@ -1303,7 +1303,7 @@ GcpKmsKey resource. The key must be in the same region as the service,
 and the Cloud Run service agent needs encrypter/decrypter on it.
 
 - references: GcpKmsKey (`status.outputs.key_id`), GcpKmsKeyHandle (`status.outputs.kms_key`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.revision
 
@@ -1339,7 +1339,7 @@ mechanism, still required for some org constraints. Full resource name
 GcpServerlessVpcConnector resource.
 
 - references: GcpServerlessVpcConnector (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServerlessVpcConnector, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServerlessVpcConnector, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.vpcAccess.networkInterfaces
 
@@ -1358,7 +1358,7 @@ GcpVpcNetwork resource. May be omitted when subnetwork is set (the
 network is inferred).
 
 - references: GcpVpcNetwork (`status.outputs.network_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_name}}
 
 ### spec.vpcAccess.networkInterfaces[].subnetwork
 
@@ -1369,7 +1369,7 @@ name or a reference to a GcpSubnetwork resource. Must be in the
 service's region.
 
 - references: GcpSubnetwork (`status.outputs.subnetwork_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_name}}
 
 ### spec.vpcAccess.networkInterfaces[].tags
 
@@ -1666,7 +1666,7 @@ Google's default pool.
 
 - references: GcpCloudBuildWorkerPool (`status.outputs.name`)
 - rule: worker_pool must be a full worker pool name: projects/{project}/locations/{location}/workerPools/{pool}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCloudBuildWorkerPool, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudBuildWorkerPool, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.buildConfig.serviceAccount
 

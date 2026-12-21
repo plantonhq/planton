@@ -238,7 +238,7 @@ inference-component endpoints (components attach models later) -
 then the spec-level execution_role_arn is required.
 
 - references: AwsSagemakerModel (`status.outputs.model_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSagemakerModel, name: <that resource's name>, fieldPath: status.outputs.model_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSagemakerModel, name: <that resource's name>, fieldPath: status.outputs.model_name}}
 
 ### spec.productionVariants[].instanceType
 
@@ -441,7 +441,7 @@ S3 destination for core dumps. Example: "s3://my-dumps/endpoint/"
 KMS key encrypting the dumps at rest in S3.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.productionVariants[].mlCapacityReservationArn
 
@@ -485,7 +485,7 @@ inference-component endpoints (components attach models later) -
 then the spec-level execution_role_arn is required.
 
 - references: AwsSagemakerModel (`status.outputs.model_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSagemakerModel, name: <that resource's name>, fieldPath: status.outputs.model_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSagemakerModel, name: <that resource's name>, fieldPath: status.outputs.model_name}}
 
 ### spec.shadowVariants[].instanceType
 
@@ -688,7 +688,7 @@ S3 destination for core dumps. Example: "s3://my-dumps/endpoint/"
 KMS key encrypting the dumps at rest in S3.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.shadowVariants[].mlCapacityReservationArn
 
@@ -710,7 +710,7 @@ families (ml.g5/g6/p4d/p5 and similar encrypt locally by default
 and reject a custom key) or serverless-only endpoints.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.executionRoleArn
 
@@ -721,7 +721,7 @@ omits `model` (inference-component endpoints, where components bring
 their own models later); otherwise the models' roles apply.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.asyncInference
 
@@ -755,7 +755,7 @@ successes).
 KMS key encrypting the async output objects.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.asyncInference.maxConcurrentInvocationsPerInstance
 
@@ -773,7 +773,7 @@ picks an optimal value (1-1000).
 SNS topic notified on successful inference.
 
 - references: AwsSnsTopic (`status.outputs.topic_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}}
 
 ### spec.asyncInference.errorTopicArn
 
@@ -782,7 +782,7 @@ SNS topic notified on successful inference.
 SNS topic notified on failed inference.
 
 - references: AwsSnsTopic (`status.outputs.topic_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}}
 
 ### spec.asyncInference.includeInferenceResponseIn
 
@@ -858,7 +858,7 @@ max 10).
 KMS key encrypting captured data in S3.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.deployment
 

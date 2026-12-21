@@ -300,7 +300,7 @@ must trust bedrock.amazonaws.com.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.customerEncryptionKeyArn
 
@@ -310,7 +310,7 @@ Customer-managed KMS key ARN for encrypting the flow at rest.
 Without it, AWS uses a Bedrock-managed key.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.definition
 
@@ -433,7 +433,7 @@ ARN of the agent's alias to invoke. Reference an AwsBedrockAgent's
 name: <agent>, fieldPath: "status.outputs.alias_arns.<alias-name>"}.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.definition.nodes[].prompt
 
@@ -450,7 +450,7 @@ Prompt node: run a prompt (from Prompt Management or inline).
 Run a prompt resource from Prompt Management.
 
 - references: AwsBedrockPrompt (`status.outputs.prompt_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsBedrockPrompt, name: <that resource's name>, fieldPath: status.outputs.prompt_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsBedrockPrompt, name: <that resource's name>, fieldPath: status.outputs.prompt_arn}}
 
 ### spec.definition.nodes[].prompt.inline
 
@@ -700,7 +700,7 @@ The guardrail to apply.
 
 - references: AwsBedrockGuardrail (`status.outputs.guardrail_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsBedrockGuardrail, name: <that resource's name>, fieldPath: status.outputs.guardrail_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsBedrockGuardrail, name: <that resource's name>, fieldPath: status.outputs.guardrail_id}}
 
 ### spec.definition.nodes[].prompt.guardrail.version
 
@@ -724,7 +724,7 @@ The knowledge base to query.
 
 - references: AwsBedrockKnowledgeBase (`status.outputs.knowledge_base_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsBedrockKnowledgeBase, name: <that resource's name>, fieldPath: status.outputs.knowledge_base_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsBedrockKnowledgeBase, name: <that resource's name>, fieldPath: status.outputs.knowledge_base_id}}
 
 ### spec.definition.nodes[].knowledgeBase.modelId
 
@@ -755,7 +755,7 @@ The guardrail to apply.
 
 - references: AwsBedrockGuardrail (`status.outputs.guardrail_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsBedrockGuardrail, name: <that resource's name>, fieldPath: status.outputs.guardrail_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsBedrockGuardrail, name: <that resource's name>, fieldPath: status.outputs.guardrail_id}}
 
 ### spec.definition.nodes[].knowledgeBase.guardrail.version
 
@@ -822,7 +822,7 @@ The Lambda to invoke.
 
 - references: AwsLambda (`status.outputs.function_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.definition.nodes[].lex
 
@@ -908,7 +908,7 @@ Bucket to read from.
 
 - references: AwsS3Bucket (`status.outputs.bucket_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.definition.nodes[].storage
 
@@ -924,7 +924,7 @@ Bucket to write to.
 
 - references: AwsS3Bucket (`status.outputs.bucket_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.definition.connections
 

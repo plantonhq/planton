@@ -188,7 +188,7 @@ external DNS; the deployment does not wait. The zone must be
 authoritative for every domain on the certificate.
 
 - references: AwsRoute53Zone (`status.outputs.zone_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsRoute53Zone, name: <that resource's name>, fieldPath: status.outputs.zone_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsRoute53Zone, name: <that resource's name>, fieldPath: status.outputs.zone_id}}
 
 ### spec.waitForValidation
 
@@ -285,7 +285,7 @@ reference an AwsPrivateCa resource or pass a literal
 certificate-authority ARN.
 
 - references: AwsPrivateCa (`status.outputs.certificate_authority_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsPrivateCa, name: <that resource's name>, fieldPath: status.outputs.certificate_authority_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsPrivateCa, name: <that resource's name>, fieldPath: status.outputs.certificate_authority_arn}}
 
 ### spec.earlyRenewalDuration
 

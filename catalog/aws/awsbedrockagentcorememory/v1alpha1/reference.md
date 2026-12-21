@@ -177,7 +177,7 @@ Customer-managed KMS key encrypting the memory at rest. Without it,
 AWS uses a service-managed key. Changing it replaces the memory.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.executionRoleArn
 
@@ -189,7 +189,7 @@ must trust bedrock-agentcore.amazonaws.com. Required in practice when
 `strategies` has a CUSTOM entry or `kinesis_delivery` is set.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.indexedKeys
 
@@ -233,7 +233,7 @@ execution role must be allowed to write to it.
 
 - references: AwsKinesisStream (`status.outputs.stream_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKinesisStream, name: <that resource's name>, fieldPath: status.outputs.stream_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKinesisStream, name: <that resource's name>, fieldPath: status.outputs.stream_arn}}
 
 ### spec.kinesisDelivery.contentLevel
 

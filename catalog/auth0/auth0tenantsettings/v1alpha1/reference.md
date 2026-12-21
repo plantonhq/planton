@@ -328,7 +328,7 @@ default is not managed; clearing the field stops managing it and leaves the
 last-applied default in place (Auth0 has no way to unset a default).
 
 - references: Auth0CustomDomainVerification (`status.outputs.domain`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: Auth0CustomDomainVerification, name: <that resource's name>, fieldPath: status.outputs.domain}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: Auth0CustomDomainVerification, name: <that resource's name>, fieldPath: status.outputs.domain}}
 
 ### spec.enabledLocales
 
@@ -665,7 +665,7 @@ audience is removed in the dashboard (Settings, General, API Authorization
 Settings).
 
 - references: Auth0ResourceServer (`status.outputs.identifier`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: Auth0ResourceServer, name: <that resource's name>, fieldPath: status.outputs.identifier}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: Auth0ResourceServer, name: <that resource's name>, fieldPath: status.outputs.identifier}}
 
 ### spec.defaultDirectory
 
@@ -681,7 +681,7 @@ field cannot carry an empty value, so a default directory is removed in
 the dashboard.
 
 - references: Auth0Connection (`status.outputs.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: Auth0Connection, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: Auth0Connection, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.defaultTokenQuota
 

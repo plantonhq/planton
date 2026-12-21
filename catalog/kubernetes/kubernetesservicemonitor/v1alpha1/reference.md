@@ -270,7 +270,7 @@ reference must live. Put the monitor beside the workload it watches.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.labels
 
@@ -449,7 +449,7 @@ certainly wrong", so a name is required here.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.endpoints[].tlsConfig.ca.secret.key
 
@@ -484,7 +484,7 @@ literal name with `value:` for a ConfigMap Planton does not manage.
 
 - references: KubernetesConfigMap (`status.outputs.configmap_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesConfigMap, name: <that resource's name>, fieldPath: status.outputs.configmap_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesConfigMap, name: <that resource's name>, fieldPath: status.outputs.configmap_name}}
 
 ### spec.endpoints[].tlsConfig.ca.configMap.key
 
@@ -529,7 +529,7 @@ certainly wrong", so a name is required here.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.endpoints[].tlsConfig.cert.secret.key
 
@@ -564,7 +564,7 @@ literal name with `value:` for a ConfigMap Planton does not manage.
 
 - references: KubernetesConfigMap (`status.outputs.configmap_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesConfigMap, name: <that resource's name>, fieldPath: status.outputs.configmap_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesConfigMap, name: <that resource's name>, fieldPath: status.outputs.configmap_name}}
 
 ### spec.endpoints[].tlsConfig.cert.configMap.key
 
@@ -601,7 +601,7 @@ certainly wrong", so a name is required here.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.endpoints[].tlsConfig.keySecret.key
 
@@ -704,7 +704,7 @@ certainly wrong", so a name is required here.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.endpoints[].bearerTokenSecret.key
 
@@ -762,7 +762,7 @@ certainly wrong", so a name is required here.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.endpoints[].authorization.credentials.key
 
@@ -806,7 +806,7 @@ certainly wrong", so a name is required here.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.endpoints[].basicAuth.username.key
 
@@ -843,7 +843,7 @@ certainly wrong", so a name is required here.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.endpoints[].basicAuth.password.key
 
@@ -902,7 +902,7 @@ certainly wrong", so a name is required here.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.endpoints[].oauth2.clientId.secret.key
 
@@ -937,7 +937,7 @@ literal name with `value:` for a ConfigMap Planton does not manage.
 
 - references: KubernetesConfigMap (`status.outputs.configmap_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesConfigMap, name: <that resource's name>, fieldPath: status.outputs.configmap_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesConfigMap, name: <that resource's name>, fieldPath: status.outputs.configmap_name}}
 
 ### spec.endpoints[].oauth2.clientId.configMap.key
 
@@ -975,7 +975,7 @@ certainly wrong", so a name is required here.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.endpoints[].oauth2.clientSecret.key
 
@@ -1053,7 +1053,7 @@ certainly wrong", so a name is required here.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.endpoints[].oauth2.tlsConfig.ca.secret.key
 
@@ -1088,7 +1088,7 @@ literal name with `value:` for a ConfigMap Planton does not manage.
 
 - references: KubernetesConfigMap (`status.outputs.configmap_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesConfigMap, name: <that resource's name>, fieldPath: status.outputs.configmap_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesConfigMap, name: <that resource's name>, fieldPath: status.outputs.configmap_name}}
 
 ### spec.endpoints[].oauth2.tlsConfig.ca.configMap.key
 
@@ -1132,7 +1132,7 @@ certainly wrong", so a name is required here.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.endpoints[].oauth2.tlsConfig.cert.secret.key
 
@@ -1167,7 +1167,7 @@ literal name with `value:` for a ConfigMap Planton does not manage.
 
 - references: KubernetesConfigMap (`status.outputs.configmap_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesConfigMap, name: <that resource's name>, fieldPath: status.outputs.configmap_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesConfigMap, name: <that resource's name>, fieldPath: status.outputs.configmap_name}}
 
 ### spec.endpoints[].oauth2.tlsConfig.cert.configMap.key
 
@@ -1204,7 +1204,7 @@ certainly wrong", so a name is required here.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.endpoints[].oauth2.tlsConfig.keySecret.key
 
@@ -1312,7 +1312,7 @@ certainly wrong", so a name is required here.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.endpoints[].oauth2.proxyConnectHeader.*.values[].key
 
@@ -1549,7 +1549,7 @@ certainly wrong", so a name is required here.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.endpoints[].proxyConnectHeader.*.values[].key
 
@@ -1674,7 +1674,7 @@ namespace it lives in (that is the kind's own `namespace`), so a diagram
 never nests the monitor inside them.
 
 - references: KubernetesNamespace (`spec.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.sampleLimit
 

@@ -389,6 +389,19 @@ stored), and one `type:<Message>` line for each shared
 type with gaps (below). A gap that needs only a judgment is recorded as
 that judgment in the kind's manifest, never baselined.
 
+### Number-or-name fields
+
+Kubernetes takes a number or a name in an IntOrString (a port, a rollout's
+`maxUnavailable`). A spec field one reaches must carry
+`(dev.planton.shared.options.kubernetes_int_or_string) = true`: the manifest
+loaders then take the number Kubernetes takes there, and every projection
+writes the value as Kubernetes reads it. The lane reads an IntOrString from
+a CRD's `x-kubernetes-int-or-string` and from Kubernetes' own API
+(`format: int-or-string`), and reports a matched field without the marker as
+`UnmarkedIntOrString`. A Quantity, which a CRD spells as an int-or-string
+carrying the Quantity grammar in `pattern`, is not one. A chart with no
+values schema declares no types, so its fields are outside the check.
+
 ### Shared types and delegation
 
 A chart declares Kubernetes' own types as opaque values (`affinity: {}`,
@@ -409,7 +422,13 @@ Kubernetes publishes (`shared_types.go`, `openapi_definitions.go`).
   what is measured here is what every module receives. A curated
   message is one only once `catalog/kubernetes/shared-types-parity.yaml`
   declares it, with the type it realizes and its judgment (`mappings`,
-  `specExclusions`, written relative to the message and the type):
+  `specExclusions`, and `exclusions` for a key Kubernetes itself refuses
+  where the message is used, written relative to the message and the
+  type). A context that serves a narrower or wider shape than the library
+  gets its own curated message rather than a library change: the workload
+  pod's `WorkloadVolume` is the Pod API's Volume, whose ephemeral claim
+  template takes labels and annotations the custom resources embedding the
+  library prune.
 
   ```yaml
   kubernetesApi: v1.37.1          # the one place the release is written

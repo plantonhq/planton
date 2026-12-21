@@ -172,7 +172,7 @@ Directory integration. All volumes within an SVM share its protocol stack.
 
 - references: AwsFsxOntapStorageVirtualMachine (`status.outputs.svm_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsFsxOntapStorageVirtualMachine, name: <that resource's name>, fieldPath: status.outputs.svm_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsFsxOntapStorageVirtualMachine, name: <that resource's name>, fieldPath: status.outputs.svm_id}}
 
 ### spec.name
 

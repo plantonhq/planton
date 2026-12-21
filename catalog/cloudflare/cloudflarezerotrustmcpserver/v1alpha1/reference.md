@@ -128,7 +128,7 @@ cannot be read back, imported, or drift-detected. Provide a
 managed-secret reference; the platform resolves it just-in-time at
 deploy.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.clientSecret
 
@@ -140,7 +140,7 @@ client registration the secret is minted by the flow instead).
 WRITE-ONLY: stored encrypted, never returned by any read. Provide a
 managed-secret reference.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.description
 

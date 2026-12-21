@@ -489,7 +489,7 @@ ARN or a reference to an AwsIamRole resource.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.smsConfiguration.externalId
 
@@ -591,7 +591,7 @@ a reference to an AwsSesEmailIdentity resource. Example:
 "arn:aws:ses:us-east-1:123456789012:identity/noreply@example.com"
 
 - references: AwsSesEmailIdentity (`status.outputs.identity_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSesEmailIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSesEmailIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_arn}}
 
 ### spec.emailConfiguration.fromEmailAddress
 
@@ -616,7 +616,7 @@ complaints). Accepts a direct configuration-set name or a reference to an
 AwsSesConfigurationSet resource.
 
 - references: AwsSesConfigurationSet (`status.outputs.configuration_set_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSesConfigurationSet, name: <that resource's name>, fieldPath: status.outputs.configuration_set_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSesConfigurationSet, name: <that resource's name>, fieldPath: status.outputs.configuration_set_name}}
 
 ### spec.verificationMessageTemplate
 
@@ -843,7 +843,7 @@ at the corresponding lifecycle point.
 Invoked before user sign-up to perform custom validation or auto-confirm.
 
 - references: AwsLambda (`status.outputs.function_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.lambdaConfig.preAuthentication
 
@@ -852,7 +852,7 @@ Invoked before user sign-up to perform custom validation or auto-confirm.
 Invoked before authentication to perform custom validation.
 
 - references: AwsLambda (`status.outputs.function_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.lambdaConfig.postAuthentication
 
@@ -861,7 +861,7 @@ Invoked before authentication to perform custom validation.
 Invoked after successful authentication for logging or custom logic.
 
 - references: AwsLambda (`status.outputs.function_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.lambdaConfig.postConfirmation
 
@@ -870,7 +870,7 @@ Invoked after successful authentication for logging or custom logic.
 Invoked after user confirmation to trigger welcome emails or provisioning.
 
 - references: AwsLambda (`status.outputs.function_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.lambdaConfig.preTokenGeneration
 
@@ -881,7 +881,7 @@ the V1_0 trigger event; use `pre_token_generation_config` instead when the
 function needs the V2_0/V3_0 event shape (access-token customization).
 
 - references: AwsLambda (`status.outputs.function_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.lambdaConfig.preTokenGenerationConfig
 
@@ -904,7 +904,7 @@ AwsLambda resource.
 
 - references: AwsLambda (`status.outputs.function_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.lambdaConfig.preTokenGenerationConfig.lambdaVersion
 
@@ -925,7 +925,7 @@ V2_0/V3_0 require the ESSENTIALS tier or higher.
 Invoked to customize verification and invitation messages.
 
 - references: AwsLambda (`status.outputs.function_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.lambdaConfig.userMigration
 
@@ -934,7 +934,7 @@ Invoked to customize verification and invitation messages.
 Invoked during user migration from an external identity provider.
 
 - references: AwsLambda (`status.outputs.function_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.lambdaConfig.defineAuthChallenge
 
@@ -943,7 +943,7 @@ Invoked during user migration from an external identity provider.
 Invoked to define a custom authentication challenge (custom auth flow).
 
 - references: AwsLambda (`status.outputs.function_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.lambdaConfig.createAuthChallenge
 
@@ -952,7 +952,7 @@ Invoked to define a custom authentication challenge (custom auth flow).
 Invoked to create a custom authentication challenge (custom auth flow).
 
 - references: AwsLambda (`status.outputs.function_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.lambdaConfig.verifyAuthChallengeResponse
 
@@ -961,7 +961,7 @@ Invoked to create a custom authentication challenge (custom auth flow).
 Invoked to verify the response to a custom authentication challenge.
 
 - references: AwsLambda (`status.outputs.function_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.lambdaConfig.customEmailSender
 
@@ -982,7 +982,7 @@ direct ARN or a reference to an AwsLambda resource.
 
 - references: AwsLambda (`status.outputs.function_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.lambdaConfig.customEmailSender.lambdaVersion
 
@@ -1012,7 +1012,7 @@ direct ARN or a reference to an AwsLambda resource.
 
 - references: AwsLambda (`status.outputs.function_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.lambdaConfig.customSmsSender.lambdaVersion
 
@@ -1032,7 +1032,7 @@ custom sender functions. Required when either custom sender is set.
 Accepts a direct key ARN or a reference to an AwsKmsKey resource.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.userPoolAddOns
 
@@ -1195,7 +1195,7 @@ direct identity ARN or a reference to an AwsSesEmailIdentity resource.
 
 - references: AwsSesEmailIdentity (`status.outputs.identity_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSesEmailIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSesEmailIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_arn}}
 
 ### spec.riskConfiguration.accountTakeover.notifyConfiguration.from
 
@@ -1399,7 +1399,7 @@ reference to an AwsCloudwatchLogGroup resource. Exactly one destination
 must be set per entry.
 
 - references: AwsCloudwatchLogGroup (`status.outputs.log_group_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_arn}}
 
 ### spec.logConfigurations[].firehoseStreamArn
 
@@ -1409,7 +1409,7 @@ Kinesis Data Firehose destination. Accepts a direct delivery-stream ARN
 or a reference to an AwsKinesisFirehose resource.
 
 - references: AwsKinesisFirehose (`status.outputs.delivery_stream_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKinesisFirehose, name: <that resource's name>, fieldPath: status.outputs.delivery_stream_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKinesisFirehose, name: <that resource's name>, fieldPath: status.outputs.delivery_stream_arn}}
 
 ### spec.logConfigurations[].s3BucketArn
 
@@ -1419,7 +1419,7 @@ S3 destination. Accepts a direct bucket ARN or a reference to an
 AwsS3Bucket resource.
 
 - references: AwsS3Bucket (`status.outputs.bucket_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_arn}}
 
 ### spec.domain
 
@@ -1458,7 +1458,7 @@ certificate replaces the domain (switching custom <-> prefix); rotating
 one certificate ARN to another updates in place.
 
 - references: AwsCertManagerCert (`status.outputs.cert_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.cert_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.cert_arn}}
 
 ### spec.domain.managedLoginVersion
 
@@ -1524,7 +1524,7 @@ federation). Accepts a direct role ARN or a reference to an AwsIamRole
 resource.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ## Validation Rules
 

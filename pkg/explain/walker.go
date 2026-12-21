@@ -206,7 +206,7 @@ func ValueFromContract(refKind, refFieldPath string) string {
 		fieldPath = "status.outputs.<output>"
 	}
 	return fmt.Sprintf(
-		"write as {value: <literal>} or {valueFrom: {kind: %s, name: <that resource's name>, fieldPath: %s}} -- a bare string does not parse",
+		"write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: %s, name: <that resource's name>, fieldPath: %s}}",
 		kind, fieldPath)
 }
 

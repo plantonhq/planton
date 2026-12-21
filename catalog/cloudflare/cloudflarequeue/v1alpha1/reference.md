@@ -155,7 +155,7 @@ The consuming Worker's script name, or a reference to a CloudflareWorker resourc
 Required for worker (push) consumers; leave unset for http_pull consumers.
 
 - references: CloudflareWorker (`status.outputs.script_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}}
 
 ### spec.consumer.deadLetterQueue
 
@@ -165,7 +165,7 @@ Optional dead-letter queue name, or a reference to another CloudflareQueue.
 Messages that exhaust their retries are delivered here instead of being dropped.
 
 - references: CloudflareQueue (`status.outputs.queue_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareQueue, name: <that resource's name>, fieldPath: status.outputs.queue_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareQueue, name: <that resource's name>, fieldPath: status.outputs.queue_name}}
 
 ### spec.consumer.settings
 

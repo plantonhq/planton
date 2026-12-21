@@ -83,7 +83,7 @@ reconciles that, so dropping an already-deleted member from this list
 is a clean no-op, never an error.
 
 - references: AwsMemorydbUser (`status.outputs.user_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsMemorydbUser, name: <that resource's name>, fieldPath: status.outputs.user_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsMemorydbUser, name: <that resource's name>, fieldPath: status.outputs.user_name}}
 
 ## Outputs
 

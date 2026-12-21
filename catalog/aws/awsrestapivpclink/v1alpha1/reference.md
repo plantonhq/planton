@@ -84,7 +84,7 @@ creation - a different NLB means a new link.
 
 - references: AwsNlb (`status.outputs.load_balancer_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsNlb, name: <that resource's name>, fieldPath: status.outputs.load_balancer_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsNlb, name: <that resource's name>, fieldPath: status.outputs.load_balancer_arn}}
 
 ## Outputs
 

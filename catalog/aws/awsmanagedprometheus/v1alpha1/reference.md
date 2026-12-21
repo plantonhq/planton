@@ -167,7 +167,7 @@ Reference an AwsKmsKey key_arn output or pass a literal ARN.
 Changing it replaces the workspace.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.logging
 
@@ -188,7 +188,7 @@ wire the natural output and never hand-craft the suffix.
 
 - references: AwsCloudwatchLogGroup (`status.outputs.log_group_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_arn}}
 
 ### spec.configuration
 
@@ -312,7 +312,7 @@ append the ":*" suffix AWS requires when absent).
 
 - references: AwsCloudwatchLogGroup (`status.outputs.log_group_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_arn}}
 
 ### spec.queryLogging.destinations[].qspThreshold
 

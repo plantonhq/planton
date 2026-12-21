@@ -123,7 +123,7 @@ or pass a literal VPC id. Create-only in AWS.
 
 - references: AwsVpc (`status.outputs.vpc_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}}
 
 ### spec.endpointType
 
@@ -175,7 +175,7 @@ subnets ride the VPC main table; literals also work. Gateway
 endpoints only. Updates in place.
 
 - references: AwsSubnet (`status.outputs.route_table_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.route_table_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.route_table_id}}
 
 ### spec.subnetIds
 
@@ -189,7 +189,7 @@ subnet_id outputs or pass literal subnet ids. Not applicable to
 gateway endpoints. Updates in place.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.securityGroupIds
 
@@ -203,7 +203,7 @@ security_group_id outputs or pass literal ids. Interface endpoints
 only. Updates in place.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.privateDnsEnabled
 
@@ -317,7 +317,7 @@ list the same subnet in spec.subnet_ids.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.subnetConfigurations[].ipv4
 

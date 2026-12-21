@@ -6,6 +6,7 @@ import (
 	"github.com/plantonhq/planton/pkg/catalogkindreflect"
 	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"github.com/plantonhq/planton/pkg/kubernetes/manifestprojection"
+	"github.com/plantonhq/planton/shared/catalogkind"
 	"github.com/plantonhq/planton/shared/options"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
@@ -31,6 +32,14 @@ import (
 // projection renders in Kubernetes' spelling with its markers honored. A
 // curated message that carries a marker may be used by projection kinds
 // alone.
+//
+// kubernetes_int_or_string is the one marker that also says what a value
+// IS, not only how a projection reshapes it: the text holds a Kubernetes
+// IntOrString. So it sits on any Kubernetes kind's field whose value is one
+// (a rollout's maxUnavailable, a disruption budget's minAvailable), in a
+// curated message too: the manifest loaders read it to take a number where
+// Kubernetes takes one (protobufyaml), and every projection mode writes the
+// value as Kubernetes reads it. Only a Kubernetes kind carries it.
 func TestProjectionMarkers_SitWhereTheyAreHonored(t *testing.T) {
 	marked := 0
 	for _, kind := range catalogkindreflect.KindsList() {
@@ -44,6 +53,11 @@ func TestProjectionMarkers_SitWhereTheyAreHonored(t *testing.T) {
 		}
 		spec := specField.Message()
 		projection := manifestprojection.ProjectionOf(kind) != nil
+		meta, err := catalogkindreflect.KindMeta(kind)
+		if err != nil {
+			t.Fatalf("%s: %v", kind, err)
+		}
+		kubernetesKind := meta.GetProvider() == catalogkind.CatalogProvider_kubernetes
 
 		visited := map[protoreflect.FullName]bool{}
 		var walk func(md protoreflect.MessageDescriptor, inKubernetesType bool)
@@ -64,7 +78,10 @@ func TestProjectionMarkers_SitWhereTheyAreHonored(t *testing.T) {
 
 				if objectMetadata || intOrString || listValuedMap || mapValuedMap {
 					marked++
-					if !projection && (objectMetadata || !inKubernetesType) {
+					if intOrString && !kubernetesKind {
+						t.Errorf("%s: %s carries kubernetes_int_or_string, but %s is not a Kubernetes kind, so no value of it is a Kubernetes IntOrString", kind, fd.FullName(), kind)
+					}
+					if !projection && (objectMetadata || listValuedMap || mapValuedMap) && (objectMetadata || !inKubernetesType) {
 						t.Errorf("%s: %s carries a projection marker, but %s is not a Kubernetes manifest projection kind and the field is not inside one of Kubernetes' own types, so no engine honors it", kind, fd.FullName(), kind)
 					}
 				}

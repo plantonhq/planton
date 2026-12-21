@@ -145,7 +145,7 @@ account_id. NOTE: a zone-scoped organization cannot be adopted by
 import -- the provider's importer is account-only.
 
 - references: CloudflareDnsZone (`status.outputs.zone_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}}
 
 ### spec.authDomain
 

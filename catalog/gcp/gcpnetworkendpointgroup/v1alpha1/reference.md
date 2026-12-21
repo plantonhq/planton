@@ -119,7 +119,7 @@ reference to a GcpProject. If omitted, the provider's default project
 is used. Immutable.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.negName
 
@@ -178,7 +178,7 @@ there): a network self-link or a reference to a GcpVpcNetwork.
 Immutable.
 
 - references: GcpVpcNetwork (`status.outputs.network_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}}
 
 ### spec.subnetwork
 
@@ -189,7 +189,7 @@ subnetwork self-link or a reference to a GcpSubnetwork in the group's
 region. VM endpoints' IPs must fall inside it. Immutable.
 
 - references: GcpSubnetwork (`status.outputs.subnetwork_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}}
 
 ### spec.defaultPort
 
@@ -221,7 +221,7 @@ its instance name in the group's zone. Zonal GCE_VM_IP and
 GCE_VM_IP_PORT groups only.
 
 - references: GcpComputeInstance (`status.outputs.instance_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpComputeInstance, name: <that resource's name>, fieldPath: status.outputs.instance_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpComputeInstance, name: <that resource's name>, fieldPath: status.outputs.instance_name}}
 
 ### spec.endpoints[].ipAddress
 
@@ -242,7 +242,7 @@ INTERNET_FQDN_PORT one:
 
 - references: GcpComputeInstance (`status.outputs.internal_ip`)
 - rule: a literal ip_address must be an IPv4 or IPv6 address
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpComputeInstance, name: <that resource's name>, fieldPath: status.outputs.internal_ip}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpComputeInstance, name: <that resource's name>, fieldPath: status.outputs.internal_ip}}
 
 ### spec.endpoints[].fqdn
 

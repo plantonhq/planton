@@ -13,7 +13,7 @@ The standard flagd shape: two stateless replicas serving the flags declared in a
 - `sources[0].configMap.configMapName` references a KubernetesFlagdFlagFile through `status.outputs.config_map_name`; the flag file must live in this namespace (pod volumes cannot cross namespaces)
 - `sources[0].configMap.key` references the same flag file's `status.outputs.key` (a literal `value: flags.flagd.json` works too)
 - `createNamespace: false`: the namespace exists before the flag file, which renders its ConfigMap there first
-- `replicas: 2` with `pdb.enabled` keeps one pod serving through voluntary disruptions
+- `availability.replicas: 2` with `availability.podDisruptionBudget.enabled` keeps one pod serving through voluntary disruptions
 - `log.format: json` for log pipelines
 
 ## Placeholders to Replace

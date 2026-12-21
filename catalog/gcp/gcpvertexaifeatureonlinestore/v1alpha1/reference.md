@@ -115,7 +115,7 @@ GcpProject reference. If omitted, the provider's default project is
 used.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.location
 
@@ -259,7 +259,7 @@ projects/{project}/locations/{location}/keyRings/{ring}/cryptoKeys/{key}
 in the store's region. Omit to use Google-managed encryption.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.forceDestroy
 
@@ -313,7 +313,7 @@ modules add the bq:// prefix when it is missing.
 
 - references: GcpBigQueryTable (`status.outputs.qualified_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBigQueryTable, name: <that resource's name>, fieldPath: status.outputs.qualified_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBigQueryTable, name: <that resource's name>, fieldPath: status.outputs.qualified_name}}
 
 ### spec.featureViews[].bigQuerySource.entityIdColumns
 
@@ -348,7 +348,7 @@ id. The group must be in the store's location.
 
 - references: GcpVertexAiFeatureGroup (`status.outputs.feature_group_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVertexAiFeatureGroup, name: <that resource's name>, fieldPath: status.outputs.feature_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVertexAiFeatureGroup, name: <that resource's name>, fieldPath: status.outputs.feature_group_id}}
 
 ### spec.featureViews[].featureRegistrySource.featureGroups[].featureIds
 
@@ -367,7 +367,7 @@ the store's project: a GcpProject reference (its project number) or a
 literal number.
 
 - references: GcpProject (`status.outputs.project_number`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_number}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_number}}
 
 ### spec.featureViews[].syncConfig
 

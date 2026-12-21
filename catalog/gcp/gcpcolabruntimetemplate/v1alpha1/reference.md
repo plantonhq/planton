@@ -100,7 +100,7 @@ GcpProject reference. If omitted, the provider's default project is
 used.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.location
 
@@ -236,7 +236,7 @@ named "default", which many organizations never create -- in a project
 without one, Google refuses the template, so name a network.
 
 - references: GcpVpcNetwork (`status.outputs.network_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_id}}
 
 ### spec.networkSpec.subnetwork
 
@@ -246,7 +246,7 @@ The subnetwork in the template's region: a GcpSubnetwork reference or
 a literal projects/{project}/regions/{region}/subnetworks/{name}.
 
 - references: GcpSubnetwork (`status.outputs.subnetwork_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}}
 
 ### spec.idleTimeout
 
@@ -301,7 +301,7 @@ agents need roles/cloudkms.cryptoKeyEncrypterDecrypter on it. Mutable
 (applies to runtimes created afterwards).
 
 - references: GcpKmsKey (`status.outputs.key_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.softwareConfig
 

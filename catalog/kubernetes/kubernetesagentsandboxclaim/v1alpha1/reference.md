@@ -143,7 +143,7 @@ reference to a KubernetesNamespace resource's `spec.name`.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.labels
 
@@ -182,7 +182,7 @@ output), so the pool is created first; pass the literal name with
 
 - references: KubernetesAgentSandboxWarmPool (`status.outputs.sandbox_warm_pool_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesAgentSandboxWarmPool, name: <that resource's name>, fieldPath: status.outputs.sandbox_warm_pool_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesAgentSandboxWarmPool, name: <that resource's name>, fieldPath: status.outputs.sandbox_warm_pool_name}}
 
 ### spec.lifecycle
 
@@ -466,7 +466,7 @@ output); pass the literal name with `value:` for one Planton does not
 manage.
 
 - references: KubernetesStorageClass (`status.outputs.storage_class_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}}
 
 ### spec.volumeClaimTemplates[].spec.volumeMode
 

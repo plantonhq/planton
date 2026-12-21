@@ -446,7 +446,7 @@ bedrock-agentcore.amazonaws.com. Changing the role updates in place.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.authorizerType
 
@@ -603,7 +603,7 @@ EventBridge pipe's task subnets already carry.
 
 - references: AwsVpc (`status.outputs.vpc_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}}
 
 ### spec.customJwtAuthorizer.privateEndpoint.managedVpc.subnetIds
 
@@ -614,7 +614,7 @@ Containment-exempt for the same reason as the VPC above.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
 - rule: {"required":true,"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.customJwtAuthorizer.privateEndpoint.managedVpc.securityGroupIds
 
@@ -624,7 +624,7 @@ Security groups on the endpoint interfaces (max 5).
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
 - rule: {"repeated":{"maxItems":"5"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.customJwtAuthorizer.privateEndpoint.managedVpc.endpointIpAddressType
 
@@ -710,7 +710,7 @@ EventBridge pipe's task subnets already carry.
 
 - references: AwsVpc (`status.outputs.vpc_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}}
 
 ### spec.customJwtAuthorizer.privateEndpointOverrides[].privateEndpoint.managedVpc.subnetIds
 
@@ -721,7 +721,7 @@ Containment-exempt for the same reason as the VPC above.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
 - rule: {"required":true,"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.customJwtAuthorizer.privateEndpointOverrides[].privateEndpoint.managedVpc.securityGroupIds
 
@@ -731,7 +731,7 @@ Security groups on the endpoint interfaces (max 5).
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
 - rule: {"repeated":{"maxItems":"5"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.customJwtAuthorizer.privateEndpointOverrides[].privateEndpoint.managedVpc.endpointIpAddressType
 
@@ -779,7 +779,7 @@ Customer-managed KMS key encrypting the gateway's data at rest.
 Without it, AWS uses a service-managed key.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.exposeDebugExceptions
 
@@ -864,7 +864,7 @@ The Lambda function AWS invokes at the interception points.
 
 - references: AwsLambda (`status.outputs.function_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.interceptors[].passRequestHeaders
 
@@ -889,7 +889,7 @@ The policy engine to evaluate against.
 
 - references: AwsBedrockAgentCoreIdentity (`status.outputs.policy_engine_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsBedrockAgentCoreIdentity, name: <that resource's name>, fieldPath: status.outputs.policy_engine_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsBedrockAgentCoreIdentity, name: <that resource's name>, fieldPath: status.outputs.policy_engine_arn}}
 
 ### spec.policyEngine.mode
 
@@ -948,7 +948,7 @@ The agent runtime to invoke.
 
 - references: AwsBedrockAgentCoreRuntime (`status.outputs.agent_runtime_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsBedrockAgentCoreRuntime, name: <that resource's name>, fieldPath: status.outputs.agent_runtime_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsBedrockAgentCoreRuntime, name: <that resource's name>, fieldPath: status.outputs.agent_runtime_arn}}
 
 ### spec.targets[].backend.agentcoreRuntime.qualifier
 
@@ -1058,7 +1058,7 @@ The Lambda function that fulfills every tool in this target.
 
 - references: AwsLambda (`status.outputs.function_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.targets[].backend.lambda.tools
 
@@ -1872,7 +1872,7 @@ provider.
 The AgentCore Identity api-key credential provider holding the key.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.targets[].credentials.apiKey.credentialLocation
 
@@ -1967,7 +1967,7 @@ The AgentCore Identity oauth2 credential provider to obtain tokens
 from.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.targets[].credentials.oauth.scopes
 
@@ -2070,7 +2070,7 @@ EventBridge pipe's task subnets already carry.
 
 - references: AwsVpc (`status.outputs.vpc_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}}
 
 ### spec.targets[].privateEndpoint.managedVpc.subnetIds
 
@@ -2081,7 +2081,7 @@ Containment-exempt for the same reason as the VPC above.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
 - rule: {"required":true,"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.targets[].privateEndpoint.managedVpc.securityGroupIds
 
@@ -2091,7 +2091,7 @@ Security groups on the endpoint interfaces (max 5).
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
 - rule: {"repeated":{"maxItems":"5"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.targets[].privateEndpoint.managedVpc.endpointIpAddressType
 

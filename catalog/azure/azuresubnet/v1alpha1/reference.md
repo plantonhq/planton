@@ -86,7 +86,7 @@ Changing the parent replaces the subnet.
 
 - references: AzureVirtualNetwork (`status.outputs.virtual_network_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualNetwork, name: <that resource's name>, fieldPath: status.outputs.virtual_network_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualNetwork, name: <that resource's name>, fieldPath: status.outputs.virtual_network_id}}
 
 ### spec.name
 
@@ -312,7 +312,7 @@ subnet itself are deliberately not modeled -- they are an
 alternative set-path for the same attachments, not extra capability.
 
 - references: AzureRouteTable (`status.outputs.route_table_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureRouteTable, name: <that resource's name>, fieldPath: status.outputs.route_table_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureRouteTable, name: <that resource's name>, fieldPath: status.outputs.route_table_id}}
 
 ### spec.networkSecurityGroupId
 
@@ -326,7 +326,7 @@ and load-balancer traffic, deny other inbound). One NSG typically
 guards many subnets of the same tier.
 
 - references: AzureNetworkSecurityGroup (`status.outputs.network_security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureNetworkSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.network_security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureNetworkSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.network_security_group_id}}
 
 ### spec.natGatewayId
 
@@ -340,7 +340,7 @@ the production answer to Azure retiring implicit outbound access
 the same region.
 
 - references: AzureNatGateway (`status.outputs.nat_gateway_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureNatGateway, name: <that resource's name>, fieldPath: status.outputs.nat_gateway_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureNatGateway, name: <that resource's name>, fieldPath: status.outputs.nat_gateway_id}}
 
 ## Validation Rules
 

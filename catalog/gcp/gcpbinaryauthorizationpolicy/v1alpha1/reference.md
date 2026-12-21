@@ -77,7 +77,7 @@ reference. Empty means the provider's default project. The module
 enables binaryauthorization.googleapis.com there.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.description
 
@@ -154,7 +154,7 @@ projects/{project}/attestors/{attestor}. Each attestor must exist
 before the policy names it.
 
 - references: GcpBinaryAuthorizationAttestor (`status.outputs.attestor_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBinaryAuthorizationAttestor, name: <that resource's name>, fieldPath: status.outputs.attestor_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBinaryAuthorizationAttestor, name: <that resource's name>, fieldPath: status.outputs.attestor_id}}
 
 ### spec.clusterAdmissionRules
 
@@ -202,7 +202,7 @@ The attestors that must all have signed an image on this cluster; see
 GcpBinaryAuthorizationPolicyAdmissionRule.require_attestations_by.
 
 - references: GcpBinaryAuthorizationAttestor (`status.outputs.attestor_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBinaryAuthorizationAttestor, name: <that resource's name>, fieldPath: status.outputs.attestor_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBinaryAuthorizationAttestor, name: <that resource's name>, fieldPath: status.outputs.attestor_id}}
 
 ### spec.deletionPolicy
 

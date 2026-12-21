@@ -91,7 +91,6 @@ entries:
   - kind:KubernetesExternalDns
   - kind:KubernetesExternalSecret
   - kind:KubernetesExternalSecretsOperator
-  - kind:KubernetesFlagd
   - kind:KubernetesFlagdFlagFile
   - kind:KubernetesFlinkDeployment
   - kind:KubernetesFlinkOperator
@@ -267,4 +266,3 @@ entries:
   - resource:google_vertex_ai_online_evaluator
   - resource:google_vertex_ai_semantic_governance_policy
   - type:ContainerResources
-  - type:KubernetesCoreV1ApiObjectMeta

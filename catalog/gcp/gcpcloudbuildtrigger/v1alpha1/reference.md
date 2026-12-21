@@ -268,7 +268,7 @@ The project the trigger lives in: a literal project ID or a GcpProject
 reference. Empty means the provider's default project. Immutable.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.location
 
@@ -335,7 +335,7 @@ build.options.logging CLOUD_LOGGING_ONLY or NONE).
 
 - references: GcpServiceAccount (`status.outputs.name`)
 - rule: service_account must be projects/{project}/serviceAccounts/{email}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.approvalConfig
 
@@ -371,7 +371,7 @@ The trigger must be in the repository's region.
 
 - references: GcpCloudBuildRepository (`status.outputs.name`)
 - rule: repository must be projects/{project}/locations/{location}/connections/{connection}/repositories/{repository}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCloudBuildRepository, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudBuildRepository, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.repositoryEventConfig.pullRequest
 
@@ -783,7 +783,7 @@ reference (its topic_id output) or a literal. Required.
 - references: GcpPubSubTopic (`status.outputs.topic_id`)
 - rule: topic must be projects/{project}/topics/{topic}
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpPubSubTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpPubSubTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}}
 
 ### spec.pubsubConfig.serviceAccountEmail
 
@@ -794,7 +794,7 @@ GcpServiceAccount reference (its email output) or a literal. Empty
 lets Google choose.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.webhookConfig
 
@@ -819,7 +819,7 @@ the secret (GcpSecretManagerSecret.iam_members). Required.
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
 - rule: webhook_config.secret must be projects/{project}/secrets/{secret}/versions/{version}
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.sourceToBuild
 
@@ -842,7 +842,7 @@ Exactly one of repository or uri.
 
 - references: GcpCloudBuildRepository (`status.outputs.name`)
 - rule: source_to_build.repository must be projects/{project}/locations/{location}/connections/{connection}/repositories/{repository}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCloudBuildRepository, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudBuildRepository, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.sourceToBuild.uri
 
@@ -1082,7 +1082,7 @@ Empty means Cloud Build's default logs bucket. A build running as a
 user-specified service account needs this or options.logging set.
 
 - references: GcpGcsBucket (`status.outputs.url`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.url}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.url}}
 
 ### spec.build.substitutions
 
@@ -1239,7 +1239,7 @@ which the provider does not expose; a filename or git_file_source
 build sets options.pool.name in its cloudbuild.yaml instead.
 
 - references: GcpCloudBuildWorkerPool (`status.outputs.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCloudBuildWorkerPool, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudBuildWorkerPool, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.build.options.logging
 
@@ -1451,7 +1451,7 @@ Required.
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
 - rule: version_name must be projects/{project}/secrets/{secret}/versions/{version}
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.build.secrets
 
@@ -1473,7 +1473,7 @@ Required.
 - references: GcpKmsKey (`status.outputs.key_id`)
 - rule: kms_key_name must be projects/{project}/locations/{location}/keyRings/{ring}/cryptoKeys/{key}
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.build.secrets[].secretEnv
 
@@ -1534,7 +1534,7 @@ the repository the event came from.
 
 - references: GcpCloudBuildRepository (`status.outputs.name`)
 - rule: git_file_source.repository must be projects/{project}/locations/{location}/connections/{connection}/repositories/{repository}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCloudBuildRepository, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudBuildRepository, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.gitFileSource.uri
 

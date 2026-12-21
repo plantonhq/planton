@@ -557,11 +557,14 @@ message KubernetesServicePort {
    * the same value as `port`. Ignored for headless services (which have no
    * proxying — set it equal to `port` or omit it).
    */
-  string target_port = 5 [(buf.validate.field).cel = {
-    id: "target_port.int_or_name"
-    message: "target_port must be a port number (\"8080\") or a named container port (\"http\" — a valid IANA service name)"
-    expression: "this == '' || this.matches('^[0-9]+$') || (this.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?$') && this.size() <= 15 && this.matches('.*[a-z].*'))"
-  }];
+  string target_port = 5 [
+    (dev.planton.shared.options.kubernetes_int_or_string) = true,
+    (buf.validate.field).cel = {
+      id: "target_port.int_or_name"
+      message: "target_port must be a port number (\"8080\") or a named container port (\"http\" — a valid IANA service name)"
+      expression: "this == '' || this.matches('^[0-9]+$') || (this.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?$') && this.size() <= 15 && this.matches('.*[a-z].*'))"
+    }
+  ];
 
   /**
    * The static port opened on every node for NodePort and LoadBalancer services.

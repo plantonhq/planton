@@ -121,7 +121,7 @@ If omitted, the provider's default project is used.
 Immutable: changing it destroys and recreates the backend bucket.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.backendBucketName
 
@@ -148,7 +148,7 @@ the load balancer does not authenticate to the bucket.
 
 - references: GcpGcsBucket (`status.outputs.bucket_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.description
 
@@ -369,7 +369,7 @@ Reference a GcpCloudArmorPolicy of type CLOUD_ARMOR_EDGE — standard
 backend policies are not valid here. Mutable.
 
 - references: GcpCloudArmorPolicy (`status.outputs.policy_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCloudArmorPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudArmorPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_self_link}}
 
 ### spec.loadBalancingScheme
 

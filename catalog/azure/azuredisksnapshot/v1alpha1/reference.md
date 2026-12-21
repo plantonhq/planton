@@ -102,7 +102,7 @@ string or a reference to an AzureResourceGroup output.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.name
 
@@ -156,7 +156,7 @@ resource. This is also what makes adopting an existing snapshot
 (import) plan clean.
 
 - references: AzureManagedDisk (`status.outputs.disk_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureManagedDisk, name: <that resource's name>, fieldPath: status.outputs.disk_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureManagedDisk, name: <that resource's name>, fieldPath: status.outputs.disk_id}}
 
 ### spec.sourceUri
 
@@ -182,7 +182,7 @@ access, not placement, on a diagram.
 **ForceNew**: changing this destroys and recreates the snapshot.
 
 - references: AzureStorageAccount (`status.outputs.storage_account_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_id}}
 
 ### spec.incrementalEnabled
 
@@ -226,7 +226,7 @@ snapshot when network_access_policy is "AllowPrivate". Plain ARM
 ID: disk-access resources are not modeled as a Planton kind.
 Updatable in place.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.publicNetworkAccessEnabled
 
@@ -276,7 +276,7 @@ access, not placement, on a diagram.
 
 - references: AzureKeyVault (`status.outputs.key_vault_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureKeyVault, name: <that resource's name>, fieldPath: status.outputs.key_vault_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureKeyVault, name: <that resource's name>, fieldPath: status.outputs.key_vault_id}}
 
 ### spec.encryptionSettings.keyEncryptionKey
 
@@ -303,7 +303,7 @@ diagram, for the same reason as the disk encryption key's vault.
 
 - references: AzureKeyVault (`status.outputs.key_vault_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureKeyVault, name: <that resource's name>, fieldPath: status.outputs.key_vault_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureKeyVault, name: <that resource's name>, fieldPath: status.outputs.key_vault_id}}
 
 ### spec.tags
 

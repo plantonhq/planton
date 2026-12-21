@@ -92,7 +92,7 @@ PREMIUM. Fixed at creation.
 
 - references: AzureServiceBusNamespace (`status.outputs.namespace_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureServiceBusNamespace, name: <that resource's name>, fieldPath: status.outputs.namespace_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureServiceBusNamespace, name: <that resource's name>, fieldPath: status.outputs.namespace_id}}
 
 ### spec.partnerNamespaceId
 
@@ -105,7 +105,7 @@ pairing and re-pairs to the new partner.
 
 - references: AzureServiceBusNamespace (`status.outputs.namespace_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureServiceBusNamespace, name: <that resource's name>, fieldPath: status.outputs.namespace_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureServiceBusNamespace, name: <that resource's name>, fieldPath: status.outputs.namespace_id}}
 
 ### spec.aliasAuthorizationRuleId
 
@@ -119,7 +119,7 @@ primary). Unset defaults to the namespace's built-in root rule
 least-privilege alias credentials.
 
 - references: AzureServiceBusAuthorizationRule (`status.outputs.authorization_rule_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureServiceBusAuthorizationRule, name: <that resource's name>, fieldPath: status.outputs.authorization_rule_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureServiceBusAuthorizationRule, name: <that resource's name>, fieldPath: status.outputs.authorization_rule_id}}
 
 ## Outputs
 

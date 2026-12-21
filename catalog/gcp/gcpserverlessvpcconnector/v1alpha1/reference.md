@@ -88,7 +88,7 @@ ID or a reference to a GcpProject resource. If omitted, the provider's
 default project is used.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.region
 
@@ -119,7 +119,7 @@ network name or a reference to a GcpVpcNetwork resource. Requires
 ip_cidr_range; mutually exclusive with subnet. Immutable.
 
 - references: GcpVpcNetwork (`status.outputs.network_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_name}}
 
 ### spec.ipCidrRange
 
@@ -152,7 +152,7 @@ Immutable.
 
 - references: GcpSubnetwork (`status.outputs.subnetwork_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_name}}
 
 ### spec.subnet.projectId
 

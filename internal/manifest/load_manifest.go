@@ -129,6 +129,13 @@ func LoadManifestBytes(manifestYamlBytes []byte, sourceName string) (proto.Messa
 	// unmarshal into the same message.
 	manifest = proto.Clone(manifest)
 
+	// Kubernetes' own spelling (a number for an IntOrString, a bare name for
+	// a reference) loads as the kind's proto shape.
+	jsonBytes, err = protobufyaml.NormalizeKubernetesSpelling(jsonBytes, manifest.ProtoReflect().Descriptor())
+	if err != nil {
+		return nil, errors.Wrapf(err, "failed to accept kubernetes spelling in %s", sourceName)
+	}
+
 	if err := protojson.Unmarshal(jsonBytes, manifest); err != nil {
 		// protojson stays the authority on what loads; its error, however,
 		// carries offsets into the single-line JSON translation above --

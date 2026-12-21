@@ -98,7 +98,7 @@ VPC replaces the subnet.
 
 - references: AwsVpc (`status.outputs.vpc_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}}
 
 ### spec.availabilityZone
 
@@ -192,7 +192,7 @@ family.
 An existing route table to associate with this subnet. Mutually exclusive
 with routes. If neither is set, the VPC's main route table is used.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.routes
 
@@ -259,7 +259,7 @@ default_kind -- the target's kind is given by target_type, and the
 producing resource is referenced explicitly via value_from.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.availabilityZoneId
 
@@ -280,7 +280,7 @@ to declaring cidr_block explicitly. Requires ipv4_netmask_length. Supply a
 literal ipam-pool-id; there is no IPAM pool catalog kind yet. Immutable:
 changing it replaces the subnet.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.ipv4NetmaskLength
 
@@ -301,7 +301,7 @@ to declaring ipv6_cidr_block explicitly. Requires ipv6_netmask_length.
 Supply a literal ipam-pool-id; there is no IPAM pool catalog kind yet.
 Immutable: changing it replaces the subnet.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.ipv6NetmaskLength
 

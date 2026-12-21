@@ -385,7 +385,7 @@ Can be a literal project ID or a reference to a GcpProject resource.
 If omitted, the provider's default project is used.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.region
 
@@ -425,7 +425,7 @@ other temporary data. If not specified, GCP auto-creates a staging
 bucket in the cluster's project and region.
 
 - references: GcpGcsBucket (`status.outputs.bucket_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.clusterConfig.tempBucket
 
@@ -435,7 +435,7 @@ Cloud Storage bucket for ephemeral cluster data (shuffle, spill).
 If not specified, GCP auto-creates a temp bucket.
 
 - references: GcpGcsBucket (`status.outputs.bucket_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.clusterConfig.clusterTier
 
@@ -465,7 +465,7 @@ VPC network for the cluster's nodes. Mutually exclusive with subnetwork.
 Expects a network self-link or resource reference.
 
 - references: GcpVpcNetwork (`status.outputs.network_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}}
 
 ### spec.clusterConfig.gceConfig.subnetwork
 
@@ -476,7 +476,7 @@ Using a subnetwork is recommended for production clusters with
 controlled IP ranges.
 
 - references: GcpSubnetwork (`status.outputs.subnetwork_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}}
 
 ### spec.clusterConfig.gceConfig.serviceAccount
 
@@ -487,7 +487,7 @@ Compute Engine service account is used. A custom service account with
 minimal permissions is recommended for production.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.clusterConfig.gceConfig.serviceAccountScopes
 
@@ -1782,7 +1782,7 @@ Resolves to the policy's full resource name
 Attaching, swapping, or detaching the policy updates in place.
 
 - references: GcpDataprocAutoscalingPolicy (`status.outputs.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpDataprocAutoscalingPolicy, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpDataprocAutoscalingPolicy, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.clusterConfig.encryptionKmsKeyName
 
@@ -1793,7 +1793,7 @@ nodes (CMEK). Format: projects/{project}/locations/{location}/keyRings/{keyRing}
 If not specified, disks are encrypted with Google-managed keys.
 
 - references: GcpKmsKey (`status.outputs.key_id`), GcpKmsKeyHandle (`status.outputs.kms_key`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.clusterConfig.securityConfig
 
@@ -1835,7 +1835,7 @@ Format: projects/{project}/locations/{location}/keyRings/{ring}/cryptoKeys/{key}
 
 - references: GcpKmsKey (`status.outputs.key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.clusterConfig.securityConfig.kerberosConfig.realm
 
@@ -2266,7 +2266,7 @@ Cloud Storage bucket for staging job dependencies. If not
 specified, GCP auto-creates a staging bucket.
 
 - references: GcpGcsBucket (`status.outputs.bucket_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.virtualClusterConfig.kubernetesClusterConfig
 
@@ -2285,7 +2285,7 @@ Kubernetes namespace Dataproc deploys workloads into. If unset,
 Dataproc uses a namespace named after the virtual cluster.
 
 - references: KubernetesNamespace (`spec.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.virtualClusterConfig.kubernetesClusterConfig.gkeClusterConfig
 
@@ -2304,7 +2304,7 @@ resource name (projects/{project}/locations/{location}/clusters/{cluster}).
 
 - references: GcpGkeCluster (`status.outputs.cluster_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGkeCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGkeCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}}
 
 ### spec.virtualClusterConfig.kubernetesClusterConfig.gkeClusterConfig.nodePoolTarget
 
@@ -2325,7 +2325,7 @@ by Dataproc using node_pool_config.
 
 - references: GcpGkeNodePool (`status.outputs.node_pool_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGkeNodePool, name: <that resource's name>, fieldPath: status.outputs.node_pool_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGkeNodePool, name: <that resource's name>, fieldPath: status.outputs.node_pool_id}}
 
 ### spec.virtualClusterConfig.kubernetesClusterConfig.gkeClusterConfig.nodePoolTarget[].roles
 
@@ -2477,7 +2477,7 @@ the cluster's fully qualified resource name
 (projects/{project}/regions/{region}/clusters/{cluster}).
 
 - references: GcpDataprocCluster (`status.outputs.cluster_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpDataprocCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpDataprocCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}}
 
 ### spec.gracefulDecommissionTimeout
 

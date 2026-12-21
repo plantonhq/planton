@@ -60,7 +60,7 @@ a GLOBAL_DOCUMENT_DB (SQL API) account. Fixed at creation.
 
 - references: AzureCosmosdbAccount (`status.outputs.cosmosdb_account_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureCosmosdbAccount, name: <that resource's name>, fieldPath: status.outputs.cosmosdb_account_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureCosmosdbAccount, name: <that resource's name>, fieldPath: status.outputs.cosmosdb_account_id}}
 
 ### spec.databaseName
 

@@ -129,7 +129,7 @@ GcpProject reference. Empty means the provider's default project.
 Immutable.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.location
 
@@ -201,7 +201,7 @@ Build's GitHub App.
 
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
 - rule: oauth_token_secret_version must be projects/{project}/secrets/{secret}/versions/{version}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.githubEnterpriseConfig
 
@@ -250,7 +250,7 @@ GcpSecretManagerSecret reference or a literal version name.
 
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
 - rule: private_key_secret_version must be projects/{project}/secrets/{secret}/versions/{version}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.githubEnterpriseConfig.webhookSecretSecretVersion
 
@@ -262,7 +262,7 @@ Updates in place.
 
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
 - rule: webhook_secret_secret_version must be projects/{project}/secrets/{secret}/versions/{version}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.githubEnterpriseConfig.sslCa
 
@@ -323,7 +323,7 @@ when the secret declares an initial version) or a literal version name
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
 - rule: user_token_secret_version must be projects/{project}/secrets/{secret}/versions/{version}
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.gitlabConfig.readAuthorizerCredential
 
@@ -347,7 +347,7 @@ when the secret declares an initial version) or a literal version name
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
 - rule: user_token_secret_version must be projects/{project}/secrets/{secret}/versions/{version}
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.gitlabConfig.webhookSecretSecretVersion
 
@@ -360,7 +360,7 @@ name. Required. Immutable (a change replaces the connection).
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
 - rule: webhook_secret_secret_version must be projects/{project}/secrets/{secret}/versions/{version}
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.gitlabConfig.sslCa
 
@@ -424,7 +424,7 @@ when the secret declares an initial version) or a literal version name
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
 - rule: user_token_secret_version must be projects/{project}/secrets/{secret}/versions/{version}
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.bitbucketCloudConfig.readAuthorizerCredential
 
@@ -448,7 +448,7 @@ when the secret declares an initial version) or a literal version name
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
 - rule: user_token_secret_version must be projects/{project}/secrets/{secret}/versions/{version}
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.bitbucketCloudConfig.webhookSecretSecretVersion
 
@@ -462,7 +462,7 @@ connection).
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
 - rule: webhook_secret_secret_version must be projects/{project}/secrets/{secret}/versions/{version}
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.bitbucketDataCenterConfig
 
@@ -499,7 +499,7 @@ when the secret declares an initial version) or a literal version name
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
 - rule: user_token_secret_version must be projects/{project}/secrets/{secret}/versions/{version}
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.bitbucketDataCenterConfig.readAuthorizerCredential
 
@@ -523,7 +523,7 @@ when the secret declares an initial version) or a literal version name
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
 - rule: user_token_secret_version must be projects/{project}/secrets/{secret}/versions/{version}
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.bitbucketDataCenterConfig.webhookSecretSecretVersion
 
@@ -536,7 +536,7 @@ Immutable (a change replaces the connection).
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
 - rule: webhook_secret_secret_version must be projects/{project}/secrets/{secret}/versions/{version}
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.bitbucketDataCenterConfig.sslCa
 

@@ -97,7 +97,7 @@ creation.
 
 - references: AzureMachineLearningWorkspace (`status.outputs.machine_learning_workspace_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureMachineLearningWorkspace, name: <that resource's name>, fieldPath: status.outputs.machine_learning_workspace_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureMachineLearningWorkspace, name: <that resource's name>, fieldPath: status.outputs.machine_learning_workspace_id}}
 
 ### spec.name
 
@@ -192,7 +192,7 @@ AzureUserAssignedIdentity resources so storage / Key Vault grants
 can be composed before the instance is created.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.localAuthEnabled
 
@@ -237,7 +237,7 @@ where its network interface attaches, so the reference is access,
 not placement (the compute cluster's and the AKS node pool's rule).
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.nodePublicIpEnabled
 

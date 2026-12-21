@@ -127,7 +127,7 @@ Can be a literal project ID or a reference to a GcpProject resource.
 If omitted, the provider's default project is used.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.queueName
 
@@ -219,7 +219,7 @@ The caller must have iam.serviceAccounts.actAs on this service account.
 
 - references: GcpServiceAccount (`status.outputs.email`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.httpTarget.oauthToken.scope
 
@@ -246,7 +246,7 @@ The caller must have iam.serviceAccounts.actAs on this service account.
 
 - references: GcpServiceAccount (`status.outputs.email`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.httpTarget.oidcToken.audience
 

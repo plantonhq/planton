@@ -106,7 +106,7 @@ reference is how a chart builds a hierarchy: the child waits for the
 parent to exist and nests inside it.
 
 - references: GcpFolder (`status.outputs.folder_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpFolder, name: <that resource's name>, fieldPath: status.outputs.folder_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpFolder, name: <that resource's name>, fieldPath: status.outputs.folder_id}}
 
 ### spec.displayName
 

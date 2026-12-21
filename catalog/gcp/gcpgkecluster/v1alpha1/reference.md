@@ -408,7 +408,7 @@ If omitted, the provider's default project is used.
 Example: "my-prod-project-123"
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.clusterName
 
@@ -451,7 +451,7 @@ network do not compose into reviewable infrastructure.
 
 - references: GcpVpcNetwork (`status.outputs.network_self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}}
 
 ### spec.subnetwork
 
@@ -464,7 +464,7 @@ subnetwork's secondary ranges (see ip_allocation).
 
 - references: GcpSubnetwork (`status.outputs.subnetwork_self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}}
 
 ### spec.nodeLocations
 
@@ -517,7 +517,7 @@ Accepts a literal range name or a reference to a GcpSubnetwork
 resource's secondary ranges. Immutable.
 
 - references: GcpSubnetwork (`status.outputs.secondary_ranges.[*].range_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.secondary_ranges.[*].range_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.secondary_ranges.[*].range_name}}
 
 ### spec.ipAllocation.servicesSecondaryRangeName
 
@@ -527,7 +527,7 @@ Name of an existing secondary range on the subnetwork for SERVICE
 (ClusterIP) IPs. Immutable.
 
 - references: GcpSubnetwork (`status.outputs.secondary_ranges.[*].range_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.secondary_ranges.[*].range_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.secondary_ranges.[*].range_name}}
 
 ### spec.ipAllocation.clusterIpv4CidrBlock
 
@@ -589,7 +589,7 @@ reference to a GcpSubnetwork resource.
 
 - references: GcpSubnetwork (`status.outputs.subnetwork_self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}}
 
 ### spec.ipAllocation.additionalIpRanges[].podIpv4RangeNames
 
@@ -843,7 +843,7 @@ Subnetwork in which the control plane's private endpoint is placed
 reference. Immutable.
 
 - references: GcpSubnetwork (`status.outputs.subnetwork_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}}
 
 ### spec.privateCluster.enableMasterGlobalAccess
 
@@ -1278,7 +1278,7 @@ reference to a GcpServiceAccount resource. Defaults to the Compute
 Engine default SA — create a minimal dedicated SA for production.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.clusterAutoscaling.autoProvisioningDefaults.oauthScopes
 
@@ -1329,7 +1329,7 @@ Customer-managed key encrypting NAP-created node boot disks. Accepts a
 full crypto key path or a reference to a GcpKmsKey resource.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.clusterAutoscaling.autoProvisioningDefaults.enableSecureBoot
 
@@ -1519,7 +1519,7 @@ Accepts a literal or a reference to a GcpKmsKey resource. The GKE
 service agent needs Encrypter/Decrypter on it.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.binaryAuthorizationEvaluationMode
 
@@ -1740,7 +1740,7 @@ The Pub/Sub topic (projects/{project}/topics/{name}). Accepts a literal
 or a reference to a GcpPubSubTopic resource.
 
 - references: GcpPubSubTopic (`status.outputs.topic_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpPubSubTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpPubSubTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}}
 
 ### spec.notificationPubsub.eventTypes
 
@@ -1776,7 +1776,7 @@ cluster's project.
 
 - references: GcpBigQueryDataset (`status.outputs.dataset_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBigQueryDataset, name: <that resource's name>, fieldPath: status.outputs.dataset_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBigQueryDataset, name: <that resource's name>, fieldPath: status.outputs.dataset_id}}
 
 ### spec.resourceUsageExport.enableNetworkEgressMetering
 
@@ -1999,7 +1999,7 @@ project's fleet itself. A literal project ID also works. The fleet
 project may differ from the cluster's own project.
 
 - references: GcpGkeFleet (`status.outputs.project_id`), GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGkeFleet, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGkeFleet, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.fleetMembershipType
 
@@ -2395,7 +2395,7 @@ four CA fields accepts the same forms.
 
 - references: GcpPrivateCaPool (`status.outputs.name`)
 - rule: a literal cluster_ca must be projects/{project}/locations/{location}/caPools/{pool}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpPrivateCaPool, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpPrivateCaPool, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.userManagedKeys.etcdApiCa
 
@@ -2406,7 +2406,7 @@ the pool's full name.
 
 - references: GcpPrivateCaPool (`status.outputs.name`)
 - rule: a literal etcd_api_ca must be projects/{project}/locations/{location}/caPools/{pool}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpPrivateCaPool, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpPrivateCaPool, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.userManagedKeys.etcdPeerCa
 
@@ -2417,7 +2417,7 @@ the pool's full name.
 
 - references: GcpPrivateCaPool (`status.outputs.name`)
 - rule: a literal etcd_peer_ca must be projects/{project}/locations/{location}/caPools/{pool}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpPrivateCaPool, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpPrivateCaPool, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.userManagedKeys.aggregationCa
 
@@ -2428,7 +2428,7 @@ reference or the pool's full name.
 
 - references: GcpPrivateCaPool (`status.outputs.name`)
 - rule: a literal aggregation_ca must be projects/{project}/locations/{location}/caPools/{pool}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpPrivateCaPool, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpPrivateCaPool, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.userManagedKeys.controlPlaneDiskEncryptionKey
 
@@ -2439,7 +2439,7 @@ KMS key encrypting the control-plane disks
 literal path or a reference to a GcpKmsKey resource.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.userManagedKeys.gkeopsEtcdBackupEncryptionKey
 
@@ -2449,7 +2449,7 @@ KMS key encrypting GKE-ops etcd backups. Accepts a literal path or a
 reference to a GcpKmsKey resource.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.userManagedKeys.serviceAccountSigningKeys
 

@@ -170,7 +170,7 @@ StripeProduct. Unset, the coupon applies to everything. Changing them REPLACES t
 
 - references: StripeProduct (`status.outputs.id`)
 - rule: {"repeated":{"items":{"cel":[{"id":"spec.applies_to_products.format","message":"a product is a Stripe product id (prod_...), or a reference to a StripeProduct","expression":"!has(this.value) || this.value.startsWith('prod_')"}]}}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: StripeProduct, name: <that resource's name>, fieldPath: status.outputs.id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: StripeProduct, name: <that resource's name>, fieldPath: status.outputs.id}}
 
 ### spec.metadata
 

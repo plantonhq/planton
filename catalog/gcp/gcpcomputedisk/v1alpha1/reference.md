@@ -98,7 +98,7 @@ If omitted, the provider's default project is used.
 Immutable after creation.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.diskName
 
@@ -158,7 +158,7 @@ the family's newest image), or a specific image's path or self link.
 Create-time only.
 
 - references: GcpComputeImage (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpComputeImage, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpComputeImage, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.sourceSnapshot
 
@@ -175,7 +175,7 @@ Existing disk to clone, referenced as another GcpComputeDisk (or a
 literal self link). Create-time only.
 
 - references: GcpComputeDisk (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpComputeDisk, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpComputeDisk, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.kmsKey
 
@@ -189,7 +189,7 @@ When omitted, Google-managed encryption is used. Immutable after
 creation.
 
 - references: GcpKmsKey (`status.outputs.key_id`), GcpKmsKeyHandle (`status.outputs.kms_key`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.provisionedIops
 
@@ -364,7 +364,7 @@ roles/cloudkms.cryptoKeyEncrypterDecrypter on it.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.sourceImageEncryption.kmsKeyServiceAccount
 
@@ -390,7 +390,7 @@ roles/cloudkms.cryptoKeyEncrypterDecrypter on it.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.sourceSnapshotEncryption.kmsKeyServiceAccount
 
@@ -410,7 +410,7 @@ the primary; the secondary must match the primary's size and type.
 Create-time only.
 
 - references: GcpComputeDisk (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpComputeDisk, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpComputeDisk, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ## Validation Rules
 

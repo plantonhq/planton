@@ -81,7 +81,7 @@ The Container App Environment to register the storage on.
 
 - references: AzureContainerAppEnvironment (`status.outputs.environment_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureContainerAppEnvironment, name: <that resource's name>, fieldPath: status.outputs.environment_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureContainerAppEnvironment, name: <that resource's name>, fieldPath: status.outputs.environment_id}}
 
 ### spec.storageName
 
@@ -109,7 +109,7 @@ or a reference to an AzureStorageShare output.
 
 - references: AzureStorageShare (`status.outputs.share_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageShare, name: <that resource's name>, fieldPath: status.outputs.share_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageShare, name: <that resource's name>, fieldPath: status.outputs.share_name}}
 
 ### spec.accessMode
 
@@ -139,7 +139,7 @@ Pair with `access_key`; mutually exclusive with `nfs_server_url`.
 **ForceNew**: Changing this destroys and recreates the registration.
 
 - references: AzureStorageAccount (`status.outputs.storage_account_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_name}}
 
 ### spec.accessKey
 
@@ -150,7 +150,7 @@ with `account_name`. This is the one field that updates in place --
 rotate keys without recreating the registration.
 
 - references: AzureStorageAccount (`status.outputs.primary_access_key`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.primary_access_key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.primary_access_key}}
 
 ### spec.nfsServerUrl
 

@@ -269,7 +269,7 @@ Can reference other AwsRoute53HealthCheck resources.
 
 - references: AwsRoute53HealthCheck (`status.outputs.health_check_id`)
 - rule: {"repeated":{"maxItems":"256"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsRoute53HealthCheck, name: <that resource's name>, fieldPath: status.outputs.health_check_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsRoute53HealthCheck, name: <that resource's name>, fieldPath: status.outputs.health_check_id}}
 
 ### spec.childHealthThreshold
 

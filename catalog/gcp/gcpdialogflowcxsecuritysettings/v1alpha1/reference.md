@@ -86,7 +86,7 @@ GcpProject reference. If omitted, the provider's default project is
 used.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.location
 
@@ -204,7 +204,7 @@ needs storage.buckets.setIamPolicy there. Objects then follow the
 bucket's own retention and lifecycle rules.
 
 - references: GcpGcsBucket (`status.outputs.bucket_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.audioExportSettings.audioExportPattern
 

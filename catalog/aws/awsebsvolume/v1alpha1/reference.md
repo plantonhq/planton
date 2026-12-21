@@ -128,7 +128,7 @@ AwsEbsSnapshot snapshot_id output or pass a literal snap-... id.
 Forbidden with copy_from.
 
 - references: AwsEbsSnapshot (`status.outputs.snapshot_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsEbsSnapshot, name: <that resource's name>, fieldPath: status.outputs.snapshot_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsEbsSnapshot, name: <that resource's name>, fieldPath: status.outputs.snapshot_id}}
 
 ### spec.encrypted
 
@@ -147,7 +147,7 @@ AWS-managed aws/ebs key. Reference an AwsKmsKey key_arn output or
 pass a literal key ARN.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.iops
 
@@ -209,7 +209,7 @@ output or pass a literal vol-... id. Fixed for life.
 
 - references: AwsEbsVolume (`status.outputs.volume_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsEbsVolume, name: <that resource's name>, fieldPath: status.outputs.volume_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsEbsVolume, name: <that resource's name>, fieldPath: status.outputs.volume_id}}
 
 ### spec.attachments
 
@@ -239,7 +239,7 @@ the attachment.
 
 - references: AwsEc2Instance (`status.outputs.instance_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsEc2Instance, name: <that resource's name>, fieldPath: status.outputs.instance_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsEc2Instance, name: <that resource's name>, fieldPath: status.outputs.instance_id}}
 
 ### spec.attachments[].forceDetach
 

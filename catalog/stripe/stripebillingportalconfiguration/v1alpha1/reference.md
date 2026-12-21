@@ -185,7 +185,7 @@ so the portal offers the same methods as checkout. Unset, the account's default
 payment-method configuration applies.
 
 - references: StripePaymentMethodConfiguration (`status.outputs.id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: StripePaymentMethodConfiguration, name: <that resource's name>, fieldPath: status.outputs.id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: StripePaymentMethodConfiguration, name: <that resource's name>, fieldPath: status.outputs.id}}
 
 ### spec.features.subscriptionCancel
 
@@ -364,7 +364,7 @@ portal offers exactly the plan declared beside it.
 - references: StripeProduct (`status.outputs.id`)
 - rule: product is a Stripe product id (prod_...), or a reference to a StripeProduct
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: StripeProduct, name: <that resource's name>, fieldPath: status.outputs.id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: StripeProduct, name: <that resource's name>, fieldPath: status.outputs.id}}
 
 ### spec.features.subscriptionUpdate.products[].prices
 
@@ -376,7 +376,7 @@ on the portal's next apply.
 
 - references: StripePrice (`status.outputs.id`)
 - rule: {"repeated":{"minItems":"1","items":{"cel":[{"id":"product.prices.format","message":"a price is a Stripe price id (price_...), or a reference to a StripePrice","expression":"!has(this.value) || this.value.startsWith('price_')"}]}}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: StripePrice, name: <that resource's name>, fieldPath: status.outputs.id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: StripePrice, name: <that resource's name>, fieldPath: status.outputs.id}}
 
 ### spec.features.subscriptionUpdate.products[].adjustableQuantity
 

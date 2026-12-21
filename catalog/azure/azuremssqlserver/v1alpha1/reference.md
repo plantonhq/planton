@@ -190,7 +190,7 @@ output. Changing it replaces the server.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.serverName
 
@@ -243,7 +243,7 @@ deliberately not modeled: it is an ephemeral input that duplicates
 this field, and secret values here are already reference-resolved
 at deploy time rather than stored in the manifest.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.azureadAdministrator
 
@@ -277,7 +277,7 @@ directory object ID literally.
 
 - references: AzureUserAssignedIdentity (`status.outputs.principal_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.principal_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.principal_id}}
 
 ### spec.azureadAdministrator.tenantId
 
@@ -334,7 +334,7 @@ The user-assigned identities to attach, by ARM ID. Required (and
 only allowed) when the type includes USER_ASSIGNED.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.primaryUserAssignedIdentityId
 
@@ -346,7 +346,7 @@ attached. Must be one of identity.identity_ids. Required when the
 identity type includes USER_ASSIGNED.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.transparentDataEncryptionKeyVaultKeyId
 
@@ -360,7 +360,7 @@ AzureKeyVaultKey's key_id output. Requires an identity with
 wrap/unwrap access on the key's vault.
 
 - references: AzureKeyVaultKey (`status.outputs.key_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureKeyVaultKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureKeyVaultKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.connectionPolicy
 
@@ -491,7 +491,7 @@ ignore_missing_vnet_service_endpoint is set.
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.virtualNetworkRules[].ignoreMissingVnetServiceEndpoint
 
@@ -529,7 +529,7 @@ The storage account's access key for the audit-log container.
 Required with storage_endpoint unless the server's managed identity
 holds the Storage Blob Data Contributor role on the account.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.extendedAuditing.storageAccountAccessKeyIsSecondary
 
@@ -666,7 +666,7 @@ to keep alerts without a storage export.
 The access key of the export storage account. Required with
 storage_endpoint.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.tags
 

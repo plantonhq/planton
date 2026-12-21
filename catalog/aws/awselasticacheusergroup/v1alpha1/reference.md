@@ -89,7 +89,7 @@ application's cache access is granted or revoked.
 
 - references: AwsElasticacheUser (`status.outputs.user_id`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsElasticacheUser, name: <that resource's name>, fieldPath: status.outputs.user_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsElasticacheUser, name: <that resource's name>, fieldPath: status.outputs.user_id}}
 
 ## Validation Rules
 

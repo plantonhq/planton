@@ -128,7 +128,7 @@ output. Changing it replaces the host.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.name
 
@@ -196,7 +196,7 @@ referenced subnet, so it is validated at deploy time, not here.)
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.ipConfiguration.publicIpAddressId
 
@@ -209,7 +209,7 @@ omit it to deploy the host PRIVATE-ONLY (reachable only from
 connected networks; surfaced in the private_only_enabled output).
 
 - references: AzurePublicIp (`status.outputs.public_ip_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzurePublicIp, name: <that resource's name>, fieldPath: status.outputs.public_ip_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzurePublicIp, name: <that resource's name>, fieldPath: status.outputs.public_ip_id}}
 
 ### spec.virtualNetworkId
 
@@ -221,7 +221,7 @@ dedicated subnet or public IP is involved. Required on DEVELOPER;
 forbidden on every other SKU. Fixed at creation.
 
 - references: AzureVirtualNetwork (`status.outputs.virtual_network_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualNetwork, name: <that resource's name>, fieldPath: status.outputs.virtual_network_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualNetwork, name: <that resource's name>, fieldPath: status.outputs.virtual_network_id}}
 
 ### spec.scaleUnits
 

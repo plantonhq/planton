@@ -321,7 +321,7 @@ resource.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -408,7 +408,7 @@ Accepts a literal name or a reference to a
 KubernetesStorageClass resource.
 
 - references: KubernetesStorageClass (`status.outputs.storage_class_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}}
 
 ### spec.server.postgresql
 
@@ -439,7 +439,7 @@ current primary). Reaches the server as PGHOST.
 
 - references: KubernetesPostgres (`status.outputs.rw_service`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}}
 
 ### spec.server.postgresql.port
 
@@ -493,7 +493,7 @@ vault's namespace (see the engine's comment).
 
 - references: KubernetesPostgres (`status.outputs.password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}}
 
 ### spec.server.postgresql.passwordSecret.secretKey
 
@@ -620,7 +620,7 @@ Accepts a literal name or a reference to a
 KubernetesStorageClass resource.
 
 - references: KubernetesStorageClass (`status.outputs.storage_class_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}}
 
 ### spec.server.audit
 
@@ -783,7 +783,7 @@ without that name fails every run with an x509 error whose log line
 names the Service to add. Required when enabled.
 
 - references: KubernetesCertificate (`status.outputs.secret_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.autoUnseal
 
@@ -855,7 +855,7 @@ runs in the cluster, not the project.
 
 - references: GcpProject (`status.outputs.project_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.autoUnseal.gcpKms.region
 
@@ -876,7 +876,7 @@ access, never placement.
 
 - references: GcpKmsKeyRing (`status.outputs.key_ring_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKeyRing, name: <that resource's name>, fieldPath: status.outputs.key_ring_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKeyRing, name: <that resource's name>, fieldPath: status.outputs.key_ring_name}}
 
 ### spec.autoUnseal.gcpKms.cryptoKey
 
@@ -895,7 +895,7 @@ GcpKmsKeyIamMember resources, one per role, scoped to the key.
 
 - references: GcpKmsKey (`status.outputs.key_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_name}}
 
 ### spec.autoUnseal.gcpKms.workloadIdentityServiceAccount
 
@@ -908,7 +908,7 @@ drops ServiceAccount annotations (chart behavior) — auto-unseal
 with workload identity needs a storage engine, not dev.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.autoUnseal.azureKeyVault
 
@@ -1296,7 +1296,7 @@ and jurisdiction.
 
 - references: KubernetesSeaweedFs (`status.outputs.s3_endpoint`)
 - rule: endpoint_url must be an http(s) URL (e.g. http://main-s3.object-store.svc.cluster.local:8333)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}}
 
 ### spec.backup.objectStore.s3.forcePathStyle
 
@@ -1369,7 +1369,7 @@ outside the catalog.
 
 - references: GcpGcsBucket (`status.outputs.bucket_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.backup.objectStore.gcs.keyless
 
@@ -1400,7 +1400,7 @@ for clusters outside GKE backing up to GCS. The same two bucket
 roles apply to this account.
 
 - references: GcpServiceAccount (`status.outputs.key_base64`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.key_base64}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.key_base64}}
 
 ### spec.backup.objectStore.azureBlob
 
@@ -1476,7 +1476,7 @@ outside the catalog.
 
 - references: CloudflareR2Bucket (`status.outputs.bucket_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.backup.objectStore.r2.accountId
 
@@ -1488,7 +1488,7 @@ reference to the bucket resource's `account_id` output.
 - references: CloudflareR2Bucket (`status.outputs.account_id`)
 - rule: account_id is the 32-hex-character Cloudflare account id
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.account_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.account_id}}
 
 ### spec.backup.objectStore.r2.jurisdiction
 
@@ -1502,7 +1502,7 @@ bucket resource's `jurisdiction` output it cannot drift.
 
 - references: CloudflareR2Bucket (`status.outputs.jurisdiction`)
 - rule: jurisdiction must be one of "default", "eu", "fedramp", "us" (or empty for default)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.jurisdiction}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.jurisdiction}}
 
 ### spec.backup.objectStore.r2.credentials
 
@@ -1523,7 +1523,7 @@ resource's `r2_access_key_id` output.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_access_key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}}
 
 ### spec.backup.objectStore.r2.credentials.secretAccessKey
 
@@ -1536,7 +1536,7 @@ module materializes follows the reference on the next apply.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_secret_access_key`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}}
 
 ### spec.backup.workloadIdentity
 
@@ -1569,7 +1569,7 @@ email or a reference to a GcpServiceAccount resource's output.
 
 - references: GcpServiceAccount (`status.outputs.email`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.backup.workloadIdentity.eks
 
@@ -1587,7 +1587,7 @@ or a reference to an AwsIamRole resource's output.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.backup.workloadIdentity.aks
 
@@ -1606,7 +1606,7 @@ GUID or a reference to an AzureUserAssignedIdentity resource's output.
 
 - references: AzureUserAssignedIdentity (`status.outputs.client_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.client_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.client_id}}
 
 ### spec.backup.workloadIdentity.aks.tenantId
 

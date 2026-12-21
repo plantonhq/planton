@@ -538,8 +538,15 @@ func pdbValues(pdb *kuberneteslangfusev1alpha1.KubernetesLangfusePdb) map[string
 		pdb = &kuberneteslangfusev1alpha1.KubernetesLangfusePdb{}
 	}
 	out := map[string]interface{}{"create": pdb.Enabled == nil || pdb.GetEnabled()}
-	setString(out, "minAvailable", pdb.GetMinAvailable())
-	setString(out, "maxUnavailable", pdb.GetMaxUnavailable())
+	// A disruption budget's bounds are Kubernetes IntOrStrings: a whole
+	// number goes to the chart as a number, a percentage as text (the chart
+	// writes the value into the PodDisruptionBudget as it receives it).
+	if v := pdb.GetMinAvailable(); v != "" {
+		out["minAvailable"] = intOrString(v)
+	}
+	if v := pdb.GetMaxUnavailable(); v != "" {
+		out["maxUnavailable"] = intOrString(v)
+	}
 	return out
 }
 

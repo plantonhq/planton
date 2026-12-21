@@ -103,7 +103,7 @@ or a reference to a GcpProject resource. If omitted, the provider's
 default project is used.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.location
 
@@ -189,7 +189,7 @@ services in the same project as the trigger can be addressed.
 
 - references: GcpCloudRun (`status.outputs.service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCloudRun, name: <that resource's name>, fieldPath: status.outputs.service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudRun, name: <that resource's name>, fieldPath: status.outputs.service_name}}
 
 ### spec.destination.cloudRunService.region
 
@@ -232,7 +232,7 @@ trigger's home is its project).
 
 - references: GcpGkeCluster (`status.outputs.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGkeCluster, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGkeCluster, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.destination.gke.location
 
@@ -278,7 +278,7 @@ trigger. This arm REQUIRES spec.service_account (spec-enforced; the
 API rejects the create without it).
 
 - references: GcpWorkflow (`status.outputs.workflow_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpWorkflow, name: <that resource's name>, fieldPath: status.outputs.workflow_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpWorkflow, name: <that resource's name>, fieldPath: status.outputs.workflow_id}}
 
 ### spec.destination.httpEndpoint
 
@@ -322,7 +322,7 @@ workflow case is API-enforced at create — live-verified 400 without
 it). A literal email or a reference to a GcpServiceAccount resource.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.transportPubsubTopic
 
@@ -335,7 +335,7 @@ instead of letting Eventarc create one. The topic is NOT deleted when
 the trigger is destroyed (Eventarc only manages topics it created).
 
 - references: GcpPubSubTopic (`status.outputs.topic_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpPubSubTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpPubSubTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}}
 
 ### spec.eventDataContentType
 
@@ -405,7 +405,7 @@ resource name — a literal or a reference to a GcpKmsKey resource.
 Omit for Google-managed encryption.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.googleChannelCryptoKey
 
@@ -422,7 +422,7 @@ always exists; clearing this field reverts it to Google-managed
 encryption.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.deletionPolicy
 

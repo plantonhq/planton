@@ -7,10 +7,12 @@ spec:
   # Deployment, Service, ServiceAccount, HorizontalPodAutoscaler and
   # PodDisruptionBudget carry the resource name itself; the sources Secret,
   # the FeatureFlag reader Role/RoleBinding and the ServiceMonitor carry a
-  # fixed suffix. The reader pair is keyed by the namespace it grants in.
-  # Three kubectl_manifest resources (the Deployment, its size, the
-  # ServiceMonitor) share the composed-ID placeholders, so each declaration
-  # is scoped with tofu_resource_name.
+  # fixed suffix, as do the containers' env and image-pull Secrets and the
+  # env ExternalSecret. The reader pair is keyed by the namespace it grants
+  # in. Four kubectl_manifest resources (the Deployment, its size, the env
+  # ExternalSecret, the ServiceMonitor) and the three Secrets share
+  # composed-ID placeholders, so each declaration is scoped with
+  # tofu_resource_name.
   values:
     # -- the optional anchor namespace ----------------------------------
     - name: namespace_name
@@ -31,7 +33,24 @@ spec:
         - from_output: namespace
         - from_spec_field: namespace.value
       where_to_find: Same namespace as the installation.
-    # -- the ServiceAccount (unless an existing one is named) -------------
+    # -- the containers' satellite Secrets, when the spec declares them -----
+    - name: secret_name
+      tofu_resource_name: env_secrets
+      derivations:
+        - from_metadata_name_suffix: "-env-secrets"
+      where_to_find: >-
+        `kubectl get secrets -n <namespace>`: "<resource-name>-env-secrets",
+        present only when flagd's container or an init container declares
+        literal secret env values.
+    - name: secret_name
+      tofu_resource_name: image_pull
+      derivations:
+        - from_metadata_name_suffix: "-image-pull"
+      where_to_find: >-
+        `kubectl get secrets -n <namespace>`: "<resource-name>-image-pull",
+        present only when the pod declares registry logins on
+        pod.image_registries.
+    # -- the ServiceAccount (unless pod.service_account names one) ---------
     - name: service_account_name
       derivations:
         - from_metadata_name: true
@@ -138,6 +157,25 @@ spec:
         - from_spec_field: namespace.value
       where_to_find: Same namespace as the installation.
     # -- the optional ServiceMonitor (kubectl_manifest) --------------------
+    # -- the env ExternalSecret, when the containers' secrets reach the pod
+    # through external-secrets (pod.secret_delivery.external_secret) ----
+    - name: api_version
+      tofu_resource_name: env_external_secret
+      derivations:
+        - literal: external-secrets.io/v1
+      where_to_find: Always "external-secrets.io/v1", the group/version of the ExternalSecret.
+    - name: kind
+      tofu_resource_name: env_external_secret
+      derivations:
+        - literal: ExternalSecret
+      where_to_find: Always "ExternalSecret".
+    - name: name
+      tofu_resource_name: env_external_secret
+      derivations:
+        - from_metadata_name_suffix: "-env-external"
+      where_to_find: >-
+        `kubectl get externalsecrets -A` (NAME column): the resource name
+        followed by -env-external.
     - name: api_version
       tofu_resource_name: service_monitor
       derivations:

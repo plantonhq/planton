@@ -14,6 +14,7 @@ import (
 	kubernetesstatefulsetv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesstatefulset/v1alpha1"
 	"github.com/plantonhq/planton/shared"
 	"github.com/plantonhq/planton/shared/catalogkind"
+	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -40,7 +41,7 @@ func minimalManifests() map[catalogkind.CatalogKind]proto.Message {
 			JobTemplate: &kubernetescronjobv1alpha1.KubernetesCronJobJobTemplate{Container: &kubernetescronjobv1alpha1.KubernetesCronJobContainer{App: appContainer()}},
 		}},
 		catalogkind.CatalogKind_KubernetesFlagd: &kubernetesflagdv1alpha1.KubernetesFlagd{Metadata: md, Spec: &kubernetesflagdv1alpha1.KubernetesFlagdSpec{
-			Namespace: lit("ns"), Replicas: ptr(int32(2)),
+			Namespace: lit("ns"), Availability: &kubernetesflagdv1alpha1.KubernetesFlagdAvailability{Replicas: ptr(int32(2))},
 		}},
 	}
 }
@@ -314,24 +315,44 @@ func TestCronJob_JobTemplateMetadataAndSuspend(t *testing.T) {
 func TestFlagd_Deployment(t *testing.T) {
 	f := &kubernetesflagdv1alpha1.KubernetesFlagd{Metadata: &shared.CatalogObjectMetadata{Name: "flags", Org: "acme"}, Spec: &kubernetesflagdv1alpha1.KubernetesFlagdSpec{
 		Namespace: lit("flags"),
-		Image:     &kubernetesflagdv1alpha1.KubernetesFlagdImage{Fips: true, PullSecretNames: []string{"pull"}},
-		Resources: &kubernetesv1.ContainerResources{Limits: &kubernetesv1.CpuMemory{Cpu: "500m", Memory: "256Mi"}},
+		Container: &kubernetesflagdv1alpha1.KubernetesFlagdContainer{
+			Image:           &kubernetesflagdv1alpha1.KubernetesFlagdImage{Fips: true},
+			ImagePullPolicy: ptr("Always"),
+			Resources:       &kubernetesv1.KubernetesCoreV1ApiResourceRequirements{Limits: map[string]string{"cpu": "500m", "memory": "256Mi", "ephemeral-storage": "1Gi"}},
+			Env: &kubernetesv1.ContainerEnv{
+				Variables: []*kubernetesv1.EnvVar{
+					{Name: "AWS_REGION", Source: &kubernetesv1.EnvVar_Value{Value: "us-east-1"}},
+					{Name: "REGION_FROM_CM", Source: &kubernetesv1.EnvVar_ConfigMapKeyRef{ConfigMapKeyRef: &kubernetesv1.ConfigMapKeyRef{Name: "region", Key: "name"}}},
+				},
+				Secrets: []*kubernetesv1.SecretEnvVar{{Name: "TOKEN", Source: &kubernetesv1.SecretEnvVar_SecretRef{SecretRef: &kubernetesv1.KubernetesSecretKeyRef{Name: "tok", Key: "t"}}}},
+			},
+			VolumeMounts:    []*kubernetesv1.VolumeMount{{Name: "scratch", MountPath: "/tmp/scratch", EmptyDir: &kubernetesv1.EmptyDirVolumeSource{}}},
+			SecurityContext: &kubernetesv1.KubernetesCoreV1ApiSecurityContext{ReadOnlyRootFilesystem: ptr(true)},
+			StartupProbe:    &kubernetesv1.KubernetesCoreV1ApiProbe{FailureThreshold: 30},
+		},
+		Pod: &kubernetesv1.WorkloadPod{
+			ServiceAccount:    lit("flag-reader"),
+			ImagePullSecrets:  []*foreignkeyv1.StringValueOrRef{lit("pull")},
+			Labels:            map[string]string{"team": "platform", "app.kubernetes.io/name": "hijack"},
+			Annotations:       map[string]string{"sidecar.istio.io/inject": "false"},
+			SecurityContext:   &kubernetesv1.KubernetesCoreV1ApiPodSecurityContext{RunAsNonRoot: ptr(true), FsGroup: ptr(int64(65532))},
+			NodeSelector:      map[string]string{"pool": "system"},
+			Tolerations:       []*kubernetesv1.KubernetesCoreV1ApiToleration{{Key: "system", Operator: ptr("Exists")}},
+			PriorityClassName: lit("platform-critical"),
+			Volumes:           []*kubernetesv1.WorkloadVolume{{Name: "extra", EmptyDir: &kubernetesv1.KubernetesCoreV1ApiEmptyDirVolumeSource{}}},
+			InitContainers: []*kubernetesv1.WorkloadContainer{{
+				Name: "wait", Image: &kubernetesv1.WorkloadContainerImage{Repo: "busybox", Tag: "1.37"},
+			}},
+		},
+		Availability: &kubernetesflagdv1alpha1.KubernetesFlagdAvailability{
+			Replicas:        ptr(int32(3)),
+			Strategy:        &kubernetesflagdv1alpha1.KubernetesFlagdStrategy{MaxUnavailable: "0", MaxSurge: "25%"},
+			MinReadySeconds: ptr(int32(10)),
+		},
 		Sources: []*kubernetesflagdv1alpha1.KubernetesFlagdSource{{Kind: &kubernetesflagdv1alpha1.KubernetesFlagdSource_ConfigMap{
 			ConfigMap: &kubernetesflagdv1alpha1.KubernetesFlagdConfigMapSource{ConfigMapName: lit("release-flags"), Key: lit("flags.json")},
 		}}},
-		Server:                   &kubernetesflagdv1alpha1.KubernetesFlagdServer{TlsSecretName: "flagd-tls"},
-		ExtraEnv:                 map[string]string{"B": "2", "A": "1"},
-		ExtraEnvFromSecret:       map[string]*kubernetesv1.KubernetesSecretKey{"TOKEN": {Name: "tok", Key: "t"}},
-		PodLabels:                map[string]string{"team": "platform", "app.kubernetes.io/name": "hijack"},
-		PodAnnotations:           map[string]string{"sidecar.istio.io/inject": "false"},
-		PodSecurityContext:       &kubernetesv1.KubernetesCoreV1ApiPodSecurityContext{RunAsNonRoot: ptr(true), FsGroup: ptr(int64(65532))},
-		ContainerSecurityContext: &kubernetesv1.KubernetesCoreV1ApiSecurityContext{ReadOnlyRootFilesystem: ptr(true)},
-		Scheduling: &kubernetesflagdv1alpha1.KubernetesFlagdScheduling{
-			NodeSelector:  map[string]string{"pool": "system"},
-			Tolerations:   []*kubernetesv1.KubernetesCoreV1ApiToleration{{Key: "system", Operator: ptr("Exists")}},
-			SchedulerName: "default-scheduler",
-		},
-		ServiceAccount: &kubernetesflagdv1alpha1.KubernetesFlagdServiceAccount{ExistingName: "flag-reader"},
+		Server: &kubernetesflagdv1alpha1.KubernetesFlagdServer{TlsSecretName: "flagd-tls"},
 	}}
 	obj, err := Render(f)
 	if err != nil {
@@ -342,6 +363,11 @@ func TestFlagd_Deployment(t *testing.T) {
 		t.Errorf("flagd's labels: %v", obj.Labels)
 	}
 	assertJSON(t, "selector", obj.Spec["selector"], `{"matchLabels": {"app.kubernetes.io/name": "flagd", "app.kubernetes.io/instance": "flags"}}`)
+	assertJSON(t, "strategy", obj.Spec["strategy"], `{"type": "RollingUpdate", "rollingUpdate": {"maxUnavailable": 0, "maxSurge": "25%"}}`)
+	assertJSON(t, "minReadySeconds", obj.Spec["minReadySeconds"], `10`)
+	if _, ok := obj.Spec["replicas"]; ok {
+		t.Error("the object never carries replicas: the module applies the size beside it")
+	}
 	podMeta := at(t, obj.Spec, "template", "metadata").(map[string]any)
 	assertJSON(t, "pod labels", podMeta["labels"], `{
 	  "team": "platform", "app.kubernetes.io/name": "flagd", "app.kubernetes.io/instance": "flags",
@@ -353,11 +379,12 @@ func TestFlagd_Deployment(t *testing.T) {
 	container := at(t, spec, "containers", 0).(map[string]any)
 	delete(container, "args")
 	assertJSON(t, "container", container, `{
-	  "name": "flagd", "image": "ghcr.io/open-feature/flagd:v0.17.0-fips", "imagePullPolicy": "IfNotPresent",
+	  "name": "flagd", "image": "ghcr.io/open-feature/flagd:v0.17.0-fips", "imagePullPolicy": "Always",
 	  "env": [
 	    {"name": "FLAGD_SOURCES", "valueFrom": {"secretKeyRef": {"name": "flags-sources", "key": "sources"}}},
-	    {"name": "A", "value": "1"}, {"name": "B", "value": "2"},
-	    {"name": "TOKEN", "valueFrom": {"secretKeyRef": {"name": "tok", "key": "t"}}}
+	    {"name": "AWS_REGION", "value": "us-east-1"},
+	    {"name": "REGION_FROM_CM", "valueFrom": {"configMapKeyRef": {"name": "region", "key": "name", "optional": false}}},
+	    {"name": "TOKEN", "valueFrom": {"secretKeyRef": {"name": "tok", "key": "t", "optional": false}}}
 	  ],
 	  "ports": [
 	    {"name": "evaluation", "containerPort": 8013}, {"name": "management", "containerPort": 8014},
@@ -365,25 +392,73 @@ func TestFlagd_Deployment(t *testing.T) {
 	  ],
 	  "livenessProbe": {"httpGet": {"path": "/healthz", "port": "management"}, "initialDelaySeconds": 5, "periodSeconds": 10},
 	  "readinessProbe": {"httpGet": {"path": "/readyz", "port": "management"}, "initialDelaySeconds": 5, "periodSeconds": 5},
+	  "startupProbe": {"failureThreshold": 30},
 	  "volumeMounts": [
 	    {"name": "source-0", "mountPath": "/etc/flagd/sources/0", "readOnly": true},
-	    {"name": "server-tls", "mountPath": "/etc/flagd/tls", "readOnly": true}
+	    {"name": "server-tls", "mountPath": "/etc/flagd/tls", "readOnly": true},
+	    {"name": "scratch", "mountPath": "/tmp/scratch", "readOnly": false}
 	  ],
-	  "resources": {"limits": {"cpu": "500m", "memory": "256Mi"}},
+	  "resources": {"limits": {"cpu": "500m", "memory": "256Mi", "ephemeral-storage": "1Gi"}},
 	  "securityContext": {"readOnlyRootFilesystem": true}
 	}`)
 	delete(spec, "containers")
+	delete(spec, "initContainers")
 	assertJSON(t, "pod spec", spec, `{
 	  "serviceAccountName": "flag-reader", "restartPolicy": "Always",
 	  "nodeSelector": {"pool": "system"}, "tolerations": [{"key": "system", "operator": "Exists"}],
-	  "schedulerName": "default-scheduler",
+	  "priorityClassName": "platform-critical",
 	  "securityContext": {"runAsNonRoot": true, "fsGroup": 65532},
 	  "volumes": [
+	    {"name": "scratch", "emptyDir": {}},
 	    {"name": "source-0", "configMap": {"name": "release-flags"}},
-	    {"name": "server-tls", "secret": {"secretName": "flagd-tls"}}
+	    {"name": "server-tls", "secret": {"secretName": "flagd-tls"}},
+	    {"name": "extra", "emptyDir": {}}
 	  ],
 	  "imagePullSecrets": [{"name": "pull"}]
 	}`)
+}
+
+// With no container settings, flagd runs Planton's pinned image under the
+// sizing its spec declares, as its own ServiceAccount.
+func TestFlagd_Defaults(t *testing.T) {
+	f := &kubernetesflagdv1alpha1.KubernetesFlagd{Metadata: &shared.CatalogObjectMetadata{Name: "flags"}, Spec: &kubernetesflagdv1alpha1.KubernetesFlagdSpec{
+		Namespace: lit("flags"),
+		Sources: []*kubernetesflagdv1alpha1.KubernetesFlagdSource{{Kind: &kubernetesflagdv1alpha1.KubernetesFlagdSource_ConfigMap{
+			ConfigMap: &kubernetesflagdv1alpha1.KubernetesFlagdConfigMapSource{ConfigMapName: lit("release-flags")},
+		}}},
+	}}
+	obj, err := Render(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	spec := at(t, obj.Spec, "template", "spec").(map[string]any)
+	assertJSON(t, "serviceAccountName", spec["serviceAccountName"], `"flags"`)
+	container := at(t, spec, "containers", 0).(map[string]any)
+	assertJSON(t, "image", container["image"], `"ghcr.io/open-feature/flagd:v0.17.0"`)
+	assertJSON(t, "resources", container["resources"], `{"requests": {"cpu": "50m", "memory": "64Mi"}, "limits": {"cpu": "500m", "memory": "256Mi"}}`)
+	if _, ok := container["imagePullPolicy"]; ok {
+		t.Error("an unset pull policy is Kubernetes' default, never written")
+	}
+}
+
+// flagd's env Secret gathers the literal secrets of its own container and of
+// the pod's init containers, as a workload kind's does.
+func TestFlagd_EnvSecrets(t *testing.T) {
+	spec := &kubernetesflagdv1alpha1.KubernetesFlagdSpec{
+		Container: &kubernetesflagdv1alpha1.KubernetesFlagdContainer{Env: &kubernetesv1.ContainerEnv{
+			Secrets: []*kubernetesv1.SecretEnvVar{{Name: "AWS_SECRET_ACCESS_KEY", Source: &kubernetesv1.SecretEnvVar_Value{Value: "k"}}},
+		}},
+		Pod: &kubernetesv1.WorkloadPod{InitContainers: []*kubernetesv1.WorkloadContainer{{
+			Name: "seed", Env: &kubernetesv1.ContainerEnv{Secrets: []*kubernetesv1.SecretEnvVar{{Name: "SEED_TOKEN", Source: &kubernetesv1.SecretEnvVar_Value{Value: "s"}}}},
+		}}},
+	}
+	got := CollectFlagdLiteralEnvSecrets(spec)
+	if len(got) != 2 || got["AWS_SECRET_ACCESS_KEY"] != "k" || got["SEED_TOKEN"] != "s" {
+		t.Errorf("flagd env secrets: %v", got)
+	}
+	if got := CollectFlagdLiteralEnvSecrets(&kubernetesflagdv1alpha1.KubernetesFlagdSpec{}); len(got) != 0 {
+		t.Errorf("a spec with no container declares no secret: %v", got)
+	}
 }
 
 // assertJSONValues holds the whole object to JSON values, the only ones the

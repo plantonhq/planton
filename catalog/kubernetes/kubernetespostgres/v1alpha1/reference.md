@@ -361,7 +361,7 @@ namespace name or a reference to a KubernetesNamespace resource.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -424,7 +424,7 @@ Accepts a literal class name or a reference to a
 KubernetesStorageClass resource.
 
 - references: KubernetesStorageClass (`status.outputs.storage_class_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}}
 
 ### spec.storage.resizeInUseVolumes
 
@@ -465,7 +465,7 @@ Accepts a literal class name or a reference to a
 KubernetesStorageClass resource.
 
 - references: KubernetesStorageClass (`status.outputs.storage_class_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}}
 
 ### spec.walStorage.resizeInUseVolumes
 
@@ -956,7 +956,7 @@ follows the bucket; a literal names an account outside the catalog.
 - references: CloudflareR2Bucket (`status.outputs.account_id`)
 - rule: account_id is the 32-hex-character Cloudflare account id
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.account_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.account_id}}
 
 ### spec.bootstrap.recovery.objectStore.r2.jurisdiction
 
@@ -970,7 +970,7 @@ bucket resource's `jurisdiction` output it cannot drift.
 
 - references: CloudflareR2Bucket (`status.outputs.jurisdiction`)
 - rule: jurisdiction must be one of "default", "eu", "fedramp", "us" (or empty for default)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.jurisdiction}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.jurisdiction}}
 
 ### spec.bootstrap.recovery.objectStore.r2.credentials
 
@@ -991,7 +991,7 @@ resource's `r2_access_key_id` output.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_access_key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}}
 
 ### spec.bootstrap.recovery.objectStore.r2.credentials.secretAccessKey
 
@@ -1004,7 +1004,7 @@ arm materializes follows the reference on the next apply.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_secret_access_key`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}}
 
 ### spec.bootstrap.recovery.objectStore.wal
 
@@ -1553,7 +1553,7 @@ follows the bucket; a literal names an account outside the catalog.
 - references: CloudflareR2Bucket (`status.outputs.account_id`)
 - rule: account_id is the 32-hex-character Cloudflare account id
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.account_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.account_id}}
 
 ### spec.backup.objectStore.r2.jurisdiction
 
@@ -1567,7 +1567,7 @@ bucket resource's `jurisdiction` output it cannot drift.
 
 - references: CloudflareR2Bucket (`status.outputs.jurisdiction`)
 - rule: jurisdiction must be one of "default", "eu", "fedramp", "us" (or empty for default)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.jurisdiction}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.jurisdiction}}
 
 ### spec.backup.objectStore.r2.credentials
 
@@ -1588,7 +1588,7 @@ resource's `r2_access_key_id` output.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_access_key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}}
 
 ### spec.backup.objectStore.r2.credentials.secretAccessKey
 
@@ -1601,7 +1601,7 @@ arm materializes follows the reference on the next apply.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_secret_access_key`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}}
 
 ### spec.backup.objectStore.wal
 
@@ -1791,7 +1791,7 @@ email or a reference to a GcpServiceAccount resource's output.
 
 - references: GcpServiceAccount (`status.outputs.email`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.workloadIdentity.eks
 
@@ -1809,7 +1809,7 @@ or a reference to an AwsIamRole resource's output.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.workloadIdentity.aks
 
@@ -1828,7 +1828,7 @@ GUID or a reference to an AzureUserAssignedIdentity resource's output.
 
 - references: AzureUserAssignedIdentity (`status.outputs.client_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.client_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.client_id}}
 
 ### spec.workloadIdentity.aks.tenantId
 
@@ -1864,7 +1864,7 @@ certificate declaratively and wire it here). Empty = the operator
 self-signs per cluster.
 
 - references: KubernetesCertificate (`status.outputs.secret_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.certificates.serverCaSecret
 

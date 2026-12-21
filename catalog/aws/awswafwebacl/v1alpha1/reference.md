@@ -1852,7 +1852,7 @@ REGIONAL, the same region) as this web ACL.
 
 - references: AwsWafIpSet (`status.outputs.ip_set_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsWafIpSet, name: <that resource's name>, fieldPath: status.outputs.ip_set_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsWafIpSet, name: <that resource's name>, fieldPath: status.outputs.ip_set_arn}}
 
 ### spec.rules[].statement.ipSetReference.forwardedIpConfig
 
@@ -1917,7 +1917,7 @@ same scope (and for REGIONAL, the same region) as this web ACL.
 
 - references: AwsWafRegexPatternSet (`status.outputs.regex_pattern_set_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsWafRegexPatternSet, name: <that resource's name>, fieldPath: status.outputs.regex_pattern_set_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsWafRegexPatternSet, name: <that resource's name>, fieldPath: status.outputs.regex_pattern_set_arn}}
 
 ### spec.rules[].statement.regexPatternSetReference.fieldToMatch
 
@@ -4671,7 +4671,7 @@ with its ARN output.
 
 - references: AwsCloudwatchLogGroup (`status.outputs.log_group_arn`), AwsS3Bucket (`status.outputs.bucket_arn`), AwsKinesisFirehose (`status.outputs.delivery_stream_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.logging.redactedHeaderNames
 

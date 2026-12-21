@@ -349,7 +349,7 @@ The Cloudflare list ID, as a literal or a reference to another resource's
 output (future-proofed for a first-class list kind).
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.include[].everyone
 
@@ -385,7 +385,7 @@ The Cloudflare list ID, as a literal or a reference to another resource's
 output (future-proofed for a first-class list kind).
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.include[].certificate
 
@@ -408,7 +408,7 @@ CloudflareZeroTrustAccessGroup — composing reusable membership criteria.
 
 - references: CloudflareZeroTrustAccessGroup (`status.outputs.group_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareZeroTrustAccessGroup, name: <that resource's name>, fieldPath: status.outputs.group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareZeroTrustAccessGroup, name: <that resource's name>, fieldPath: status.outputs.group_id}}
 
 ### spec.include[].azureAd
 
@@ -432,7 +432,7 @@ The Cloudflare identity-provider ID for the Azure AD connection, as a literal
 or a reference to another resource's output.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.include[].githubOrganization
 
@@ -447,7 +447,7 @@ Match a GitHub organization (optionally a specific team).
 The Cloudflare identity-provider ID for the GitHub connection.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.include[].githubOrganization.name
 
@@ -484,7 +484,7 @@ The Google Workspace group email.
 The Cloudflare identity-provider ID for the Google Workspace connection.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.include[].okta
 
@@ -507,7 +507,7 @@ The Okta group name.
 The Cloudflare identity-provider ID for the Okta connection.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.include[].saml
 
@@ -538,7 +538,7 @@ The SAML attribute value to match.
 The Cloudflare identity-provider ID for the SAML connection.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.include[].oidc
 
@@ -569,7 +569,7 @@ The OIDC claim value to match.
 The Cloudflare identity-provider ID for the OIDC connection.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.include[].authContext
 
@@ -600,7 +600,7 @@ The authentication-context "ac_id" as configured at the identity provider.
 The Cloudflare identity-provider ID this auth context belongs to.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.include[].authMethod
 
@@ -658,7 +658,7 @@ The device-posture integration UID whose result must pass, as a literal or a
 reference to another resource's output.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.include[].devicePosture.accountId
 
@@ -706,7 +706,7 @@ The Cloudflare identity-provider ID of the required login method, as a literal
 or a reference to another resource's output.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.include[].serviceToken
 
@@ -722,7 +722,7 @@ The Access service-token ID, as a literal or a reference to another resource's
 output (future-proofed for a first-class service-token kind).
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.include[].anyValidServiceToken
 
@@ -744,7 +744,7 @@ The UID of the linked Access application, as a literal or a reference to
 another resource's output.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.include[].userRiskScore
 
@@ -862,7 +862,7 @@ The Cloudflare list ID, as a literal or a reference to another resource's
 output (future-proofed for a first-class list kind).
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.exclude[].everyone
 
@@ -898,7 +898,7 @@ The Cloudflare list ID, as a literal or a reference to another resource's
 output (future-proofed for a first-class list kind).
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.exclude[].certificate
 
@@ -921,7 +921,7 @@ CloudflareZeroTrustAccessGroup — composing reusable membership criteria.
 
 - references: CloudflareZeroTrustAccessGroup (`status.outputs.group_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareZeroTrustAccessGroup, name: <that resource's name>, fieldPath: status.outputs.group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareZeroTrustAccessGroup, name: <that resource's name>, fieldPath: status.outputs.group_id}}
 
 ### spec.exclude[].azureAd
 
@@ -945,7 +945,7 @@ The Cloudflare identity-provider ID for the Azure AD connection, as a literal
 or a reference to another resource's output.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.exclude[].githubOrganization
 
@@ -960,7 +960,7 @@ Match a GitHub organization (optionally a specific team).
 The Cloudflare identity-provider ID for the GitHub connection.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.exclude[].githubOrganization.name
 
@@ -997,7 +997,7 @@ The Google Workspace group email.
 The Cloudflare identity-provider ID for the Google Workspace connection.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.exclude[].okta
 
@@ -1020,7 +1020,7 @@ The Okta group name.
 The Cloudflare identity-provider ID for the Okta connection.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.exclude[].saml
 
@@ -1051,7 +1051,7 @@ The SAML attribute value to match.
 The Cloudflare identity-provider ID for the SAML connection.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.exclude[].oidc
 
@@ -1082,7 +1082,7 @@ The OIDC claim value to match.
 The Cloudflare identity-provider ID for the OIDC connection.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.exclude[].authContext
 
@@ -1113,7 +1113,7 @@ The authentication-context "ac_id" as configured at the identity provider.
 The Cloudflare identity-provider ID this auth context belongs to.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.exclude[].authMethod
 
@@ -1171,7 +1171,7 @@ The device-posture integration UID whose result must pass, as a literal or a
 reference to another resource's output.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.exclude[].devicePosture.accountId
 
@@ -1219,7 +1219,7 @@ The Cloudflare identity-provider ID of the required login method, as a literal
 or a reference to another resource's output.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.exclude[].serviceToken
 
@@ -1235,7 +1235,7 @@ The Access service-token ID, as a literal or a reference to another resource's
 output (future-proofed for a first-class service-token kind).
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.exclude[].anyValidServiceToken
 
@@ -1257,7 +1257,7 @@ The UID of the linked Access application, as a literal or a reference to
 another resource's output.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.exclude[].userRiskScore
 
@@ -1375,7 +1375,7 @@ The Cloudflare list ID, as a literal or a reference to another resource's
 output (future-proofed for a first-class list kind).
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.require[].everyone
 
@@ -1411,7 +1411,7 @@ The Cloudflare list ID, as a literal or a reference to another resource's
 output (future-proofed for a first-class list kind).
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.require[].certificate
 
@@ -1434,7 +1434,7 @@ CloudflareZeroTrustAccessGroup — composing reusable membership criteria.
 
 - references: CloudflareZeroTrustAccessGroup (`status.outputs.group_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareZeroTrustAccessGroup, name: <that resource's name>, fieldPath: status.outputs.group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareZeroTrustAccessGroup, name: <that resource's name>, fieldPath: status.outputs.group_id}}
 
 ### spec.require[].azureAd
 
@@ -1458,7 +1458,7 @@ The Cloudflare identity-provider ID for the Azure AD connection, as a literal
 or a reference to another resource's output.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.require[].githubOrganization
 
@@ -1473,7 +1473,7 @@ Match a GitHub organization (optionally a specific team).
 The Cloudflare identity-provider ID for the GitHub connection.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.require[].githubOrganization.name
 
@@ -1510,7 +1510,7 @@ The Google Workspace group email.
 The Cloudflare identity-provider ID for the Google Workspace connection.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.require[].okta
 
@@ -1533,7 +1533,7 @@ The Okta group name.
 The Cloudflare identity-provider ID for the Okta connection.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.require[].saml
 
@@ -1564,7 +1564,7 @@ The SAML attribute value to match.
 The Cloudflare identity-provider ID for the SAML connection.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.require[].oidc
 
@@ -1595,7 +1595,7 @@ The OIDC claim value to match.
 The Cloudflare identity-provider ID for the OIDC connection.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.require[].authContext
 
@@ -1626,7 +1626,7 @@ The authentication-context "ac_id" as configured at the identity provider.
 The Cloudflare identity-provider ID this auth context belongs to.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.require[].authMethod
 
@@ -1684,7 +1684,7 @@ The device-posture integration UID whose result must pass, as a literal or a
 reference to another resource's output.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.require[].devicePosture.accountId
 
@@ -1732,7 +1732,7 @@ The Cloudflare identity-provider ID of the required login method, as a literal
 or a reference to another resource's output.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.require[].serviceToken
 
@@ -1748,7 +1748,7 @@ The Access service-token ID, as a literal or a reference to another resource's
 output (future-proofed for a first-class service-token kind).
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.require[].anyValidServiceToken
 
@@ -1770,7 +1770,7 @@ The UID of the linked Access application, as a literal or a reference to
 another resource's output.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.require[].userRiskScore
 
@@ -1885,7 +1885,7 @@ Email addresses of the approvers in this group.
 The Cloudflare email-list UUID supplying the approvers (alternative to
 email_addresses), as a literal or a reference to another resource's output.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.isolationRequired
 

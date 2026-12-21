@@ -41,7 +41,7 @@ spec:
           - delete
         cluster_scoped: false
         provenance: derived
-        notes: Covers kubernetes_secret_v1.sources (the `<name>-sources` Secret holding flagd's SourceConfig array), kubernetes_service_account_v1.flagd (unless spec.service_account.existing_name) and kubernetes_service_v1.flagd (Terraform identity.tf and service.tf; identity.go and deployment.go in Pulumi). list and watch are what pulumi-kubernetes reads while it waits on these objects; listing or watching Secrets returns their data, so this grants read of every Secret in the namespace.
+        notes: Covers kubernetes_secret_v1.sources (the `<name>-sources` Secret holding flagd's SourceConfig array), kubernetes_secret_v1.env_secrets and kubernetes_secret_v1.image_pull (the containers' literal secret env values and the pod.image_registries logins, each rendered only when the spec declares them), kubernetes_service_account_v1.flagd (unless spec.pod.service_account names an account) and kubernetes_service_v1.flagd (Terraform identity.tf, secret.tf and service.tf; identity.go, secret.go and deployment.go in Pulumi). list and watch are what pulumi-kubernetes reads while it waits on these objects; listing or watching Secrets returns their data, so this grants read of every Secret in the namespace.
       - api_groups:
           - apps
         resources:
@@ -56,7 +56,7 @@ spec:
           - delete
         cluster_scoped: false
         provenance: derived
-        notes: Covers kubectl_manifest.this (deployment.tf; deployment.go in Pulumi) -- the flagd Deployment, rendered in Go. On OpenTofu, server-side apply sends the object as one patch (create included), so patch is the verb that writes it; get reads it back after every apply and on refresh; watch is wait_for_rollout, which watches the one Deployment by name. kubectl_manifest.replicas (deployment.tf), present only while spec.hpa.enabled is false, patches spec.replicas on the same Deployment under the planton-replicas field manager; it is apply_only, so removing it sends nothing and deletes nothing. Both engines wait for the rollout; readiness is /readyz, which flagd answers only after every source has synced.
+        notes: Covers kubectl_manifest.this (deployment.tf; deployment.go in Pulumi) -- the flagd Deployment, rendered in Go. On OpenTofu, server-side apply sends the object as one patch (create included), so patch is the verb that writes it; get reads it back after every apply and on refresh; watch is wait_for_rollout, which watches the one Deployment by name. kubectl_manifest.replicas (deployment.tf), present only while the module owns the size (spec.availability.replicas set and the inline HPA off), patches spec.replicas on the same Deployment under the planton-replicas field manager; it is apply_only, so removing it sends nothing and deletes nothing. Both engines wait for the rollout; readiness is /readyz, which flagd answers only after every source has synced.
       - api_groups:
           - apps
         resources:
@@ -123,7 +123,7 @@ spec:
           - delete
         cluster_scoped: false
         provenance: derived
-        notes: Covers kubernetes_horizontal_pod_autoscaler_v2.flagd (scaling.tf; scaling.go in Pulumi) -- created only when spec.hpa.enabled is true.
+        notes: Covers kubernetes_horizontal_pod_autoscaler_v2.flagd (scaling.tf; scaling.go in Pulumi) -- created only when spec.availability.horizontal_pod_autoscaling.enabled is true.
       - api_groups:
           - policy
         resources:
@@ -138,7 +138,7 @@ spec:
           - delete
         cluster_scoped: false
         provenance: derived
-        notes: Covers kubernetes_pod_disruption_budget_v1.flagd (scaling.tf; scaling.go in Pulumi) -- created only when spec.pdb.enabled is true.
+        notes: Covers kubernetes_pod_disruption_budget_v1.flagd (scaling.tf; scaling.go in Pulumi) -- created only when spec.availability.pod_disruption_budget.enabled is true.
       - api_groups:
           - monitoring.coreos.com
         resources:
@@ -154,3 +154,20 @@ spec:
         cluster_scoped: false
         provenance: derived
         notes: Covers kubectl_manifest.service_monitor (service_monitor.tf; service_monitor.go in Pulumi) -- created only when spec.metrics.service_monitor_enabled is true; requires the Prometheus Operator CRDs.
+      - api_groups:
+          - external-secrets.io
+        resources:
+          - externalsecrets
+        verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+        cluster_scoped: false
+        provenance: derived
+        condition:
+          spec_field_set: pod.secret_delivery.external_secret
+        notes: Covers kubectl_manifest.env_external_secret (Terraform secret.tf) and the env ExternalSecret in the shared workloadsecret helper (Pulumi secret.go) -- one namespaced ExternalSecret (external-secrets.io/v1) naming where each of the containers' secrets lives, rendered only when they reach the pod through external-secrets. The <name>-env-external Secret it fills is written by the External Secrets Operator, never by the runner. list and watch serve the Pulumi provider's waits -- pulumi-kubernetes v4.33.0 watches a deleted object's kind until it is gone (provider/pkg/await/await.go:984-1006, condition/deleted.go:69-96), and without them a destroy hangs.

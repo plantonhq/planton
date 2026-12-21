@@ -80,7 +80,7 @@ The namespace participates in the identity's fully-qualified RBAC name and in ev
 cloud federation subject, so charts should almost always set it explicitly.
 
 - references: KubernetesNamespace (`spec.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.labels
 
@@ -111,7 +111,7 @@ identity in one run. Attaching pull secrets at the ServiceAccount level frees ev
 spec from repeating `imagePullSecrets`.
 
 - references: KubernetesSecret (`spec.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.automountServiceAccountToken
 
@@ -150,7 +150,7 @@ email or a reference to a GcpServiceAccount resource's output.
 
 - references: GcpServiceAccount (`status.outputs.email`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.workloadIdentity.eks
 
@@ -168,7 +168,7 @@ or a reference to an AwsIamRole resource's output.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.workloadIdentity.aks
 
@@ -187,7 +187,7 @@ GUID or a reference to an AzureUserAssignedIdentity resource's output.
 
 - references: AzureUserAssignedIdentity (`status.outputs.client_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.client_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.client_id}}
 
 ### spec.workloadIdentity.aks.tenantId
 
@@ -245,6 +245,7 @@ Fields on other kinds that can point at this resource:
 | KubernetesCronJob | `spec.jobTemplate.pod.serviceAccount` | `status.outputs.service_account_name` |
 | KubernetesDaemonSet | `spec.pod.serviceAccount` | `status.outputs.service_account_name` |
 | KubernetesDeployment | `spec.pod.serviceAccount` | `status.outputs.service_account_name` |
+| KubernetesFlagd | `spec.pod.serviceAccount` | `status.outputs.service_account_name` |
 | KubernetesIssuer | `spec.config.acme.solvers[].dns01.route53.serviceAccount.serviceAccountName` | `status.outputs.service_account_name` |
 | KubernetesIssuer | `spec.config.vault.kubernetesAuth.serviceAccountName` | `status.outputs.service_account_name` |
 | KubernetesJob | `spec.pod.serviceAccount` | `status.outputs.service_account_name` |

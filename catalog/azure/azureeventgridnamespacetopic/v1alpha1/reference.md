@@ -61,7 +61,7 @@ Reference an AzureEventgridNamespace output or pass a literal ID.
 
 - references: AzureEventgridNamespace (`status.outputs.namespace_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureEventgridNamespace, name: <that resource's name>, fieldPath: status.outputs.namespace_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureEventgridNamespace, name: <that resource's name>, fieldPath: status.outputs.namespace_id}}
 
 ### spec.name
 

@@ -104,7 +104,7 @@ aces) is rejected on flat-namespace accounts. Fixed at creation.
 
 - references: AzureStorageAccount (`status.outputs.storage_account_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_id}}
 
 ### spec.filesystemName
 
@@ -131,7 +131,7 @@ AzureStorageEncryptionScope's name output; the scope must live on
 the SAME account as the filesystem. Fixed at creation.
 
 - references: AzureStorageEncryptionScope (`status.outputs.encryption_scope_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageEncryptionScope, name: <that resource's name>, fieldPath: status.outputs.encryption_scope_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageEncryptionScope, name: <that resource's name>, fieldPath: status.outputs.encryption_scope_name}}
 
 ### spec.owner
 
@@ -148,7 +148,7 @@ principals are granted by literal object ID. Unset leaves Azure's
 default owner ($superuser -- the account's shared-key principal).
 
 - references: AzureUserAssignedIdentity (`status.outputs.principal_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.principal_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.principal_id}}
 
 ### spec.group
 
@@ -164,7 +164,7 @@ are granted by literal object ID. Unset leaves Azure's default
 owning group.
 
 - references: AzureUserAssignedIdentity (`status.outputs.principal_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.principal_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.principal_id}}
 
 ### spec.aces
 
@@ -229,7 +229,7 @@ NOTE: for a managed identity this is the PRINCIPAL id, not the
 client id -- an ACL naming the client id silently never matches.
 
 - references: AzureUserAssignedIdentity (`status.outputs.principal_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.principal_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.principal_id}}
 
 ### spec.aces[].permissions
 

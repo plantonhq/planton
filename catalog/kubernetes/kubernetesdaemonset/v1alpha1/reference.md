@@ -1071,7 +1071,7 @@ spec:
 | `spec.pod.initContainers[].tty` | `bool` |  |  |  |
 | `spec.pod.labels` | `map<string, string>` |  |  |  |
 | `spec.pod.annotations` | `map<string, string>` |  |  |  |
-| `spec.pod.volumes` | `[]KubernetesCoreV1ApiVolume` |  |  |  |
+| `spec.pod.volumes` | `[]WorkloadVolume` |  |  |  |
 | `spec.pod.volumes[].name` | `string` | yes |  |  |
 | `spec.pod.volumes[].hostPath` | `KubernetesCoreV1ApiHostPathVolumeSource` |  |  |  |
 | `spec.pod.volumes[].hostPath.path` | `string` | yes |  |  |
@@ -1306,9 +1306,11 @@ spec:
 | `spec.pod.volumes[].csi.volumeAttributes` | `map<string, string>` |  |  |  |
 | `spec.pod.volumes[].csi.nodePublishSecretRef` | `KubernetesCoreV1ApiLocalObjectReference` |  |  |  |
 | `spec.pod.volumes[].csi.nodePublishSecretRef.name` | `string \| valueFrom` | yes |  | KubernetesSecret (`status.outputs.secret_name`) |
-| `spec.pod.volumes[].ephemeral` | `KubernetesCoreV1ApiEphemeralVolumeSource` |  |  |  |
-| `spec.pod.volumes[].ephemeral.volumeClaimTemplate` | `KubernetesCoreV1ApiPersistentVolumeClaimTemplate` | yes |  |  |
-| `spec.pod.volumes[].ephemeral.volumeClaimTemplate.metadata` | `KubernetesCoreV1ApiObjectMeta` |  |  |  |
+| `spec.pod.volumes[].ephemeral` | `WorkloadEphemeralVolumeSource` |  |  |  |
+| `spec.pod.volumes[].ephemeral.volumeClaimTemplate` | `WorkloadVolumeClaimTemplate` | yes |  |  |
+| `spec.pod.volumes[].ephemeral.volumeClaimTemplate.metadata` | `WorkloadVolumeClaimTemplateMetadata` |  |  |  |
+| `spec.pod.volumes[].ephemeral.volumeClaimTemplate.metadata.labels` | `map<string, string>` |  |  |  |
+| `spec.pod.volumes[].ephemeral.volumeClaimTemplate.metadata.annotations` | `map<string, string>` |  |  |  |
 | `spec.pod.volumes[].ephemeral.volumeClaimTemplate.spec` | `KubernetesCoreV1ApiPersistentVolumeClaimSpec` | yes |  |  |
 | `spec.pod.volumes[].ephemeral.volumeClaimTemplate.spec.accessModes` | `[]string` |  |  |  |
 | `spec.pod.volumes[].ephemeral.volumeClaimTemplate.spec.selector` | `KubernetesCoreV1ApiLabelSelector` |  |  |  |
@@ -1552,7 +1554,7 @@ workload in one run.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -4310,7 +4312,7 @@ signer_name. A by-name projection keeps the content the kubelet first
 read, so for a bundle that a reinstall replaces, use signer_name.
 
 - references: KubernetesAgentSubstrate (`status.outputs.api_trust_bundle_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesAgentSubstrate, name: <that resource's name>, fieldPath: status.outputs.api_trust_bundle_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesAgentSubstrate, name: <that resource's name>, fieldPath: status.outputs.api_trust_bundle_name}}
 
 ### spec.container.app.volumeMounts[].clusterTrustBundle.signerName
 
@@ -8462,7 +8464,7 @@ signer_name. A by-name projection keeps the content the kubelet first
 read, so for a bundle that a reinstall replaces, use signer_name.
 
 - references: KubernetesAgentSubstrate (`status.outputs.api_trust_bundle_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesAgentSubstrate, name: <that resource's name>, fieldPath: status.outputs.api_trust_bundle_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesAgentSubstrate, name: <that resource's name>, fieldPath: status.outputs.api_trust_bundle_name}}
 
 ### spec.container.sidecars[].volumeMounts[].clusterTrustBundle.signerName
 
@@ -9897,7 +9899,7 @@ Permissions attach to this identity through KubernetesRbac grants; cloud access
 federates through the identity's own workload_identity configuration.
 
 - references: KubernetesServiceAccount (`status.outputs.service_account_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesServiceAccount, name: <that resource's name>, fieldPath: status.outputs.service_account_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesServiceAccount, name: <that resource's name>, fieldPath: status.outputs.service_account_name}}
 
 ### spec.pod.imagePullSecrets
 
@@ -9921,7 +9923,7 @@ Three ways a private image gets pulled, and when to use each:
   pods run as (then no entry is needed here).
 
 - references: KubernetesSecret (`spec.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.pod.imageRegistries
 
@@ -10053,7 +10055,7 @@ KubernetesSecretStore resource.
 
 - references: KubernetesSecretStore (`status.outputs.store_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecretStore, name: <that resource's name>, fieldPath: status.outputs.store_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecretStore, name: <that resource's name>, fieldPath: status.outputs.store_name}}
 
 ### spec.pod.secretDelivery.externalSecret.store.clusterSecretStore
 
@@ -10070,7 +10072,7 @@ KubernetesClusterSecretStore resource.
 
 - references: KubernetesClusterSecretStore (`status.outputs.store_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesClusterSecretStore, name: <that resource's name>, fieldPath: status.outputs.store_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesClusterSecretStore, name: <that resource's name>, fieldPath: status.outputs.store_name}}
 
 ### spec.pod.secretDelivery.externalSecret.refreshInterval
 
@@ -12820,7 +12822,7 @@ signer_name. A by-name projection keeps the content the kubelet first
 read, so for a bundle that a reinstall replaces, use signer_name.
 
 - references: KubernetesAgentSubstrate (`status.outputs.api_trust_bundle_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesAgentSubstrate, name: <that resource's name>, fieldPath: status.outputs.api_trust_bundle_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesAgentSubstrate, name: <that resource's name>, fieldPath: status.outputs.api_trust_bundle_name}}
 
 ### spec.pod.initContainers[].volumeMounts[].clusterTrustBundle.signerName
 
@@ -14253,7 +14255,7 @@ also the idiomatic config-reload lever.
 
 ### spec.pod.volumes
 
-`[]KubernetesCoreV1ApiVolume`
+`[]WorkloadVolume`
 
 List of volumes that can be mounted by containers belonging to the pod.
 More info: https://kubernetes.io/docs/concepts/storage/volumes
@@ -14490,7 +14492,7 @@ Defaults to a KubernetesSecret reference (its secret_name output); pass the
 literal name with `value:` for one Planton does not manage.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.pod.volumes[].secret.items
 
@@ -14702,7 +14704,7 @@ literal name with `value:` for one Planton does not manage.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.pod.volumes[].iscsi.initiatorName
 
@@ -14767,7 +14769,7 @@ manage.
 
 - references: KubernetesPersistentVolumeClaim (`status.outputs.pvc_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPersistentVolumeClaim, name: <that resource's name>, fieldPath: status.outputs.pvc_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPersistentVolumeClaim, name: <that resource's name>, fieldPath: status.outputs.pvc_name}}
 
 ### spec.pod.volumes[].persistentVolumeClaim.readOnly
 
@@ -14860,7 +14862,7 @@ literal name with `value:` for one Planton does not manage.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.pod.volumes[].rbd.readOnly
 
@@ -14917,7 +14919,7 @@ literal name with `value:` for one Planton does not manage.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.pod.volumes[].flexVolume.readOnly
 
@@ -14988,7 +14990,7 @@ literal name with `value:` for one Planton does not manage.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.pod.volumes[].cephfs
 
@@ -15051,7 +15053,7 @@ literal name with `value:` for one Planton does not manage.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.pod.volumes[].cephfs.readOnly
 
@@ -15260,7 +15262,7 @@ literal name with `value:` for one Planton does not manage.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.pod.volumes[].azureFile.shareName
 
@@ -15297,7 +15299,7 @@ pass the literal name with `value:` for one Planton does not manage.
 
 - references: KubernetesConfigMap (`status.outputs.configmap_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesConfigMap, name: <that resource's name>, fieldPath: status.outputs.configmap_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesConfigMap, name: <that resource's name>, fieldPath: status.outputs.configmap_name}}
 
 ### spec.pod.volumes[].configMap.items
 
@@ -15589,7 +15591,7 @@ literal name with `value:` for one Planton does not manage.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.pod.volumes[].projected.sources[].secret.items
 
@@ -15759,7 +15761,7 @@ pass the literal name with `value:` for one Planton does not manage.
 
 - references: KubernetesConfigMap (`status.outputs.configmap_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesConfigMap, name: <that resource's name>, fieldPath: status.outputs.configmap_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesConfigMap, name: <that resource's name>, fieldPath: status.outputs.configmap_name}}
 
 ### spec.pod.volumes[].projected.sources[].configMap.items
 
@@ -16218,7 +16220,7 @@ literal name with `value:` for one Planton does not manage.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.pod.volumes[].scaleIO.sslEnabled
 
@@ -16335,7 +16337,7 @@ literal name with `value:` for one Planton does not manage.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.pod.volumes[].csi
 
@@ -16399,11 +16401,11 @@ literal name with `value:` for one Planton does not manage.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.pod.volumes[].ephemeral
 
-`KubernetesCoreV1ApiEphemeralVolumeSource`
+`WorkloadEphemeralVolumeSource`
 
 ephemeral represents a volume that is handled by a cluster storage driver.
 The volume's lifecycle is tied to the pod that defines it - it will be
@@ -16428,7 +16430,7 @@ same time.
 
 ### spec.pod.volumes[].ephemeral.volumeClaimTemplate
 
-`KubernetesCoreV1ApiPersistentVolumeClaimTemplate` · required
+`WorkloadVolumeClaimTemplate` · required
 
 Will be used to create a stand-alone PVC to provision the volume. The pod
 in which this EphemeralVolumeSource is embedded will be the owner of the
@@ -16454,13 +16456,25 @@ Required, must not be nil.
 
 ### spec.pod.volumes[].ephemeral.volumeClaimTemplate.metadata
 
-`KubernetesCoreV1ApiObjectMeta`
+`WorkloadVolumeClaimTemplateMetadata`
 
-Upstream copies labels and annotations from here onto the PVC, but the
-definition agent-sandbox serves declares this object with no properties, so
-the API server prunes anything set inside it. It is kept, empty, so the
-shape stays upstream's; label the PVC through the claim template instead
-when you need to.
+May contain labels and annotations that will be copied into the PVC when
+creating it. No other fields are allowed and will be rejected during
+validation.
+
+### spec.pod.volumes[].ephemeral.volumeClaimTemplate.metadata.labels
+
+`map<string, string>`
+
+Labels copied onto every claim the template creates (a cost center, a
+backup selector).
+
+### spec.pod.volumes[].ephemeral.volumeClaimTemplate.metadata.annotations
+
+`map<string, string>`
+
+Annotations copied onto every claim the template creates (a snapshot
+policy's hint, for example).
 
 ### spec.pod.volumes[].ephemeral.volumeClaimTemplate.spec
 
@@ -16584,7 +16598,7 @@ output); pass the literal name with `value:` for one Planton does not
 manage.
 
 - references: KubernetesStorageClass (`status.outputs.storage_class_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}}
 
 ### spec.pod.volumes[].ephemeral.volumeClaimTemplate.spec.volumeMode
 
@@ -18180,7 +18194,7 @@ output); pass the literal name with `value:` for one Planton does not
 manage.
 
 - references: KubernetesPriorityClass (`status.outputs.priority_class_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPriorityClass, name: <that resource's name>, fieldPath: status.outputs.priority_class_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPriorityClass, name: <that resource's name>, fieldPath: status.outputs.priority_class_name}}
 
 ### spec.pod.priority
 

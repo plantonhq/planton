@@ -65,7 +65,7 @@ AzureRedisCache's redis_cache_id output.
 
 - references: AzureRedisCache (`status.outputs.redis_cache_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureRedisCache, name: <that resource's name>, fieldPath: status.outputs.redis_cache_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureRedisCache, name: <that resource's name>, fieldPath: status.outputs.redis_cache_id}}
 
 ### spec.assignmentName
 
@@ -89,7 +89,7 @@ access_policy_name output.
 
 - references: AzureRedisCacheAccessPolicy (`status.outputs.access_policy_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureRedisCacheAccessPolicy, name: <that resource's name>, fieldPath: status.outputs.access_policy_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureRedisCacheAccessPolicy, name: <that resource's name>, fieldPath: status.outputs.access_policy_name}}
 
 ### spec.objectId
 
@@ -105,7 +105,7 @@ deploy time.
 
 - references: AzureUserAssignedIdentity (`status.outputs.principal_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.principal_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.principal_id}}
 
 ### spec.objectIdAlias
 

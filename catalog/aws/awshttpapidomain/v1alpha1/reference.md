@@ -146,7 +146,7 @@ ARN or a reference to an AwsCertManagerCert resource.
 
 - references: AwsCertManagerCert (`status.outputs.cert_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.cert_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.cert_arn}}
 
 ### spec.ipAddressType
 
@@ -212,7 +212,7 @@ to an AwsHttpApiGateway resource.
 
 - references: AwsHttpApiGateway (`status.outputs.api_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsHttpApiGateway, name: <that resource's name>, fieldPath: status.outputs.api_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsHttpApiGateway, name: <that resource's name>, fieldPath: status.outputs.api_id}}
 
 ### spec.apiMappings[].stage
 
@@ -247,7 +247,7 @@ public ACM certificate for the same domain, in the same region. Accepts
 a direct ARN or a reference to an AwsCertManagerCert resource.
 
 - references: AwsCertManagerCert (`status.outputs.cert_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.cert_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.cert_arn}}
 
 ### spec.routingMode
 
@@ -345,7 +345,7 @@ HTTP/WebSocket API targets here, so referencing an AwsHttpApiGateway
 would always fail the apply.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.routingRules[].stage
 

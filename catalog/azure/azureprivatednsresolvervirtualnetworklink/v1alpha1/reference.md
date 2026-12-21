@@ -90,7 +90,7 @@ Changing the ruleset replaces the link.
 
 - references: AzurePrivateDnsResolverForwardingRuleset (`status.outputs.dns_forwarding_ruleset_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzurePrivateDnsResolverForwardingRuleset, name: <that resource's name>, fieldPath: status.outputs.dns_forwarding_ruleset_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzurePrivateDnsResolverForwardingRuleset, name: <that resource's name>, fieldPath: status.outputs.dns_forwarding_ruleset_id}}
 
 ### spec.virtualNetworkId
 
@@ -106,7 +106,7 @@ the link.
 
 - references: AzureVirtualNetwork (`status.outputs.virtual_network_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualNetwork, name: <that resource's name>, fieldPath: status.outputs.virtual_network_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualNetwork, name: <that resource's name>, fieldPath: status.outputs.virtual_network_id}}
 
 ### spec.metadata
 

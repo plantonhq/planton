@@ -175,7 +175,7 @@ but the IAM and organization policies inherited from the old folder
 stop applying and the new folder's start.
 
 - references: GcpFolder (`status.outputs.folder_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpFolder, name: <that resource's name>, fieldPath: status.outputs.folder_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpFolder, name: <that resource's name>, fieldPath: status.outputs.folder_id}}
 
 ## Validation Rules
 

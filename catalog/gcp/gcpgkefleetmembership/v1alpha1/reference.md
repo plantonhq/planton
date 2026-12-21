@@ -75,7 +75,7 @@ the membership after the fleet in a chart). Empty means the provider's
 default project. Immutable.
 
 - references: GcpGkeFleet (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGkeFleet, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGkeFleet, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.membershipId
 
@@ -110,7 +110,7 @@ its own Connect agent. A literal is that path, optionally with the
 
 - references: GcpGkeCluster (`status.outputs.cluster_id`)
 - rule: A literal GKE cluster must be projects/{project}/locations/{location}/clusters/{name}, optionally prefixed with //container.googleapis.com/.
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGkeCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGkeCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}}
 
 ### spec.issuer
 

@@ -163,7 +163,7 @@ to a CloudflareZeroTrustMcpServer resource.
 
 - references: CloudflareZeroTrustMcpServer (`status.outputs.server_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareZeroTrustMcpServer, name: <that resource's name>, fieldPath: status.outputs.server_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareZeroTrustMcpServer, name: <that resource's name>, fieldPath: status.outputs.server_id}}
 
 ### spec.servers[].defaultDisabled
 

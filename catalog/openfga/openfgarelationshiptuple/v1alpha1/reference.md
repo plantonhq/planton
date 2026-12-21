@@ -118,7 +118,7 @@ Note: The store_id is immutable - changing it requires replacing the tuple.
 
 - references: OpenFgaStore (`status.outputs.id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: OpenFgaStore, name: <that resource's name>, fieldPath: status.outputs.id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: OpenFgaStore, name: <that resource's name>, fieldPath: status.outputs.id}}
 
 ### spec.authorizationModelId
 
@@ -143,7 +143,7 @@ useful for ensuring tuples are compatible with a known model version in producti
 Note: The authorization_model_id is immutable - changing it requires replacing the tuple.
 
 - references: OpenFgaAuthorizationModel (`status.outputs.id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: OpenFgaAuthorizationModel, name: <that resource's name>, fieldPath: status.outputs.id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: OpenFgaAuthorizationModel, name: <that resource's name>, fieldPath: status.outputs.id}}
 
 ### spec.user
 
@@ -195,7 +195,7 @@ Use {value: "*"} for wildcard access (all users of this type).
 Examples: {value: "anne"}, {value: "1234"}, {value: "*"}, {value_from: {name: "my-user"}}
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.user.relation
 
@@ -271,7 +271,7 @@ resource's field (default: metadata.id).
 Examples: {value: "budget-2024"}, {value: "reports"}, {value_from: {name: "my-project"}}
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.condition
 

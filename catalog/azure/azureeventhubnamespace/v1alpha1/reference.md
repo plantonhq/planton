@@ -144,7 +144,7 @@ Can be a literal string or a reference to an AzureResourceGroup output.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.namespaceName
 
@@ -231,7 +231,7 @@ Namespaces on a dedicated cluster get single-tenant capacity, up to
 **ForceNew**: a namespace cannot move on or off a cluster in place.
 
 - references: AzureEventHubCluster (`status.outputs.cluster_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureEventHubCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureEventHubCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}}
 
 ### spec.identity
 
@@ -271,7 +271,7 @@ meaningful when) type includes USER_ASSIGNED. Each entry references
 an AzureUserAssignedIdentity's ARM id.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.localAuthenticationEnabled
 
@@ -372,7 +372,7 @@ output.
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.networkRuleSets.virtualNetworkRules[].ignoreMissingVirtualNetworkServiceEndpoint
 

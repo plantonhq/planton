@@ -435,3 +435,73 @@ func TestTemplateVersion(t *testing.T) {
 		t.Error("matched another URL")
 	}
 }
+
+// budgetCRD serves an IntOrString (maxUnavailable) and a Quantity a CRD
+// spells as an int-or-string carrying the Quantity grammar (sizeLimit).
+const budgetCRD = `apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+spec:
+  group: policy.example.com
+  names:
+    kind: Budget
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              properties:
+                maxUnavailable:
+                  anyOf:
+                    - type: integer
+                    - type: string
+                  x-kubernetes-int-or-string: true
+                sizeLimit:
+                  anyOf:
+                    - type: integer
+                    - type: string
+                  pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                  x-kubernetes-int-or-string: true
+`
+
+// A string field an upstream IntOrString reaches must carry the
+// kubernetes_int_or_string marker, or a manifest refuses the number
+// Kubernetes takes there: red without it, green with it. A Quantity, which a
+// CRD spells as an int-or-string with the Quantity grammar, is not one.
+func TestSourcesAccounting_AnIntOrStringFieldCarriesTheMarker(t *testing.T) {
+	marked := &descriptorpb.FieldOptions{}
+	proto.SetExtension(marked, options.E_KubernetesIntOrString, true)
+	accountWith := func(opts *descriptorpb.FieldOptions) Accounting {
+		md := fixtureSpec(t, map[string][]fixtureField{"Spec": {
+			{name: "max_unavailable", jsonName: "maxUnavailable", typ: descriptorpb.FieldDescriptorProto_TYPE_STRING, opts: opts},
+			str("size_limit", "sizeLimit"),
+		}}, nil)
+		pin := mustPin(t, "served:fixture@1")
+		store := storeOf(t, upstreamschemas.Header(pin, upstreamschemas.CRD, nil)+budgetCRD)
+		acc, err := buildSourcesAccounting("kubernetes", []KindSource{{
+			Kind:       "KubernetesBudgetFixture",
+			Projection: &ProjectionSource{Group: "policy.example.com", Version: "v1", Kind: "Budget"},
+		}}, map[string]KubernetesSpecCensus{"KubernetesBudgetFixture": CollectKubernetesSpecCensus(md, true)}, nil, store, nil, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return acc
+	}
+
+	red := accountWith(nil)
+	if k := red.Kinds[0]; k.Accounted() || strings.Join(k.UnmarkedIntOrString, ",") != "spec.max_unavailable" {
+		t.Fatalf("an unmarked IntOrString field is a gap: %+v", k)
+	}
+	if !containsLine(findingDetails(red), "spec.max_unavailable takes a Kubernetes IntOrString but is a plain string") {
+		t.Errorf("findings:\n%s", strings.Join(findingDetails(red), "\n"))
+	}
+
+	green := accountWith(marked)
+	if len(green.Findings) != 0 || !green.Kinds[0].Accounted() {
+		t.Errorf("a marked field is at total accounting:\n%s", strings.Join(findingDetails(green), "\n"))
+	}
+}

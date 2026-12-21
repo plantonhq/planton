@@ -3393,21 +3393,27 @@ message KubernetesLangfusePdb {
    * Minimum pods available during a voluntary disruption: an integer or a
    * percentage.
    */
-  string min_available = 2 [(buf.validate.field).cel = {
-    id: "spec.pdb.min_available"
-    message: "min_available must be a non-negative integer or a percentage up to 100%, such as 50%."
-    expression: "this == '' || this.matches('^([0-9]+|100%|[0-9]{1,2}%)$')"
-  }];
+  string min_available = 2 [
+    (dev.planton.shared.options.kubernetes_int_or_string) = true,
+    (buf.validate.field).cel = {
+      id: "spec.pdb.min_available"
+      message: "min_available must be a non-negative integer or a percentage up to 100%, such as 50%."
+      expression: "this == '' || this.matches('^([0-9]+|100%|[0-9]{1,2}%)$')"
+    }
+  ];
 
   /**
    * Maximum pods unavailable during a voluntary disruption. Empty with
    * min_available also empty = 1.
    */
-  string max_unavailable = 3 [(buf.validate.field).cel = {
-    id: "spec.pdb.max_unavailable"
-    message: "max_unavailable must be a non-negative integer or a percentage up to 100%, such as 25%."
-    expression: "this == '' || this.matches('^([0-9]+|100%|[0-9]{1,2}%)$')"
-  }];
+  string max_unavailable = 3 [
+    (dev.planton.shared.options.kubernetes_int_or_string) = true,
+    (buf.validate.field).cel = {
+      id: "spec.pdb.max_unavailable"
+      message: "max_unavailable must be a non-negative integer or a percentage up to 100%, such as 25%."
+      expression: "this == '' || this.matches('^([0-9]+|100%|[0-9]{1,2}%)$')"
+    }
+  ];
 
   option (buf.validate.message).cel = {
     id: "spec.pdb.one_bound"
@@ -3591,12 +3597,12 @@ message KubernetesLangfuseRolloutStrategy {
   /**
    * Extra pods during a rolling update: an integer or a percentage.
    */
-  string max_surge = 2;
+  string max_surge = 2 [(dev.planton.shared.options.kubernetes_int_or_string) = true];
 
   /**
    * Pods unavailable during a rolling update: an integer or a percentage.
    */
-  string max_unavailable = 3;
+  string max_unavailable = 3 [(dev.planton.shared.options.kubernetes_int_or_string) = true];
 
   option (buf.validate.message).cel = {
     id: "spec.workload.strategy.recreate_bounds"

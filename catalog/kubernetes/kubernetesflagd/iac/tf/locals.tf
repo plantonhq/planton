@@ -1,6 +1,7 @@
 # Computed values for the objects this module still builds itself: the
 # namespace, the sources Secret, the ServiceAccount and FeatureFlag reader
-# RBAC, the Service, the HPA, the PDB and the ServiceMonitor. The flagd
+# RBAC, the containers' env and image-pull Secrets, the Service, the HPA, the
+# PDB and the ServiceMonitor. The flagd
 # Deployment arrives whole in var.workload_object (deployment.tf), rendered in
 # Go with its arguments, mounts and the sources checksum. The sources document
 # here has an exact twin in the Pulumi module: keep them in lockstep.
@@ -23,8 +24,12 @@ locals {
     "app.kubernetes.io/name"     = "flagd"
     "app.kubernetes.io/instance" = var.metadata.name
   }
-  create_service_account = try(var.spec.service_account.existing_name, "") == ""
-  service_account_name   = local.create_service_account ? var.metadata.name : var.spec.service_account.existing_name
+  # flagd runs as pod.service_account when the spec names one, and otherwise
+  # as the account this module creates for it (never `default`: a
+  # feature_flag source reads FeatureFlag resources through a Role bound to
+  # it). Pulumi twin: flagdconfig.ServiceAccountName.
+  create_service_account = try(var.spec.pod.service_account.value, "") == ""
+  service_account_name   = local.create_service_account ? var.metadata.name : var.spec.pod.service_account.value
 
   port            = try(var.spec.server.port, null) != null ? var.spec.server.port : 8013
   management_port = try(var.spec.server.management_port, null) != null ? var.spec.server.management_port : 8014
@@ -80,10 +85,73 @@ locals {
     [for h in keys(try(s.grpc.sensitive_headers, {})) : h if contains([for x in keys(try(s.grpc.headers, {})) : lower(x)], lower(h))]
   )])
 
-  # The live replica count has exactly one owner. With the HPA off the module
-  # owns it: spec.replicas, 1 when unset. With the HPA on, the HPA owns it
-  # (created at Kubernetes' default and raised to the HPA's floor). Pulumi
-  # twin: the workloadreplicas package.
-  module_owns_size = try(var.spec.hpa.enabled, false) != true
-  replicas         = try(var.spec.replicas, null) != null ? var.spec.replicas : 1
+  # The live replica count has exactly one owner, as on a
+  # KubernetesDeployment. The module holds it only while availability.replicas
+  # is set and the inline HPA is off; with the HPA on, availability.replicas
+  # (1 when unset) is the HPA's floor and the HPA owns the count; unset without
+  # it, Kubernetes or an external autoscaler does. Pulumi twin: the
+  # workloadreplicas package.
+  replicas         = try(var.spec.availability.replicas, null) != null ? var.spec.availability.replicas : 1
+  hpa_enabled      = try(var.spec.availability.horizontal_pod_autoscaling.enabled, false) == true
+  module_owns_size = !local.hpa_enabled && try(var.spec.availability.replicas, null) != null
+
+  # How the containers' secrets reach the pod (pod.secret_delivery): as the
+  # module's own <name>-env-secrets Secret, or through external-secrets, whose
+  # operator writes <name>-env-external from the store. The same Secrets a
+  # KubernetesDeployment's module writes; Pulumi twin: secret.go.
+  env_secret_external    = try(var.spec.pod.secret_delivery.external_secret, null) != null
+  env_secret_name        = local.env_secret_external ? "${var.metadata.name}-env-external" : "${var.metadata.name}-env-secrets"
+  image_pull_secret_name = "${var.metadata.name}-image-pull"
+
+  # Every container whose env.secrets feed the env Secret: flagd's container
+  # and the pod's init containers.
+  secret_env_containers = concat(
+    try(var.spec.container, null) != null ? [var.spec.container] : [],
+    try(var.spec.pod.init_containers, [])
+  )
+
+  env_secret_data = local.env_secret_external ? {} : merge([
+    for c in local.secret_env_containers : {
+      for s in try(c.env.secrets, []) : s.name => s.value
+      if try(s.value, "") != "" && try(s.secret_ref, null) == null
+    }
+  ]...)
+
+  env_secret_remote = local.env_secret_external ? merge([
+    for c in local.secret_env_containers : {
+      for s in try(c.env.secrets, []) : s.name => s.remote_ref
+      if try(s.remote_ref, null) != null
+    }
+  ]...) : {}
+
+  env_secret_values_in_external = local.env_secret_external ? flatten([
+    for c in local.secret_env_containers : [
+      for s in try(c.env.secrets, []) : s.name
+      if try(s.value, "") != ""
+    ]
+  ]) : []
+
+  env_secret_store_ref = local.env_secret_external ? (
+    try(var.spec.pod.secret_delivery.external_secret.store.cluster_secret_store, null) != null
+    ? { name = var.spec.pod.secret_delivery.external_secret.store.cluster_secret_store.name, kind = "ClusterSecretStore" }
+    : { name = var.spec.pod.secret_delivery.external_secret.store.secret_store.name }
+  ) : null
+
+  # Registry logins pod.image_registries declares, as the .dockerconfigjson of
+  # the module-owned image-pull Secret (the Go twin is
+  # workload.ImagePullSecretData).
+  image_registries = try(var.spec.pod.image_registries, [])
+  image_pull_docker_config_json = jsonencode({
+    auths = {
+      for r in local.image_registries : r.server => merge(
+        {
+          username = r.username
+          password = r.password
+          auth     = base64encode("${r.username}:${r.password}")
+        },
+        try(r.email, "") != "" ? { email = r.email } : {}
+      )
+    }
+  })
+  create_image_pull_secret = length(local.image_registries) > 0
 }

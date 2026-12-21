@@ -2561,7 +2561,7 @@ On a diagram the app stays where its VPC places it, with a line to the
 cluster it attaches.
 
 - references: DigitalOceanDatabaseCluster (`spec.cluster_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanDatabaseCluster, name: <that resource's name>, fieldPath: spec.cluster_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanDatabaseCluster, name: <that resource's name>, fieldPath: spec.cluster_name}}
 
 ### spec.databases[].dbName
 
@@ -2595,7 +2595,7 @@ DigitalOcean-managed DNS zone that should receive the records. Omit when
 the domain is managed elsewhere and you will create records yourself.
 
 - references: DigitalOceanDnsZone (`status.outputs.zone_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_name}}
 
 ### spec.domains[].type
 
@@ -2866,7 +2866,7 @@ When true, the app is archived (and enabled is implied by the API).
 VPC the app's egress is placed in. Optional; both provisioners deploy it.
 
 - references: DigitalOceanVpc (`status.outputs.vpc_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}}
 
 ### spec.features
 
@@ -2898,7 +2898,7 @@ project_id ForceNew, so changing it destroys and recreates the app (new
 UUID, new default hostname).
 
 - references: DigitalOceanProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ## Validation Rules
 

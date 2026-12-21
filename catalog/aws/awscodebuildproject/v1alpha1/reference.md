@@ -870,7 +870,7 @@ the project runs inside a VPC. Maximum 5.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
 - rule: {"repeated":{"maxItems":"5"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.environment.fleetArn
 
@@ -926,7 +926,7 @@ location is the S3 bucket name for artifact output.
 Required when type is S3.
 
 - references: AwsS3Bucket (`status.outputs.bucket_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.artifacts.name
 
@@ -1027,7 +1027,7 @@ location is the S3 bucket name for artifact output.
 Required when type is S3.
 
 - references: AwsS3Bucket (`status.outputs.bucket_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.secondaryArtifacts[].name
 
@@ -1108,7 +1108,7 @@ other AWS services during the build.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.description
 
@@ -1126,7 +1126,7 @@ encryption_key is the ARN of a KMS key used to encrypt build artifacts.
 If omitted, CodeBuild uses the AWS-managed key for S3.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.buildTimeout
 
@@ -1212,7 +1212,7 @@ location is the S3 bucket and optional prefix for cache storage.
 Required when type is S3. Format: "bucket-name" or "bucket-name/prefix".
 
 - references: AwsS3Bucket (`status.outputs.bucket_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.cache.modes
 
@@ -1262,7 +1262,7 @@ group_name is the CloudWatch Logs log group name.
 If omitted, CodeBuild creates a default log group.
 
 - references: AwsCloudwatchLogGroup (`status.outputs.log_group_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_name}}
 
 ### spec.logsConfig.cloudwatchLogs.streamName
 
@@ -1300,7 +1300,7 @@ ARN. AWS stores S3 build logs only under a prefix, so the bucket and
 provider's single location argument as "{bucket}/{prefix}".
 
 - references: AwsS3Bucket (`status.outputs.bucket_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.logsConfig.s3Logs.encryptionDisabled
 
@@ -1341,7 +1341,7 @@ vpc_id is the VPC where build containers are launched.
 
 - references: AwsVpc (`status.outputs.vpc_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}}
 
 ### spec.vpcConfig.subnetIds
 
@@ -1352,7 +1352,7 @@ Use private subnets for security. Maximum 16 subnets.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
 - rule: {"required":true,"repeated":{"minItems":"1","maxItems":"16"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.vpcConfig.securityGroupIds
 
@@ -1363,7 +1363,7 @@ Maximum 5 security groups.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
 - rule: {"required":true,"repeated":{"minItems":"1","maxItems":"5"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.fileSystemLocations
 
@@ -1437,7 +1437,7 @@ builds of a batch. May be the project's service role or a dedicated one.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.buildBatchConfig.combineArtifacts
 
@@ -1501,7 +1501,7 @@ logs and S3 artifacts it exposes for public builds. Required when
 project_visibility is PUBLIC_READ.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.resourcePolicy
 

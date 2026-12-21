@@ -160,7 +160,7 @@ output.
 
 - references: AzureDataFactory (`status.outputs.data_factory_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactory, name: <that resource's name>, fieldPath: status.outputs.data_factory_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactory, name: <that resource's name>, fieldPath: status.outputs.data_factory_id}}
 
 ### spec.name
 
@@ -491,7 +491,7 @@ linked_service_name output.
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.azureSsis.expressCustomSetup.commandKey[].keyVaultPassword.secretName
 
@@ -553,7 +553,7 @@ linked_service_name output.
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.azureSsis.expressCustomSetup.component[].keyVaultLicense.secretName
 
@@ -598,7 +598,7 @@ access, not placement -- the AKS node pool's rule.
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.azureSsis.vnetIntegration
 
@@ -625,7 +625,7 @@ network is where its nodes attach, so on a diagram the reference is
 access, not placement -- the AKS node pool's rule.
 
 - references: AzureVirtualNetwork (`status.outputs.virtual_network_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualNetwork, name: <that resource's name>, fieldPath: status.outputs.virtual_network_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualNetwork, name: <that resource's name>, fieldPath: status.outputs.virtual_network_id}}
 
 ### spec.azureSsis.vnetIntegration.subnetId
 
@@ -638,7 +638,7 @@ output.
 Access, not placement, for the same reason as vnet_id above.
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.azureSsis.vnetIntegration.subnetName
 
@@ -657,7 +657,7 @@ them. Each defaults to referencing an AzurePublicIp's
 public_ip_id output.
 
 - references: AzurePublicIp (`status.outputs.public_ip_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzurePublicIp, name: <that resource's name>, fieldPath: status.outputs.public_ip_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzurePublicIp, name: <that resource's name>, fieldPath: status.outputs.public_ip_id}}
 
 ### spec.azureSsis.packageStore
 
@@ -686,7 +686,7 @@ linked_service_name output.
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.azureSsis.copyComputeScale
 
@@ -769,7 +769,7 @@ output (a self_hosted one, in the same factory).
 
 - references: AzureDataFactoryIntegrationRuntime (`status.outputs.integration_runtime_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryIntegrationRuntime, name: <that resource's name>, fieldPath: status.outputs.integration_runtime_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryIntegrationRuntime, name: <that resource's name>, fieldPath: status.outputs.integration_runtime_name}}
 
 ### spec.azureSsis.proxy.stagingStorageLinkedServiceName
 
@@ -781,7 +781,7 @@ linked_service_name output.
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.azureSsis.proxy.path
 
@@ -820,7 +820,7 @@ integration_runtime_id output.
 
 - references: AzureDataFactoryIntegrationRuntime (`status.outputs.integration_runtime_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryIntegrationRuntime, name: <that resource's name>, fieldPath: status.outputs.integration_runtime_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryIntegrationRuntime, name: <that resource's name>, fieldPath: status.outputs.integration_runtime_id}}
 
 ### spec.selfHosted.selfContainedInteractiveAuthoringEnabled
 

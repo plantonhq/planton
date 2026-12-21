@@ -124,7 +124,7 @@ function_arn output or pass a literal function ARN.
 
 - references: AwsLambda (`status.outputs.function_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.eventSourceArn
 
@@ -142,7 +142,7 @@ status.outputs.stream_arn, kind AwsMskCluster fieldPath
 status.outputs.cluster_arn) or pass a literal ARN.
 
 - references: AwsSqsQueue (`status.outputs.queue_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSqsQueue, name: <that resource's name>, fieldPath: status.outputs.queue_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSqsQueue, name: <that resource's name>, fieldPath: status.outputs.queue_arn}}
 
 ### spec.selfManagedKafka
 
@@ -219,7 +219,7 @@ an AWS-owned key. Reference an AwsKmsKey key_arn output or pass a
 literal key ARN.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.functionResponseTypes
 
@@ -336,7 +336,7 @@ pass an explicit-kind reference / literal ARN. Stream and Kafka
 sources only.
 
 - references: AwsSqsQueue (`status.outputs.queue_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSqsQueue, name: <that resource's name>, fieldPath: status.outputs.queue_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSqsQueue, name: <that resource's name>, fieldPath: status.outputs.queue_arn}}
 
 ### spec.topics
 

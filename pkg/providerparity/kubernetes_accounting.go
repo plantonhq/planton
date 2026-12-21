@@ -277,12 +277,16 @@ func buildSourcesAccounting(cloudProvider string, census []KindSource, specs map
 			ka.UncoveredSpecFields[i] = spec.protoPathOf(j)
 		}
 		sort.Strings(ka.UncoveredSpecFields)
+		ka.UnmarkedIntOrString = unmarkedIntOrString(ka.intOrStringSpec, spec)
 		acc.Kinds = append(acc.Kinds, ka)
 		for _, gap := range ka.SourceGaps {
 			acc.Findings = append(acc.Findings, Finding{key, gap})
 		}
 		for _, gap := range ka.DelegationGaps {
 			acc.Findings = append(acc.Findings, Finding{key, gap})
+		}
+		for _, field := range ka.UnmarkedIntOrString {
+			acc.Findings = append(acc.Findings, Finding{key, unmarkedIntOrStringFinding(field)})
 		}
 		acc.Findings = append(acc.Findings, accountingFindings(key, ka, "upstream setting", kindFix)...)
 	}
@@ -569,4 +573,29 @@ func translateManifest(m *Manifest, spec KubernetesSpecCensus) *Manifest {
 		out.SpecExclusions = append(out.SpecExclusions, ex)
 	}
 	return out
+}
+
+// unmarkedIntOrString lists, in proto paths, the spec fields an upstream
+// Kubernetes IntOrString setting matched that are plain strings without the
+// kubernetes_int_or_string marker. Such a field refuses the number Kubernetes
+// takes there (`maxUnavailable: 1`), and its projection writes the value as
+// text, which Kubernetes reads as a malformed percentage or port name.
+func unmarkedIntOrString(matched []string, spec KubernetesSpecCensus) []string {
+	seen := map[string]bool{}
+	var out []string
+	for _, j := range matched {
+		if !spec.UnmarkedStrings[j] || seen[j] {
+			continue
+		}
+		seen[j] = true
+		out = append(out, spec.protoPathOf(j))
+	}
+	sort.Strings(out)
+	return out
+}
+
+// unmarkedIntOrStringFinding is the gate's sentence for one unmarked field.
+func unmarkedIntOrStringFinding(field string) string {
+	return fmt.Sprintf("%s takes a Kubernetes IntOrString but is a plain string -- mark it "+
+		"(dev.planton.shared.options.kubernetes_int_or_string) = true so a manifest takes a number there and every engine writes it as Kubernetes reads it", field)
 }

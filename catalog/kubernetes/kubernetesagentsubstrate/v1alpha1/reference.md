@@ -562,7 +562,7 @@ create_namespace.
 - references: KubernetesNamespace (`spec.name`)
 - rule: namespace must be "ate-system": upstream's manifests, the API's server name and its token audience name it, so Agent Substrate runs nowhere else
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -634,7 +634,7 @@ trusts Kubernetes service-account tokens issued by
 - references: GcpGkeCluster (`status.outputs.cluster_id`)
 - rule: gke.cluster_id is a cluster's full resource ID: projects/<project>/locations/<location>/clusters/<name>
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGkeCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGkeCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}}
 
 ### spec.platform.gke.apiServerServiceAccount
 
@@ -651,7 +651,7 @@ roles/cloudsql.instanceUser, and the database user named after it. Empty
 own Workload Identity principal instead.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.platform.gke.nodeAgentServiceAccount
 
@@ -667,7 +667,7 @@ convention). Empty = no annotation: grant those roles to the Kubernetes
 service account's own Workload Identity principal instead.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.platform.gke.snapshotTransferServiceAccount
 
@@ -681,7 +681,7 @@ bucket, and the API server's service account needs
 roles/iam.serviceAccountTokenCreator on it. Required with GCS storage.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.platform.generic
 
@@ -803,7 +803,7 @@ Name of the Secret, in `ate-system`.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.database.external.readWriteConnectionString.key
 
@@ -829,7 +829,7 @@ Name of the Secret, in `ate-system`.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.database.external.ownerConnectionString.key
 
@@ -903,7 +903,7 @@ The instance's connection name, "<project>:<region>:<instance>".
 - references: GcpCloudSql (`status.outputs.connection_name`)
 - rule: instance_connection_name is "<project>:<region>:<instance>"
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCloudSql, name: <that resource's name>, fieldPath: status.outputs.connection_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudSql, name: <that resource's name>, fieldPath: status.outputs.connection_name}}
 
 ### spec.database.cloudSql.iamAuthentication
 
@@ -944,7 +944,7 @@ Name of the Secret, in `ate-system`.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.database.cloudSql.readWriteConnectionString.key
 
@@ -969,7 +969,7 @@ Name of the Secret, in `ate-system`.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.database.cloudSql.ownerConnectionString.key
 
@@ -1049,7 +1049,7 @@ kind outputs gs://<bucket> as the storage location actor templates use.
 
 - references: GcpGcsBucket (`status.outputs.bucket_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.storage.s3
 
@@ -1067,7 +1067,7 @@ SeaweedFS's in-cluster S3 address.
 - references: KubernetesSeaweedFs (`status.outputs.s3_endpoint`)
 - rule: endpoint is an http or https URL such as "https://s3.us-east-1.amazonaws.com"
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}}
 
 ### spec.storage.s3.bucket
 
@@ -1112,7 +1112,7 @@ Name of the Secret, in `ate-system`.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.storage.s3.credentials.accessKeyIdKey
 
@@ -2691,6 +2691,8 @@ Fields on other kinds that can point at this resource:
 | KubernetesDeployment | `spec.container.app.volumeMounts[].clusterTrustBundle.name` | `status.outputs.api_trust_bundle_name` |
 | KubernetesDeployment | `spec.container.sidecars[].volumeMounts[].clusterTrustBundle.name` | `status.outputs.api_trust_bundle_name` |
 | KubernetesDeployment | `spec.pod.initContainers[].volumeMounts[].clusterTrustBundle.name` | `status.outputs.api_trust_bundle_name` |
+| KubernetesFlagd | `spec.container.volumeMounts[].clusterTrustBundle.name` | `status.outputs.api_trust_bundle_name` |
+| KubernetesFlagd | `spec.pod.initContainers[].volumeMounts[].clusterTrustBundle.name` | `status.outputs.api_trust_bundle_name` |
 | KubernetesJob | `spec.container.app.volumeMounts[].clusterTrustBundle.name` | `status.outputs.api_trust_bundle_name` |
 | KubernetesJob | `spec.container.sidecars[].volumeMounts[].clusterTrustBundle.name` | `status.outputs.api_trust_bundle_name` |
 | KubernetesJob | `spec.pod.initContainers[].volumeMounts[].clusterTrustBundle.name` | `status.outputs.api_trust_bundle_name` |

@@ -101,7 +101,7 @@ KubernetesNamespace resource, so a chart can create the namespace and its access
 in one run. When omitted, the grant lands in the cluster's `default` namespace.
 
 - references: KubernetesNamespace (`spec.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.clusterScope
 
@@ -295,7 +295,7 @@ permissions in one run.
 
 - references: KubernetesServiceAccount (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesServiceAccount, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesServiceAccount, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.subjects[].serviceAccount.namespace
 
@@ -309,7 +309,7 @@ containment_exempt: locates the SUBJECT being granted access, not the
 grant itself — the grant's own home is the scope's namespace field.
 
 - references: KubernetesNamespace (`spec.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.subjects[].user
 

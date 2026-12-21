@@ -211,7 +211,7 @@ Can be a literal string or a reference to an AzureResourceGroup output.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.name
 
@@ -302,7 +302,7 @@ private address in this subnet. Mutually exclusive with the public
 address sources.
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.frontendIpConfigurations[].publicIpAddressId
 
@@ -313,7 +313,7 @@ first-class AzurePublicIp (Standard SKU) so the address is visible in
 the resource graph, allowlistable, and reusable.
 
 - references: AzurePublicIp (`status.outputs.public_ip_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzurePublicIp, name: <that resource's name>, fieldPath: status.outputs.public_ip_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzurePublicIp, name: <that resource's name>, fieldPath: status.outputs.public_ip_id}}
 
 ### spec.frontendIpConfigurations[].publicIpPrefixId
 
@@ -325,7 +325,7 @@ scale SNAT ports across a known CIDR that downstream partners can
 allowlist as one block.
 
 - references: AzurePublicIpPrefix (`status.outputs.public_ip_prefix_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzurePublicIpPrefix, name: <that resource's name>, fieldPath: status.outputs.public_ip_prefix_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzurePublicIpPrefix, name: <that resource's name>, fieldPath: status.outputs.public_ip_prefix_id}}
 
 ### spec.frontendIpConfigurations[].privateIpAddress
 
@@ -404,7 +404,7 @@ Required when `addresses` are declared or `synchronous_mode` is set;
 leave unset for a plain NIC-membership pool.
 
 - references: AzureVirtualNetwork (`status.outputs.virtual_network_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualNetwork, name: <that resource's name>, fieldPath: status.outputs.virtual_network_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualNetwork, name: <that resource's name>, fieldPath: status.outputs.virtual_network_id}}
 
 ### spec.backendPools[].synchronousMode
 

@@ -119,7 +119,7 @@ subscriptions compose in one manifest set. Fixed at creation.
 
 - references: AzureServiceBusTopic (`status.outputs.topic_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureServiceBusTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureServiceBusTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}}
 
 ### spec.subscriptionName
 
@@ -235,7 +235,7 @@ container), the subscription would otherwise be torn between the
 topic it belongs to and the topic it feeds; on a diagram it stays
 in its topic with a line out.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.forwardDeadLetteredMessagesTo
 
@@ -246,7 +246,7 @@ same namespace, by entity name -- centralize poison-message handling.
 Reference the target's queue_name or topic_name output, or pass a
 literal name. Access, not placement, like `forward_to`.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.status
 

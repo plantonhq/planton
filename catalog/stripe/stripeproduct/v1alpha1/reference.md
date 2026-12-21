@@ -240,7 +240,7 @@ active entitlements follow. An archived feature cannot be attached.
 
 - references: StripeEntitlementFeature (`status.outputs.id`)
 - rule: {"repeated":{"items":{"cel":[{"id":"spec.features.format","message":"a feature is an entitlement feature id (feat_...), or a reference to a StripeEntitlementFeature","expression":"!has(this.value) || this.value.startsWith('feat_')"}]}}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: StripeEntitlementFeature, name: <that resource's name>, fieldPath: status.outputs.id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: StripeEntitlementFeature, name: <that resource's name>, fieldPath: status.outputs.id}}
 
 ## Validation Rules
 

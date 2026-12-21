@@ -294,7 +294,7 @@ cluster, a Redshift cluster, an event bus), the pipe stands between
 its ends on a diagram, never inside one of them.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.sourceParameters
 
@@ -441,7 +441,7 @@ SNS topic ARN). Reference an AwsSqsQueue queue_arn output or pass
 a literal ARN.
 
 - references: AwsSqsQueue (`status.outputs.queue_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSqsQueue, name: <that resource's name>, fieldPath: status.outputs.queue_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSqsQueue, name: <that resource's name>, fieldPath: status.outputs.queue_arn}}
 
 ### spec.sourceParameters.dynamodb
 
@@ -519,7 +519,7 @@ SNS topic ARN). Reference an AwsSqsQueue queue_arn output or pass
 a literal ARN.
 
 - references: AwsSqsQueue (`status.outputs.queue_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSqsQueue, name: <that resource's name>, fieldPath: status.outputs.queue_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSqsQueue, name: <that resource's name>, fieldPath: status.outputs.queue_arn}}
 
 ### spec.sourceParameters.msk
 
@@ -721,7 +721,7 @@ verdict a Lambda function's VPC subnets carry.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
 - rule: {"repeated":{"minItems":"1","maxItems":"16"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.sourceParameters.selfManagedKafka.vpc.securityGroups
 
@@ -733,7 +733,7 @@ ids.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
 - rule: {"repeated":{"maxItems":"5"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.sourceParameters.activemq
 
@@ -833,7 +833,7 @@ batch before delivery. Unset skips enrichment. References here
 carry no default kind: state the kind explicitly in valueFrom.
 Access, not placement, like `source`.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.enrichmentParameters
 
@@ -891,7 +891,7 @@ here carry no default kind: state the kind explicitly in
 valueFrom. Access, not placement, like `source`.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.targetParameters
 
@@ -997,7 +997,7 @@ task_definition_arn output or pass a literal ARN.
 
 - references: AwsEcsTaskDefinition (`status.outputs.task_definition_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsEcsTaskDefinition, name: <that resource's name>, fieldPath: status.outputs.task_definition_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsEcsTaskDefinition, name: <that resource's name>, fieldPath: status.outputs.task_definition_arn}}
 
 ### spec.targetParameters.ecsTask.taskCount
 
@@ -1073,7 +1073,7 @@ the verdict an EventBridge rule's ECS target subnets already carry.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
 - rule: {"repeated":{"minItems":"1","maxItems":"16"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.targetParameters.ecsTask.networkConfiguration.securityGroups
 
@@ -1085,7 +1085,7 @@ outputs or pass literal sg-... ids.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
 - rule: {"repeated":{"maxItems":"5"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.targetParameters.ecsTask.networkConfiguration.assignPublicIp
 
@@ -1253,7 +1253,7 @@ The execution role override. Reference an AwsIamRole role_arn
 output or pass a literal ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.targetParameters.ecsTask.overrides.taskRoleArn
 
@@ -1263,7 +1263,7 @@ The task role override. Reference an AwsIamRole role_arn output or
 pass a literal ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.targetParameters.ecsTask.overrides.inferenceAcceleratorOverrides
 
@@ -1708,7 +1708,7 @@ Reference an AwsIamRole role_arn output or pass a literal ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.desiredState
 
@@ -1729,7 +1729,7 @@ uses AWS-owned keys). Reference an AwsKmsKey key_arn output or
 pass a literal key id/ARN/alias.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.logConfiguration
 
@@ -1772,7 +1772,7 @@ log_group_arn output or pass a literal ARN.
 
 - references: AwsCloudwatchLogGroup (`status.outputs.log_group_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_arn}}
 
 ### spec.logConfiguration.firehose
 
@@ -1789,7 +1789,7 @@ delivery_stream_arn output or pass a literal ARN.
 
 - references: AwsKinesisFirehose (`status.outputs.delivery_stream_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKinesisFirehose, name: <that resource's name>, fieldPath: status.outputs.delivery_stream_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKinesisFirehose, name: <that resource's name>, fieldPath: status.outputs.delivery_stream_arn}}
 
 ### spec.logConfiguration.s3
 
@@ -1806,7 +1806,7 @@ output or pass a literal bucket name.
 
 - references: AwsS3Bucket (`status.outputs.bucket_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.logConfiguration.s3.bucketOwner
 

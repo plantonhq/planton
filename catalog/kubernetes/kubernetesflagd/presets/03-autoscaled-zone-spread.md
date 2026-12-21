@@ -10,10 +10,10 @@ The production shape for heavy evaluation traffic: three to ten replicas autosca
 
 ## Key Configuration Choices
 
-- `hpa` owns the replica count between 3 and 10 at 70% CPU; `replicas` is ignored while it is enabled
-- `pdb.minAvailable: "2"` keeps two pods through voluntary disruptions
-- `scheduling.topologySpreadConstraints` spreads flagd's own pods across zones; its `labelSelector` names the labels the module stamps on every flagd pod (`app.kubernetes.io/name: flagd` and `app.kubernetes.io/instance: <metadata.name>`), so keep the instance label in sync with `metadata.name`
-- `resources` raises the defaults for the higher load
+- `availability.horizontalPodAutoscaling` owns the replica count between `availability.replicas` (3) and 10 at 70% CPU
+- `availability.podDisruptionBudget.minAvailable: 2` keeps two pods through voluntary disruptions
+- `pod.topologySpreadConstraints` spreads flagd's own pods across zones; its `labelSelector` names the labels the module stamps on every flagd pod (`app.kubernetes.io/name: flagd` and `app.kubernetes.io/instance: <metadata.name>`), so keep the instance label in sync with `metadata.name`
+- `container.resources` raises the defaults for the higher load
 
 ## Placeholders to Replace
 

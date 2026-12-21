@@ -61,7 +61,7 @@ CloudflareDnsZone resource.
 
 - references: CloudflareDnsZone (`status.outputs.zone_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}}
 
 ### spec.catchAll
 
@@ -110,7 +110,7 @@ Destination addresses to forward to (required when type is forward). Each is
 a verified destination email, or a reference to a CloudflareEmailRoutingAddress.
 
 - references: CloudflareEmailRoutingAddress (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareEmailRoutingAddress, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareEmailRoutingAddress, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.catchAll.actions[].worker
 
@@ -120,7 +120,7 @@ The Email Worker script to invoke (required when type is worker). A script
 name or a reference to a CloudflareWorker.
 
 - references: CloudflareWorker (`status.outputs.script_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}}
 
 ### spec.catchAll.name
 

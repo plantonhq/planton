@@ -81,7 +81,7 @@ at creation -- the group is anchored to its primary.
 
 - references: AzureMssqlServer (`status.outputs.server_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureMssqlServer, name: <that resource's name>, fieldPath: status.outputs.server_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureMssqlServer, name: <that resource's name>, fieldPath: status.outputs.server_id}}
 
 ### spec.partnerServers
 
@@ -105,7 +105,7 @@ diagram this reference is access, not placement.
 
 - references: AzureMssqlServer (`status.outputs.server_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureMssqlServer, name: <that resource's name>, fieldPath: status.outputs.server_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureMssqlServer, name: <that resource's name>, fieldPath: status.outputs.server_id}}
 
 ### spec.databaseIds
 
@@ -118,7 +118,7 @@ later), but a DR group with no databases protects nothing. Each entry
 defaults to referencing an AzureMssqlDatabase's database_id output.
 
 - references: AzureMssqlDatabase (`status.outputs.database_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureMssqlDatabase, name: <that resource's name>, fieldPath: status.outputs.database_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureMssqlDatabase, name: <that resource's name>, fieldPath: status.outputs.database_id}}
 
 ### spec.readWriteEndpointFailoverPolicy
 

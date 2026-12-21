@@ -90,7 +90,7 @@ If omitted, the provider's default project is used.
 Example: "my-prod-project-123"
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.addressName
 
@@ -156,7 +156,7 @@ The VPC network for internal address reservations with VPC_PEERING or
 IPSEC_INTERCONNECT purpose. Accepts a network name or full self-link URL.
 
 - references: GcpVpcNetwork (`status.outputs.network_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}}
 
 ### spec.subnetwork
 
@@ -166,7 +166,7 @@ The subnetwork for internal address reservations with GCE_ENDPOINT or
 DNS_RESOLVER purpose. Accepts a subnetwork name or full self-link URL.
 
 - references: GcpSubnetwork (`status.outputs.subnetwork_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}}
 
 ### spec.networkTier
 

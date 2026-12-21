@@ -213,7 +213,7 @@ or a reference to a GcpProject resource. If omitted, the provider's
 default project is used.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.displayName
 
@@ -889,7 +889,7 @@ reference to a GcpMonitoringNotificationChannel resource (its
 channel_name output is exactly this value).
 
 - references: GcpMonitoringNotificationChannel (`status.outputs.channel_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpMonitoringNotificationChannel, name: <that resource's name>, fieldPath: status.outputs.channel_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpMonitoringNotificationChannel, name: <that resource's name>, fieldPath: status.outputs.channel_name}}
 
 ### spec.alertStrategy
 
@@ -936,7 +936,7 @@ each a literal or a reference to a GcpMonitoringNotificationChannel.
 Every entry must also appear in the policy's notification_channels.
 
 - references: GcpMonitoringNotificationChannel (`status.outputs.channel_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpMonitoringNotificationChannel, name: <that resource's name>, fieldPath: status.outputs.channel_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpMonitoringNotificationChannel, name: <that resource's name>, fieldPath: status.outputs.channel_name}}
 
 ### spec.alertStrategy.notificationChannelStrategy[].renotifyInterval
 

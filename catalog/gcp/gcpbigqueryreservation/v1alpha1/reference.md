@@ -91,7 +91,7 @@ literal project ID or a GcpProject reference. If omitted, the
 provider's default project is used.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.location
 
@@ -183,7 +183,7 @@ reference (its name output) or a literal group name or full path. The
 group is in the reservation's admin project and location.
 
 - references: GcpBigQueryReservationGroup (`status.outputs.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBigQueryReservationGroup, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBigQueryReservationGroup, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.secondaryLocation
 
@@ -230,7 +230,7 @@ A project: a literal project ID or a GcpProject reference. The modules
 send projects/{id}.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.assignments[].assignee.folderId
 
@@ -242,7 +242,7 @@ the folders/ prefix.
 
 - references: GcpFolder (`status.outputs.folder_id`)
 - rule: A literal folder must be its numeric ID, without the folders/ prefix.
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpFolder, name: <that resource's name>, fieldPath: status.outputs.folder_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpFolder, name: <that resource's name>, fieldPath: status.outputs.folder_id}}
 
 ### spec.assignments[].assignee.organizationId
 

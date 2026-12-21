@@ -250,7 +250,7 @@ resource.
 
 - references: DigitalOceanSshKey (`status.outputs.ssh_key_id`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanSshKey, name: <that resource's name>, fieldPath: status.outputs.ssh_key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanSshKey, name: <that resource's name>, fieldPath: status.outputs.ssh_key_id}}
 
 ### spec.dropletTemplate.vpc
 
@@ -263,7 +263,7 @@ explicitly, because DigitalOcean reports it back on every read and an
 implicit value would otherwise re-plan on every apply.
 
 - references: DigitalOceanVpc (`status.outputs.vpc_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}}
 
 ### spec.dropletTemplate.projectId
 
@@ -274,7 +274,7 @@ UUID or a reference to a DigitalOceanProject resource. When unset,
 members land in the account's default project.
 
 - references: DigitalOceanProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.dropletTemplate.tags
 

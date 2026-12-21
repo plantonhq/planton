@@ -120,7 +120,7 @@ verdict every other reader of a room already carries.
 
 - references: AwsEksCluster (`status.outputs.cluster_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsEksCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsEksCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_arn}}
 
 ### spec.sourceEks.subnetIds
 
@@ -133,7 +133,7 @@ contract: "Number of subnets must be at least 2").
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
 - rule: {"repeated":{"minItems":"2"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.sourceEks.securityGroupIds
 
@@ -143,7 +143,7 @@ Security groups on the scraper's network interfaces. Unset lets
 AWS pick the cluster's security group.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.sourceVpc
 
@@ -163,7 +163,7 @@ least 2", live-verified on a single-subnet create).
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
 - rule: {"repeated":{"minItems":"2"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.sourceVpc.securityGroupIds
 
@@ -175,7 +175,7 @@ security_group_id outputs or pass literal IDs.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.ampWorkspaceArn
 
@@ -185,7 +185,7 @@ Deliver scraped metrics to an AMP workspace. Reference an
 AwsManagedPrometheus workspace_arn output or pass a literal ARN.
 
 - references: AwsManagedPrometheus (`status.outputs.workspace_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsManagedPrometheus, name: <that resource's name>, fieldPath: status.outputs.workspace_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsManagedPrometheus, name: <that resource's name>, fieldPath: status.outputs.workspace_arn}}
 
 ### spec.cloudwatchDatasetArn
 
@@ -194,7 +194,7 @@ AwsManagedPrometheus workspace_arn output or pass a literal ARN.
 Deliver scraped metrics to a CloudWatch dataset (CloudWatch's
 Prometheus-metrics ingestion) by dataset ARN.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.scrapeConfiguration
 
@@ -223,7 +223,7 @@ The role in the SCRAPED account. Reference an AwsIamRole role_arn
 output or pass a literal ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.roleConfiguration.targetRoleArn
 
@@ -232,7 +232,7 @@ output or pass a literal ARN.
 The role in the DESTINATION account.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.logging
 
@@ -252,7 +252,7 @@ natural output and never hand-craft the suffix.
 
 - references: AwsCloudwatchLogGroup (`status.outputs.log_group_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_arn}}
 
 ### spec.logging.components
 

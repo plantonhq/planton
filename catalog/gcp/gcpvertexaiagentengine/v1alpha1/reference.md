@@ -216,7 +216,7 @@ GcpProject reference. If omitted, the provider's default project is
 used.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.location
 
@@ -256,7 +256,7 @@ The key must be in the agent's location. Omit to use Google-managed
 encryption. Immutable: a different key replaces the agent.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.agent
 
@@ -308,7 +308,7 @@ reference (resolving to its email) or a literal email. Empty runs as
 the project's Vertex AI Reasoning Engine service agent.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.agent.containerSpec
 
@@ -553,7 +553,7 @@ Google's default pool.
 
 - references: GcpCloudBuildWorkerPool (`status.outputs.name`)
 - rule: worker_pool must be a full worker pool name: projects/{project}/locations/{location}/workerPools/{pool}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCloudBuildWorkerPool, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudBuildWorkerPool, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.agent.deploymentSpec
 
@@ -628,7 +628,7 @@ The agent's identity needs roles/secretmanager.secretAccessor on it.
 
 - references: GcpSecretManagerSecret (`status.outputs.secret_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_id}}
 
 ### spec.agent.deploymentSpec.secretEnv[].secretRef.version
 
@@ -739,7 +739,7 @@ there.
 
 - references: GcpProject (`status.outputs.project_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.agent.deploymentSpec.pscInterfaceConfig.dnsPeeringConfigs[].targetNetwork
 
@@ -751,7 +751,7 @@ or a literal.
 
 - references: GcpVpcNetwork (`status.outputs.network_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_name}}
 
 ### spec.agent.deploymentSpec.agentGatewayConfig
 

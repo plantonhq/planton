@@ -91,7 +91,7 @@ default project. The module enables binaryauthorization.googleapis.com
 and containeranalysis.googleapis.com there.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.attestorName
 
@@ -269,7 +269,7 @@ KMS. The key's purpose must be ASYMMETRIC_SIGN.
 
 - references: GcpKmsKey (`status.outputs.initial_version_name`)
 - rule: kms_key_version must be projects/*/locations/*/keyRings/*/cryptoKeys/*/cryptoKeyVersions/*
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.initial_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.initial_version_name}}
 
 ### spec.deletionPolicy
 

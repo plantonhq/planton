@@ -185,7 +185,7 @@ the region's default VPC; GLOBAL balancers take no VPC at all. Cannot
 be changed after creation.
 
 - references: DigitalOceanVpc (`status.outputs.vpc_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}}
 
 ### spec.forwardingRules
 
@@ -269,7 +269,7 @@ because certificate UUIDs rotate when Let's Encrypt auto-renews;
 the referenced kind's certificate_id output carries that stable name.
 
 - references: DigitalOceanCertificate (`status.outputs.certificate_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanCertificate, name: <that resource's name>, fieldPath: status.outputs.certificate_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanCertificate, name: <that resource's name>, fieldPath: status.outputs.certificate_id}}
 
 ### spec.healthCheck
 
@@ -364,7 +364,7 @@ or references to DigitalOceanDroplet resources. Mutually exclusive with
 droplet_tag.
 
 - references: DigitalOceanDroplet (`status.outputs.droplet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanDroplet, name: <that resource's name>, fieldPath: status.outputs.droplet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanDroplet, name: <that resource's name>, fieldPath: status.outputs.droplet_id}}
 
 ### spec.dropletTag
 
@@ -524,7 +524,7 @@ project_id output) or pass a literal project UUID. When unset, the
 account's default project is used.
 
 - references: DigitalOceanProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.subnetUuid
 
@@ -555,7 +555,7 @@ receive the routed traffic, as literal balancer UUIDs or references to
 DigitalOceanLoadBalancer resources.
 
 - references: DigitalOceanLoadBalancer (`status.outputs.load_balancer_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanLoadBalancer, name: <that resource's name>, fieldPath: status.outputs.load_balancer_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanLoadBalancer, name: <that resource's name>, fieldPath: status.outputs.load_balancer_id}}
 
 ### spec.firewall
 
@@ -619,7 +619,7 @@ certificate UUIDs rotate when Let's Encrypt auto-renews; the referenced
 kind's certificate_id output carries that stable name.
 
 - references: DigitalOceanCertificate (`status.outputs.certificate_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanCertificate, name: <that resource's name>, fieldPath: status.outputs.certificate_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanCertificate, name: <that resource's name>, fieldPath: status.outputs.certificate_id}}
 
 ### spec.glbSettings
 

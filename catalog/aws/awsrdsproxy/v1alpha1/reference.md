@@ -136,7 +136,7 @@ output or pass a literal ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.vpcSubnetIds
 
@@ -149,7 +149,7 @@ subnet-... ids.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
 - rule: {"repeated":{"minItems":"2"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.vpcSecurityGroupIds
 
@@ -161,7 +161,7 @@ VPC's default security group. Reference AwsSecurityGroup
 security_group_id outputs or pass literal sg-... ids.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.auth
 
@@ -185,7 +185,7 @@ ARN.
 
 - references: AwsSecretsManagerSecret (`status.outputs.secret_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}}
 
 ### spec.auth[].description
 
@@ -381,7 +381,7 @@ least two, different availability zones). Fixed for life.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
 - rule: {"repeated":{"minItems":"2"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.endpoints[].vpcSecurityGroupIds
 
@@ -391,7 +391,7 @@ The security groups on this endpoint's network interfaces. Empty
 inherits the VPC default.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.target
 
@@ -411,7 +411,7 @@ The RDS instance the proxy fronts. Reference an AwsRdsInstance
 instance_identifier output or pass a literal identifier.
 
 - references: AwsRdsInstance (`status.outputs.instance_identifier`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsRdsInstance, name: <that resource's name>, fieldPath: status.outputs.instance_identifier}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsRdsInstance, name: <that resource's name>, fieldPath: status.outputs.instance_identifier}}
 
 ### spec.target.dbClusterIdentifier
 
@@ -422,7 +422,7 @@ cluster's writer/reader topology). Reference an AwsRdsCluster
 cluster_identifier output or pass a literal identifier.
 
 - references: AwsRdsCluster (`status.outputs.cluster_identifier`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsRdsCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_identifier}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsRdsCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_identifier}}
 
 ## Validation Rules
 

@@ -61,8 +61,8 @@ locals {
     replicas = try(c.replicas, null) == null ? 1 : c.replicas
     pdb = { for pk, pv in {
       create         = try(c.pdb.enabled, null) == null ? true : c.pdb.enabled
-      minAvailable   = try(c.pdb.min_available, "") != "" ? c.pdb.min_available : null
-      maxUnavailable = try(c.pdb.max_unavailable, "") != "" ? c.pdb.max_unavailable : null
+      minAvailable   = try(c.pdb.min_available, "") != "" ? try(tonumber(c.pdb.min_available), c.pdb.min_available) : null
+      maxUnavailable = try(c.pdb.max_unavailable, "") != "" ? try(tonumber(c.pdb.max_unavailable), c.pdb.max_unavailable) : null
     } : pk => pv if pv != null }
     image = length({ for ik, iv in {
       repository  = try(c.image.repository, "") != "" ? c.image.repository : null

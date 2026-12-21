@@ -401,11 +401,14 @@ message KubernetesNetworkPolicyPort {
    * ("metrics") as declared on the target pods. Omit to match ALL ports for
    * the protocol.
    */
-  string port = 2 [(buf.validate.field).cel = {
-    id: "port.int_or_name"
-    message: "port must be a port number (\"5432\") or a named container port (\"metrics\" — a valid IANA service name)"
-    expression: "this == '' || this.matches('^[0-9]+$') || (this.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?$') && this.size() <= 15 && this.matches('.*[a-z].*'))"
-  }];
+  string port = 2 [
+    (dev.planton.shared.options.kubernetes_int_or_string) = true,
+    (buf.validate.field).cel = {
+      id: "port.int_or_name"
+      message: "port must be a port number (\"5432\") or a named container port (\"metrics\" — a valid IANA service name)"
+      expression: "this == '' || this.matches('^[0-9]+$') || (this.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?$') && this.size() <= 15 && this.matches('.*[a-z].*'))"
+    }
+  ];
 
   /**
    * The inclusive upper bound of a port RANGE starting at `port`. Requires

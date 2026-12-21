@@ -1958,7 +1958,7 @@ or pass a literal topic ARN. The topic's policy must allow
 budgets.amazonaws.com to publish or alerts silently never arrive.
 
 - references: AwsSnsTopic (`status.outputs.topic_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}}
 
 ### spec.actions
 
@@ -2023,7 +2023,7 @@ organizations:AttachPolicy, ssm:StartAutomationExecution, ...).
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.actions[].actionThreshold
 
@@ -2068,7 +2068,7 @@ output or pass a literal ARN).
 
 - references: AwsSnsTopic (`status.outputs.topic_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}}
 
 ### spec.actions[].subscribers[].subscriptionType
 
@@ -2096,7 +2096,7 @@ literal ARN (AWS-managed policies included).
 
 - references: AwsIamPolicy (`status.outputs.policy_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_arn}}
 
 ### spec.actions[].iamActionDefinition.groups
 
@@ -2107,7 +2107,7 @@ AwsIamGroup's group_name output or pass literal names.
 
 - references: AwsIamGroup (`status.outputs.group_name`)
 - rule: {"repeated":{"maxItems":"100"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamGroup, name: <that resource's name>, fieldPath: status.outputs.group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamGroup, name: <that resource's name>, fieldPath: status.outputs.group_name}}
 
 ### spec.actions[].iamActionDefinition.roles
 
@@ -2117,7 +2117,7 @@ Role names the policy attaches to (up to 100).
 
 - references: AwsIamRole (`status.outputs.role_name`)
 - rule: {"repeated":{"maxItems":"100"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_name}}
 
 ### spec.actions[].iamActionDefinition.users
 
@@ -2127,7 +2127,7 @@ User names the policy attaches to (up to 100).
 
 - references: AwsIamUser (`status.outputs.user_name`)
 - rule: {"repeated":{"maxItems":"100"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamUser, name: <that resource's name>, fieldPath: status.outputs.user_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamUser, name: <that resource's name>, fieldPath: status.outputs.user_name}}
 
 ### spec.actions[].scpActionDefinition
 
@@ -2144,7 +2144,7 @@ output or pass a literal policy ID ("p-...").
 
 - references: AwsOrganizationPolicy (`status.outputs.policy_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsOrganizationPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsOrganizationPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_id}}
 
 ### spec.actions[].scpActionDefinition.targetIds
 
@@ -2186,7 +2186,7 @@ AwsEc2Instance's instance_id output or pass literal IDs.
 
 - references: AwsEc2Instance (`status.outputs.instance_id`)
 - rule: {"repeated":{"minItems":"1","maxItems":"100"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsEc2Instance, name: <that resource's name>, fieldPath: status.outputs.instance_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsEc2Instance, name: <that resource's name>, fieldPath: status.outputs.instance_id}}
 
 ## Validation Rules
 

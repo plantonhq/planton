@@ -134,7 +134,7 @@ pointer routes submissions to. Fixed at creation.
 
 - references: AzureMachineLearningBatchEndpoint (`status.outputs.batch_endpoint_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureMachineLearningBatchEndpoint, name: <that resource's name>, fieldPath: status.outputs.batch_endpoint_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureMachineLearningBatchEndpoint, name: <that resource's name>, fieldPath: status.outputs.batch_endpoint_id}}
 
 ### spec.name
 
@@ -172,7 +172,7 @@ Code="UserError", "'Compute Id' must not be empty."
 carries its compute in the component's own settings instead.
 
 - references: AzureMachineLearningComputeCluster (`status.outputs.machine_learning_compute_cluster_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureMachineLearningComputeCluster, name: <that resource's name>, fieldPath: status.outputs.machine_learning_compute_cluster_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureMachineLearningComputeCluster, name: <that resource's name>, fieldPath: status.outputs.machine_learning_compute_cluster_id}}
 
 ### spec.resources
 

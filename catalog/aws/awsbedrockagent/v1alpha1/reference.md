@@ -221,7 +221,7 @@ agent.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.instruction
 
@@ -250,7 +250,7 @@ Customer-managed KMS key ARN for encrypting the agent's resources at
 rest. Without it, AWS uses a Bedrock-managed key.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.agentCollaboration
 
@@ -278,7 +278,7 @@ The guardrail to apply to every model input/output of this agent.
 
 - references: AwsBedrockGuardrail (`status.outputs.guardrail_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsBedrockGuardrail, name: <that resource's name>, fieldPath: status.outputs.guardrail_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsBedrockGuardrail, name: <that resource's name>, fieldPath: status.outputs.guardrail_id}}
 
 ### spec.guardrail.version
 
@@ -344,7 +344,7 @@ Lambda that parses the raw model output for every step whose
 its parser.
 
 - references: AwsLambda (`status.outputs.function_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.promptOverride.promptConfigurations
 
@@ -505,7 +505,7 @@ Where custom operations execute.
 Lambda function that fulfills the group's operations.
 
 - references: AwsLambda (`status.outputs.function_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.actionGroups[].executor.returnControl
 
@@ -544,7 +544,7 @@ Bucket holding the schema object.
 
 - references: AwsS3Bucket (`status.outputs.bucket_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.actionGroups[].apiSchema.s3.objectKey
 
@@ -678,7 +678,7 @@ Provisioned-throughput capacity the alias serves traffic through
 (reserved model units bought for this agent's model).
 
 - references: AwsBedrockProvisionedThroughput (`status.outputs.provisioned_model_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsBedrockProvisionedThroughput, name: <that resource's name>, fieldPath: status.outputs.provisioned_model_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsBedrockProvisionedThroughput, name: <that resource's name>, fieldPath: status.outputs.provisioned_model_arn}}
 
 ### spec.collaborators
 
@@ -719,7 +719,7 @@ valueFrom: {kind: AwsBedrockAgent, name: <agent>,
 fieldPath: "status.outputs.alias_arns.<alias-name>"}.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.collaborators[].relayConversationHistory
 
@@ -754,7 +754,7 @@ The knowledge base to associate.
 
 - references: AwsBedrockKnowledgeBase (`status.outputs.knowledge_base_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsBedrockKnowledgeBase, name: <that resource's name>, fieldPath: status.outputs.knowledge_base_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsBedrockKnowledgeBase, name: <that resource's name>, fieldPath: status.outputs.knowledge_base_id}}
 
 ### spec.knowledgeBaseAssociations[].description
 

@@ -152,6 +152,7 @@ Fields on other kinds that can point at this resource:
 | KubernetesCronJob | `spec.jobTemplate.pod.priorityClassName` | `status.outputs.priority_class_name` |
 | KubernetesDaemonSet | `spec.pod.priorityClassName` | `status.outputs.priority_class_name` |
 | KubernetesDeployment | `spec.pod.priorityClassName` | `status.outputs.priority_class_name` |
+| KubernetesFlagd | `spec.pod.priorityClassName` | `status.outputs.priority_class_name` |
 | KubernetesJob | `spec.pod.priorityClassName` | `status.outputs.priority_class_name` |
 | KubernetesMongodb | `spec.replsets[].priorityClassName` | `status.outputs.priority_class_name` |
 | KubernetesMongodb | `spec.replsets[].arbiter.priorityClassName` | `status.outputs.priority_class_name` |

@@ -10,8 +10,9 @@ spec:
   namespace:
     value: e2e-flagd
   createNamespace: false
-  pdb:
-    enabled: true
+  availability:
+    podDisruptionBudget:
+      enabled: true
   sources:
     - configMap:
         configMapName:

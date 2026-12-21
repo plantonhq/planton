@@ -103,7 +103,7 @@ project deploys into this hub's resource group.
 
 - references: AzureAiFoundry (`status.outputs.ai_foundry_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureAiFoundry, name: <that resource's name>, fieldPath: status.outputs.ai_foundry_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureAiFoundry, name: <that resource's name>, fieldPath: status.outputs.ai_foundry_id}}
 
 ### spec.identity
 
@@ -140,7 +140,7 @@ For USER_ASSIGNED / SYSTEM_AND_USER_ASSIGNED: the user-assigned
 identities attached to the project, by ARM ID.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.primaryUserAssignedIdentity
 
@@ -152,7 +152,7 @@ Only legal alongside the identity block (the provider's own
 pairing, front-loaded below).
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.highBusinessImpactEnabled
 

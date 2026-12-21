@@ -169,7 +169,7 @@ vault below.
 
 - references: AwsBackupVault (`status.outputs.vault_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsBackupVault, name: <that resource's name>, fieldPath: status.outputs.vault_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsBackupVault, name: <that resource's name>, fieldPath: status.outputs.vault_name}}
 
 ### spec.rules[].schedule
 
@@ -231,7 +231,7 @@ air-gapped vault (the ransomware-recovery posture). The rule
 still needs its standard target_vault_name.
 
 - references: AwsBackupVault (`status.outputs.vault_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsBackupVault, name: <that resource's name>, fieldPath: status.outputs.vault_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsBackupVault, name: <that resource's name>, fieldPath: status.outputs.vault_arn}}
 
 ### spec.rules[].lifecycle
 
@@ -285,7 +285,7 @@ The destination vault's ARN.
 
 - references: AwsBackupVault (`status.outputs.vault_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsBackupVault, name: <that resource's name>, fieldPath: status.outputs.vault_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsBackupVault, name: <that resource's name>, fieldPath: status.outputs.vault_arn}}
 
 ### spec.rules[].copyActions[].lifecycle
 
@@ -405,7 +405,7 @@ IAM role GuardDuty assumes to scan the recovery points.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.selections
 
@@ -436,7 +436,7 @@ usual grant).
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.selections[].resources
 

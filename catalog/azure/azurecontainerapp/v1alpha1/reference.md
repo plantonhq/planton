@@ -409,7 +409,7 @@ Can be a literal string or a reference to an AzureResourceGroup output.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.containerAppName
 
@@ -438,7 +438,7 @@ The environment provides networking, logging, and compute capacity.
 
 - references: AzureContainerAppEnvironment (`status.outputs.environment_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureContainerAppEnvironment, name: <that resource's name>, fieldPath: status.outputs.environment_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureContainerAppEnvironment, name: <that resource's name>, fieldPath: status.outputs.environment_id}}
 
 ### spec.revisionMode
 
@@ -620,7 +620,7 @@ app's identity block.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.containers[].command
 
@@ -1174,7 +1174,7 @@ app's identity block.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.initContainers[].command
 
@@ -1260,7 +1260,7 @@ omitted otherwise. Can be a literal name or a reference to an
 AzureContainerAppEnvironmentStorage output.
 
 - references: AzureContainerAppEnvironmentStorage (`status.outputs.storage_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureContainerAppEnvironmentStorage, name: <that resource's name>, fieldPath: status.outputs.storage_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureContainerAppEnvironmentStorage, name: <that resource's name>, fieldPath: status.outputs.storage_name}}
 
 ### spec.volumes[].mountOptions
 
@@ -1593,7 +1593,7 @@ Receiver for queue depth) and leave the connection secret out of the
 app entirely.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.secrets
 
@@ -1655,7 +1655,7 @@ Value is either:
   AzureUserAssignedIdentity's identity_id output
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.registries
 
@@ -1680,7 +1680,7 @@ such as "ghcr.io" or "docker.io".
 
 - references: AzureContainerRegistry (`status.outputs.login_server`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureContainerRegistry, name: <that resource's name>, fieldPath: status.outputs.login_server}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureContainerRegistry, name: <that resource's name>, fieldPath: status.outputs.login_server}}
 
 ### spec.registries[].username
 
@@ -1708,7 +1708,7 @@ pulls the app's first revision (a system-assigned one exists only once
 the app does) and needs AcrPull on the registry.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.ingress
 
@@ -2022,7 +2022,7 @@ meaningful when) type includes USER_ASSIGNED. Each entry references
 an AzureUserAssignedIdentity's ARM id.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.tags
 

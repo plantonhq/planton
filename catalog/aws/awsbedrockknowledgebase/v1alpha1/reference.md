@@ -315,7 +315,7 @@ store). The role must trust bedrock.amazonaws.com.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.vector
 
@@ -453,7 +453,7 @@ Customer-managed KMS key for encrypting the managed store. Without
 it, AWS uses a service-managed key.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.kendra
 
@@ -491,7 +491,7 @@ The Redshift cluster that runs generated queries.
 
 - references: AwsRedshiftCluster (`status.outputs.cluster_identifier`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsRedshiftCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_identifier}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsRedshiftCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_identifier}}
 
 ### spec.sql.provisioned.auth
 
@@ -525,7 +525,7 @@ Secrets Manager secret holding username/password for the
 USERNAME_PASSWORD type.
 
 - references: AwsSecretsManagerSecret (`status.outputs.secret_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}}
 
 ### spec.sql.serverless
 
@@ -541,7 +541,7 @@ The Redshift Serverless workgroup that runs generated queries.
 
 - references: AwsRedshiftServerlessWorkgroup (`status.outputs.arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsRedshiftServerlessWorkgroup, name: <that resource's name>, fieldPath: status.outputs.arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsRedshiftServerlessWorkgroup, name: <that resource's name>, fieldPath: status.outputs.arn}}
 
 ### spec.sql.serverless.auth
 
@@ -568,7 +568,7 @@ Secrets Manager secret holding username/password for the
 USERNAME_PASSWORD type.
 
 - references: AwsSecretsManagerSecret (`status.outputs.secret_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}}
 
 ### spec.sql.warehouse
 
@@ -736,7 +736,7 @@ The VECTORSEARCH-type collection.
 
 - references: AwsOpenSearchServerlessCollection (`status.outputs.collection_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsOpenSearchServerlessCollection, name: <that resource's name>, fieldPath: status.outputs.collection_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsOpenSearchServerlessCollection, name: <that resource's name>, fieldPath: status.outputs.collection_arn}}
 
 ### spec.storage.opensearchServerless.vectorIndexName
 
@@ -792,7 +792,7 @@ The OpenSearch domain.
 
 - references: AwsOpenSearchDomain (`status.outputs.domain_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsOpenSearchDomain, name: <that resource's name>, fieldPath: status.outputs.domain_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsOpenSearchDomain, name: <that resource's name>, fieldPath: status.outputs.domain_arn}}
 
 ### spec.storage.opensearchManaged.domainEndpoint
 
@@ -875,7 +875,7 @@ AwsS3VectorBucket's vector_bucket_arn output (the default wiring) or
 pass a literal ARN.
 
 - references: AwsS3VectorBucket (`status.outputs.vector_bucket_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3VectorBucket, name: <that resource's name>, fieldPath: status.outputs.vector_bucket_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3VectorBucket, name: <that resource's name>, fieldPath: status.outputs.vector_bucket_arn}}
 
 ### spec.storage.rds
 
@@ -891,7 +891,7 @@ The Aurora cluster.
 
 - references: AwsRdsCluster (`status.outputs.arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsRdsCluster, name: <that resource's name>, fieldPath: status.outputs.arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsRdsCluster, name: <that resource's name>, fieldPath: status.outputs.arn}}
 
 ### spec.storage.rds.credentialsSecretArn
 
@@ -901,7 +901,7 @@ Secrets Manager secret with the database credentials.
 
 - references: AwsSecretsManagerSecret (`status.outputs.secret_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}}
 
 ### spec.storage.rds.databaseName
 
@@ -987,7 +987,7 @@ Secrets Manager secret with the Pinecone API key.
 
 - references: AwsSecretsManagerSecret (`status.outputs.secret_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}}
 
 ### spec.storage.pinecone.namespace
 
@@ -1078,7 +1078,7 @@ Secrets Manager secret with the Atlas credentials.
 
 - references: AwsSecretsManagerSecret (`status.outputs.secret_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}}
 
 ### spec.storage.mongodbAtlas.fieldMapping
 
@@ -1180,7 +1180,7 @@ Secrets Manager secret with the Redis credentials.
 
 - references: AwsSecretsManagerSecret (`status.outputs.secret_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}}
 
 ### spec.storage.redisEnterpriseCloud.fieldMapping
 
@@ -1252,7 +1252,7 @@ AWS default (DELETE).
 Customer-managed KMS key for encrypting transient ingestion data.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.dataSources[].s3
 
@@ -1268,7 +1268,7 @@ The bucket to ingest from.
 
 - references: AwsS3Bucket (`status.outputs.bucket_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_arn}}
 
 ### spec.dataSources[].s3.inclusionPrefix
 
@@ -1384,7 +1384,7 @@ on auth_type - see the AWS connector documentation).
 
 - references: AwsSecretsManagerSecret (`status.outputs.secret_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}}
 
 ### spec.dataSources[].confluence.filters
 
@@ -1439,7 +1439,7 @@ Secrets Manager secret with the Salesforce connected-app credentials.
 
 - references: AwsSecretsManagerSecret (`status.outputs.secret_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}}
 
 ### spec.dataSources[].salesforce.filters
 
@@ -1519,7 +1519,7 @@ Secrets Manager secret with the Azure app credentials.
 
 - references: AwsSecretsManagerSecret (`status.outputs.secret_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}}
 
 ### spec.dataSources[].sharepoint.filters
 
@@ -1796,7 +1796,7 @@ only step AWS defines; the modules send the constant).
 
 - references: AwsLambda (`status.outputs.function_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ## Validation Rules
 

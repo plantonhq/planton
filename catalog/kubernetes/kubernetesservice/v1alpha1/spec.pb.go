@@ -1073,15 +1073,15 @@ const file_catalog_kubernetes_kubernetesservice_v1alpha1_spec_proto_rawDesc = ""
 	"\x11_session_affinityB#\n" +
 	"!_session_affinity_timeout_secondsB$\n" +
 	"\"_allocate_load_balancer_node_portsB\x13\n" +
-	"\x11_ip_family_policy\"\x98\v\n" +
+	"\x11_ip_family_policy\"\x9c\v\n" +
 	"\x15KubernetesServicePort\x12\xcc\x02\n" +
 	"\x04name\x18\x01 \x01(\tB\xb7\x02\xbaH\xb3\x02\xba\x01\xaf\x02\n" +
 	"\x17port_name.iana_svc_name\x12\xa0\x01Port name must be a valid IANA service name: lowercase alphanumeric and hyphens, at most 15 characters, containing at least one letter (e.g. \"http\", \"grpc-web\")\x1aqthis == '' || (this.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?$') && this.size() <= 15 && this.matches('.*[a-z].*'))R\x04name\x12\x94\x01\n" +
 	"\bprotocol\x18\x02 \x01(\x0e2b.dev.planton.kubernetes.kubernetesservice.v1alpha1.KubernetesServicePort.KubernetesServiceProtocolB\x0f\xbaH\x05\x82\x01\x02\x10\x01\x8a\xa6\x1d\x03TCPH\x00R\bprotocol\x88\x01\x01\x12+\n" +
 	"\fapp_protocol\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\xbc\x02R\vappProtocol\x12\x1f\n" +
-	"\x04port\x18\x04 \x01(\x05B\v\xbaH\b\x1a\x06\x18\xff\xff\x03(\x01R\x04port\x12\xc0\x02\n" +
-	"\vtarget_port\x18\x05 \x01(\tB\x9e\x02\xbaH\x9a\x02\xba\x01\x96\x02\n" +
-	"\x17target_port.int_or_name\x12ktarget_port must be a port number (\"8080\") or a named container port (\"http\" — a valid IANA service name)\x1a\x8d\x01this == '' || this.matches('^[0-9]+$') || (this.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?$') && this.size() <= 15 && this.matches('.*[a-z].*'))R\n" +
+	"\x04port\x18\x04 \x01(\x05B\v\xbaH\b\x1a\x06\x18\xff\xff\x03(\x01R\x04port\x12\xc4\x02\n" +
+	"\vtarget_port\x18\x05 \x01(\tB\xa2\x02\xbaH\x9a\x02\xba\x01\x96\x02\n" +
+	"\x17target_port.int_or_name\x12ktarget_port must be a port number (\"8080\") or a named container port (\"http\" — a valid IANA service name)\x1a\x8d\x01this == '' || this.matches('^[0-9]+$') || (this.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?$') && this.size() <= 15 && this.matches('.*[a-z].*'))\xe0\xa6\x1d\x01R\n" +
 	"targetPort\x12\xb7\x01\n" +
 	"\tnode_port\x18\x06 \x01(\x05B\x99\x01\xbaH\x95\x01\xba\x01\x91\x01\n" +
 	"\x15node_port.valid_range\x12Inode_port must be 0 (auto-allocate) or in the node-port range 30000-32767\x1a-this == 0 || (this >= 30000 && this <= 32767)R\bnodePort\"d\n" +

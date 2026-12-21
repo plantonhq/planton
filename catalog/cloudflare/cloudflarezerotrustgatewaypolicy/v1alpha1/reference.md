@@ -586,7 +586,7 @@ network UUID, or a reference to a CloudflareZeroTrustTunnelVirtualNetwork.
 Omit to use the account's default virtual network.
 
 - references: CloudflareZeroTrustTunnelVirtualNetwork (`status.outputs.virtual_network_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareZeroTrustTunnelVirtualNetwork, name: <that resource's name>, fieldPath: status.outputs.virtual_network_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareZeroTrustTunnelVirtualNetwork, name: <that resource's name>, fieldPath: status.outputs.virtual_network_id}}
 
 ### spec.ruleSettings.dnsResolvers.ipv6
 
@@ -628,7 +628,7 @@ network UUID, or a reference to a CloudflareZeroTrustTunnelVirtualNetwork.
 Omit to use the account's default virtual network.
 
 - references: CloudflareZeroTrustTunnelVirtualNetwork (`status.outputs.virtual_network_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareZeroTrustTunnelVirtualNetwork, name: <that resource's name>, fieldPath: status.outputs.virtual_network_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareZeroTrustTunnelVirtualNetwork, name: <that resource's name>, fieldPath: status.outputs.virtual_network_id}}
 
 ### spec.ruleSettings.egress
 
@@ -901,7 +901,7 @@ Worker does not disable the policy: update or delete forward policies
 before deleting their Worker.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ## Validation Rules
 

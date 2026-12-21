@@ -488,7 +488,7 @@ The secret value. Provide a managed-secret reference; the platform resolves
 it just-in-time at deploy and never stores plaintext.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.deploymentConfigs.preview.kvNamespaces
 
@@ -512,7 +512,7 @@ The KV namespace ID, or a reference to a CloudflareKvNamespace resource.
 
 - references: CloudflareKvNamespace (`status.outputs.namespace_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareKvNamespace, name: <that resource's name>, fieldPath: status.outputs.namespace_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareKvNamespace, name: <that resource's name>, fieldPath: status.outputs.namespace_id}}
 
 ### spec.deploymentConfigs.preview.d1Databases
 
@@ -536,7 +536,7 @@ The D1 database ID, or a reference to a CloudflareD1Database resource.
 
 - references: CloudflareD1Database (`status.outputs.database_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareD1Database, name: <that resource's name>, fieldPath: status.outputs.database_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareD1Database, name: <that resource's name>, fieldPath: status.outputs.database_id}}
 
 ### spec.deploymentConfigs.preview.r2Buckets
 
@@ -560,7 +560,7 @@ The R2 bucket name, or a reference to a CloudflareR2Bucket resource.
 
 - references: CloudflareR2Bucket (`status.outputs.bucket_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.deploymentConfigs.preview.r2Buckets[].jurisdiction
 
@@ -595,7 +595,7 @@ The Cloudflare Queue name, or a reference to a CloudflareQueue resource.
 
 - references: CloudflareQueue (`status.outputs.queue_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareQueue, name: <that resource's name>, fieldPath: status.outputs.queue_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareQueue, name: <that resource's name>, fieldPath: status.outputs.queue_name}}
 
 ### spec.deploymentConfigs.preview.hyperdriveBindings
 
@@ -619,7 +619,7 @@ The Hyperdrive config ID, or a reference to a CloudflareHyperdriveConfig resourc
 
 - references: CloudflareHyperdriveConfig (`status.outputs.hyperdrive_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareHyperdriveConfig, name: <that resource's name>, fieldPath: status.outputs.hyperdrive_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareHyperdriveConfig, name: <that resource's name>, fieldPath: status.outputs.hyperdrive_id}}
 
 ### spec.deploymentConfigs.preview.services
 
@@ -643,7 +643,7 @@ The target Worker's script name, or a reference to a CloudflareWorker resource.
 
 - references: CloudflareWorker (`status.outputs.script_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}}
 
 ### spec.deploymentConfigs.preview.services[].entrypoint
 
@@ -893,7 +893,7 @@ The secret value. Provide a managed-secret reference; the platform resolves
 it just-in-time at deploy and never stores plaintext.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.deploymentConfigs.production.kvNamespaces
 
@@ -917,7 +917,7 @@ The KV namespace ID, or a reference to a CloudflareKvNamespace resource.
 
 - references: CloudflareKvNamespace (`status.outputs.namespace_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareKvNamespace, name: <that resource's name>, fieldPath: status.outputs.namespace_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareKvNamespace, name: <that resource's name>, fieldPath: status.outputs.namespace_id}}
 
 ### spec.deploymentConfigs.production.d1Databases
 
@@ -941,7 +941,7 @@ The D1 database ID, or a reference to a CloudflareD1Database resource.
 
 - references: CloudflareD1Database (`status.outputs.database_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareD1Database, name: <that resource's name>, fieldPath: status.outputs.database_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareD1Database, name: <that resource's name>, fieldPath: status.outputs.database_id}}
 
 ### spec.deploymentConfigs.production.r2Buckets
 
@@ -965,7 +965,7 @@ The R2 bucket name, or a reference to a CloudflareR2Bucket resource.
 
 - references: CloudflareR2Bucket (`status.outputs.bucket_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.deploymentConfigs.production.r2Buckets[].jurisdiction
 
@@ -1000,7 +1000,7 @@ The Cloudflare Queue name, or a reference to a CloudflareQueue resource.
 
 - references: CloudflareQueue (`status.outputs.queue_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareQueue, name: <that resource's name>, fieldPath: status.outputs.queue_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareQueue, name: <that resource's name>, fieldPath: status.outputs.queue_name}}
 
 ### spec.deploymentConfigs.production.hyperdriveBindings
 
@@ -1024,7 +1024,7 @@ The Hyperdrive config ID, or a reference to a CloudflareHyperdriveConfig resourc
 
 - references: CloudflareHyperdriveConfig (`status.outputs.hyperdrive_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareHyperdriveConfig, name: <that resource's name>, fieldPath: status.outputs.hyperdrive_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareHyperdriveConfig, name: <that resource's name>, fieldPath: status.outputs.hyperdrive_id}}
 
 ### spec.deploymentConfigs.production.services
 
@@ -1048,7 +1048,7 @@ The target Worker's script name, or a reference to a CloudflareWorker resource.
 
 - references: CloudflareWorker (`status.outputs.script_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}}
 
 ### spec.deploymentConfigs.production.services[].entrypoint
 

@@ -110,7 +110,7 @@ The destination S3 bucket (by name).
 
 - references: AwsS3Bucket (`status.outputs.bucket_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.deliveryChannel.s3KeyPrefix
 
@@ -157,7 +157,7 @@ this is a many-to-many edge, which is why report plans are their
 own kind rather than a framework field.
 
 - references: AwsBackupFramework (`status.outputs.framework_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsBackupFramework, name: <that resource's name>, fieldPath: status.outputs.framework_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsBackupFramework, name: <that resource's name>, fieldPath: status.outputs.framework_arn}}
 
 ### spec.reportSetting.numberOfFrameworks
 

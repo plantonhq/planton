@@ -116,7 +116,7 @@ the same region as the endpoint. Immutable after creation.
 
 - references: GcpVertexAiIndex (`status.outputs.index_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVertexAiIndex, name: <that resource's name>, fieldPath: status.outputs.index_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVertexAiIndex, name: <that resource's name>, fieldPath: status.outputs.index_id}}
 
 ### spec.indexEndpoint
 
@@ -130,7 +130,7 @@ creation.
 
 - references: GcpVertexAiIndexEndpoint (`status.outputs.index_endpoint_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVertexAiIndexEndpoint, name: <that resource's name>, fieldPath: status.outputs.index_endpoint_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVertexAiIndexEndpoint, name: <that resource's name>, fieldPath: status.outputs.index_endpoint_id}}
 
 ### spec.displayName
 
@@ -239,7 +239,7 @@ index may deploy to any range under the network. Only meaningful on
 a VPC-peered endpoint. Immutable after creation.
 
 - references: GcpGlobalAddress (`status.outputs.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGlobalAddress, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGlobalAddress, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.authConfig
 
@@ -257,7 +257,7 @@ Service accounts whose signed JWTs are accepted, each in the form
 service-account-name@project-id.iam.gserviceaccount.com. Immutable.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.authConfig.audiences
 

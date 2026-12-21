@@ -179,7 +179,7 @@ to another AwsSqsQueue resource. Both queues must be the same type
 
 - references: AwsSqsQueue (`status.outputs.queue_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSqsQueue, name: <that resource's name>, fieldPath: status.outputs.queue_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSqsQueue, name: <that resource's name>, fieldPath: status.outputs.queue_arn}}
 
 ### spec.deadLetterConfig.maxReceiveCount
 
@@ -201,7 +201,7 @@ reference to an AwsKmsKey resource. Mutually exclusive with
 `sqs_managed_sse_enabled`.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.kmsDataKeyReusePeriodSeconds
 
@@ -280,7 +280,7 @@ is "byQueue". AWS caps the list at 10 source queues; to allow more than
 
 - references: AwsSqsQueue (`status.outputs.queue_arn`)
 - rule: {"repeated":{"maxItems":"10"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSqsQueue, name: <that resource's name>, fieldPath: status.outputs.queue_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSqsQueue, name: <that resource's name>, fieldPath: status.outputs.queue_arn}}
 
 ## Validation Rules
 

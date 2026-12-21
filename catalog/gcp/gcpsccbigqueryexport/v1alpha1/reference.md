@@ -73,7 +73,7 @@ Whose findings are exported. Omit for the provider's default project.
 A project: a literal project ID or a GcpProject reference.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.scope.folderId
 
@@ -83,7 +83,7 @@ A folder: the folder's numeric ID -- a literal or a GcpFolder
 reference. Covers every project beneath it.
 
 - references: GcpFolder (`status.outputs.folder_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpFolder, name: <that resource's name>, fieldPath: status.outputs.folder_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpFolder, name: <that resource's name>, fieldPath: status.outputs.folder_id}}
 
 ### spec.scope.organizationId
 
@@ -118,7 +118,7 @@ export without a dataset writes nothing.
 - references: GcpBigQueryDataset (`status.outputs.self_link`)
 - rule: dataset must be projects/{project}/datasets/{dataset} or a BigQuery dataset self link
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBigQueryDataset, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBigQueryDataset, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.filter
 

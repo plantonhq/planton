@@ -455,7 +455,7 @@ lands in the account's default project. Create-only: the provider marks
 project_id ForceNew, so changing it destroys and recreates the app.
 
 - references: DigitalOceanProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.appName
 

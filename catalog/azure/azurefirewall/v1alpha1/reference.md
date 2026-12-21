@@ -127,7 +127,7 @@ output.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.name
 
@@ -208,7 +208,7 @@ carry no other workloads. Fixed at creation (changing it replaces
 the firewall).
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.ipConfigurations[].publicIpAddressId
 
@@ -221,7 +221,7 @@ only when a management_ip_configuration provides the management
 path; required on every additional configuration.
 
 - references: AzurePublicIp (`status.outputs.public_ip_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzurePublicIp, name: <that resource's name>, fieldPath: status.outputs.public_ip_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzurePublicIp, name: <that resource's name>, fieldPath: status.outputs.public_ip_id}}
 
 ### spec.managementIpConfiguration
 
@@ -253,7 +253,7 @@ creation.
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.managementIpConfiguration.publicIpAddressId
 
@@ -264,7 +264,7 @@ AzurePublicIp's ARM id (Standard SKU, static).
 
 - references: AzurePublicIp (`status.outputs.public_ip_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzurePublicIp, name: <that resource's name>, fieldPath: status.outputs.public_ip_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzurePublicIp, name: <that resource's name>, fieldPath: status.outputs.public_ip_id}}
 
 ### spec.firewallPolicyId
 
@@ -275,7 +275,7 @@ AzureFirewallPolicy's ARM id. The policy carries rules, threat
 intelligence, TLS inspection, and IDPS; its tier must match sku_tier.
 
 - references: AzureFirewallPolicy (`status.outputs.firewall_policy_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureFirewallPolicy, name: <that resource's name>, fieldPath: status.outputs.firewall_policy_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureFirewallPolicy, name: <that resource's name>, fieldPath: status.outputs.firewall_policy_id}}
 
 ### spec.threatIntelMode
 
@@ -345,7 +345,7 @@ Virtual WAN kind yet, so supply the id as a literal or an explicit
 kind/fieldPath reference.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.virtualHub.publicIpCount
 

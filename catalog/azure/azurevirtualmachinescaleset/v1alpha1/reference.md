@@ -352,7 +352,7 @@ name output.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.name
 
@@ -523,7 +523,7 @@ disable_password_authentication is explicitly false; SSH keys are
 the production path. Can be a literal or a reference to a secret
 (e.g. a Config Manager entry). Fixed at creation.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.osProfile.linux.disablePasswordAuthentication
 
@@ -586,7 +586,7 @@ The admin account's password (8-123 characters, 3 of 4 complexity
 classes -- ARM enforces). Can be a literal or a reference to a
 secret (e.g. a Config Manager entry). Fixed at creation.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.osProfile.windows.patchMode
 
@@ -810,7 +810,7 @@ to an AzureDiskEncryptionSet's output. Conflicts with
 secure_vm_disk_encryption_set_id.
 
 - references: AzureDiskEncryptionSet (`status.outputs.disk_encryption_set_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDiskEncryptionSet, name: <that resource's name>, fieldPath: status.outputs.disk_encryption_set_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDiskEncryptionSet, name: <that resource's name>, fieldPath: status.outputs.disk_encryption_set_id}}
 
 ### spec.osDisk.secureVmDiskEncryptionSetId
 
@@ -823,7 +823,7 @@ an AzureDiskEncryptionSet's output. Requires security_encryption_type;
 conflicts with disk_encryption_set_id. Fixed at creation.
 
 - references: AzureDiskEncryptionSet (`status.outputs.disk_encryption_set_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDiskEncryptionSet, name: <that resource's name>, fieldPath: status.outputs.disk_encryption_set_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDiskEncryptionSet, name: <that resource's name>, fieldPath: status.outputs.disk_encryption_set_id}}
 
 ### spec.osDisk.securityEncryptionType
 
@@ -950,7 +950,7 @@ encryption set by ARM ID, or a reference to an AzureDiskEncryptionSet's
 output.
 
 - references: AzureDiskEncryptionSet (`status.outputs.disk_encryption_set_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDiskEncryptionSet, name: <that resource's name>, fieldPath: status.outputs.disk_encryption_set_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDiskEncryptionSet, name: <that resource's name>, fieldPath: status.outputs.disk_encryption_set_id}}
 
 ### spec.dataDisks[].ultraSsdDiskIopsReadWrite
 
@@ -1079,7 +1079,7 @@ The subnet instances' private addresses live in, by ARM ID.
 Required for IPv4 configurations (ARM's contract).
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.networkInterfaces[].ipConfigurations[].version
 
@@ -1103,7 +1103,7 @@ Reference a pool through the load balancer's name-keyed map output,
 e.g. valueFrom fieldPath "status.outputs.backend_pool_ids.web".
 
 - references: AzureLoadBalancer (`status.outputs.backend_pool_ids`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureLoadBalancer, name: <that resource's name>, fieldPath: status.outputs.backend_pool_ids}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureLoadBalancer, name: <that resource's name>, fieldPath: status.outputs.backend_pool_ids}}
 
 ### spec.networkInterfaces[].ipConfigurations[].loadBalancerInboundNatRuleIds
 
@@ -1115,7 +1115,7 @@ balancer's name-keyed map output, e.g. valueFrom fieldPath
 "status.outputs.nat_rule_ids.per-instance-ssh".
 
 - references: AzureLoadBalancer (`status.outputs.nat_rule_ids`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureLoadBalancer, name: <that resource's name>, fieldPath: status.outputs.nat_rule_ids}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureLoadBalancer, name: <that resource's name>, fieldPath: status.outputs.nat_rule_ids}}
 
 ### spec.networkInterfaces[].ipConfigurations[].applicationGatewayBackendAddressPoolIds
 
@@ -1126,7 +1126,7 @@ ID. Reference a pool through the gateway's name-keyed map output,
 e.g. valueFrom fieldPath "status.outputs.backend_address_pool_ids.web".
 
 - references: AzureApplicationGateway (`status.outputs.backend_address_pool_ids`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureApplicationGateway, name: <that resource's name>, fieldPath: status.outputs.backend_address_pool_ids}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureApplicationGateway, name: <that resource's name>, fieldPath: status.outputs.backend_address_pool_ids}}
 
 ### spec.networkInterfaces[].ipConfigurations[].applicationSecurityGroupIds
 
@@ -1139,7 +1139,7 @@ AzureApplicationSecurityGroup's output.
 
 - references: AzureApplicationSecurityGroup (`status.outputs.application_security_group_id`)
 - rule: {"repeated":{"maxItems":"20"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureApplicationSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.application_security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureApplicationSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.application_security_group_id}}
 
 ### spec.networkInterfaces[].ipConfigurations[].publicIpAddress
 
@@ -1195,7 +1195,7 @@ ID -- the fleet egresses/ingresses from a known CIDR partners can
 allowlist. Fixed at creation.
 
 - references: AzurePublicIpPrefix (`status.outputs.public_ip_prefix_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzurePublicIpPrefix, name: <that resource's name>, fieldPath: status.outputs.public_ip_prefix_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzurePublicIpPrefix, name: <that resource's name>, fieldPath: status.outputs.public_ip_prefix_id}}
 
 ### spec.networkInterfaces[].ipConfigurations[].publicIpAddress.ipTags
 
@@ -1250,7 +1250,7 @@ The network security group filtering these NICs' traffic, by ARM
 ID -- the per-fleet complement to the subnet-level NSG.
 
 - references: AzureNetworkSecurityGroup (`status.outputs.network_security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureNetworkSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.network_security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureNetworkSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.network_security_group_id}}
 
 ### spec.networkInterfaces[].auxiliaryMode
 
@@ -1407,7 +1407,7 @@ output, e.g. valueFrom fieldPath
 application health extension instead.
 
 - references: AzureLoadBalancer (`status.outputs.probe_ids`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureLoadBalancer, name: <that resource's name>, fieldPath: status.outputs.probe_ids}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureLoadBalancer, name: <that resource's name>, fieldPath: status.outputs.probe_ids}}
 
 ### spec.spot
 
@@ -1525,7 +1525,7 @@ AzureUserAssignedIdentity resources so grants can be composed
 before the fleet exists.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.security
 
@@ -1713,7 +1713,7 @@ reference to an AzureKeyVault's id output.
 
 - references: AzureKeyVault (`status.outputs.key_vault_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureKeyVault, name: <that resource's name>, fieldPath: status.outputs.key_vault_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureKeyVault, name: <that resource's name>, fieldPath: status.outputs.key_vault_id}}
 
 ### spec.extensions[].provisionAfterExtensions
 
@@ -1948,7 +1948,7 @@ enabled for deployment.
 
 - references: AzureKeyVault (`status.outputs.key_vault_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureKeyVault, name: <that resource's name>, fieldPath: status.outputs.key_vault_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureKeyVault, name: <that resource's name>, fieldPath: status.outputs.key_vault_id}}
 
 ### spec.secrets[].certificates
 

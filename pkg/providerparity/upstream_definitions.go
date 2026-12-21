@@ -180,6 +180,20 @@ type jsonSchema struct {
 	} `yaml:"components"`
 	IntOrString     bool `yaml:"x-kubernetes-int-or-string"`
 	PreserveUnknown bool `yaml:"x-kubernetes-preserve-unknown-fields"`
+	// Format is the OpenAPI format; Kubernetes' own published API spells an
+	// IntOrString "int-or-string" here, where a CRD sets
+	// x-kubernetes-int-or-string.
+	Format string `yaml:"format"`
+	// Pattern is the string pattern a value must match. A CRD writes a
+	// Kubernetes Quantity as an int-or-string carrying the Quantity grammar
+	// here, which is how the walk tells the two apart.
+	Pattern string `yaml:"pattern"`
+}
+
+// isIntOrString reports whether s is a Kubernetes IntOrString, in either
+// spelling upstream writes it.
+func isIntOrString(s *jsonSchema) bool {
+	return s != nil && (s.IntOrString || s.Format == "int-or-string")
 }
 
 // schemaWalker walks one schema document; root resolves local $refs
@@ -298,7 +312,7 @@ func subSchema(n yaml.Node) *jsonSchema {
 func (w *schemaWalker) objectBlock(s *jsonSchema) *Block {
 	s, release := w.resolve(s)
 	defer release()
-	if s == nil || s.IntOrString || schemaType(s) != "object" {
+	if s == nil || isIntOrString(s) || schemaType(s) != "object" {
 		return nil
 	}
 	props, required := w.properties(s)
@@ -318,7 +332,7 @@ func (w *schemaWalker) objectBlock(s *jsonSchema) *Block {
 func (w *schemaWalker) nested(s *jsonSchema) *NestedBlock {
 	s, release := w.resolve(s)
 	defer release()
-	if s == nil || s.IntOrString {
+	if s == nil || isIntOrString(s) {
 		return nil
 	}
 	switch schemaType(s) {
@@ -357,13 +371,26 @@ func (w *schemaWalker) addChild(block *Block, name string, s *jsonSchema, requir
 	r, release := w.resolve(s)
 	if r != nil {
 		typ = schemaType(r)
-		if r.IntOrString {
-			typ = "int-or-string"
+		if isIntOrString(r) {
+			typ = intOrStringType
+			if r.Pattern != "" {
+				// A Quantity ("1Gi", or a plain number), spelled as an
+				// int-or-string with the Quantity grammar.
+				typ = quantityType
+			}
 		}
 	}
 	release()
 	addLeaf(block, name, typ, required)
 }
+
+// intOrStringType is the type the walk records on a Kubernetes IntOrString
+// leaf.
+const intOrStringType = "int-or-string"
+
+// quantityType is the type the walk records on a Kubernetes Quantity a CRD
+// spells as an int-or-string.
+const quantityType = "quantity"
 
 func addLeaf(block *Block, name, typ string, required bool) {
 	if block.Attributes == nil {

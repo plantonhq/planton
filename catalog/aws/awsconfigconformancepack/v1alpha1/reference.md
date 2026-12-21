@@ -117,7 +117,7 @@ to start with "awsconfigconforms" (an AWS naming contract the
 deploy enforces).
 
 - references: AwsS3Bucket (`status.outputs.bucket_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.deliveryS3KeyPrefix
 

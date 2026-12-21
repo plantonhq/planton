@@ -77,7 +77,7 @@ Fixed at creation.
 
 - references: AzureFrontDoorProfile (`status.outputs.profile_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureFrontDoorProfile, name: <that resource's name>, fieldPath: status.outputs.profile_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureFrontDoorProfile, name: <that resource's name>, fieldPath: status.outputs.profile_id}}
 
 ### spec.securityPolicyName
 
@@ -107,7 +107,7 @@ security policy.
 
 - references: AzureFrontDoorFirewallPolicy (`status.outputs.firewall_policy_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureFrontDoorFirewallPolicy, name: <that resource's name>, fieldPath: status.outputs.firewall_policy_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureFrontDoorFirewallPolicy, name: <that resource's name>, fieldPath: status.outputs.firewall_policy_id}}
 
 ### spec.domainIds
 
@@ -124,7 +124,7 @@ touching the others.
 
 - references: AzureFrontDoorEndpoint (`status.outputs.endpoint_id`)
 - rule: {"repeated":{"minItems":"1","maxItems":"500"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureFrontDoorEndpoint, name: <that resource's name>, fieldPath: status.outputs.endpoint_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureFrontDoorEndpoint, name: <that resource's name>, fieldPath: status.outputs.endpoint_id}}
 
 ## Outputs
 

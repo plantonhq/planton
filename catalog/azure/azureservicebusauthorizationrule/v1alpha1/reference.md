@@ -92,7 +92,7 @@ namespace_id output. Set exactly one of namespace_id, queue_id, or
 topic_id.
 
 - references: AzureServiceBusNamespace (`status.outputs.namespace_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureServiceBusNamespace, name: <that resource's name>, fieldPath: status.outputs.namespace_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureServiceBusNamespace, name: <that resource's name>, fieldPath: status.outputs.namespace_id}}
 
 ### spec.queueId
 
@@ -103,7 +103,7 @@ an AzureServiceBusQueue's queue_id output. The least-privilege choice
 for point-to-point workloads.
 
 - references: AzureServiceBusQueue (`status.outputs.queue_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureServiceBusQueue, name: <that resource's name>, fieldPath: status.outputs.queue_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureServiceBusQueue, name: <that resource's name>, fieldPath: status.outputs.queue_id}}
 
 ### spec.topicId
 
@@ -114,7 +114,7 @@ subscriptions), by ARM ID. References an AzureServiceBusTopic's
 topic_id output.
 
 - references: AzureServiceBusTopic (`status.outputs.topic_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureServiceBusTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureServiceBusTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}}
 
 ### spec.listen
 

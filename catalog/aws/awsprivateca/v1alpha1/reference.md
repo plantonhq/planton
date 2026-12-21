@@ -275,7 +275,7 @@ The S3 bucket CRLs publish to. Reference an AwsS3Bucket
 bucket_id output or pass a literal bucket name.
 
 - references: AwsS3Bucket (`status.outputs.bucket_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.revocation.crl.s3ObjectAcl
 
@@ -382,7 +382,7 @@ ARN. The parent must be ACTIVE and in this account.
 
 - references: AwsPrivateCa (`status.outputs.certificate_authority_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsPrivateCa, name: <that resource's name>, fieldPath: status.outputs.certificate_authority_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsPrivateCa, name: <that resource's name>, fieldPath: status.outputs.certificate_authority_arn}}
 
 ### spec.subordinateActivation.pathLength
 

@@ -76,7 +76,7 @@ Reference an AzureMongoCluster output or pass a literal ID.
 
 - references: AzureMongoCluster (`status.outputs.mongo_cluster_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureMongoCluster, name: <that resource's name>, fieldPath: status.outputs.mongo_cluster_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureMongoCluster, name: <that resource's name>, fieldPath: status.outputs.mongo_cluster_id}}
 
 ### spec.objectId
 
@@ -92,7 +92,7 @@ service principal's object id as a literal.
 
 - rule: object_id must be the principal's object id -- a UUID like 00000000-0000-0000-0000-000000000000
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.principalType
 

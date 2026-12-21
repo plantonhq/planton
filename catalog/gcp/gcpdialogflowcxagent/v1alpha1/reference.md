@@ -311,7 +311,7 @@ GcpProject reference. If omitted, the provider's default project is
 used.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.location
 
@@ -398,7 +398,7 @@ projects/{project}/locations/{location}/securitySettings/{id} in the
 agent's location.
 
 - references: GcpDialogflowCxSecuritySettings (`status.outputs.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpDialogflowCxSecuritySettings, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpDialogflowCxSecuritySettings, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.startWithDefaultPlaybook
 
@@ -578,7 +578,7 @@ projects/{project}/locations/{location}/collections/{collection}/engines/{engine
 
 - references: GcpVertexAiSearchEngine (`status.outputs.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVertexAiSearchEngine, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVertexAiSearchEngine, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.deleteChatEngineOnDestroy
 
@@ -776,7 +776,7 @@ The Dialogflow service agent reads it
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
 - rule: secret_version must be a secret version name: projects/{project}/secrets/{secret}/versions/{version}
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.webhooks[].genericWebService.secretVersionForUsernamePassword
 
@@ -791,7 +791,7 @@ The Dialogflow service agent reads it
 
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
 - rule: secret_version_for_username_password must be a secret version name: projects/{project}/secrets/{secret}/versions/{version}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.webhooks[].genericWebService.oauthConfig
 
@@ -843,7 +843,7 @@ client_secret.
 
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
 - rule: secret_version_for_client_secret must be a secret version name: projects/{project}/secrets/{secret}/versions/{version}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.webhooks[].genericWebService.serviceAgentAuth
 
@@ -868,7 +868,7 @@ header: a GcpServiceAccount reference or a literal email. The Dialogflow
 service agent needs roles/iam.serviceAccountTokenCreator on it.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.webhooks[].genericWebService.allowedCaCerts
 
@@ -978,7 +978,7 @@ The Dialogflow service agent reads it
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
 - rule: secret_version must be a secret version name: projects/{project}/secrets/{secret}/versions/{version}
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.webhooks[].serviceDirectory.genericWebService.secretVersionForUsernamePassword
 
@@ -993,7 +993,7 @@ The Dialogflow service agent reads it
 
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
 - rule: secret_version_for_username_password must be a secret version name: projects/{project}/secrets/{secret}/versions/{version}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.webhooks[].serviceDirectory.genericWebService.oauthConfig
 
@@ -1045,7 +1045,7 @@ client_secret.
 
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
 - rule: secret_version_for_client_secret must be a secret version name: projects/{project}/secrets/{secret}/versions/{version}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.webhooks[].serviceDirectory.genericWebService.serviceAgentAuth
 
@@ -1070,7 +1070,7 @@ header: a GcpServiceAccount reference or a literal email. The Dialogflow
 service agent needs roles/iam.serviceAccountTokenCreator on it.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.webhooks[].serviceDirectory.genericWebService.allowedCaCerts
 
@@ -1173,7 +1173,7 @@ The Dialogflow service agent reads it
 
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
 - rule: secret_version_for_api_key must be a secret version name: projects/{project}/secrets/{secret}/versions/{version}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.tools[].openApiSpec.authentication.bearerTokenConfig
 
@@ -1201,7 +1201,7 @@ The Dialogflow service agent reads it
 
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
 - rule: secret_version_for_token must be a secret version name: projects/{project}/secrets/{secret}/versions/{version}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.tools[].openApiSpec.authentication.oauthConfig
 
@@ -1259,7 +1259,7 @@ client_secret.
 
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
 - rule: secret_version_for_client_secret must be a secret version name: projects/{project}/secrets/{secret}/versions/{version}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.tools[].openApiSpec.authentication.serviceAgentAuthConfig
 
@@ -1344,7 +1344,7 @@ projects/{project}/locations/{location}/collections/{collection}/dataStores/{sto
 (or the form without collections/).
 
 - references: GcpVertexAiSearchDataStore (`status.outputs.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVertexAiSearchDataStore, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVertexAiSearchDataStore, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.tools[].dataStoreSpec.dataStoreConnections[].dataStoreType
 
@@ -1485,7 +1485,7 @@ The Dialogflow service agent reads it
 
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
 - rule: secret_version_for_api_key must be a secret version name: projects/{project}/secrets/{secret}/versions/{version}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.tools[].versions[].tool.openApiSpec.authentication.bearerTokenConfig
 
@@ -1513,7 +1513,7 @@ The Dialogflow service agent reads it
 
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
 - rule: secret_version_for_token must be a secret version name: projects/{project}/secrets/{secret}/versions/{version}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.tools[].versions[].tool.openApiSpec.authentication.oauthConfig
 
@@ -1571,7 +1571,7 @@ client_secret.
 
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
 - rule: secret_version_for_client_secret must be a secret version name: projects/{project}/secrets/{secret}/versions/{version}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.tools[].versions[].tool.openApiSpec.authentication.serviceAgentAuthConfig
 
@@ -1656,7 +1656,7 @@ projects/{project}/locations/{location}/collections/{collection}/dataStores/{sto
 (or the form without collections/).
 
 - references: GcpVertexAiSearchDataStore (`status.outputs.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVertexAiSearchDataStore, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVertexAiSearchDataStore, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.tools[].versions[].tool.dataStoreSpec.dataStoreConnections[].dataStoreType
 

@@ -124,7 +124,7 @@ an AwsTransitGateway's transit_gateway_id output or pass a literal ID.
 
 - references: AwsTransitGateway (`status.outputs.transit_gateway_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsTransitGateway, name: <that resource's name>, fieldPath: status.outputs.transit_gateway_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsTransitGateway, name: <that resource's name>, fieldPath: status.outputs.transit_gateway_id}}
 
 ### spec.associations
 
@@ -151,7 +151,7 @@ table: both engines key the association resource by this ID.
 
 - references: AwsTransitGatewayVpcAttachment (`status.outputs.attachment_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsTransitGatewayVpcAttachment, name: <that resource's name>, fieldPath: status.outputs.attachment_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsTransitGatewayVpcAttachment, name: <that resource's name>, fieldPath: status.outputs.attachment_id}}
 
 ### spec.associations[].replaceExistingAssociation
 
@@ -183,7 +183,7 @@ attachment_id outputs, or pass literal attachment IDs for attachments
 created outside the resource graph.
 
 - references: AwsTransitGatewayVpcAttachment (`status.outputs.attachment_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsTransitGatewayVpcAttachment, name: <that resource's name>, fieldPath: status.outputs.attachment_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsTransitGatewayVpcAttachment, name: <that resource's name>, fieldPath: status.outputs.attachment_id}}
 
 ### spec.routes
 
@@ -218,7 +218,7 @@ AwsTransitGatewayVpcAttachment's attachment_id output, or pass a
 literal attachment ID (VPN / Direct Connect / peering).
 
 - references: AwsTransitGatewayVpcAttachment (`status.outputs.attachment_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsTransitGatewayVpcAttachment, name: <that resource's name>, fieldPath: status.outputs.attachment_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsTransitGatewayVpcAttachment, name: <that resource's name>, fieldPath: status.outputs.attachment_id}}
 
 ### spec.routes[].blackhole
 
@@ -262,7 +262,7 @@ AwsTransitGatewayVpcAttachment's attachment_id output, or pass a
 literal attachment ID.
 
 - references: AwsTransitGatewayVpcAttachment (`status.outputs.attachment_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsTransitGatewayVpcAttachment, name: <that resource's name>, fieldPath: status.outputs.attachment_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsTransitGatewayVpcAttachment, name: <that resource's name>, fieldPath: status.outputs.attachment_id}}
 
 ### spec.prefixListReferences[].blackhole
 

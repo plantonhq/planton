@@ -208,7 +208,10 @@ message KubernetesJobSpec {
    * "TerminatingOrFailed" without one.
    */
   optional string pod_replacement_policy = 18 [(buf.validate.field).string = {
-    in: ["TerminatingOrFailed", "Failed"]
+    in: [
+      "TerminatingOrFailed",
+      "Failed"
+    ]
   }];
 
   /**

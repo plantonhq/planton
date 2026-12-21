@@ -128,7 +128,7 @@ namespace name or a reference to a KubernetesNamespace resource. When
 omitted, the Ingress lands in the cluster's `default` namespace.
 
 - references: KubernetesNamespace (`spec.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.name
 
@@ -197,7 +197,7 @@ where a workload's exported `service` output is wired in (via valueFrom), so
 
 - references: KubernetesService (`status.outputs.service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesService, name: <that resource's name>, fieldPath: status.outputs.service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesService, name: <that resource's name>, fieldPath: status.outputs.service_name}}
 
 ### spec.defaultBackend.portNumber
 
@@ -250,7 +250,7 @@ asks the controller to serve these hosts by SNI with its default (or
 separately-provisioned) certificate.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.rules
 
@@ -335,7 +335,7 @@ where a workload's exported `service` output is wired in (via valueFrom), so
 
 - references: KubernetesService (`status.outputs.service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesService, name: <that resource's name>, fieldPath: status.outputs.service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesService, name: <that resource's name>, fieldPath: status.outputs.service_name}}
 
 ### spec.rules[].paths[].backend.portNumber
 

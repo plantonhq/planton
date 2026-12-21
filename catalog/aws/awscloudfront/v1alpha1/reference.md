@@ -372,7 +372,7 @@ us-east-1) are addressed by ARN — never by the bare web ACL ID.
 Can reference an AwsWafWebAcl resource.
 
 - references: AwsWafWebAcl (`status.outputs.web_acl_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsWafWebAcl, name: <that resource's name>, fieldPath: status.outputs.web_acl_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsWafWebAcl, name: <that resource's name>, fieldPath: status.outputs.web_acl_arn}}
 
 ### spec.origins
 
@@ -598,7 +598,7 @@ us-east-1. Can reference an AwsCertManagerCert resource. Distinct
 from viewer_mtls, which authenticates VIEWERS to CloudFront.
 
 - references: AwsCertManagerCert (`status.outputs.cert_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.cert_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.cert_arn}}
 
 ### spec.origins[].vpcOrigin
 
@@ -1292,7 +1292,7 @@ where anything else lives. Can reference an AwsCertManagerCert
 resource. The recommended arm.
 
 - references: AwsCertManagerCert (`status.outputs.cert_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.cert_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.cert_arn}}
 
 ### spec.viewerCertificate.iamCertificateId
 
@@ -1519,7 +1519,7 @@ distribution per policy.
 
 - references: AwsCloudFront (`status.outputs.domain_name`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCloudFront, name: <that resource's name>, fieldPath: status.outputs.domain_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCloudFront, name: <that resource's name>, fieldPath: status.outputs.domain_name}}
 
 ### spec.continuousDeployment.singleWeight
 

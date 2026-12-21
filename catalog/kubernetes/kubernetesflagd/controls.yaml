@@ -66,14 +66,14 @@ spec:
       notes: "No backups exist on this component (see backup-recovery)."
     - control_id: multi-zone-ha
       status: configurable
-      field_path: scheduling
+      field_path: pod.topology_spread_constraints
       evidence:
         type: spec_default
-        reference: "Unset places replicas wherever the scheduler finds room. scheduling.topology_spread_constraints spreads them across zones (its labelSelector names flagd's own pod labels, app.kubernetes.io/name: flagd and app.kubernetes.io/instance: <name>), and replicas or hpa with pdb keep evaluation serving through node and zone loss -- flagd is stateless, so any replica serves every flag."
+        reference: "Unset places replicas wherever the scheduler finds room. pod.topologySpreadConstraints spreads them across zones (its labelSelector names flagd's own pod labels, app.kubernetes.io/name: flagd and app.kubernetes.io/instance: <name>), and availability.replicas or horizontal pod autoscaling with a pod disruption budget keep evaluation serving through node and zone loss -- flagd is stateless, so any replica serves every flag."
       notes: "The Autoscaled Zone Spread preset renders this shape."
     - control_id: deletion-protection
       status: not_applicable
       notes: "Kubernetes offers no deletion-protection flag on Deployments or Services; protection is operational (cluster RBAC, change review). Deleting flagd loses nothing durable -- flags live in their sources."
     - control_id: managed-patching
       status: not_applicable
-      notes: "The Deployment runs exactly the image.tag the manifest pins (default v0.17.0) -- there is no managed patch channel; upgrades are deliberate manifest changes."
+      notes: "The Deployment runs exactly the container.image.tag the manifest pins (default v0.17.0) -- there is no managed patch channel; upgrades are deliberate manifest changes."

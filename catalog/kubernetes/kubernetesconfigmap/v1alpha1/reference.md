@@ -69,7 +69,7 @@ and the ConfigMap in one run. When omitted, the ConfigMap lands in the cluster's
 `default` namespace — the same behavior as kubectl without a namespace flag.
 
 - references: KubernetesNamespace (`spec.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.labels
 
@@ -172,6 +172,8 @@ Fields on other kinds that can point at this resource:
 | KubernetesDaemonSet | `spec.pod.volumes[].projected.sources[].configMap.name` | `status.outputs.configmap_name` |
 | KubernetesDeployment | `spec.pod.volumes[].configMap.name` | `status.outputs.configmap_name` |
 | KubernetesDeployment | `spec.pod.volumes[].projected.sources[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesFlagd | `spec.pod.volumes[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesFlagd | `spec.pod.volumes[].projected.sources[].configMap.name` | `status.outputs.configmap_name` |
 | KubernetesGateway | `spec.tls.frontend.default.validation.caCertificateRefs[].name` | `status.outputs.configmap_name` |
 | KubernetesGateway | `spec.tls.frontend.perPort[].tls.validation.caCertificateRefs[].name` | `status.outputs.configmap_name` |
 | KubernetesGhaRunnerScaleSet | `spec.githubServerTls.configMapName` | `status.outputs.configmap_name` |

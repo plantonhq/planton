@@ -86,7 +86,7 @@ topic is a different subscription.
 
 - references: AwsSnsTopic (`status.outputs.topic_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}}
 
 ### spec.protocol
 
@@ -119,7 +119,7 @@ No `default_kind` is set because the target resource varies by protocol
 (SQS queue, Lambda function, Firehose stream, plain URL, ...).
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.filterPolicy
 
@@ -168,7 +168,7 @@ resource policy must allow sns.amazonaws.com to SendMessage.
 
 - references: AwsSqsQueue (`status.outputs.queue_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSqsQueue, name: <that resource's name>, fieldPath: status.outputs.queue_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSqsQueue, name: <that resource's name>, fieldPath: status.outputs.queue_arn}}
 
 ### spec.deliveryPolicy
 
@@ -199,7 +199,7 @@ The role must grant SNS permission to write to the Firehose delivery
 stream. Accepts a direct ARN or a reference to an AwsIamRole resource.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.endpointAutoConfirms
 

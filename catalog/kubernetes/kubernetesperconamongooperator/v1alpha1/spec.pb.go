@@ -1222,13 +1222,13 @@ const file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto
 	"\x19backup_reconcile_interval\x18\x03 \x01(\tB\xc1\x01\xbaH\xbd\x01\xba\x01\xb9\x01\n" +
 	"+spec.env.backup_reconcile_interval_duration\x12Cbackup_reconcile_interval must be a Go duration such as 5s or 1m30s\x1aEthis == '' || this.matches('^([0-9]+(\\\\.[0-9]+)?(ns|us|ms|s|m|h))+$')R\x17backupReconcileInterval\x12\x82\x02\n" +
 	"\x1arestore_reconcile_interval\x18\x04 \x01(\tB\xc3\x01\xbaH\xbf\x01\xba\x01\xbb\x01\n" +
-	",spec.env.restore_reconcile_interval_duration\x12Drestore_reconcile_interval must be a Go duration such as 5s or 1m30s\x1aEthis == '' || this.matches('^([0-9]+(\\\\.[0-9]+)?(ns|us|ms|s|m|h))+$')R\x18restoreReconcileInterval\"\xb0\x05\n" +
+	",spec.env.restore_reconcile_interval_duration\x12Drestore_reconcile_interval must be a Go duration such as 5s or 1m30s\x1aEthis == '' || this.matches('^([0-9]+(\\\\.[0-9]+)?(ns|us|ms|s|m|h))+$')R\x18restoreReconcileInterval\"\xb8\x05\n" +
 	"1KubernetesPerconaMongoOperatorPodDisruptionBudget\x12\x18\n" +
-	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\xcb\x01\n" +
-	"\rmin_available\x18\x02 \x01(\tB\xa5\x01\xbaH\xa1\x01\xba\x01\x9d\x01\n" +
-	"-spec.pod_disruption_budget.min_available_form\x12Bmin_available is a pod count such as 1 or a percentage such as 50%\x1a(this == '' || this.matches('^[0-9]+%?$')R\fminAvailable\x12\xd3\x01\n" +
-	"\x0fmax_unavailable\x18\x03 \x01(\tB\xa9\x01\xbaH\xa5\x01\xba\x01\xa1\x01\n" +
-	"/spec.pod_disruption_budget.max_unavailable_form\x12Dmax_unavailable is a pod count such as 1 or a percentage such as 50%\x1a(this == '' || this.matches('^[0-9]+%?$')R\x0emaxUnavailable:\xbc\x01\xbaH\xb8\x01\x1a\xb5\x01\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\xcf\x01\n" +
+	"\rmin_available\x18\x02 \x01(\tB\xa9\x01\xbaH\xa1\x01\xba\x01\x9d\x01\n" +
+	"-spec.pod_disruption_budget.min_available_form\x12Bmin_available is a pod count such as 1 or a percentage such as 50%\x1a(this == '' || this.matches('^[0-9]+%?$')\xe0\xa6\x1d\x01R\fminAvailable\x12\xd7\x01\n" +
+	"\x0fmax_unavailable\x18\x03 \x01(\tB\xad\x01\xbaH\xa5\x01\xba\x01\xa1\x01\n" +
+	"/spec.pod_disruption_budget.max_unavailable_form\x12Dmax_unavailable is a pod count such as 1 or a percentage such as 50%\x1a(this == '' || this.matches('^[0-9]+%?$')\xe0\xa6\x1d\x01R\x0emaxUnavailable:\xbc\x01\xbaH\xb8\x01\x1a\xb5\x01\n" +
 	"$spec.pod_disruption_budget.one_bound\x12Rset min_available or max_unavailable, not both — a PodDisruptionBudget takes one\x1a9!(this.min_available != '' && this.max_unavailable != '')B\xec\x03\n" +
 	"Bcom.dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1B\tSpecProtoP\x01Z~github.com/plantonhq/planton/catalog/kubernetes/kubernetesperconamongooperator/v1alpha1;kubernetesperconamongooperatorv1alpha1\xa2\x02\x04DPKK\xaa\x02>Dev.Planton.Kubernetes.Kubernetesperconamongooperator.V1alpha1\xca\x02>Dev\\Planton\\Kubernetes\\Kubernetesperconamongooperator\\V1alpha1\xe2\x02JDev\\Planton\\Kubernetes\\Kubernetesperconamongooperator\\V1alpha1\\GPBMetadata\xea\x02BDev::Planton::Kubernetes::Kubernetesperconamongooperator::V1alpha1b\x06proto3"
 

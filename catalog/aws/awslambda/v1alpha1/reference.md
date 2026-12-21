@@ -232,7 +232,7 @@ a literal role ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.s3
 
@@ -252,7 +252,7 @@ pass a literal bucket name.
 
 - references: AwsS3Bucket (`status.outputs.bucket_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.s3.key
 
@@ -319,7 +319,7 @@ meaningful for zip deployments. Reference an AwsKmsKey key_arn
 output or pass a literal key ARN.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.runtime
 
@@ -411,7 +411,7 @@ AWS-managed key. Reference an AwsKmsKey key_arn output or pass a
 literal key ARN.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.subnetIds
 
@@ -426,7 +426,7 @@ direct internet access). Reference AwsSubnet subnet_id outputs or
 pass literal subnet IDs.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.securityGroupIds
 
@@ -439,7 +439,7 @@ subnet_ids when attaching to a VPC. Reference AwsSecurityGroup
 security_group_id outputs or pass literal security group IDs.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.ipv6AllowedForDualStack
 
@@ -461,7 +461,7 @@ For finer-grained routing (separate success/failure destinations,
 max event age), use async_invoke_config instead.
 
 - references: AwsSqsQueue (`status.outputs.queue_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSqsQueue, name: <that resource's name>, fieldPath: status.outputs.queue_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSqsQueue, name: <that resource's name>, fieldPath: status.outputs.queue_arn}}
 
 ### spec.tracingMode
 
@@ -492,7 +492,7 @@ AwsEfsAccessPoint resource or pass a literal access point ARN.
 
 - references: AwsEfsAccessPoint (`status.outputs.access_point_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsEfsAccessPoint, name: <that resource's name>, fieldPath: status.outputs.access_point_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsEfsAccessPoint, name: <that resource's name>, fieldPath: status.outputs.access_point_arn}}
 
 ### spec.fileSystemConfig.localMountPath
 
@@ -539,7 +539,7 @@ package. Pass literal layer-version ARNs, e.g.
 "arn:aws:lambda:us-west-2:123456789012:layer:shared-libs:3".
 
 - rule: {"repeated":{"maxItems":"5"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.publish
 
@@ -731,7 +731,7 @@ group name. The execution role needs logs:CreateLogStream and
 logs:PutLogEvents on it.
 
 - references: AwsCloudwatchLogGroup (`status.outputs.log_group_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_name}}
 
 ### spec.codeSigningConfigArn
 
@@ -1040,7 +1040,7 @@ literal ARN for the other targets). The execution role needs send
 rights on the destination.
 
 - references: AwsSqsQueue (`status.outputs.queue_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSqsQueue, name: <that resource's name>, fieldPath: status.outputs.queue_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSqsQueue, name: <that resource's name>, fieldPath: status.outputs.queue_arn}}
 
 ### spec.asyncInvokeConfig.onFailureDestinationArn
 
@@ -1050,7 +1050,7 @@ Where failed invocation records are delivered after retries are
 exhausted -- same target types as on_success_destination_arn.
 
 - references: AwsSqsQueue (`status.outputs.queue_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSqsQueue, name: <that resource's name>, fieldPath: status.outputs.queue_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSqsQueue, name: <that resource's name>, fieldPath: status.outputs.queue_arn}}
 
 ### spec.asyncInvokeConfig.qualifier
 

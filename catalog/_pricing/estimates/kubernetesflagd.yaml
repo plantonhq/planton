@@ -33,11 +33,11 @@ spec:
         - the dollar value of this capacity is the target cluster's node economics
     - preset: 03-autoscaled-zone-spread
       capacity_footprint:
-        cpu_requests: 100m
-        memory_requests: 128Mi
-        cpu_limits: "1"
-        memory_limits: 512Mi
-        basis: 1 flagd replica x (100m CPU / 128Mi memory requests, 1000m CPU / 512Mi limits)
+        cpu_requests: 300m
+        memory_requests: 384Mi
+        cpu_limits: "3"
+        memory_limits: 1536Mi
+        basis: 3 flagd replicas x (100m CPU / 128Mi memory requests, 1000m CPU / 512Mi limits)
       exclusions:
         - the dollar value of this capacity is the target cluster's node economics
-        - the autoscaler owns the replica count at runtime up to its declared max -- the replicas field is ignored while hpa is enabled, so the footprint states the declared (or default) replicas
+        - the footprint states the declared replica floor; horizontal pod autoscaling changes the replica count at runtime up to max_replicas

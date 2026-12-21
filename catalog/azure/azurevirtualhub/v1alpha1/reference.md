@@ -160,7 +160,7 @@ output. Changing it replaces the hub.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.name
 
@@ -184,7 +184,7 @@ deliberately not modeled here). Fixed at creation.
 
 - references: AzureVirtualWan (`status.outputs.virtual_wan_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualWan, name: <that resource's name>, fieldPath: status.outputs.virtual_wan_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualWan, name: <that resource's name>, fieldPath: status.outputs.virtual_wan_id}}
 
 ### spec.addressPrefix
 
@@ -371,7 +371,7 @@ the modules emit it; there is nothing to configure.)
 
 - references: AzureFirewall (`status.outputs.firewall_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureFirewall, name: <that resource's name>, fieldPath: status.outputs.firewall_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureFirewall, name: <that resource's name>, fieldPath: status.outputs.firewall_id}}
 
 ### spec.routeMaps
 
@@ -569,7 +569,7 @@ peering without it, but routes only flow once the peer is reachable
 through a connection.
 
 - references: AzureVirtualHubConnection (`status.outputs.virtual_hub_connection_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualHubConnection, name: <that resource's name>, fieldPath: status.outputs.virtual_hub_connection_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualHubConnection, name: <that resource's name>, fieldPath: status.outputs.virtual_hub_connection_id}}
 
 ### spec.routingIntent
 
@@ -634,7 +634,7 @@ referencing a firewall in another hub or VNet fails at deploy).
 
 - references: AzureFirewall (`status.outputs.firewall_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureFirewall, name: <that resource's name>, fieldPath: status.outputs.firewall_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureFirewall, name: <that resource's name>, fieldPath: status.outputs.firewall_id}}
 
 ### spec.tags
 

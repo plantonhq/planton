@@ -345,7 +345,7 @@ Customer-managed KMS key encrypting the evaluator's data at rest.
 Omitted = the AWS-owned key.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.evaluators[].llmAsAJudge
 
@@ -516,7 +516,7 @@ bedrock-agentcore.
 
 - references: AwsLambda (`status.outputs.function_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.evaluators[].codeBased.timeoutSeconds
 
@@ -556,7 +556,7 @@ bedrock-agentcore.amazonaws.com. Updatable in place.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.harnesses[].model
 
@@ -623,7 +623,7 @@ time with its execution role.
 
 - references: AwsSecretsManagerSecret (`status.outputs.secret_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}}
 
 ### spec.harnesses[].model.gemini.modelId
 
@@ -681,7 +681,7 @@ time with its execution role.
 
 - references: AwsSecretsManagerSecret (`status.outputs.secret_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}}
 
 ### spec.harnesses[].model.openai.modelId
 
@@ -792,7 +792,7 @@ AwsBedrockAgentCoreTools resource's `browser_arns` output entry
 (reference the map key explicitly). Omitted = the AWS default
 browser (aws.browser.v1).
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.harnesses[].tools[].agentcoreGateway
 
@@ -808,7 +808,7 @@ The gateway fronting the tools.
 
 - references: AwsBedrockAgentCoreGateway (`status.outputs.gateway_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsBedrockAgentCoreGateway, name: <that resource's name>, fieldPath: status.outputs.gateway_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsBedrockAgentCoreGateway, name: <that resource's name>, fieldPath: status.outputs.gateway_arn}}
 
 ### spec.harnesses[].tools[].agentcoreGateway.outboundAuth
 
@@ -847,7 +847,7 @@ a reference to an AwsBedrockAgentCoreIdentity resource's
 explicitly).
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.harnesses[].tools[].agentcoreGateway.outboundAuth.oauth.scopes
 
@@ -918,7 +918,7 @@ reference to an AwsBedrockAgentCoreTools resource's
 explicitly). Omitted = the AWS default interpreter
 (aws.codeinterpreter.v1).
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.harnesses[].skillPaths
 
@@ -944,7 +944,7 @@ The AgentCore memory the harness reads/writes.
 
 - references: AwsBedrockAgentCoreMemory (`status.outputs.memory_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsBedrockAgentCoreMemory, name: <that resource's name>, fieldPath: status.outputs.memory_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsBedrockAgentCoreMemory, name: <that resource's name>, fieldPath: status.outputs.memory_arn}}
 
 ### spec.harnesses[].memory.actorId
 
@@ -1027,7 +1027,7 @@ accepts the runtime's ID or name; the ARN is the canonical form and
 the only one the modules send.)
 
 - references: AwsBedrockAgentCoreRuntime (`status.outputs.agent_runtime_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsBedrockAgentCoreRuntime, name: <that resource's name>, fieldPath: status.outputs.agent_runtime_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsBedrockAgentCoreRuntime, name: <that resource's name>, fieldPath: status.outputs.agent_runtime_arn}}
 
 ### spec.harnesses[].runtimeEnvironment.filesystems
 
@@ -1052,7 +1052,7 @@ Where the filesystem mounts inside the environment.
 Mount an EFS access point.
 
 - references: AwsEfsAccessPoint (`status.outputs.access_point_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsEfsAccessPoint, name: <that resource's name>, fieldPath: status.outputs.access_point_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsEfsAccessPoint, name: <that resource's name>, fieldPath: status.outputs.access_point_arn}}
 
 ### spec.harnesses[].runtimeEnvironment.filesystems[].s3AccessPointArn
 
@@ -1060,7 +1060,7 @@ Mount an EFS access point.
 
 Mount an S3 access point.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.harnesses[].runtimeEnvironment.filesystems[].sessionStorage
 
@@ -1123,7 +1123,7 @@ one).
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
 - rule: {"required":true,"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.harnesses[].runtimeEnvironment.network.vpcConfig.securityGroups
 
@@ -1133,7 +1133,7 @@ Security groups on those interfaces (at least one).
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
 - rule: {"required":true,"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.harnesses[].runtimeEnvironment.network.vpcConfig.requireServiceS3Endpoint
 
@@ -1294,7 +1294,7 @@ EventBridge pipe's task subnets already carry.
 
 - references: AwsVpc (`status.outputs.vpc_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}}
 
 ### spec.harnesses[].customJwtAuthorizer.privateEndpoint.managedVpc.subnetIds
 
@@ -1306,7 +1306,7 @@ Containment-exempt for the same reason as the VPC above.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
 - rule: {"required":true,"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.harnesses[].customJwtAuthorizer.privateEndpoint.managedVpc.securityGroupIds
 
@@ -1316,7 +1316,7 @@ Security groups on the endpoint interfaces (max 5).
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
 - rule: {"repeated":{"maxItems":"5"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.harnesses[].customJwtAuthorizer.privateEndpoint.managedVpc.endpointIpAddressType
 
@@ -1403,7 +1403,7 @@ EventBridge pipe's task subnets already carry.
 
 - references: AwsVpc (`status.outputs.vpc_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}}
 
 ### spec.harnesses[].customJwtAuthorizer.privateEndpointOverrides[].privateEndpoint.managedVpc.subnetIds
 
@@ -1415,7 +1415,7 @@ Containment-exempt for the same reason as the VPC above.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
 - rule: {"required":true,"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.harnesses[].customJwtAuthorizer.privateEndpointOverrides[].privateEndpoint.managedVpc.securityGroupIds
 
@@ -1425,7 +1425,7 @@ Security groups on the endpoint interfaces (max 5).
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
 - rule: {"repeated":{"maxItems":"5"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.harnesses[].customJwtAuthorizer.privateEndpointOverrides[].privateEndpoint.managedVpc.endpointIpAddressType
 
@@ -1595,7 +1595,7 @@ invoke evaluators. Must trust bedrock-agentcore.amazonaws.com.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.onlineEvaluationConfigs[].enabled
 
@@ -1625,7 +1625,7 @@ imposed here.
 
 - references: AwsCloudwatchLogGroup (`status.outputs.log_group_name`)
 - rule: {"required":true,"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_name}}
 
 ### spec.onlineEvaluationConfigs[].dataSource.serviceNames
 

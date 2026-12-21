@@ -218,7 +218,7 @@ false` only accepts the "open-access" ACL (rejected at create otherwise).
 
 - references: AwsMemorydbAcl (`status.outputs.acl_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsMemorydbAcl, name: <that resource's name>, fieldPath: status.outputs.acl_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsMemorydbAcl, name: <that resource's name>, fieldPath: status.outputs.acl_name}}
 
 ### spec.subnetIds
 
@@ -232,7 +232,7 @@ account's "default" subnet group — which only exists in accounts with a
 default VPC, so production manifests set one of the two arms.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.subnetGroupName
 
@@ -252,7 +252,7 @@ one AWS quirk: once a cluster has at least one security group, the set
 can never be emptied again — only swapped.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.networkType
 
@@ -298,7 +298,7 @@ encrypts data at rest; this optionally substitutes your own key for the
 AWS-managed one. ForceNew — choose the key at create time.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.maintenanceWindow
 
@@ -428,7 +428,7 @@ scaling, configuration changes). Updates in place; clearing it disables
 notifications.
 
 - references: AwsSnsTopic (`status.outputs.topic_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}}
 
 ### spec.autoMinorVersionUpgrade
 

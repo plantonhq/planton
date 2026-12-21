@@ -223,7 +223,7 @@ the other sources. Set exactly one of scope / system_topic_id.
 subscription.
 
 - references: AzureEventgridTopic (`status.outputs.topic_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureEventgridTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureEventgridTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}}
 
 ### spec.systemTopicId
 
@@ -238,7 +238,7 @@ system_topic_id.
 subscription.
 
 - references: AzureEventgridSystemTopic (`status.outputs.system_topic_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureEventgridSystemTopic, name: <that resource's name>, fieldPath: status.outputs.system_topic_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureEventgridSystemTopic, name: <that resource's name>, fieldPath: status.outputs.system_topic_id}}
 
 ### spec.name
 
@@ -280,7 +280,7 @@ output is the prefix), so there is no single-output default --
 pass the ID as a literal or compose it in the manifest.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.destination.azureFunction.maxEventsPerBatch
 
@@ -313,7 +313,7 @@ topic it subscribes to, so on a diagram the reference is access, not
 placement.
 
 - references: AzureEventHub (`status.outputs.event_hub_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureEventHub, name: <that resource's name>, fieldPath: status.outputs.event_hub_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureEventHub, name: <that resource's name>, fieldPath: status.outputs.event_hub_id}}
 
 ### spec.destination.hybridConnectionId
 
@@ -323,7 +323,7 @@ Deliver to an Azure Relay hybrid connection, by ARM ID (Relay is
 not yet a catalog kind -- pass the ID as a literal or an explicit
 valueFrom). Set exactly one arm on this block.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.destination.serviceBusQueueId
 
@@ -334,7 +334,7 @@ referencing an AzureServiceBusQueue's queue_id output. Set
 exactly one arm on this block.
 
 - references: AzureServiceBusQueue (`status.outputs.queue_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureServiceBusQueue, name: <that resource's name>, fieldPath: status.outputs.queue_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureServiceBusQueue, name: <that resource's name>, fieldPath: status.outputs.queue_id}}
 
 ### spec.destination.serviceBusTopicId
 
@@ -349,7 +349,7 @@ Event Grid topic it subscribes to, so on a diagram the reference is
 access, not placement.
 
 - references: AzureServiceBusTopic (`status.outputs.topic_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureServiceBusTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureServiceBusTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}}
 
 ### spec.destination.storageQueue
 
@@ -371,7 +371,7 @@ access, not placement.
 
 - references: AzureStorageAccount (`status.outputs.storage_account_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_id}}
 
 ### spec.destination.storageQueue.queueName
 
@@ -476,7 +476,7 @@ For USER_ASSIGNED: which of the source topic's user-assigned
 identities to deliver as, by ARM ID.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.deliveryProperties
 
@@ -517,7 +517,7 @@ For "Static": the value to stamp. Often a credential the handler
 expects -- reference a managed secret or another resource's
 output rather than embedding plaintext in manifests.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.deliveryProperties[].sourceField
 
@@ -556,7 +556,7 @@ access, not placement.
 
 - references: AzureStorageAccount (`status.outputs.storage_account_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_id}}
 
 ### spec.deadLetter.storageBlobContainerName
 
@@ -600,7 +600,7 @@ For USER_ASSIGNED: which of the source topic's user-assigned
 identities to deliver as, by ARM ID.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.eventDeliverySchema
 

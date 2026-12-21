@@ -90,7 +90,7 @@ omitted, the provider's default project is used.
 Immutable: changing the project destroys and recreates the database.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.instance
 
@@ -102,7 +102,7 @@ database. Immutable.
 
 - references: GcpSpannerInstance (`status.outputs.instance_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSpannerInstance, name: <that resource's name>, fieldPath: status.outputs.instance_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSpannerInstance, name: <that resource's name>, fieldPath: status.outputs.instance_name}}
 
 ### spec.databaseName
 
@@ -180,7 +180,7 @@ Fully qualified name of the KMS key for single-region CMEK.
 Format: projects/{project}/locations/{location}/keyRings/{ring}/cryptoKeys/{key}
 
 - references: GcpKmsKey (`status.outputs.key_id`), GcpKmsKeyHandle (`status.outputs.kms_key`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.encryptionConfig.kmsKeyNames
 
@@ -190,7 +190,7 @@ Fully qualified KMS key names for multi-region CMEK — one key per
 region of the instance's multi-region configuration.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.defaultTimeZone
 

@@ -91,7 +91,7 @@ ID. References an AzureEventHubNamespace's namespace_id output. Set
 exactly one of namespace_id or event_hub_id.
 
 - references: AzureEventHubNamespace (`status.outputs.namespace_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureEventHubNamespace, name: <that resource's name>, fieldPath: status.outputs.namespace_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureEventHubNamespace, name: <that resource's name>, fieldPath: status.outputs.namespace_id}}
 
 ### spec.eventHubId
 
@@ -102,7 +102,7 @@ References an AzureEventHub's event_hub_id output. The
 least-privilege choice for per-stream producers and consumers.
 
 - references: AzureEventHub (`status.outputs.event_hub_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureEventHub, name: <that resource's name>, fieldPath: status.outputs.event_hub_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureEventHub, name: <that resource's name>, fieldPath: status.outputs.event_hub_id}}
 
 ### spec.listen
 

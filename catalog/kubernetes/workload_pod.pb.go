@@ -170,7 +170,7 @@ type WorkloadPod struct {
 	Annotations map[string]string `protobuf:"bytes,7,rep,name=annotations,proto3" json:"annotations,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// List of volumes that can be mounted by containers belonging to the pod.
 	// More info: https://kubernetes.io/docs/concepts/storage/volumes
-	Volumes []*KubernetesCoreV1ApiVolume `protobuf:"bytes,8,rep,name=volumes,proto3" json:"volumes,omitempty"`
+	Volumes []*WorkloadVolume `protobuf:"bytes,8,rep,name=volumes,proto3" json:"volumes,omitempty"`
 	// Optional duration in seconds the pod needs to terminate gracefully. May be
 	// decreased in delete request. Value must be non-negative integer. The value
 	// zero indicates stop immediately via the kill signal (no opportunity to shut
@@ -501,7 +501,7 @@ func (x *WorkloadPod) GetAnnotations() map[string]string {
 	return nil
 }
 
-func (x *WorkloadPod) GetVolumes() []*KubernetesCoreV1ApiVolume {
+func (x *WorkloadPod) GetVolumes() []*WorkloadVolume {
 	if x != nil {
 		return x.Volumes
 	}
@@ -1122,7 +1122,7 @@ var File_catalog_kubernetes_workload_pod_proto protoreflect.FileDescriptor
 
 const file_catalog_kubernetes_workload_pod_proto_rawDesc = "" +
 	"\n" +
-	"%catalog/kubernetes/workload_pod.proto\x12\x16dev.planton.kubernetes\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a2catalog/kubernetes/external_secret_store_ref.proto\x1a+catalog/kubernetes/workload_container.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xb4!\n" +
+	"%catalog/kubernetes/workload_pod.proto\x12\x16dev.planton.kubernetes\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a2catalog/kubernetes/external_secret_store_ref.proto\x1a+catalog/kubernetes/workload_container.proto\x1a(catalog/kubernetes/workload_volume.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xa9!\n" +
 	"\vWorkloadPod\x12\x89\x01\n" +
 	"\x0fservice_account\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB,\x88\xd4a\xab\x1f\x92\xd4a#status.outputs.service_account_nameR\x0eserviceAccount\x12\xc6\x01\n" +
 	"\x12image_pull_secrets\x18\x02 \x03(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefBd\xaa\xa6\x1dNNames of Kubernetes Secret objects to attach, never the secret material itself\x88\xd4a\xa7\x1f\x92\xd4a\tspec.nameR\x10imagePullSecrets\x12\xaa\x02\n" +
@@ -1131,8 +1131,8 @@ const file_catalog_kubernetes_workload_pod_proto_rawDesc = "" +
 	"\x0fsecret_delivery\x18\x04 \x01(\v2..dev.planton.kubernetes.WorkloadSecretDeliveryR\x0esecretDelivery\x12R\n" +
 	"\x0finit_containers\x18\x05 \x03(\v2).dev.planton.kubernetes.WorkloadContainerR\x0einitContainers\x12G\n" +
 	"\x06labels\x18\x06 \x03(\v2/.dev.planton.kubernetes.WorkloadPod.LabelsEntryR\x06labels\x12V\n" +
-	"\vannotations\x18\a \x03(\v24.dev.planton.kubernetes.WorkloadPod.AnnotationsEntryR\vannotations\x12K\n" +
-	"\avolumes\x18\b \x03(\v21.dev.planton.kubernetes.KubernetesCoreV1ApiVolumeR\avolumes\x12L\n" +
+	"\vannotations\x18\a \x03(\v24.dev.planton.kubernetes.WorkloadPod.AnnotationsEntryR\vannotations\x12@\n" +
+	"\avolumes\x18\b \x03(\v2&.dev.planton.kubernetes.WorkloadVolumeR\avolumes\x12L\n" +
 	" termination_grace_period_seconds\x18\t \x01(\x03H\x00R\x1dterminationGracePeriodSeconds\x88\x01\x01\x12;\n" +
 	"\x17active_deadline_seconds\x18\n" +
 	" \x01(\x03H\x01R\x15activeDeadlineSeconds\x88\x01\x01\x12_\n" +
@@ -1250,7 +1250,7 @@ var file_catalog_kubernetes_workload_pod_proto_goTypes = []any{
 	nil,                                            // 9: dev.planton.kubernetes.WorkloadPod.OverheadEntry
 	(*v1.StringValueOrRef)(nil),                    // 10: dev.planton.shared.foreignkey.v1.StringValueOrRef
 	(*WorkloadContainer)(nil),                      // 11: dev.planton.kubernetes.WorkloadContainer
-	(*KubernetesCoreV1ApiVolume)(nil),              // 12: dev.planton.kubernetes.KubernetesCoreV1ApiVolume
+	(*WorkloadVolume)(nil),                         // 12: dev.planton.kubernetes.WorkloadVolume
 	(*KubernetesCoreV1ApiPodSecurityContext)(nil),       // 13: dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
 	(*KubernetesCoreV1ApiAffinity)(nil),                 // 14: dev.planton.kubernetes.KubernetesCoreV1ApiAffinity
 	(*KubernetesCoreV1ApiToleration)(nil),               // 15: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
@@ -1274,7 +1274,7 @@ var file_catalog_kubernetes_workload_pod_proto_depIdxs = []int32{
 	11, // 4: dev.planton.kubernetes.WorkloadPod.init_containers:type_name -> dev.planton.kubernetes.WorkloadContainer
 	6,  // 5: dev.planton.kubernetes.WorkloadPod.labels:type_name -> dev.planton.kubernetes.WorkloadPod.LabelsEntry
 	7,  // 6: dev.planton.kubernetes.WorkloadPod.annotations:type_name -> dev.planton.kubernetes.WorkloadPod.AnnotationsEntry
-	12, // 7: dev.planton.kubernetes.WorkloadPod.volumes:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiVolume
+	12, // 7: dev.planton.kubernetes.WorkloadPod.volumes:type_name -> dev.planton.kubernetes.WorkloadVolume
 	8,  // 8: dev.planton.kubernetes.WorkloadPod.node_selector:type_name -> dev.planton.kubernetes.WorkloadPod.NodeSelectorEntry
 	13, // 9: dev.planton.kubernetes.WorkloadPod.security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
 	14, // 10: dev.planton.kubernetes.WorkloadPod.affinity:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiAffinity
@@ -1309,6 +1309,7 @@ func file_catalog_kubernetes_workload_pod_proto_init() {
 	file_catalog_kubernetes_core_v1_api_proto_init()
 	file_catalog_kubernetes_external_secret_store_ref_proto_init()
 	file_catalog_kubernetes_workload_container_proto_init()
+	file_catalog_kubernetes_workload_volume_proto_init()
 	file_catalog_kubernetes_workload_pod_proto_msgTypes[0].OneofWrappers = []any{}
 	file_catalog_kubernetes_workload_pod_proto_msgTypes[1].OneofWrappers = []any{
 		(*WorkloadSecretDelivery_KubernetesSecret)(nil),

@@ -202,7 +202,7 @@ Webhook destinations to invoke, by webhook UUID.
 When using value_from, defaults to CloudflareNotificationWebhook kind and status.outputs.webhook_id field path.
 
 - references: CloudflareNotificationWebhook (`status.outputs.webhook_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareNotificationWebhook, name: <that resource's name>, fieldPath: status.outputs.webhook_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareNotificationWebhook, name: <that resource's name>, fieldPath: status.outputs.webhook_id}}
 
 ### spec.filters
 
@@ -584,7 +584,7 @@ service token.
 When using value_from, defaults to CloudflareZeroTrustAccessServiceToken kind and status.outputs.service_token_id field path.
 
 - references: CloudflareZeroTrustAccessServiceToken (`status.outputs.service_token_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareZeroTrustAccessServiceToken, name: <that resource's name>, fieldPath: status.outputs.service_token_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareZeroTrustAccessServiceToken, name: <that resource's name>, fieldPath: status.outputs.service_token_id}}
 
 ## Validation Rules
 

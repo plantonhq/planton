@@ -139,7 +139,7 @@ The REST API whose stage this plan covers.
 
 - references: AwsRestApiGateway (`status.outputs.rest_api_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsRestApiGateway, name: <that resource's name>, fieldPath: status.outputs.rest_api_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsRestApiGateway, name: <that resource's name>, fieldPath: status.outputs.rest_api_id}}
 
 ### spec.apiStages[].stageName
 
@@ -151,7 +151,7 @@ ordering).
 
 - references: AwsRestApiGateway (`status.outputs.stage_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsRestApiGateway, name: <that resource's name>, fieldPath: status.outputs.stage_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsRestApiGateway, name: <that resource's name>, fieldPath: status.outputs.stage_name}}
 
 ### spec.apiStages[].methodThrottles
 

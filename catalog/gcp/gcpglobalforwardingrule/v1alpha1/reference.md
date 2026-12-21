@@ -144,7 +144,7 @@ If omitted, the provider's default project is used.
 Immutable: changing it destroys and recreates the rule.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.forwardingRuleName
 
@@ -218,7 +218,7 @@ Mutable: GCP repoints it in place (a dedicated setTarget call), enabling
 zero-downtime frontend swaps.
 
 - references: GcpTargetHttpsProxy (`status.outputs.self_link`), GcpTargetHttpProxy (`status.outputs.self_link`), GcpPscServiceAttachment (`status.outputs.self_link`), GcpRedisCluster (`status.outputs.discovery_service_attachment`), GcpRedisCluster (`status.outputs.primary_service_attachment`), GcpRedisCluster (`status.outputs.reader_service_attachment`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpTargetHttpsProxy, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpTargetHttpsProxy, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.backendService
 
@@ -234,7 +234,7 @@ target: Google requires the backend service for the passthrough load
 balancers and rejects it for every proxy-based one. Immutable.
 
 - references: GcpBackendService (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBackendService, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.ipAddress
 
@@ -256,7 +256,7 @@ static address so DNS never has to chase a new VIP. Required for
 Private Service Connect rules to Google APIs. Immutable.
 
 - references: GcpGlobalAddress (`status.outputs.address`), GcpGlobalAddress (`status.outputs.self_link`), GcpAddress (`status.outputs.address`), GcpAddress (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGlobalAddress, name: <that resource's name>, fieldPath: status.outputs.address}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGlobalAddress, name: <that resource's name>, fieldPath: status.outputs.address}}
 
 ### spec.ipProtocol
 
@@ -363,7 +363,7 @@ reject it. If omitted where applicable, GCP uses the default network.
 Immutable.
 
 - references: GcpVpcNetwork (`status.outputs.network_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}}
 
 ### spec.subnetwork
 
@@ -376,7 +376,7 @@ Optional when the network is auto-mode; required when it is custom-mode
 resource or provide a subnetwork self-link. Immutable.
 
 - references: GcpSubnetwork (`status.outputs.subnetwork_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}}
 
 ### spec.networkTier
 

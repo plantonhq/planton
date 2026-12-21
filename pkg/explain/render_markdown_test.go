@@ -123,8 +123,8 @@ func TestRenderMarkdownForeignKeys(t *testing.T) {
 		t.Errorf("outbound reference row missing:\n%s", text)
 	}
 	// The valueFrom authoring contract must appear at the field detail --
-	// the only place an author learns a bare string does not parse.
-	if !strings.Contains(text, "write as {value:") || !strings.Contains(text, "kind: AwsVpc") {
+	// the only place an author learns the reference block's shape.
+	if !strings.Contains(text, "write the literal as is") || !strings.Contains(text, "kind: AwsVpc") {
 		t.Errorf("valueFrom contract missing from field details:\n%s", text)
 	}
 }

@@ -184,7 +184,7 @@ ID or a reference to a GcpProject resource. If omitted, the provider's
 default project is used.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.region
 
@@ -228,7 +228,7 @@ and CMEK deployments require a customer-managed docker_repository.
 Accepts a full crypto-key path or a reference to a GcpKmsKey resource.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.buildConfig
 
@@ -285,7 +285,7 @@ GcpGcsBucket resource.
 
 - references: GcpGcsBucket (`status.outputs.bucket_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.buildConfig.source.storageSource.object
 
@@ -385,7 +385,7 @@ Accepts a literal or a reference to a GcpServiceAccount resource. If
 omitted, GCP uses its default build identity.
 
 - references: GcpServiceAccount (`status.outputs.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.buildConfig.workerPool
 
@@ -400,7 +400,7 @@ Google's default pool.
 
 - references: GcpCloudBuildWorkerPool (`status.outputs.name`)
 - rule: worker_pool must be a full worker pool name: projects/{project}/locations/{location}/workerPools/{pool}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCloudBuildWorkerPool, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudBuildWorkerPool, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.buildConfig.dockerRepository
 
@@ -415,7 +415,7 @@ resource (its repository_path output is exactly this value). If
 omitted, GCP manages a default repository.
 
 - references: GcpArtifactRegistryRepo (`status.outputs.repository_path`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpArtifactRegistryRepo, name: <that resource's name>, fieldPath: status.outputs.repository_path}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpArtifactRegistryRepo, name: <that resource's name>, fieldPath: status.outputs.repository_path}}
 
 ### spec.buildConfig.updatePolicy
 
@@ -453,7 +453,7 @@ resource. If omitted, the project's Compute Engine default service
 account is used — fine for experiments, too broad for production.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.serviceConfig.availableMemory
 
@@ -639,7 +639,7 @@ resource name (projects/*/locations/*/connectors/*) or a reference to
 a GcpServerlessVpcConnector resource.
 
 - references: GcpServerlessVpcConnector (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServerlessVpcConnector, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServerlessVpcConnector, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.serviceConfig.vpcConnectorEgressSettings
 
@@ -749,7 +749,7 @@ The VPC network to attach to. Accepts a literal network name or a
 reference to a GcpVpcNetwork resource.
 
 - references: GcpVpcNetwork (`status.outputs.network_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_name}}
 
 ### spec.serviceConfig.directVpcNetworkInterface.subnetwork
 
@@ -760,7 +760,7 @@ subnetwork name or a reference to a GcpSubnetwork resource. The
 subnet's free range caps how far the function can scale.
 
 - references: GcpSubnetwork (`status.outputs.subnetwork_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_name}}
 
 ### spec.serviceConfig.directVpcNetworkInterface.tags
 
@@ -837,7 +837,7 @@ resource name (projects/{project}/topics/{name}) or a reference to a
 GcpPubSubTopic resource.
 
 - references: GcpPubSubTopic (`status.outputs.topic_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpPubSubTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpPubSubTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}}
 
 ### spec.trigger.eventTrigger.eventFilters
 
@@ -906,7 +906,7 @@ email or a reference to a GcpServiceAccount resource. If omitted, the
 default compute service account is used.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.deletionPolicy
 

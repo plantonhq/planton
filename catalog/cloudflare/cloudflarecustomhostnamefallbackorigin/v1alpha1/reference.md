@@ -45,7 +45,7 @@ CloudflareDnsZone resource (its status.outputs.zone_id).
 
 - references: CloudflareDnsZone (`status.outputs.zone_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}}
 
 ### spec.origin
 
@@ -56,7 +56,7 @@ backend (e.g. "origin.helpdesk.io"). A literal hostname or a reference to
 another resource's output (a backend endpoint).
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ## Outputs
 

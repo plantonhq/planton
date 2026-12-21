@@ -181,7 +181,7 @@ subnets); alternatively point cluster_subnet_group_name at an
 existing group. Changing the subnet group replaces the cluster.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.clusterSubnetGroupName
 
@@ -203,7 +203,7 @@ ingress rules (e.g. port 5439 from your BI tooling) belong on the
 referenced AwsSecurityGroup node, never inside this cluster.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.availabilityZone
 
@@ -243,7 +243,7 @@ output or pass a literal Elastic IP ADDRESS (Redshift takes the IP
 itself, not an allocation ID).
 
 - references: AwsElasticIp (`status.outputs.public_ip`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsElasticIp, name: <that resource's name>, fieldPath: status.outputs.public_ip}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsElasticIp, name: <that resource's name>, fieldPath: status.outputs.public_ip}}
 
 ### spec.enhancedVpcRouting
 
@@ -352,7 +352,7 @@ manage_master_password. Reference an AwsKmsKey key_arn output or
 pass a literal key ARN.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.encrypted
 
@@ -374,7 +374,7 @@ Empty uses the AWS-managed Redshift service key. Reference an
 AwsKmsKey key_arn output or pass a literal key ARN.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.multiAz
 
@@ -396,7 +396,7 @@ associated roles. Reference AwsIamRole role_arn outputs or pass
 literal role ARNs.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.defaultIamRoleArn
 
@@ -408,7 +408,7 @@ in iam_roles. Reference an AwsIamRole role_arn output or pass a
 literal role ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.automatedSnapshotRetentionPeriod
 
@@ -809,7 +809,7 @@ role ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.scheduledActions[].pauseCluster
 
@@ -903,7 +903,7 @@ Empty uses the VPC's default security group. Reference
 AwsSecurityGroup security_group_id outputs or pass literal SG IDs.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.endpointAuthorizations
 
@@ -935,7 +935,7 @@ Containment-exempt: a grant admits another VPC's endpoints to the
 cluster; the cluster never lives inside the VPC it authorizes.
 
 - references: AwsVpc (`status.outputs.vpc_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}}
 
 ### spec.endpointAuthorizations[].forceDelete
 

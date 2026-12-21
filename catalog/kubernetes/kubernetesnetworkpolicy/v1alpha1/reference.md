@@ -172,7 +172,7 @@ KubernetesNamespace resource. When omitted, the policy lands in the
 cluster's `default` namespace.
 
 - references: KubernetesNamespace (`spec.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.name
 
@@ -444,7 +444,7 @@ allows all IPv4 — pair it with `except` to allow "everything but".
 - references: GcpSubnetwork (`status.outputs.ip_cidr_range`), GcpSubnetwork (`status.outputs.secondary_ranges`), GcpGkeCluster (`spec.ip_allocation.cluster_ipv4_cidr_block`), GcpGkeCluster (`spec.ip_allocation.services_ipv4_cidr_block`), GcpGkeCluster (`spec.private_cluster.master_ipv4_cidr_block`), AwsVpc (`status.outputs.cidr_block`), AwsSubnet (`status.outputs.cidr_block`), AwsEksCluster (`spec.service_ipv4_cidr`), AzureVirtualNetwork (`status.outputs.address_spaces`), AzureSubnet (`status.outputs.address_prefixes`), AzureAksCluster (`spec.network_profile.pod_cidr`), AzureAksCluster (`spec.network_profile.service_cidr`)
 - rule: cidr must be a valid CIDR (e.g. "10.100.0.0/16", "2001:db8::/64")
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.ingressRules[].from[].ipBlock.except
 
@@ -457,7 +457,7 @@ cluster's own pod, service and node ranges by reference.
 
 - references: GcpSubnetwork (`status.outputs.ip_cidr_range`), GcpSubnetwork (`status.outputs.secondary_ranges`), GcpGkeCluster (`spec.ip_allocation.cluster_ipv4_cidr_block`), GcpGkeCluster (`spec.ip_allocation.services_ipv4_cidr_block`), GcpGkeCluster (`spec.private_cluster.master_ipv4_cidr_block`), AwsVpc (`status.outputs.cidr_block`), AwsSubnet (`status.outputs.cidr_block`), AwsEksCluster (`spec.service_ipv4_cidr`), AzureVirtualNetwork (`status.outputs.address_spaces`), AzureSubnet (`status.outputs.address_prefixes`), AzureAksCluster (`spec.network_profile.pod_cidr`), AzureAksCluster (`spec.network_profile.service_cidr`)
 - rule: {"repeated":{"items":{"cel":[{"id":"except.format","message":"each except entry must be a valid CIDR inside the allowed cidr range","expression":"!has(this.value) || this.value.isIpPrefix()"}]}}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.ingressRules[].ports
 
@@ -670,7 +670,7 @@ allows all IPv4 — pair it with `except` to allow "everything but".
 - references: GcpSubnetwork (`status.outputs.ip_cidr_range`), GcpSubnetwork (`status.outputs.secondary_ranges`), GcpGkeCluster (`spec.ip_allocation.cluster_ipv4_cidr_block`), GcpGkeCluster (`spec.ip_allocation.services_ipv4_cidr_block`), GcpGkeCluster (`spec.private_cluster.master_ipv4_cidr_block`), AwsVpc (`status.outputs.cidr_block`), AwsSubnet (`status.outputs.cidr_block`), AwsEksCluster (`spec.service_ipv4_cidr`), AzureVirtualNetwork (`status.outputs.address_spaces`), AzureSubnet (`status.outputs.address_prefixes`), AzureAksCluster (`spec.network_profile.pod_cidr`), AzureAksCluster (`spec.network_profile.service_cidr`)
 - rule: cidr must be a valid CIDR (e.g. "10.100.0.0/16", "2001:db8::/64")
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.egressRules[].to[].ipBlock.except
 
@@ -683,7 +683,7 @@ cluster's own pod, service and node ranges by reference.
 
 - references: GcpSubnetwork (`status.outputs.ip_cidr_range`), GcpSubnetwork (`status.outputs.secondary_ranges`), GcpGkeCluster (`spec.ip_allocation.cluster_ipv4_cidr_block`), GcpGkeCluster (`spec.ip_allocation.services_ipv4_cidr_block`), GcpGkeCluster (`spec.private_cluster.master_ipv4_cidr_block`), AwsVpc (`status.outputs.cidr_block`), AwsSubnet (`status.outputs.cidr_block`), AwsEksCluster (`spec.service_ipv4_cidr`), AzureVirtualNetwork (`status.outputs.address_spaces`), AzureSubnet (`status.outputs.address_prefixes`), AzureAksCluster (`spec.network_profile.pod_cidr`), AzureAksCluster (`spec.network_profile.service_cidr`)
 - rule: {"repeated":{"items":{"cel":[{"id":"except.format","message":"each except entry must be a valid CIDR inside the allowed cidr range","expression":"!has(this.value) || this.value.isIpPrefix()"}]}}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.egressRules[].ports
 

@@ -364,7 +364,7 @@ GcpProject reference. If omitted, the provider's default project is
 used. Immutable.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.location
 
@@ -415,7 +415,7 @@ the catalog and named literally. Immutable.
 
 - references: GcpDatastreamConnectionProfile (`status.outputs.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpDatastreamConnectionProfile, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpDatastreamConnectionProfile, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.sourceConfig.mysqlSourceConfig
 
@@ -1426,7 +1426,7 @@ location. Immutable.
 
 - references: GcpDatastreamConnectionProfile (`status.outputs.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpDatastreamConnectionProfile, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpDatastreamConnectionProfile, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.destinationConfig.bigqueryDestinationConfig
 
@@ -1453,7 +1453,7 @@ named {schema}_{table}.
 
 - references: GcpBigQueryDataset (`status.outputs.self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBigQueryDataset, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBigQueryDataset, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.destinationConfig.bigqueryDestinationConfig.sourceHierarchyDatasets
 
@@ -1494,7 +1494,7 @@ Datastream's service agent needs cryptoKeyEncrypterDecrypter on it.
 Immutable.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.destinationConfig.bigqueryDestinationConfig.sourceHierarchyDatasets.projectId
 
@@ -1504,7 +1504,7 @@ The project the datasets are created in -- a literal project ID or a
 GcpProject reference. Empty uses the stream's project.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.destinationConfig.bigqueryDestinationConfig.dataFreshness
 
@@ -1544,7 +1544,7 @@ bucket_name output) or a literal.
 
 - references: GcpGcsBucket (`status.outputs.bucket_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.destinationConfig.bigqueryDestinationConfig.blmtConfig.rootPath
 
@@ -1564,7 +1564,7 @@ its service account storage access on the bucket.
 
 - references: GcpBigQueryConnection (`status.outputs.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBigQueryConnection, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBigQueryConnection, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.destinationConfig.bigqueryDestinationConfig.blmtConfig.fileFormat
 
@@ -2329,7 +2329,7 @@ Datastream's service agent needs cryptoKeyEncrypterDecrypter on it.
 Empty uses a Google-managed key. Immutable.
 
 - references: GcpKmsKey (`status.outputs.key_id`), GcpKmsKeyHandle (`status.outputs.kms_key`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.desiredState
 

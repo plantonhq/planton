@@ -11,11 +11,13 @@ import (
 // chart):
 //  1. the namespace (create_namespace),
 //  2. `<name>-sources`, the Secret holding flagd's SourceConfig array,
-//  3. the ServiceAccount (unless an existing one is named) and, for
+//  3. the ServiceAccount (unless pod.serviceAccount names one) and, for
 //     FeatureFlag sources, `<name>-flag-reader` Roles and RoleBindings,
-//  4. the Deployment and the Service exposing the evaluation, management,
+//  4. the containers' env Secret (or its ExternalSecret) and the image-pull
+//     Secret, when the pod declares secrets or registry logins,
+//  5. the Deployment and the Service exposing the evaluation, management,
 //     sync and OFREP ports,
-//  5. the optional HorizontalPodAutoscaler, PodDisruptionBudget and
+//  6. the optional HorizontalPodAutoscaler, PodDisruptionBudget and
 //     ServiceMonitor.
 //
 // The exact same resource set renders from the Terraform module - keep them
@@ -59,6 +61,14 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetesflagdv1alpha1.Kubernetes
 	if err != nil {
 		return err
 	}
+	env, err := envSecret(ctx, locals, provider, nsDeps)
+	if err != nil {
+		return err
+	}
+	pull, err := imagePullSecret(ctx, locals, provider, nsDeps)
+	if err != nil {
+		return err
+	}
 
 	workloadDeps := []pulumi.Resource{secret}
 	if createdNamespace != nil {
@@ -66,6 +76,11 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetesflagdv1alpha1.Kubernetes
 	}
 	if sa != nil {
 		workloadDeps = append(workloadDeps, sa)
+	}
+	for _, r := range []pulumi.Resource{env, pull} {
+		if r != nil {
+			workloadDeps = append(workloadDeps, r)
+		}
 	}
 	workloadDeps = append(workloadDeps, rbac...)
 

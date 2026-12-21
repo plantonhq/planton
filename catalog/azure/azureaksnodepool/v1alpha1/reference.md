@@ -166,7 +166,7 @@ Changing the cluster replaces the pool.
 
 - references: AzureAksCluster (`status.outputs.cluster_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureAksCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureAksCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}}
 
 ### spec.name
 
@@ -372,7 +372,7 @@ access, not placement -- otherwise a pool on its own subnet would be
 drawn outside the cluster it belongs to.
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.podSubnetId
 
@@ -384,7 +384,7 @@ clusters using non-overlay Azure CNI. Access, not placement, like
 vnet_subnet_id.
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.orchestratorVersion
 
@@ -462,7 +462,7 @@ Public IP prefix to allocate node public IPs from, so node IPs come
 from one known, allowlistable CIDR. Requires node_public_ip_enabled.
 
 - references: AzurePublicIpPrefix (`status.outputs.public_ip_prefix_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzurePublicIpPrefix, name: <that resource's name>, fieldPath: status.outputs.public_ip_prefix_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzurePublicIpPrefix, name: <that resource's name>, fieldPath: status.outputs.public_ip_prefix_id}}
 
 ### spec.gpuInstance
 

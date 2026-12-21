@@ -145,7 +145,7 @@ Updates in place: changing the target re-associates the same address
 (the allocation is never replaced).
 
 - references: AwsEc2Instance (`status.outputs.instance_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsEc2Instance, name: <that resource's name>, fieldPath: status.outputs.instance_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsEc2Instance, name: <that resource's name>, fieldPath: status.outputs.instance_id}}
 
 ### spec.networkInterface
 
@@ -159,7 +159,7 @@ AwsEc2Instance's primary_network_interface_id output or pass a literal
 `instance` and `network_interface` may be set. Updates in place.
 
 - references: AwsEc2Instance (`status.outputs.primary_network_interface_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsEc2Instance, name: <that resource's name>, fieldPath: status.outputs.primary_network_interface_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsEc2Instance, name: <that resource's name>, fieldPath: status.outputs.primary_network_interface_id}}
 
 ### spec.associateWithPrivateIp
 

@@ -716,7 +716,7 @@ it at registration time for Fargate tasks that use the awslogs driver
 the task uses ECR images or secrets.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.taskRole
 
@@ -729,7 +729,7 @@ setup permissions and the app's runtime permissions should never be
 one role. Omit when the app calls no AWS APIs.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.runtimePlatform
 
@@ -803,7 +803,7 @@ resource or pass a literal file system ID (e.g. "fs-0123456789abcdef0").
 
 - references: AwsElasticFileSystem (`status.outputs.file_system_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsElasticFileSystem, name: <that resource's name>, fieldPath: status.outputs.file_system_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsElasticFileSystem, name: <that resource's name>, fieldPath: status.outputs.file_system_id}}
 
 ### spec.volumes[].efs.rootDirectory
 
@@ -823,7 +823,7 @@ cannot wander the file system. Reference an AwsEfsAccessPoint resource
 or pass a literal access point ID (e.g. "fsap-0123456789abcdef0").
 
 - references: AwsEfsAccessPoint (`status.outputs.access_point_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsEfsAccessPoint, name: <that resource's name>, fieldPath: status.outputs.access_point_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsEfsAccessPoint, name: <that resource's name>, fieldPath: status.outputs.access_point_id}}
 
 ### spec.volumes[].efs.iamAuthorization
 
@@ -922,7 +922,7 @@ AwsS3Bucket's bucket_arn output or pass a literal bucket ARN.
 
 - references: AwsS3Bucket (`status.outputs.bucket_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_arn}}
 
 ### spec.volumes[].s3files.accessPointArn
 
@@ -974,7 +974,7 @@ literal group name. When unset, the modules create a group named
 "/ecs/<family>" and manage its lifecycle with the task definition.
 
 - references: AwsCloudwatchLogGroup (`status.outputs.log_group_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_name}}
 
 ### spec.logging.retentionDays
 

@@ -76,7 +76,7 @@ a GcpProject reference. If omitted, the provider's default project is
 used.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.location
 
@@ -113,7 +113,7 @@ next apply.
 - references: GcpManagedKafkaCluster (`status.outputs.name`)
 - rule: a literal kafka_cluster must be the full path projects/{project}/locations/{location}/clusters/{cluster}
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpManagedKafkaCluster, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpManagedKafkaCluster, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.capacityConfig
 
@@ -167,7 +167,7 @@ least a /22 (1024 addresses).
 
 - references: GcpSubnetwork (`status.outputs.subnetwork_self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}}
 
 ### spec.networkConfigs[].dnsDomainNames
 

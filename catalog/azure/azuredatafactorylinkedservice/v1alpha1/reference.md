@@ -275,7 +275,7 @@ service.
 
 - references: AzureDataFactory (`status.outputs.data_factory_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactory, name: <that resource's name>, fieldPath: status.outputs.data_factory_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactory, name: <that resource's name>, fieldPath: status.outputs.data_factory_id}}
 
 ### spec.name
 
@@ -335,7 +335,7 @@ string or a reference to an AzureDataFactoryIntegrationRuntime's
 name output.
 
 - references: AzureDataFactoryIntegrationRuntime (`status.outputs.integration_runtime_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryIntegrationRuntime, name: <that resource's name>, fieldPath: status.outputs.integration_runtime_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryIntegrationRuntime, name: <that resource's name>, fieldPath: status.outputs.integration_runtime_name}}
 
 ### spec.azureBlobStorage
 
@@ -387,7 +387,7 @@ diagram the reference is access, not placement -- the same rule its Key
 Vault references already carry.
 
 - references: AzureStorageAccount (`status.outputs.primary_blob_endpoint`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.primary_blob_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.primary_blob_endpoint}}
 
 ### spec.azureBlobStorage.sasTokenLinkedKeyVaultKey
 
@@ -407,7 +407,7 @@ variant).
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.azureBlobStorage.sasTokenLinkedKeyVaultKey.secretName
 
@@ -436,7 +436,7 @@ variant).
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.azureBlobStorage.servicePrincipalLinkedKeyVaultKey.secretName
 
@@ -541,7 +541,7 @@ variant).
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.azureDatabricks.keyVaultPassword.secretName
 
@@ -746,7 +746,7 @@ variant).
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.azureFileStorage.keyVaultPassword.secretName
 
@@ -798,7 +798,7 @@ variant).
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.azureFunction.keyVaultKey.secretName
 
@@ -824,7 +824,7 @@ AzureSearchService's endpoint output.
 
 - references: AzureSearchService (`status.outputs.endpoint`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSearchService, name: <that resource's name>, fieldPath: status.outputs.endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSearchService, name: <that resource's name>, fieldPath: status.outputs.endpoint}}
 
 ### spec.azureSearch.searchServiceKey
 
@@ -872,7 +872,7 @@ variant).
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.azureSqlDatabase.keyVaultConnectionString.secretName
 
@@ -900,7 +900,7 @@ variant).
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.azureSqlDatabase.keyVaultPassword.secretName
 
@@ -1100,7 +1100,7 @@ diagram the reference is access, not placement.
 
 - references: AzureStorageAccount (`status.outputs.primary_dfs_endpoint`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.primary_dfs_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.primary_dfs_endpoint}}
 
 ### spec.dataLakeStorageGen2.useManagedIdentity
 
@@ -1162,7 +1162,7 @@ reference is access, not placement, on a diagram.
 
 - references: AzureKeyVault (`status.outputs.key_vault_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureKeyVault, name: <that resource's name>, fieldPath: status.outputs.key_vault_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureKeyVault, name: <that resource's name>, fieldPath: status.outputs.key_vault_id}}
 
 ### spec.kusto
 
@@ -1413,7 +1413,7 @@ variant).
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.sftp.keyVaultPassword.secretName
 
@@ -1452,7 +1452,7 @@ variant).
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.sftp.keyVaultPrivateKeyContentBase64.secretName
 
@@ -1494,7 +1494,7 @@ variant).
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.sftp.keyVaultPrivateKeyPassphrase.secretName
 
@@ -1554,7 +1554,7 @@ variant).
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.snowflake.keyVaultPassword.secretName
 
@@ -1599,7 +1599,7 @@ variant).
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.sqlManagedInstance.keyVaultConnectionString.secretName
 
@@ -1627,7 +1627,7 @@ variant).
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.sqlManagedInstance.keyVaultPassword.secretName
 
@@ -1695,7 +1695,7 @@ variant).
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.sqlServer.keyVaultConnectionString.secretName
 
@@ -1723,7 +1723,7 @@ variant).
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.sqlServer.keyVaultPassword.secretName
 
@@ -1773,7 +1773,7 @@ variant).
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.synapse.keyVaultPassword.secretName
 

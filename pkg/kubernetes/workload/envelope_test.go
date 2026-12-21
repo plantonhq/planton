@@ -91,7 +91,7 @@ func TestEnvelope_EveryTranslation(t *testing.T) {
 		}},
 		Labels:      map[string]string{"azure.workload.identity/use": "true", "app": "hijack"},
 		Annotations: map[string]string{"prometheus.io/scrape": "true"},
-		Volumes:     []*kubernetesv1.KubernetesCoreV1ApiVolume{{Name: "declared", EmptyDir: &kubernetesv1.KubernetesCoreV1ApiEmptyDirVolumeSource{}}},
+		Volumes:     []*kubernetesv1.WorkloadVolume{{Name: "declared", EmptyDir: &kubernetesv1.KubernetesCoreV1ApiEmptyDirVolumeSource{}}},
 	}
 	obj, err := Render(deploymentWith(pod, app, sidecar))
 	if err != nil {
@@ -211,8 +211,13 @@ func TestExact_FieldsFlowWithoutRendererChanges(t *testing.T) {
 		InitContainers: []*kubernetesv1.WorkloadContainer{{
 			Name: "log-shipper", Image: &kubernetesv1.WorkloadContainerImage{Repo: "fluent-bit", Tag: "3"}, RestartPolicy: ptr("Always"),
 		}},
-		Volumes: []*kubernetesv1.KubernetesCoreV1ApiVolume{{
+		Volumes: []*kubernetesv1.WorkloadVolume{{
 			Name: "cache", Nfs: &kubernetesv1.KubernetesCoreV1ApiNFSVolumeSource{Server: "nfs.acme.internal", Path: "/cache"},
+		}, {
+			Name: "scratch", Ephemeral: &kubernetesv1.WorkloadEphemeralVolumeSource{VolumeClaimTemplate: &kubernetesv1.WorkloadVolumeClaimTemplate{
+				Metadata: &kubernetesv1.WorkloadVolumeClaimTemplateMetadata{Labels: map[string]string{"cost-center": "search"}, Annotations: map[string]string{"backup": "skip"}},
+				Spec:     &kubernetesv1.KubernetesCoreV1ApiPersistentVolumeClaimSpec{AccessModes: []string{"ReadWriteOnce"}},
+			}},
 		}},
 	}
 	spec := renderPodSpec(t, deploymentWith(pod, app))
@@ -225,7 +230,12 @@ func TestExact_FieldsFlowWithoutRendererChanges(t *testing.T) {
 	assertJSON(t, "hostPID", spec["hostPID"], `true`)
 	assertJSON(t, "terminationGracePeriodSeconds", spec["terminationGracePeriodSeconds"], `45`)
 	assertJSON(t, "native sidecar", at(t, spec, "initContainers", 0, "restartPolicy"), `"Always"`)
-	assertJSON(t, "volumes", spec["volumes"], `[{"name": "cache", "nfs": {"server": "nfs.acme.internal", "path": "/cache"}}]`)
+	assertJSON(t, "volumes", spec["volumes"], `[
+	  {"name": "cache", "nfs": {"server": "nfs.acme.internal", "path": "/cache"}},
+	  {"name": "scratch", "ephemeral": {"volumeClaimTemplate": {
+	    "metadata": {"labels": {"cost-center": "search"}, "annotations": {"backup": "skip"}},
+	    "spec": {"accessModes": ["ReadWriteOnce"]}}}}
+	]`)
 	container := at(t, spec, "containers", 0).(map[string]any)
 	assertJSON(t, "probe", container["livenessProbe"], `{"httpGet": {"path": "/healthz", "port": 8080}, "periodSeconds": 10}`)
 	assertJSON(t, "imagePullPolicy", container["imagePullPolicy"], `"IfNotPresent"`)

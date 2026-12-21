@@ -146,7 +146,7 @@ policy under the project NUMBER and the provider treats the two forms
 as equal, so a literal ID never shows a spurious change.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.scope.folderId
 
@@ -157,7 +157,7 @@ a GcpFolder resource (its folder_id output). Every project and folder
 beneath it inherits the policy.
 
 - references: GcpFolder (`status.outputs.folder_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpFolder, name: <that resource's name>, fieldPath: status.outputs.folder_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpFolder, name: <that resource's name>, fieldPath: status.outputs.folder_id}}
 
 ### spec.scope.organizationId
 
@@ -193,7 +193,7 @@ scope -- this is how one rule is written once and applied to three
 folders by three small policies.
 
 - references: GcpOrgPolicyCustomConstraint (`status.outputs.constraint`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpOrgPolicyCustomConstraint, name: <that resource's name>, fieldPath: status.outputs.constraint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpOrgPolicyCustomConstraint, name: <that resource's name>, fieldPath: status.outputs.constraint}}
 
 ### spec.policy
 

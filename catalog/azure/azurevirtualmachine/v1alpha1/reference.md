@@ -245,7 +245,7 @@ output.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.name
 
@@ -282,7 +282,7 @@ management/data planes; the VM size caps how many.
 
 - references: AzureNetworkInterface (`status.outputs.network_interface_id`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureNetworkInterface, name: <that resource's name>, fieldPath: status.outputs.network_interface_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureNetworkInterface, name: <that resource's name>, fieldPath: status.outputs.network_interface_id}}
 
 ### spec.osProfile
 
@@ -353,7 +353,7 @@ disable_password_authentication is explicitly false; SSH keys are
 the production path. Can be a literal or a reference to a secret
 (e.g. a Config Manager entry). Fixed at creation.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.osProfile.linux.disablePasswordAuthentication
 
@@ -430,7 +430,7 @@ The admin account's password (8-123 characters, 3 of 4 complexity
 classes -- ARM enforces). Can be a literal or a reference to a
 secret (e.g. a Config Manager entry). Fixed at creation.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.osProfile.windows.patchMode
 
@@ -650,7 +650,7 @@ AzureDiskEncryptionSet's output. Conflicts with
 secure_vm_disk_encryption_set_id.
 
 - references: AzureDiskEncryptionSet (`status.outputs.disk_encryption_set_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDiskEncryptionSet, name: <that resource's name>, fieldPath: status.outputs.disk_encryption_set_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDiskEncryptionSet, name: <that resource's name>, fieldPath: status.outputs.disk_encryption_set_id}}
 
 ### spec.osDisk.secureVmDiskEncryptionSetId
 
@@ -663,7 +663,7 @@ Requires security_encryption_type; conflicts with
 disk_encryption_set_id. Fixed at creation.
 
 - references: AzureDiskEncryptionSet (`status.outputs.disk_encryption_set_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDiskEncryptionSet, name: <that resource's name>, fieldPath: status.outputs.disk_encryption_set_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDiskEncryptionSet, name: <that resource's name>, fieldPath: status.outputs.disk_encryption_set_id}}
 
 ### spec.osDisk.securityEncryptionType
 
@@ -750,7 +750,7 @@ no authentication fields (the disk has its users), and patching stays
 at the image default. Exactly one image source. Fixed at creation.
 
 - references: AzureManagedDisk (`status.outputs.disk_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureManagedDisk, name: <that resource's name>, fieldPath: status.outputs.disk_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureManagedDisk, name: <that resource's name>, fieldPath: status.outputs.disk_id}}
 
 ### spec.dataDiskAttachments
 
@@ -771,7 +771,7 @@ AzureManagedDisk so the data outlives the VM.
 
 - references: AzureManagedDisk (`status.outputs.disk_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureManagedDisk, name: <that resource's name>, fieldPath: status.outputs.disk_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureManagedDisk, name: <that resource's name>, fieldPath: status.outputs.disk_id}}
 
 ### spec.dataDiskAttachments[].lun
 
@@ -849,7 +849,7 @@ AzureUserAssignedIdentity resources so grants can be composed before
 the VM exists.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.spot
 
@@ -921,7 +921,7 @@ AzureAvailabilitySet's availability_set_id output. Conflicts with
 zone and capacity_reservation_group_id. Fixed at creation.
 
 - references: AzureAvailabilitySet (`status.outputs.availability_set_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureAvailabilitySet, name: <that resource's name>, fieldPath: status.outputs.availability_set_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureAvailabilitySet, name: <that resource's name>, fieldPath: status.outputs.availability_set_id}}
 
 ### spec.availability.proximityPlacementGroupId
 
@@ -964,7 +964,7 @@ FLEXIBLE -- UNIFORM sets do not accept attached VMs). Fixed at
 creation.
 
 - references: AzureVirtualMachineScaleSet (`status.outputs.scale_set_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualMachineScaleSet, name: <that resource's name>, fieldPath: status.outputs.scale_set_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualMachineScaleSet, name: <that resource's name>, fieldPath: status.outputs.scale_set_id}}
 
 ### spec.availability.platformFaultDomain
 
@@ -1295,7 +1295,7 @@ for deployment.
 
 - references: AzureKeyVault (`status.outputs.key_vault_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureKeyVault, name: <that resource's name>, fieldPath: status.outputs.key_vault_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureKeyVault, name: <that resource's name>, fieldPath: status.outputs.key_vault_id}}
 
 ### spec.secrets[].certificates
 

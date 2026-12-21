@@ -170,7 +170,7 @@ literal string or a reference to an AzureDataFactory output.
 
 - references: AzureDataFactory (`status.outputs.data_factory_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactory, name: <that resource's name>, fieldPath: status.outputs.data_factory_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactory, name: <that resource's name>, fieldPath: status.outputs.data_factory_id}}
 
 ### spec.name
 
@@ -253,7 +253,7 @@ reference to an AzureDataFactoryDataset's name output.
 
 - references: AzureDataFactoryDataset (`status.outputs.dataset_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryDataset, name: <that resource's name>, fieldPath: status.outputs.dataset_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryDataset, name: <that resource's name>, fieldPath: status.outputs.dataset_name}}
 
 ### spec.sources[].dataset.parameters
 
@@ -277,7 +277,7 @@ created with `flowlet: true`).
 
 - references: AzureDataFactoryDataFlow (`status.outputs.data_flow_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryDataFlow, name: <that resource's name>, fieldPath: status.outputs.data_flow_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryDataFlow, name: <that resource's name>, fieldPath: status.outputs.data_flow_name}}
 
 ### spec.sources[].flowlet.parameters
 
@@ -308,7 +308,7 @@ a reference to an AzureDataFactoryLinkedService's name output.
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.sources[].linkedService.parameters
 
@@ -332,7 +332,7 @@ a reference to an AzureDataFactoryLinkedService's name output.
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.sources[].schemaLinkedService.parameters
 
@@ -377,7 +377,7 @@ reference to an AzureDataFactoryDataset's name output.
 
 - references: AzureDataFactoryDataset (`status.outputs.dataset_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryDataset, name: <that resource's name>, fieldPath: status.outputs.dataset_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryDataset, name: <that resource's name>, fieldPath: status.outputs.dataset_name}}
 
 ### spec.sinks[].dataset.parameters
 
@@ -401,7 +401,7 @@ created with `flowlet: true`).
 
 - references: AzureDataFactoryDataFlow (`status.outputs.data_flow_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryDataFlow, name: <that resource's name>, fieldPath: status.outputs.data_flow_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryDataFlow, name: <that resource's name>, fieldPath: status.outputs.data_flow_name}}
 
 ### spec.sinks[].flowlet.parameters
 
@@ -432,7 +432,7 @@ a reference to an AzureDataFactoryLinkedService's name output.
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.sinks[].linkedService.parameters
 
@@ -456,7 +456,7 @@ a reference to an AzureDataFactoryLinkedService's name output.
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.sinks[].schemaLinkedService.parameters
 
@@ -482,7 +482,7 @@ a reference to an AzureDataFactoryLinkedService's name output.
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.sinks[].rejectedLinkedService.parameters
 
@@ -526,7 +526,7 @@ reference to an AzureDataFactoryDataset's name output.
 
 - references: AzureDataFactoryDataset (`status.outputs.dataset_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryDataset, name: <that resource's name>, fieldPath: status.outputs.dataset_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryDataset, name: <that resource's name>, fieldPath: status.outputs.dataset_name}}
 
 ### spec.transformations[].dataset.parameters
 
@@ -550,7 +550,7 @@ created with `flowlet: true`).
 
 - references: AzureDataFactoryDataFlow (`status.outputs.data_flow_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryDataFlow, name: <that resource's name>, fieldPath: status.outputs.data_flow_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryDataFlow, name: <that resource's name>, fieldPath: status.outputs.data_flow_name}}
 
 ### spec.transformations[].flowlet.parameters
 
@@ -580,7 +580,7 @@ a reference to an AzureDataFactoryLinkedService's name output.
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.transformations[].linkedService.parameters
 

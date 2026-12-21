@@ -146,7 +146,7 @@ GcpProject reference. If omitted, the provider's default project is
 used. Immutable.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.location
 
@@ -208,7 +208,7 @@ a literal. Datastream's service agent needs object write access on it
 
 - references: GcpGcsBucket (`status.outputs.bucket_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.gcsProfile.rootPath
 
@@ -237,7 +237,7 @@ connection (a reference with another fieldPath, or a literal).
 
 - references: GcpCloudSql (`status.outputs.public_ip`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCloudSql, name: <that resource's name>, fieldPath: status.outputs.public_ip}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudSql, name: <that resource's name>, fieldPath: status.outputs.public_ip}}
 
 ### spec.mysqlProfile.port
 
@@ -275,7 +275,7 @@ name. Datastream's service agent reads it
 with password.
 
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.mysqlProfile.sslConfig
 
@@ -325,7 +325,7 @@ proxy VM. A literal takes any hostname or IP.
 
 - references: GcpCloudSql (`status.outputs.public_ip`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCloudSql, name: <that resource's name>, fieldPath: status.outputs.public_ip}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudSql, name: <that resource's name>, fieldPath: status.outputs.public_ip}}
 
 ### spec.postgresqlProfile.port
 
@@ -361,7 +361,7 @@ literal projects/{project}/secrets/{secret}/versions/{version}.
 Datastream's service agent reads it. Mutually exclusive with password.
 
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.postgresqlProfile.database
 
@@ -471,7 +471,7 @@ GcpSecretManagerSecret reference (its latest_version_name output) or a
 literal version name. Mutually exclusive with password.
 
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.oracleProfile.databaseService
 
@@ -506,7 +506,7 @@ hostname or IP.
 
 - references: GcpCloudSql (`status.outputs.public_ip`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCloudSql, name: <that resource's name>, fieldPath: status.outputs.public_ip}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudSql, name: <that resource's name>, fieldPath: status.outputs.public_ip}}
 
 ### spec.sqlServerProfile.port
 
@@ -540,7 +540,7 @@ GcpSecretManagerSecret reference (its latest_version_name output) or a
 literal version name. Mutually exclusive with password.
 
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.sqlServerProfile.database
 
@@ -610,7 +610,7 @@ GcpSecretManagerSecret reference (its latest_version_name output) or a
 literal version name. Mutually exclusive with password.
 
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.mongodbProfile.replicaSet
 
@@ -677,7 +677,7 @@ GcpSecretManagerSecret reference (its latest_version_name output) or a
 literal version name. Mutually exclusive with client_key.
 
 - references: GcpSecretManagerSecret (`status.outputs.latest_version_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSecretManagerSecret, name: <that resource's name>, fieldPath: status.outputs.latest_version_name}}
 
 ### spec.mongodbProfile.additionalOptions
 
@@ -696,7 +696,7 @@ projects/{project}/locations/{location}/privateConnections/{id} in the
 profile's location. Mutually exclusive with forward_ssh_connectivity.
 
 - references: GcpDatastreamPrivateConnection (`status.outputs.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpDatastreamPrivateConnection, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpDatastreamPrivateConnection, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.forwardSshConnectivity
 

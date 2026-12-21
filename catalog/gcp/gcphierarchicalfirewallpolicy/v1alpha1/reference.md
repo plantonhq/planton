@@ -180,7 +180,7 @@ reference is how a chart builds a landing zone: the policy waits for
 its folder to exist and lives inside it.
 
 - references: GcpFolder (`status.outputs.folder_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpFolder, name: <that resource's name>, fieldPath: status.outputs.folder_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpFolder, name: <that resource's name>, fieldPath: status.outputs.folder_id}}
 
 ### spec.shortName
 
@@ -448,7 +448,7 @@ ranges: "frontend-tagged VMs may reach backend-tagged VMs on 8080".
 
 - references: GcpTagValue (`status.outputs.name`)
 - rule: {"repeated":{"maxItems":"256"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpTagValue, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpTagValue, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.rules[].match.srcNetworks
 
@@ -461,7 +461,7 @@ only: matches traffic that originates inside one of these networks
 VPC_NETWORKS.
 
 - references: GcpVpcNetwork (`status.outputs.network_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}}
 
 ### spec.rules[].match.srcNetworkContext
 
@@ -497,7 +497,7 @@ the association's node. The way one rule in an organization policy
 targets one shared VPC without a folder of its own.
 
 - references: GcpVpcNetwork (`status.outputs.network_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}}
 
 ### spec.rules[].targetSecureTags
 
@@ -514,7 +514,7 @@ empty) means every VM the rule can reach.
 
 - references: GcpTagValue (`status.outputs.name`)
 - rule: {"repeated":{"maxItems":"256"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpTagValue, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpTagValue, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.rules[].targetServiceAccounts
 
@@ -526,7 +526,7 @@ email addresses as literals. Cannot be combined with
 target_secure_tags.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.rules[].securityProfileGroup
 
@@ -598,7 +598,7 @@ An attachment edge, not a placement: the policy does not live in this
 folder.
 
 - references: GcpFolder (`status.outputs.folder_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpFolder, name: <that resource's name>, fieldPath: status.outputs.folder_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpFolder, name: <that resource's name>, fieldPath: status.outputs.folder_id}}
 
 ### spec.deletionPolicy
 

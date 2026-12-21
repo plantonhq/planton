@@ -233,7 +233,7 @@ Customer-managed KMS key that encrypts the schedule's target input
 or pass a literal key ARN.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.flexibleTimeWindow
 
@@ -293,7 +293,7 @@ stands in its group with a line to what it fires.
 
 - references: AwsLambda (`status.outputs.function_arn`), AwsSqsQueue (`status.outputs.queue_arn`), AwsEcsCluster (`status.outputs.cluster_arn`), AwsKinesisStream (`status.outputs.stream_arn`), AwsStepFunction (`status.outputs.state_machine_arn`), AwsEventBridgeBus (`status.outputs.bus_arn`), AwsSagemakerPipeline (`status.outputs.pipeline_arn`), AwsEventBridgeApiDestination (`status.outputs.api_destination_arn`), AwsSnsTopic (`status.outputs.topic_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.target.roleArn
 
@@ -305,7 +305,7 @@ role_arn output or pass a literal ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.target.input
 
@@ -327,7 +327,7 @@ after exhausting retries. Reference an AwsSqsQueue queue_arn
 output or pass a literal ARN.
 
 - references: AwsSqsQueue (`status.outputs.queue_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSqsQueue, name: <that resource's name>, fieldPath: status.outputs.queue_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSqsQueue, name: <that resource's name>, fieldPath: status.outputs.queue_arn}}
 
 ### spec.target.retryPolicy
 
@@ -371,7 +371,7 @@ task_definition_arn output or pass a literal ARN.
 
 - references: AwsEcsTaskDefinition (`status.outputs.task_definition_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsEcsTaskDefinition, name: <that resource's name>, fieldPath: status.outputs.task_definition_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsEcsTaskDefinition, name: <that resource's name>, fieldPath: status.outputs.task_definition_arn}}
 
 ### spec.target.ecsParameters.taskCount
 
@@ -448,7 +448,7 @@ already carry.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.target.ecsParameters.networkConfiguration.securityGroups
 
@@ -459,7 +459,7 @@ default. Reference AwsSecurityGroup security_group_id outputs or
 pass literal sg-... ids.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.target.ecsParameters.networkConfiguration.assignPublicIp
 

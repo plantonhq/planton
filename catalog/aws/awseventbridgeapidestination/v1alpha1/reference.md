@@ -502,7 +502,7 @@ Reference an AwsKmsKey key_arn output or pass a literal key
 id/ARN/alias.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.destination
 
@@ -537,7 +537,7 @@ pre-existing one. Leave unset when this instance's connection arm
 serves the destination.
 
 - references: AwsEventBridgeApiDestination (`status.outputs.connection_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsEventBridgeApiDestination, name: <that resource's name>, fieldPath: status.outputs.connection_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsEventBridgeApiDestination, name: <that resource's name>, fieldPath: status.outputs.connection_arn}}
 
 ### spec.destination.invocationEndpoint
 

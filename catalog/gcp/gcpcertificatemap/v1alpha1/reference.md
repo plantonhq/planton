@@ -78,7 +78,7 @@ a reference to a GcpProject resource. If omitted, the provider's
 default project is used.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.mapName
 
@@ -155,7 +155,7 @@ list in place.
 
 - references: GcpCertManagerCert (`status.outputs.certificate_id`)
 - rule: {"repeated":{"minItems":"1","maxItems":"15"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.certificate_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.certificate_id}}
 
 ### spec.entries[].description
 

@@ -371,7 +371,7 @@ not deployed into it. On a diagram the pool is a room its clients and
 identity providers live in, and the API stands outside with a line in.
 
 - references: AwsCognitoUserPool (`status.outputs.user_pool_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCognitoUserPool, name: <that resource's name>, fieldPath: status.outputs.user_pool_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCognitoUserPool, name: <that resource's name>, fieldPath: status.outputs.user_pool_id}}
 
 ### spec.graphql.auth.userPool.appIdClientRegex
 
@@ -454,7 +454,7 @@ The authorizer function. AppSync must be allowed to invoke it
 an AwsLambda resource or pass a literal function/alias ARN.
 
 - references: AwsLambda (`status.outputs.function_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.graphql.auth.lambda.authorizerResultTtlInSeconds
 
@@ -510,7 +510,7 @@ not deployed into it. On a diagram the pool is a room its clients and
 identity providers live in, and the API stands outside with a line in.
 
 - references: AwsCognitoUserPool (`status.outputs.user_pool_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCognitoUserPool, name: <that resource's name>, fieldPath: status.outputs.user_pool_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCognitoUserPool, name: <that resource's name>, fieldPath: status.outputs.user_pool_id}}
 
 ### spec.graphql.additionalAuthProviders[].userPool.appIdClientRegex
 
@@ -593,7 +593,7 @@ The authorizer function. AppSync must be allowed to invoke it
 an AwsLambda resource or pass a literal function/alias ARN.
 
 - references: AwsLambda (`status.outputs.function_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.graphql.additionalAuthProviders[].lambda.authorizerResultTtlInSeconds
 
@@ -681,7 +681,7 @@ The role AppSync assumes to write logs. Can reference an
 AwsIamRole resource or pass a literal role ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.graphql.logConfig.fieldLogLevel
 
@@ -746,7 +746,7 @@ most one web ACL; the web ACL must live in the API's region.
 Can reference an AwsWafWebAcl resource.
 
 - references: AwsWafWebAcl (`status.outputs.web_acl_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsWafWebAcl, name: <that resource's name>, fieldPath: status.outputs.web_acl_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsWafWebAcl, name: <that resource's name>, fieldPath: status.outputs.web_acl_arn}}
 
 ### spec.graphql.cache
 
@@ -959,7 +959,7 @@ The conflict-resolution function (handler LAMBDA). Can reference
 an AwsLambda resource or pass a literal function ARN.
 
 - references: AwsLambda (`status.outputs.function_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.graphql.resolvers
 
@@ -1104,7 +1104,7 @@ The conflict-resolution function (handler LAMBDA). Can reference
 an AwsLambda resource or pass a literal function ARN.
 
 - references: AwsLambda (`status.outputs.function_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.graphql.merged
 
@@ -1125,7 +1125,7 @@ reference an AwsIamRole resource or pass a literal role ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.graphql.merged.sourceApis
 
@@ -1152,7 +1152,7 @@ resource or pass a literal API id. Fixed for life.
 
 - references: AwsAppSyncApi (`status.outputs.api_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsAppSyncApi, name: <that resource's name>, fieldPath: status.outputs.api_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsAppSyncApi, name: <that resource's name>, fieldPath: status.outputs.api_id}}
 
 ### spec.graphql.merged.sourceApis[].mergeType
 
@@ -1228,7 +1228,7 @@ Containment-exempt: the API authorizes callers AGAINST the pool; it is
 not deployed into it (the GraphQL arm carries the same verdict).
 
 - references: AwsCognitoUserPool (`status.outputs.user_pool_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCognitoUserPool, name: <that resource's name>, fieldPath: status.outputs.user_pool_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCognitoUserPool, name: <that resource's name>, fieldPath: status.outputs.user_pool_id}}
 
 ### spec.events.authProviders[].cognito.awsRegion
 
@@ -1299,7 +1299,7 @@ The authorizer function. AppSync must be allowed to invoke it
 an AwsLambda resource or pass a literal function/alias ARN.
 
 - references: AwsLambda (`status.outputs.function_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.events.authProviders[].lambda.authorizerResultTtlInSeconds
 
@@ -1363,7 +1363,7 @@ AwsIamRole resource or pass a literal role ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.events.logConfig.logLevel
 
@@ -1544,7 +1544,7 @@ for every type except NONE and HTTP-without-signing. Can
 reference an AwsIamRole resource or pass a literal role ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.datasources[].dynamodb
 
@@ -1561,7 +1561,7 @@ literal table name.
 
 - references: AwsDynamodb (`status.outputs.table_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsDynamodb, name: <that resource's name>, fieldPath: status.outputs.table_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsDynamodb, name: <that resource's name>, fieldPath: status.outputs.table_name}}
 
 ### spec.datasources[].dynamodb.region
 
@@ -1628,7 +1628,7 @@ literal function ARN.
 
 - references: AwsLambda (`status.outputs.function_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.datasources[].http
 
@@ -1684,7 +1684,7 @@ endpoint URL.
 
 - references: AwsOpenSearchDomain (`status.outputs.endpoint`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsOpenSearchDomain, name: <that resource's name>, fieldPath: status.outputs.endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsOpenSearchDomain, name: <that resource's name>, fieldPath: status.outputs.endpoint}}
 
 ### spec.datasources[].opensearch.region
 
@@ -1739,7 +1739,7 @@ configuration set's event-bus destination already carries.
 
 - references: AwsEventBridgeBus (`status.outputs.bus_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsEventBridgeBus, name: <that resource's name>, fieldPath: status.outputs.bus_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsEventBridgeBus, name: <that resource's name>, fieldPath: status.outputs.bus_arn}}
 
 ### spec.datasources[].relationalDatabase
 
@@ -1756,7 +1756,7 @@ AwsRdsCluster resource or pass a literal cluster identifier.
 
 - references: AwsRdsCluster (`status.outputs.cluster_identifier`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsRdsCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_identifier}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsRdsCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_identifier}}
 
 ### spec.datasources[].relationalDatabase.awsSecretStoreArn
 
@@ -1768,7 +1768,7 @@ secret ARN.
 
 - references: AwsSecretsManagerSecret (`status.outputs.secret_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}}
 
 ### spec.datasources[].relationalDatabase.databaseName
 
@@ -1861,7 +1861,7 @@ pass a literal certificate ARN.
 
 - references: AwsCertManagerCert (`status.outputs.cert_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.cert_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.cert_arn}}
 
 ### spec.customDomain.description
 

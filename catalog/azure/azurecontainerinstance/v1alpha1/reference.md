@@ -296,7 +296,7 @@ literal string or a reference to an AzureResourceGroup output.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.name
 
@@ -430,7 +430,7 @@ sharing a subnet deploy one at a time.
 **ForceNew**: changing this destroys and recreates the group.
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.zones
 
@@ -662,7 +662,7 @@ AzureStorageShare output.
 
 - references: AzureStorageShare (`status.outputs.share_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageShare, name: <that resource's name>, fieldPath: status.outputs.share_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageShare, name: <that resource's name>, fieldPath: status.outputs.share_name}}
 
 ### spec.containers[].volumes[].azureFile.storageAccountName
 
@@ -677,7 +677,7 @@ carries for the identical pair of fields.
 
 - references: AzureStorageAccount (`status.outputs.storage_account_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_name}}
 
 ### spec.containers[].volumes[].azureFile.storageAccountKey
 
@@ -690,7 +690,7 @@ pass a literal. Access, not placement, like storage_account_name.
 
 - references: AzureStorageAccount (`status.outputs.primary_access_key`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.primary_access_key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.primary_access_key}}
 
 ### spec.containers[].volumes[].emptyDir
 
@@ -1061,7 +1061,7 @@ AzureStorageShare output.
 
 - references: AzureStorageShare (`status.outputs.share_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageShare, name: <that resource's name>, fieldPath: status.outputs.share_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageShare, name: <that resource's name>, fieldPath: status.outputs.share_name}}
 
 ### spec.initContainers[].volumes[].azureFile.storageAccountName
 
@@ -1076,7 +1076,7 @@ carries for the identical pair of fields.
 
 - references: AzureStorageAccount (`status.outputs.storage_account_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_name}}
 
 ### spec.initContainers[].volumes[].azureFile.storageAccountKey
 
@@ -1089,7 +1089,7 @@ pass a literal. Access, not placement, like storage_account_name.
 
 - references: AzureStorageAccount (`status.outputs.primary_access_key`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.primary_access_key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.primary_access_key}}
 
 ### spec.initContainers[].volumes[].emptyDir
 
@@ -1172,7 +1172,7 @@ literal or a reference to an AzureContainerRegistry output.
 
 - references: AzureContainerRegistry (`status.outputs.login_server`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureContainerRegistry, name: <that resource's name>, fieldPath: status.outputs.login_server}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureContainerRegistry, name: <that resource's name>, fieldPath: status.outputs.login_server}}
 
 ### spec.imageRegistryCredentials[].username
 
@@ -1201,7 +1201,7 @@ AzureUserAssignedIdentity output.
 **ForceNew**: changing this destroys and recreates the group.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.identity
 
@@ -1242,7 +1242,7 @@ AzureUserAssignedIdentity resources so grants can be composed
 before the group is created.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.diagnosticsLogAnalytics
 
@@ -1273,7 +1273,7 @@ output or pass the GUID literally.
 
 - references: AzureLogAnalyticsWorkspace (`status.outputs.workspace_customer_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureLogAnalyticsWorkspace, name: <that resource's name>, fieldPath: status.outputs.workspace_customer_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureLogAnalyticsWorkspace, name: <that resource's name>, fieldPath: status.outputs.workspace_customer_id}}
 
 ### spec.diagnosticsLogAnalytics.workspaceKey
 
@@ -1288,7 +1288,7 @@ literal.
 
 - references: AzureLogAnalyticsWorkspace (`status.outputs.primary_shared_key`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureLogAnalyticsWorkspace, name: <that resource's name>, fieldPath: status.outputs.primary_shared_key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureLogAnalyticsWorkspace, name: <that resource's name>, fieldPath: status.outputs.primary_shared_key}}
 
 ### spec.diagnosticsLogAnalytics.logType
 
@@ -1384,7 +1384,7 @@ pass a literal versioned identifier.
 **ForceNew**: changing this destroys and recreates the group.
 
 - references: AzureKeyVaultKey (`status.outputs.key_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureKeyVaultKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureKeyVaultKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.keyVaultUserAssignedIdentityId
 
@@ -1398,7 +1398,7 @@ silently never applied (the provider's update path skips it), so
 treat it as create-only in practice.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.tags
 

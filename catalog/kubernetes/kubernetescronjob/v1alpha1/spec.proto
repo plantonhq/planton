@@ -302,7 +302,10 @@ message KubernetesCronJobJobTemplate {
    * "TerminatingOrFailed" without one.
    */
   optional string pod_replacement_policy = 15 [(buf.validate.field).string = {
-    in: ["TerminatingOrFailed", "Failed"]
+    in: [
+      "TerminatingOrFailed",
+      "Failed"
+    ]
   }];
 
   /**

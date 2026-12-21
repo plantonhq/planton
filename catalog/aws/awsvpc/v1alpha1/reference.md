@@ -148,7 +148,7 @@ addition to, when pinning a specific block) cidr_block. Supply a literal
 ipam-pool-id; there is no IPAM pool catalog kind yet. Immutable: changing
 it replaces the association.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.secondaryIpv4Cidrs[].netmaskLength
 
@@ -169,7 +169,7 @@ let IPAM choose a block of the requested size, or with cidr_block to take a
 specific block from the pool. Supply a literal ipam-pool-id; there is no
 IPAM pool catalog kind yet. Immutable: changing it replaces the VPC.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.ipv4NetmaskLength
 
@@ -259,7 +259,7 @@ The IPAM pool to allocate the IPv6 CIDR from. Pair with ipv6_netmask_length
 literal ipam-pool-id; there is no IPAM pool catalog kind yet. Mutually
 exclusive with assign_generated_ipv6_cidr_block.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.ipv6NetmaskLength
 
@@ -307,7 +307,7 @@ size to allocate) or cidr_block (a specific block). Supply a literal
 ipam-pool-id; there is no IPAM pool catalog kind yet. Immutable: changing
 it replaces the association.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.secondaryIpv6Cidrs[].cidrBlock
 

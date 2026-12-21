@@ -4419,13 +4419,13 @@ const file_catalog_kubernetes_kubernetesgofeatureflag_v1alpha1_spec_proto_rawDes
 	"\r_min_replicasB\x0f\n" +
 	"\r_max_replicasB!\n" +
 	"\x1f_target_cpu_utilization_percentB$\n" +
-	"\"_target_memory_utilization_percent\"\xd2\x05\n" +
+	"\"_target_memory_utilization_percent\"\xda\x05\n" +
 	"\x1aKubernetesGoFeatureFlagPdb\x12\x18\n" +
-	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x90\x02\n" +
-	"\rmin_available\x18\x02 \x01(\tB\xea\x01\xbaH\xe6\x01\xba\x01\xe2\x01\n" +
-	"\x16spec.pdb.min_available\x12|min_available must be a positive integer or a percentage up to 100%, such as 50% (the chart reads 0 as unset and renders 1).\x1aJthis == '' || (this != '0' && this.matches('^([0-9]+|100%|[0-9]{1,2}%)$'))R\fminAvailable\x12\xe0\x01\n" +
-	"\x0fmax_unavailable\x18\x03 \x01(\tB\xb6\x01\xbaH\xb2\x01\xba\x01\xae\x01\n" +
-	"\x18spec.pdb.max_unavailable\x12Wmax_unavailable must be a non-negative integer or a percentage up to 100%, such as 25%.\x1a9this == '' || this.matches('^([0-9]+|100%|[0-9]{1,2}%)$')R\x0emaxUnavailable:\xa3\x01\xbaH\x9f\x01\x1a\x9c\x01\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x94\x02\n" +
+	"\rmin_available\x18\x02 \x01(\tB\xee\x01\xbaH\xe6\x01\xba\x01\xe2\x01\n" +
+	"\x16spec.pdb.min_available\x12|min_available must be a positive integer or a percentage up to 100%, such as 50% (the chart reads 0 as unset and renders 1).\x1aJthis == '' || (this != '0' && this.matches('^([0-9]+|100%|[0-9]{1,2}%)$'))\xe0\xa6\x1d\x01R\fminAvailable\x12\xe4\x01\n" +
+	"\x0fmax_unavailable\x18\x03 \x01(\tB\xba\x01\xbaH\xb2\x01\xba\x01\xae\x01\n" +
+	"\x18spec.pdb.max_unavailable\x12Wmax_unavailable must be a non-negative integer or a percentage up to 100%, such as 25%.\x1a9this == '' || this.matches('^([0-9]+|100%|[0-9]{1,2}%)$')\xe0\xa6\x1d\x01R\x0emaxUnavailable:\xa3\x01\xbaH\x9f\x01\x1a\x9c\x01\n" +
 	"\x12spec.pdb.one_bound\x12NA PodDisruptionBudget takes either min_available or max_unavailable, not both.\x1a6this.min_available == '' || this.max_unavailable == ''\"\xc1\x04\n" +
 	"\x1dKubernetesGoFeatureFlagServer\x12,\n" +
 	"\x04port\x18\x01 \x01(\x05B\x13\xbaH\b\x1a\x06\x18\xff\xff\x03 \x00\x8a\xa6\x1d\x041031H\x00R\x04port\x88\x01\x01\x12A\n" +

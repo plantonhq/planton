@@ -372,7 +372,7 @@ or pass literal subnet IDs.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
 - rule: {"required":true,"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.launchTemplate
 
@@ -391,7 +391,7 @@ launch_template_id output or pass a literal template ID ("lt-...").
 
 - references: AwsLaunchTemplate (`status.outputs.launch_template_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLaunchTemplate, name: <that resource's name>, fieldPath: status.outputs.launch_template_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLaunchTemplate, name: <that resource's name>, fieldPath: status.outputs.launch_template_id}}
 
 ### spec.launchTemplate.version
 
@@ -428,7 +428,7 @@ launch_template_id output or pass a literal template ID ("lt-...").
 
 - references: AwsLaunchTemplate (`status.outputs.launch_template_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLaunchTemplate, name: <that resource's name>, fieldPath: status.outputs.launch_template_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLaunchTemplate, name: <that resource's name>, fieldPath: status.outputs.launch_template_id}}
 
 ### spec.mixedInstancesPolicy.launchTemplate.version
 
@@ -483,7 +483,7 @@ launch_template_id output or pass a literal template ID ("lt-...").
 
 - references: AwsLaunchTemplate (`status.outputs.launch_template_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLaunchTemplate, name: <that resource's name>, fieldPath: status.outputs.launch_template_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLaunchTemplate, name: <that resource's name>, fieldPath: status.outputs.launch_template_id}}
 
 ### spec.mixedInstancesPolicy.overrides[].launchTemplate.version
 
@@ -954,7 +954,7 @@ Reference AwsLbTargetGroup target_group_arn outputs or pass literal
 ARNs. Pair with health_check_type = "ELB".
 
 - references: AwsLbTargetGroup (`status.outputs.target_group_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLbTargetGroup, name: <that resource's name>, fieldPath: status.outputs.target_group_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLbTargetGroup, name: <that resource's name>, fieldPath: status.outputs.target_group_arn}}
 
 ### spec.terminationPolicies
 
@@ -1123,7 +1123,7 @@ Reference AwsCloudwatchAlarm alarm_name outputs or pass literal
 alarm names.
 
 - references: AwsCloudwatchAlarm (`status.outputs.alarm_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCloudwatchAlarm, name: <that resource's name>, fieldPath: status.outputs.alarm_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCloudwatchAlarm, name: <that resource's name>, fieldPath: status.outputs.alarm_name}}
 
 ### spec.instanceRefresh.preferences.scaleInProtectedInstances
 
@@ -2188,7 +2188,7 @@ literal ARN. Unset relies on EventBridge rules watching lifecycle
 events (the modern pattern).
 
 - references: AwsSnsTopic (`status.outputs.topic_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}}
 
 ### spec.lifecycleHooks[].roleArn
 
@@ -2199,7 +2199,7 @@ target. Required by AWS when notification_target_arn is set.
 Reference an AwsIamRole's role_arn output or pass a literal ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.lifecycleHooks[].notificationMetadata
 
@@ -2239,7 +2239,7 @@ topic_arn output or pass a literal ARN. Required.
 
 - references: AwsSnsTopic (`status.outputs.topic_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}}
 
 ### spec.notifications.eventTypes
 
@@ -2316,7 +2316,7 @@ ALB/NLB target group ARN, or a Classic ELB name. Reference another
 resource's output or pass the literal value.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.trafficSources[].type
 

@@ -74,7 +74,7 @@ project_management_enabled true. Fixed at creation.
 
 - references: AzureCognitiveAccount (`status.outputs.cognitive_account_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureCognitiveAccount, name: <that resource's name>, fieldPath: status.outputs.cognitive_account_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureCognitiveAccount, name: <that resource's name>, fieldPath: status.outputs.cognitive_account_id}}
 
 ### spec.name
 
@@ -132,7 +132,7 @@ For USER_ASSIGNED / SYSTEM_AND_USER_ASSIGNED: the user-assigned
 identities attached to the project, by ARM ID.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.description
 

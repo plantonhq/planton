@@ -265,7 +265,7 @@ or a reference to an AwsCloudwatchLogGroup resource.
 
 - references: AwsCloudwatchLogGroup (`status.outputs.log_group_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_arn}}
 
 ### spec.stage.accessLog.format
 
@@ -420,7 +420,7 @@ resource's output. Must be omitted for AWS service integrations
 request_parameters instead.
 
 - references: AwsLambda (`status.outputs.function_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.routes[].integration.integrationSubtype
 
@@ -488,7 +488,7 @@ VPC link ID or a reference to an AwsHttpApiVpcLink resource. Required
 when connection_type is "VPC_LINK"; must be omitted otherwise.
 
 - references: AwsHttpApiVpcLink (`status.outputs.vpc_link_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsHttpApiVpcLink, name: <that resource's name>, fieldPath: status.outputs.vpc_link_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsHttpApiVpcLink, name: <that resource's name>, fieldPath: status.outputs.vpc_link_id}}
 
 ### spec.routes[].integration.credentialsArn
 
@@ -502,7 +502,7 @@ integrations, which normally authorize through the function's resource
 policy instead.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.routes[].integration.requestParameters
 
@@ -653,7 +653,7 @@ this value. Accepts a direct issuer URL -- for Cognito,
 
 - references: AwsCognitoUserPool (`status.outputs.issuer`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCognitoUserPool, name: <that resource's name>, fieldPath: status.outputs.issuer}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCognitoUserPool, name: <that resource's name>, fieldPath: status.outputs.issuer}}
 
 ### spec.authorizers[].jwtConfiguration.audiences
 
@@ -665,7 +665,7 @@ app client ID -- or a reference to an AwsCognitoUserPoolClient resource;
 literals and references can be mixed.
 
 - references: AwsCognitoUserPoolClient (`status.outputs.client_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCognitoUserPoolClient, name: <that resource's name>, fieldPath: status.outputs.client_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCognitoUserPoolClient, name: <that resource's name>, fieldPath: status.outputs.client_id}}
 
 ### spec.authorizers[].authorizerUri
 
@@ -675,7 +675,7 @@ Lambda function URI for REQUEST authorizers. This is the Lambda function
 invoke ARN. Required when authorizer_type is "REQUEST".
 
 - references: AwsLambda (`status.outputs.function_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.authorizers[].authorizerCredentialsArn
 
@@ -685,7 +685,7 @@ IAM role ARN that API Gateway assumes to invoke the Lambda authorizer.
 Only applicable to REQUEST authorizers.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.authorizers[].identitySources
 

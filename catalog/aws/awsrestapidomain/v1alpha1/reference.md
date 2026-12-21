@@ -130,7 +130,7 @@ it must live in us-east-1 (the CloudFront region). The modules wire
 it to the endpoint type automatically.
 
 - references: AwsCertManagerCert (`status.outputs.cert_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.cert_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.cert_arn}}
 
 ### spec.uploadedCertificate
 
@@ -252,7 +252,7 @@ mutual TLS is enabled on a domain whose primary certificate cannot
 serve as the ownership proof.
 
 - references: AwsCertManagerCert (`status.outputs.cert_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.cert_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.cert_arn}}
 
 ### spec.policy
 
@@ -301,7 +301,7 @@ The REST API requests on this path route to.
 
 - references: AwsRestApiGateway (`status.outputs.rest_api_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsRestApiGateway, name: <that resource's name>, fieldPath: status.outputs.rest_api_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsRestApiGateway, name: <that resource's name>, fieldPath: status.outputs.rest_api_id}}
 
 ### spec.basePathMappings[].stageName
 
@@ -312,7 +312,7 @@ by the request path's next segment (AWS's stage-in-path behavior);
 set it to pin the mapping to one stage - the usual choice.
 
 - references: AwsRestApiGateway (`status.outputs.stage_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsRestApiGateway, name: <that resource's name>, fieldPath: status.outputs.stage_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsRestApiGateway, name: <that resource's name>, fieldPath: status.outputs.stage_name}}
 
 ### spec.accessAssociations
 
@@ -330,7 +330,7 @@ replaces the association.
 
 - references: AwsVpcEndpoint (`status.outputs.vpc_endpoint_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsVpcEndpoint, name: <that resource's name>, fieldPath: status.outputs.vpc_endpoint_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsVpcEndpoint, name: <that resource's name>, fieldPath: status.outputs.vpc_endpoint_id}}
 
 ## Validation Rules
 

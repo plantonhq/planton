@@ -110,7 +110,7 @@ project). A literal project ID or a reference to a GcpProject. If
 omitted, the provider's default project is used. Immutable.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.attachmentName
 
@@ -152,7 +152,7 @@ changing it moves the published service in place.
 
 - references: GcpGlobalForwardingRule (`status.outputs.self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGlobalForwardingRule, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGlobalForwardingRule, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.natSubnets
 
@@ -166,7 +166,7 @@ list as a set, so order never diffs.
 
 - references: GcpSubnetwork (`status.outputs.subnetwork_self_link`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}}
 
 ### spec.connectionPreference
 
@@ -199,7 +199,7 @@ The consumer project allowed to connect: a project ID or number, or a
 reference to a GcpProject. Every network in the project may connect.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.consumerAcceptLists[].network
 
@@ -209,7 +209,7 @@ The consumer VPC network allowed to connect (a network self-link or a
 reference to a GcpVpcNetwork); narrower than a project.
 
 - references: GcpVpcNetwork (`status.outputs.network_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}}
 
 ### spec.consumerAcceptLists[].endpointUrl
 
@@ -237,7 +237,7 @@ a project it can't find ("Must be a valid project ID"). Compared as a
 set.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.reconcileConnections
 

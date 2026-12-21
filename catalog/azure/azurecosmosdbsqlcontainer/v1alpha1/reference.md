@@ -117,7 +117,7 @@ creation.
 
 - references: AzureCosmosdbSqlDatabase (`status.outputs.sql_database_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureCosmosdbSqlDatabase, name: <that resource's name>, fieldPath: status.outputs.sql_database_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureCosmosdbSqlDatabase, name: <that resource's name>, fieldPath: status.outputs.sql_database_id}}
 
 ### spec.containerName
 

@@ -163,7 +163,7 @@ Updates in place - new versions encrypt under the new key; existing
 versions remain readable (Secrets Manager tracks the key per version).
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.stringValue
 
@@ -258,7 +258,7 @@ Without it, the replica uses that region's AWS-managed
 `aws/secretsmanager` key.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.forceOverwriteReplicaSecret
 
@@ -332,7 +332,7 @@ propagation, but a missing permission fails the deploy). Mutually
 exclusive with `external_rotation_role_arn`.
 
 - references: AwsLambda (`status.outputs.function_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.function_arn}}
 
 ### spec.rotation.externalRotationRoleArn
 
@@ -343,7 +343,7 @@ through the partner integration (pairs with the spec's `type` partner
 identifier). Mutually exclusive with `rotation_lambda_arn`.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.rotation.externalRotationMetadata
 

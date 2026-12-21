@@ -440,7 +440,7 @@ Planton manages.
 
 - references: CloudflareR2Bucket (`status.outputs.bucket_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.r2Bundle.path
 
@@ -500,7 +500,7 @@ The secret value. Provide a managed-secret reference; the platform resolves
 it just-in-time at deploy and never stores plaintext.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.kvNamespaces
 
@@ -525,7 +525,7 @@ The KV namespace ID, or a reference to a CloudflareKvNamespace resource.
 
 - references: CloudflareKvNamespace (`status.outputs.namespace_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareKvNamespace, name: <that resource's name>, fieldPath: status.outputs.namespace_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareKvNamespace, name: <that resource's name>, fieldPath: status.outputs.namespace_id}}
 
 ### spec.r2Buckets
 
@@ -550,7 +550,7 @@ The R2 bucket name, or a reference to a CloudflareR2Bucket resource.
 
 - references: CloudflareR2Bucket (`status.outputs.bucket_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.r2Buckets[].jurisdiction
 
@@ -588,7 +588,7 @@ The D1 database ID, or a reference to a CloudflareD1Database resource.
 
 - references: CloudflareD1Database (`status.outputs.database_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareD1Database, name: <that resource's name>, fieldPath: status.outputs.database_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareD1Database, name: <that resource's name>, fieldPath: status.outputs.database_id}}
 
 ### spec.hyperdriveConfigs
 
@@ -613,7 +613,7 @@ The Hyperdrive config ID, or a reference to a CloudflareHyperdriveConfig resourc
 
 - references: CloudflareHyperdriveConfig (`status.outputs.hyperdrive_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareHyperdriveConfig, name: <that resource's name>, fieldPath: status.outputs.hyperdrive_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareHyperdriveConfig, name: <that resource's name>, fieldPath: status.outputs.hyperdrive_id}}
 
 ### spec.services
 
@@ -638,7 +638,7 @@ The target Worker's script name, or a reference to a CloudflareWorker resource.
 
 - references: CloudflareWorker (`status.outputs.script_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}}
 
 ### spec.services[].environment
 
@@ -675,7 +675,7 @@ The Cloudflare Queue name to produce to, or a reference to a CloudflareQueue res
 
 - references: CloudflareQueue (`status.outputs.queue_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareQueue, name: <that resource's name>, fieldPath: status.outputs.queue_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareQueue, name: <that resource's name>, fieldPath: status.outputs.queue_name}}
 
 ### spec.durableObjects
 
@@ -709,7 +709,7 @@ empty when the class is defined in this Worker. Widened to a Worker FK so
 a Durable Object defined in another Planton Worker composes as a graph edge.
 
 - references: CloudflareWorker (`status.outputs.script_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}}
 
 ### spec.durableObjects[].environment
 
@@ -876,7 +876,7 @@ The Cloudflare Zone ID hosting the hostname, or a reference to a
 CloudflareDnsZone. Optional — Cloudflare can infer the zone from the hostname.
 
 - references: CloudflareDnsZone (`status.outputs.zone_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}}
 
 ### spec.customDomains[].enabled
 
@@ -914,7 +914,7 @@ The Cloudflare Zone ID the route belongs to, or a reference to a CloudflareDnsZo
 
 - references: CloudflareDnsZone (`status.outputs.zone_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}}
 
 ### spec.routes[].pattern
 
@@ -1176,7 +1176,7 @@ as graph edges.
 
 - references: CloudflareWorker (`status.outputs.script_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}}
 
 ### spec.tailConsumers[].environment
 
@@ -1237,7 +1237,7 @@ CloudflareR2Bucket.
 
 - references: CloudflareR2Bucket (`status.outputs.bucket_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.assets.r2.prefix
 
@@ -1395,7 +1395,7 @@ Source Worker that currently owns the class. A CloudflareWorker FK so a
 transfer composes as a graph edge.
 
 - references: CloudflareWorker (`status.outputs.script_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}}
 
 ### spec.migrations.transferredClasses[].to
 
@@ -1445,7 +1445,7 @@ Source Worker that currently owns the class. A CloudflareWorker FK so a
 transfer composes as a graph edge.
 
 - references: CloudflareWorker (`status.outputs.script_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}}
 
 ### spec.migrations.steps[].transferredClasses[].to
 
@@ -1625,7 +1625,7 @@ Worker. The modules send each as the provider's {name} object.
 Outbound Worker name, or a reference to a CloudflareWorker.
 
 - references: CloudflareWorker (`status.outputs.script_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}}
 
 ### spec.dispatchNamespaces[].outbound.worker.environment
 
@@ -2023,7 +2023,7 @@ Literal network id. Only "cf1:network" is currently supported by Cloudflare.
 Cloudflare Tunnel to bind, or a reference to a CloudflareZeroTrustTunnel.
 
 - references: CloudflareZeroTrustTunnel (`status.outputs.tunnel_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareZeroTrustTunnel, name: <that resource's name>, fieldPath: status.outputs.tunnel_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareZeroTrustTunnel, name: <that resource's name>, fieldPath: status.outputs.tunnel_id}}
 
 ### spec.tailConsumerBindings
 
@@ -2048,7 +2048,7 @@ Worker that is the tail-consumer resource, or a reference to a CloudflareWorker.
 
 - references: CloudflareWorker (`status.outputs.script_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}}
 
 ### spec.workerLoaders
 
@@ -2270,7 +2270,7 @@ Planton manages.
 
 - references: CloudflareR2Bucket (`status.outputs.bucket_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.files.*.r2.path
 

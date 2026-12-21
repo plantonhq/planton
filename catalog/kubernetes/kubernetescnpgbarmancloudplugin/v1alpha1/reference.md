@@ -156,7 +156,7 @@ upstream convention).
 
 - references: KubernetesCloudNativePgOperator (`status.outputs.namespace`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesCloudNativePgOperator, name: <that resource's name>, fieldPath: status.outputs.namespace}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesCloudNativePgOperator, name: <that resource's name>, fieldPath: status.outputs.namespace}}
 
 ### spec.createNamespace
 

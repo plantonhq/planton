@@ -14,8 +14,10 @@
 # itself: every KubernetesCoreV1Api<X> is Kubernetes' core/v1 <X>, or meta/v1
 # <X>. Only curated messages are declared below, each with the Kubernetes
 # type it realizes and its judgment: mappings (arg, the Kubernetes key, is
-# spec, the message's field) and specExclusions (a field with no Kubernetes
-# counterpart). Declare a curated type only once a measured kind uses it.
+# spec, the message's field), specExclusions (a field with no Kubernetes
+# counterpart) and exclusions (a Kubernetes key Kubernetes itself refuses
+# where the message is used). Declare a curated type only once a measured
+# kind uses it.
 
 # The Kubernetes release the catalog is measured against: the shared types,
 # and the built-in workload objects modules apply (each measured against its
@@ -37,3 +39,42 @@ types:
     # no claims. No mapping folds the maps onto the two keys: that would
     # read as complete. The gaps stay open, here, once.
     upstream: io.k8s.api.core.v1.ResourceRequirements
+  # The workload pod's volume, as Kubernetes' Pod API serves it in a pod
+  # template (catalog/kubernetes/workload_volume.proto). Field for field
+  # the core/v1 types, delegated type for type, except the ephemeral claim
+  # template's metadata, which carries what the Pod API accepts there.
+  WorkloadVolume:
+    upstream: io.k8s.api.core.v1.Volume
+  WorkloadEphemeralVolumeSource:
+    upstream: io.k8s.api.core.v1.EphemeralVolumeSource
+  WorkloadVolumeClaimTemplate:
+    upstream: io.k8s.api.core.v1.PersistentVolumeClaimTemplate
+  WorkloadVolumeClaimTemplateMetadata:
+    upstream: io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta
+    exclusions:
+      - arg: creationTimestamp
+        reason: Kubernetes refuses it in an ephemeral volume's claim template ("cannot be set"); only labels and annotations are copied onto the claims
+      - arg: deletionGracePeriodSeconds
+        reason: Kubernetes refuses it in an ephemeral volume's claim template ("cannot be set"); only labels and annotations are copied onto the claims
+      - arg: deletionTimestamp
+        reason: Kubernetes refuses it in an ephemeral volume's claim template ("cannot be set"); only labels and annotations are copied onto the claims
+      - arg: finalizers
+        reason: Kubernetes refuses it in an ephemeral volume's claim template ("cannot be set"); only labels and annotations are copied onto the claims
+      - arg: generateName
+        reason: Kubernetes refuses it in an ephemeral volume's claim template ("cannot be set"); only labels and annotations are copied onto the claims
+      - arg: generation
+        reason: Kubernetes refuses it in an ephemeral volume's claim template ("cannot be set"); only labels and annotations are copied onto the claims
+      - arg: managedFields
+        reason: Kubernetes refuses it in an ephemeral volume's claim template ("cannot be set"); only labels and annotations are copied onto the claims
+      - arg: name
+        reason: Kubernetes refuses it in an ephemeral volume's claim template ("cannot be set"); only labels and annotations are copied onto the claims
+      - arg: namespace
+        reason: Kubernetes refuses it in an ephemeral volume's claim template ("cannot be set"); only labels and annotations are copied onto the claims
+      - arg: ownerReferences
+        reason: Kubernetes refuses it in an ephemeral volume's claim template ("cannot be set"); only labels and annotations are copied onto the claims
+      - arg: resourceVersion
+        reason: Kubernetes refuses it in an ephemeral volume's claim template ("cannot be set"); only labels and annotations are copied onto the claims
+      - arg: selfLink
+        reason: Kubernetes refuses it in an ephemeral volume's claim template ("cannot be set"); only labels and annotations are copied onto the claims
+      - arg: uid
+        reason: Kubernetes refuses it in an ephemeral volume's claim template ("cannot be set"); only labels and annotations are copied onto the claims

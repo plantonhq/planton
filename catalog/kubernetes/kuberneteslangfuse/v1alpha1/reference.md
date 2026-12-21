@@ -1177,7 +1177,7 @@ references by name must live in this namespace.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -1233,7 +1233,7 @@ Azure Database for PostgreSQL).
 
 - references: KubernetesPostgres (`status.outputs.rw_service`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}}
 
 ### spec.postgres.port
 
@@ -1281,7 +1281,7 @@ application credential Secret (`<name>-app`).
 
 - references: KubernetesPostgres (`status.outputs.password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}}
 
 ### spec.postgres.passwordSecret.secretKey
 
@@ -1346,7 +1346,7 @@ literal host name (no scheme - `secure` selects TLS).
 - references: KubernetesClickHouse (`status.outputs.service_name`)
 - rule: clickhouse.host is a bare host name; set secure: true for TLS instead of an https:// prefix.
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesClickHouse, name: <that resource's name>, fieldPath: status.outputs.service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesClickHouse, name: <that resource's name>, fieldPath: status.outputs.service_name}}
 
 ### spec.clickhouse.httpPort
 
@@ -1410,7 +1410,7 @@ resource's auth Secret (`<name>-clickhouse-auth`, one key per user).
 
 - references: KubernetesClickHouse (`status.outputs.auth_secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesClickHouse, name: <that resource's name>, fieldPath: status.outputs.auth_secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesClickHouse, name: <that resource's name>, fieldPath: status.outputs.auth_secret_name}}
 
 ### spec.clickhouse.passwordSecret.secretKey
 
@@ -1448,7 +1448,7 @@ KubernetesClickHouse resource's logical cluster name; empty =
 "default". Langfuse renders its migrations for any name.
 
 - references: KubernetesClickHouse (`status.outputs.cluster_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesClickHouse, name: <that resource's name>, fieldPath: status.outputs.cluster_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesClickHouse, name: <that resource's name>, fieldPath: status.outputs.cluster_name}}
 
 ### spec.clickhouse.readOnlyUrl
 
@@ -1529,7 +1529,7 @@ any reachable Redis-protocol host works as a literal.
 
 - references: KubernetesValkey (`status.outputs.service`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.service}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.service}}
 
 ### spec.redis.standalone.port
 
@@ -1636,7 +1636,7 @@ ACL username, when the store uses named users. Defaults compose a
 KubernetesValkey resource's ACL user. Empty = password-only AUTH.
 
 - references: KubernetesValkey (`status.outputs.username`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.username}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.username}}
 
 ### spec.redis.passwordSecret
 
@@ -1654,7 +1654,7 @@ auth Secret.
 
 - references: KubernetesValkey (`status.outputs.password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}}
 
 ### spec.redis.passwordSecret.secretKey
 
@@ -1666,7 +1666,7 @@ user's name).
 
 - references: KubernetesValkey (`status.outputs.password_secret.key`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.password_secret.key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.password_secret.key}}
 
 ### spec.redis.tls
 
@@ -1724,7 +1724,7 @@ naturally.
 
 - references: KubernetesCertificate (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.redis.tls.clientCertificate.key
 
@@ -1748,7 +1748,7 @@ naturally.
 
 - references: KubernetesCertificate (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.redis.tls.clientKey.key
 
@@ -1858,7 +1858,7 @@ compose a KubernetesSeaweedFs resource's S3 endpoint.
 
 - references: KubernetesSeaweedFs (`status.outputs.s3_endpoint`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}}
 
 ### spec.blobStorage.target.s3Compatible.bucket
 
@@ -1902,7 +1902,7 @@ Name of the Secret.
 
 - references: KubernetesSeaweedFs (`status.outputs.s3_credentials_secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_credentials_secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_credentials_secret_name}}
 
 ### spec.blobStorage.target.s3Compatible.credentialsSecret.accessKeyIdKey
 
@@ -1956,7 +1956,7 @@ Bucket name. Defaults compose an AwsS3Bucket resource.
 
 - references: AwsS3Bucket (`status.outputs.bucket_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.blobStorage.target.s3.region
 
@@ -1967,7 +1967,7 @@ region.
 
 - references: AwsS3Bucket (`status.outputs.region`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.region}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.region}}
 
 ### spec.blobStorage.target.s3.endpoint
 
@@ -2016,7 +2016,7 @@ endpoint.
 
 - references: CloudflareR2Bucket (`status.outputs.s3_endpoint`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}}
 
 ### spec.blobStorage.target.r2.bucket
 
@@ -2026,7 +2026,7 @@ Bucket name. Defaults compose a CloudflareR2Bucket resource.
 
 - references: CloudflareR2Bucket (`status.outputs.bucket_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.blobStorage.target.r2.credentials
 
@@ -2047,7 +2047,7 @@ reference for a token minted in the dashboard.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_access_key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}}
 
 ### spec.blobStorage.target.r2.credentials.secretAccessKey
 
@@ -2058,7 +2058,7 @@ Reference-only.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_secret_access_key`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}}
 
 ### spec.blobStorage.target.gcs
 
@@ -2076,7 +2076,7 @@ Bucket name. Defaults compose a GcpGcsBucket resource.
 
 - references: GcpGcsBucket (`status.outputs.bucket_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.blobStorage.target.gcs.credentialsJson
 
@@ -2105,7 +2105,7 @@ never placement.
 
 - references: AzureStorageAccount (`status.outputs.storage_account_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_name}}
 
 ### spec.blobStorage.target.azureBlob.container
 
@@ -2115,7 +2115,7 @@ Container name. Defaults compose an AzureStorageContainer resource.
 
 - references: AzureStorageContainer (`status.outputs.container_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageContainer, name: <that resource's name>, fieldPath: status.outputs.container_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageContainer, name: <that resource's name>, fieldPath: status.outputs.container_name}}
 
 ### spec.blobStorage.target.azureBlob.accountKey
 
@@ -2136,7 +2136,7 @@ containment_exempt: an address Langfuse calls - access, never
 placement.
 
 - references: AzureStorageAccount (`status.outputs.primary_blob_endpoint`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.primary_blob_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.primary_blob_endpoint}}
 
 ### spec.blobStorage.eventUpload
 
@@ -2185,7 +2185,7 @@ KMS key for `aws_kms`. Defaults compose an AwsKmsKey resource's ARN;
 empty = the bucket's default AWS-managed key.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.blobStorage.mediaUpload
 
@@ -2217,7 +2217,7 @@ compose a KubernetesSeaweedFs resource's S3 endpoint.
 
 - references: KubernetesSeaweedFs (`status.outputs.s3_endpoint`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}}
 
 ### spec.blobStorage.mediaUpload.target.s3Compatible.bucket
 
@@ -2261,7 +2261,7 @@ Name of the Secret.
 
 - references: KubernetesSeaweedFs (`status.outputs.s3_credentials_secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_credentials_secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_credentials_secret_name}}
 
 ### spec.blobStorage.mediaUpload.target.s3Compatible.credentialsSecret.accessKeyIdKey
 
@@ -2315,7 +2315,7 @@ Bucket name. Defaults compose an AwsS3Bucket resource.
 
 - references: AwsS3Bucket (`status.outputs.bucket_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.blobStorage.mediaUpload.target.s3.region
 
@@ -2326,7 +2326,7 @@ region.
 
 - references: AwsS3Bucket (`status.outputs.region`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.region}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.region}}
 
 ### spec.blobStorage.mediaUpload.target.s3.endpoint
 
@@ -2375,7 +2375,7 @@ endpoint.
 
 - references: CloudflareR2Bucket (`status.outputs.s3_endpoint`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}}
 
 ### spec.blobStorage.mediaUpload.target.r2.bucket
 
@@ -2385,7 +2385,7 @@ Bucket name. Defaults compose a CloudflareR2Bucket resource.
 
 - references: CloudflareR2Bucket (`status.outputs.bucket_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.blobStorage.mediaUpload.target.r2.credentials
 
@@ -2406,7 +2406,7 @@ reference for a token minted in the dashboard.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_access_key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}}
 
 ### spec.blobStorage.mediaUpload.target.r2.credentials.secretAccessKey
 
@@ -2417,7 +2417,7 @@ Reference-only.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_secret_access_key`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}}
 
 ### spec.blobStorage.mediaUpload.target.gcs
 
@@ -2435,7 +2435,7 @@ Bucket name. Defaults compose a GcpGcsBucket resource.
 
 - references: GcpGcsBucket (`status.outputs.bucket_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.blobStorage.mediaUpload.target.gcs.credentialsJson
 
@@ -2464,7 +2464,7 @@ never placement.
 
 - references: AzureStorageAccount (`status.outputs.storage_account_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_name}}
 
 ### spec.blobStorage.mediaUpload.target.azureBlob.container
 
@@ -2474,7 +2474,7 @@ Container name. Defaults compose an AzureStorageContainer resource.
 
 - references: AzureStorageContainer (`status.outputs.container_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageContainer, name: <that resource's name>, fieldPath: status.outputs.container_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageContainer, name: <that resource's name>, fieldPath: status.outputs.container_name}}
 
 ### spec.blobStorage.mediaUpload.target.azureBlob.accountKey
 
@@ -2495,7 +2495,7 @@ containment_exempt: an address Langfuse calls - access, never
 placement.
 
 - references: AzureStorageAccount (`status.outputs.primary_blob_endpoint`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.primary_blob_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.primary_blob_endpoint}}
 
 ### spec.blobStorage.mediaUpload.prefix
 
@@ -2567,7 +2567,7 @@ KMS key for `aws_kms`. Defaults compose an AwsKmsKey resource's ARN;
 empty = the bucket's default AWS-managed key.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.blobStorage.batchExport
 
@@ -2607,7 +2607,7 @@ compose a KubernetesSeaweedFs resource's S3 endpoint.
 
 - references: KubernetesSeaweedFs (`status.outputs.s3_endpoint`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}}
 
 ### spec.blobStorage.batchExport.target.s3Compatible.bucket
 
@@ -2651,7 +2651,7 @@ Name of the Secret.
 
 - references: KubernetesSeaweedFs (`status.outputs.s3_credentials_secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_credentials_secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_credentials_secret_name}}
 
 ### spec.blobStorage.batchExport.target.s3Compatible.credentialsSecret.accessKeyIdKey
 
@@ -2705,7 +2705,7 @@ Bucket name. Defaults compose an AwsS3Bucket resource.
 
 - references: AwsS3Bucket (`status.outputs.bucket_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.blobStorage.batchExport.target.s3.region
 
@@ -2716,7 +2716,7 @@ region.
 
 - references: AwsS3Bucket (`status.outputs.region`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.region}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.region}}
 
 ### spec.blobStorage.batchExport.target.s3.endpoint
 
@@ -2765,7 +2765,7 @@ endpoint.
 
 - references: CloudflareR2Bucket (`status.outputs.s3_endpoint`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}}
 
 ### spec.blobStorage.batchExport.target.r2.bucket
 
@@ -2775,7 +2775,7 @@ Bucket name. Defaults compose a CloudflareR2Bucket resource.
 
 - references: CloudflareR2Bucket (`status.outputs.bucket_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.blobStorage.batchExport.target.r2.credentials
 
@@ -2796,7 +2796,7 @@ reference for a token minted in the dashboard.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_access_key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}}
 
 ### spec.blobStorage.batchExport.target.r2.credentials.secretAccessKey
 
@@ -2807,7 +2807,7 @@ Reference-only.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_secret_access_key`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}}
 
 ### spec.blobStorage.batchExport.target.gcs
 
@@ -2825,7 +2825,7 @@ Bucket name. Defaults compose a GcpGcsBucket resource.
 
 - references: GcpGcsBucket (`status.outputs.bucket_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.blobStorage.batchExport.target.gcs.credentialsJson
 
@@ -2854,7 +2854,7 @@ never placement.
 
 - references: AzureStorageAccount (`status.outputs.storage_account_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_name}}
 
 ### spec.blobStorage.batchExport.target.azureBlob.container
 
@@ -2864,7 +2864,7 @@ Container name. Defaults compose an AzureStorageContainer resource.
 
 - references: AzureStorageContainer (`status.outputs.container_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageContainer, name: <that resource's name>, fieldPath: status.outputs.container_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageContainer, name: <that resource's name>, fieldPath: status.outputs.container_name}}
 
 ### spec.blobStorage.batchExport.target.azureBlob.accountKey
 
@@ -2885,7 +2885,7 @@ containment_exempt: an address Langfuse calls - access, never
 placement.
 
 - references: AzureStorageAccount (`status.outputs.primary_blob_endpoint`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.primary_blob_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.primary_blob_endpoint}}
 
 ### spec.blobStorage.batchExport.prefix
 
@@ -2966,7 +2966,7 @@ KMS key for `aws_kms`. Defaults compose an AwsKmsKey resource's ARN;
 empty = the bucket's default AWS-managed key.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.blobStorage.concurrentReads
 
@@ -5274,7 +5274,7 @@ Execution role ARN. Defaults compose an AwsIamRole resource.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.aiFeatures.assistant.sandbox.region
 
@@ -5648,7 +5648,7 @@ OTLP endpoint Langfuse sends its own traces to
 KubernetesOtelCollector's OTLP/HTTP endpoint. Empty = no export.
 
 - references: KubernetesOtelCollector (`status.outputs.otlp_http_endpoint`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesOtelCollector, name: <that resource's name>, fieldPath: status.outputs.otlp_http_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesOtelCollector, name: <that resource's name>, fieldPath: status.outputs.otlp_http_endpoint}}
 
 ### spec.observability.traceSamplingRatio
 
@@ -9311,7 +9311,7 @@ email or a reference to a GcpServiceAccount resource's output.
 
 - references: GcpServiceAccount (`status.outputs.email`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.serviceAccount.workloadIdentity.eks
 
@@ -9329,7 +9329,7 @@ or a reference to an AwsIamRole resource's output.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.serviceAccount.workloadIdentity.aks
 
@@ -9348,7 +9348,7 @@ GUID or a reference to an AzureUserAssignedIdentity resource's output.
 
 - references: AzureUserAssignedIdentity (`status.outputs.client_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.client_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.client_id}}
 
 ### spec.serviceAccount.workloadIdentity.aks.tenantId
 
@@ -10262,7 +10262,7 @@ signer_name. A by-name projection keeps the content the kubelet first
 read, so for a bundle that a reinstall replaces, use signer_name.
 
 - references: KubernetesAgentSubstrate (`status.outputs.api_trust_bundle_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesAgentSubstrate, name: <that resource's name>, fieldPath: status.outputs.api_trust_bundle_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesAgentSubstrate, name: <that resource's name>, fieldPath: status.outputs.api_trust_bundle_name}}
 
 ### spec.extraVolumes[].clusterTrustBundle.signerName
 

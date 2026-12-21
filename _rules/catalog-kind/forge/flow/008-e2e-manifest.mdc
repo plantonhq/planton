@@ -46,20 +46,18 @@ SEQUENTIAL STEPS
 3) Write: `cat <<'YAML' | python3 _rules/catalog-kind/_scripts/e2e_manifest_write.py --provider <provider> --kindfolder <kindfolder> --stdin | cat`
    - If edits are needed, refine and re-run (≤3).
 
-STRINGVALUEORREF FIELDS (do not use bare scalars)
-Every `StringValueOrRef` field in the spec MUST use the structured wrapper form in the
-manifest -- `value: <literal>` (or `valueFrom: {...}` for references):
+STRINGVALUEORREF FIELDS (a literal as is, or a reference block)
+A `StringValueOrRef` field takes its literal as is, the way Kubernetes writes a name, or a
+`valueFrom` block when the value comes from another resource:
 
 ```yaml
 spec:
-  resourceGroup:
-    value: test-rg
+  resourceGroup: test-rg
 ```
 
-A bare scalar (`resourceGroup: test-rg`) fails manifest validation at plan time with a
-cryptic protoyaml syntax error (`proto: syntax error ... unexpected token`), and nothing
-catches it earlier -- the YAML is well-formed and only the proto unmarshal rejects it.
-Identify the `StringValueOrRef` fields by reading `spec.proto` before drafting.
+`{value: <literal>}` loads the same as the bare literal. A literal that YAML reads as a
+number or a boolean (`accountId: 123456789012`) is quoted, since the loader wraps only a
+string. Identify the `StringValueOrRef` fields by reading `spec.proto` before drafting.
 
 EXERCISE CONDITIONAL ENUM SEAMS (a plan only proves the fields it carries)
 The plan-time validation below can only catch translation bugs in fields the manifest

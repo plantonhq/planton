@@ -126,7 +126,7 @@ output.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.name
 
@@ -174,7 +174,7 @@ configuration inherits the NIC's subnet placement. All of a NIC's
 configurations must address subnets of the same virtual network.
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.ipConfigurations[].privateIpAllocation
 
@@ -224,7 +224,7 @@ resource graph, allowlistable, and reusable. Omit for private-only
 NICs -- the production shape behind a load balancer or NAT gateway.
 
 - references: AzurePublicIp (`status.outputs.public_ip_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzurePublicIp, name: <that resource's name>, fieldPath: status.outputs.public_ip_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzurePublicIp, name: <that resource's name>, fieldPath: status.outputs.public_ip_id}}
 
 ### spec.ipConfigurations[].primary
 
@@ -256,7 +256,7 @@ Each membership is realized as its own association resource, so
 joining and leaving pools never touches the NIC itself.
 
 - references: AzureLoadBalancer (`status.outputs.backend_pool_ids`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureLoadBalancer, name: <that resource's name>, fieldPath: status.outputs.backend_pool_ids}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureLoadBalancer, name: <that resource's name>, fieldPath: status.outputs.backend_pool_ids}}
 
 ### spec.ipConfigurations[].loadBalancerInboundNatRuleIds
 
@@ -271,7 +271,7 @@ balancer's name-keyed map output, e.g. valueFrom fieldPath
 resources.
 
 - references: AzureLoadBalancer (`status.outputs.nat_rule_ids`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureLoadBalancer, name: <that resource's name>, fieldPath: status.outputs.nat_rule_ids}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureLoadBalancer, name: <that resource's name>, fieldPath: status.outputs.nat_rule_ids}}
 
 ### spec.ipConfigurations[].applicationGatewayBackendAddressPoolIds
 
@@ -285,7 +285,7 @@ e.g. valueFrom fieldPath
 association resources.
 
 - references: AzureApplicationGateway (`status.outputs.backend_address_pool_ids`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureApplicationGateway, name: <that resource's name>, fieldPath: status.outputs.backend_address_pool_ids}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureApplicationGateway, name: <that resource's name>, fieldPath: status.outputs.backend_address_pool_ids}}
 
 ### spec.dnsServers
 
@@ -380,7 +380,7 @@ alone -- the common case; attach here when one workload needs rules
 its subnet neighbors must not share.
 
 - references: AzureNetworkSecurityGroup (`status.outputs.network_security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureNetworkSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.network_security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureNetworkSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.network_security_group_id}}
 
 ### spec.applicationSecurityGroupIds
 
@@ -392,7 +392,7 @@ IP ranges. Each entry is an application security group by ARM ID, or a
 reference to an AzureApplicationSecurityGroup's output.
 
 - references: AzureApplicationSecurityGroup (`status.outputs.application_security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureApplicationSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.application_security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureApplicationSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.application_security_group_id}}
 
 ### spec.tags
 

@@ -95,12 +95,12 @@ func TestForeignKeyField(t *testing.T) {
 		t.Error("foreign-key wrapper must be terminal, not expanded")
 	}
 
-	// The YAML authoring contract must be spelled out -- a bare string does
-	// not parse for these fields, and the wrapper is never expanded, so this
-	// line is the only place an author learns the real shape.
+	// The YAML authoring contract must be spelled out -- the wrapper is
+	// never expanded, so this line is the only place an author learns that
+	// a literal is written as is and a reference as a valueFrom block.
 	contract := false
 	for _, c := range vpcId.Constraints {
-		if strings.Contains(c, "write as {value:") && strings.Contains(c, "kind: AwsVpc") {
+		if strings.Contains(c, "write the literal as is") && strings.Contains(c, "kind: AwsVpc") {
 			contract = true
 		}
 	}
@@ -112,7 +112,7 @@ func TestForeignKeyField(t *testing.T) {
 func TestForeignKeyDrillDeadEndTeachesTheShape(t *testing.T) {
 	engine := DefaultEngine()
 	_, err := engine.Explain(mustResource(t, "aws-security-group"), []string{"spec", "vpcId", "value"})
-	if err == nil || !strings.Contains(err.Error(), "write as {value:") || !strings.Contains(err.Error(), "kind: AwsVpc") {
+	if err == nil || !strings.Contains(err.Error(), "write the literal as is") || !strings.Contains(err.Error(), "kind: AwsVpc") {
 		t.Fatalf("drill into a foreign-key wrapper should answer with the authoring shape, got: %v", err)
 	}
 }

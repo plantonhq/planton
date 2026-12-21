@@ -119,7 +119,7 @@ Changing it REPLACES the price.
 - references: StripeProduct (`status.outputs.id`)
 - rule: product is a Stripe product id (prod_...), or a reference to a StripeProduct
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: StripeProduct, name: <that resource's name>, fieldPath: status.outputs.id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: StripeProduct, name: <that resource's name>, fieldPath: status.outputs.id}}
 
 ### spec.currency
 
@@ -346,7 +346,7 @@ REPLACES the price, and so does a replacement of the referenced meter.
 
 - references: StripeBillingMeter (`status.outputs.id`)
 - rule: meter is a Stripe billing meter id (mtr_...), or a reference to a StripeBillingMeter
-- rule: write as {value: <literal>} or {valueFrom: {kind: StripeBillingMeter, name: <that resource's name>, fieldPath: status.outputs.id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: StripeBillingMeter, name: <that resource's name>, fieldPath: status.outputs.id}}
 
 ### spec.recurring.trialPeriodDays
 

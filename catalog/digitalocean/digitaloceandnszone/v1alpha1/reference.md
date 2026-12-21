@@ -148,7 +148,7 @@ with a trailing dot, and the provider forgives only those two spellings
 re-applied on every run, forever.
 
 - rule: {"required":true,"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.records[].ttlSeconds
 
@@ -255,7 +255,7 @@ which is tracked and updatable; use this only when migrating a
 configuration that already relies on it. A literal or a reference to
 another resource's address output (a load balancer's IP).
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ## Outputs
 

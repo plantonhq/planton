@@ -97,7 +97,7 @@ Changing it replaces the record.
 
 - references: AzurePrivateDnsZone (`status.outputs.zone_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzurePrivateDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzurePrivateDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}}
 
 ### spec.name
 
@@ -149,7 +149,7 @@ an internal load balancer's frontend).
 
 - rule: each literal address is an IPv4 address
 - rule: {"repeated":{"maxItems":"20"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.aaaa
 
@@ -161,7 +161,7 @@ Set exactly one payload field on this spec. Each entry can be a literal
 or a reference to another resource's address output.
 
 - rule: each literal address is an IPv6 address
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.cname
 
@@ -175,7 +175,7 @@ CNAME targets, so references declare their kind explicitly. DNS
 forbids CNAME at the zone apex. Set exactly one payload field on
 this spec.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.mx
 
@@ -206,7 +206,7 @@ or a reference to another resource's hostname output.
 
 - rule: a literal hostname is at most 253 characters
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.ptr
 
@@ -218,7 +218,7 @@ this spec. Each entry can be a literal or a reference to another
 resource's hostname output.
 
 - rule: each literal hostname is at most 253 characters
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.srv
 
@@ -265,7 +265,7 @@ literal or a reference to another resource's hostname output.
 
 - rule: a literal hostname is at most 253 characters
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.txt
 
@@ -279,7 +279,7 @@ literals for everything hand-authored. No kind dominates TXT
 values, so references declare their kind explicitly. Set exactly
 one payload field on this spec.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ## Validation Rules
 

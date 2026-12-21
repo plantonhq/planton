@@ -6,6 +6,7 @@ import "buf/validate/validate.proto";
 import "catalog/kubernetes/workload_container.proto";
 import "catalog/kubernetes/workload_pod.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
+import "shared/options/options.proto";
 
 /**
  * **KubernetesDaemonSetSpec** deploys a node agent on a Kubernetes cluster as an
@@ -140,7 +141,7 @@ message KubernetesDaemonSetUpdateStrategy {
    * a time. Raise it to speed rollouts across large fleets when a brief per-node
    * agent gap is acceptable. Ignored for OnDelete.
    */
-  string max_unavailable = 2;
+  string max_unavailable = 2 [(dev.planton.shared.options.kubernetes_int_or_string) = true];
 
   /**
    * Maximum nodes that may run BOTH the old and new pod during a rolling update —
@@ -150,7 +151,7 @@ message KubernetesDaemonSetUpdateStrategy {
    * and new pods to coexist, so it cannot be combined with exclusive host ports.
    * Cannot be 0 when max_unavailable is 0. Ignored for OnDelete.
    */
-  string max_surge = 3;
+  string max_surge = 3 [(dev.planton.shared.options.kubernetes_int_or_string) = true];
 
   option (buf.validate.message).cel = {
     id: "spec.update_strategy.not_both_zero"

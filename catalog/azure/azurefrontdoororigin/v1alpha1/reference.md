@@ -88,7 +88,7 @@ its origins compose in one manifest set. Fixed at creation.
 
 - references: AzureFrontDoorOriginGroup (`status.outputs.origin_group_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureFrontDoorOriginGroup, name: <that resource's name>, fieldPath: status.outputs.origin_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureFrontDoorOriginGroup, name: <that resource's name>, fieldPath: status.outputs.origin_group_id}}
 
 ### spec.originName
 
@@ -117,7 +117,7 @@ reachable outside it ("api.example.com"). No kind dominates origin
 backends, so references declare their kind explicitly.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.certificateNameCheckEnabled
 
@@ -144,7 +144,7 @@ client-facing domain instead (and then make sure it can serve it).
 A hostname, IPv4, or IPv6 address -- as a reference to another
 resource's hostname output or a literal.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.httpPort
 
@@ -242,7 +242,7 @@ origin does not live inside it.
 - references: AzureLinuxWebApp (`status.outputs.web_app_id`), AzureFunctionApp (`status.outputs.function_app_id`), AzureFunctionAppFlexConsumption (`status.outputs.function_app_id`), AzureStorageAccount (`status.outputs.storage_account_id`), AzureContainerAppEnvironment (`status.outputs.environment_id`), AzureApplicationGateway (`status.outputs.application_gateway_id`), AzurePrivateLinkService (`status.outputs.private_link_service_id`)
 - rule: private_link_target_id must be an ARM resource ID (starting with /subscriptions/)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.privateLink.targetType
 

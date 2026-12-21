@@ -126,7 +126,7 @@ comment). Set a custom role only when your org mandates one, and expect
 most compute_resources changes to replace the environment in that mode.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.computeResources
 
@@ -202,7 +202,7 @@ more pools mean fewer interruptions.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
 - rule: {"required":true,"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.computeResources.securityGroupIds
 
@@ -213,7 +213,7 @@ ENIs). REQUIRED for FARGATE/FARGATE_SPOT. For EC2/SPOT they may be
 omitted only when the launch template supplies its own.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.computeResources.instanceTypes
 
@@ -262,7 +262,7 @@ AwsIamInstanceProfile's instance_profile_arn output or pass a literal
 profile ARN.
 
 - references: AwsIamInstanceProfile (`status.outputs.instance_profile_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamInstanceProfile, name: <that resource's name>, fieldPath: status.outputs.instance_profile_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamInstanceProfile, name: <that resource's name>, fieldPath: status.outputs.instance_profile_arn}}
 
 ### spec.computeResources.ec2KeyPair
 
@@ -295,7 +295,7 @@ Fleet and need no role. CREATE-TIME ONLY: changing it replaces the
 environment.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.computeResources.launchTemplate
 
@@ -315,7 +315,7 @@ output or pass a literal template ID ("lt-...").
 
 - references: AwsLaunchTemplate (`status.outputs.launch_template_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLaunchTemplate, name: <that resource's name>, fieldPath: status.outputs.launch_template_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLaunchTemplate, name: <that resource's name>, fieldPath: status.outputs.launch_template_id}}
 
 ### spec.computeResources.launchTemplate.version
 
@@ -405,7 +405,7 @@ AwsEksCluster's cluster_arn output or pass a literal cluster ARN.
 
 - references: AwsEksCluster (`status.outputs.cluster_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsEksCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsEksCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_arn}}
 
 ### spec.eksConfiguration.kubernetesNamespace
 

@@ -10,9 +10,10 @@ spec:
   createNamespace: false
   # Two stateless replicas behind a disruption budget: a node drain never
   # takes flag evaluation down.
-  replicas: 2
-  pdb:
-    enabled: true
+  availability:
+    replicas: 2
+    podDisruptionBudget:
+      enabled: true
   sources:
     # The typed flag file, mounted as a directory -- a flag edit reaches flagd
     # when the kubelet syncs the volume, with no restart.

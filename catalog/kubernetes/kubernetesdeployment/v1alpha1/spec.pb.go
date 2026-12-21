@@ -616,17 +616,17 @@ const file_catalog_kubernetes_kubernetesdeployment_v1alpha1_spec_proto_rawDesc =
 	"\x19target_memory_utilization\x18\x04 \x01(\tB\xd1\x01\xbaH\xcd\x01\xba\x01\xc9\x01\n" +
 	"\"spec.hpa.target_memory_utilization\x12MTarget memory utilization must be a Kubernetes quantity (e.g. \"512Mi\", \"1Gi\")\x1aTthis == '' || this.matches('^[0-9]+(\\\\.[0-9]+)?(m|k|Ki|M|Mi|G|Gi|T|Ti|P|Pi|E|Ei)?$')R\x17targetMemoryUtilization:\xa0\x02\xbaH\x9c\x02\x1a\x99\x02\n" +
 	"\x18spec.hpa.metric.required\x12}When autoscaling is enabled, set max_replicas and at least one of target_cpu_utilization_percent or target_memory_utilization\x1a~!this.enabled || (this.max_replicas > 0 && (has(this.target_cpu_utilization_percent) || this.target_memory_utilization != ''))B!\n" +
-	"\x1f_target_cpu_utilization_percent\"\xda\x03\n" +
+	"\x1f_target_cpu_utilization_percent\"\xe6\x03\n" +
 	"\x1cKubernetesDeploymentStrategy\x12\xa2\x01\n" +
 	"\x04type\x18\x01 \x01(\tB\x8d\x01\xbaH\x89\x01\xba\x01\x85\x01\n" +
-	"\x12spec.strategy.type\x12:Strategy type must be either \"RollingUpdate\" or \"Recreate\"\x1a3this == '' || this in ['RollingUpdate', 'Recreate']R\x04type\x12'\n" +
-	"\x0fmax_unavailable\x18\x02 \x01(\tR\x0emaxUnavailable\x12\x1b\n" +
-	"\tmax_surge\x18\x03 \x01(\tR\bmaxSurge:\xce\x01\xbaH\xca\x01\x1a\xc7\x01\n" +
-	"\x1bspec.strategy.not_both_zero\x12_max_unavailable and max_surge cannot both be 0 — the rollout would be unable to make progress\x1aG!(this.max_unavailable in ['0', '0%'] && this.max_surge in ['0', '0%'])\"\xed\x02\n" +
+	"\x12spec.strategy.type\x12:Strategy type must be either \"RollingUpdate\" or \"Recreate\"\x1a3this == '' || this in ['RollingUpdate', 'Recreate']R\x04type\x12-\n" +
+	"\x0fmax_unavailable\x18\x02 \x01(\tB\x04\xe0\xa6\x1d\x01R\x0emaxUnavailable\x12!\n" +
+	"\tmax_surge\x18\x03 \x01(\tB\x04\xe0\xa6\x1d\x01R\bmaxSurge:\xce\x01\xbaH\xca\x01\x1a\xc7\x01\n" +
+	"\x1bspec.strategy.not_both_zero\x12_max_unavailable and max_surge cannot both be 0 — the rollout would be unable to make progress\x1aG!(this.max_unavailable in ['0', '0%'] && this.max_surge in ['0', '0%'])\"\xf9\x02\n" +
 	"'KubernetesDeploymentPodDisruptionBudget\x12\x18\n" +
-	"\aenabled\x18\x01 \x01(\bR\aenabled\x12#\n" +
-	"\rmin_available\x18\x02 \x01(\tR\fminAvailable\x12'\n" +
-	"\x0fmax_unavailable\x18\x03 \x01(\tR\x0emaxUnavailable:\xd9\x01\xbaH\xd5\x01\x1a\xd2\x01\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12)\n" +
+	"\rmin_available\x18\x02 \x01(\tB\x04\xe0\xa6\x1d\x01R\fminAvailable\x12-\n" +
+	"\x0fmax_unavailable\x18\x03 \x01(\tB\x04\xe0\xa6\x1d\x01R\x0emaxUnavailable:\xd9\x01\xbaH\xd5\x01\x1a\xd2\x01\n" +
 	"\x1aspec.pdb.exactly_one_bound\x12hSet exactly one of min_available or max_unavailable (defaults to min_available: \"1\" when both are empty)\x1aJ!this.enabled || !(this.min_available != '' && this.max_unavailable != '')B\xa6\x03\n" +
 	"8com.dev.planton.kubernetes.kubernetesdeployment.v1alpha1B\tSpecProtoP\x01Zjgithub.com/plantonhq/planton/catalog/kubernetes/kubernetesdeployment/v1alpha1;kubernetesdeploymentv1alpha1\xa2\x02\x04DPKK\xaa\x024Dev.Planton.Kubernetes.Kubernetesdeployment.V1alpha1\xca\x024Dev\\Planton\\Kubernetes\\Kubernetesdeployment\\V1alpha1\xe2\x02@Dev\\Planton\\Kubernetes\\Kubernetesdeployment\\V1alpha1\\GPBMetadata\xea\x028Dev::Planton::Kubernetes::Kubernetesdeployment::V1alpha1b\x06proto3"
 

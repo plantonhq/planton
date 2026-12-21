@@ -108,9 +108,10 @@ What each section means:
   the exact key (protojson camelCase — `cidrBlock`, not `cidr_block`).
   `-required-` means the build fails if you omit it. `values:` lists the only
   legal enum spellings — use them exactly as shown. Fields typed
-  `string | valueFrom` accept either a `{value: <literal>}` or a
-  cross-resource reference block (see `infra.dependencies.md`); a bare string does
-  not parse. Fields marked `(assembled)` or `(computed)` are filled by
+  `string | valueFrom` take the literal as is (`storageClassName: fast-ssd`,
+  or `{value: <literal>}`) or a cross-resource reference block (see
+  `infra.dependencies.md`). A Kubernetes port or rollout budget takes a
+  number or a name, as Kubernetes writes it (`port: 8080`). Fields marked `(assembled)` or `(computed)` are filled by
   tooling or the platform — never write them by hand.
 - **RULES** — cross-field constraints. Read these before combining fields in
   non-obvious ways.

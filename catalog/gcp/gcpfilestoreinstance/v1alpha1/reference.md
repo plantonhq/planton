@@ -121,7 +121,7 @@ If omitted, the provider's default project is used.
 Immutable after creation.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.instanceName
 
@@ -189,7 +189,7 @@ If not specified, data is encrypted with Google-managed keys.
 Immutable after creation.
 
 - references: GcpKmsKey (`status.outputs.key_id`), GcpKmsKeyHandle (`status.outputs.kms_key`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.deletionProtectionEnabled
 
@@ -300,7 +300,7 @@ otherwise attributable to a network), optional for other connect
 modes.
 
 - references: GcpVpcNetwork (`status.outputs.network_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_name}}
 
 ### spec.fileShare.sourceBackup
 
@@ -343,7 +343,7 @@ Immutable after creation.
 
 - references: GcpVpcNetwork (`status.outputs.network_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_name}}
 
 ### spec.networkConfig.connectMode
 
@@ -388,7 +388,7 @@ Only meaningful when connect_mode is PRIVATE_SERVICE_CONNECT
 (enforced pre-deploy). Immutable after creation.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.performanceConfig
 
@@ -460,7 +460,7 @@ projects/{project}/locations/{location}/instances/{instance}).
 
 - references: GcpFilestoreInstance (`status.outputs.instance_id`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpFilestoreInstance, name: <that resource's name>, fieldPath: status.outputs.instance_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpFilestoreInstance, name: <that resource's name>, fieldPath: status.outputs.instance_id}}
 
 ### spec.labels
 

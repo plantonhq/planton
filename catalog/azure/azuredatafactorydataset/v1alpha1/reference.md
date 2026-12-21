@@ -275,7 +275,7 @@ literal string or a reference to an AzureDataFactory output.
 
 - references: AzureDataFactory (`status.outputs.data_factory_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactory, name: <that resource's name>, fieldPath: status.outputs.data_factory_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactory, name: <that resource's name>, fieldPath: status.outputs.data_factory_id}}
 
 ### spec.name
 
@@ -303,7 +303,7 @@ inside its own block) and custom (which carries its own reference
 block with parameter values).
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.description
 
@@ -425,7 +425,7 @@ Must belong to the same factory as this dataset.
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_id}}
 
 ### spec.azureSqlTable.schema
 
@@ -696,7 +696,7 @@ linked_service_name output.
 
 - references: AzureDataFactoryLinkedService (`status.outputs.linked_service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryLinkedService, name: <that resource's name>, fieldPath: status.outputs.linked_service_name}}
 
 ### spec.custom.linkedService.parameters
 

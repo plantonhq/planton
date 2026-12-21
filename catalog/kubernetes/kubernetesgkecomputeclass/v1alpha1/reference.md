@@ -751,7 +751,7 @@ for. The pools must belong to the cluster the class lives in. A rule with
 available on Autopilot classes. Requires GKE 1.30.3-gke.1451000.
 
 - references: GcpGkeNodePool (`status.outputs.node_pool_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGkeNodePool, name: <that resource's name>, fieldPath: status.outputs.node_pool_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGkeNodePool, name: <that resource's name>, fieldPath: status.outputs.node_pool_name}}
 
 ### spec.priorities[].podFamily
 
@@ -915,7 +915,7 @@ project. Unset, the cluster's project. The class runs in the cluster, not
 in this project, so the reference never nests it there.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.priorities[].reservations.specific[].zones
 
@@ -1029,7 +1029,7 @@ projects/<p>/locations/<l>/keyRings/<r>/cryptoKeys/<k>. The Compute
 Engine service agent needs encrypter/decrypter on the key.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.priorities[].storage.localSSDCount
 
@@ -1065,7 +1065,7 @@ The project that owns the disk image. Unset, the cluster's project. An
 access reference: the class never nests in this project.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.priorities[].storage.secondaryBootDisks[].mode
 
@@ -3458,7 +3458,7 @@ never the Compute Engine default, which often holds project Editor.
 Requires GKE 1.31.4-gke.1072000.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.nodePoolConfig.workloadMetadata
 

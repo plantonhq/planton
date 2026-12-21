@@ -384,7 +384,7 @@ Changing the resource group replaces the cluster.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.region
 
@@ -581,7 +581,7 @@ the cluster identity then needs Network Contributor on it. Changing
 the subnet replaces the pool.
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.defaultNodePool.podSubnetId
 
@@ -592,7 +592,7 @@ IP allocation). Only meaningful with a vnet_subnet_id and the
 non-overlay Azure CNI; overlay mode ignores it (pods use pod_cidr).
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.defaultNodePool.osDiskSizeGb
 
@@ -706,7 +706,7 @@ Public IP prefix to allocate node public IPs from, so node IPs come
 from one known, allowlistable CIDR. Requires node_public_ip_enabled.
 
 - references: AzurePublicIpPrefix (`status.outputs.public_ip_prefix_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzurePublicIpPrefix, name: <that resource's name>, fieldPath: status.outputs.public_ip_prefix_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzurePublicIpPrefix, name: <that resource's name>, fieldPath: status.outputs.public_ip_prefix_id}}
 
 ### spec.defaultNodePool.gpuInstance
 
@@ -1358,7 +1358,7 @@ resources so grants (Private DNS Zone Contributor, Network
 Contributor) can be composed before cluster creation.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.kubeletIdentity
 
@@ -1395,7 +1395,7 @@ ARM id of the kubelet's user-assigned identity.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.oidcIssuerEnabled
 
@@ -1443,7 +1443,7 @@ and "None" (public DNS resolving to the private IP) are also accepted.
 Changing it replaces the cluster.
 
 - references: AzurePrivateDnsZone (`status.outputs.zone_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzurePrivateDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzurePrivateDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}}
 
 ### spec.privateClusterPublicFqdnEnabled
 
@@ -1487,7 +1487,7 @@ The delegated subnet for API Server VNet Integration (delegation:
 Microsoft.ContainerService/managedClusters).
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.roleBasedAccessControlEnabled
 
@@ -1758,7 +1758,7 @@ allowlistable CIDRs. Mutually exclusive with managed counts and
 outbound_ip_address_ids.
 
 - references: AzurePublicIpPrefix (`status.outputs.public_ip_prefix_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzurePublicIpPrefix, name: <that resource's name>, fieldPath: status.outputs.public_ip_prefix_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzurePublicIpPrefix, name: <that resource's name>, fieldPath: status.outputs.public_ip_prefix_id}}
 
 ### spec.networkProfile.loadBalancerProfile.outboundIpAddressIds
 
@@ -1768,7 +1768,7 @@ Explicit public IP ADDRESSES to SNAT from. Mutually exclusive with
 managed counts and outbound_ip_prefix_ids.
 
 - references: AzurePublicIp (`status.outputs.public_ip_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzurePublicIp, name: <that resource's name>, fieldPath: status.outputs.public_ip_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzurePublicIp, name: <that resource's name>, fieldPath: status.outputs.public_ip_id}}
 
 ### spec.networkProfile.loadBalancerProfile.backendPoolType
 
@@ -2369,7 +2369,7 @@ The Log Analytics workspace logs and metrics stream to.
 
 - references: AzureLogAnalyticsWorkspace (`status.outputs.workspace_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureLogAnalyticsWorkspace, name: <that resource's name>, fieldPath: status.outputs.workspace_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureLogAnalyticsWorkspace, name: <that resource's name>, fieldPath: status.outputs.workspace_id}}
 
 ### spec.omsAgent.msiAuthForMonitoringEnabled
 
@@ -2434,7 +2434,7 @@ The Log Analytics workspace security events stream to.
 
 - references: AzureLogAnalyticsWorkspace (`status.outputs.workspace_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureLogAnalyticsWorkspace, name: <that resource's name>, fieldPath: status.outputs.workspace_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureLogAnalyticsWorkspace, name: <that resource's name>, fieldPath: status.outputs.workspace_id}}
 
 ### spec.monitorMetrics
 
@@ -2485,7 +2485,7 @@ Existing Application Gateway AGIC programs. The gateway must be
 reachable from the cluster network (peered or same VNet).
 
 - references: AzureApplicationGateway (`status.outputs.application_gateway_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureApplicationGateway, name: <that resource's name>, fieldPath: status.outputs.application_gateway_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureApplicationGateway, name: <that resource's name>, fieldPath: status.outputs.application_gateway_id}}
 
 ### spec.ingressApplicationGateway.gatewayName
 
@@ -2511,7 +2511,7 @@ cluster does not, so the reference is access, not placement, on a
 diagram -- the cluster's own node subnet places it.
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.aciConnectorLinux
 
@@ -2573,7 +2573,7 @@ in as Ingress resources come and go. Empty enables the controller
 without DNS automation.
 
 - references: AzureDnsZone (`status.outputs.zone_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}}
 
 ### spec.webAppRouting.defaultNginxController
 
@@ -2651,7 +2651,7 @@ get/list on its certificates and secrets.
 
 - references: AzureKeyVault (`status.outputs.key_vault_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureKeyVault, name: <that resource's name>, fieldPath: status.outputs.key_vault_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureKeyVault, name: <that resource's name>, fieldPath: status.outputs.key_vault_id}}
 
 ### spec.serviceMeshProfile.certificateAuthority.rootCertObjectName
 
@@ -2766,7 +2766,7 @@ identity needs encrypt/decrypt on the key.
 
 - references: AzureKeyVaultKey (`status.outputs.key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureKeyVaultKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureKeyVaultKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.keyManagementService.keyVaultNetworkAccess
 
@@ -2947,7 +2947,7 @@ or a reference to an AzureDiskEncryptionSet's output. Changing it
 replaces the cluster.
 
 - references: AzureDiskEncryptionSet (`status.outputs.disk_encryption_set_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDiskEncryptionSet, name: <that resource's name>, fieldPath: status.outputs.disk_encryption_set_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDiskEncryptionSet, name: <that resource's name>, fieldPath: status.outputs.disk_encryption_set_id}}
 
 ### spec.edgeZone
 
@@ -3010,7 +3010,7 @@ For CACHE: the Azure Container Registry (with ACR cache rules for
 MCR) nodes pull through.
 
 - references: AzureContainerRegistry (`status.outputs.container_registry_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureContainerRegistry, name: <that resource's name>, fieldPath: status.outputs.container_registry_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureContainerRegistry, name: <that resource's name>, fieldPath: status.outputs.container_registry_id}}
 
 ### spec.nodeProvisioningProfile
 

@@ -304,7 +304,7 @@ NOTE: once set, clearing this back to empty is not propagated by
 the provider - replace the rule to drop credentials.
 
 - references: AwsSecretsManagerSecret (`status.outputs.secret_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}}
 
 ### spec.pullThroughCacheRules[].customRoleArn
 
@@ -315,7 +315,7 @@ ECR upstream. Reference an AwsIamRole role_arn output or pass a
 literal ARN. The same clearing caveat as credential_arn applies.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.repositoryCreationTemplates
 
@@ -369,7 +369,7 @@ template. Reference an AwsIamRole role_arn output or pass a
 literal ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.repositoryCreationTemplates[].imageTagMutability
 
@@ -419,7 +419,7 @@ key_arn output or pass a literal key ARN. Empty with a KMS mode
 uses the AWS-managed aws/ecr key.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.repositoryCreationTemplates[].lifecyclePolicy
 
@@ -499,7 +499,7 @@ AwsIamRole role_arn outputs or pass literal principal ARNs.
 Destroying an entry deregisters the exclusion.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ## Validation Rules
 

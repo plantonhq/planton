@@ -96,7 +96,7 @@ queues compose in one manifest set. Fixed at creation.
 
 - references: AzureServiceBusNamespace (`status.outputs.namespace_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureServiceBusNamespace, name: <that resource's name>, fieldPath: status.outputs.namespace_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureServiceBusNamespace, name: <that resource's name>, fieldPath: status.outputs.namespace_id}}
 
 ### spec.queueName
 
@@ -273,7 +273,7 @@ it), so a queue forwarding to a topic by reference would otherwise
 be drawn inside the topic it feeds; on a diagram the queue stays a
 sibling of the topic with a line to it.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.forwardDeadLetteredMessagesTo
 
@@ -285,7 +285,7 @@ instead of draining every queue's dead-letter sub-queue separately.
 Reference the target's queue_name or topic_name output, or pass a
 literal name. Access, not placement, like `forward_to`.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.status
 

@@ -169,7 +169,7 @@ GcpProject reference. If omitted, the provider's default project is
 used. Immutable: a change replaces the cluster.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.clusterName
 
@@ -261,7 +261,7 @@ already in that form.
 
 - references: GcpVpcNetwork (`status.outputs.network_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_id}}
 
 ### spec.authorizationMode
 
@@ -332,7 +332,7 @@ projects/{project}/locations/{region}/caPools/{pool}.
 
 - references: GcpPrivateCaPool (`status.outputs.name`)
 - rule: A literal CA pool must be its full name, projects/{project}/locations/{region}/caPools/{pool}. Write the full name, or reference a GcpPrivateCaPool.
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpPrivateCaPool, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpPrivateCaPool, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.kmsKey
 
@@ -345,7 +345,7 @@ Memorystore service agent needs encrypter/decrypter on it. If unset,
 Google-managed keys encrypt the data.
 
 - references: GcpKmsKey (`status.outputs.key_id`), GcpKmsKeyHandle (`status.outputs.kms_key`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.persistenceConfig
 
@@ -543,7 +543,7 @@ reference resolves to another GcpRedisCluster's name output.
 
 - references: GcpRedisCluster (`status.outputs.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpRedisCluster, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpRedisCluster, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.crossClusterReplicationConfig.secondaryClusters
 
@@ -561,7 +561,7 @@ reference resolves to another GcpRedisCluster's name output.
 
 - references: GcpRedisCluster (`status.outputs.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpRedisCluster, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpRedisCluster, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.gcsSource
 

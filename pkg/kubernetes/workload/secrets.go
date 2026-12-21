@@ -27,9 +27,17 @@ func ExternalSecretDelivery(pod *kubernetesv1.WorkloadPod) *kubernetesv1.Workloa
 // workload keeps teardown atomic; sharing it across containers is safe
 // because each container reads its keys by explicit secretKeyRef.
 func CollectLiteralEnvSecrets(containers ...*kubernetesv1.WorkloadContainer) map[string]string {
+	return literalEnvSecrets(envsOf(containers)...)
+}
+
+// literalEnvSecrets is CollectLiteralEnvSecrets over the containers' env
+// blocks, which is all it reads: a kind whose containers are not all
+// WorkloadContainers (KubernetesFlagd's own container) hands its env blocks
+// here directly.
+func literalEnvSecrets(envs ...*kubernetesv1.ContainerEnv) map[string]string {
 	data := map[string]string{}
-	for _, c := range containers {
-		for _, s := range c.GetEnv().GetSecrets() {
+	for _, env := range envs {
+		for _, s := range env.GetSecrets() {
 			if src, ok := s.GetSource().(*kubernetesv1.SecretEnvVar_Value); ok && src.Value != "" {
 				data[s.GetName()] = src.Value
 			}
@@ -53,9 +61,15 @@ type RemoteEnvSecret struct {
 // literal would land in the ExternalSecret in plain text (the specs' CEL
 // rules refuse both first; this is the renderer's own guard).
 func CollectRemoteEnvSecrets(containers ...*kubernetesv1.WorkloadContainer) ([]RemoteEnvSecret, error) {
+	return remoteEnvSecrets(envsOf(containers)...)
+}
+
+// remoteEnvSecrets is CollectRemoteEnvSecrets over the containers' env
+// blocks, which is all it reads.
+func remoteEnvSecrets(envs ...*kubernetesv1.ContainerEnv) ([]RemoteEnvSecret, error) {
 	byName := map[string]RemoteEnvSecret{}
-	for _, c := range containers {
-		for _, s := range c.GetEnv().GetSecrets() {
+	for _, env := range envs {
+		for _, s := range env.GetSecrets() {
 			switch src := s.GetSource().(type) {
 			case *kubernetesv1.SecretEnvVar_RemoteRef:
 				byName[s.GetName()] = RemoteEnvSecret{Name: s.GetName(), Key: src.RemoteRef.GetKey(), Property: src.RemoteRef.GetProperty()}
@@ -132,4 +146,13 @@ func ImagePullSecretData(pod *kubernetesv1.WorkloadPod) (map[string]string, erro
 		return nil, errors.Wrap(err, "failed to build the image-pull secret from pod.image_registries")
 	}
 	return map[string]string{ImagePullSecretDataKey: doc}, nil
+}
+
+// envsOf lists the containers' env blocks; a nil container has none.
+func envsOf(containers []*kubernetesv1.WorkloadContainer) []*kubernetesv1.ContainerEnv {
+	envs := make([]*kubernetesv1.ContainerEnv, 0, len(containers))
+	for _, c := range containers {
+		envs = append(envs, c.GetEnv())
+	}
+	return envs
 }

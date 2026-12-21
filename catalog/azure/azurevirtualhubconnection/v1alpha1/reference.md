@@ -94,7 +94,7 @@ AzureVirtualHub's ARM ID. Fixed at creation.
 
 - references: AzureVirtualHub (`status.outputs.virtual_hub_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.virtual_hub_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.virtual_hub_id}}
 
 ### spec.remoteVirtualNetworkId
 
@@ -109,7 +109,7 @@ hub with a line to the spoke network, never inside the network.
 
 - references: AzureVirtualNetwork (`status.outputs.virtual_network_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualNetwork, name: <that resource's name>, fieldPath: status.outputs.virtual_network_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualNetwork, name: <that resource's name>, fieldPath: status.outputs.virtual_network_id}}
 
 ### spec.internetSecurityEnabled
 
@@ -142,7 +142,7 @@ table via the hub's name-keyed map output, e.g. valueFrom fieldPath
 "status.outputs.route_table_ids.prod-isolated".
 
 - references: AzureVirtualHub (`status.outputs.default_route_table_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.default_route_table_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.default_route_table_id}}
 
 ### spec.routing.inboundRouteMapId
 
@@ -153,7 +153,7 @@ the hub's name-keyed route_map_ids output, e.g. valueFrom fieldPath
 "status.outputs.route_map_ids.strip-communities".
 
 - references: AzureVirtualHub (`status.outputs.route_map_ids`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.route_map_ids}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.route_map_ids}}
 
 ### spec.routing.outboundRouteMapId
 
@@ -163,7 +163,7 @@ A route map applied to routes ADVERTISED to the spoke -- same
 referencing shape as inbound_route_map_id.
 
 - references: AzureVirtualHub (`status.outputs.route_map_ids`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.route_map_ids}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.route_map_ids}}
 
 ### spec.routing.propagatedRouteTable
 
@@ -193,7 +193,7 @@ name-keyed route_table_ids map, e.g. valueFrom fieldPath
 "status.outputs.route_table_ids.shared-services".
 
 - references: AzureVirtualHub (`status.outputs.default_route_table_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.default_route_table_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.default_route_table_id}}
 
 ### spec.routing.staticVnetRoutes
 

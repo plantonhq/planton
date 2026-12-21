@@ -81,11 +81,33 @@ var _ = ginkgo.Describe("KubernetesFlagd Validation Tests", func() {
 			input.Spec = &KubernetesFlagdSpec{
 				Namespace:       valueFrom(catalogkind.CatalogKind_KubernetesNamespace, "feature-flags", "spec.name"),
 				CreateNamespace: true,
-				Image:           &KubernetesFlagdImage{Repository: strPtr("ghcr.io/open-feature/flagd"), Tag: strPtr("v0.17.0"), Fips: true, PullPolicy: strPtr("IfNotPresent"), PullSecretNames: []string{"mirror"}},
-				Replicas:        int32Ptr(2),
-				Resources:       &kubernetes.ContainerResources{Limits: &kubernetes.CpuMemory{Cpu: "1", Memory: "512Mi"}},
-				Hpa:             &KubernetesFlagdHpa{Enabled: true, MinReplicas: int32Ptr(2), MaxReplicas: int32Ptr(4), TargetCpuUtilizationPercent: int32Ptr(60), TargetMemoryUtilizationPercent: int32Ptr(70)},
-				Pdb:             &KubernetesFlagdPdb{Enabled: true, MaxUnavailable: "1"},
+				Container: &KubernetesFlagdContainer{
+					Image:           &KubernetesFlagdImage{Repository: strPtr("ghcr.io/open-feature/flagd"), Tag: strPtr("v0.17.0"), Fips: true},
+					ImagePullPolicy: strPtr("IfNotPresent"),
+					Resources:       &kubernetes.KubernetesCoreV1ApiResourceRequirements{Limits: map[string]string{"cpu": "1", "memory": "512Mi"}},
+					SecurityContext: &kubernetes.KubernetesCoreV1ApiSecurityContext{ReadOnlyRootFilesystem: boolPtr(true)},
+					Env: &kubernetes.ContainerEnv{
+						Variables: []*kubernetes.EnvVar{{Name: "AWS_REGION", Source: &kubernetes.EnvVar_Value{Value: "us-east-1"}}},
+						Secrets:   []*kubernetes.SecretEnvVar{{Name: "AZURE_STORAGE_KEY", Source: &kubernetes.SecretEnvVar_SecretRef{SecretRef: &kubernetes.KubernetesSecretKeyRef{Name: "azure", Key: "key"}}}},
+					},
+					VolumeMounts: []*kubernetes.VolumeMount{{Name: "scratch", MountPath: "/tmp/scratch", EmptyDir: &kubernetes.EmptyDirVolumeSource{}}},
+				},
+				Pod: &kubernetes.WorkloadPod{
+					ImagePullSecrets:          []*foreignkeyv1.StringValueOrRef{{LiteralOrRef: &foreignkeyv1.StringValueOrRef_Value{Value: "mirror"}}},
+					NodeSelector:              map[string]string{"pool": "system"},
+					SchedulerName:             "default-scheduler",
+					TopologySpreadConstraints: []*kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint{{MaxSkew: int32Ptr(1), TopologyKey: "topology.kubernetes.io/zone", WhenUnsatisfiable: "ScheduleAnyway", LabelSelector: &kubernetes.KubernetesCoreV1ApiLabelSelector{MatchLabels: map[string]string{"app.kubernetes.io/name": "flagd", "app.kubernetes.io/instance": "flagd"}}}},
+					Annotations:               map[string]string{"a": "b"},
+					Labels:                    map[string]string{"team": "platform"},
+					SecurityContext:           &kubernetes.KubernetesCoreV1ApiPodSecurityContext{RunAsNonRoot: boolPtr(true)},
+					Volumes:                   []*kubernetes.WorkloadVolume{{Name: "cache", EmptyDir: &kubernetes.KubernetesCoreV1ApiEmptyDirVolumeSource{}}},
+				},
+				Availability: &KubernetesFlagdAvailability{
+					Replicas:                 int32Ptr(2),
+					HorizontalPodAutoscaling: &KubernetesFlagdHpa{Enabled: true, MaxReplicas: 4, TargetCpuUtilizationPercent: int32Ptr(60), TargetMemoryUtilization: "200Mi"},
+					Strategy:                 &KubernetesFlagdStrategy{Type: "RollingUpdate", MaxUnavailable: "0", MaxSurge: "1"},
+					PodDisruptionBudget:      &KubernetesFlagdPodDisruptionBudget{Enabled: true, MaxUnavailable: "1"},
+				},
 				Sources: []*KubernetesFlagdSource{
 					cm,
 					{Kind: &KubernetesFlagdSource_Http{Http: &KubernetesFlagdHttpSource{
@@ -111,14 +133,7 @@ var _ = ginkgo.Describe("KubernetesFlagd Validation Tests", func() {
 				Log:                      &KubernetesFlagdLog{Format: strPtr("console"), Debug: true},
 				Telemetry:                &KubernetesFlagdTelemetry{MetricsExporter: "otel", OtelCollectorUri: "otel-collector:4317", OtelCaCertSecret: &kubernetes.KubernetesSecretKey{Name: "otel-ca", Key: "ca.crt"}, OtelClientTlsSecretName: "otel-client-tls", OtelReloadInterval: "30m"},
 				Limits:                   &KubernetesFlagdLimits{MaxRequestBodyBytes: int64Ptr(2000000), MaxRequestHeaderBytes: int64Ptr(0)},
-				Scheduling:               &KubernetesFlagdScheduling{NodeSelector: map[string]string{"pool": "system"}, SchedulerName: "default-scheduler", TopologySpreadConstraints: []*kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint{{MaxSkew: int32Ptr(1), TopologyKey: "topology.kubernetes.io/zone", WhenUnsatisfiable: "ScheduleAnyway", LabelSelector: &kubernetes.KubernetesCoreV1ApiLabelSelector{MatchLabels: map[string]string{"app.kubernetes.io/name": "flagd", "app.kubernetes.io/instance": "flagd"}}}}},
 				ServiceAccount:           &KubernetesFlagdServiceAccount{Annotations: map[string]string{"eks.amazonaws.com/role-arn": "arn:aws:iam::123:role/flagd"}},
-				PodAnnotations:           map[string]string{"a": "b"},
-				PodLabels:                map[string]string{"team": "platform"},
-				PodSecurityContext:       &kubernetes.KubernetesCoreV1ApiPodSecurityContext{RunAsNonRoot: boolPtr(true)},
-				ContainerSecurityContext: &kubernetes.KubernetesCoreV1ApiSecurityContext{ReadOnlyRootFilesystem: boolPtr(true)},
-				ExtraEnv:                 map[string]string{"AWS_REGION": "us-east-1"},
-				ExtraEnvFromSecret:       map[string]*kubernetes.KubernetesSecretKey{"AZURE_STORAGE_KEY": {Name: "azure", Key: "key"}},
 				Metrics:                  &KubernetesFlagdMetrics{ServiceMonitorEnabled: true, ServiceMonitorLabels: map[string]string{"release": "prom"}},
 			}
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
@@ -217,23 +232,39 @@ var _ = ginkgo.Describe("KubernetesFlagd Validation Tests", func() {
 			invalid("max_request_body_bytes")
 		})
 
-		ginkgo.It("a FLAGD_ extra variable should fail", func() {
-			input.Spec.ExtraEnv = map[string]string{"FLAGD_PORT": "9000"}
-			invalid("spec.extra_env.no_flagd_overrides")
+		ginkgo.It("a FLAGD_ variable should fail", func() {
+			input.Spec.Container = &KubernetesFlagdContainer{Env: &kubernetes.ContainerEnv{Variables: []*kubernetes.EnvVar{{Name: "FLAGD_PORT", Source: &kubernetes.EnvVar_Value{Value: "9000"}}}}}
+			invalid("spec.container.env.no_flagd_overrides")
 		})
 
-		ginkgo.It("a FLAGD_ variable from a Secret should fail", func() {
-			input.Spec.ExtraEnvFromSecret = map[string]*kubernetes.KubernetesSecretKey{"FLAGD_SOURCES": {Name: "s", Key: "k"}}
-			invalid("spec.extra_env_from_secret.no_flagd_overrides")
+		ginkgo.It("a FLAGD_ secret variable should fail", func() {
+			input.Spec.Container = &KubernetesFlagdContainer{Env: &kubernetes.ContainerEnv{Secrets: []*kubernetes.SecretEnvVar{{Name: "FLAGD_SOURCES", Source: &kubernetes.SecretEnvVar_SecretRef{SecretRef: &kubernetes.KubernetesSecretKeyRef{Name: "s", Key: "k"}}}}}}
+			invalid("spec.container.env.no_flagd_overrides")
+		})
+
+		ginkgo.It("a volume named like one of flagd's own should fail", func() {
+			input.Spec.Pod = &kubernetes.WorkloadPod{Volumes: []*kubernetes.WorkloadVolume{{Name: "source-0", EmptyDir: &kubernetes.KubernetesCoreV1ApiEmptyDirVolumeSource{}}}}
+			invalid("spec.pod.volumes.reserved_names")
+		})
+
+		ginkgo.It("a mount named like one of flagd's own should fail", func() {
+			input.Spec.Container = &KubernetesFlagdContainer{VolumeMounts: []*kubernetes.VolumeMount{{Name: "server-tls", MountPath: "/x", EmptyDir: &kubernetes.EmptyDirVolumeSource{}}}}
+			invalid("spec.container.volume_mounts.reserved_names")
+		})
+
+		ginkgo.It("account annotations beside a named account should fail", func() {
+			input.Spec.Pod = &kubernetes.WorkloadPod{ServiceAccount: &foreignkeyv1.StringValueOrRef{LiteralOrRef: &foreignkeyv1.StringValueOrRef_Value{Value: "flag-reader"}}}
+			input.Spec.ServiceAccount = &KubernetesFlagdServiceAccount{Annotations: map[string]string{"k": "v"}}
+			invalid("spec.service_account.annotations_only_when_created")
 		})
 
 		ginkgo.It("a disruption budget minimum that is not a count or percentage should fail", func() {
-			input.Spec.Pdb = &KubernetesFlagdPdb{Enabled: true, MinAvailable: "half"}
+			input.Spec.Availability = &KubernetesFlagdAvailability{PodDisruptionBudget: &KubernetesFlagdPodDisruptionBudget{Enabled: true, MinAvailable: "half"}}
 			invalid("spec.pdb.min_available")
 		})
 
 		ginkgo.It("a disruption budget maximum above 100% should fail", func() {
-			input.Spec.Pdb = &KubernetesFlagdPdb{Enabled: true, MaxUnavailable: "150%"}
+			input.Spec.Availability = &KubernetesFlagdAvailability{PodDisruptionBudget: &KubernetesFlagdPodDisruptionBudget{Enabled: true, MaxUnavailable: "150%"}}
 			invalid("spec.pdb.max_unavailable")
 		})
 
@@ -288,30 +319,24 @@ var _ = ginkgo.Describe("KubernetesFlagd Validation Tests", func() {
 			invalid("spec.evaluation.context_values")
 		})
 
-		ginkgo.It("the same variable in both env maps should fail", func() {
-			input.Spec.ExtraEnv = map[string]string{"AWS_REGION": "us-east-1"}
-			input.Spec.ExtraEnvFromSecret = map[string]*kubernetes.KubernetesSecretKey{"AWS_REGION": {Name: "s", Key: "k"}}
-			invalid("spec.extra_env.unique_names")
+		ginkgo.It("an autoscaler with no ceiling or target should fail", func() {
+			input.Spec.Availability = &KubernetesFlagdAvailability{HorizontalPodAutoscaling: &KubernetesFlagdHpa{Enabled: true}}
+			invalid("spec.hpa.metric.required")
 		})
 
-		ginkgo.It("an autoscaler minimum above the default maximum should fail", func() {
-			input.Spec.Hpa = &KubernetesFlagdHpa{Enabled: true, MinReplicas: int32Ptr(20)}
-			invalid("spec.hpa.replica_bounds")
-		})
-
-		ginkgo.It("an autoscaler minimum above its maximum should fail", func() {
-			input.Spec.Hpa = &KubernetesFlagdHpa{Enabled: true, MinReplicas: int32Ptr(5), MaxReplicas: int32Ptr(2)}
-			invalid("spec.hpa.replica_bounds")
+		ginkgo.It("a rollout that can make no progress should fail", func() {
+			input.Spec.Availability = &KubernetesFlagdAvailability{Strategy: &KubernetesFlagdStrategy{MaxUnavailable: "0", MaxSurge: "0"}}
+			invalid("spec.strategy.not_both_zero")
 		})
 
 		ginkgo.It("a PDB with both bounds should fail", func() {
-			input.Spec.Pdb = &KubernetesFlagdPdb{Enabled: true, MinAvailable: "1", MaxUnavailable: "1"}
+			input.Spec.Availability = &KubernetesFlagdAvailability{PodDisruptionBudget: &KubernetesFlagdPodDisruptionBudget{Enabled: true, MinAvailable: "1", MaxUnavailable: "1"}}
 			invalid("spec.pdb.one_bound")
 		})
 
 		ginkgo.It("an unknown image pull policy should fail", func() {
-			input.Spec.Image = &KubernetesFlagdImage{PullPolicy: strPtr("Sometimes")}
-			invalid("spec.image.pull_policy")
+			input.Spec.Container = &KubernetesFlagdContainer{ImagePullPolicy: strPtr("Sometimes")}
+			invalid("image_pull_policy")
 		})
 	})
 })

@@ -88,7 +88,7 @@ AzureResourceGroup's name output.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.name
 
@@ -172,7 +172,7 @@ For a non-firewall appliance (an NVA VM's NIC), reference its address
 output explicitly or pass the literal IP.
 
 - references: AzureFirewall (`status.outputs.private_ip_address`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureFirewall, name: <that resource's name>, fieldPath: status.outputs.private_ip_address}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureFirewall, name: <that resource's name>, fieldPath: status.outputs.private_ip_address}}
 
 ### spec.bgpRoutePropagationEnabled
 

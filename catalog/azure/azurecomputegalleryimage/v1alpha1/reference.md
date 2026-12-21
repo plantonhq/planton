@@ -148,7 +148,7 @@ literal string or a reference to an AzureResourceGroup output.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.galleryName
 
@@ -162,7 +162,7 @@ output.
 
 - references: AzureComputeGallery (`status.outputs.gallery_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureComputeGallery, name: <that resource's name>, fieldPath: status.outputs.gallery_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureComputeGallery, name: <that resource's name>, fieldPath: status.outputs.gallery_name}}
 
 ### spec.name
 
@@ -532,7 +532,7 @@ Shallow replication.
 **ForceNew**: changing this destroys and recreates the version.
 
 - references: AzureDiskEncryptionSet (`status.outputs.disk_encryption_set_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDiskEncryptionSet, name: <that resource's name>, fieldPath: status.outputs.disk_encryption_set_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDiskEncryptionSet, name: <that resource's name>, fieldPath: status.outputs.disk_encryption_set_id}}
 
 ### spec.versions[].targetRegions[].excludeFromLatestEnabled
 
@@ -580,7 +580,7 @@ diagram.
 **ForceNew**: changing this destroys and recreates the version.
 
 - references: AzureStorageAccount (`status.outputs.storage_account_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_id}}
 
 ### spec.versions[].osDiskSnapshotId
 
@@ -593,7 +593,7 @@ literal ARM ID or a reference to an AzureDiskSnapshot output.
 **ForceNew**: changing this destroys and recreates the version.
 
 - references: AzureDiskSnapshot (`status.outputs.snapshot_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDiskSnapshot, name: <that resource's name>, fieldPath: status.outputs.snapshot_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDiskSnapshot, name: <that resource's name>, fieldPath: status.outputs.snapshot_id}}
 
 ### spec.versions[].managedImageId
 
@@ -607,7 +607,7 @@ as a Planton kind.
 
 **ForceNew**: changing this destroys and recreates the version.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.versions[].replicationMode
 

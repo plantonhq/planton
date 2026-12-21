@@ -357,7 +357,7 @@ ARN. NOTE: AWS only supports the account's DEFAULT bus for SES event
 publishing today; rules on the default bus can then forward anywhere.
 
 - references: AwsEventBridgeBus (`status.outputs.bus_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsEventBridgeBus, name: <that resource's name>, fieldPath: status.outputs.bus_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsEventBridgeBus, name: <that resource's name>, fieldPath: status.outputs.bus_arn}}
 
 ### spec.eventDestinations[].firehose
 
@@ -375,7 +375,7 @@ AwsKinesisFirehose's delivery_stream_arn output or pass a literal ARN.
 
 - references: AwsKinesisFirehose (`status.outputs.delivery_stream_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKinesisFirehose, name: <that resource's name>, fieldPath: status.outputs.delivery_stream_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKinesisFirehose, name: <that resource's name>, fieldPath: status.outputs.delivery_stream_arn}}
 
 ### spec.eventDestinations[].firehose.iamRole
 
@@ -388,7 +388,7 @@ literal ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.eventDestinations[].snsTopic
 
@@ -399,7 +399,7 @@ feedback-loop wiring (subscribe a queue or webhook to the topic).
 Reference an AwsSnsTopic's topic_arn output or pass a literal ARN.
 
 - references: AwsSnsTopic (`status.outputs.topic_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}}
 
 ### spec.eventDestinations[].pinpointApplicationArn
 

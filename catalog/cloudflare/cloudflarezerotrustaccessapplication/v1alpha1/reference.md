@@ -235,7 +235,7 @@ The Cloudflare zone this application is scoped to, as a literal zone ID or a
 reference to a CloudflareDnsZone. Mutually exclusive with account_id.
 
 - references: CloudflareDnsZone (`status.outputs.zone_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}}
 
 ### spec.name
 
@@ -300,7 +300,7 @@ CloudflareZeroTrustAccessPolicy.
 
 - references: CloudflareZeroTrustAccessPolicy (`status.outputs.policy_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareZeroTrustAccessPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareZeroTrustAccessPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_id}}
 
 ### spec.policies[].precedence
 
@@ -394,7 +394,7 @@ Worker is created (the Worker's `id` in the Workers API). It is not the
 script name, and it stays the same when the Worker is renamed. A literal
 ID or a reference to another resource's output.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.destinations[].overrides
 
@@ -440,7 +440,7 @@ Identity providers allowed to authenticate to this application, by IdP ID
 (literal or reference to another resource's output). Empty allows all
 configured IdPs.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.autoRedirectToIdentity
 
@@ -1164,7 +1164,7 @@ Per-IdP source-name overrides.
 The identity-provider ID, as a literal or a reference to another resource's
 output.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.saasApp.customAttributes[].source.nameByIdp[].sourceName
 
@@ -1331,7 +1331,7 @@ The IdP UID supplying the SCIM source, as a literal or a reference to another
 resource's output.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.scimConfig.remoteUri
 

@@ -120,7 +120,7 @@ If omitted, the provider's default project is used (ambient credentials
 decide).
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.managedZone
 
@@ -133,7 +133,7 @@ Can be a literal value or a reference to a GcpDnsZone resource.
 
 - references: GcpDnsZone (`status.outputs.zone_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_name}}
 
 ### spec.type
 
@@ -162,7 +162,7 @@ its _acme-challenge validation record. A referenced record is created
 after the resource it reads.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.values
 
@@ -186,7 +186,7 @@ a subdomain delegation (a GcpDnsZone's status.outputs.nameservers.0,
 status.outputs.dns_record_data). A referenced record is created after
 the resource it reads.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.ttlSeconds
 
@@ -240,7 +240,7 @@ Each entry is a literal or a reference to ANY kind's output, as the
 record's own values are -- e.g. a GcpGlobalAddress's
 status.outputs.address for the backend this weight steers to.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.routingPolicy.wrr[].healthCheckedTargets
 
@@ -269,7 +269,7 @@ reserved internal VIP the forwarding rule serves on).
 
 - references: GcpAddress (`status.outputs.address`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpAddress, name: <that resource's name>, fieldPath: status.outputs.address}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpAddress, name: <that resource's name>, fieldPath: status.outputs.address}}
 
 ### spec.routingPolicy.wrr[].healthCheckedTargets.internalLoadBalancers[].ipProtocol
 
@@ -299,7 +299,7 @@ Can be a literal URL or a reference to a GcpVpcNetwork resource.
 
 - references: GcpVpcNetwork (`status.outputs.network_self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}}
 
 ### spec.routingPolicy.wrr[].healthCheckedTargets.internalLoadBalancers[].port
 
@@ -319,7 +319,7 @@ Can be a literal project ID or a reference to a GcpProject resource.
 
 - references: GcpProject (`status.outputs.project_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.routingPolicy.wrr[].healthCheckedTargets.internalLoadBalancers[].region
 
@@ -360,7 +360,7 @@ Each entry is a literal or a reference to ANY kind's output, as the
 record's own values are -- e.g. a regional GcpAddress's
 status.outputs.address for the location's frontend.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.routingPolicy.geo[].healthCheckedTargets
 
@@ -389,7 +389,7 @@ reserved internal VIP the forwarding rule serves on).
 
 - references: GcpAddress (`status.outputs.address`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpAddress, name: <that resource's name>, fieldPath: status.outputs.address}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpAddress, name: <that resource's name>, fieldPath: status.outputs.address}}
 
 ### spec.routingPolicy.geo[].healthCheckedTargets.internalLoadBalancers[].ipProtocol
 
@@ -419,7 +419,7 @@ Can be a literal URL or a reference to a GcpVpcNetwork resource.
 
 - references: GcpVpcNetwork (`status.outputs.network_self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}}
 
 ### spec.routingPolicy.geo[].healthCheckedTargets.internalLoadBalancers[].port
 
@@ -439,7 +439,7 @@ Can be a literal project ID or a reference to a GcpProject resource.
 
 - references: GcpProject (`status.outputs.project_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.routingPolicy.geo[].healthCheckedTargets.internalLoadBalancers[].region
 
@@ -498,7 +498,7 @@ reserved internal VIP the forwarding rule serves on).
 
 - references: GcpAddress (`status.outputs.address`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpAddress, name: <that resource's name>, fieldPath: status.outputs.address}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpAddress, name: <that resource's name>, fieldPath: status.outputs.address}}
 
 ### spec.routingPolicy.primaryBackup.primary.internalLoadBalancers[].ipProtocol
 
@@ -528,7 +528,7 @@ Can be a literal URL or a reference to a GcpVpcNetwork resource.
 
 - references: GcpVpcNetwork (`status.outputs.network_self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}}
 
 ### spec.routingPolicy.primaryBackup.primary.internalLoadBalancers[].port
 
@@ -548,7 +548,7 @@ Can be a literal project ID or a reference to a GcpProject resource.
 
 - references: GcpProject (`status.outputs.project_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.routingPolicy.primaryBackup.primary.internalLoadBalancers[].region
 
@@ -590,7 +590,7 @@ Each entry is a literal or a reference to ANY kind's output, as the
 record's own values are -- e.g. a regional GcpAddress's
 status.outputs.address for the location's frontend.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.routingPolicy.primaryBackup.backupGeo[].healthCheckedTargets
 
@@ -619,7 +619,7 @@ reserved internal VIP the forwarding rule serves on).
 
 - references: GcpAddress (`status.outputs.address`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpAddress, name: <that resource's name>, fieldPath: status.outputs.address}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpAddress, name: <that resource's name>, fieldPath: status.outputs.address}}
 
 ### spec.routingPolicy.primaryBackup.backupGeo[].healthCheckedTargets.internalLoadBalancers[].ipProtocol
 
@@ -649,7 +649,7 @@ Can be a literal URL or a reference to a GcpVpcNetwork resource.
 
 - references: GcpVpcNetwork (`status.outputs.network_self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}}
 
 ### spec.routingPolicy.primaryBackup.backupGeo[].healthCheckedTargets.internalLoadBalancers[].port
 
@@ -669,7 +669,7 @@ Can be a literal project ID or a reference to a GcpProject resource.
 
 - references: GcpProject (`status.outputs.project_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.routingPolicy.primaryBackup.backupGeo[].healthCheckedTargets.internalLoadBalancers[].region
 
@@ -711,7 +711,7 @@ resource. Internal load balancer targets carry their own implicit
 health checking and do not need this.
 
 - references: GcpHealthCheck (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpHealthCheck, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpHealthCheck, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.deletionPolicy
 

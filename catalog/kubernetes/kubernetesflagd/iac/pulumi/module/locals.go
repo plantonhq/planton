@@ -40,6 +40,13 @@ type Locals struct {
 	FlagReaderName     string
 	ServiceMonitorName string
 
+	// EnvSecretName is the Secret the containers' env.secrets read from, and
+	// ImagePullSecretName/Data the login pod.image_registries declares, the
+	// same Secrets a KubernetesDeployment's module writes.
+	EnvSecretName       string
+	ImagePullSecretName string
+	ImagePullSecretData map[string]string
+
 	EvaluationEndpoint string
 	SyncEndpoint       string
 	OfrepEndpoint      string
@@ -65,6 +72,11 @@ func initializeLocals(iacInput *kubernetesflagdv1alpha1.KubernetesFlagdIacInput)
 	}
 	port, managementPort, syncPort, ofrepPort := flagdconfig.Ports(spec)
 
+	imagePullSecretData, err := workload.ImagePullSecretData(spec.GetPod())
+	if err != nil {
+		return nil, err
+	}
+
 	serviceAccountName := flagdconfig.ServiceAccountName(name, spec)
 	host := fmt.Sprintf("%s.%s.svc.cluster.local", name, namespace)
 	return &Locals{
@@ -75,7 +87,7 @@ func initializeLocals(iacInput *kubernetesflagdv1alpha1.KubernetesFlagdIacInput)
 		Name:                 name,
 		Namespace:            namespace,
 		ServiceAccountName:   serviceAccountName,
-		CreateServiceAccount: spec.GetServiceAccount().GetExistingName() == "",
+		CreateServiceAccount: spec.GetPod().GetServiceAccount().GetValue() == "",
 		Port:                 port,
 		ManagementPort:       managementPort,
 		SyncPort:             syncPort,
@@ -84,6 +96,9 @@ func initializeLocals(iacInput *kubernetesflagdv1alpha1.KubernetesFlagdIacInput)
 		SourcesSecretName:    flagdconfig.SourcesSecretName(name),
 		FlagReaderName:       name + flagdconfig.FlagReaderSuffix,
 		ServiceMonitorName:   name + flagdconfig.ServiceMonitorSuffix,
+		EnvSecretName:        workload.EnvSecretName(name, spec.GetPod()),
+		ImagePullSecretName:  workload.ImagePullSecretName(name),
+		ImagePullSecretData:  imagePullSecretData,
 		EvaluationEndpoint:   fmt.Sprintf("%s:%d", host, port),
 		SyncEndpoint:         fmt.Sprintf("%s:%d", host, syncPort),
 		OfrepEndpoint:        fmt.Sprintf("http://%s:%d", host, ofrepPort),

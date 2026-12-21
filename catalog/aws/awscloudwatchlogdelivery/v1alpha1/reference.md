@@ -179,7 +179,7 @@ producer works - reference the producing kind's ARN output or
 pass a literal ARN. Changing it replaces the source.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.vended.destinations
 
@@ -209,7 +209,7 @@ group, or a Firehose delivery stream. AWS infers the destination
 type from the ARN's service. Forbidden for XRAY destinations.
 
 - references: AwsS3Bucket (`status.outputs.bucket_arn`), AwsCloudwatchLogGroup (`status.outputs.log_group_arn`), AwsKinesisFirehose (`status.outputs.delivery_stream_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.vended.destinations[].deliveryDestinationType
 
@@ -276,7 +276,7 @@ ARN of a delivery destination that exists elsewhere - another
 instance's owned destination (reference its
 destination_arns output) or any pre-existing one.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.vended.deliveries[].recordFields
 
@@ -348,7 +348,7 @@ role_arn output or pass a literal ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.crossAccountDestination.targetArn
 
@@ -360,7 +360,7 @@ ARN.
 
 - references: AwsKinesisStream (`status.outputs.stream_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKinesisStream, name: <that resource's name>, fieldPath: status.outputs.stream_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKinesisStream, name: <that resource's name>, fieldPath: status.outputs.stream_arn}}
 
 ### spec.crossAccountDestination.accessPolicy
 

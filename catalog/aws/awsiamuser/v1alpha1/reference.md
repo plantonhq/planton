@@ -103,7 +103,7 @@ reconciled in place: adding or removing an entry attaches or detaches
 without touching the user.
 
 - references: AwsIamPolicy (`status.outputs.policy_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_arn}}
 
 ### spec.inlinePolicies
 
@@ -127,7 +127,7 @@ Especially valuable on users, whose credentials are long-lived. Reference
 an AwsIamPolicy's policy_arn output or pass a literal policy ARN.
 
 - references: AwsIamPolicy (`status.outputs.policy_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_arn}}
 
 ### spec.disableAccessKeys
 

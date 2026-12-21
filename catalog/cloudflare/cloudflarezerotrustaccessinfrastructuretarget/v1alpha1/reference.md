@@ -116,7 +116,7 @@ UUID, or a reference to a CloudflareZeroTrustTunnelVirtualNetwork.
 Omit to use the account's default virtual network.
 
 - references: CloudflareZeroTrustTunnelVirtualNetwork (`status.outputs.virtual_network_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareZeroTrustTunnelVirtualNetwork, name: <that resource's name>, fieldPath: status.outputs.virtual_network_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareZeroTrustTunnelVirtualNetwork, name: <that resource's name>, fieldPath: status.outputs.virtual_network_id}}
 
 ### spec.ip.ipv6
 
@@ -142,7 +142,7 @@ UUID, or a reference to a CloudflareZeroTrustTunnelVirtualNetwork.
 Omit to use the account's default virtual network.
 
 - references: CloudflareZeroTrustTunnelVirtualNetwork (`status.outputs.virtual_network_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareZeroTrustTunnelVirtualNetwork, name: <that resource's name>, fieldPath: status.outputs.virtual_network_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareZeroTrustTunnelVirtualNetwork, name: <that resource's name>, fieldPath: status.outputs.virtual_network_id}}
 
 ### spec.tags
 

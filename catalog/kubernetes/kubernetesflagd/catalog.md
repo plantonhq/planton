@@ -7,11 +7,12 @@ Deploys flagd, the OpenFeature project's flag evaluation daemon, as a central se
 - **flagd Deployment** — the daemon pods, with every setting passed as a `flagd start` argument and the source list read from `FLAGD_SOURCES`. ConfigMap sources mount as directories, never `subPath`, so a flag edit reaches flagd when the kubelet syncs the volume. Liveness is `/healthz` and readiness `/readyz` on the management port.
 - **Service** — named after the resource, exposing `evaluation` (8013), `management` (8014), `sync` (8015) and `ofrep` (8016).
 - **Sources Secret** — `<name>-sources`, holding the source list. HTTP authorization headers and credential headers live only here, never in the Deployment. A checksum of the document on the pod template rolls the pods when a source changes.
-- **ServiceAccount** — named after the resource, created unless `serviceAccount.existingName` names an existing account. Its annotations are the cloud workload-identity seam for bucket sources.
+- **ServiceAccount** — named after the resource, created unless `pod.serviceAccount` names an existing account. Its annotations are the cloud workload-identity seam for bucket sources.
 - **FeatureFlag reader Role and RoleBinding** — `<name>-flag-reader`, created only for `featureFlag` sources, one pair per namespace they read, granting get/list/watch on `featureflags.core.openfeature.dev`.
 - **Namespace** — created only when `createNamespace` is true.
-- **HorizontalPodAutoscaler** — created only when `hpa.enabled` is true.
-- **PodDisruptionBudget** — created only when `pdb.enabled` is true.
+- **HorizontalPodAutoscaler** — created only when `availability.horizontalPodAutoscaling.enabled` is true.
+- **PodDisruptionBudget** — created only when `availability.podDisruptionBudget.enabled` is true.
+- **Secrets** — `<name>-env-secrets` for the containers' literal secret env values (or an ExternalSecret, `<name>-env-external`, when `pod.secretDelivery` names external-secrets) and `<name>-image-pull` for `pod.imageRegistries`, each only when the spec declares them.
 - **ServiceMonitor** — `<name>-metrics`, created only when `metrics.serviceMonitorEnabled` is true; scrapes `/metrics` on the management port.
 
 ## Before You Deploy
@@ -22,10 +23,10 @@ A Kubernetes provider connection in the Connect module targeting the cluster. Th
 
 ### Kubernetes Cluster
 
-- Every ConfigMap source and every Secret the spec references (`server.tlsSecretName`, gRPC and OpenTelemetry CA and client certificates, `extraEnvFromSecret`) must exist in flagd's namespace: pod volumes and secretKeyRefs cannot cross namespaces.
+- Every ConfigMap source and every Secret the spec references (`server.tlsSecretName`, gRPC and OpenTelemetry CA and client certificates, `container.env.secrets[].secretRef`) must exist in flagd's namespace: pod volumes and secretKeyRefs cannot cross namespaces.
 - The OpenFeature Operator's CRDs (only for `featureFlag` sources).
 - The Prometheus Operator CRDs (only for `metrics.serviceMonitorEnabled`).
-- Cloud credentials for bucket sources (only for `googleStorage`, `azureBlob`, `s3`): workload identity through `serviceAccount.annotations`, or variables through `extraEnv` / `extraEnvFromSecret`.
+- Cloud credentials for bucket sources (only for `googleStorage`, `azureBlob`, `s3`): workload identity through `serviceAccount.annotations`, or variables through `container.env`.
 
 ## Deploy
 
@@ -48,9 +49,10 @@ spec:
   namespace:
     value: feature-flags
   createNamespace: false
-  replicas: 2
-  pdb:
-    enabled: true
+  availability:
+    replicas: 2
+    podDisruptionBudget:
+      enabled: true
   sources:
     - configMap:
         configMapName:
@@ -104,7 +106,7 @@ These are the most important decisions when configuring flagd. Explore the full 
 
 **Source order decides duplicates.** When two sources define the same flag key, the source listed later wins. Put the authoritative source last. A `grpc` source's `selector` (`flagSetId=<id>`) takes only one flag set from a shared sync server.
 
-**Where credentials go.** `http.authHeader`, `http.oauth.clientSecret` and the `sensitiveHeaders` maps are sensitive fields: they render only into the `<name>-sources` Secret. An HTTP source authenticates one way — `authHeader` or `oauth`, never both. A header declared both plain and sensitive fails the deploy. Bucket sources authenticate through workload identity on the ServiceAccount, or through `extraEnvFromSecret`; `FLAGD_*` variables are refused there because the typed fields own them.
+**Where credentials go.** `http.authHeader`, `http.oauth.clientSecret` and the `sensitiveHeaders` maps are sensitive fields: they render only into the `<name>-sources` Secret. An HTTP source authenticates one way — `authHeader` or `oauth`, never both. A header declared both plain and sensitive fails the deploy. Bucket sources authenticate through workload identity on the ServiceAccount, or through `container.env`; `FLAGD_*` variables are refused there because the typed fields own them.
 
 **Remote or in-process evaluation.** Services can evaluate remotely against `evaluation_endpoint` (gRPC) or `ofrep_endpoint`, paying a network hop per evaluation, or sync the whole flag set in-process from `sync_endpoint` and evaluate locally. `sync.httpEnabled` also serves the full document at `/v1/flags` on the sync port — anyone who reaches that port reads every flag.
 
@@ -112,7 +114,7 @@ These are the most important decisions when configuring flagd. Explore the full 
 
 **Browser origins.** An empty `evaluation.corsOrigins` allows ANY origin — flagd always installs its CORS handler. List the origins whenever browsers reach flagd.
 
-**Availability.** flagd is stateless, so `replicas` and `hpa` add throughput and resilience directly. Pair two or more replicas with `pdb`, and spread them with `scheduling.topologySpreadConstraints`, selecting flagd's own pods by the labels the module stamps on them: `app.kubernetes.io/name: flagd` and `app.kubernetes.io/instance: <metadata.name>`.
+**Availability.** flagd is stateless, so `availability.replicas` and `availability.horizontalPodAutoscaling` add throughput and resilience directly. Pair two or more replicas with `availability.podDisruptionBudget`, and spread them with `pod.topologySpreadConstraints`, selecting flagd's own pods by the labels the module stamps on them: `app.kubernetes.io/name: flagd` and `app.kubernetes.io/instance: <metadata.name>`.
 
 ## Outputs and Dependencies
 

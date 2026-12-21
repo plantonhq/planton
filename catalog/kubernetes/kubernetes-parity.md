@@ -52,7 +52,7 @@ people need to run, and every kind the catalog admits is held to full depth.
 
 ## Measurement baseline
 
-**98 of 146 kinds measured; 36 at total accounting; 133 proven live.**
+**98 of 146 kinds measured; 42 at total accounting; 133 proven live.**
 
 Every upstream definition measured, at the exact release it was taken from:
 
@@ -152,14 +152,14 @@ The Kubernetes API release is the newest one every stored custom resource that e
 | KubernetesCloudNativePgOperator | `cloudnative-pg@0.29.0` | 69 | 6 | 0 | 0 | 0 | 2 | 61 | 11 | ❌ | ✅ pulumi, terraform |
 | KubernetesClusterAutoscaler | `cluster-autoscaler@9.59.0` | 118 | 0 | 0 | 0 | 0 | 0 | 118 | 65 | ❌ | ✅ pulumi, terraform |
 | KubernetesCnpgBarmanCloudPlugin | `plugin-barman-cloud@0.9.0` | 51 | 7 | 0 | 0 | 0 | 2 | 42 | 6 | ❌ | ✅ pulumi, terraform |
-| KubernetesCronJob | `apis__batch__v1_openapi.json@v1.37.1` | 940 | 7 | 142 | 53 | 161 | 577 | 0 | 0 | ❌ | partial: pulumi, terraform |
-| KubernetesDaemonSet | `apis__apps__v1_openapi.json@v1.37.1` | 884 | 2 | 115 | 29 | 161 | 577 | 0 | 0 | ❌ | partial: pulumi, terraform |
-| KubernetesDeployment | `apis__apps__v1_openapi.json@v1.37.1` | 887 | 0 | 120 | 29 | 161 | 577 | 0 | 0 | ❌ | ✅ pulumi, terraform |
+| KubernetesCronJob | `apis__batch__v1_openapi.json@v1.37.1` | 940 | 7 | 142 | 53 | 161 | 577 | 0 | 0 | ✅ | partial: pulumi, terraform |
+| KubernetesDaemonSet | `apis__apps__v1_openapi.json@v1.37.1` | 884 | 2 | 115 | 29 | 161 | 577 | 0 | 0 | ✅ | partial: pulumi, terraform |
+| KubernetesDeployment | `apis__apps__v1_openapi.json@v1.37.1` | 887 | 0 | 120 | 29 | 161 | 577 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | KubernetesDestinationRule | `crd-all.gen.yaml@1.30.3` | 239 | 235 | 0 | 0 | 4 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | KubernetesEnvoyFilter | `crd-all.gen.yaml@1.30.3` | 40 | 39 | 0 | 0 | 1 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | KubernetesExternalDns | `external-dns@1.21.1` | 141 | 18 | 0 | 0 | 0 | 5 | 118 | 48 | ❌ | ✅ pulumi, terraform |
 | KubernetesExternalSecretsOperator | `external-secrets@2.8.0` | 330 | 6 | 0 | 0 | 0 | 4 | 320 | 22 | ❌ | ✅ pulumi, terraform |
-| KubernetesFlagd | `apis__apps__v1_openapi.json@v1.37.1` | 887 | 0 | 19 | 79 | 161 | 126 | 502 | 0 | ❌ | ✅ pulumi, terraform |
+| KubernetesFlagd | `apis__apps__v1_openapi.json@v1.37.1` | 887 | 0 | 114 | 36 | 161 | 576 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | KubernetesFlinkOperator | `flink-kubernetes-operator@1.15.0` | 78 | 3 | 0 | 0 | 0 | 0 | 75 | 19 | ❌ | ✅ pulumi, terraform |
 | KubernetesGatekeeper | `gatekeeper@3.23.0` | 251 | 1 | 0 | 0 | 0 | 3 | 247 | 44 | ❌ | ✅ pulumi, terraform |
 | KubernetesGateway | `standard-install.yaml@v1.6.1` | 45 | 45 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
@@ -176,7 +176,7 @@ The Kubernetes API release is the newest one every stored custom resource that e
 | KubernetesIngressNginx | `ingress-nginx@4.15.1` | 345 | 1 | 0 | 0 | 0 | 1 | 343 | 55 | ❌ | ✅ pulumi, terraform |
 | KubernetesIstio | `base@1.30.3`, `cni@1.30.3`, `istiod@1.30.3`, `ztunnel@1.30.3` | 261 | 0 | 0 | 0 | 0 | 0 | 261 | 57 | ❌ | ✅ pulumi, terraform |
 | KubernetesJenkins | `jenkins@5.8.8` | 328 | 0 | 0 | 0 | 0 | 0 | 328 | 9 | ❌ | partial: pulumi |
-| KubernetesJob | `apis__batch__v1_openapi.json@v1.37.1` | 907 | 27 | 113 | 29 | 161 | 577 | 0 | 0 | ❌ | partial: pulumi, terraform |
+| KubernetesJob | `apis__batch__v1_openapi.json@v1.37.1` | 907 | 27 | 113 | 29 | 161 | 577 | 0 | 0 | ✅ | partial: pulumi, terraform |
 | KubernetesJupyterHub | `jupyterhub@4.4.0` | 366 | 5 | 0 | 0 | 0 | 1 | 360 | 85 | ❌ | ✅ pulumi, terraform |
 | KubernetesKafkaUi | `kafka-ui@1.6.4` | 73 | 1 | 0 | 0 | 0 | 2 | 70 | 30 | ❌ | ✅ pulumi, terraform |
 | KubernetesKarapace | `apis__apps__v1_openapi.json@v1.37.1`, `apis__apps__v1_openapi.json@v1.37.1` | 1774 | 2 | 0 | 0 | 0 | 0 | 1772 | 47 | ❌ | ✅ pulumi, terraform |
@@ -219,7 +219,7 @@ The Kubernetes API release is the newest one every stored custom resource that e
 | KubernetesSignoz | `signoz@0.133.0` | 523 | 8 | 0 | 0 | 0 | 2 | 513 | 39 | ❌ | ✅ pulumi, terraform |
 | KubernetesSolrOperator | `solr-operator@0.9.1` | 33 | 4 | 0 | 0 | 0 | 2 | 27 | 17 | ❌ | ✅ pulumi, terraform |
 | KubernetesSparkOperator | `spark-kubernetes-operator@1.8.0` | 98 | 1 | 0 | 0 | 0 | 0 | 97 | 23 | ❌ | ✅ pulumi, terraform |
-| KubernetesStatefulSet | `apis__apps__v1_openapi.json@v1.37.1` | 954 | 5 | 120 | 55 | 179 | 595 | 0 | 0 | ❌ | partial: pulumi, terraform |
+| KubernetesStatefulSet | `apis__apps__v1_openapi.json@v1.37.1` | 954 | 5 | 120 | 55 | 179 | 595 | 0 | 0 | ✅ | partial: pulumi, terraform |
 | KubernetesStigmer | — | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ❌ | ✅ pulumi, terraform |
 | KubernetesStrimziKafkaOperator | `strimzi-kafka-operator@1.1.0` | 113 | 13 | 0 | 0 | 0 | 5 | 95 | 8 | ❌ | ✅ pulumi, terraform |
 | KubernetesSuperset | `superset@0.22.4` | 29 | 7 | 0 | 0 | 0 | 0 | 22 | 59 | ❌ | ✅ pulumi, terraform |
@@ -241,7 +241,7 @@ once, against the API Kubernetes publishes, instead of in every kind. A type
 that holds another delegates that field to it. Every kind using a type
 with gaps shares them, and is not accounted until the type is.
 
-**93 of 98 shared types at total accounting.**
+**97 of 98 shared types at total accounting.**
 
 | Type | Kubernetes type | Kubernetes settings | Matched | Mapped | Delegated | Unaccounted | Uncovered fields | Accounted |
 |---|---|---|---|---|---|---|---|---|
@@ -265,7 +265,6 @@ with gaps shares them, and is not accounted until the type is.
 | KubernetesCoreV1ApiDownwardAPIVolumeFile | `io.k8s.api.core.v1.DownwardAPIVolumeFile` | 8 | 3 | 0 | 5 | 0 | 0 | ✅ |
 | KubernetesCoreV1ApiDownwardAPIVolumeSource | `io.k8s.api.core.v1.DownwardAPIVolumeSource` | 10 | 2 | 0 | 8 | 0 | 0 | ✅ |
 | KubernetesCoreV1ApiEmptyDirVolumeSource | `io.k8s.api.core.v1.EmptyDirVolumeSource` | 3 | 3 | 0 | 0 | 0 | 0 | ✅ |
-| KubernetesCoreV1ApiEphemeralVolumeSource | `io.k8s.api.core.v1.EphemeralVolumeSource` | 44 | 0 | 0 | 44 | 0 | 0 | ❌ |
 | KubernetesCoreV1ApiEvictionResponder | `io.k8s.api.core.v1.EvictionResponder` | 2 | 2 | 0 | 0 | 0 | 0 | ✅ |
 | KubernetesCoreV1ApiExecAction | `io.k8s.api.core.v1.ExecAction` | 1 | 1 | 0 | 0 | 0 | 0 | ✅ |
 | KubernetesCoreV1ApiFCVolumeSource | `io.k8s.api.core.v1.FCVolumeSource` | 5 | 5 | 0 | 0 | 0 | 0 | ✅ |
@@ -294,9 +293,7 @@ with gaps shares them, and is not accounted until the type is.
 | KubernetesCoreV1ApiNodeSelectorRequirement | `io.k8s.api.core.v1.NodeSelectorRequirement` | 3 | 3 | 0 | 0 | 0 | 0 | ✅ |
 | KubernetesCoreV1ApiNodeSelectorTerm | `io.k8s.api.core.v1.NodeSelectorTerm` | 6 | 0 | 0 | 6 | 0 | 0 | ✅ |
 | KubernetesCoreV1ApiObjectFieldSelector | `io.k8s.api.core.v1.ObjectFieldSelector` | 2 | 2 | 0 | 0 | 0 | 0 | ✅ |
-| KubernetesCoreV1ApiObjectMeta | `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta` | 26 | 0 | 0 | 0 | 26 | 0 | ❌ |
 | KubernetesCoreV1ApiPersistentVolumeClaimSpec | `io.k8s.api.core.v1.PersistentVolumeClaimSpec` | 18 | 5 | 0 | 13 | 0 | 0 | ✅ |
-| KubernetesCoreV1ApiPersistentVolumeClaimTemplate | `io.k8s.api.core.v1.PersistentVolumeClaimTemplate` | 44 | 0 | 0 | 44 | 0 | 0 | ❌ |
 | KubernetesCoreV1ApiPersistentVolumeClaimVolumeSource | `io.k8s.api.core.v1.PersistentVolumeClaimVolumeSource` | 2 | 2 | 0 | 0 | 0 | 0 | ✅ |
 | KubernetesCoreV1ApiPhotonPersistentDiskVolumeSource | `io.k8s.api.core.v1.PhotonPersistentDiskVolumeSource` | 2 | 2 | 0 | 0 | 0 | 0 | ✅ |
 | KubernetesCoreV1ApiPodAffinity | `io.k8s.api.core.v1.PodAffinity` | 25 | 0 | 0 | 25 | 0 | 0 | ✅ |
@@ -335,14 +332,17 @@ with gaps shares them, and is not accounted until the type is.
 | KubernetesCoreV1ApiTopologySpreadConstraint | `io.k8s.api.core.v1.TopologySpreadConstraint` | 11 | 7 | 0 | 4 | 0 | 0 | ✅ |
 | KubernetesCoreV1ApiTypedLocalObjectReference | `io.k8s.api.core.v1.TypedLocalObjectReference` | 3 | 3 | 0 | 0 | 0 | 0 | ✅ |
 | KubernetesCoreV1ApiTypedObjectReference | `io.k8s.api.core.v1.TypedObjectReference` | 4 | 4 | 0 | 0 | 0 | 0 | ✅ |
-| KubernetesCoreV1ApiVolume | `io.k8s.api.core.v1.Volume` | 225 | 1 | 0 | 224 | 0 | 0 | ❌ |
 | KubernetesCoreV1ApiVolumeDevice | `io.k8s.api.core.v1.VolumeDevice` | 2 | 2 | 0 | 0 | 0 | 0 | ✅ |
 | KubernetesCoreV1ApiVolumeProjection | `io.k8s.api.core.v1.VolumeProjection` | 41 | 0 | 0 | 41 | 0 | 0 | ✅ |
 | KubernetesCoreV1ApiVolumeResourceRequirements | `io.k8s.api.core.v1.VolumeResourceRequirements` | 2 | 2 | 0 | 0 | 0 | 0 | ✅ |
 | KubernetesCoreV1ApiVsphereVirtualDiskVolumeSource | `io.k8s.api.core.v1.VsphereVirtualDiskVolumeSource` | 4 | 4 | 0 | 0 | 0 | 0 | ✅ |
 | KubernetesCoreV1ApiWeightedPodAffinityTerm | `io.k8s.api.core.v1.WeightedPodAffinityTerm` | 13 | 1 | 0 | 12 | 0 | 0 | ✅ |
 | KubernetesCoreV1ApiWindowsSecurityContextOptions | `io.k8s.api.core.v1.WindowsSecurityContextOptions` | 4 | 4 | 0 | 0 | 0 | 0 | ✅ |
+| WorkloadEphemeralVolumeSource | `io.k8s.api.core.v1.EphemeralVolumeSource` | 44 | 0 | 0 | 44 | 0 | 0 | ✅ |
 | WorkloadToleration | `io.k8s.api.core.v1.Toleration` | 5 | 5 | 0 | 0 | 0 | 0 | ✅ |
+| WorkloadVolume | `io.k8s.api.core.v1.Volume` | 225 | 1 | 0 | 224 | 0 | 0 | ✅ |
+| WorkloadVolumeClaimTemplate | `io.k8s.api.core.v1.PersistentVolumeClaimTemplate` | 44 | 0 | 0 | 44 | 0 | 0 | ✅ |
+| WorkloadVolumeClaimTemplateMetadata | `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta` | 26 | 2 | 0 | 0 | 0 | 0 | ✅ |
 
 <details><summary>ContainerResources — 8 gaps</summary>
 
@@ -354,55 +354,6 @@ with gaps shares them, and is not accounted until the type is.
 - spec field `ContainerResources.limits.memory` reaches no upstream setting
 - spec field `ContainerResources.requests.cpu` reaches no upstream setting
 - spec field `ContainerResources.requests.memory` reaches no upstream setting
-
-</details>
-
-<details><summary>KubernetesCoreV1ApiEphemeralVolumeSource — 1 gap</summary>
-
-- waiting on the shared type KubernetesCoreV1ApiPersistentVolumeClaimTemplate, which is not at total accounting (see Shared types)
-
-</details>
-
-<details><summary>KubernetesCoreV1ApiObjectMeta — 26 gaps</summary>
-
-- unaccounted upstream setting `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: annotations`
-- unaccounted upstream setting `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: creationTimestamp`
-- unaccounted upstream setting `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: deletionGracePeriodSeconds`
-- unaccounted upstream setting `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: deletionTimestamp`
-- unaccounted upstream setting `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: finalizers`
-- unaccounted upstream setting `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: generateName`
-- unaccounted upstream setting `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: generation`
-- unaccounted upstream setting `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: labels`
-- unaccounted upstream setting `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: managedFields.apiVersion`
-- unaccounted upstream setting `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: managedFields.fieldsType`
-- unaccounted upstream setting `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: managedFields.fieldsV1`
-- unaccounted upstream setting `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: managedFields.manager`
-- unaccounted upstream setting `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: managedFields.operation`
-- unaccounted upstream setting `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: managedFields.subresource`
-- unaccounted upstream setting `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: managedFields.time`
-- unaccounted upstream setting `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: name`
-- unaccounted upstream setting `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: namespace`
-- unaccounted upstream setting `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: ownerReferences.apiVersion`
-- unaccounted upstream setting `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: ownerReferences.blockOwnerDeletion`
-- unaccounted upstream setting `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: ownerReferences.controller`
-- unaccounted upstream setting `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: ownerReferences.kind`
-- unaccounted upstream setting `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: ownerReferences.name`
-- unaccounted upstream setting `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: ownerReferences.uid`
-- unaccounted upstream setting `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: resourceVersion`
-- unaccounted upstream setting `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: selfLink`
-- unaccounted upstream setting `io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta: uid`
-
-</details>
-
-<details><summary>KubernetesCoreV1ApiPersistentVolumeClaimTemplate — 1 gap</summary>
-
-- waiting on the shared type KubernetesCoreV1ApiObjectMeta, which is not at total accounting (see Shared types)
-
-</details>
-
-<details><summary>KubernetesCoreV1ApiVolume — 1 gap</summary>
-
-- waiting on the shared type KubernetesCoreV1ApiEphemeralVolumeSource, which is not at total accounting (see Shared types)
 
 </details>
 
@@ -920,24 +871,6 @@ and 133 more — run `planton provider-parity --provider kubernetes --kind Kuber
 
 </details>
 
-<details><summary>KubernetesCronJob — 1 gap</summary>
-
-- waiting on the shared type KubernetesCoreV1ApiVolume, which is not at total accounting (see Shared types)
-
-</details>
-
-<details><summary>KubernetesDaemonSet — 1 gap</summary>
-
-- waiting on the shared type KubernetesCoreV1ApiVolume, which is not at total accounting (see Shared types)
-
-</details>
-
-<details><summary>KubernetesDeployment — 1 gap</summary>
-
-- waiting on the shared type KubernetesCoreV1ApiVolume, which is not at total accounting (see Shared types)
-
-</details>
-
 <details><summary>KubernetesExternalDns — 167 gaps</summary>
 
 - waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
@@ -1049,63 +982,6 @@ and 117 more — run `planton provider-parity --provider kubernetes --kind Kuber
 - unaccounted upstream setting `values:external-secrets: certController.priorityClassName`
 
 and 293 more — run `planton provider-parity --provider kubernetes --kind KubernetesExternalSecretsOperator`
-
-</details>
-
-<details><summary>KubernetesFlagd — 503 gaps</summary>
-
-- waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
-- unaccounted upstream setting `api:apps/v1/Deployment: minReadySeconds`
-- unaccounted upstream setting `api:apps/v1/Deployment: paused`
-- unaccounted upstream setting `api:apps/v1/Deployment: progressDeadlineSeconds`
-- unaccounted upstream setting `api:apps/v1/Deployment: revisionHistoryLimit`
-- unaccounted upstream setting `api:apps/v1/Deployment: strategy.rollingUpdate.maxSurge`
-- unaccounted upstream setting `api:apps/v1/Deployment: strategy.rollingUpdate.maxUnavailable`
-- unaccounted upstream setting `api:apps/v1/Deployment: strategy.type`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.activeDeadlineSeconds`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.automountServiceAccountToken`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.command`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.env.valueFrom.configMapKeyRef.key`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.env.valueFrom.configMapKeyRef.name`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.env.valueFrom.configMapKeyRef.optional`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.env.valueFrom.fieldRef.apiVersion`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.env.valueFrom.fieldRef.fieldPath`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.env.valueFrom.fileKeyRef.key`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.env.valueFrom.fileKeyRef.optional`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.env.valueFrom.fileKeyRef.path`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.env.valueFrom.fileKeyRef.volumeName`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.env.valueFrom.resourceFieldRef.containerName`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.env.valueFrom.resourceFieldRef.divisor`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.env.valueFrom.resourceFieldRef.resource`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.envFrom.configMapRef.name`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.envFrom.configMapRef.optional`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.envFrom.prefix`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.envFrom.secretRef.name`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.envFrom.secretRef.optional`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.lifecycle.postStart.exec.command`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.lifecycle.postStart.httpGet.host`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.lifecycle.postStart.httpGet.httpHeaders.name`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.lifecycle.postStart.httpGet.httpHeaders.value`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.lifecycle.postStart.httpGet.path`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.lifecycle.postStart.httpGet.port`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.lifecycle.postStart.httpGet.protocol`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.lifecycle.postStart.httpGet.scheme`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.lifecycle.postStart.sleep.seconds`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.lifecycle.postStart.tcpSocket.host`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.lifecycle.postStart.tcpSocket.port`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.lifecycle.preStop.exec.command`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.lifecycle.preStop.httpGet.host`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.lifecycle.preStop.httpGet.httpHeaders.name`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.lifecycle.preStop.httpGet.httpHeaders.value`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.lifecycle.preStop.httpGet.path`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.lifecycle.preStop.httpGet.port`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.lifecycle.preStop.httpGet.protocol`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.lifecycle.preStop.httpGet.scheme`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.lifecycle.preStop.sleep.seconds`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.lifecycle.preStop.tcpSocket.host`
-- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.containers.lifecycle.preStop.tcpSocket.port`
-
-and 453 more — run `planton provider-parity --provider kubernetes --kind KubernetesFlagd`
 
 </details>
 
@@ -1656,12 +1532,6 @@ and 268 more — run `planton provider-parity --provider kubernetes --kind Kuber
 - unaccounted upstream setting `values:jenkins: agent.secretEnvVars`
 
 and 287 more — run `planton provider-parity --provider kubernetes --kind KubernetesJenkins`
-
-</details>
-
-<details><summary>KubernetesJob — 1 gap</summary>
-
-- waiting on the shared type KubernetesCoreV1ApiVolume, which is not at total accounting (see Shared types)
 
 </details>
 
@@ -3135,12 +3005,6 @@ and 503 more — run `planton provider-parity --provider kubernetes --kind Kuber
 - unaccounted upstream setting `values:spark-kubernetes-operator: operatorDeployment.operatorPod.operatorContainer.securityContext.capabilities.drop`
 
 and 70 more — run `planton provider-parity --provider kubernetes --kind KubernetesSparkOperator`
-
-</details>
-
-<details><summary>KubernetesStatefulSet — 1 gap</summary>
-
-- waiting on the shared type KubernetesCoreV1ApiVolume, which is not at total accounting (see Shared types)
 
 </details>
 

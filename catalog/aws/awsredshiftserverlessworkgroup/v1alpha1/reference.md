@@ -119,7 +119,7 @@ namespace_name output or pass a literal namespace name.
 
 - references: AwsRedshiftServerlessNamespace (`status.outputs.namespace_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsRedshiftServerlessNamespace, name: <that resource's name>, fieldPath: status.outputs.namespace_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsRedshiftServerlessNamespace, name: <that resource's name>, fieldPath: status.outputs.namespace_name}}
 
 ### spec.baseCapacity
 
@@ -186,7 +186,7 @@ the workgroup reaches into that VPC by lines -- the same verdict an
 ECS service carries for its subnets while its cluster places it.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.securityGroupIds
 
@@ -200,7 +200,7 @@ belong on the referenced AwsSecurityGroup node, never inside this
 workgroup.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.enhancedVpcRouting
 
@@ -296,7 +296,7 @@ certificate ARN.
 
 - references: AwsCertManagerCert (`status.outputs.cert_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.cert_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.cert_arn}}
 
 ### spec.endpointAccesses
 
@@ -330,7 +330,7 @@ Containment-exempt: these are the consuming VPC's subnets, an access
 path INTO the workgroup; the workgroup is not deployed into them.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.endpointAccesses[].vpcSecurityGroupIds
 
@@ -341,7 +341,7 @@ Empty uses the VPC's default security group. Reference
 AwsSecurityGroup security_group_id outputs or pass literal SG IDs.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.usageLimits
 

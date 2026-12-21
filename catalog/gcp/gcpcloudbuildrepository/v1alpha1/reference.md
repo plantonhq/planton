@@ -72,7 +72,7 @@ form, so a short name is refused. Required. Immutable.
 - references: GcpCloudBuildConnection (`status.outputs.name`)
 - rule: parent_connection must be a full connection name: projects/{project}/locations/{location}/connections/{connection}
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCloudBuildConnection, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudBuildConnection, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.repositoryId
 

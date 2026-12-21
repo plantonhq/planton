@@ -83,7 +83,7 @@ project and location. Immutable after creation.
 
 - references: GcpKmsKeyRing (`status.outputs.key_ring_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKeyRing, name: <that resource's name>, fieldPath: status.outputs.key_ring_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKeyRing, name: <that resource's name>, fieldPath: status.outputs.key_ring_id}}
 
 ### spec.keyName
 

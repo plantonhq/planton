@@ -101,7 +101,7 @@ its routes compose in one manifest set. Fixed at creation.
 
 - references: AzureFrontDoorEndpoint (`status.outputs.endpoint_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureFrontDoorEndpoint, name: <that resource's name>, fieldPath: status.outputs.endpoint_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureFrontDoorEndpoint, name: <that resource's name>, fieldPath: status.outputs.endpoint_id}}
 
 ### spec.routeName
 
@@ -130,7 +130,7 @@ diagram.
 
 - references: AzureFrontDoorOriginGroup (`status.outputs.origin_group_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureFrontDoorOriginGroup, name: <that resource's name>, fieldPath: status.outputs.origin_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureFrontDoorOriginGroup, name: <that resource's name>, fieldPath: status.outputs.origin_group_id}}
 
 ### spec.originIds
 
@@ -145,7 +145,7 @@ deploying the whole chain in one manifest set; omit when the origins
 already exist.
 
 - references: AzureFrontDoorOrigin (`status.outputs.origin_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureFrontDoorOrigin, name: <that resource's name>, fieldPath: status.outputs.origin_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureFrontDoorOrigin, name: <that resource's name>, fieldPath: status.outputs.origin_id}}
 
 ### spec.ruleSetIds
 
@@ -160,7 +160,7 @@ rules together. One rule set is commonly attached to many routes --
 that sharing is why the policy is its own kind.
 
 - references: AzureFrontDoorRuleSet (`status.outputs.rule_set_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureFrontDoorRuleSet, name: <that resource's name>, fieldPath: status.outputs.rule_set_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureFrontDoorRuleSet, name: <that resource's name>, fieldPath: status.outputs.rule_set_id}}
 
 ### spec.patternsToMatch
 
@@ -232,7 +232,7 @@ DNS-validated before traffic can flow. Empty means the route serves
 only the endpoint's generated *.azurefd.net hostname.
 
 - references: AzureFrontDoorCustomDomain (`status.outputs.custom_domain_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureFrontDoorCustomDomain, name: <that resource's name>, fieldPath: status.outputs.custom_domain_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureFrontDoorCustomDomain, name: <that resource's name>, fieldPath: status.outputs.custom_domain_id}}
 
 ### spec.linkToDefaultDomain
 

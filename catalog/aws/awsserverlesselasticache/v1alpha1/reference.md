@@ -152,7 +152,7 @@ VPC endpoints in these subnets. ForceNew — changing this destroys and
 recreates the cache.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.securityGroupIds
 
@@ -162,7 +162,7 @@ VPC security groups to attach to the serverless cache endpoint.
 Controls network-level access.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.networkType
 
@@ -182,7 +182,7 @@ Serverless uses this key instead of the AWS-managed key. ForceNew —
 changing this destroys and recreates the cache.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.dailySnapshotTime
 
@@ -219,7 +219,7 @@ exactly one group. Only valid for Redis/Valkey engines — Memcached has
 no authentication mechanism.
 
 - references: AwsElasticacheUserGroup (`status.outputs.user_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsElasticacheUserGroup, name: <that resource's name>, fieldPath: status.outputs.user_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsElasticacheUserGroup, name: <that resource's name>, fieldPath: status.outputs.user_group_id}}
 
 ## Validation Rules
 

@@ -60,10 +60,10 @@ spec:
 	}
 }
 
-// TestBareStringForForeignKeyWrapper is the probe's exact failure class: the
-// diagnosis must name the path, the REAL line, and both authorable shapes
-// with the field's declared reference target.
-func TestBareStringForForeignKeyWrapper(t *testing.T) {
+// TestBareStringForForeignKeyWrapperIsAccepted: a literal written as is, the
+// way Kubernetes writes a name, is a legal spelling of the foreign-key
+// wrapper -- the loader wraps it -- so the diagnoser never reports it.
+func TestBareStringForForeignKeyWrapperIsAccepted(t *testing.T) {
 	manifest := `apiVersion: aws.planton.dev/v1alpha1
 kind: AwsSecurityGroup
 metadata:
@@ -73,11 +73,29 @@ spec:
   vpcId: vpc-12345
   description: probe group
 `
+	if got := Diagnose([]byte(manifest), kindDescriptor(t, "aws-security-group")); len(got) != 0 {
+		t.Errorf("a bare literal on a foreign-key wrapper must not be diagnosed: %+v", got)
+	}
+}
+
+// TestListForForeignKeyWrapper: a list where the wrapper belongs is wrong
+// outright; the diagnosis names the path, the REAL line, and every
+// authorable shape with the field's declared reference target.
+func TestListForForeignKeyWrapper(t *testing.T) {
+	manifest := `apiVersion: aws.planton.dev/v1alpha1
+kind: AwsSecurityGroup
+metadata:
+  name: probe
+spec:
+  region: us-east-1
+  vpcId: [vpc-12345]
+  description: probe group
+`
 	m := one(t, Diagnose([]byte(manifest), kindDescriptor(t, "aws-security-group")))
 	if m.Path != "spec.vpcId" || m.Line != 7 {
 		t.Fatalf("path/line = %q/%d", m.Path, m.Line)
 	}
-	for _, want := range []string{"write as {value:", "valueFrom:", "kind: AwsVpc", "status.outputs.vpc_id", "bare"} {
+	for _, want := range []string{"got a list", "write the literal as is", "{value: <literal>}", "valueFrom:", "kind: AwsVpc", "status.outputs.vpc_id"} {
 		if !strings.Contains(m.Problem, want) {
 			t.Errorf("problem missing %q: %s", want, m.Problem)
 		}
@@ -85,6 +103,49 @@ spec:
 	rendered := m.Format("AwsSecurityGroup")
 	if !strings.Contains(rendered, "planton explain AwsSecurityGroup.spec.vpcId") {
 		t.Errorf("explain pointer missing: %s", rendered)
+	}
+}
+
+// TestUnquotedNumberForForeignKeyWrapper: the loader wraps only a string, so
+// a number on the wrapper is the quoting trap and is taught as one.
+func TestUnquotedNumberForForeignKeyWrapper(t *testing.T) {
+	manifest := `kind: AwsSecurityGroup
+spec:
+  vpcId: 12345
+`
+	m := one(t, Diagnose([]byte(manifest), kindDescriptor(t, "aws-security-group")))
+	if m.Path != "spec.vpcId" || !strings.Contains(m.Problem, `unquoted int (12345) -- quote it: "12345"`) {
+		t.Errorf("path/problem = %q/%q", m.Path, m.Problem)
+	}
+}
+
+// TestKubernetesIntOrStringTakesWholeNumbers: a field marked
+// kubernetes_int_or_string takes a whole number as Kubernetes writes it;
+// a fraction is still the quoting trap.
+func TestKubernetesIntOrStringTakesWholeNumbers(t *testing.T) {
+	whole := `kind: KubernetesDeployment
+spec:
+  container:
+    app:
+      livenessProbe:
+        httpGet:
+          port: 8080
+`
+	if got := Diagnose([]byte(whole), kindDescriptor(t, "KubernetesDeployment")); len(got) != 0 {
+		t.Errorf("a whole number on an IntOrString field must not be diagnosed: %+v", got)
+	}
+
+	fraction := `kind: KubernetesDeployment
+spec:
+  container:
+    app:
+      livenessProbe:
+        httpGet:
+          port: 80.5
+`
+	m := one(t, Diagnose([]byte(fraction), kindDescriptor(t, "KubernetesDeployment")))
+	if m.Path != "spec.container.app.livenessProbe.httpGet.port" || !strings.Contains(m.Problem, "unquoted float") {
+		t.Errorf("path/problem = %q/%q", m.Path, m.Problem)
 	}
 }
 

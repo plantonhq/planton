@@ -534,3 +534,32 @@ func TestSharedTypes_FanInAndReachIntoADelegatedValue(t *testing.T) {
 		t.Errorf("a reach-in that holds nothing is a finding:\n%s", strings.Join(findingDetails(acc), "\n"))
 	}
 }
+
+// A curated type records the keys Kubernetes refuses where the type is used
+// as exclusions, in a kind manifest's grammar: an excluded key counts, and an
+// exclusion naming a key upstream does not serve is stale.
+func TestSharedTypes_ATypeRecordsTheKeysKubernetesRefuses(t *testing.T) {
+	md := fixtureSpec(t, map[string][]fixtureField{
+		"Spec": {msgField("tolerations", "tolerations", "Tol")},
+		"Tol":  {str("key", "key"), str("operator", "operator")},
+	}, nil)
+	measure := func(exclusions ...ArgExclusion) KindAccounting {
+		s := fixtureSharedTypes(t, map[string]*SharedTypeManifest{"Tol": {Upstream: "io.k8s.api.core.v1.Toleration", Exclusions: exclusions}})
+		ka, _, err := s.account(md.Fields().ByName("tolerations").Message())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return ka
+	}
+
+	if ka := measure(); ka.Accounted() || strings.Join(ka.UnaccountedArgs, ",") != "io.k8s.api.core.v1.Toleration: tolerationSeconds" {
+		t.Fatalf("without the exclusion the key is unaccounted: %+v", ka)
+	}
+	refused := ArgExclusion{Arg: "tolerationSeconds", Reason: "refused where the type is used"}
+	if ka := measure(refused); !ka.Accounted() || ka.ExcludedArgs != 1 {
+		t.Errorf("an excluded key counts: %+v", ka)
+	}
+	if ka := measure(refused, ArgExclusion{Arg: "effect", Reason: "not served"}); len(ka.ManifestStale) != 1 {
+		t.Errorf("an exclusion naming no upstream key is stale: %+v", ka.ManifestStale)
+	}
+}

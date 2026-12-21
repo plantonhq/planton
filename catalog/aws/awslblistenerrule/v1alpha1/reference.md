@@ -163,7 +163,7 @@ replaces the rule.
 
 - references: AwsLbListener (`status.outputs.listener_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLbListener, name: <that resource's name>, fieldPath: status.outputs.listener_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLbListener, name: <that resource's name>, fieldPath: status.outputs.listener_arn}}
 
 ### spec.priority
 
@@ -411,7 +411,7 @@ The target group receiving the traffic.
 
 - references: AwsLbTargetGroup (`status.outputs.target_group_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLbTargetGroup, name: <that resource's name>, fieldPath: status.outputs.target_group_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLbTargetGroup, name: <that resource's name>, fieldPath: status.outputs.target_group_arn}}
 
 ### spec.actions[].forward.targetGroups[].weight
 
@@ -546,7 +546,7 @@ The Cognito user pool performing authentication.
 
 - references: AwsCognitoUserPool (`status.outputs.user_pool_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCognitoUserPool, name: <that resource's name>, fieldPath: status.outputs.user_pool_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCognitoUserPool, name: <that resource's name>, fieldPath: status.outputs.user_pool_arn}}
 
 ### spec.actions[].authenticateCognito.userPoolClientId
 
@@ -557,7 +557,7 @@ reference to an AwsCognitoUserPoolClient resource.
 
 - references: AwsCognitoUserPoolClient (`status.outputs.client_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCognitoUserPoolClient, name: <that resource's name>, fieldPath: status.outputs.client_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCognitoUserPoolClient, name: <that resource's name>, fieldPath: status.outputs.client_id}}
 
 ### spec.actions[].authenticateCognito.userPoolDomain
 
@@ -570,7 +570,7 @@ user_pool_domain output.
 
 - references: AwsCognitoUserPool (`status.outputs.user_pool_domain`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCognitoUserPool, name: <that resource's name>, fieldPath: status.outputs.user_pool_domain}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCognitoUserPool, name: <that resource's name>, fieldPath: status.outputs.user_pool_domain}}
 
 ### spec.actions[].authenticateCognito.authenticationRequestExtraParams
 

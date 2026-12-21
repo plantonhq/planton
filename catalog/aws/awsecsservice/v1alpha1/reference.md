@@ -230,7 +230,7 @@ cluster_arn output or pass a literal cluster ARN.
 
 - references: AwsEcsCluster (`status.outputs.cluster_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsEcsCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsEcsCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_arn}}
 
 ### spec.taskDefinition
 
@@ -243,7 +243,7 @@ or pass a literal "family:revision" / full ARN.
 
 - references: AwsEcsTaskDefinition (`status.outputs.task_definition_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsEcsTaskDefinition, name: <that resource's name>, fieldPath: status.outputs.task_definition_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsEcsTaskDefinition, name: <that resource's name>, fieldPath: status.outputs.task_definition_arn}}
 
 ### spec.desiredCount
 
@@ -340,7 +340,7 @@ subnet_id outputs or pass literal subnet IDs.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.network.securityGroups
 
@@ -351,7 +351,7 @@ security_group_id outputs or pass literal group IDs. Unset falls back
 to the VPC's default security group -- not a production posture.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.network.assignPublicIp
 
@@ -383,7 +383,7 @@ awsvpc tasks) or pass a literal ARN.
 
 - references: AwsLbTargetGroup (`status.outputs.target_group_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLbTargetGroup, name: <that resource's name>, fieldPath: status.outputs.target_group_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLbTargetGroup, name: <that resource's name>, fieldPath: status.outputs.target_group_arn}}
 
 ### spec.loadBalancers[].containerName
 
@@ -420,7 +420,7 @@ AwsLbTargetGroup's target_group_arn output.
 
 - references: AwsLbTargetGroup (`status.outputs.target_group_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLbTargetGroup, name: <that resource's name>, fieldPath: status.outputs.target_group_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLbTargetGroup, name: <that resource's name>, fieldPath: status.outputs.target_group_arn}}
 
 ### spec.loadBalancers[].advancedConfiguration.productionListenerRule
 
@@ -432,7 +432,7 @@ output.
 
 - references: AwsLbListenerRule (`status.outputs.rule_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLbListenerRule, name: <that resource's name>, fieldPath: status.outputs.rule_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLbListenerRule, name: <that resource's name>, fieldPath: status.outputs.rule_arn}}
 
 ### spec.loadBalancers[].advancedConfiguration.testListenerRule
 
@@ -443,7 +443,7 @@ production swap -- how smoke traffic reaches the new version during
 the bake.
 
 - references: AwsLbListenerRule (`status.outputs.rule_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLbListenerRule, name: <that resource's name>, fieldPath: status.outputs.rule_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLbListenerRule, name: <that resource's name>, fieldPath: status.outputs.rule_arn}}
 
 ### spec.loadBalancers[].advancedConfiguration.roleArn
 
@@ -454,7 +454,7 @@ swap. Reference an AwsIamRole's role_arn output.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.healthCheckGracePeriodSeconds
 
@@ -533,7 +533,7 @@ literal alarm names.
 
 - references: AwsCloudwatchAlarm (`status.outputs.alarm_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCloudwatchAlarm, name: <that resource's name>, fieldPath: status.outputs.alarm_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCloudwatchAlarm, name: <that resource's name>, fieldPath: status.outputs.alarm_name}}
 
 ### spec.alarms.enable
 
@@ -648,7 +648,7 @@ role_arn output.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.deploymentConfiguration.lifecycleHooks[].lifecycleStages
 
@@ -837,7 +837,7 @@ The KMS key that protects the private key material. Reference an
 AwsKmsKey's key_arn output or pass a literal key ARN.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.serviceConnect.services[].tls.roleArn
 
@@ -847,7 +847,7 @@ The IAM role ECS assumes to request certificates. Reference an
 AwsIamRole's role_arn output.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.serviceConnect.logConfiguration
 
@@ -991,7 +991,7 @@ policy). Reference an AwsIamRole's role_arn output.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.volumeConfiguration.managedEbsVolume.sizeInGb
 
@@ -1036,7 +1036,7 @@ or pass a literal key ARN; unset with encryption uses the AWS-managed
 aws/ebs key.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.volumeConfiguration.managedEbsVolume.snapshotId
 
@@ -1326,7 +1326,7 @@ arn_suffix output.
 
 - references: AwsAlb (`status.outputs.arn_suffix`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsAlb, name: <that resource's name>, fieldPath: status.outputs.arn_suffix}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsAlb, name: <that resource's name>, fieldPath: status.outputs.arn_suffix}}
 
 ### spec.autoscaling.requestsPerTarget.targetGroupArnSuffix
 
@@ -1338,7 +1338,7 @@ arn_suffix output; use the group this service registers into.
 
 - references: AwsLbTargetGroup (`status.outputs.arn_suffix`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLbTargetGroup, name: <that resource's name>, fieldPath: status.outputs.arn_suffix}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLbTargetGroup, name: <that resource's name>, fieldPath: status.outputs.arn_suffix}}
 
 ### spec.autoscaling.requestsPerTarget.scaleInCooldownSeconds
 
@@ -1384,7 +1384,7 @@ AwsIamRole's role_arn output or pass a literal ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.vpcLatticeConfigurations[].targetGroupArn
 

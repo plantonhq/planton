@@ -90,7 +90,7 @@ in place.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.accountDefaultStatus
 
@@ -110,7 +110,7 @@ SageMaker domains for which this app is the default MLflow (Studio
 users in these domains track to it automatically).
 
 - references: AwsSagemakerDomain (`status.outputs.domain_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSagemakerDomain, name: <that resource's name>, fieldPath: status.outputs.domain_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSagemakerDomain, name: <that resource's name>, fieldPath: status.outputs.domain_id}}
 
 ### spec.modelRegistrationMode
 

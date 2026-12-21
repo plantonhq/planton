@@ -100,7 +100,7 @@ ARM ID. Fixed at creation.
 
 - references: AzureMachineLearningWorkspace (`status.outputs.machine_learning_workspace_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureMachineLearningWorkspace, name: <that resource's name>, fieldPath: status.outputs.machine_learning_workspace_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureMachineLearningWorkspace, name: <that resource's name>, fieldPath: status.outputs.machine_learning_workspace_id}}
 
 ### spec.name
 
@@ -163,7 +163,7 @@ The blob container the datastore points at, by ARM ID
 
 - references: AzureStorageContainer (`status.outputs.container_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageContainer, name: <that resource's name>, fieldPath: status.outputs.container_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageContainer, name: <that resource's name>, fieldPath: status.outputs.container_id}}
 
 ### spec.blobStorage.isDefault
 
@@ -182,7 +182,7 @@ embedding the literal. When both account_key and
 shared_access_signature are set, the provider sends the SAS token
 (its own precedence). ARM never returns the value.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.blobStorage.sharedAccessSignature
 
@@ -191,7 +191,7 @@ shared_access_signature are set, the provider sends the SAS token
 A SAS token scoped to the container. Reference a secret rather
 than embedding the literal. ARM never returns the value.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.dataLakeGen2
 
@@ -214,7 +214,7 @@ creation.
 
 - references: AzureStorageDataLakeGen2Filesystem (`status.outputs.filesystem_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageDataLakeGen2Filesystem, name: <that resource's name>, fieldPath: status.outputs.filesystem_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageDataLakeGen2Filesystem, name: <that resource's name>, fieldPath: status.outputs.filesystem_id}}
 
 ### spec.dataLakeGen2.tenantId
 
@@ -241,7 +241,7 @@ Service-principal auth: the application (client) ID.
 Service-principal auth: the client secret. Reference a secret
 rather than embedding the literal. ARM never returns the value.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.dataLakeGen2.authorityUrl
 
@@ -269,7 +269,7 @@ The file share the datastore points at, by ARM ID
 
 - references: AzureStorageShare (`status.outputs.share_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageShare, name: <that resource's name>, fieldPath: status.outputs.share_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageShare, name: <that resource's name>, fieldPath: status.outputs.share_id}}
 
 ### spec.fileShare.accountKey
 
@@ -278,7 +278,7 @@ The file share the datastore points at, by ARM ID
 The storage account's access key. Reference a secret rather than
 embedding the literal. ARM never returns the value.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.fileShare.sharedAccessSignature
 
@@ -287,7 +287,7 @@ embedding the literal. ARM never returns the value.
 A SAS token scoped to the share. Reference a secret rather than
 embedding the literal. ARM never returns the value.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ## Validation Rules
 

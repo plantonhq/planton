@@ -118,6 +118,13 @@ type SharedTypeManifest struct {
 	// SpecExclusions are the message's fields with no Kubernetes
 	// counterpart, each with its reason.
 	SpecExclusions []SpecExclusion `yaml:"specExclusions,omitempty"`
+	// Exclusions are the Kubernetes type's keys the message deliberately
+	// does not offer, each with its reason: only what Kubernetes itself
+	// refuses or retires where the message is used (ObjectMeta's keys
+	// other than labels and annotations, which the Pod API refuses in an
+	// ephemeral volume's claim template). The grammar of a kind's
+	// exclusions.
+	Exclusions []ArgExclusion `yaml:"exclusions,omitempty"`
 }
 
 // SharedTypesManifestPath is the manifest's location for a provider.
@@ -553,8 +560,8 @@ func (s *sharedTypes) account(md protoreflect.MessageDescriptor) (KindAccounting
 
 	manifest := &Manifest{Resources: map[string]*ResourceManifest{}}
 	if t := s.manifest.Types[name]; t != nil {
-		if len(t.Mappings) > 0 {
-			rm := &ResourceManifest{}
+		if len(t.Mappings) > 0 || len(t.Exclusions) > 0 {
+			rm := &ResourceManifest{Exclusions: t.Exclusions}
 			for _, mp := range t.Mappings {
 				mp.Spec = specPathRoot + "." + mp.Spec
 				rm.Mappings = append(rm.Mappings, mp)
@@ -591,6 +598,10 @@ func (s *sharedTypes) account(md protoreflect.MessageDescriptor) (KindAccounting
 		[]string{kubernetesSourceSchema}, kubernetesSourceSchema, s.manifest.Types[name] != nil, translated, nil)
 	ka.Upstream = up
 	ka.Sources = []string{s.k8s.pinOf(up).String()}
+	ka.UnmarkedIntOrString = unmarkedIntOrString(ka.intOrStringSpec, census)
+	for i, field := range ka.UnmarkedIntOrString {
+		ka.UnmarkedIntOrString[i] = name + strings.TrimPrefix(field, specPathRoot)
+	}
 	recordDelegations(&ka, dels)
 	// A person reads the type's fields from the message, not from a spec.
 	for i, j := range ka.UncoveredSpecFields {
@@ -723,6 +734,9 @@ func (s *sharedTypes) measure(used map[string]protoreflect.MessageDescriptor) ([
 		}
 		out = append(out, *ka)
 		findings = append(findings, accountingFindings("type:"+name, *ka, "upstream setting", fix)...)
+		for _, field := range ka.UnmarkedIntOrString {
+			findings = append(findings, Finding{"type:" + name, unmarkedIntOrStringFinding(field)})
+		}
 	}
 	for _, name := range sortedNames(s.manifest.Types) {
 		if measured[name] == nil {

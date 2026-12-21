@@ -183,7 +183,7 @@ When using references, the client_id is automatically resolved from the
 Auth0Client's status.outputs.client_id field.
 
 - references: Auth0Client (`status.outputs.client_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: Auth0Client, name: <that resource's name>, fieldPath: status.outputs.client_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: Auth0Client, name: <that resource's name>, fieldPath: status.outputs.client_id}}
 
 ### spec.isDomainConnection
 

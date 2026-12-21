@@ -111,7 +111,7 @@ output. Changing it replaces the circuit.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.name
 
@@ -198,7 +198,7 @@ port managed outside Planton. Requires bandwidth_in_gbps. Fixed at
 creation.
 
 - references: AzureExpressRoutePort (`status.outputs.express_route_port_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureExpressRoutePort, name: <that resource's name>, fieldPath: status.outputs.express_route_port_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureExpressRoutePort, name: <that resource's name>, fieldPath: status.outputs.express_route_port_id}}
 
 ### spec.bandwidthInGbps
 
@@ -234,7 +234,7 @@ from another subscription). Reference a secret rather than embedding
 the literal in manifests. ARM never returns it on reads. Not to be
 confused with `authorizations` below, which ISSUES keys to others.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.authorizations
 

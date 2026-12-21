@@ -187,7 +187,7 @@ balancer replaces the listener.
 
 - references: AwsAlb (`status.outputs.load_balancer_arn`), AwsNlb (`status.outputs.load_balancer_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsAlb, name: <that resource's name>, fieldPath: status.outputs.load_balancer_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsAlb, name: <that resource's name>, fieldPath: status.outputs.load_balancer_arn}}
 
 ### spec.port
 
@@ -226,7 +226,7 @@ protovalidate-java, so both engines fail fast with a clear error when a
 TLS-protocol listener has no certificate.
 
 - references: AwsCertManagerCert (`status.outputs.cert_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.cert_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.cert_arn}}
 
 ### spec.additionalCertificateArns
 
@@ -239,7 +239,7 @@ certificate_arn serves clients that match none. Folded into the listener
 an attachment is pure glue with no referenceable identity of its own.
 
 - references: AwsCertManagerCert (`status.outputs.cert_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.cert_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.cert_arn}}
 
 ### spec.sslPolicy
 
@@ -293,7 +293,7 @@ Required when mode is "verify"; not valid otherwise. Accepts a literal
 trust store ARN or a reference (no default kind -- trust stores are not
 modeled as a Planton kind).
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.mutualAuthentication.ignoreClientCertificateExpiry
 
@@ -381,7 +381,7 @@ The target group receiving the traffic.
 
 - references: AwsLbTargetGroup (`status.outputs.target_group_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLbTargetGroup, name: <that resource's name>, fieldPath: status.outputs.target_group_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLbTargetGroup, name: <that resource's name>, fieldPath: status.outputs.target_group_arn}}
 
 ### spec.defaultActions[].forward.targetGroups[].weight
 
@@ -518,7 +518,7 @@ The Cognito user pool performing authentication.
 
 - references: AwsCognitoUserPool (`status.outputs.user_pool_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCognitoUserPool, name: <that resource's name>, fieldPath: status.outputs.user_pool_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCognitoUserPool, name: <that resource's name>, fieldPath: status.outputs.user_pool_arn}}
 
 ### spec.defaultActions[].authenticateCognito.userPoolClientId
 
@@ -529,7 +529,7 @@ reference to an AwsCognitoUserPoolClient resource.
 
 - references: AwsCognitoUserPoolClient (`status.outputs.client_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCognitoUserPoolClient, name: <that resource's name>, fieldPath: status.outputs.client_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCognitoUserPoolClient, name: <that resource's name>, fieldPath: status.outputs.client_id}}
 
 ### spec.defaultActions[].authenticateCognito.userPoolDomain
 
@@ -542,7 +542,7 @@ user_pool_domain output.
 
 - references: AwsCognitoUserPool (`status.outputs.user_pool_domain`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCognitoUserPool, name: <that resource's name>, fieldPath: status.outputs.user_pool_domain}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCognitoUserPool, name: <that resource's name>, fieldPath: status.outputs.user_pool_domain}}
 
 ### spec.defaultActions[].authenticateCognito.authenticationRequestExtraParams
 

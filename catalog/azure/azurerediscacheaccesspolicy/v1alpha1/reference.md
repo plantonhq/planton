@@ -60,7 +60,7 @@ cannot move between caches.
 
 - references: AzureRedisCache (`status.outputs.redis_cache_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureRedisCache, name: <that resource's name>, fieldPath: status.outputs.redis_cache_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureRedisCache, name: <that resource's name>, fieldPath: status.outputs.redis_cache_id}}
 
 ### spec.policyName
 

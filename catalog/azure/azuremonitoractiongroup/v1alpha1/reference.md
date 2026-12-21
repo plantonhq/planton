@@ -190,7 +190,7 @@ Can be a literal string or a reference to an AzureResourceGroup output.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.shortName
 
@@ -524,7 +524,7 @@ reference to an AzureFunctionApp output.
 
 - references: AzureFunctionApp (`status.outputs.function_app_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureFunctionApp, name: <that resource's name>, fieldPath: status.outputs.function_app_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureFunctionApp, name: <that resource's name>, fieldPath: status.outputs.function_app_id}}
 
 ### spec.azureFunctionReceivers[].functionName
 
@@ -579,7 +579,7 @@ literal GUID or a reference to an AzureRoleDefinition output.
 
 - references: AzureRoleDefinition (`status.outputs.role_definition_guid`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureRoleDefinition, name: <that resource's name>, fieldPath: status.outputs.role_definition_guid}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureRoleDefinition, name: <that resource's name>, fieldPath: status.outputs.role_definition_guid}}
 
 ### spec.armRoleReceivers[].useCommonAlertSchema
 
@@ -612,7 +612,7 @@ namespace below).
 
 - references: AzureEventHub (`status.outputs.event_hub_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureEventHub, name: <that resource's name>, fieldPath: status.outputs.event_hub_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureEventHub, name: <that resource's name>, fieldPath: status.outputs.event_hub_name}}
 
 ### spec.eventHubReceivers[].eventHubNamespace
 
@@ -623,7 +623,7 @@ name or a reference to an AzureEventHubNamespace output.
 
 - references: AzureEventHubNamespace (`status.outputs.namespace_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureEventHubNamespace, name: <that resource's name>, fieldPath: status.outputs.namespace_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureEventHubNamespace, name: <that resource's name>, fieldPath: status.outputs.namespace_name}}
 
 ### spec.eventHubReceivers[].tenantId
 

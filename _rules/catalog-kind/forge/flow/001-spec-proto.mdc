@@ -249,13 +249,18 @@ PROACTIVE DEFAULT IDENTIFICATION (MANDATORY STEP)
   field marker tells the projection how to write them.** Both markers are honored
   once, in `pkg/iac/specprojection`, so both engines write the upstream shape;
   a placement test (`pkg/kubernetes/manifestprojection`) holds every projection
-  marker to the field shape it is defined for, on projection kinds only.
+  marker to the field shape it is defined for, on projection kinds only, except
+  the IntOrString marker, which belongs on every Kubernetes kind (below).
   - An IntOrString key (a port given by number or by name, such as a
-    ServiceMonitor endpoint's `targetPort`) is ONE `string` field marked
-    `(dev.planton.shared.options.kubernetes_int_or_string) = true`. The
+    ServiceMonitor endpoint's `targetPort`, or a rollout's or disruption
+    budget's `maxUnavailable`) is ONE `string` field marked
+    `(dev.planton.shared.options.kubernetes_int_or_string) = true`, in any
+    Kubernetes kind, projection or not. The manifest loaders read the marker
+    to take the number Kubernetes takes there (`maxUnavailable: 1`), and the
     projection writes an all-digit value as a number and anything else as a
     name; a plain string would send `"8080"` as a port NAMED "8080", which
-    matches nothing and fails silently. Bound both forms with a CEL rule (a
+    matches nothing and fails silently. The parity check reports a field an
+    upstream IntOrString reaches that lacks the marker. Bound both forms with a CEL rule (a
     number in range, or a port name: lowercase alphanumerics and hyphens, at
     most 15, with a letter). Never model it as a proto `oneof`: protojson
     writes the arm's key, not the upstream one. A quantity ("500m", "2Gi")

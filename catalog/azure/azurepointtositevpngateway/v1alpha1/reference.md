@@ -114,7 +114,7 @@ AzureResourceGroup's name output.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.name
 
@@ -135,7 +135,7 @@ AzureVirtualHub's ARM ID. One point-to-site gateway per hub
 
 - references: AzureVirtualHub (`status.outputs.virtual_hub_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.virtual_hub_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.virtual_hub_id}}
 
 ### spec.vpnServerConfigurationId
 
@@ -148,7 +148,7 @@ it); changes WITHIN the referenced configuration apply in place.
 
 - references: AzureVpnServerConfiguration (`status.outputs.vpn_server_configuration_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVpnServerConfiguration, name: <that resource's name>, fieldPath: status.outputs.vpn_server_configuration_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVpnServerConfiguration, name: <that resource's name>, fieldPath: status.outputs.vpn_server_configuration_id}}
 
 ### spec.connectionConfigurations
 
@@ -202,7 +202,7 @@ fieldPath "status.outputs.route_table_ids.remote-users".
 
 - references: AzureVirtualHub (`status.outputs.default_route_table_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.default_route_table_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.default_route_table_id}}
 
 ### spec.connectionConfigurations[].route.inboundRouteMapId
 
@@ -213,7 +213,7 @@ references the hub's name-keyed route_map_ids output, e.g.
 valueFrom fieldPath "status.outputs.route_map_ids.strip-communities".
 
 - references: AzureVirtualHub (`status.outputs.route_map_ids`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.route_map_ids}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.route_map_ids}}
 
 ### spec.connectionConfigurations[].route.outboundRouteMapId
 
@@ -223,7 +223,7 @@ A route map applied to routes ADVERTISED to connected clients --
 same referencing shape as inbound_route_map_id.
 
 - references: AzureVirtualHub (`status.outputs.route_map_ids`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.route_map_ids}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.route_map_ids}}
 
 ### spec.connectionConfigurations[].route.propagatedRouteTable
 
@@ -245,7 +245,7 @@ provider's contract on a configured block).
 
 - references: AzureVirtualHub (`status.outputs.default_route_table_id`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.default_route_table_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.default_route_table_id}}
 
 ### spec.connectionConfigurations[].route.propagatedRouteTable.labels
 

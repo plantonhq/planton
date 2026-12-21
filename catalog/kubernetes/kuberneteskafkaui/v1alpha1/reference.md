@@ -191,7 +191,7 @@ reference to a KubernetesNamespace resource.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -243,7 +243,7 @@ deployed inside it.
 
 - references: KubernetesKafka (`status.outputs.internal_bootstrap_endpoint`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesKafka, name: <that resource's name>, fieldPath: status.outputs.internal_bootstrap_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesKafka, name: <that resource's name>, fieldPath: status.outputs.internal_bootstrap_endpoint}}
 
 ### spec.clusters[].readOnly
 
@@ -277,7 +277,7 @@ access, never placement.
 
 - references: KubernetesKafka (`status.outputs.cluster_ca_cert_secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesKafka, name: <that resource's name>, fieldPath: status.outputs.cluster_ca_cert_secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesKafka, name: <that resource's name>, fieldPath: status.outputs.cluster_ca_cert_secret_name}}
 
 ### spec.clusters[].tls.caCertificate
 
@@ -335,7 +335,7 @@ credential Secret.
 
 - references: KubernetesKafkaUser (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesKafkaUser, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesKafkaUser, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.clusters[].sasl.passwordSecret.key
 
@@ -365,7 +365,7 @@ endpoint.
 
 - references: KubernetesKarapace (`status.outputs.endpoint`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesKarapace, name: <that resource's name>, fieldPath: status.outputs.endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesKarapace, name: <that resource's name>, fieldPath: status.outputs.endpoint}}
 
 ### spec.clusters[].schemaRegistry.username
 
@@ -388,7 +388,7 @@ rule, not a chart one): the Secret must live in the namespace
 the console installs into.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.clusters[].schemaRegistry.passwordSecret.key
 
@@ -429,7 +429,7 @@ over its REST API; it is not deployed inside it.
 
 - references: KubernetesKafkaConnect (`status.outputs.rest_api_endpoint`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesKafkaConnect, name: <that resource's name>, fieldPath: status.outputs.rest_api_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesKafkaConnect, name: <that resource's name>, fieldPath: status.outputs.rest_api_endpoint}}
 
 ### spec.clusters[].kafkaConnect[].username
 
@@ -453,7 +453,7 @@ rule, not a chart one): the Secret must live in the namespace
 the console installs into.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.clusters[].kafkaConnect[].passwordSecret.key
 

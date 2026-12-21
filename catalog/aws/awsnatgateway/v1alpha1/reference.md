@@ -119,7 +119,7 @@ gateway any subnet works. Immutable: changing the subnet replaces the
 gateway.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.allocationId
 
@@ -134,7 +134,7 @@ availability_zone_addresses or is AWS-managed). ForceNew: changing it
 replaces the gateway.
 
 - references: AwsElasticIp (`status.outputs.allocation_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsElasticIp, name: <that resource's name>, fieldPath: status.outputs.allocation_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsElasticIp, name: <that resource's name>, fieldPath: status.outputs.allocation_id}}
 
 ### spec.privateIp
 
@@ -154,7 +154,7 @@ entry is a literal eipalloc-id or a reference to an AwsElasticIp. Only valid
 when connectivity_type is public.
 
 - references: AwsElasticIp (`status.outputs.allocation_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsElasticIp, name: <that resource's name>, fieldPath: status.outputs.allocation_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsElasticIp, name: <that resource's name>, fieldPath: status.outputs.allocation_id}}
 
 ### spec.secondaryPrivateIpAddresses
 
@@ -195,7 +195,7 @@ reference an AwsVpc and the platform resolves its vpc_id output.
 Immutable: changing the VPC replaces the gateway.
 
 - references: AwsVpc (`status.outputs.vpc_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}}
 
 ### spec.availabilityZoneAddresses
 
@@ -234,7 +234,7 @@ only -- a private gateway carries no Elastic IPs). Each entry is a
 literal eipalloc-id or a reference to an AwsElasticIp.
 
 - references: AwsElasticIp (`status.outputs.allocation_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsElasticIp, name: <that resource's name>, fieldPath: status.outputs.allocation_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsElasticIp, name: <that resource's name>, fieldPath: status.outputs.allocation_id}}
 
 ## Validation Rules
 

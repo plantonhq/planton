@@ -197,6 +197,16 @@ type KindAccounting struct {
 	// an opaque value whose spec field holds a message the lane does not
 	// know as a shared type. Each is a Finding.
 	DelegationGaps []string `json:"delegationGaps,omitempty"`
+	// UnmarkedIntOrString lists, in proto paths, the spec fields an upstream
+	// Kubernetes IntOrString reaches that lack the
+	// (dev.planton.shared.options.kubernetes_int_or_string) marker: the
+	// manifest loaders then refuse the number Kubernetes takes there, and
+	// every projection writes the value as text (the Kubernetes lane only).
+	UnmarkedIntOrString []string `json:"unmarkedIntOrString,omitempty"`
+	// intOrStringSpec lists the spec paths (in the lane's grammar) an
+	// upstream IntOrString setting matched; the Kubernetes lane checks each
+	// for the marker.
+	intOrStringSpec []string
 	// Upstream is set on a shared type's own accounting: the Kubernetes type
 	// it is measured against ("io.k8s.api.core.v1.Affinity").
 	Upstream string `json:"upstream,omitempty"`
@@ -207,7 +217,7 @@ func (k KindAccounting) Accounted() bool {
 	return !k.MissingModule && k.NotMeasured == "" &&
 		len(k.UnaccountedArgs) == 0 && len(k.UncoveredSpecFields) == 0 &&
 		len(k.ManifestStale) == 0 && len(k.AdmissionGaps) == 0 && len(k.SourceGaps) == 0 &&
-		len(k.DelegationGaps) == 0 && len(k.WaitingOn) == 0
+		len(k.DelegationGaps) == 0 && len(k.WaitingOn) == 0 && len(k.UnmarkedIntOrString) == 0
 }
 
 // ResourceDisposition is one GA resource's recorded breadth judgment.
@@ -819,6 +829,9 @@ func accountKind(m ModuleCensus, kindSpecPaths, manifestOnlyPaths []string, sche
 				if specSet[d] {
 					coveredSpec[d] = true
 					matchedAny = true
+					if arg.IntOrString {
+						ka.intOrStringSpec = append(ka.intOrStringSpec, d)
+					}
 				}
 			}
 			if matchedAny {

@@ -166,7 +166,7 @@ The GCP project the authority lives in (its pool's project): a literal project I
 If omitted, the provider's default project is used. Immutable.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.location
 
@@ -188,7 +188,7 @@ must be in this resource's project and location. Immutable.
 
 - references: GcpPrivateCaPool (`status.outputs.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpPrivateCaPool, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpPrivateCaPool, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.certificateAuthorityId
 
@@ -649,7 +649,7 @@ CA Service's service agent needs signerVerifier and viewer on the key.
 Enterprise pools only (Google's tier rule).
 
 - references: GcpKmsKey (`status.outputs.initial_version_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.initial_version_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.initial_version_name}}
 
 ### spec.lifetime
 
@@ -681,7 +681,7 @@ often in another pool. The modules have it sign this authority's CSR
 and activate it on create.
 
 - references: GcpPrivateCaCertificateAuthority (`status.outputs.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpPrivateCaCertificateAuthority, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpPrivateCaCertificateAuthority, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.subordinateConfig.pemIssuerChain
 
@@ -716,7 +716,7 @@ gs://). CA Service's service agent needs write access. Empty lets
 Google create a managed bucket. Immutable.
 
 - references: GcpGcsBucket (`status.outputs.bucket_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.userDefinedAccessUrls
 

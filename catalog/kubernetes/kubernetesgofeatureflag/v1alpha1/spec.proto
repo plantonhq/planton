@@ -367,21 +367,27 @@ message KubernetesGoFeatureFlagPdb {
    * an integer ("1") or a percentage ("50%"). Empty with max_unavailable
    * also empty = 1.
    */
-  string min_available = 2 [(buf.validate.field).cel = {
-    id: "spec.pdb.min_available"
-    message: "min_available must be a positive integer or a percentage up to 100%, such as 50% (the chart reads 0 as unset and renders 1)."
-    expression: "this == '' || (this != '0' && this.matches('^([0-9]+|100%|[0-9]{1,2}%)$'))"
-  }];
+  string min_available = 2 [
+    (dev.planton.shared.options.kubernetes_int_or_string) = true,
+    (buf.validate.field).cel = {
+      id: "spec.pdb.min_available"
+      message: "min_available must be a positive integer or a percentage up to 100%, such as 50% (the chart reads 0 as unset and renders 1)."
+      expression: "this == '' || (this != '0' && this.matches('^([0-9]+|100%|[0-9]{1,2}%)$'))"
+    }
+  ];
 
   /**
    * Maximum pods that may be unavailable during a voluntary disruption: an
    * integer or a percentage. Mutually exclusive with min_available.
    */
-  string max_unavailable = 3 [(buf.validate.field).cel = {
-    id: "spec.pdb.max_unavailable"
-    message: "max_unavailable must be a non-negative integer or a percentage up to 100%, such as 25%."
-    expression: "this == '' || this.matches('^([0-9]+|100%|[0-9]{1,2}%)$')"
-  }];
+  string max_unavailable = 3 [
+    (dev.planton.shared.options.kubernetes_int_or_string) = true,
+    (buf.validate.field).cel = {
+      id: "spec.pdb.max_unavailable"
+      message: "max_unavailable must be a non-negative integer or a percentage up to 100%, such as 25%."
+      expression: "this == '' || this.matches('^([0-9]+|100%|[0-9]{1,2}%)$')"
+    }
+  ];
 
   option (buf.validate.message).cel = {
     id: "spec.pdb.one_bound"

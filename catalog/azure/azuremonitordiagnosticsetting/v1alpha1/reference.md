@@ -113,7 +113,7 @@ thing it monitors.
 **ForceNew**: Changing this destroys and recreates the setting.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.enabledLogs
 
@@ -169,7 +169,7 @@ scheduled query rules. Can be a literal workspace ARM ID or a reference
 to an AzureLogAnalyticsWorkspace output.
 
 - references: AzureLogAnalyticsWorkspace (`status.outputs.workspace_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureLogAnalyticsWorkspace, name: <that resource's name>, fieldPath: status.outputs.workspace_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureLogAnalyticsWorkspace, name: <that resource's name>, fieldPath: status.outputs.workspace_id}}
 
 ### spec.logAnalyticsDestinationType
 
@@ -199,7 +199,7 @@ long-term retention destination. Can be a literal storage account ARM ID
 or a reference to an AzureStorageAccount output.
 
 - references: AzureStorageAccount (`status.outputs.storage_account_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_id}}
 
 ### spec.eventhubAuthorizationRuleId
 
@@ -213,7 +213,7 @@ AzureEventHubAuthorizationRule output; pair with eventhub_name to pick
 a specific hub.
 
 - references: AzureEventHubAuthorizationRule (`status.outputs.authorization_rule_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureEventHubAuthorizationRule, name: <that resource's name>, fieldPath: status.outputs.authorization_rule_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureEventHubAuthorizationRule, name: <that resource's name>, fieldPath: status.outputs.authorization_rule_id}}
 
 ### spec.eventhubName
 
@@ -225,7 +225,7 @@ eventhub_authorization_rule_id. Can be a literal name or a reference to
 an AzureEventHub output.
 
 - references: AzureEventHub (`status.outputs.event_hub_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureEventHub, name: <that resource's name>, fieldPath: status.outputs.event_hub_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureEventHub, name: <that resource's name>, fieldPath: status.outputs.event_hub_name}}
 
 ### spec.partnerSolutionId
 

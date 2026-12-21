@@ -10,6 +10,7 @@ import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	kubernetes "github.com/plantonhq/planton/catalog/kubernetes"
 	v1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	_ "github.com/plantonhq/planton/shared/options"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -307,7 +308,7 @@ var File_catalog_kubernetes_kubernetesdaemonset_v1alpha1_spec_proto protoreflect
 
 const file_catalog_kubernetes_kubernetesdaemonset_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	":catalog/kubernetes/kubernetesdaemonset/v1alpha1/spec.proto\x123dev.planton.kubernetes.kubernetesdaemonset.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a+catalog/kubernetes/workload_container.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xf4\f\n" +
+	":catalog/kubernetes/kubernetesdaemonset/v1alpha1/spec.proto\x123dev.planton.kubernetes.kubernetesdaemonset.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a+catalog/kubernetes/workload_container.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xf4\f\n" +
 	"\x17KubernetesDaemonSetSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12w\n" +
@@ -323,12 +324,12 @@ const file_catalog_kubernetes_kubernetesdaemonset_v1alpha1_spec_proto_rawDesc = 
 	"\x1cKubernetesDaemonSetContainer\x12C\n" +
 	"\x03app\x18\x01 \x01(\v2).dev.planton.kubernetes.WorkloadContainerB\x06\xbaH\x03\xc8\x01\x01R\x03app\x12\xb1\x01\n" +
 	"\bsidecars\x18\x02 \x03(\v2).dev.planton.kubernetes.WorkloadContainerBj\xbaHg\xba\x01d\n" +
-	"\x1dspec.container.sidecars.named\x12(Every sidecar container must have a name\x1a\x19this.all(c, c.name != '')R\bsidecars\"\xf4\x03\n" +
+	"\x1dspec.container.sidecars.named\x12(Every sidecar container must have a name\x1a\x19this.all(c, c.name != '')R\bsidecars\"\x80\x04\n" +
 	"!KubernetesDaemonSetUpdateStrategy\x12\xb0\x01\n" +
 	"\x04type\x18\x01 \x01(\tB\x9b\x01\xbaH\x97\x01\xba\x01\x93\x01\n" +
-	"\x19spec.update_strategy.type\x12AUpdate strategy type must be either \"RollingUpdate\" or \"OnDelete\"\x1a3this == '' || this in ['RollingUpdate', 'OnDelete']R\x04type\x12'\n" +
-	"\x0fmax_unavailable\x18\x02 \x01(\tR\x0emaxUnavailable\x12\x1b\n" +
-	"\tmax_surge\x18\x03 \x01(\tR\bmaxSurge:\xd5\x01\xbaH\xd1\x01\x1a\xce\x01\n" +
+	"\x19spec.update_strategy.type\x12AUpdate strategy type must be either \"RollingUpdate\" or \"OnDelete\"\x1a3this == '' || this in ['RollingUpdate', 'OnDelete']R\x04type\x12-\n" +
+	"\x0fmax_unavailable\x18\x02 \x01(\tB\x04\xe0\xa6\x1d\x01R\x0emaxUnavailable\x12!\n" +
+	"\tmax_surge\x18\x03 \x01(\tB\x04\xe0\xa6\x1d\x01R\bmaxSurge:\xd5\x01\xbaH\xd1\x01\x1a\xce\x01\n" +
 	"\"spec.update_strategy.not_both_zero\x12_max_unavailable and max_surge cannot both be 0 — the rollout would be unable to make progress\x1aG!(this.max_unavailable in ['0', '0%'] && this.max_surge in ['0', '0%'])B\x9f\x03\n" +
 	"7com.dev.planton.kubernetes.kubernetesdaemonset.v1alpha1B\tSpecProtoP\x01Zhgithub.com/plantonhq/planton/catalog/kubernetes/kubernetesdaemonset/v1alpha1;kubernetesdaemonsetv1alpha1\xa2\x02\x04DPKK\xaa\x023Dev.Planton.Kubernetes.Kubernetesdaemonset.V1alpha1\xca\x023Dev\\Planton\\Kubernetes\\Kubernetesdaemonset\\V1alpha1\xe2\x02?Dev\\Planton\\Kubernetes\\Kubernetesdaemonset\\V1alpha1\\GPBMetadata\xea\x027Dev::Planton::Kubernetes::Kubernetesdaemonset::V1alpha1b\x06proto3"
 

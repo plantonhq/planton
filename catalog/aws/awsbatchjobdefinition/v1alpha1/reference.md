@@ -287,7 +287,7 @@ permissions should never be one role. Reference an AwsIamRole's
 role_arn output or pass a literal role ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.container.executionRole
 
@@ -299,7 +299,7 @@ definitions; on EC2 the instance profile usually covers it. Reference
 an AwsIamRole's role_arn output or pass a literal role ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.container.environment
 
@@ -419,7 +419,7 @@ system ID (e.g. "fs-0123456789abcdef0").
 
 - references: AwsElasticFileSystem (`status.outputs.file_system_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsElasticFileSystem, name: <that resource's name>, fieldPath: status.outputs.file_system_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsElasticFileSystem, name: <that resource's name>, fieldPath: status.outputs.file_system_id}}
 
 ### spec.container.volumes[].efs.rootDirectory
 
@@ -441,7 +441,7 @@ Reference an AwsEfsAccessPoint's access_point_id output or pass a
 literal ID (e.g. "fsap-0123456789abcdef0").
 
 - references: AwsEfsAccessPoint (`status.outputs.access_point_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsEfsAccessPoint, name: <that resource's name>, fieldPath: status.outputs.access_point_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsEfsAccessPoint, name: <that resource's name>, fieldPath: status.outputs.access_point_id}}
 
 ### spec.container.volumes[].efs.iamAuthorization
 

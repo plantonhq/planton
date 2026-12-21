@@ -98,7 +98,7 @@ AzureResourceGroup's name output. Changing it replaces the gateway.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.name
 
@@ -119,7 +119,7 @@ gateway. Fixed at creation.
 
 - references: AzureVirtualHub (`status.outputs.virtual_hub_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.virtual_hub_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.virtual_hub_id}}
 
 ### spec.scaleUnits
 
@@ -170,7 +170,7 @@ Fixed at creation.
 
 - references: AzureExpressRouteCircuitPeering (`status.outputs.express_route_circuit_peering_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureExpressRouteCircuitPeering, name: <that resource's name>, fieldPath: status.outputs.express_route_circuit_peering_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureExpressRouteCircuitPeering, name: <that resource's name>, fieldPath: status.outputs.express_route_circuit_peering_id}}
 
 ### spec.connections[].authorizationKey
 
@@ -223,7 +223,7 @@ table via the hub's name-keyed map output, e.g. valueFrom fieldPath
 "status.outputs.route_table_ids.on-prem".
 
 - references: AzureVirtualHub (`status.outputs.default_route_table_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.default_route_table_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.default_route_table_id}}
 
 ### spec.connections[].routing.inboundRouteMapId
 
@@ -234,7 +234,7 @@ references the hub's name-keyed route_map_ids output, e.g.
 valueFrom fieldPath "status.outputs.route_map_ids.strip-communities".
 
 - references: AzureVirtualHub (`status.outputs.route_map_ids`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.route_map_ids}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.route_map_ids}}
 
 ### spec.connections[].routing.outboundRouteMapId
 
@@ -244,7 +244,7 @@ A route map applied to routes ADVERTISED to the circuit -- same
 referencing shape as inbound_route_map_id.
 
 - references: AzureVirtualHub (`status.outputs.route_map_ids`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.route_map_ids}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.route_map_ids}}
 
 ### spec.connections[].routing.propagatedRouteTable
 
@@ -271,7 +271,7 @@ name-keyed route_table_ids map, e.g. valueFrom fieldPath
 "status.outputs.route_table_ids.on-prem".
 
 - references: AzureVirtualHub (`status.outputs.default_route_table_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.default_route_table_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualHub, name: <that resource's name>, fieldPath: status.outputs.default_route_table_id}}
 
 ### spec.connections[].routingWeight
 

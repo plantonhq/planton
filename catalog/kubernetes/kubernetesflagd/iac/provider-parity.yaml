@@ -6,67 +6,141 @@
 # KubernetesFlagd applies one apps/v1 Deployment running flagd, rendered by
 # pkg/kubernetes/workload (flagd.go), so it is measured against Kubernetes'
 # published apps/v1 DeploymentSpec at the release catalog/kubernetes/
-# shared-types-parity.yaml names. The kind is curated: its spec describes
-# flagd (sources, server, evaluation, telemetry), and the renderer turns it
-# into the one flagd container (its arguments, ports, environment and
-# mounts) and the pod around it. The Service, ServiceAccount, RBAC,
-# HorizontalPodAutoscaler, PodDisruptionBudget, ServiceMonitor and the
-# sources Secret the module creates beside it are not workload objects and
-# are not measured here.
+# shared-types-parity.yaml names. The Service, ServiceAccount, RBAC,
+# HorizontalPodAutoscaler, PodDisruptionBudget, ServiceMonitor and Secrets
+# the module creates beside it are not workload objects and are not measured
+# here.
 #
-# - mappings: where each spec field lands. The scheduling settings are the
-#   pod's own PodSpec fields under their own keys; the security contexts,
-#   affinity, tolerations and topology spread are delegated to their exact
-#   core/v1 types, and resources to ContainerResources (shared-types-
-#   parity.yaml). Every flagd setting that becomes a flagd argument maps
-#   onto the container's args (fan-in), the four ports onto its
-#   containerPort, extra_env onto env, and the Secrets and ConfigMaps flagd
-#   reads onto the pod's volumes. spec.replicas maps onto replicas although
-#   the rendered object never carries it: the module applies the size beside
-#   the object under a field manager of its own while it owns the size.
+# The pod is the workload kinds' pod (catalog/kubernetes/workload_pod.proto),
+# and the flagd container (KubernetesFlagdContainer) carries every Kubernetes
+# Container field at Kubernetes' key, typed with the exact core/v1 library, so
+# those match with nothing written here and the exact types are delegated to
+# Kubernetes' API. What is written here is the envelope and flagd's own
+# settings:
+#
+# - mappings: where each spec field lands. The pod is the template's spec;
+#   the container fans into its containers; every flagd setting that becomes
+#   a flagd argument maps onto the container's args and the four ports onto
+#   its containerPort. spec.availability.replicas maps onto replicas although the
+#   rendered object never carries it: the module applies the size beside the
+#   object under a field manager of its own while it owns the size.
 # - moduleOwned: what the renderer writes on every object by itself: the
-#   selector, the restart policy, the container's name, health probes and
-#   mounts, the volumes' and ports' names, and the template metadata that
+#   selector, the restart policy, the container's name, command and ports'
+#   names, the names of flagd's own volumes, and the template metadata that
 #   is each pod's identity.
 # - exclusions: only surface Kubernetes itself retires or refuses in a pod
 #   template.
 # - specExclusions: settings that reach flagd through the sources Secret,
-#   or build the other objects the module creates.
-#
-# The rest of the Deployment and its pod (rollout strategy, DNS, host
-# aliases, priority, init containers, extra volumes, the container's other
-# fields) has no spec field yet: those are this kind's open gaps, listed by
-# `planton provider-parity --provider kubernetes --kind KubernetesFlagd`.
+#   build the other objects the module creates, or name what flagd mounts as
+#   its own volumes (the pod's volumes are delegated to WorkloadVolume).
 
 resources:
   api:apps/v1/Deployment:
     mappings:
-      - spec: spec.replicas
-        arg: replicas
-      - spec: spec.pod_labels
-        arg: template.metadata.labels
-      - spec: spec.pod_annotations
-        arg: template.metadata.annotations
-      - spec: spec.scheduling
+      - spec: spec.container
+        arg: template.spec.containers
+      - spec: spec.pod
         arg: template.spec
-      - spec: spec.pod_security_context
-        arg: template.spec.securityContext
-      - spec: spec.service_account.existing_name
+      - spec: spec.pod.labels
+        arg: template.metadata.labels
+      - spec: spec.pod.annotations
+        arg: template.metadata.annotations
+      - spec: spec.pod.service_account
         arg: template.spec.serviceAccountName
-      - spec: spec.image.pull_secret_names
+      - spec: spec.pod.image_pull_secrets
         arg: template.spec.imagePullSecrets.name
-      - spec: spec.image.repository
+      - spec: spec.container.env.variables.name
+        arg: template.spec.containers.env.name
+      - spec: spec.container.env.secrets.name
+        arg: template.spec.containers.env.name
+      - spec: spec.container.env.variables.value
+        arg: template.spec.containers.env.value
+      - spec: spec.container.env.variables.config_map_key_ref
+        arg: template.spec.containers.env.valueFrom.configMapKeyRef
+      - spec: spec.container.env.variables.field_ref
+        arg: template.spec.containers.env.valueFrom.fieldRef
+      - spec: spec.container.env.variables.resource_field_ref
+        arg: template.spec.containers.env.valueFrom.resourceFieldRef
+      - spec: spec.container.env.variables.file_key_ref
+        arg: template.spec.containers.env.valueFrom.fileKeyRef
+      - spec: spec.container.env.secrets.secret_ref
+        arg: template.spec.containers.env.valueFrom.secretKeyRef
+      - spec: spec.container.env.env_from
+        arg: template.spec.containers.envFrom
+      - spec: spec.container.volume_mounts.config_map
+        arg: template.spec.volumes.configMap
+      - spec: spec.container.volume_mounts.config_map
+        arg: template.spec.volumes.configMap.items
+      - spec: spec.container.volume_mounts.secret
+        arg: template.spec.volumes.secret
+      - spec: spec.container.volume_mounts.secret.name
+        arg: template.spec.volumes.secret.secretName
+      - spec: spec.container.volume_mounts.secret
+        arg: template.spec.volumes.secret.items
+      - spec: spec.container.volume_mounts.host_path
+        arg: template.spec.volumes.hostPath
+      - spec: spec.container.volume_mounts.empty_dir
+        arg: template.spec.volumes.emptyDir
+      - spec: spec.container.volume_mounts.pvc
+        arg: template.spec.volumes.persistentVolumeClaim
+      - spec: spec.container.volume_mounts.service_account_token
+        arg: template.spec.volumes.projected.sources.serviceAccountToken
+      - spec: spec.container.volume_mounts.cluster_trust_bundle
+        arg: template.spec.volumes.projected.sources.clusterTrustBundle
+      - spec: spec.container.volume_mounts.pod_certificate
+        arg: template.spec.volumes.projected.sources.podCertificate
+      - spec: spec.pod.init_containers.image.repo
+        arg: template.spec.initContainers.image
+      - spec: spec.pod.init_containers.image.tag
+        arg: template.spec.initContainers.image
+      - spec: spec.pod.init_containers.image.digest
+        arg: template.spec.initContainers.image
+      - spec: spec.pod.init_containers.env.variables.name
+        arg: template.spec.initContainers.env.name
+      - spec: spec.pod.init_containers.env.secrets.name
+        arg: template.spec.initContainers.env.name
+      - spec: spec.pod.init_containers.env.variables.value
+        arg: template.spec.initContainers.env.value
+      - spec: spec.pod.init_containers.env.variables.config_map_key_ref
+        arg: template.spec.initContainers.env.valueFrom.configMapKeyRef
+      - spec: spec.pod.init_containers.env.variables.field_ref
+        arg: template.spec.initContainers.env.valueFrom.fieldRef
+      - spec: spec.pod.init_containers.env.variables.resource_field_ref
+        arg: template.spec.initContainers.env.valueFrom.resourceFieldRef
+      - spec: spec.pod.init_containers.env.variables.file_key_ref
+        arg: template.spec.initContainers.env.valueFrom.fileKeyRef
+      - spec: spec.pod.init_containers.env.secrets.secret_ref
+        arg: template.spec.initContainers.env.valueFrom.secretKeyRef
+      - spec: spec.pod.init_containers.env.env_from
+        arg: template.spec.initContainers.envFrom
+      - spec: spec.pod.init_containers.volume_mounts.config_map
+        arg: template.spec.volumes.configMap
+      - spec: spec.pod.init_containers.volume_mounts.config_map
+        arg: template.spec.volumes.configMap.items
+      - spec: spec.pod.init_containers.volume_mounts.secret
+        arg: template.spec.volumes.secret
+      - spec: spec.pod.init_containers.volume_mounts.secret.name
+        arg: template.spec.volumes.secret.secretName
+      - spec: spec.pod.init_containers.volume_mounts.secret
+        arg: template.spec.volumes.secret.items
+      - spec: spec.pod.init_containers.volume_mounts.host_path
+        arg: template.spec.volumes.hostPath
+      - spec: spec.pod.init_containers.volume_mounts.empty_dir
+        arg: template.spec.volumes.emptyDir
+      - spec: spec.pod.init_containers.volume_mounts.pvc
+        arg: template.spec.volumes.persistentVolumeClaim
+      - spec: spec.pod.init_containers.volume_mounts.service_account_token
+        arg: template.spec.volumes.projected.sources.serviceAccountToken
+      - spec: spec.pod.init_containers.volume_mounts.cluster_trust_bundle
+        arg: template.spec.volumes.projected.sources.clusterTrustBundle
+      - spec: spec.pod.init_containers.volume_mounts.pod_certificate
+        arg: template.spec.volumes.projected.sources.podCertificate
+      - spec: spec.container.image.repository
         arg: template.spec.containers.image
-      - spec: spec.image.tag
+      - spec: spec.container.image.tag
         arg: template.spec.containers.image
-      - spec: spec.image.fips
+      - spec: spec.container.image.fips
         arg: template.spec.containers.image
-      - spec: spec.image.pull_policy
-        arg: template.spec.containers.imagePullPolicy
-      - spec: spec.resources
-        arg: template.spec.containers.resources
-      - spec: spec.container_security_context
-        arg: template.spec.containers.securityContext
       - spec: spec.server.port
         arg: template.spec.containers.args
       - spec: spec.server.management_port
@@ -121,51 +195,23 @@ resources:
         arg: template.spec.containers.ports.containerPort
       - spec: spec.server.ofrep_port
         arg: template.spec.containers.ports.containerPort
-      - spec: spec.extra_env
-        arg: template.spec.containers.env.name
-      - spec: spec.extra_env
-        arg: template.spec.containers.env.value
-      - spec: spec.extra_env_from_secret.name
-        arg: template.spec.containers.env.valueFrom.secretKeyRef.name
-      - spec: spec.extra_env_from_secret.key
-        arg: template.spec.containers.env.valueFrom.secretKeyRef.key
-      - spec: spec.sources.config_map.config_map_name
-        arg: template.spec.volumes.configMap.name
-      - spec: spec.server.tls_secret_name
-        arg: template.spec.volumes.secret.secretName
-      - spec: spec.telemetry.otel_client_tls_secret_name
-        arg: template.spec.volumes.secret.secretName
-      - spec: spec.telemetry.otel_ca_cert_secret.name
-        arg: template.spec.volumes.secret.secretName
-      - spec: spec.sources.grpc.ca_cert_secret.name
-        arg: template.spec.volumes.secret.secretName
-      - spec: spec.telemetry.otel_ca_cert_secret.key
-        arg: template.spec.volumes.secret.items.key
-      - spec: spec.sources.grpc.ca_cert_secret.key
-        arg: template.spec.volumes.secret.items.key
-      - spec: spec.telemetry.otel_ca_cert_secret.key
-        arg: template.spec.volumes.secret.items.path
-      - spec: spec.sources.grpc.ca_cert_secret.key
-        arg: template.spec.volumes.secret.items.path
+      - spec: spec.availability.replicas
+        arg: replicas
+      - spec: spec.availability.strategy
+        arg: strategy
+      - spec: spec.availability.strategy
+        arg: strategy.rollingUpdate
+      - spec: spec.availability.min_ready_seconds
+        arg: minReadySeconds
+      - spec: spec.availability.revision_history_limit
+        arg: revisionHistoryLimit
+      - spec: spec.availability.progress_deadline_seconds
+        arg: progressDeadlineSeconds
+      - spec: spec.availability.paused
+        arg: paused
     moduleOwned:
       - arg: selector
         reason: "flagd's selector labels (flagdconfig.SelectorLabels, from metadata.name), which the renderer writes on every object; Kubernetes never lets a selector change, so it is fixed by the resource's identity"
-      - arg: template.spec.containers.name
-        reason: the one container is flagd, named flagd on every object
-      - arg: template.spec.containers.livenessProbe
-        reason: "flagd's own liveness endpoint, GET /healthz on the management port"
-      - arg: template.spec.containers.readinessProbe
-        reason: "flagd's own readiness endpoint, GET /readyz on the management port, ready only once every source has synced"
-      - arg: template.spec.containers.volumeMounts
-        reason: "each volume the renderer declares, mounted read-only at the path flagd's arguments name, as a directory (never subPath, which would never see a ConfigMap edit)"
-      - arg: template.spec.containers.ports.name
-        reason: "the names the module's Service targets: evaluation, management, sync and ofrep"
-      - arg: template.spec.containers.env.valueFrom.secretKeyRef.optional
-        reason: "flagd's sources and extra_env_from_secret are required: a missing Secret or key keeps the pod from starting rather than starting flagd without it"
-      - arg: template.spec.volumes.name
-        reason: the names the renderer gives the volumes it declares (source-<n>, grpc-ca-<n>, server-tls, otel-ca, otel-tls), which its mounts refer to
-      - arg: template.spec.restartPolicy
-        reason: "Always, the only restart policy Kubernetes accepts in a Deployment's pod template; the renderer writes it on every object"
       - arg: template.metadata.name
         reason: the controller names each pod it creates; a template carries no name of its own
       - arg: template.metadata.generateName
@@ -192,6 +238,22 @@ resources:
         reason: written by the API server; read-only
       - arg: template.metadata.uid
         reason: written by the API server; read-only
+      - arg: template.spec.restartPolicy
+        reason: "Always, the only restart policy Kubernetes accepts in a long-running workload's pod template; the renderer writes it on every object"
+      - arg: template.spec.containers.name
+        reason: the one container is flagd, named flagd on every object
+      - arg: template.spec.containers.command
+        reason: "the flagd image's own entrypoint runs flagd; the arguments the module builds assume it"
+      - arg: template.spec.containers.ports.name
+        reason: "the names the module's Service targets: evaluation, management, sync and ofrep"
+      - arg: template.spec.containers.ports.protocol
+        reason: "flagd's four listeners are TCP, Kubernetes' default, which the renderer leaves implicit"
+      - arg: template.spec.containers.ports.hostPort
+        reason: "flagd is reached through the module's Service, never a node port; the renderer binds none"
+      - arg: template.spec.containers.ports.hostIP
+        reason: "flagd is reached through the module's Service, never a node port; the renderer binds none"
+      - arg: template.spec.volumes.name
+        reason: the names the renderer gives the volumes flagd's configuration needs (source-<n>, grpc-ca-<n>, server-tls, otel-ca, otel-tls), which its mounts refer to; a volume the spec declares in pod.volumes or a mount keeps its own name
     exclusions:
       - arg: template.spec.serviceAccount
         reason: "deprecated upstream: \"DeprecatedServiceAccount is a deprecated alias for ServiceAccountName. Deprecated: Use serviceAccountName instead.\" spec.pod.service_account reaches serviceAccountName"
@@ -202,6 +264,38 @@ specExclusions:
     reason: "the object's metadata.namespace, outside the object's spec measured here"
   - field: spec.create_namespace
     reason: the module creates the namespace itself, a separate object
+  - field: spec.availability.horizontal_pod_autoscaling
+    reason: builds the HorizontalPodAutoscaler the module creates beside the Deployment
+  - field: spec.availability.pod_disruption_budget
+    reason: builds the PodDisruptionBudget the module creates beside the Deployment
+  - field: spec.pod.image_registries
+    reason: registry logins the module writes into the <name>-image-pull docker-registry Secret it creates; the pod names that Secret in imagePullSecrets
+  - field: spec.pod.secret_delivery
+    reason: "how env.secrets reach the pod: the Secret the module writes, or the ExternalSecret it creates; the containers read either through the secretKeyRef the renderer writes"
+  - field: spec.container.env.variables.value_from
+    reason: a Planton reference the platform resolves to a value before any module runs; the resolved value reaches env.value
+  - field: spec.container.env.secrets.value_from
+    reason: "a Planton reference the platform resolves to a value before any module runs; the resolved value is written into flagd's env Secret (<name>-env-secrets) that the module creates; the container reads it through a secretKeyRef the renderer writes"
+  - field: spec.container.env.secrets.value
+    reason: "written into flagd's env Secret (<name>-env-secrets) that the module creates; the container reads it through a secretKeyRef the renderer writes"
+  - field: spec.container.env.secrets.remote_ref
+    reason: "where the External Secrets Operator reads the value (pod.secret_delivery.external_secret): written into the ExternalSecret the module creates, which syncs it into <name>-env-external; the container reads it through a secretKeyRef the renderer writes"
+  - field: spec.container.env.secrets.secret_ref.namespace
+    reason: "a container reads a Secret only from its own pod's namespace: Kubernetes' secretKeyRef has no namespace, and the renderer never writes one"
+  - field: spec.pod.init_containers.ports.app_protocol
+    reason: "the Service port's appProtocol: the module writes it on the Service it creates, never on the container"
+  - field: spec.pod.init_containers.ports.service_port
+    reason: "the Service's port for this container port: the module writes it on the Service it creates, never on the container"
+  - field: spec.pod.init_containers.env.variables.value_from
+    reason: a Planton reference the platform resolves to a value before any module runs; the resolved value reaches env.value
+  - field: spec.pod.init_containers.env.secrets.value_from
+    reason: "a Planton reference the platform resolves to a value before any module runs; the resolved value is written into flagd's env Secret (<name>-env-secrets) that the module creates; the container reads it through a secretKeyRef the renderer writes"
+  - field: spec.pod.init_containers.env.secrets.value
+    reason: "written into flagd's env Secret (<name>-env-secrets) that the module creates; the container reads it through a secretKeyRef the renderer writes"
+  - field: spec.pod.init_containers.env.secrets.remote_ref
+    reason: "where the External Secrets Operator reads the value (pod.secret_delivery.external_secret): written into the ExternalSecret the module creates, which syncs it into <name>-env-external; the container reads it through a secretKeyRef the renderer writes"
+  - field: spec.pod.init_containers.env.secrets.secret_ref.namespace
+    reason: "a container reads a Secret only from its own pod's namespace: Kubernetes' secretKeyRef has no namespace, and the renderer never writes one"
   - field: spec.sources.config_map.key
     reason: "the file flagd reads in the mounted ConfigMap: written into the sources JSON of the <name>-sources Secret, which flagd reads through FLAGD_SOURCES"
   - field: spec.sources.config_map.watcher
@@ -235,10 +329,14 @@ specExclusions:
   - field: spec.server.service_type
     reason: the type of the Service the module creates beside the Deployment
   - field: spec.service_account.annotations
-    reason: written on the ServiceAccount the module creates when existing_name is empty
-  - field: spec.hpa
-    reason: builds the HorizontalPodAutoscaler the module creates beside the Deployment
-  - field: spec.pdb
-    reason: builds the PodDisruptionBudget the module creates beside the Deployment
+    reason: written on the ServiceAccount the module creates when pod.service_account names none
   - field: spec.metrics
     reason: builds the ServiceMonitor the module creates beside the Deployment
+  - field: spec.sources.config_map.config_map_name
+    reason: "flagd mounts it as one of its own volumes (source-<n>, grpc-ca-<n>, otel-ca); a volume's settings are delegated to WorkloadVolume, measured once against Kubernetes' Volume"
+  - field: spec.sources.grpc.ca_cert_secret.name
+    reason: "flagd mounts it as one of its own volumes (source-<n>, grpc-ca-<n>, otel-ca); a volume's settings are delegated to WorkloadVolume, measured once against Kubernetes' Volume"
+  - field: spec.sources.grpc.ca_cert_secret.key
+    reason: "flagd mounts it as one of its own volumes (source-<n>, grpc-ca-<n>, otel-ca); a volume's settings are delegated to WorkloadVolume, measured once against Kubernetes' Volume"
+  - field: spec.telemetry.otel_ca_cert_secret.name
+    reason: "flagd mounts it as one of its own volumes (source-<n>, grpc-ca-<n>, otel-ca); a volume's settings are delegated to WorkloadVolume, measured once against Kubernetes' Volume"

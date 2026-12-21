@@ -131,7 +131,7 @@ compute_environment_arn output or pass a literal ARN.
 
 - references: AwsBatchComputeEnvironment (`status.outputs.compute_environment_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsBatchComputeEnvironment, name: <that resource's name>, fieldPath: status.outputs.compute_environment_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsBatchComputeEnvironment, name: <that resource's name>, fieldPath: status.outputs.compute_environment_arn}}
 
 ### spec.schedulingPolicy
 
@@ -145,7 +145,7 @@ replaced with another, but never removed -- removing fair-share
 scheduling requires recreating the queue.
 
 - references: AwsBatchSchedulingPolicy (`status.outputs.scheduling_policy_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsBatchSchedulingPolicy, name: <that resource's name>, fieldPath: status.outputs.scheduling_policy_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsBatchSchedulingPolicy, name: <that resource's name>, fieldPath: status.outputs.scheduling_policy_arn}}
 
 ### spec.jobStateTimeLimitActions
 

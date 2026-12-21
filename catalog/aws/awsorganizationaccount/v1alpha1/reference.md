@@ -174,7 +174,7 @@ unset to leave the account under the organization root. Changing
 it MOVES the account in place.
 
 - references: AwsOrganizationalUnit (`status.outputs.ou_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsOrganizationalUnit, name: <that resource's name>, fieldPath: status.outputs.ou_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsOrganizationalUnit, name: <that resource's name>, fieldPath: status.outputs.ou_id}}
 
 ### spec.roleName
 

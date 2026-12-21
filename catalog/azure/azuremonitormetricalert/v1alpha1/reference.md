@@ -140,7 +140,7 @@ Can be a literal string or a reference to an AzureResourceGroup output.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.alertName
 
@@ -170,7 +170,7 @@ alert scoped to a storage account or a cluster by reference would
 be drawn inside what it watches.
 
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.description
 
@@ -534,7 +534,7 @@ AzureApplicationInsightsStandardWebTest's web_test_id output.
 
 - references: AzureApplicationInsightsStandardWebTest (`status.outputs.web_test_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureApplicationInsightsStandardWebTest, name: <that resource's name>, fieldPath: status.outputs.web_test_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureApplicationInsightsStandardWebTest, name: <that resource's name>, fieldPath: status.outputs.web_test_id}}
 
 ### spec.webTestAvailabilityCriteria.componentId
 
@@ -545,7 +545,7 @@ literal ARM ID or a reference to an AzureApplicationInsights output.
 
 - references: AzureApplicationInsights (`status.outputs.application_insights_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureApplicationInsights, name: <that resource's name>, fieldPath: status.outputs.application_insights_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureApplicationInsights, name: <that resource's name>, fieldPath: status.outputs.application_insights_id}}
 
 ### spec.webTestAvailabilityCriteria.failedLocationCount
 
@@ -590,7 +590,7 @@ an AzureMonitorActionGroup output.
 
 - references: AzureMonitorActionGroup (`status.outputs.action_group_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureMonitorActionGroup, name: <that resource's name>, fieldPath: status.outputs.action_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureMonitorActionGroup, name: <that resource's name>, fieldPath: status.outputs.action_group_id}}
 
 ### spec.actions[].webhookProperties
 

@@ -300,7 +300,7 @@ If omitted, the provider's default project is used.
 Immutable: changing it destroys and recreates the backend service.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.backendServiceName
 
@@ -443,7 +443,7 @@ Load Balancers accept a global or regional one. Not allowed together
 with ha_policy. Mutable.
 
 - references: GcpHealthCheck (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpHealthCheck, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpHealthCheck, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.network
 
@@ -456,7 +456,7 @@ resource or provide a network self-link. Regional backend services
 only. Immutable.
 
 - references: GcpVpcNetwork (`status.outputs.network_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}}
 
 ### spec.backends
 
@@ -489,7 +489,7 @@ For NEG backends GCP ignores utilization-based settings.
 
 - references: GcpRegionNetworkEndpointGroup (`status.outputs.self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpRegionNetworkEndpointGroup, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpRegionNetworkEndpointGroup, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.backends[].balancingMode
 
@@ -1108,7 +1108,7 @@ backend service attaches only a regional Cloud Armor policy in its own
 region, a global one only a global policy. Mutable.
 
 - references: GcpCloudArmorPolicy (`status.outputs.policy_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCloudArmorPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudArmorPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_self_link}}
 
 ### spec.edgeSecurityPolicy
 
@@ -1121,7 +1121,7 @@ backend policies are not valid here. Global backend services only (the
 edge is Google's global CDN). Mutable.
 
 - references: GcpCloudArmorPolicy (`status.outputs.policy_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCloudArmorPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudArmorPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_self_link}}
 
 ### spec.iap
 

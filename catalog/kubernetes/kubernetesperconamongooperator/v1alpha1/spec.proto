@@ -520,20 +520,26 @@ message KubernetesPerconaMongoOperatorPodDisruptionBudget {
    * Pods that must stay available: a count ("1") or a percentage
    * ("50%").
    */
-  string min_available = 2 [(buf.validate.field).cel = {
-    id: "spec.pod_disruption_budget.min_available_form"
-    message: "min_available is a pod count such as 1 or a percentage such as 50%"
-    expression: "this == '' || this.matches('^[0-9]+%?$')"
-  }];
+  string min_available = 2 [
+    (dev.planton.shared.options.kubernetes_int_or_string) = true,
+    (buf.validate.field).cel = {
+      id: "spec.pod_disruption_budget.min_available_form"
+      message: "min_available is a pod count such as 1 or a percentage such as 50%"
+      expression: "this == '' || this.matches('^[0-9]+%?$')"
+    }
+  ];
 
   /**
    * Pods that may be unavailable: a count ("1") or a percentage ("50%").
    */
-  string max_unavailable = 3 [(buf.validate.field).cel = {
-    id: "spec.pod_disruption_budget.max_unavailable_form"
-    message: "max_unavailable is a pod count such as 1 or a percentage such as 50%"
-    expression: "this == '' || this.matches('^[0-9]+%?$')"
-  }];
+  string max_unavailable = 3 [
+    (dev.planton.shared.options.kubernetes_int_or_string) = true,
+    (buf.validate.field).cel = {
+      id: "spec.pod_disruption_budget.max_unavailable_form"
+      message: "max_unavailable is a pod count such as 1 or a percentage such as 50%"
+      expression: "this == '' || this.matches('^[0-9]+%?$')"
+    }
+  ];
 
   option (buf.validate.message).cel = {
     id: "spec.pod_disruption_budget.one_bound"

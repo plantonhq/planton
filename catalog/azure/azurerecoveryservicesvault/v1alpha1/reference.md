@@ -118,7 +118,7 @@ AzureResourceGroup's name output.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.name
 
@@ -235,7 +235,7 @@ AzureUserAssignedIdentity resources so Key Vault grants can be
 composed before the vault is created.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.encryption
 
@@ -263,7 +263,7 @@ wrap/unwrap access on the key.
 
 - references: AzureKeyVaultKey (`status.outputs.versionless_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureKeyVaultKey, name: <that resource's name>, fieldPath: status.outputs.versionless_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureKeyVaultKey, name: <that resource's name>, fieldPath: status.outputs.versionless_id}}
 
 ### spec.encryption.infrastructureEncryptionEnabled
 
@@ -295,7 +295,7 @@ identity that unwraps the key, by ARM ID. Must also be attached
 in the vault's identity block.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.monitoring
 
@@ -372,7 +372,7 @@ in another administrator's subscription). Fixed at creation of the
 association.
 
 - references: AzureDataProtectionResourceGuard (`status.outputs.resource_guard_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataProtectionResourceGuard, name: <that resource's name>, fieldPath: status.outputs.resource_guard_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataProtectionResourceGuard, name: <that resource's name>, fieldPath: status.outputs.resource_guard_id}}
 
 ### spec.classicVmwareReplicationEnabled
 

@@ -2,7 +2,7 @@
 # KubernetesFlagd manifest's spec values into the cluster capacity the
 # deployment reserves. Field paths are spec-relative proto field names,
 # held to the served contract by the conformance gate. The spec's
-# resources field carries the (default_container_resources) annotation --
+# container.resources field carries the (default_container_resources) annotation --
 # the sizing the modules apply when a manifest omits resources -- and the
 # estimator states those defaults with their origin named in the basis.
 # Schema: finops/catalogkindcapacityderivation/v1.
@@ -13,14 +13,15 @@ metadata:
 spec:
   workloads:
     - label: flagd replica
-      resources_path: resources
+      resources_path: container.resources
       instances:
         field_value:
-          field_path: replicas
+          field_path: availability.replicas
           default_when_unset: "1"
   exclusions:
     - text: the dollar value of this capacity is the target cluster's node economics
     - applies_when:
-        - field_path: hpa
-          op: is_set
-      text: the autoscaler owns the replica count at runtime up to its declared max -- the replicas field is ignored while hpa is enabled, so the footprint states the declared (or default) replicas
+        - field_path: availability.horizontal_pod_autoscaling.enabled
+          op: equals
+          value: "true"
+      text: the footprint states the declared replica floor; horizontal pod autoscaling changes the replica count at runtime up to max_replicas

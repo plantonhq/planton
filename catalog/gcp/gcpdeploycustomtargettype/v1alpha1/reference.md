@@ -124,7 +124,7 @@ it: a literal project ID or a GcpProject reference. Empty means the
 provider's default project. Immutable.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.location
 
@@ -254,7 +254,7 @@ GcpCloudBuildRepository reference or the literal name. Required.
 - references: GcpCloudBuildRepository (`status.outputs.name`)
 - rule: repository must be a full repository name: projects/{project}/locations/{location}/connections/{connection}/repositories/{repository}
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCloudBuildRepository, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudBuildRepository, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.customActions.includeSkaffoldModules[].googleCloudBuildRepo.path
 

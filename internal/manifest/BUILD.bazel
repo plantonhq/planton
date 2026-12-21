@@ -41,5 +41,8 @@ go_test(
         "multidoc_test.go",
     ],
     embed = [":manifest"],
-    deps = ["@com_github_stretchr_testify//assert"],
+    deps = [
+        "//catalog/kubernetes/kubernetesdeployment/v1alpha1",
+        "@com_github_stretchr_testify//assert",
+    ],
 )

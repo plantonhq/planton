@@ -359,13 +359,13 @@ message KubernetesOpenSearchPdb {
    * Minimum pods that must stay available — an integer ("2") or a
    * percentage ("50%"). Mutually exclusive with max_unavailable.
    */
-  string min_available = 2;
+  string min_available = 2 [(dev.planton.shared.options.kubernetes_int_or_string) = true];
 
   /**
    * Maximum pods that may be unavailable — an integer ("1") or a
    * percentage ("25%"). Mutually exclusive with min_available.
    */
-  string max_unavailable = 3;
+  string max_unavailable = 3 [(dev.planton.shared.options.kubernetes_int_or_string) = true];
 
   option (buf.validate.message).cel = {
     id: "spec.pdb.one_bound"

@@ -81,7 +81,7 @@ be a GLOBAL_DOCUMENT_DB (SQL API) account. Fixed at creation.
 
 - references: AzureCosmosdbAccount (`status.outputs.cosmosdb_account_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureCosmosdbAccount, name: <that resource's name>, fieldPath: status.outputs.cosmosdb_account_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureCosmosdbAccount, name: <that resource's name>, fieldPath: status.outputs.cosmosdb_account_id}}
 
 ### spec.roleDefinitionId
 
@@ -99,7 +99,7 @@ mutable coordinate of the grant.
 
 - references: AzureCosmosdbSqlRoleDefinition (`status.outputs.role_definition_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureCosmosdbSqlRoleDefinition, name: <that resource's name>, fieldPath: status.outputs.role_definition_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureCosmosdbSqlRoleDefinition, name: <that resource's name>, fieldPath: status.outputs.role_definition_id}}
 
 ### spec.principalId
 
@@ -119,7 +119,7 @@ Fixed at creation.
 
 - references: AzureUserAssignedIdentity (`status.outputs.principal_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.principal_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.principal_id}}
 
 ### spec.scope
 
@@ -146,7 +146,7 @@ Fixed at creation.
 
 - references: AzureCosmosdbAccount (`status.outputs.cosmosdb_account_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureCosmosdbAccount, name: <that resource's name>, fieldPath: status.outputs.cosmosdb_account_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureCosmosdbAccount, name: <that resource's name>, fieldPath: status.outputs.cosmosdb_account_id}}
 
 ### spec.name
 

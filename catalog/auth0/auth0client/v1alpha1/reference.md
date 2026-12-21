@@ -580,7 +580,7 @@ When using references, the connection name is automatically resolved from the
 Auth0Connection's status.outputs.name field.
 
 - references: Auth0Connection (`status.outputs.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: Auth0Connection, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: Auth0Connection, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.apiGrants
 
@@ -626,7 +626,7 @@ Example: "https://api.example.com/", "api.planton.live"
 
 - references: Auth0ResourceServer (`status.outputs.identifier`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: Auth0ResourceServer, name: <that resource's name>, fieldPath: status.outputs.identifier}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: Auth0ResourceServer, name: <that resource's name>, fieldPath: status.outputs.identifier}}
 
 ### spec.apiGrants[].scopes
 

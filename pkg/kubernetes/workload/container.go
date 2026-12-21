@@ -106,7 +106,7 @@ func volumeMount(vm *kubernetesv1.VolumeMount) map[string]any {
 // from the workload's env Secret under its own name; a secretRef reads the
 // Secret it names. A valueFrom the platform has not resolved is left out.
 func envVars(env *kubernetesv1.ContainerEnv, envSecretName string) ([]any, error) {
-	vars := []any{
+	identity := []any{
 		map[string]any{"name": "HOSTNAME", "valueFrom": map[string]any{
 			"fieldRef": map[string]any{"fieldPath": "status.podIP"},
 		}},
@@ -114,6 +114,18 @@ func envVars(env *kubernetesv1.ContainerEnv, envSecretName string) ([]any, error
 			"fieldRef": map[string]any{"apiVersion": "v1", "fieldPath": "metadata.name"},
 		}},
 	}
+	declared, err := declaredEnvVars(env, envSecretName)
+	if err != nil {
+		return nil, err
+	}
+	return append(identity, declared...), nil
+}
+
+// declaredEnvVars writes the variables and secrets a container's env
+// declares, in list order, with no pod-identity variables: the form a kind
+// uses whose software composes its own environment (KubernetesFlagd).
+func declaredEnvVars(env *kubernetesv1.ContainerEnv, envSecretName string) ([]any, error) {
+	vars := []any{}
 	for _, v := range env.GetVariables() {
 		entry := map[string]any{"name": v.GetName()}
 		switch src := v.GetSource().(type) {

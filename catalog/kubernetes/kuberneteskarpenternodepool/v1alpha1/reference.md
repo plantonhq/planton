@@ -229,7 +229,7 @@ deploys after its machine template. Pass the literal name with
 
 - references: KubernetesKarpenterEc2NodeClass (`status.outputs.node_class_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesKarpenterEc2NodeClass, name: <that resource's name>, fieldPath: status.outputs.node_class_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesKarpenterEc2NodeClass, name: <that resource's name>, fieldPath: status.outputs.node_class_name}}
 
 ### spec.template.spec.requirements
 

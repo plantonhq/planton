@@ -85,7 +85,7 @@ status.outputs.waiting_room_id field path.
 
 - references: CloudflareWaitingRoom (`status.outputs.waiting_room_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareWaitingRoom, name: <that resource's name>, fieldPath: status.outputs.waiting_room_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareWaitingRoom, name: <that resource's name>, fieldPath: status.outputs.waiting_room_id}}
 
 ### spec.zoneId
 
@@ -96,7 +96,7 @@ When using value_from, defaults to CloudflareDnsZone kind and status.outputs.zon
 
 - references: CloudflareDnsZone (`status.outputs.zone_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}}
 
 ### spec.name
 

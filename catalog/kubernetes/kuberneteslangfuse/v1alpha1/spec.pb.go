@@ -9595,13 +9595,13 @@ const file_catalog_kubernetes_kuberneteslangfuse_v1alpha1_spec_proto_rawDesc = "
 	"\vupdate_mode\x18\x04 \x01(\tB\xa1\x01\xbaH\x95\x01\xba\x01\x91\x01\n" +
 	" spec.autoscaling.vpa.update_mode\x12=VPA update_mode must be one of: Off, Initial, Recreate, Auto.\x1a.this in [\"Off\", \"Initial\", \"Recreate\", \"Auto\"]\x8a\xa6\x1d\x04AutoH\x00R\n" +
 	"updateMode\x88\x01\x01B\x0e\n" +
-	"\f_update_mode\"\xb0\x05\n" +
+	"\f_update_mode\"\xb8\x05\n" +
 	"\x15KubernetesLangfusePdb\x12'\n" +
-	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12\xd8\x01\n" +
-	"\rmin_available\x18\x02 \x01(\tB\xb2\x01\xbaH\xae\x01\xba\x01\xaa\x01\n" +
-	"\x16spec.pdb.min_available\x12Umin_available must be a non-negative integer or a percentage up to 100%, such as 50%.\x1a9this == '' || this.matches('^([0-9]+|100%|[0-9]{1,2}%)$')R\fminAvailable\x12\xe0\x01\n" +
-	"\x0fmax_unavailable\x18\x03 \x01(\tB\xb6\x01\xbaH\xb2\x01\xba\x01\xae\x01\n" +
-	"\x18spec.pdb.max_unavailable\x12Wmax_unavailable must be a non-negative integer or a percentage up to 100%, such as 25%.\x1a9this == '' || this.matches('^([0-9]+|100%|[0-9]{1,2}%)$')R\x0emaxUnavailable:\xa3\x01\xbaH\x9f\x01\x1a\x9c\x01\n" +
+	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12\xdc\x01\n" +
+	"\rmin_available\x18\x02 \x01(\tB\xb6\x01\xbaH\xae\x01\xba\x01\xaa\x01\n" +
+	"\x16spec.pdb.min_available\x12Umin_available must be a non-negative integer or a percentage up to 100%, such as 50%.\x1a9this == '' || this.matches('^([0-9]+|100%|[0-9]{1,2}%)$')\xe0\xa6\x1d\x01R\fminAvailable\x12\xe4\x01\n" +
+	"\x0fmax_unavailable\x18\x03 \x01(\tB\xba\x01\xbaH\xb2\x01\xba\x01\xae\x01\n" +
+	"\x18spec.pdb.max_unavailable\x12Wmax_unavailable must be a non-negative integer or a percentage up to 100%, such as 25%.\x1a9this == '' || this.matches('^([0-9]+|100%|[0-9]{1,2}%)$')\xe0\xa6\x1d\x01R\x0emaxUnavailable:\xa3\x01\xbaH\x9f\x01\x1a\x9c\x01\n" +
 	"\x12spec.pdb.one_bound\x12NA PodDisruptionBudget takes either min_available or max_unavailable, not both.\x1a6this.min_available == '' || this.max_unavailable == ''B\n" +
 	"\n" +
 	"\b_enabled\"\xaa\x03\n" +
@@ -9666,12 +9666,12 @@ const file_catalog_kubernetes_kuberneteslangfuse_v1alpha1_spec_proto_rawDesc = "
 	"\x15DeploymentLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x19\n" +
-	"\x17_revision_history_limit\"\xd4\x03\n" +
+	"\x17_revision_history_limit\"\xe0\x03\n" +
 	"!KubernetesLangfuseRolloutStrategy\x12\xa9\x01\n" +
 	"\x04type\x18\x01 \x01(\tB\x94\x01\xbaH\x90\x01\xba\x01\x8c\x01\n" +
-	"\x1bspec.workload.strategy.type\x128Rollout strategy type must be RollingUpdate or Recreate.\x1a3this == '' || this in [\"RollingUpdate\", \"Recreate\"]R\x04type\x12\x1b\n" +
-	"\tmax_surge\x18\x02 \x01(\tR\bmaxSurge\x12'\n" +
-	"\x0fmax_unavailable\x18\x03 \x01(\tR\x0emaxUnavailable:\xbc\x01\xbaH\xb8\x01\x1a\xb5\x01\n" +
+	"\x1bspec.workload.strategy.type\x128Rollout strategy type must be RollingUpdate or Recreate.\x1a3this == '' || this in [\"RollingUpdate\", \"Recreate\"]R\x04type\x12!\n" +
+	"\tmax_surge\x18\x02 \x01(\tB\x04\xe0\xa6\x1d\x01R\bmaxSurge\x12-\n" +
+	"\x0fmax_unavailable\x18\x03 \x01(\tB\x04\xe0\xa6\x1d\x01R\x0emaxUnavailable:\xbc\x01\xbaH\xb8\x01\x1a\xb5\x01\n" +
 	"&spec.workload.strategy.recreate_bounds\x12:max_surge and max_unavailable apply only to RollingUpdate.\x1aOthis.type != 'Recreate' || (this.max_surge == '' && this.max_unavailable == '')\"\xd6\x05\n" +
 	" KubernetesLangfuseServiceAccount\x12#\n" +
 	"\rexisting_name\x18\x01 \x01(\tR\fexistingName\x12\x87\x01\n" +

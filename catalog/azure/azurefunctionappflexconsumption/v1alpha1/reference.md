@@ -449,7 +449,7 @@ Can be a literal string or a reference to an AzureResourceGroup output.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.functionAppName
 
@@ -482,7 +482,7 @@ always-ready instances).
 
 - references: AzureServicePlan (`status.outputs.service_plan_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureServicePlan, name: <that resource's name>, fieldPath: status.outputs.service_plan_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureServicePlan, name: <that resource's name>, fieldPath: status.outputs.service_plan_id}}
 
 ### spec.storageContainerEndpoint
 
@@ -541,7 +541,7 @@ storage_authentication_type where the workload supports it -- keys
 are static credential material.
 
 - references: AzureStorageAccount (`status.outputs.primary_access_key`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.primary_access_key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.primary_access_key}}
 
 ### spec.storageUserAssignedIdentityId
 
@@ -554,7 +554,7 @@ Contributor" on the storage account, and must also be attached to
 the app via identity.identity_ids.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.runtimeName
 
@@ -823,7 +823,7 @@ Subnet ID for VNet-based access control.
 Traffic from this subnet is allowed/denied based on the action.
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.siteConfig.ipRestrictions[].description
 
@@ -872,7 +872,7 @@ a literal.
 
 - references: AzureFrontDoorProfile (`status.outputs.resource_guid`)
 - rule: {"repeated":{"maxItems":"8"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureFrontDoorProfile, name: <that resource's name>, fieldPath: status.outputs.resource_guid}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureFrontDoorProfile, name: <that resource's name>, fieldPath: status.outputs.resource_guid}}
 
 ### spec.siteConfig.ipRestrictions[].headers.xFdHealthProbe
 
@@ -968,7 +968,7 @@ Subnet ID for VNet-based access control.
 Traffic from this subnet is allowed/denied based on the action.
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.siteConfig.scmIpRestrictions[].description
 
@@ -1017,7 +1017,7 @@ a literal.
 
 - references: AzureFrontDoorProfile (`status.outputs.resource_guid`)
 - rule: {"repeated":{"maxItems":"8"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureFrontDoorProfile, name: <that resource's name>, fieldPath: status.outputs.resource_guid}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureFrontDoorProfile, name: <that resource's name>, fieldPath: status.outputs.resource_guid}}
 
 ### spec.siteConfig.scmIpRestrictions[].headers.xFdHealthProbe
 
@@ -1290,7 +1290,7 @@ The connection string value. This is a sensitive credential.
 Can be a literal value or a reference to a secrets manager.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.stickySettings
 
@@ -1331,7 +1331,7 @@ Application Insights. This is the recommended way to monitor
 Function Apps (the legacy instrumentation key lives in site_config).
 
 - references: AzureApplicationInsights (`status.outputs.connection_string`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureApplicationInsights, name: <that resource's name>, fieldPath: status.outputs.connection_string}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureApplicationInsights, name: <that resource's name>, fieldPath: status.outputs.connection_string}}
 
 ### spec.httpsOnly
 
@@ -1417,7 +1417,7 @@ endpoints. The subnet must be delegated to Microsoft.App/environments
 for Flex Consumption apps.
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.identity
 
@@ -1457,7 +1457,7 @@ Can be literal ARM resource IDs or references to
 AzureUserAssignedIdentity outputs.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.webdeployPublishBasicAuthenticationEnabled
 

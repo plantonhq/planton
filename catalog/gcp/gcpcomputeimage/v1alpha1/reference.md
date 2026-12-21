@@ -117,7 +117,7 @@ GcpProject reference. If omitted, the provider's default project is
 used. Immutable.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.imageName
 
@@ -157,7 +157,7 @@ the disk first so the image is consistent. Exactly one source.
 Immutable.
 
 - references: GcpComputeDisk (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpComputeDisk, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpComputeDisk, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.sourceImage
 
@@ -171,7 +171,7 @@ records the image a family resolved to, so a family path would plan a
 replacement on every apply. Exactly one source. Immutable.
 
 - references: GcpComputeImage (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpComputeImage, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpComputeImage, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.sourceSnapshot
 
@@ -233,7 +233,7 @@ Immutable.
 
 - references: GcpKmsKey (`status.outputs.key_id`), GcpKmsKeyHandle (`status.outputs.kms_key`)
 - rule: A literal kms_key names the key, not a key version: drop the /cryptoKeyVersions/... suffix.
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.kmsKeyServiceAccount
 
@@ -260,7 +260,7 @@ roles/cloudkms.cryptoKeyEncrypterDecrypter on it.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.sourceDiskEncryption.kmsKeyServiceAccount
 
@@ -286,7 +286,7 @@ roles/cloudkms.cryptoKeyEncrypterDecrypter on it.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.sourceImageEncryption.kmsKeyServiceAccount
 
@@ -312,7 +312,7 @@ roles/cloudkms.cryptoKeyEncrypterDecrypter on it.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.sourceSnapshotEncryption.kmsKeyServiceAccount
 

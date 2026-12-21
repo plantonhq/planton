@@ -182,7 +182,7 @@ name output. Changing it replaces the server.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.serverName
 
@@ -223,7 +223,7 @@ AzureMysqlFlexibleServer's server_id output, so a primary-plus-replicas
 topology composes in one manifest set. Fixed at creation.
 
 - references: AzureMysqlFlexibleServer (`status.outputs.server_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureMysqlFlexibleServer, name: <that resource's name>, fieldPath: status.outputs.server_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureMysqlFlexibleServer, name: <that resource's name>, fieldPath: status.outputs.server_id}}
 
 ### spec.pointInTimeRestoreTimeInUtc
 
@@ -276,7 +276,7 @@ deliberately not modeled: it is an ephemeral input that duplicates
 this field, and secret values here are already reference-resolved at
 deploy time rather than stored in the manifest.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.version
 
@@ -490,7 +490,7 @@ it. Requires private_dns_zone_id. Fixed at creation. Use an
 AzureSubnet with the matching delegation.
 
 - references: AzureSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.privateDnsZoneId
 
@@ -502,7 +502,7 @@ private address, so VNet-connected clients resolve the fqdn to the
 private IP. Required whenever delegated_subnet_id is set.
 
 - references: AzurePrivateDnsZone (`status.outputs.zone_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzurePrivateDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzurePrivateDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}}
 
 ### spec.userAssignedIdentityIds
 
@@ -517,7 +517,7 @@ Reference AzureUserAssignedIdentity resources so Key Vault grants can
 be composed before the server exists.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.customerManagedKey
 
@@ -542,7 +542,7 @@ key's vault must have purge protection enabled.
 
 - references: AzureKeyVaultKey (`status.outputs.versionless_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureKeyVaultKey, name: <that resource's name>, fieldPath: status.outputs.versionless_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureKeyVaultKey, name: <that resource's name>, fieldPath: status.outputs.versionless_id}}
 
 ### spec.customerManagedKey.primaryUserAssignedIdentityId
 
@@ -554,7 +554,7 @@ wrap/unwrap access on the key's vault (a "Key Vault Crypto Service
 Encryption User" role assignment, or the equivalent access policy).
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.customerManagedKey.geoBackupKeyVaultKeyId
 
@@ -565,7 +565,7 @@ vault) that encrypts the geo-replicated backup data. Requires
 geo_backup_user_assigned_identity_id.
 
 - references: AzureKeyVaultKey (`status.outputs.versionless_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureKeyVaultKey, name: <that resource's name>, fieldPath: status.outputs.versionless_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureKeyVaultKey, name: <that resource's name>, fieldPath: status.outputs.versionless_id}}
 
 ### spec.customerManagedKey.geoBackupUserAssignedIdentityId
 
@@ -575,7 +575,7 @@ The user-assigned identity that unwraps the geo-backup key, by ARM
 ID. Required together with geo_backup_key_vault_key_id.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.aadAdministrator
 
@@ -596,7 +596,7 @@ objects when validating Entra logins, by ARM ID.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.aadAdministrator.login
 
@@ -620,7 +620,7 @@ AzureUserAssignedIdentity's client_id output, not its principal_id.
 
 - references: AzureUserAssignedIdentity (`status.outputs.client_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.client_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.client_id}}
 
 ### spec.aadAdministrator.tenantId
 

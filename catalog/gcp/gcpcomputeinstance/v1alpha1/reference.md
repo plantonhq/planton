@@ -238,7 +238,7 @@ If omitted, the provider's default project is used.
 Immutable after creation.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.instanceName
 
@@ -311,7 +311,7 @@ image's path or self link. Families resolve to the newest image at
 create time. Create-time only.
 
 - references: GcpComputeImage (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpComputeImage, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpComputeImage, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.bootDisk.sourceSnapshot
 
@@ -330,7 +330,7 @@ existing disk, size/type/encryption below are ignored — the disk
 already owns them.
 
 - references: GcpComputeDisk (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpComputeDisk, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpComputeDisk, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.bootDisk.sizeGb
 
@@ -378,7 +378,7 @@ hold roles/cloudkms.cryptoKeyEncrypterDecrypter on the key.
 Create-time only.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.bootDisk.diskLabels
 
@@ -541,7 +541,7 @@ roles/cloudkms.cryptoKeyEncrypterDecrypter on it.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.bootDisk.sourceImageEncryption.kmsKeyServiceAccount
 
@@ -567,7 +567,7 @@ roles/cloudkms.cryptoKeyEncrypterDecrypter on it.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.bootDisk.sourceSnapshotEncryption.kmsKeyServiceAccount
 
@@ -594,7 +594,7 @@ name/self link). The disk must live in the instance's zone.
 
 - references: GcpComputeDisk (`status.outputs.self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpComputeDisk, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpComputeDisk, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.attachedDisks[].deviceName
 
@@ -621,7 +621,7 @@ Required only when the disk is CMEK-encrypted — the attachment must
 present the same key the disk was created with.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.attachedDisks[].kmsKeyServiceAccount
 
@@ -690,7 +690,7 @@ Sufficient alone only for auto-mode VPCs; custom-mode VPCs need
 subnetwork.
 
 - references: GcpVpcNetwork (`status.outputs.network_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}}
 
 ### spec.networkInterfaces[].subnetwork
 
@@ -700,7 +700,7 @@ Subnetwork for this interface, referenced as a GcpSubnetwork. The
 subnetwork's region must contain the instance's zone.
 
 - references: GcpSubnetwork (`status.outputs.subnetwork_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}}
 
 ### spec.networkInterfaces[].subnetworkProject
 
@@ -718,7 +718,7 @@ reference to a reserved INTERNAL GcpAddress. When omitted, GCP
 assigns an ephemeral internal IP from the subnetwork range.
 
 - references: GcpAddress (`status.outputs.address`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpAddress, name: <that resource's name>, fieldPath: status.outputs.address}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpAddress, name: <that resource's name>, fieldPath: status.outputs.address}}
 
 ### spec.networkInterfaces[].accessConfigs
 
@@ -739,7 +739,7 @@ Static external IP, as a literal or a reference to a reserved
 EXTERNAL GcpAddress. Alternative to ephemeral: true.
 
 - references: GcpAddress (`status.outputs.address`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpAddress, name: <that resource's name>, fieldPath: status.outputs.address}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpAddress, name: <that resource's name>, fieldPath: status.outputs.address}}
 
 ### spec.networkInterfaces[].accessConfigs[].networkTier
 
@@ -935,7 +935,7 @@ email. Changing it stops and restarts the VM (requires
 allow_stopping_for_update).
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.serviceAccount.scopes
 
@@ -1441,7 +1441,7 @@ needs roles/cloudkms.cryptoKeyEncrypterDecrypter on it.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.instanceEncryptionKey.kmsKeyServiceAccount
 

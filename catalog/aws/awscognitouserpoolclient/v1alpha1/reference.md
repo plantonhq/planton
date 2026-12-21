@@ -162,7 +162,7 @@ Accepts a direct pool ID or a reference to an AwsCognitoUserPool resource.
 
 - references: AwsCognitoUserPool (`status.outputs.user_pool_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCognitoUserPool, name: <that resource's name>, fieldPath: status.outputs.user_pool_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCognitoUserPool, name: <that resource's name>, fieldPath: status.outputs.user_pool_id}}
 
 ### spec.generateSecret
 
@@ -245,7 +245,7 @@ graph the right ordering: the provider exists before the client lists it).
 When omitted, AWS enables all of the pool's providers for this client.
 
 - references: AwsCognitoIdentityProvider (`status.outputs.provider_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCognitoIdentityProvider, name: <that resource's name>, fieldPath: status.outputs.provider_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCognitoIdentityProvider, name: <that resource's name>, fieldPath: status.outputs.provider_name}}
 
 ### spec.explicitAuthFlows
 
@@ -435,7 +435,7 @@ The IAM role Cognito assumes to publish events to Pinpoint. Accepts a
 direct role ARN or a reference to an AwsIamRole resource.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.analyticsConfiguration.userDataShared
 
@@ -573,7 +573,7 @@ direct identity ARN or a reference to an AwsSesEmailIdentity resource.
 
 - references: AwsSesEmailIdentity (`status.outputs.identity_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSesEmailIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSesEmailIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_arn}}
 
 ### spec.riskConfiguration.accountTakeover.notifyConfiguration.from
 

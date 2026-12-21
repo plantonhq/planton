@@ -102,7 +102,7 @@ record sets by (resource group, zone name, type, record name).
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.zoneName
 
@@ -115,7 +115,7 @@ it replaces the record.
 
 - references: AzureDnsZone (`status.outputs.zone_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_name}}
 
 ### spec.name
 
@@ -171,7 +171,7 @@ be a literal or a reference to another resource's address output (a
 public IP, a load balancer's frontend).
 
 - rule: each literal address is an IPv4 address
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.a.targetResourceId
 
@@ -184,7 +184,7 @@ output with an explicit valueFrom (e.g. an AzurePublicIp's
 public_ip_id) -- no kind dominates alias targets, so there is no
 default. Mutually exclusive with addresses.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.aaaa
 
@@ -204,7 +204,7 @@ round-robin. Mutually exclusive with target_resource_id. Each entry can
 be a literal or a reference to another resource's address output.
 
 - rule: each literal address is an IPv6 address
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.aaaa.targetResourceId
 
@@ -215,7 +215,7 @@ record should track automatically. Reference the resource's ARM-id
 output with an explicit valueFrom -- no kind dominates alias targets,
 so there is no default. Mutually exclusive with addresses.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.cname
 
@@ -240,7 +240,7 @@ host_name), pass a literal for externally-known hostnames. No kind
 dominates CNAME targets, so references declare their kind explicitly.
 Mutually exclusive with target_resource_id.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.cname.targetResourceId
 
@@ -252,7 +252,7 @@ endpoint). Reference the resource's ARM-id output with an explicit
 valueFrom -- no kind dominates alias targets, so there is no default.
 Mutually exclusive with value.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.mx
 
@@ -281,7 +281,7 @@ hostname output.
 
 - rule: a literal hostname is at most 253 characters
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.srv
 
@@ -328,7 +328,7 @@ a reference to another resource's hostname output.
 
 - rule: a literal hostname is at most 253 characters
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.caa
 
@@ -389,7 +389,7 @@ everything hand-authored (SPF policies, DKIM keys). No kind dominates
 TXT values, so references declare their kind explicitly. Set exactly
 one payload field on this spec.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.ns
 
@@ -403,7 +403,7 @@ payload field on this spec. Each entry can be a literal or a reference
 to the child zone's name-server output, so the delegation follows the
 zone through a recreate.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.ptr
 
@@ -413,7 +413,7 @@ Pointer hostnames for reverse DNS (IP-to-name, in in-addr.arpa /
 ip6.arpa zones). Set exactly one payload field on this spec. Each entry
 can be a literal or a reference to another resource's hostname output.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ## Validation Rules
 

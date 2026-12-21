@@ -87,7 +87,7 @@ cluster points at the replica: `valueFrom` with
 
 - references: DigitalOceanDatabaseCluster (`status.outputs.cluster_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanDatabaseCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanDatabaseCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}}
 
 ### spec.ipRules
 
@@ -110,7 +110,7 @@ its /32 form are both accepted and read back exactly as sent.
 Droplet IDs or references to DigitalOceanDroplet resources.
 
 - references: DigitalOceanDroplet (`status.outputs.droplet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanDroplet, name: <that resource's name>, fieldPath: status.outputs.droplet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanDroplet, name: <that resource's name>, fieldPath: status.outputs.droplet_id}}
 
 ### spec.kubernetesClusterIds
 
@@ -126,7 +126,7 @@ ADMITS, never the place the rule set lives. On a diagram the rule set
 stays with its database cluster, with a line to each trusted cluster.
 
 - references: DigitalOceanKubernetesCluster (`status.outputs.cluster_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanKubernetesCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanKubernetesCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}}
 
 ### spec.appIds
 
@@ -136,7 +136,7 @@ stays with its database cluster, with a line to each trusted cluster.
 app UUIDs or references to DigitalOceanApp resources.
 
 - references: DigitalOceanApp (`status.outputs.app_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanApp, name: <that resource's name>, fieldPath: status.outputs.app_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanApp, name: <that resource's name>, fieldPath: status.outputs.app_id}}
 
 ### spec.tags
 

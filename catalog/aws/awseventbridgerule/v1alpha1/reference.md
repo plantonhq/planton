@@ -216,7 +216,7 @@ a scheduled rule on a custom bus is rejected by the AWS API. Custom
 buses take event-pattern rules only.
 
 - references: AwsEventBridgeBus (`status.outputs.bus_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsEventBridgeBus, name: <that resource's name>, fieldPath: status.outputs.bus_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsEventBridgeBus, name: <that resource's name>, fieldPath: status.outputs.bus_name}}
 
 ### spec.description
 
@@ -283,7 +283,7 @@ own per-target `role_arn`, which takes precedence for that target).
 Required for schedule rules whose targets need role-based invocation.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.forceDestroy
 
@@ -344,7 +344,7 @@ forwards to; on a diagram the rule stays on its own bus with a line
 to each target.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.targets[].roleArn
 
@@ -359,7 +359,7 @@ Not needed for targets that use resource-based policies:
 Lambda (function policy), SQS (queue policy), SNS (topic policy).
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.targets[].input
 
@@ -437,7 +437,7 @@ Accepts a direct ARN or a reference to an AwsSqsQueue resource.
 
 - references: AwsSqsQueue (`status.outputs.queue_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSqsQueue, name: <that resource's name>, fieldPath: status.outputs.queue_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSqsQueue, name: <that resource's name>, fieldPath: status.outputs.queue_arn}}
 
 ### spec.targets[].retryPolicy
 
@@ -545,7 +545,7 @@ one.
 
 - references: AwsBatchJobDefinition (`status.outputs.job_definition_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsBatchJobDefinition, name: <that resource's name>, fieldPath: status.outputs.job_definition_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsBatchJobDefinition, name: <that resource's name>, fieldPath: status.outputs.job_definition_arn}}
 
 ### spec.targets[].batchTarget.jobName
 
@@ -596,7 +596,7 @@ new revision rolls the rule's launches) or a literal ARN.
 
 - references: AwsEcsTaskDefinition (`status.outputs.task_definition_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsEcsTaskDefinition, name: <that resource's name>, fieldPath: status.outputs.task_definition_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsEcsTaskDefinition, name: <that resource's name>, fieldPath: status.outputs.task_definition_arn}}
 
 ### spec.targets[].ecsTarget.taskCount
 
@@ -684,7 +684,7 @@ direct subnet IDs or references to AwsSubnet resources.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.targets[].ecsTarget.networkConfiguration.securityGroups
 
@@ -695,7 +695,7 @@ AWS uses the VPC's default security group. Accepts direct IDs or
 references to AwsSecurityGroup resources.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.targets[].ecsTarget.networkConfiguration.assignPublicIp
 

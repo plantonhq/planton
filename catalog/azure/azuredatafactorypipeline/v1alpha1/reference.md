@@ -81,7 +81,7 @@ literal string or a reference to an AzureDataFactory output.
 
 - references: AzureDataFactory (`status.outputs.data_factory_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactory, name: <that resource's name>, fieldPath: status.outputs.data_factory_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactory, name: <that resource's name>, fieldPath: status.outputs.data_factory_id}}
 
 ### spec.name
 

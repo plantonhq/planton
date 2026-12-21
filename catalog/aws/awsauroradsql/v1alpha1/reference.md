@@ -98,7 +98,7 @@ provider reports it as the sentinel "AWS_OWNED_KMS_KEY").
 Switching keys later re-encrypts in place (no replacement).
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.multiRegion
 
@@ -129,7 +129,7 @@ un-pairing at AWS means recreating the cluster.
 
 - references: AwsAuroraDsql (`status.outputs.cluster_arn`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsAuroraDsql, name: <that resource's name>, fieldPath: status.outputs.cluster_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsAuroraDsql, name: <that resource's name>, fieldPath: status.outputs.cluster_arn}}
 
 ## Outputs
 

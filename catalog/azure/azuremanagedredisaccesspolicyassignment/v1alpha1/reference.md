@@ -61,7 +61,7 @@ AzureManagedRedis's managed_redis_id output.
 
 - references: AzureManagedRedis (`status.outputs.managed_redis_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureManagedRedis, name: <that resource's name>, fieldPath: status.outputs.managed_redis_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureManagedRedis, name: <that resource's name>, fieldPath: status.outputs.managed_redis_id}}
 
 ### spec.objectId
 
@@ -78,7 +78,7 @@ which is why an identity can be granted at most once per database.
 
 - references: AzureUserAssignedIdentity (`status.outputs.principal_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.principal_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.principal_id}}
 
 ## Outputs
 

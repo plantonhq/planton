@@ -10,6 +10,7 @@ go_library(
     visibility = ["//visibility:public"],
     deps = [
         "//pkg/explain",
+        "//pkg/iac/specprojection",
         "//pkg/refannotations",
         "//shared/catalogkind",
         "@in_gopkg_yaml_v3//:yaml_v3",

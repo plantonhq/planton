@@ -112,7 +112,7 @@ Changing it replaces the endpoint.
 
 - references: AzureTrafficManagerProfile (`status.outputs.traffic_manager_profile_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureTrafficManagerProfile, name: <that resource's name>, fieldPath: status.outputs.traffic_manager_profile_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureTrafficManagerProfile, name: <that resource's name>, fieldPath: status.outputs.traffic_manager_profile_id}}
 
 ### spec.name
 
@@ -142,7 +142,7 @@ dominates Azure endpoint targets, so there is no default.
 Retargeting updates the endpoint in place.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.azure.alwaysServeEnabled
 
@@ -172,7 +172,7 @@ references declare their kind explicitly. Retargeting updates the
 endpoint in place.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.external.endpointLocation
 
@@ -213,7 +213,7 @@ reference is access, not placement, on a diagram.
 
 - references: AzureTrafficManagerProfile (`status.outputs.traffic_manager_profile_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureTrafficManagerProfile, name: <that resource's name>, fieldPath: status.outputs.traffic_manager_profile_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureTrafficManagerProfile, name: <that resource's name>, fieldPath: status.outputs.traffic_manager_profile_id}}
 
 ### spec.nested.minimumChildEndpoints
 

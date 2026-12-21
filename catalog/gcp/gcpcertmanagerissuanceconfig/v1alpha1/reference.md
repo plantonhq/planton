@@ -81,7 +81,7 @@ or a GcpProject reference. Empty uses the provider's default project.
 Immutable.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.issuanceConfigName
 
@@ -126,7 +126,7 @@ identity needs privateca.caPools.setIamPolicy there. Immutable.
 - references: GcpPrivateCaPool (`status.outputs.name`)
 - rule: a literal ca_pool must be projects/{project}/locations/{location}/caPools/{pool}
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpPrivateCaPool, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpPrivateCaPool, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.keyAlgorithm
 

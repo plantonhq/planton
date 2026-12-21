@@ -109,7 +109,7 @@ reference to a CloudflareDnsZone. Set this for a zone-scoped provider.
 Mutually exclusive with account_id.
 
 - references: CloudflareDnsZone (`status.outputs.zone_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}}
 
 ### spec.name
 
@@ -170,7 +170,7 @@ Sensitive. The OAuth client secret issued by the identity provider.
 Provide a managed-secret reference; the platform resolves it just-in-time
 at deploy and never stores it in plaintext.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.config.emailClaimName
 

@@ -93,7 +93,7 @@ project is granted the same way.
 - references: GcpPubSubTopic (`status.outputs.topic_id`)
 - rule: a literal topic must be its full resource name: projects/{project}/topics/{topic}
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpPubSubTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpPubSubTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}}
 
 ### spec.role
 
@@ -109,7 +109,7 @@ grant a custom role -- its `name` output is exactly this value.
 - references: GcpIamCustomRole (`status.outputs.name`)
 - rule: a literal role must be roles/<name>, projects/<project>/roles/<id>, or organizations/<org>/roles/<id>
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpIamCustomRole, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpIamCustomRole, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.member
 
@@ -131,7 +131,7 @@ Grants to deleted principals ("deleted:...") are not supported.
 - references: GcpServiceAccount (`status.outputs.member`), GcpLoggingSink (`status.outputs.writer_identity`), GcpSccNotificationConfig (`status.outputs.service_account_member`)
 - rule: a literal member must be <type>:<value> (serviceAccount:, user:, group:, domain:, principal://, principalSet://) or allUsers / allAuthenticatedUsers, and never a deleted: principal
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.member}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.member}}
 
 ## Outputs
 

@@ -8,7 +8,6 @@ import (
 	kubernetescorev1 "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/core/v1"
 	kubernetesmeta "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/meta/v1"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
-	"google.golang.org/protobuf/proto"
 )
 
 // deployment applies flagd's Deployment as pkg/kubernetes/workload renders
@@ -19,17 +18,18 @@ func deployment(ctx *pulumi.Context, locals *Locals, provider pulumi.ProviderRes
 	spec := locals.Spec
 	object := locals.Object
 
-	// Replica count: with the HPA on, its min_replicas is the floor the
-	// Deployment is created at and the HPA owns the live count, so an apply never
-	// moves it (workloadreplicas says why leaving the field out is not enough).
-	// Off, `replicas` (1 when unset) is the size every apply holds.
-	replicas := workloadreplicas.For(proto.Int32(1), false)
-	switch {
-	case spec.GetHpa().GetEnabled():
-		replicas = workloadreplicas.For(spec.GetHpa().MinReplicas, true)
-	case spec.Replicas != nil:
-		replicas = workloadreplicas.For(spec.Replicas, false)
+	// Replica count: the module holds the Deployment to `replicas` only while
+	// it owns the size. With the inline HPA on, `replicas` is the floor the
+	// Deployment is created at and the HPA owns the live count; unset without
+	// it, Kubernetes or an external autoscaler does. Either way an apply never
+	// moves the live count (workloadreplicas says why leaving the field out is
+	// not enough).
+	availability := spec.GetAvailability()
+	var declaredReplicas *int32
+	if availability != nil {
+		declaredReplicas = availability.Replicas
 	}
+	replicas := workloadreplicas.For(declaredReplicas, availability.GetHorizontalPodAutoscaling().GetEnabled())
 	replicas.SetOn(object.Spec)
 
 	created, err := apiextensions.NewCustomResource(ctx, locals.Name, &apiextensions.CustomResourceArgs{

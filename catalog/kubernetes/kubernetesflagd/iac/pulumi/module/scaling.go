@@ -10,31 +10,29 @@ import (
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
-// hpa creates the HorizontalPodAutoscaler when enabled. Terraform twin:
-// kubernetes_horizontal_pod_autoscaler_v2.flagd with count.
+// hpa creates the HorizontalPodAutoscaler when enabled: availability.replicas
+// (1 when unset) is its floor and max_replicas its ceiling; CPU is targeted
+// as average utilization, memory as an absolute average value per pod.
+// Terraform twin: kubernetes_horizontal_pod_autoscaler_v2.flagd with count.
 func hpa(ctx *pulumi.Context, locals *Locals, provider pulumi.ProviderResource, deps []pulumi.ResourceOption) error {
-	h := locals.Spec.GetHpa()
+	availability := locals.Spec.GetAvailability()
+	h := availability.GetHorizontalPodAutoscaling()
 	if !h.GetEnabled() {
 		return nil
 	}
-	minReplicas, maxReplicas, cpu := 1, 10, 80
-	if h.MinReplicas != nil {
-		minReplicas = int(h.GetMinReplicas())
+	minReplicas := 1
+	if availability.Replicas != nil {
+		minReplicas = int(availability.GetReplicas())
 	}
-	if h.MaxReplicas != nil {
-		maxReplicas = int(h.GetMaxReplicas())
-	}
+	metrics := autoscalingv2.MetricSpecArray{}
 	if h.TargetCpuUtilizationPercent != nil {
-		cpu = int(h.GetTargetCpuUtilizationPercent())
-	}
-	metrics := autoscalingv2.MetricSpecArray{
-		autoscalingv2.MetricSpecArgs{Type: pulumi.String("Resource"), Resource: autoscalingv2.ResourceMetricSourceArgs{
-			Name: pulumi.String("cpu"), Target: autoscalingv2.MetricTargetArgs{Type: pulumi.String("Utilization"), AverageUtilization: pulumi.Int(cpu)},
-		}},
-	}
-	if h.TargetMemoryUtilizationPercent != nil {
 		metrics = append(metrics, autoscalingv2.MetricSpecArgs{Type: pulumi.String("Resource"), Resource: autoscalingv2.ResourceMetricSourceArgs{
-			Name: pulumi.String("memory"), Target: autoscalingv2.MetricTargetArgs{Type: pulumi.String("Utilization"), AverageUtilization: pulumi.Int(int(h.GetTargetMemoryUtilizationPercent()))},
+			Name: pulumi.String("cpu"), Target: autoscalingv2.MetricTargetArgs{Type: pulumi.String("Utilization"), AverageUtilization: pulumi.Int(int(h.GetTargetCpuUtilizationPercent()))},
+		}})
+	}
+	if h.GetTargetMemoryUtilization() != "" {
+		metrics = append(metrics, autoscalingv2.MetricSpecArgs{Type: pulumi.String("Resource"), Resource: autoscalingv2.ResourceMetricSourceArgs{
+			Name: pulumi.String("memory"), Target: autoscalingv2.MetricTargetArgs{Type: pulumi.String("AverageValue"), AverageValue: pulumi.String(h.GetTargetMemoryUtilization())},
 		}})
 	}
 	_, err := autoscalingv2.NewHorizontalPodAutoscaler(ctx, locals.Name, &autoscalingv2.HorizontalPodAutoscalerArgs{
@@ -46,7 +44,7 @@ func hpa(ctx *pulumi.Context, locals *Locals, provider pulumi.ProviderResource, 
 				ApiVersion: pulumi.String("apps/v1"), Kind: pulumi.String("Deployment"), Name: pulumi.String(locals.Name),
 			},
 			MinReplicas: pulumi.Int(minReplicas),
-			MaxReplicas: pulumi.Int(maxReplicas),
+			MaxReplicas: pulumi.Int(int(h.GetMaxReplicas())),
 			Metrics:     metrics,
 		},
 	}, append([]pulumi.ResourceOption{pulumi.Provider(provider)}, deps...)...)
@@ -59,7 +57,7 @@ func hpa(ctx *pulumi.Context, locals *Locals, provider pulumi.ProviderResource, 
 // pdb creates the PodDisruptionBudget when enabled (minAvailable 1 when no
 // bound is given). Terraform twin: kubernetes_pod_disruption_budget_v1.flagd.
 func pdb(ctx *pulumi.Context, locals *Locals, provider pulumi.ProviderResource, deps []pulumi.ResourceOption) error {
-	p := locals.Spec.GetPdb()
+	p := locals.Spec.GetAvailability().GetPodDisruptionBudget()
 	if !p.GetEnabled() {
 		return nil
 	}

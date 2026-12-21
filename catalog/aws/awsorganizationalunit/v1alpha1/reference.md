@@ -87,7 +87,7 @@ forces replacement (AWS moves accounts, not OUs).
 
 - references: AwsOrganization (`status.outputs.root_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsOrganization, name: <that resource's name>, fieldPath: status.outputs.root_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsOrganization, name: <that resource's name>, fieldPath: status.outputs.root_id}}
 
 ## Validation Rules
 

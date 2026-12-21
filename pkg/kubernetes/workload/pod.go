@@ -21,8 +21,8 @@ const (
 	restartNever  = "Never"
 )
 
-// podTemplateInput is what a kind contributes to its pod template beyond the
-// shared WorkloadPod.
+// podTemplateInput is what a workload kind contributes to its pod template
+// beyond the shared WorkloadPod: its app container and sidecars.
 type podTemplateInput struct {
 	workloadName  string
 	pod           *kubernetesv1.WorkloadPod
@@ -32,12 +32,59 @@ type podTemplateInput struct {
 	restartPolicy string
 }
 
-// renderPodTemplate writes the pod template every workload kind shares:
-// Kubernetes' own PodSpec fields from the WorkloadPod as they are, and the
-// envelope translated. The template's labels are the workload's labels with
-// pod.labels merged under them, so a user label can never change what the
-// workload's selector matches.
+// renderPodTemplate writes the pod template every workload kind shares: the
+// app container and sidecars rendered from their WorkloadContainers, inside
+// the pod renderPod builds.
 func renderPodTemplate(in podTemplateInput) (map[string]any, error) {
+	envSecretName := EnvSecretName(in.workloadName, in.pod)
+	containers := []any{}
+	app, err := renderContainer(in.app, DefaultAppContainerName, envSecretName)
+	if err != nil {
+		return nil, errors.Wrap(err, "app container")
+	}
+	containers = append(containers, app)
+	mounts := [][]*kubernetesv1.VolumeMount{in.app.GetVolumeMounts()}
+	for i, sidecar := range in.sidecars {
+		rendered, err := renderContainer(sidecar, "", envSecretName)
+		if err != nil {
+			return nil, errors.Wrapf(err, "sidecar %d", i)
+		}
+		containers = append(containers, rendered)
+		mounts = append(mounts, sidecar.GetVolumeMounts())
+	}
+	return renderPod(podInput{
+		workloadName:    in.workloadName,
+		pod:             in.pod,
+		containers:      containers,
+		containerMounts: mounts,
+		labels:          in.labels,
+		restartPolicy:   in.restartPolicy,
+	})
+}
+
+// podInput is a pod template's parts beyond the shared WorkloadPod: the
+// containers the kind rendered and the mounts they declare, the kind's own
+// volumes (KubernetesFlagd's sources), and the template's labels and
+// annotations.
+type podInput struct {
+	workloadName    string
+	pod             *kubernetesv1.WorkloadPod
+	containers      []any
+	containerMounts [][]*kubernetesv1.VolumeMount
+	kindVolumes     []any
+	labels          map[string]string
+	annotations     map[string]any
+	restartPolicy   string
+}
+
+// renderPod writes a pod template around the containers a kind rendered:
+// Kubernetes' own PodSpec fields from the WorkloadPod as they are, and the
+// envelope translated (init containers, the volumes the mounts declare,
+// pull Secrets, the ServiceAccount). The template's labels are the
+// workload's labels with pod.labels merged under them, so a user label can
+// never change what the workload's selector matches; its annotations are the
+// kind's with pod.annotations laid over them.
+func renderPod(in podInput) (map[string]any, error) {
 	spec := map[string]any{}
 	if in.pod != nil {
 		projected, err := specprojection.Project(in.pod, specprojection.JSONKeys)
@@ -50,25 +97,11 @@ func renderPodTemplate(in podTemplateInput) (map[string]any, error) {
 	for _, key := range podEnvelopeKeys {
 		delete(spec, key)
 	}
+	spec["containers"] = in.containers
 
 	envSecretName := EnvSecretName(in.workloadName, in.pod)
-
-	containers := []any{}
-	app, err := renderContainer(in.app, DefaultAppContainerName, envSecretName)
-	if err != nil {
-		return nil, errors.Wrap(err, "app container")
-	}
-	containers = append(containers, app)
-	for i, sidecar := range in.sidecars {
-		rendered, err := renderContainer(sidecar, "", envSecretName)
-		if err != nil {
-			return nil, errors.Wrapf(err, "sidecar %d", i)
-		}
-		containers = append(containers, rendered)
-	}
-	spec["containers"] = containers
-
 	initContainers := in.pod.GetInitContainers()
+	mounts := in.containerMounts
 	if len(initContainers) > 0 {
 		rendered := make([]any, 0, len(initContainers))
 		for i, c := range initContainers {
@@ -77,13 +110,13 @@ func renderPodTemplate(in podTemplateInput) (map[string]any, error) {
 				return nil, errors.Wrapf(err, "init container %d", i)
 			}
 			rendered = append(rendered, ic)
+			mounts = append(mounts, c.GetVolumeMounts())
 		}
 		spec["initContainers"] = rendered
 	}
 
-	mountSources := append([]*kubernetesv1.WorkloadContainer{in.app}, in.sidecars...)
-	mountSources = append(mountSources, initContainers...)
-	volumes := append(mountVolumes(mountSources...), declaredVolumes...)
+	volumes := append(mountVolumes(mounts...), in.kindVolumes...)
+	volumes = append(volumes, declaredVolumes...)
 	if len(volumes) > 0 {
 		spec["volumes"] = volumes
 	}
@@ -97,8 +130,15 @@ func renderPodTemplate(in podTemplateInput) (map[string]any, error) {
 	spec["restartPolicy"] = in.restartPolicy
 
 	metadata := map[string]any{"labels": podLabels(in.labels, in.pod.GetLabels())}
-	if annotations := in.pod.GetAnnotations(); len(annotations) > 0 {
-		metadata["annotations"] = stringMapAny(annotations)
+	annotations := map[string]any{}
+	for k, v := range in.annotations {
+		annotations[k] = v
+	}
+	for k, v := range in.pod.GetAnnotations() {
+		annotations[k] = v
+	}
+	if len(annotations) > 0 {
+		metadata["annotations"] = annotations
 	}
 	return map[string]any{"metadata": metadata, "spec": spec}, nil
 }

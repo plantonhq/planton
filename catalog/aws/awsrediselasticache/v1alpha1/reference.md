@@ -327,7 +327,7 @@ AZs for multi-AZ deployments. A subnet group is created automatically from
 these subnets. Mutually exclusive with `subnet_group_name`.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.subnetGroupName
 
@@ -346,7 +346,7 @@ VPC security groups to attach to the cluster nodes. Controls network-level
 access to the Redis/Valkey endpoint.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.networkType
 
@@ -410,7 +410,7 @@ this key instead of the AWS-managed key. ForceNew — changing this destroys
 and recreates the cluster.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.authToken
 
@@ -421,7 +421,7 @@ single-shared-credential model. Requires `transit_encryption_enabled` to
 be true. 16–128 printable characters. Mutually exclusive with
 `user_group_ids`; prefer RBAC user groups for new deployments.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.authTokenUpdateStrategy
 
@@ -445,7 +445,7 @@ users with specific command and key permissions
 production authentication model. Mutually exclusive with `auth_token`.
 
 - references: AwsElasticacheUserGroup (`status.outputs.user_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsElasticacheUserGroup, name: <that resource's name>, fieldPath: status.outputs.user_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsElasticacheUserGroup, name: <that resource's name>, fieldPath: status.outputs.user_group_id}}
 
 ### spec.snapshotArns
 
@@ -573,7 +573,7 @@ Destination identifier. For CloudWatch Logs: the log group name.
 For Kinesis Firehose: the delivery stream name.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.logDeliveryConfigurations[].logFormat
 
@@ -600,7 +600,7 @@ SNS topic ARN for cluster event notifications (failover, maintenance,
 configuration changes, etc.).
 
 - references: AwsSnsTopic (`status.outputs.topic_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}}
 
 ### spec.autoMinorVersionUpgrade
 

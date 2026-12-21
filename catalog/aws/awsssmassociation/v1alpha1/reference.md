@@ -111,7 +111,7 @@ Changing it forces replacement.
 
 - references: AwsSsmDocument (`status.outputs.document_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSsmDocument, name: <that resource's name>, fieldPath: status.outputs.document_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSsmDocument, name: <that resource's name>, fieldPath: status.outputs.document_name}}
 
 ### spec.associationName
 
@@ -260,7 +260,7 @@ The destination bucket.
 
 - references: AwsS3Bucket (`status.outputs.bucket_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.outputLocation.s3KeyPrefix
 

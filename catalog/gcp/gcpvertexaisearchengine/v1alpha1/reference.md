@@ -273,7 +273,7 @@ GcpProject reference. If omitted, the provider's default project is
 used.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.location
 
@@ -324,7 +324,7 @@ collection id) puts the engine over the data stores a connector syncs.
 A RECOMMENDATION engine always lives in default_collection. Immutable.
 
 - references: GcpVertexAiSearchDataConnector (`status.outputs.collection_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVertexAiSearchDataConnector, name: <that resource's name>, fieldPath: status.outputs.collection_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVertexAiSearchDataConnector, name: <that resource's name>, fieldPath: status.outputs.collection_id}}
 
 ### spec.dataStoreIds
 
@@ -337,7 +337,7 @@ for a chat engine). A recommendation engine takes at most one. Mutable.
 
 - references: GcpVertexAiSearchDataStore (`status.outputs.data_store_id`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVertexAiSearchDataStore, name: <that resource's name>, fieldPath: status.outputs.data_store_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVertexAiSearchDataStore, name: <that resource's name>, fieldPath: status.outputs.data_store_id}}
 
 ### spec.industryVertical
 
@@ -435,7 +435,7 @@ projects/{project}/locations/{location}/keyRings/{ring}/cryptoKeys/{key}.
 Omit for Google-managed encryption. Mutable.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.knowledgeGraphConfig
 
@@ -548,7 +548,7 @@ Link from one side: the agent's own gen_app_builder_settings stays
 unset. Destroying the engine asks Google to delete the engine alone.
 
 - references: GcpDialogflowCxAgent (`status.outputs.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpDialogflowCxAgent, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpDialogflowCxAgent, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.chatEngineConfig.allowCrossRegion
 
@@ -769,7 +769,7 @@ output already carries the number.
 
 - references: GcpVertexAiSearchDataStore (`status.outputs.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVertexAiSearchDataStore, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVertexAiSearchDataStore, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.controls[].boostAction.filter
 
@@ -859,7 +859,7 @@ action).
 
 - references: GcpVertexAiSearchDataStore (`status.outputs.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVertexAiSearchDataStore, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVertexAiSearchDataStore, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.controls[].filterAction.filter
 
@@ -885,7 +885,7 @@ action).
 
 - references: GcpVertexAiSearchDataStore (`status.outputs.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVertexAiSearchDataStore, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVertexAiSearchDataStore, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.controls[].promoteAction.searchLinkPromotion
 
@@ -1191,7 +1191,7 @@ or a literal full name.
 
 - references: GcpVertexAiSearchDataStore (`status.outputs.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVertexAiSearchDataStore, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVertexAiSearchDataStore, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.widgetConfig.uiSettings.dataStoreUiConfigs[].facetFields
 
@@ -1413,7 +1413,7 @@ projects/{project}/locations/{location}/templates/{template}.
 
 - references: GcpModelArmorTemplate (`status.outputs.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpModelArmorTemplate, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpModelArmorTemplate, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.assistants[].customerPolicy.modelArmorConfig.responseTemplate
 
@@ -1424,7 +1424,7 @@ reference or a literal template name.
 
 - references: GcpModelArmorTemplate (`status.outputs.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpModelArmorTemplate, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpModelArmorTemplate, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.assistants[].customerPolicy.modelArmorConfig.failureMode
 

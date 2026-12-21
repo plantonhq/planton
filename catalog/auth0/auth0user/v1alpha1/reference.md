@@ -149,7 +149,7 @@ https://registry.terraform.io/providers/auth0/auth0/latest/docs/resources/user#c
 
 - references: Auth0Connection (`status.outputs.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: Auth0Connection, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: Auth0Connection, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.email
 
@@ -355,7 +355,7 @@ user with no roles.
 https://registry.terraform.io/providers/auth0/auth0/latest/docs/resources/user_roles
 
 - references: Auth0Role (`status.outputs.id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: Auth0Role, name: <that resource's name>, fieldPath: status.outputs.id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: Auth0Role, name: <that resource's name>, fieldPath: status.outputs.id}}
 
 ### spec.permissions
 
@@ -400,7 +400,7 @@ is never retyped. Example: "https://api.example.com/".
 
 - references: Auth0ResourceServer (`status.outputs.identifier`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: Auth0ResourceServer, name: <that resource's name>, fieldPath: status.outputs.identifier}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: Auth0ResourceServer, name: <that resource's name>, fieldPath: status.outputs.identifier}}
 
 ## Validation Rules
 

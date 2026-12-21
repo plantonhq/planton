@@ -72,7 +72,7 @@ one per member). Fixed at creation.
 
 - references: AzureManagedRedis (`status.outputs.managed_redis_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureManagedRedis, name: <that resource's name>, fieldPath: status.outputs.managed_redis_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureManagedRedis, name: <that resource's name>, fieldPath: status.outputs.managed_redis_id}}
 
 ### spec.linkedManagedRedisIds
 
@@ -87,7 +87,7 @@ keeps its data and becomes independent).
 
 - references: AzureManagedRedis (`status.outputs.managed_redis_id`)
 - rule: {"repeated":{"minItems":"1","maxItems":"4"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureManagedRedis, name: <that resource's name>, fieldPath: status.outputs.managed_redis_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureManagedRedis, name: <that resource's name>, fieldPath: status.outputs.managed_redis_id}}
 
 ## Outputs
 

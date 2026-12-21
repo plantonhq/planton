@@ -3,6 +3,7 @@ load("@rules_go//go:def.bzl", "go_library", "go_test")
 go_library(
     name = "protobufyaml",
     srcs = [
+        "kubernetes_spelling.go",
         "protobuf_yaml.go",
         "yaml_json.go",
     ],
@@ -10,15 +11,26 @@ go_library(
     visibility = ["//visibility:public"],
     deps = [
         "//pkg/fileutil",
+        "//pkg/iac/specprojection",
         "@com_github_pkg_errors//:errors",
         "@in_gopkg_yaml_v3//:yaml_v3",
         "@org_golang_google_protobuf//encoding/protojson",
         "@org_golang_google_protobuf//proto",
+        "@org_golang_google_protobuf//reflect/protoreflect",
     ],
 )
 
 go_test(
     name = "protobufyaml_test",
-    srcs = ["yaml_json_test.go"],
+    srcs = [
+        "kubernetes_spelling_test.go",
+        "yaml_json_test.go",
+    ],
     embed = [":protobufyaml"],
+    deps = [
+        "//catalog/gcp/gcpworkloadidentitypool/v1alpha1",
+        "//catalog/kubernetes/kubernetescertificate/v1alpha1",
+        "//catalog/kubernetes/kubernetesdeployment/v1alpha1",
+        "@org_golang_google_protobuf//types/known/structpb",
+    ],
 )

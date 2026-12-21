@@ -99,7 +99,7 @@ this value.
 - references: GcpGcsBucket (`status.outputs.bucket_id`)
 - rule: a literal bucket must be a bucket name: 3-222 lowercase letters, digits, dots, hyphens, or underscores, starting and ending with a letter or digit (not a gs:// URL)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.role
 
@@ -116,7 +116,7 @@ grant a custom role -- its `name` output is exactly this value.
 - references: GcpIamCustomRole (`status.outputs.name`)
 - rule: a literal role must be roles/<name>, projects/<project>/roles/<id>, or organizations/<org>/roles/<id>
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpIamCustomRole, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpIamCustomRole, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.member
 
@@ -138,7 +138,7 @@ Grants to deleted principals ("deleted:...") are not supported.
 - references: GcpServiceAccount (`status.outputs.member`), GcpLoggingSink (`status.outputs.writer_identity`)
 - rule: a literal member must be <type>:<value> (serviceAccount:, user:, group:, domain:, principal://, principalSet://) or allUsers / allAuthenticatedUsers, and never a deleted: principal
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.member}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.member}}
 
 ### spec.condition
 

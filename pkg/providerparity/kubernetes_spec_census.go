@@ -54,6 +54,10 @@ type KubernetesSpecCensus struct {
 	// field that holds one of the catalog's shared types (shared_types.go)
 	// and account it by delegation.
 	Messages map[string]protoreflect.MessageDescriptor
+	// UnmarkedStrings holds, in JSON paths, every singular string leaf that
+	// lacks the kubernetes_int_or_string marker, so the lane can tell a field
+	// an upstream IntOrString reaches that would refuse a number.
+	UnmarkedStrings map[string]bool
 }
 
 // ProtoPaths returns the census's leaves in proto paths, sorted.
@@ -79,7 +83,7 @@ func (c KubernetesSpecCensus) JSONPath(protoPath string) (string, bool) {
 // read out of the comparison.
 func CollectKubernetesSpecCensus(specMd protoreflect.MessageDescriptor, projection bool) KubernetesSpecCensus {
 	c := KubernetesSpecCensus{Leaves: map[string]string{}, Nodes: map[string]string{specPathRoot: specPathRoot},
-		Messages: map[string]protoreflect.MessageDescriptor{}}
+		Messages: map[string]protoreflect.MessageDescriptor{}, UnmarkedStrings: map[string]bool{}}
 	var envelope manifestprojection.Envelope
 	if projection {
 		envelope = manifestprojection.EnvelopeOf(specMd)
@@ -145,6 +149,9 @@ func (w kubernetesSpecWalk) field(fd protoreflect.FieldDescriptor, protoPrefix, 
 			w.message(md, protoPath, jsonPath, withoutCounterpart)
 		}
 	default:
+		if fd.Kind() == protoreflect.StringKind && !fd.IsList() && !specprojection.IsKubernetesIntOrStringField(fd) {
+			w.census.UnmarkedStrings[jsonPath] = true
+		}
 		w.leaf(protoPath, jsonPath, withoutCounterpart)
 	}
 }

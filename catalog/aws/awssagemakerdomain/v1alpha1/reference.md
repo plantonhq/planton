@@ -675,7 +675,7 @@ ForceNew: changing the VPC forces domain replacement.
 
 - references: AwsVpc (`status.outputs.vpc_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}}
 
 ### spec.subnetIds
 
@@ -688,7 +688,7 @@ ForceNew: changing subnets forces domain replacement.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
 - rule: {"repeated":{"minItems":"1","maxItems":"16"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.kmsKeyId
 
@@ -700,7 +700,7 @@ If omitted, AWS uses the default aws/elasticfilesystem service key.
 ForceNew: changing the KMS key forces domain replacement.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.appNetworkAccessType
 
@@ -779,7 +779,7 @@ sagemaker.amazonaws.com to assume it.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.defaultUserSettings.securityGroupIds
 
@@ -791,7 +791,7 @@ apps and control inbound/outbound traffic at the user level. Maximum 5 security 
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
 - rule: {"repeated":{"maxItems":"5"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.defaultUserSettings.defaultLandingUri
 
@@ -1031,7 +1031,7 @@ assumable_role_arns are IAM roles the JupyterLab app can assume to CONNECT to EM
 clusters -- including clusters in other AWS accounts (cross-account access).
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.defaultUserSettings.jupyterLabAppSettings.emrSettings.executionRoleArns
 
@@ -1041,7 +1041,7 @@ execution_role_arns are IAM runtime roles available for EMR workloads submitted 
 the notebook (the role the EMR job itself runs under).
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.defaultUserSettings.jupyterServerAppSettings
 
@@ -1628,7 +1628,7 @@ execution_role_arn is the IAM role Canvas uses to submit and manage EMR Serverle
 jobs.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.defaultUserSettings.canvasAppSettings.emrServerlessSettings.status
 
@@ -1644,7 +1644,7 @@ generative_ai_bedrock_role_arn is the IAM role Canvas assumes to call Amazon Bed
 for generative-AI features. Setting the role is what enables the capability.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.defaultUserSettings.canvasAppSettings.identityProviderOauthSettings
 
@@ -1728,7 +1728,7 @@ Amazon Forecast under the hood via the given IAM role.
 amazon_forecast_role_arn is the IAM role Canvas assumes to call Amazon Forecast.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.defaultUserSettings.canvasAppSettings.timeSeriesForecastingSettings.status
 
@@ -1761,7 +1761,7 @@ and generated models. Example: "s3://my-canvas-workspace/artifacts/".
 s3_kms_key_id is the KMS key used to encrypt Canvas artifacts in S3.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.defaultUserSettings.sharingSettings
 
@@ -1792,7 +1792,7 @@ s3_kms_key_id is the KMS key used to encrypt shared notebook outputs in S3.
 If omitted, outputs are encrypted with the default S3 bucket encryption.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.defaultUserSettings.sharingSettings.s3OutputPath
 
@@ -1854,7 +1854,7 @@ own configuration).
 
 - references: AwsElasticFileSystem (`status.outputs.file_system_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsElasticFileSystem, name: <that resource's name>, fieldPath: status.outputs.file_system_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsElasticFileSystem, name: <that resource's name>, fieldPath: status.outputs.file_system_id}}
 
 ### spec.defaultUserSettings.customFileSystemConfigs[].efsFileSystemConfig.fileSystemPath
 
@@ -1939,7 +1939,7 @@ shared spaces. Like the user-level role, it must trust sagemaker.amazonaws.com.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.defaultSpaceSettings.securityGroupIds
 
@@ -1950,7 +1950,7 @@ shared spaces. Maximum 5 security groups.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
 - rule: {"repeated":{"maxItems":"5"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.defaultSpaceSettings.jupyterLabAppSettings
 
@@ -2156,7 +2156,7 @@ assumable_role_arns are IAM roles the JupyterLab app can assume to CONNECT to EM
 clusters -- including clusters in other AWS accounts (cross-account access).
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.defaultSpaceSettings.jupyterLabAppSettings.emrSettings.executionRoleArns
 
@@ -2166,7 +2166,7 @@ execution_role_arns are IAM runtime roles available for EMR workloads submitted 
 the notebook (the role the EMR job itself runs under).
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.defaultSpaceSettings.jupyterServerAppSettings
 
@@ -2409,7 +2409,7 @@ own configuration).
 
 - references: AwsElasticFileSystem (`status.outputs.file_system_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsElasticFileSystem, name: <that resource's name>, fieldPath: status.outputs.file_system_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsElasticFileSystem, name: <that resource's name>, fieldPath: status.outputs.file_system_id}}
 
 ### spec.defaultSpaceSettings.customFileSystemConfigs[].efsFileSystemConfig.fileSystemPath
 
@@ -2454,7 +2454,7 @@ ForceNew: changing these forces domain replacement.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
 - rule: {"repeated":{"maxItems":"3"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.dockerSettings
 
@@ -2517,7 +2517,7 @@ per-user execution role.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.rStudioServerProDomainSettings.rStudioConnectUrl
 
@@ -2667,7 +2667,7 @@ sagemaker.amazonaws.com to assume it.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.userProfiles[].userSettings.securityGroupIds
 
@@ -2679,7 +2679,7 @@ apps and control inbound/outbound traffic at the user level. Maximum 5 security 
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
 - rule: {"repeated":{"maxItems":"5"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.userProfiles[].userSettings.defaultLandingUri
 
@@ -2919,7 +2919,7 @@ assumable_role_arns are IAM roles the JupyterLab app can assume to CONNECT to EM
 clusters -- including clusters in other AWS accounts (cross-account access).
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.userProfiles[].userSettings.jupyterLabAppSettings.emrSettings.executionRoleArns
 
@@ -2929,7 +2929,7 @@ execution_role_arns are IAM runtime roles available for EMR workloads submitted 
 the notebook (the role the EMR job itself runs under).
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.userProfiles[].userSettings.jupyterServerAppSettings
 
@@ -3516,7 +3516,7 @@ execution_role_arn is the IAM role Canvas uses to submit and manage EMR Serverle
 jobs.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.userProfiles[].userSettings.canvasAppSettings.emrServerlessSettings.status
 
@@ -3532,7 +3532,7 @@ generative_ai_bedrock_role_arn is the IAM role Canvas assumes to call Amazon Bed
 for generative-AI features. Setting the role is what enables the capability.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.userProfiles[].userSettings.canvasAppSettings.identityProviderOauthSettings
 
@@ -3616,7 +3616,7 @@ Amazon Forecast under the hood via the given IAM role.
 amazon_forecast_role_arn is the IAM role Canvas assumes to call Amazon Forecast.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.userProfiles[].userSettings.canvasAppSettings.timeSeriesForecastingSettings.status
 
@@ -3649,7 +3649,7 @@ and generated models. Example: "s3://my-canvas-workspace/artifacts/".
 s3_kms_key_id is the KMS key used to encrypt Canvas artifacts in S3.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.userProfiles[].userSettings.sharingSettings
 
@@ -3680,7 +3680,7 @@ s3_kms_key_id is the KMS key used to encrypt shared notebook outputs in S3.
 If omitted, outputs are encrypted with the default S3 bucket encryption.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.userProfiles[].userSettings.sharingSettings.s3OutputPath
 
@@ -3742,7 +3742,7 @@ own configuration).
 
 - references: AwsElasticFileSystem (`status.outputs.file_system_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsElasticFileSystem, name: <that resource's name>, fieldPath: status.outputs.file_system_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsElasticFileSystem, name: <that resource's name>, fieldPath: status.outputs.file_system_id}}
 
 ### spec.userProfiles[].userSettings.customFileSystemConfigs[].efsFileSystemConfig.fileSystemPath
 
@@ -4279,7 +4279,7 @@ AwsSagemakerDomainEfsFileSystemConfig.file_system_id already carries.
 
 - references: AwsElasticFileSystem (`status.outputs.file_system_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsElasticFileSystem, name: <that resource's name>, fieldPath: status.outputs.file_system_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsElasticFileSystem, name: <that resource's name>, fieldPath: status.outputs.file_system_id}}
 
 ### spec.spaces[].spaceSettings.spaceStorageSettings
 

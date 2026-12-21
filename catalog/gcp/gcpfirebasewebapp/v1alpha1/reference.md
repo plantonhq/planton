@@ -121,7 +121,7 @@ project on diagrams. If omitted, the provider's default project is
 used. Immutable.
 
 - references: GcpFirebaseProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpFirebaseProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpFirebaseProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.displayName
 
@@ -149,7 +149,7 @@ unrestricted one; the api_key_id and api_key outputs report which.
 Updatable.
 
 - references: GcpApiKey (`status.outputs.uid`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpApiKey, name: <that resource's name>, fieldPath: status.outputs.uid}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpApiKey, name: <that resource's name>, fieldPath: status.outputs.uid}}
 
 ### spec.appCheck
 

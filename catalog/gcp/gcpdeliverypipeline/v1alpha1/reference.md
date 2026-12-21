@@ -297,7 +297,7 @@ stages' targets and the automations live in the same project.
 Immutable.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.location
 
@@ -372,7 +372,7 @@ project and region, so a referenced target must live there too.
 
 - references: GcpDeployTarget (`status.outputs.target_id`)
 - rule: target_id is the target's bare ID (the last segment of its name), not a full resource name
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpDeployTarget, name: <that resource's name>, fieldPath: status.outputs.target_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpDeployTarget, name: <that resource's name>, fieldPath: status.outputs.target_id}}
 
 ### spec.serialPipeline.stages[].profiles
 
@@ -606,7 +606,7 @@ literals. Required.
 
 - references: GcpMonitoringAlertPolicy (`status.outputs.policy_name`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpMonitoringAlertPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpMonitoringAlertPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_name}}
 
 ### spec.serialPipeline.stages[].strategy.standard.analysis.googleCloud.alertPolicyChecks[].labels
 
@@ -834,7 +834,7 @@ literals. Required.
 
 - references: GcpMonitoringAlertPolicy (`status.outputs.policy_name`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpMonitoringAlertPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpMonitoringAlertPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_name}}
 
 ### spec.serialPipeline.stages[].strategy.canary.canaryDeployment.analysis.googleCloud.alertPolicyChecks[].labels
 
@@ -1068,7 +1068,7 @@ literals. Required.
 
 - references: GcpMonitoringAlertPolicy (`status.outputs.policy_name`)
 - rule: {"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpMonitoringAlertPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpMonitoringAlertPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_name}}
 
 ### spec.serialPipeline.stages[].strategy.canary.customCanaryDeployment.phaseConfigs[].analysis.googleCloud.alertPolicyChecks[].labels
 
@@ -1387,7 +1387,7 @@ service accounts. Required.
 
 - references: GcpServiceAccount (`status.outputs.email`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.automations[].selector
 
@@ -1415,7 +1415,7 @@ region.
 
 - references: GcpDeployTarget (`status.outputs.target_id`)
 - rule: id is a target's bare ID or "*", not a full resource name
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpDeployTarget, name: <that resource's name>, fieldPath: status.outputs.target_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpDeployTarget, name: <that resource's name>, fieldPath: status.outputs.target_id}}
 
 ### spec.automations[].selector.targets[].labels
 
@@ -1499,7 +1499,7 @@ the next stage.
 
 - references: GcpDeployTarget (`status.outputs.target_id`)
 - rule: destination_target_id is a target's bare ID or "@next", not a full resource name
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpDeployTarget, name: <that resource's name>, fieldPath: status.outputs.target_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpDeployTarget, name: <that resource's name>, fieldPath: status.outputs.target_id}}
 
 ### spec.automations[].rules[].promoteReleaseRule.destinationPhase
 
@@ -1642,7 +1642,7 @@ reference or a literal), or "@next". Empty means the next stage.
 
 - references: GcpDeployTarget (`status.outputs.target_id`)
 - rule: destination_target_id is a target's bare ID or "@next", not a full resource name
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpDeployTarget, name: <that resource's name>, fieldPath: status.outputs.target_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpDeployTarget, name: <that resource's name>, fieldPath: status.outputs.target_id}}
 
 ### spec.automations[].rules[].timedPromoteReleaseRule.destinationPhase
 

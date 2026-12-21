@@ -152,7 +152,7 @@ Fixed at creation.
 
 - references: AzureMachineLearningOnlineEndpoint (`status.outputs.online_endpoint_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureMachineLearningOnlineEndpoint, name: <that resource's name>, fieldPath: status.outputs.online_endpoint_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureMachineLearningOnlineEndpoint, name: <that resource's name>, fieldPath: status.outputs.online_endpoint_id}}
 
 ### spec.name
 

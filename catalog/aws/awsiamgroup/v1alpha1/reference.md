@@ -100,7 +100,7 @@ user_name output or pass literal user names. The users must
 already exist - IAM rejects unknown names.
 
 - references: AwsIamUser (`status.outputs.user_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamUser, name: <that resource's name>, fieldPath: status.outputs.user_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamUser, name: <that resource's name>, fieldPath: status.outputs.user_name}}
 
 ### spec.managedPolicyArns
 
@@ -117,7 +117,7 @@ policies for anything reusable; use inline_policies for
 permissions unique to this one group.
 
 - references: AwsIamPolicy (`status.outputs.policy_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_arn}}
 
 ### spec.inlinePolicies
 

@@ -1,18 +1,18 @@
 package protobufyaml
 
 import (
+	"os"
+	"regexp"
+	"strings"
+
 	"github.com/pkg/errors"
 	"github.com/plantonhq/planton/pkg/fileutil"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
-	"os"
-	"regexp"
-	"strings"
 )
 
-// Load reads the contents of the input file and load it into an object
-// the bytes from the input files are first converted to json
-// the converted json is then converted into the protobuf message using protojson package.
+// Load reads a YAML file into obj: the YAML becomes JSON, Kubernetes'
+// spellings become the message's own shapes, and protojson loads the result.
 func Load(inputFile string, obj proto.Message) error {
 	isExists, err := fileutil.IsExists(inputFile)
 	if err != nil {
@@ -25,20 +25,18 @@ func Load(inputFile string, obj proto.Message) error {
 	if err != nil {
 		return errors.Wrap(err, "failed to read input file")
 	}
-	jsonBytes, err := YAMLToJSON(inputFileBytes)
-	if err != nil {
-		return errors.Wrap(err, "failed to load yaml to json")
-	}
-	if err := protojson.Unmarshal(jsonBytes, obj); err != nil {
-		return errors.New(TrimProtoPrefix(err.Error()))
-	}
-	return nil
+	return LoadYamlBytes(inputFileBytes, obj)
 }
 
+// LoadYamlBytes loads in-memory YAML into obj the same way Load loads a file.
 func LoadYamlBytes(yamlBytes []byte, obj proto.Message) error {
 	jsonBytes, err := YAMLToJSON(yamlBytes)
 	if err != nil {
 		return errors.Wrap(err, "failed to load yaml to json")
+	}
+	jsonBytes, err = NormalizeKubernetesSpelling(jsonBytes, obj.ProtoReflect().Descriptor())
+	if err != nil {
+		return errors.Wrap(err, "failed to accept kubernetes spelling")
 	}
 	if err := protojson.Unmarshal(jsonBytes, obj); err != nil {
 		return errors.New(TrimProtoPrefix(err.Error()))

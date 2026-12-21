@@ -391,7 +391,7 @@ endpoints callers invoke it through (they also generate the
 Route 53 aliases).
 
 - references: AwsVpcEndpoint (`status.outputs.vpc_endpoint_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsVpcEndpoint, name: <that resource's name>, fieldPath: status.outputs.vpc_endpoint_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsVpcEndpoint, name: <that resource's name>, fieldPath: status.outputs.vpc_endpoint_id}}
 
 ### spec.endpointAccessMode
 
@@ -556,7 +556,7 @@ HTTP_PROXY it is the endpoint URL (with a VPC link, the private
 resource's URL). MOCK integrations take no target.
 
 - references: AwsLambda (`status.outputs.invoke_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.invoke_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.invoke_arn}}
 
 ### spec.routes[].integration.httpMethod
 
@@ -577,7 +577,7 @@ service integrations; for Lambda, the alternative is a resource
 policy on the function allowing apigateway.amazonaws.com.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.routes[].integration.connectionType
 
@@ -597,7 +597,7 @@ The VPC link to route through. Required when connection_type is
 "VPC_LINK"; must be omitted otherwise.
 
 - references: AwsRestApiVpcLink (`status.outputs.vpc_link_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsRestApiVpcLink, name: <that resource's name>, fieldPath: status.outputs.vpc_link_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsRestApiVpcLink, name: <that resource's name>, fieldPath: status.outputs.vpc_link_id}}
 
 ### spec.routes[].integration.passthroughBehavior
 
@@ -901,7 +901,7 @@ authorizers. This is the function's API Gateway INVOKE ARN
 carries exactly this form.
 
 - references: AwsLambda (`status.outputs.invoke_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.invoke_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsLambda, name: <that resource's name>, fieldPath: status.outputs.invoke_arn}}
 
 ### spec.authorizers[].credentialsArn
 
@@ -912,7 +912,7 @@ Omitted = the Lambda's resource policy must allow
 apigateway.amazonaws.com instead.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.authorizers[].providerArns
 
@@ -928,7 +928,7 @@ identity providers live in, and the API stands outside with a line in
 Cognito action already carry.
 
 - references: AwsCognitoUserPool (`status.outputs.user_pool_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCognitoUserPool, name: <that resource's name>, fieldPath: status.outputs.user_pool_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCognitoUserPool, name: <that resource's name>, fieldPath: status.outputs.user_pool_arn}}
 
 ### spec.authorizers[].identitySource
 
@@ -1107,7 +1107,7 @@ CloudWatch Log Group ARN for access log delivery.
 
 - references: AwsCloudwatchLogGroup (`status.outputs.log_group_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_arn}}
 
 ### spec.stage.accessLog.format
 

@@ -77,7 +77,7 @@ ARM ID.
 **ForceNew**: changing this destroys and recreates the association.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.name
 
@@ -101,7 +101,7 @@ output. Set exactly one of data_collection_rule_id and
 data_collection_endpoint_id.
 
 - references: AzureMonitorDataCollectionRule (`status.outputs.data_collection_rule_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureMonitorDataCollectionRule, name: <that resource's name>, fieldPath: status.outputs.data_collection_rule_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureMonitorDataCollectionRule, name: <that resource's name>, fieldPath: status.outputs.data_collection_rule_id}}
 
 ### spec.dataCollectionEndpointId
 
@@ -114,7 +114,7 @@ Provide the literal ARM ID of an endpoint managed outside this
 catalog. Set exactly one of data_collection_rule_id and
 data_collection_endpoint_id.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.description
 

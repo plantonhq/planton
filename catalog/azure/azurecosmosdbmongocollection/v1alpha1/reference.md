@@ -78,7 +78,7 @@ Fixed at creation.
 
 - references: AzureCosmosdbMongoDatabase (`status.outputs.mongo_database_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureCosmosdbMongoDatabase, name: <that resource's name>, fieldPath: status.outputs.mongo_database_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureCosmosdbMongoDatabase, name: <that resource's name>, fieldPath: status.outputs.mongo_database_id}}
 
 ### spec.collectionName
 

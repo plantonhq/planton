@@ -162,7 +162,7 @@ or references to DigitalOceanDroplet resources. Valid only with
 droplet metrics.
 
 - references: DigitalOceanDroplet (`status.outputs.droplet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanDroplet, name: <that resource's name>, fieldPath: status.outputs.droplet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanDroplet, name: <that resource's name>, fieldPath: status.outputs.droplet_id}}
 
 ### spec.loadBalancerIds
 
@@ -173,7 +173,7 @@ references to DigitalOceanLoadBalancer resources. Valid only with
 load-balancer metrics.
 
 - references: DigitalOceanLoadBalancer (`status.outputs.load_balancer_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanLoadBalancer, name: <that resource's name>, fieldPath: status.outputs.load_balancer_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanLoadBalancer, name: <that resource's name>, fieldPath: status.outputs.load_balancer_id}}
 
 ### spec.databaseClusterIds
 
@@ -188,7 +188,7 @@ never lives in one. On a diagram the alert stays with the watching
 layer, with a line to each cluster it watches.
 
 - references: DigitalOceanDatabaseCluster (`status.outputs.cluster_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanDatabaseCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanDatabaseCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}}
 
 ### spec.tags
 

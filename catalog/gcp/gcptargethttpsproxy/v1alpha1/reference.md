@@ -116,7 +116,7 @@ If omitted, the provider's default project is used.
 Immutable: changing it destroys and recreates the proxy.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.proxyName
 
@@ -169,7 +169,7 @@ repointing a live frontend at a new routing table causes no downtime.
 
 - references: GcpUrlMap (`status.outputs.self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpUrlMap, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpUrlMap, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.sslCertificates
 
@@ -195,7 +195,7 @@ old one.
 
 - references: GcpManagedSslCertificate (`status.outputs.self_link`), GcpSslCertificate (`status.outputs.self_link`)
 - rule: {"repeated":{"maxItems":"15"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpManagedSslCertificate, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpManagedSslCertificate, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.certificateManagerCertificates
 
@@ -212,7 +212,7 @@ projects/{project}/locations/{location}/certificates/{name} (a
 exclusive with ssl_certificates and certificate_map. Mutable.
 
 - references: GcpCertManagerCert (`status.outputs.certificate_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.certificate_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.certificate_name}}
 
 ### spec.certificateMap
 
@@ -245,7 +245,7 @@ one to enforce modern TLS for compliance. Mutable: GCP swaps it in place
 (setSslPolicy).
 
 - references: GcpSslPolicy (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSslPolicy, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSslPolicy, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.serverTlsPolicy
 

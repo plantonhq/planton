@@ -119,7 +119,7 @@ name output.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.name
 
@@ -372,7 +372,7 @@ AzureDiskEncryptionSet's output. Conflicts with
 secure_vm_disk_encryption_set_id.
 
 - references: AzureDiskEncryptionSet (`status.outputs.disk_encryption_set_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDiskEncryptionSet, name: <that resource's name>, fieldPath: status.outputs.disk_encryption_set_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDiskEncryptionSet, name: <that resource's name>, fieldPath: status.outputs.disk_encryption_set_id}}
 
 ### spec.secureVmDiskEncryptionSetId
 
@@ -385,7 +385,7 @@ AzureDiskEncryptionSet's output. Conflicts with
 disk_encryption_set_id. Fixed at creation.
 
 - references: AzureDiskEncryptionSet (`status.outputs.disk_encryption_set_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDiskEncryptionSet, name: <that resource's name>, fieldPath: status.outputs.disk_encryption_set_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDiskEncryptionSet, name: <that resource's name>, fieldPath: status.outputs.disk_encryption_set_id}}
 
 ### spec.securityType
 

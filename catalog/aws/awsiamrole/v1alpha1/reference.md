@@ -170,7 +170,7 @@ provider_arn output or pass a literal provider ARN
 
 - references: AwsIamOidcProvider (`status.outputs.provider_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamOidcProvider, name: <that resource's name>, fieldPath: status.outputs.provider_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamOidcProvider, name: <that resource's name>, fieldPath: status.outputs.provider_arn}}
 
 ### spec.oidcTrust.providerUrl
 
@@ -184,7 +184,7 @@ never drift apart.
 
 - references: AwsIamOidcProvider (`status.outputs.provider_url`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamOidcProvider, name: <that resource's name>, fieldPath: status.outputs.provider_url}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamOidcProvider, name: <that resource's name>, fieldPath: status.outputs.provider_url}}
 
 ### spec.oidcTrust.subjects
 
@@ -230,7 +230,7 @@ without touching the role. Permissions unique to this role belong in
 inline_policies instead.
 
 - references: AwsIamPolicy (`status.outputs.policy_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_arn}}
 
 ### spec.inlinePolicies
 
@@ -269,7 +269,7 @@ ARN. Setting or changing the boundary is in-place; clearing it removes
 the ceiling.
 
 - references: AwsIamPolicy (`status.outputs.policy_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamPolicy, name: <that resource's name>, fieldPath: status.outputs.policy_arn}}
 
 ### spec.forceDetachPolicies
 

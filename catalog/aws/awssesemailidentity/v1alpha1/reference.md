@@ -92,7 +92,7 @@ configuration_set_name output or pass a literal set name. Can be
 attached, swapped, or removed in place.
 
 - references: AwsSesConfigurationSet (`status.outputs.configuration_set_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSesConfigurationSet, name: <that resource's name>, fieldPath: status.outputs.configuration_set_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSesConfigurationSet, name: <that resource's name>, fieldPath: status.outputs.configuration_set_name}}
 
 ### spec.dkimSigning
 

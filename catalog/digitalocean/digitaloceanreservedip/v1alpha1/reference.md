@@ -120,7 +120,7 @@ reserved but unassigned (which is exactly the state that BILLS for
 IPv4 -- see the message comment).
 
 - references: DigitalOceanDroplet (`status.outputs.droplet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanDroplet, name: <that resource's name>, fieldPath: status.outputs.droplet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanDroplet, name: <that resource's name>, fieldPath: status.outputs.droplet_id}}
 
 ## Outputs
 

@@ -104,7 +104,7 @@ literal vpc-... id.
 
 - references: AwsVpc (`status.outputs.vpc_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}}
 
 ### spec.request.peerVpcId
 
@@ -116,7 +116,7 @@ vpc-... id (with peer_owner_id).
 
 - references: AwsVpc (`status.outputs.vpc_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}}
 
 ### spec.request.peerOwnerId
 
@@ -183,7 +183,7 @@ shared by the requesting account.
 
 - references: AwsVpcPeering (`status.outputs.peering_connection_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsVpcPeering, name: <that resource's name>, fieldPath: status.outputs.peering_connection_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsVpcPeering, name: <that resource's name>, fieldPath: status.outputs.peering_connection_id}}
 
 ### spec.accept.autoAccept
 

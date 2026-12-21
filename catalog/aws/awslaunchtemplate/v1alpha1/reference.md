@@ -641,7 +641,7 @@ AwsIamInstanceProfile's instance_profile_arn output or pass a literal
 profile ARN.
 
 - references: AwsIamInstanceProfile (`status.outputs.instance_profile_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamInstanceProfile, name: <that resource's name>, fieldPath: status.outputs.instance_profile_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamInstanceProfile, name: <that resource's name>, fieldPath: status.outputs.instance_profile_arn}}
 
 ### spec.securityGroupIds
 
@@ -653,7 +653,7 @@ network_interfaces -- when the template declares explicit interfaces,
 attach security groups on the interface instead.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.ebsOptimized
 
@@ -759,7 +759,7 @@ managed aws/ebs key; a customer-managed key adds revocation and
 cross-account control.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.blockDeviceMappings[].ebs.snapshotId
 
@@ -866,7 +866,7 @@ output or pass a literal subnet ID. Setting it pins every launch to
 this subnet; auto-scaling templates normally leave it unset.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.networkInterfaces[].securityGroupIds
 
@@ -876,7 +876,7 @@ Security groups on this interface. Reference AwsSecurityGroup
 security_group_id outputs or pass literal group IDs.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.networkInterfaces[].privateIpAddress
 
@@ -1444,7 +1444,7 @@ AwsSubnet's subnet_id output or pass a literal subnet ID -- e.g. a
 dedicated storage or replication subnet.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.secondaryInterfaces[].privateIpAddressCount
 

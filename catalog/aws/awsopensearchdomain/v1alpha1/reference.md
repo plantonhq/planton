@@ -434,7 +434,7 @@ Customer-managed KMS key ARN or ID for at-rest encryption. ForceNew — the
 KMS key cannot be changed after domain creation.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.nodeToNodeEncryptionEnabled
 
@@ -464,7 +464,7 @@ Subnet IDs where OpenSearch deploys ENIs. For zone-aware domains, provide
 subnets in 2 or 3 AZs matching the cluster's availability_zone_count.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.vpcOptions.securityGroupIds
 
@@ -474,7 +474,7 @@ Security group IDs controlling inbound/outbound traffic to the domain.
 Must allow HTTPS (port 443) from clients that need to access OpenSearch.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.domainEndpointOptions
 
@@ -529,7 +529,7 @@ covering the custom_endpoint FQDN.
 Only used when `custom_endpoint_enabled` is true.
 
 - references: AwsCertManagerCert (`status.outputs.cert_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.cert_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCertManagerCert, name: <that resource's name>, fieldPath: status.outputs.cert_arn}}
 
 ### spec.advancedSecurityOptions
 
@@ -579,7 +579,7 @@ has full access to the cluster, indices, and OpenSearch Dashboards.
 Mutually exclusive with master_user_name/master_user_password.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.advancedSecurityOptions.masterUserName
 
@@ -596,7 +596,7 @@ Password for the internal user database master user. Must be at least 8
 characters with uppercase, lowercase, digit, and special character.
 Mutually exclusive with master_user_arn.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.advancedSecurityOptions.jwtOptions
 
@@ -674,7 +674,7 @@ Whether Cognito authentication for Dashboards is active.
 The Cognito user pool users sign in through.
 
 - references: AwsCognitoUserPool (`status.outputs.user_pool_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCognitoUserPool, name: <that resource's name>, fieldPath: status.outputs.user_pool_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCognitoUserPool, name: <that resource's name>, fieldPath: status.outputs.user_pool_id}}
 
 ### spec.cognitoOptions.identityPoolId
 
@@ -692,7 +692,7 @@ IAM role that allows OpenSearch Service to configure the user and identity
 pools (typically carrying the AmazonOpenSearchServiceCognitoAccess policy).
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.logPublishingOptions
 
@@ -725,7 +725,7 @@ CloudWatch Logs log group ARN where logs are published.
 
 - references: AwsCloudwatchLogGroup (`status.outputs.log_group_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_arn}}
 
 ### spec.logPublishingOptions[].enabled
 

@@ -142,7 +142,7 @@ changes). When the list is left empty entirely, membership is not
 managed and out-of-band assignments are left untouched.
 
 - references: DigitalOceanDroplet (`status.outputs.urn`), DigitalOceanLoadBalancer (`status.outputs.urn`), DigitalOceanKubernetesCluster (`status.outputs.urn`), DigitalOceanVolume (`status.outputs.urn`), DigitalOceanBucket (`status.outputs.urn`), DigitalOceanDnsZone (`status.outputs.urn`), DigitalOceanVpc (`status.outputs.urn`), DigitalOceanReservedIp (`status.outputs.urn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ## Outputs
 

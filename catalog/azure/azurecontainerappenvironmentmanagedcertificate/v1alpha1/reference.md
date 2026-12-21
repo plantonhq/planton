@@ -88,7 +88,7 @@ output. Changing it replaces the certificate.
 
 - references: AzureContainerAppEnvironment (`status.outputs.environment_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureContainerAppEnvironment, name: <that resource's name>, fieldPath: status.outputs.environment_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureContainerAppEnvironment, name: <that resource's name>, fieldPath: status.outputs.environment_id}}
 
 ### spec.subjectName
 

@@ -164,7 +164,7 @@ region's default VPC (the resulting UUID is exported as the vpc_uuid
 output either way). Cannot be changed after creation.
 
 - references: DigitalOceanVpc (`status.outputs.vpc_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}}
 
 ### spec.enableIpv6
 
@@ -197,7 +197,7 @@ Block storage volumes to attach, referencing DigitalOceanVolume
 resources in the same region. Attachment changes update in place.
 
 - references: DigitalOceanVolume (`status.outputs.volume_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanVolume, name: <that resource's name>, fieldPath: status.outputs.volume_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanVolume, name: <that resource's name>, fieldPath: status.outputs.volume_id}}
 
 ### spec.tags
 
@@ -246,7 +246,7 @@ droplet deliberately.
 
 - references: DigitalOceanSshKey (`status.outputs.ssh_key_id`)
 - rule: each SSH key may be listed once -- DigitalOcean rejects a duplicate key on create
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanSshKey, name: <that resource's name>, fieldPath: status.outputs.ssh_key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanSshKey, name: <that resource's name>, fieldPath: status.outputs.ssh_key_id}}
 
 ### spec.backupPolicy
 

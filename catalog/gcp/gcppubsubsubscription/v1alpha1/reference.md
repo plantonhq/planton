@@ -127,7 +127,7 @@ Can be a literal project ID or a reference to a GcpProject resource.
 If omitted, the provider's default project is used.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.subscriptionName
 
@@ -153,7 +153,7 @@ Immutable after creation.
 
 - references: GcpPubSubTopic (`status.outputs.topic_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpPubSubTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpPubSubTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}}
 
 ### spec.ackDeadlineSeconds
 
@@ -239,7 +239,7 @@ The topic to which dead-letter messages are published.
 Format: projects/{project}/topics/{topic}
 
 - references: GcpPubSubTopic (`status.outputs.topic_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpPubSubTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpPubSubTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}}
 
 ### spec.deadLetterPolicy.maxDeliveryAttempts
 
@@ -296,7 +296,7 @@ unless the service allows unauthenticated invocations.
 
 - references: GcpCloudRun (`status.outputs.url`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpCloudRun, name: <that resource's name>, fieldPath: status.outputs.url}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudRun, name: <that resource's name>, fieldPath: status.outputs.url}}
 
 ### spec.pushConfig.attributes
 
@@ -321,7 +321,7 @@ The caller must have iam.serviceAccounts.actAs permission on this account.
 
 - references: GcpServiceAccount (`status.outputs.email`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.pushConfig.oidcToken.audience
 
@@ -368,7 +368,7 @@ qualified_name output is exactly this dotted form).
 
 - references: GcpBigQueryTable (`status.outputs.qualified_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpBigQueryTable, name: <that resource's name>, fieldPath: status.outputs.qualified_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpBigQueryTable, name: <that resource's name>, fieldPath: status.outputs.qualified_name}}
 
 ### spec.bigqueryConfig.useTopicSchema
 
@@ -408,7 +408,7 @@ email or a reference to a GcpServiceAccount resource. Defaults to the
 Pub/Sub service agent if not specified.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.cloudStorageConfig
 
@@ -427,7 +427,7 @@ The bucket must already exist.
 
 - references: GcpGcsBucket (`status.outputs.bucket_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.cloudStorageConfig.filenamePrefix
 
@@ -504,7 +504,7 @@ email or a reference to a GcpServiceAccount resource. Defaults to the
 Pub/Sub service agent if not specified.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.labels
 
@@ -578,7 +578,7 @@ for a publisher model — or a reference to a GcpVertexAiEndpoint resource
 
 - references: GcpVertexAiEndpoint (`status.outputs.endpoint_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVertexAiEndpoint, name: <that resource's name>, fieldPath: status.outputs.endpoint_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVertexAiEndpoint, name: <that resource's name>, fieldPath: status.outputs.endpoint_id}}
 
 ### spec.messageTransforms[].aiInference.serviceAccountEmail
 
@@ -590,7 +590,7 @@ Accepts a literal email or a reference to a GcpServiceAccount resource.
 Defaults to the Pub/Sub service agent if not specified.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.messageTransforms[].aiInference.unstructuredInference
 

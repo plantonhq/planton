@@ -128,7 +128,7 @@ alias ARN. Also accepts a reference to an AwsKmsKey resource.
 Encryption can be enabled or disabled after stream creation (not ForceNew).
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.maxRecordSizeInKib
 

@@ -9,7 +9,9 @@
 // well-known types pass through verbatim, manifest-only fields never leave
 // the manifest, and the three Kubernetes shape markers write an IntOrString as
 // a number or a name, a list-valued map's wrapper values as bare lists and a
-// map-valued map's wrapper values as bare maps.
+// map-valued map's wrapper values as bare maps. The IntOrString marker also
+// says what a value is, in any Kubernetes kind: the manifest loaders
+// (pkg/protobufyaml) read it to take a number where Kubernetes takes one.
 //
 // Two key styles exist (KeyStyle). Provider-abstraction Terraform modules read
 // snake_case variables. Kubernetes-manifest-projection kinds read the custom

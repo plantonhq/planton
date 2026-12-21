@@ -198,7 +198,7 @@ reference to a GcpProject or the project ID as a literal. Must be the
 gateway's project. Empty means the provider's default project.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.gateway
 
@@ -210,7 +210,7 @@ link as a literal. Immutable.
 
 - references: GcpHaVpnGateway (`status.outputs.gateway_self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpHaVpnGateway, name: <that resource's name>, fieldPath: status.outputs.gateway_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpHaVpnGateway, name: <that resource's name>, fieldPath: status.outputs.gateway_self_link}}
 
 ### spec.router
 
@@ -223,7 +223,7 @@ network. Immutable.
 
 - references: GcpHaVpnGateway (`status.outputs.router_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpHaVpnGateway, name: <that resource's name>, fieldPath: status.outputs.router_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpHaVpnGateway, name: <that resource's name>, fieldPath: status.outputs.router_name}}
 
 ### spec.region
 
@@ -235,7 +235,7 @@ connection can never name a region its gateway is not in. Immutable.
 
 - references: GcpHaVpnGateway (`status.outputs.region`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpHaVpnGateway, name: <that resource's name>, fieldPath: status.outputs.region}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpHaVpnGateway, name: <that resource's name>, fieldPath: status.outputs.region}}
 
 ### spec.peer
 
@@ -354,7 +354,7 @@ other VPC declares its own GcpHaVpnConnection pointing back at this
 side's gateway; the two together form the link.
 
 - references: GcpHaVpnGateway (`status.outputs.gateway_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpHaVpnGateway, name: <that resource's name>, fieldPath: status.outputs.gateway_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpHaVpnGateway, name: <that resource's name>, fieldPath: status.outputs.gateway_self_link}}
 
 ### spec.tunnels
 
@@ -822,7 +822,7 @@ Google accepts 1-63 printable characters. Immutable: a change
 recreates every tunnel that uses it.
 
 - references: GcpHaVpnConnection (`status.outputs.shared_secret`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpHaVpnConnection, name: <that resource's name>, fieldPath: status.outputs.shared_secret}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpHaVpnConnection, name: <that resource's name>, fieldPath: status.outputs.shared_secret}}
 
 ### spec.md5AuthenticationKey
 
@@ -846,7 +846,7 @@ Google accepts up to 80 printable ASCII characters. Mutable: a change
 re-keys every session that uses it.
 
 - references: GcpHaVpnConnection (`status.outputs.md5_authentication_key`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpHaVpnConnection, name: <that resource's name>, fieldPath: status.outputs.md5_authentication_key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpHaVpnConnection, name: <that resource's name>, fieldPath: status.outputs.md5_authentication_key}}
 
 ### spec.resourceManagerTags
 

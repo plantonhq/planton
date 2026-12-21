@@ -102,7 +102,7 @@ for validating clients need no key. Provide a managed-secret reference;
 the platform resolves it just-in-time at deploy and never stores it in
 plaintext. The API never returns the key.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ## Outputs
 

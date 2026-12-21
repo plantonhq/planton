@@ -84,7 +84,7 @@ Accepts a direct pool ID or a reference to an AwsCognitoUserPool resource.
 
 - references: AwsCognitoUserPool (`status.outputs.user_pool_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCognitoUserPool, name: <that resource's name>, fieldPath: status.outputs.user_pool_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCognitoUserPool, name: <that resource's name>, fieldPath: status.outputs.user_pool_id}}
 
 ### spec.identifier
 

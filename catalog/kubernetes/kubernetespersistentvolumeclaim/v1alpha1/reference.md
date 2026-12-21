@@ -100,7 +100,7 @@ reference to a KubernetesNamespace resource. When omitted, the claim
 lands in the cluster's `default` namespace.
 
 - references: KubernetesNamespace (`spec.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.name
 
@@ -173,7 +173,7 @@ provisioning entirely (bind only to pre-provisioned volumes), set
 omitted one mean different things to Kubernetes.
 
 - references: KubernetesStorageClass (`status.outputs.storage_class_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}}
 
 ### spec.disableDynamicProvisioning
 
@@ -337,6 +337,7 @@ Fields on other kinds that can point at this resource:
 | KubernetesCronJob | `spec.jobTemplate.pod.volumes[].persistentVolumeClaim.claimName` | `status.outputs.pvc_name` |
 | KubernetesDaemonSet | `spec.pod.volumes[].persistentVolumeClaim.claimName` | `status.outputs.pvc_name` |
 | KubernetesDeployment | `spec.pod.volumes[].persistentVolumeClaim.claimName` | `status.outputs.pvc_name` |
+| KubernetesFlagd | `spec.pod.volumes[].persistentVolumeClaim.claimName` | `status.outputs.pvc_name` |
 | KubernetesJob | `spec.pod.volumes[].persistentVolumeClaim.claimName` | `status.outputs.pvc_name` |
 | KubernetesMongodb | `spec.replsets[].sidecarVolumes[].persistentVolumeClaim.claimName` | `status.outputs.pvc_name` |
 | KubernetesMongodb | `spec.replsets[].arbiter.sidecarVolumes[].persistentVolumeClaim.claimName` | `status.outputs.pvc_name` |

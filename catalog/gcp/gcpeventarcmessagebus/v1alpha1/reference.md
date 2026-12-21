@@ -128,7 +128,7 @@ literal project ID or a reference to a GcpProject resource. If
 omitted, the provider's default project is used.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.location
 
@@ -185,7 +185,7 @@ roles/cloudkms.cryptoKeyEncrypterDecrypter BEFORE creating. Omit for
 Google-managed encryption.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.logSeverity
 
@@ -246,7 +246,7 @@ literal or a reference to a GcpKmsKey resource. Omit for
 Google-managed encryption.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.googleApiSources[].logSeverity
 
@@ -335,7 +335,7 @@ form (live-verified: a pipeline created with the canonical form went
 ACTIVE and re-planned clean on both engines).
 
 - references: GcpPubSubTopic (`status.outputs.topic_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpPubSubTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpPubSubTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}}
 
 ### spec.pipelines[].destination.workflow
 
@@ -347,7 +347,7 @@ resource name — a literal or a reference to a GcpWorkflow resource
 pipeline.
 
 - references: GcpWorkflow (`status.outputs.workflow_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpWorkflow, name: <that resource's name>, fieldPath: status.outputs.workflow_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpWorkflow, name: <that resource's name>, fieldPath: status.outputs.workflow_id}}
 
 ### spec.pipelines[].destination.messageBus
 
@@ -385,7 +385,7 @@ must hold roles/iam.serviceAccountTokenCreator on it.
 
 - references: GcpServiceAccount (`status.outputs.email`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.pipelines[].authentication.googleOidc.audience
 
@@ -411,7 +411,7 @@ must hold roles/iam.serviceAccountTokenCreator on it.
 
 - references: GcpServiceAccount (`status.outputs.email`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.pipelines[].authentication.oauthToken.scope
 
@@ -576,7 +576,7 @@ literal or a reference to a GcpKmsKey resource. Omit for
 Google-managed encryption.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.pipelines[].logSeverity
 

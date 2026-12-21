@@ -177,7 +177,7 @@ output.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.name
 
@@ -223,7 +223,7 @@ security-team-owned global baseline, extended by per-application
 child policies.
 
 - references: AzureFirewallPolicy (`status.outputs.firewall_policy_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureFirewallPolicy, name: <that resource's name>, fieldPath: status.outputs.firewall_policy_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureFirewallPolicy, name: <that resource's name>, fieldPath: status.outputs.firewall_policy_id}}
 
 ### spec.threatIntelligenceMode
 
@@ -419,7 +419,7 @@ Source IP Groups of the bypassed flow -- references to AzureIpGroup
 ARM ids, the reusable alternative to literal source_addresses.
 
 - references: AzureIpGroup (`status.outputs.ip_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureIpGroup, name: <that resource's name>, fieldPath: status.outputs.ip_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureIpGroup, name: <that resource's name>, fieldPath: status.outputs.ip_group_id}}
 
 ### spec.intrusionDetection.trafficBypass[].destinationAddresses
 
@@ -437,7 +437,7 @@ Destination IP Groups of the bypassed flow -- references to
 AzureIpGroup ARM ids.
 
 - references: AzureIpGroup (`status.outputs.ip_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureIpGroup, name: <that resource's name>, fieldPath: status.outputs.ip_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureIpGroup, name: <that resource's name>, fieldPath: status.outputs.ip_group_id}}
 
 ### spec.intrusionDetection.trafficBypass[].destinationPorts
 
@@ -487,7 +487,7 @@ meaningful when) type includes USER_ASSIGNED. Each entry references
 an AzureUserAssignedIdentity's ARM id.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ### spec.tlsCertificate
 
@@ -511,7 +511,7 @@ identity must have read access to this secret.
 
 - references: AzureKeyVaultCertificate (`status.outputs.versionless_secret_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureKeyVaultCertificate, name: <that resource's name>, fieldPath: status.outputs.versionless_secret_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureKeyVaultCertificate, name: <that resource's name>, fieldPath: status.outputs.versionless_secret_id}}
 
 ### spec.tlsCertificate.name
 
@@ -548,7 +548,7 @@ an AzureLogAnalyticsWorkspace's ARM id.
 
 - references: AzureLogAnalyticsWorkspace (`status.outputs.workspace_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureLogAnalyticsWorkspace, name: <that resource's name>, fieldPath: status.outputs.workspace_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureLogAnalyticsWorkspace, name: <that resource's name>, fieldPath: status.outputs.workspace_id}}
 
 ### spec.insights.retentionInDays
 
@@ -576,7 +576,7 @@ AzureLogAnalyticsWorkspace's ARM id.
 
 - references: AzureLogAnalyticsWorkspace (`status.outputs.workspace_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureLogAnalyticsWorkspace, name: <that resource's name>, fieldPath: status.outputs.workspace_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureLogAnalyticsWorkspace, name: <that resource's name>, fieldPath: status.outputs.workspace_id}}
 
 ### spec.insights.logAnalyticsWorkspaces[].firewallLocation
 

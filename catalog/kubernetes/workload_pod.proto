@@ -6,6 +6,7 @@ import "buf/validate/validate.proto";
 import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/external_secret_store_ref.proto";
 import "catalog/kubernetes/workload_container.proto";
+import "catalog/kubernetes/workload_volume.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -23,19 +24,16 @@ import "shared/options/options.proto";
 // Identity is composed, never bundled: `service_account` REFERENCES a
 // KubernetesServiceAccount (a first-class kind that owns workload-identity
 // annotations and pull-secret attachment), and permissions come from
-// KubernetesRbac grants targeting that identity. Workload kinds do not create
-// ServiceAccounts or RBAC objects of their own.
+// KubernetesRbac grants targeting that identity. The five workload kinds
+// create no ServiceAccount or RBAC object of their own. A kind whose own
+// software needs a Role (KubernetesFlagd reads FeatureFlag resources) creates
+// its own identity when `service_account` is unset, and binds its Role to the
+// referenced account when it is set; its spec says so.
 //
-// Curation note (what is deliberately NOT modeled from core/v1 PodSpec):
-// - nodeName / schedulingGates / readinessGates — controller- and operator-facing
-//   machinery, not declarative app configuration
-// - ephemeralContainers — kubectl-debug sessions, inherently imperative
-// - hostUsers / os / overhead / resourceClaims / preemptionPolicy /
-//   enableServiceLinks / setHostnameAsFQDN / shareProcessNamespace — niche
-//   toggles without established production demand; add when a real use case
-//   arrives rather than pre-paying their cognitive cost
-// - hostname / subdomain — pod identity is controller-owned on every kind here
-//   (StatefulSet derives them; others don't need them)
+// Every PodSpec field a pod template can carry is here except the ones the
+// embedding kind owns (named on WorkloadPod below). `volumes` is the Pod API's
+// own volume (WorkloadVolume, workload_volume.proto), so an ephemeral volume's
+// claim template can label the claims it creates.
 // =============================================================================
 
 /**
@@ -199,7 +197,7 @@ message WorkloadPod {
 
   // List of volumes that can be mounted by containers belonging to the pod.
   // More info: https://kubernetes.io/docs/concepts/storage/volumes
-  repeated KubernetesCoreV1ApiVolume volumes = 8;
+  repeated WorkloadVolume volumes = 8;
 
   // Optional duration in seconds the pod needs to terminate gracefully. May be
   // decreased in delete request. Value must be non-negative integer. The value

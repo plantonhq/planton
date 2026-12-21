@@ -196,7 +196,7 @@ The Data Protection backup vault the policy lives in, by ARM ID
 
 - references: AzureDataProtectionBackupVault (`status.outputs.backup_vault_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataProtectionBackupVault, name: <that resource's name>, fieldPath: status.outputs.backup_vault_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataProtectionBackupVault, name: <that resource's name>, fieldPath: status.outputs.backup_vault_id}}
 
 ### spec.name
 

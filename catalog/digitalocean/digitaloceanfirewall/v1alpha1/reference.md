@@ -181,7 +181,7 @@ Droplets traffic is allowed from, as literal numeric Droplet IDs or
 references to DigitalOceanDroplet resources.
 
 - references: DigitalOceanDroplet (`status.outputs.droplet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanDroplet, name: <that resource's name>, fieldPath: status.outputs.droplet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanDroplet, name: <that resource's name>, fieldPath: status.outputs.droplet_id}}
 
 ### spec.inboundRules[].sourceKubernetesIds
 
@@ -196,7 +196,7 @@ place the firewall lives. On a diagram the firewall stands beside the
 Droplets it protects, with a line to the cluster whose traffic it admits.
 
 - references: DigitalOceanKubernetesCluster (`status.outputs.cluster_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanKubernetesCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanKubernetesCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}}
 
 ### spec.inboundRules[].sourceLoadBalancerUids
 
@@ -206,7 +206,7 @@ Load balancer UIDs traffic is allowed from, as literal UUIDs or
 references to DigitalOceanLoadBalancer resources.
 
 - references: DigitalOceanLoadBalancer (`status.outputs.load_balancer_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanLoadBalancer, name: <that resource's name>, fieldPath: status.outputs.load_balancer_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanLoadBalancer, name: <that resource's name>, fieldPath: status.outputs.load_balancer_id}}
 
 ### spec.outboundRules
 
@@ -261,7 +261,7 @@ Droplets traffic is allowed to, as literal numeric Droplet IDs or
 references to DigitalOceanDroplet resources.
 
 - references: DigitalOceanDroplet (`status.outputs.droplet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanDroplet, name: <that resource's name>, fieldPath: status.outputs.droplet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanDroplet, name: <that resource's name>, fieldPath: status.outputs.droplet_id}}
 
 ### spec.outboundRules[].destinationKubernetesIds
 
@@ -275,7 +275,7 @@ the protected Droplets' traffic, never the place the firewall lives (see
 the inbound rule's source_kubernetes_ids).
 
 - references: DigitalOceanKubernetesCluster (`status.outputs.cluster_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanKubernetesCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanKubernetesCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_id}}
 
 ### spec.outboundRules[].destinationLoadBalancerUids
 
@@ -285,7 +285,7 @@ Load balancer UIDs traffic is allowed to, as literal UUIDs or references
 to DigitalOceanLoadBalancer resources.
 
 - references: DigitalOceanLoadBalancer (`status.outputs.load_balancer_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanLoadBalancer, name: <that resource's name>, fieldPath: status.outputs.load_balancer_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanLoadBalancer, name: <that resource's name>, fieldPath: status.outputs.load_balancer_id}}
 
 ### spec.tags
 
@@ -315,7 +315,7 @@ maximum of 10 Droplets per firewall (enforced server-side). For dynamic
 membership prefer tags, which track Droplets automatically.
 
 - references: DigitalOceanDroplet (`status.outputs.droplet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: DigitalOceanDroplet, name: <that resource's name>, fieldPath: status.outputs.droplet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: DigitalOceanDroplet, name: <that resource's name>, fieldPath: status.outputs.droplet_id}}
 
 ## Validation Rules
 

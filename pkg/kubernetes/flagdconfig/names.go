@@ -41,7 +41,7 @@ func SourcesSecretName(name string) string { return name + SourcesSecretSuffix }
 // ServiceAccountName is the ServiceAccount flagd runs as: an existing one the
 // spec names, or the one the module creates under the resource's name.
 func ServiceAccountName(name string, spec *kubernetesflagdv1alpha1.KubernetesFlagdSpec) string {
-	if existing := spec.GetServiceAccount().GetExistingName(); existing != "" {
+	if existing := spec.GetPod().GetServiceAccount().GetValue(); existing != "" {
 		return existing
 	}
 	return name
@@ -50,15 +50,15 @@ func ServiceAccountName(name string, spec *kubernetesflagdv1alpha1.KubernetesFla
 // Image is flagd's image reference: the spec's repository and tag (or the
 // defaults), with the "-fips" build's suffix when the spec asks for it.
 func Image(spec *kubernetesflagdv1alpha1.KubernetesFlagdSpec) string {
-	repository := spec.GetImage().GetRepository()
+	repository := spec.GetContainer().GetImage().GetRepository()
 	if repository == "" {
 		repository = DefaultImageRepository
 	}
-	tag := spec.GetImage().GetTag()
+	tag := spec.GetContainer().GetImage().GetTag()
 	if tag == "" {
 		tag = DefaultImageTag
 	}
-	if spec.GetImage().GetFips() {
+	if spec.GetContainer().GetImage().GetFips() {
 		tag += "-fips"
 	}
 	return repository + ":" + tag

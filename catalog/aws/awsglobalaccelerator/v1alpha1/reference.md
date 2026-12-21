@@ -197,7 +197,7 @@ validated by the reference resolver (message-level CEL cannot dereference
 StringValueOrRef sub-fields — a protovalidate-java constraint).
 
 - references: AwsS3Bucket (`status.outputs.bucket_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.flowLogs.s3Prefix
 
@@ -428,7 +428,7 @@ output via valueFrom). No default_kind is set because the target resource
 type varies.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.listeners[].endpointGroups[].endpoints[].weight
 

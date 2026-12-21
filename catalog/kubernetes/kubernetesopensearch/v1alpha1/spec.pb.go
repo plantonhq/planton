@@ -1810,11 +1810,11 @@ const file_catalog_kubernetes_kubernetesopensearch_v1alpha1_spec_proto_rawDesc =
 	"\rstorage_class\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB*\x88\xd4a\xb0\x1f\x92\xd4a!status.outputs.storage_class_nameR\fstorageClass\"=\n" +
 	"\x1cKubernetesOpenSearchEmptyDir\x12\x1d\n" +
 	"\n" +
-	"size_limit\x18\x01 \x01(\tR\tsizeLimit\"\x8c\x02\n" +
+	"size_limit\x18\x01 \x01(\tR\tsizeLimit\"\x98\x02\n" +
 	"\x17KubernetesOpenSearchPdb\x12\x16\n" +
-	"\x06enable\x18\x01 \x01(\bR\x06enable\x12#\n" +
-	"\rmin_available\x18\x02 \x01(\tR\fminAvailable\x12'\n" +
-	"\x0fmax_unavailable\x18\x03 \x01(\tR\x0emaxUnavailable:\x8a\x01\xbaH\x86\x01\x1a\x83\x01\n" +
+	"\x06enable\x18\x01 \x01(\bR\x06enable\x12)\n" +
+	"\rmin_available\x18\x02 \x01(\tB\x04\xe0\xa6\x1d\x01R\fminAvailable\x12-\n" +
+	"\x0fmax_unavailable\x18\x03 \x01(\tB\x04\xe0\xa6\x1d\x01R\x0emaxUnavailable:\x8a\x01\xbaH\x86\x01\x1a\x83\x01\n" +
 	"\x12spec.pdb.one_bound\x122declare min_available or max_unavailable, not both\x1a9!(this.min_available != '' && this.max_unavailable != '')\"\xd9\x02\n" +
 	"\x1dKubernetesOpenSearchBootstrap\x12H\n" +
 	"\tresources\x18\x01 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12\x10\n" +

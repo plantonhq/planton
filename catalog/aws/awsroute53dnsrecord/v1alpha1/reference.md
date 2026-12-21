@@ -133,7 +133,7 @@ path wires to "status.outputs.zone_id".
 
 - references: AwsRoute53Zone (`status.outputs.zone_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsRoute53Zone, name: <that resource's name>, fieldPath: status.outputs.zone_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsRoute53Zone, name: <that resource's name>, fieldPath: status.outputs.zone_id}}
 
 ### spec.name
 
@@ -209,7 +209,7 @@ resource's output — a load balancer's address, a zone's name server for
 a delegation, a domain-verification record's value.
 
 - rule: each literal value is at most 4000 characters (AWS's per-value limit)
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.aliasTarget
 
@@ -233,7 +233,7 @@ Example literals:
 
 - references: AwsAlb (`status.outputs.load_balancer_dns_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsAlb, name: <that resource's name>, fieldPath: status.outputs.load_balancer_dns_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsAlb, name: <that resource's name>, fieldPath: status.outputs.load_balancer_dns_name}}
 
 ### spec.aliasTarget.zoneId
 
@@ -245,7 +245,7 @@ Example literals: CloudFront "Z2FDTNDATAQYW2" (global), ALB us-east-1
 
 - references: AwsAlb (`status.outputs.load_balancer_hosted_zone_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsAlb, name: <that resource's name>, fieldPath: status.outputs.load_balancer_hosted_zone_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsAlb, name: <that resource's name>, fieldPath: status.outputs.load_balancer_hosted_zone_id}}
 
 ### spec.aliasTarget.evaluateTargetHealth
 
@@ -458,7 +458,7 @@ policy — e.g. weighted records that drop out of rotation when unhealthy.
 Can reference an AwsRoute53HealthCheck resource.
 
 - references: AwsRoute53HealthCheck (`status.outputs.health_check_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsRoute53HealthCheck, name: <that resource's name>, fieldPath: status.outputs.health_check_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsRoute53HealthCheck, name: <that resource's name>, fieldPath: status.outputs.health_check_id}}
 
 ### spec.setIdentifier
 

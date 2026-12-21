@@ -261,6 +261,7 @@ Fields on other kinds that can point at this resource:
 | KubernetesCronJob | `spec.jobTemplate.pod.volumes[].ephemeral.volumeClaimTemplate.spec.storageClassName` | `status.outputs.storage_class_name` |
 | KubernetesDaemonSet | `spec.pod.volumes[].ephemeral.volumeClaimTemplate.spec.storageClassName` | `status.outputs.storage_class_name` |
 | KubernetesDeployment | `spec.pod.volumes[].ephemeral.volumeClaimTemplate.spec.storageClassName` | `status.outputs.storage_class_name` |
+| KubernetesFlagd | `spec.pod.volumes[].ephemeral.volumeClaimTemplate.spec.storageClassName` | `status.outputs.storage_class_name` |
 | KubernetesGhaRunnerScaleSet | `spec.containerMode.kubernetesWorkVolume.storageClass` | `status.outputs.storage_class_name` |
 | KubernetesGrafana | `spec.storage.storageClass` | `status.outputs.storage_class_name` |
 | KubernetesJob | `spec.pod.volumes[].ephemeral.volumeClaimTemplate.spec.storageClassName` | `status.outputs.storage_class_name` |

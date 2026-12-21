@@ -143,7 +143,7 @@ Fixed for life. (The provider never reads this back from AWS -
 imports must supply it.)
 
 - references: AwsVpc (`status.outputs.vpc_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsVpc, name: <that resource's name>, fieldPath: status.outputs.vpc_id}}
 
 ### spec.description
 
@@ -355,7 +355,7 @@ records. Cannot combine with any other attribute. Reference an
 AwsAlb load_balancer_dns_name output or pass a literal DNS name.
 
 - references: AwsAlb (`status.outputs.load_balancer_dns_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsAlb, name: <that resource's name>, fieldPath: status.outputs.load_balancer_dns_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsAlb, name: <that resource's name>, fieldPath: status.outputs.load_balancer_dns_name}}
 
 ### spec.services[].instances[].ec2InstanceId
 
@@ -366,7 +366,7 @@ from it. Reference an AwsEc2Instance instance_id output or pass a
 literal i-... id.
 
 - references: AwsEc2Instance (`status.outputs.instance_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsEc2Instance, name: <that resource's name>, fieldPath: status.outputs.instance_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsEc2Instance, name: <that resource's name>, fieldPath: status.outputs.instance_id}}
 
 ### spec.services[].instances[].customAttributes
 

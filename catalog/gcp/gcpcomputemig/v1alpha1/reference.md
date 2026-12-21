@@ -327,7 +327,7 @@ If omitted, the provider's default project is used.
 Immutable after creation.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.migName
 
@@ -463,7 +463,7 @@ specific image's path or self link. Families resolve to the newest
 image at template creation.
 
 - references: GcpComputeImage (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpComputeImage, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpComputeImage, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.template.disks[].sourceSnapshot
 
@@ -481,7 +481,7 @@ GcpComputeDisk or a literal disk name/self link. Shared attachment
 requires mode READ_ONLY.
 
 - references: GcpComputeDisk (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpComputeDisk, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpComputeDisk, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.template.disks[].sizeGb
 
@@ -642,7 +642,7 @@ roles/cloudkms.cryptoKeyEncrypterDecrypter on it.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.template.disks[].diskEncryption.kmsKeyServiceAccount
 
@@ -668,7 +668,7 @@ roles/cloudkms.cryptoKeyEncrypterDecrypter on it.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.template.disks[].sourceImageEncryption.kmsKeyServiceAccount
 
@@ -694,7 +694,7 @@ roles/cloudkms.cryptoKeyEncrypterDecrypter on it.
 
 - references: GcpKmsKey (`status.outputs.key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.template.disks[].sourceSnapshotEncryption.kmsKeyServiceAccount
 
@@ -723,7 +723,7 @@ Sufficient alone only for auto-mode VPCs; custom-mode VPCs need
 subnetwork.
 
 - references: GcpVpcNetwork (`status.outputs.network_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}}
 
 ### spec.template.networkInterfaces[].subnetwork
 
@@ -733,7 +733,7 @@ Subnetwork for this interface, referenced as a GcpSubnetwork. The
 subnetwork's region must contain the group's location.
 
 - references: GcpSubnetwork (`status.outputs.subnetwork_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpSubnetwork, name: <that resource's name>, fieldPath: status.outputs.subnetwork_self_link}}
 
 ### spec.template.networkInterfaces[].subnetworkProject
 
@@ -917,7 +917,7 @@ Service account email, referenced as a GcpServiceAccount or a
 literal email.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.template.serviceAccount.scopes
 
@@ -1604,7 +1604,7 @@ checks cause repair storms.
 
 - references: GcpHealthCheck (`status.outputs.self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpHealthCheck, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpHealthCheck, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.autoHealing.initialDelaySec
 
@@ -2293,7 +2293,7 @@ self link. The disk must live in the instance's zone.
 
 - references: GcpComputeDisk (`status.outputs.self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpComputeDisk, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpComputeDisk, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.perInstanceConfigs[].preservedState.disks[].mode
 
@@ -2338,7 +2338,7 @@ GcpAddress. When omitted, the instance's current address is
 adopted as preserved state.
 
 - references: GcpAddress (`status.outputs.address`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpAddress, name: <that resource's name>, fieldPath: status.outputs.address}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpAddress, name: <that resource's name>, fieldPath: status.outputs.address}}
 
 ### spec.perInstanceConfigs[].preservedState.externalIps[].autoDelete
 
@@ -2376,7 +2376,7 @@ GcpAddress. When omitted, the instance's current address is
 adopted as preserved state.
 
 - references: GcpAddress (`status.outputs.address`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpAddress, name: <that resource's name>, fieldPath: status.outputs.address}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpAddress, name: <that resource's name>, fieldPath: status.outputs.address}}
 
 ### spec.perInstanceConfigs[].preservedState.internalIps[].autoDelete
 

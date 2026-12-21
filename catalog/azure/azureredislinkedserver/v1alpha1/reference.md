@@ -77,7 +77,7 @@ this ID, never spelled twice.
 
 - references: AzureRedisCache (`status.outputs.redis_cache_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureRedisCache, name: <that resource's name>, fieldPath: status.outputs.redis_cache_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureRedisCache, name: <that resource's name>, fieldPath: status.outputs.redis_cache_id}}
 
 ### spec.linkedRedisCacheId
 
@@ -89,7 +89,7 @@ output. Azure names the link after this cache.
 
 - references: AzureRedisCache (`status.outputs.redis_cache_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureRedisCache, name: <that resource's name>, fieldPath: status.outputs.redis_cache_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureRedisCache, name: <that resource's name>, fieldPath: status.outputs.redis_cache_id}}
 
 ### spec.linkedRedisCacheLocation
 
@@ -103,7 +103,7 @@ in the same manifest set).
 
 - references: AzureRedisCache (`status.outputs.region`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureRedisCache, name: <that resource's name>, fieldPath: status.outputs.region}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureRedisCache, name: <that resource's name>, fieldPath: status.outputs.region}}
 
 ### spec.serverRole
 

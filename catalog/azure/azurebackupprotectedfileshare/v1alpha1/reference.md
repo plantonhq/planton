@@ -79,7 +79,7 @@ name output.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.recoveryVaultName
 
@@ -91,7 +91,7 @@ creation.
 
 - references: AzureRecoveryServicesVault (`status.outputs.recovery_services_vault_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureRecoveryServicesVault, name: <that resource's name>, fieldPath: status.outputs.recovery_services_vault_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureRecoveryServicesVault, name: <that resource's name>, fieldPath: status.outputs.recovery_services_vault_name}}
 
 ### spec.sourceStorageAccountId
 
@@ -108,7 +108,7 @@ candidate whose storage_account_id output fills in). Fixed at creation.
 
 - references: AzureBackupContainerStorageAccount (`status.outputs.storage_account_id`), AzureStorageAccount (`status.outputs.storage_account_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureBackupContainerStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureBackupContainerStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_id}}
 
 ### spec.sourceFileShareName
 
@@ -120,7 +120,7 @@ must live in the storage account above. Fixed at creation.
 
 - references: AzureStorageShare (`status.outputs.share_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageShare, name: <that resource's name>, fieldPath: status.outputs.share_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageShare, name: <that resource's name>, fieldPath: status.outputs.share_name}}
 
 ### spec.backupPolicyId
 
@@ -133,7 +133,7 @@ ONLY updatable field.
 
 - references: AzureBackupPolicyFileShare (`status.outputs.backup_policy_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureBackupPolicyFileShare, name: <that resource's name>, fieldPath: status.outputs.backup_policy_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureBackupPolicyFileShare, name: <that resource's name>, fieldPath: status.outputs.backup_policy_id}}
 
 ## Outputs
 

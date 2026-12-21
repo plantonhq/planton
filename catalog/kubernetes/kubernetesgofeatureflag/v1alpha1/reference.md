@@ -881,7 +881,7 @@ through `extra_env_from_secret` must live in this same namespace.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -1207,7 +1207,7 @@ holding a GO Feature Flag flag file works.
 
 - references: KubernetesGoFeatureFlagFlagFile (`status.outputs.config_map_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesGoFeatureFlagFlagFile, name: <that resource's name>, fieldPath: status.outputs.config_map_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesGoFeatureFlagFlagFile, name: <that resource's name>, fieldPath: status.outputs.config_map_name}}
 
 ### spec.flagSource.retrievers[].configMap.key
 
@@ -1219,7 +1219,7 @@ key, `flags.goff.yaml` unless the flag file says otherwise).
 
 - references: KubernetesGoFeatureFlagFlagFile (`status.outputs.key`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesGoFeatureFlagFlagFile, name: <that resource's name>, fieldPath: status.outputs.key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesGoFeatureFlagFlagFile, name: <that resource's name>, fieldPath: status.outputs.key}}
 
 ### spec.flagSource.retrievers[].configMap.namespace
 
@@ -1229,7 +1229,7 @@ Namespace of the ConfigMap. Empty = the relay's own namespace. The
 module grants the read in whichever namespace this names.
 
 - references: KubernetesNamespace (`spec.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.flagSource.retrievers[].http
 
@@ -2422,7 +2422,7 @@ holding a GO Feature Flag flag file works.
 
 - references: KubernetesGoFeatureFlagFlagFile (`status.outputs.config_map_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesGoFeatureFlagFlagFile, name: <that resource's name>, fieldPath: status.outputs.config_map_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesGoFeatureFlagFlagFile, name: <that resource's name>, fieldPath: status.outputs.config_map_name}}
 
 ### spec.flagSets.items[].source.retrievers[].configMap.key
 
@@ -2434,7 +2434,7 @@ key, `flags.goff.yaml` unless the flag file says otherwise).
 
 - references: KubernetesGoFeatureFlagFlagFile (`status.outputs.key`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesGoFeatureFlagFlagFile, name: <that resource's name>, fieldPath: status.outputs.key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesGoFeatureFlagFlagFile, name: <that resource's name>, fieldPath: status.outputs.key}}
 
 ### spec.flagSets.items[].source.retrievers[].configMap.namespace
 
@@ -2444,7 +2444,7 @@ Namespace of the ConfigMap. Empty = the relay's own namespace. The
 module grants the read in whichever namespace this names.
 
 - references: KubernetesNamespace (`spec.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.flagSets.items[].source.retrievers[].http
 

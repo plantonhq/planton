@@ -141,7 +141,7 @@ KubernetesExternalSecretsOperator resource's output.
 
 - references: KubernetesExternalSecretsOperator (`status.outputs.namespace`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesExternalSecretsOperator, name: <that resource's name>, fieldPath: status.outputs.namespace}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesExternalSecretsOperator, name: <that resource's name>, fieldPath: status.outputs.namespace}}
 
 ### spec.config
 
@@ -191,7 +191,7 @@ and how a single identity fans out to per-store roles. Accepts a literal
 ARN or a reference to an AwsIamRole resource's output.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.config.aws.prefix
 
@@ -210,7 +210,7 @@ resource's output. Leave everything empty for the operator's ambient
 identity.
 
 - references: KubernetesServiceAccount (`status.outputs.service_account_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesServiceAccount, name: <that resource's name>, fieldPath: status.outputs.service_account_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesServiceAccount, name: <that resource's name>, fieldPath: status.outputs.service_account_name}}
 
 ### spec.config.aws.serviceAccountNamespace
 
@@ -254,7 +254,7 @@ the store itself lives in the cluster, not the project.
 
 - references: GcpProject (`status.outputs.project_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.config.gcpSecretManager.location
 
@@ -273,7 +273,7 @@ KubernetesServiceAccount resource's output. Leave everything empty for
 the operator's ambient identity.
 
 - references: KubernetesServiceAccount (`status.outputs.service_account_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesServiceAccount, name: <that resource's name>, fieldPath: status.outputs.service_account_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesServiceAccount, name: <that resource's name>, fieldPath: status.outputs.service_account_name}}
 
 ### spec.config.gcpSecretManager.serviceAccountNamespace
 
@@ -312,7 +312,7 @@ the store inside it.
 
 - references: AzureKeyVault (`status.outputs.vault_uri`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureKeyVault, name: <that resource's name>, fieldPath: status.outputs.vault_uri}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureKeyVault, name: <that resource's name>, fieldPath: status.outputs.vault_uri}}
 
 ### spec.config.azureKeyVault.tenantId
 
@@ -364,7 +364,7 @@ authorizes the reads (auth_type WorkloadIdentity). Accepts a literal
 name or a reference to a KubernetesServiceAccount resource's output.
 
 - references: KubernetesServiceAccount (`status.outputs.service_account_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesServiceAccount, name: <that resource's name>, fieldPath: status.outputs.service_account_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesServiceAccount, name: <that resource's name>, fieldPath: status.outputs.service_account_name}}
 
 ### spec.config.azureKeyVault.serviceAccountNamespace
 
@@ -510,7 +510,7 @@ name or a reference to a KubernetesServiceAccount resource's output.
 Empty = the operator's own ServiceAccount.
 
 - references: KubernetesServiceAccount (`status.outputs.service_account_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesServiceAccount, name: <that resource's name>, fieldPath: status.outputs.service_account_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesServiceAccount, name: <that resource's name>, fieldPath: status.outputs.service_account_name}}
 
 ### spec.config.kubernetes
 
@@ -561,7 +561,7 @@ literal name or a reference to a KubernetesServiceAccount resource's
 output.
 
 - references: KubernetesServiceAccount (`status.outputs.service_account_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesServiceAccount, name: <that resource's name>, fieldPath: status.outputs.service_account_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesServiceAccount, name: <that resource's name>, fieldPath: status.outputs.service_account_name}}
 
 ### spec.config.fake
 
@@ -707,6 +707,7 @@ Fields on other kinds that can point at this resource:
 | KubernetesDaemonSet | `spec.pod.secretDelivery.externalSecret.store.clusterSecretStore.name` | `status.outputs.store_name` |
 | KubernetesDeployment | `spec.pod.secretDelivery.externalSecret.store.clusterSecretStore.name` | `status.outputs.store_name` |
 | KubernetesExternalSecret | `spec.storeRef.clusterSecretStore.name` | `status.outputs.store_name` |
+| KubernetesFlagd | `spec.pod.secretDelivery.externalSecret.store.clusterSecretStore.name` | `status.outputs.store_name` |
 | KubernetesJob | `spec.pod.secretDelivery.externalSecret.store.clusterSecretStore.name` | `status.outputs.store_name` |
 | KubernetesStatefulSet | `spec.pod.secretDelivery.externalSecret.store.clusterSecretStore.name` | `status.outputs.store_name` |
 

@@ -545,7 +545,7 @@ func newGoFeatureFlagVerifier(namespace, name string, spec map[string]interface{
 	if p := specNumberString(server, "monitoringPort"); p != "" {
 		v.MonitoringPort = p
 	}
-	v.PdbEnabled = specBool(specNestedMap(spec, "pdb"), "enabled")
+	v.PdbEnabled = specBool(specNestedMap(specNestedMap(spec, "availability"), "podDisruptionBudget"), "enabled")
 
 	var sources []map[string]interface{}
 	if fs := specNestedMap(spec, "flagSource"); fs != nil {
@@ -602,7 +602,7 @@ func newFlagdVerifier(namespace, name string, spec map[string]interface{}) *Flag
 	if p := specNumberString(server, "ofrepPort"); p != "" {
 		v.OfrepPort = p
 	}
-	v.PdbEnabled = specBool(specNestedMap(spec, "pdb"), "enabled")
+	v.PdbEnabled = specBool(specNestedMap(specNestedMap(spec, "availability"), "podDisruptionBudget"), "enabled")
 	sources, _ := spec["sources"].([]interface{})
 	for _, s := range sources {
 		if cm := specNestedMap(asMap(s), "configMap"); cm != nil {

@@ -130,7 +130,7 @@ resource graph. To use an internal/reserved address, also set
 virtual_network_id.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.origins[].weight
 
@@ -192,7 +192,7 @@ or a reference to a CloudflareLoadBalancerMonitor. When omitted, origins are
 always considered healthy (not recommended for production).
 
 - references: CloudflareLoadBalancerMonitor (`status.outputs.monitor_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareLoadBalancerMonitor, name: <that resource's name>, fieldPath: status.outputs.monitor_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareLoadBalancerMonitor, name: <that resource's name>, fieldPath: status.outputs.monitor_id}}
 
 ### spec.checkRegions
 

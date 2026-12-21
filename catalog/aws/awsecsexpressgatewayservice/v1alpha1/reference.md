@@ -153,7 +153,7 @@ Reference an AwsIamRole's role_arn output or pass a literal role ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.executionRole
 
@@ -172,7 +172,7 @@ Reference an AwsIamRole's role_arn output or pass a literal role ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.taskRole
 
@@ -186,7 +186,7 @@ no AWS API.
 Reference an AwsIamRole's role_arn output or pass a literal role ARN.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.cluster
 
@@ -199,7 +199,7 @@ service if it does not exist. Name one to keep a team's services apart
 Reference an AwsEcsCluster's cluster_arn output or pass a literal.
 
 - references: AwsEcsCluster (`status.outputs.cluster_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsEcsCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsEcsCluster, name: <that resource's name>, fieldPath: status.outputs.cluster_arn}}
 
 ### spec.primaryContainer
 
@@ -304,7 +304,7 @@ output or pass a literal ARN.
 
 - references: AwsSecretsManagerSecret (`status.outputs.secret_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}}
 
 ### spec.primaryContainer.environment[].valueFromSecretsManager.jsonKey
 
@@ -345,7 +345,7 @@ output or pass a literal ARN.
 
 - references: AwsSsmParameter (`status.outputs.parameter_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSsmParameter, name: <that resource's name>, fieldPath: status.outputs.parameter_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSsmParameter, name: <that resource's name>, fieldPath: status.outputs.parameter_arn}}
 
 ### spec.primaryContainer.repositoryCredentials
 
@@ -359,7 +359,7 @@ Reference an AwsSecretsManagerSecret's secret_arn output or pass a
 literal secret ARN.
 
 - references: AwsSecretsManagerSecret (`status.outputs.secret_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}}
 
 ### spec.primaryContainer.awsLogsConfiguration
 
@@ -379,7 +379,7 @@ encryption) or pass a literal name.
 
 - references: AwsCloudwatchLogGroup (`status.outputs.log_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsCloudwatchLogGroup, name: <that resource's name>, fieldPath: status.outputs.log_group_name}}
 
 ### spec.primaryContainer.awsLogsConfiguration.logStreamPrefix
 
@@ -447,7 +447,7 @@ subnets need a NAT gateway or VPC endpoints to pull images). Reference
 AwsSubnet subnet_id outputs or pass literal subnet IDs.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.network.securityGroups
 
@@ -459,7 +459,7 @@ reach a database or cache that admits only listed groups. Reference
 AwsSecurityGroup security_group_id outputs or pass literal group IDs.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.scalingTarget
 

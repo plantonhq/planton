@@ -174,7 +174,7 @@ the project ID as a literal. Empty means the provider's default
 project. Immutable.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.policyName
 
@@ -476,7 +476,7 @@ ranges: "frontend-tagged VMs may reach backend-tagged VMs on 8080".
 
 - references: GcpTagValue (`status.outputs.name`)
 - rule: {"repeated":{"maxItems":"256"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpTagValue, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpTagValue, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.rules[].match.srcNetworks
 
@@ -489,7 +489,7 @@ only: matches traffic that originates inside one of these networks
 VPC_NETWORKS.
 
 - references: GcpVpcNetwork (`status.outputs.network_self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}}
 
 ### spec.rules[].match.srcNetworkContext
 
@@ -543,7 +543,7 @@ declared with a region (the kind builds the regional rule behind its
 region selector; its name records the global rule it began as).
 
 - references: GcpGlobalForwardingRule (`status.outputs.self_link`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGlobalForwardingRule, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGlobalForwardingRule, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.rules[].targetSecureTags
 
@@ -560,7 +560,7 @@ networks.
 
 - references: GcpTagValue (`status.outputs.name`)
 - rule: {"repeated":{"maxItems":"256"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpTagValue, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpTagValue, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.rules[].targetServiceAccounts
 
@@ -571,7 +571,7 @@ references to GcpServiceAccount resources (their email output) or
 email addresses as literals.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.rules[].securityProfileGroup
 
@@ -624,7 +624,7 @@ edge, not a placement: the policy does not live in the network.
 
 - references: GcpVpcNetwork (`status.outputs.network_self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_self_link}}
 
 ### spec.deletionPolicy
 

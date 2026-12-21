@@ -208,7 +208,7 @@ to project numbers) or `projects/{number}` literals. Omitted means every
 project the billing account pays for.
 
 - references: GcpProject (`status.outputs.project_number`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_number}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_number}}
 
 ### spec.budgetFilter.resourceAncestors
 
@@ -219,7 +219,7 @@ references (resolved to `folders/{id}`) or `organizations/{id}`
 literals.
 
 - references: GcpFolder (`status.outputs.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpFolder, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpFolder, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.budgetFilter.services
 
@@ -373,7 +373,7 @@ budget state on every update, as JSON): a GcpPubSubTopic reference or
 a publisher on it.
 
 - references: GcpPubSubTopic (`status.outputs.topic_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpPubSubTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpPubSubTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}}
 
 ### spec.notifications.monitoringNotificationChannels
 
@@ -385,7 +385,7 @@ references or `projects/{project}/notificationChannels/{id}`. Up to 5.
 
 - references: GcpMonitoringNotificationChannel (`status.outputs.channel_name`)
 - rule: {"repeated":{"maxItems":"5"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpMonitoringNotificationChannel, name: <that resource's name>, fieldPath: status.outputs.channel_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpMonitoringNotificationChannel, name: <that resource's name>, fieldPath: status.outputs.channel_name}}
 
 ### spec.notifications.disableDefaultIamRecipients
 
@@ -450,7 +450,7 @@ serviceusage.services.use on it. The project only carries the calls'
 quota: it is not what the budget measures (that is budget_filter).
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ## Validation Rules
 

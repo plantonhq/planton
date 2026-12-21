@@ -10,6 +10,7 @@ import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	kubernetes "github.com/plantonhq/planton/catalog/kubernetes"
 	v1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	_ "github.com/plantonhq/planton/shared/options"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -790,7 +791,7 @@ var File_catalog_kubernetes_kubernetesstatefulset_v1alpha1_spec_proto protorefle
 
 const file_catalog_kubernetes_kubernetesstatefulset_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"<catalog/kubernetes/kubernetesstatefulset/v1alpha1/spec.proto\x125dev.planton.kubernetes.kubernetesstatefulset.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a+catalog/kubernetes/workload_container.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xbe\x11\n" +
+	"<catalog/kubernetes/kubernetesstatefulset/v1alpha1/spec.proto\x125dev.planton.kubernetes.kubernetesstatefulset.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a+catalog/kubernetes/workload_container.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xbe\x11\n" +
 	"\x19KubernetesStatefulSetSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12{\n" +
@@ -817,17 +818,17 @@ const file_catalog_kubernetes_kubernetesstatefulset_v1alpha1_spec_proto_rawDesc 
 	"\x16revision_history_limit\x18\x04 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00H\x02R\x14revisionHistoryLimit\x88\x01\x01B\v\n" +
 	"\t_replicasB\x14\n" +
 	"\x12_min_ready_secondsB\x19\n" +
-	"\x17_revision_history_limit\"\xee\x02\n" +
+	"\x17_revision_history_limit\"\xfa\x02\n" +
 	"(KubernetesStatefulSetPodDisruptionBudget\x12\x18\n" +
-	"\aenabled\x18\x01 \x01(\bR\aenabled\x12#\n" +
-	"\rmin_available\x18\x02 \x01(\tR\fminAvailable\x12'\n" +
-	"\x0fmax_unavailable\x18\x03 \x01(\tR\x0emaxUnavailable:\xd9\x01\xbaH\xd5\x01\x1a\xd2\x01\n" +
-	"\x1aspec.pdb.exactly_one_bound\x12hSet exactly one of min_available or max_unavailable (defaults to min_available: \"1\" when both are empty)\x1aJ!this.enabled || !(this.min_available != '' && this.max_unavailable != '')\"\xbb\x02\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12)\n" +
+	"\rmin_available\x18\x02 \x01(\tB\x04\xe0\xa6\x1d\x01R\fminAvailable\x12-\n" +
+	"\x0fmax_unavailable\x18\x03 \x01(\tB\x04\xe0\xa6\x1d\x01R\x0emaxUnavailable:\xd9\x01\xbaH\xd5\x01\x1a\xd2\x01\n" +
+	"\x1aspec.pdb.exactly_one_bound\x12hSet exactly one of min_available or max_unavailable (defaults to min_available: \"1\" when both are empty)\x1aJ!this.enabled || !(this.min_available != '' && this.max_unavailable != '')\"\xc1\x02\n" +
 	"#KubernetesStatefulSetUpdateStrategy\x12\xb0\x01\n" +
 	"\x04type\x18\x01 \x01(\tB\x9b\x01\xbaH\x97\x01\xba\x01\x93\x01\n" +
 	"\x19spec.update_strategy.type\x12AUpdate strategy type must be either \"RollingUpdate\" or \"OnDelete\"\x1a3this == '' || this in ['RollingUpdate', 'OnDelete']R\x04type\x12*\n" +
-	"\tpartition\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00H\x00R\tpartition\x88\x01\x01\x12'\n" +
-	"\x0fmax_unavailable\x18\x03 \x01(\tR\x0emaxUnavailableB\f\n" +
+	"\tpartition\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00H\x00R\tpartition\x88\x01\x01\x12-\n" +
+	"\x0fmax_unavailable\x18\x03 \x01(\tB\x04\xe0\xa6\x1d\x01R\x0emaxUnavailableB\f\n" +
 	"\n" +
 	"_partition\"\x8f\x03\n" +
 	"'KubernetesStatefulSetPvcRetentionPolicy\x12\xb2\x01\n" +

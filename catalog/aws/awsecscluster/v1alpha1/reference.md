@@ -246,7 +246,7 @@ replaces the provider.
 
 - references: AwsAutoScalingGroup (`status.outputs.autoscaling_group_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsAutoScalingGroup, name: <that resource's name>, fieldPath: status.outputs.autoscaling_group_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsAutoScalingGroup, name: <that resource's name>, fieldPath: status.outputs.autoscaling_group_arn}}
 
 ### spec.ec2CapacityProviders[].managedScaling
 
@@ -434,7 +434,7 @@ container. Reference an AwsKmsKey's key_arn output or pass a literal
 key ARN/ID. Unset uses TLS without customer-managed encryption.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.managedStorageConfiguration
 
@@ -454,7 +454,7 @@ must grant the Fargate service principal decrypt/generate rights --
 AWS rejects the cluster configuration otherwise.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.managedStorageConfiguration.kmsKeyId
 
@@ -464,7 +464,7 @@ The KMS key for other ECS-managed storage. Reference an AwsKmsKey's
 key_arn output or pass a literal key ARN.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.serviceConnectNamespaceArn
 
@@ -519,7 +519,7 @@ on it.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.managedInstancesCapacityProviders[].instanceLaunchTemplate
 
@@ -548,7 +548,7 @@ pass a literal ARN.
 
 - references: AwsIamInstanceProfile (`status.outputs.instance_profile_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamInstanceProfile, name: <that resource's name>, fieldPath: status.outputs.instance_profile_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamInstanceProfile, name: <that resource's name>, fieldPath: status.outputs.instance_profile_arn}}
 
 ### spec.managedInstancesCapacityProviders[].instanceLaunchTemplate.networkConfiguration
 
@@ -569,7 +569,7 @@ subnet IDs.
 
 - references: AwsSubnet (`status.outputs.subnet_id`)
 - rule: {"required":true,"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSubnet, name: <that resource's name>, fieldPath: status.outputs.subnet_id}}
 
 ### spec.managedInstancesCapacityProviders[].instanceLaunchTemplate.networkConfiguration.securityGroups
 
@@ -586,7 +586,7 @@ optional -- the contract lives only server-side.
 
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
 - rule: {"required":true,"repeated":{"minItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
 
 ### spec.managedInstancesCapacityProviders[].instanceLaunchTemplate.capacityOptionType
 

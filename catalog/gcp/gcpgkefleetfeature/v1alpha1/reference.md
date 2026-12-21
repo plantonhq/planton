@@ -270,7 +270,7 @@ the fleet in a chart). Empty means the provider's default project.
 Immutable.
 
 - references: GcpGkeFleet (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGkeFleet, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGkeFleet, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.feature
 
@@ -315,7 +315,7 @@ fleet_membership output), or the literal name. Required.
 - references: GcpGkeFleetMembership (`status.outputs.name`), GcpGkeCluster (`status.outputs.fleet_membership`)
 - rule: config_membership must be a full membership name: projects/{project}/locations/{location}/memberships/{id}
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGkeFleetMembership, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGkeFleetMembership, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.fleetobservability
 
@@ -380,7 +380,7 @@ keeps the field a list only to leave room for more.
 
 - references: GcpGkeFleet (`status.outputs.project_id`)
 - rule: {"repeated":{"minItems":"1","maxItems":"1"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGkeFleet, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGkeFleet, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.clusterupgrade.postConditions
 
@@ -482,7 +482,7 @@ uses so identities stay the same across the clusters of a scope: a
 GcpWorkloadIdentityPool reference (its name) or the literal pool name.
 
 - references: GcpWorkloadIdentityPool (`status.outputs.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpWorkloadIdentityPool, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpWorkloadIdentityPool, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.fleetDefaultMemberConfig
 
@@ -566,7 +566,7 @@ The Google service account Config Sync reads as when secret_type is
 "gcpserviceaccount": a GcpServiceAccount reference or a literal email.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.fleetDefaultMemberConfig.configmanagement.configSync.git.httpsProxy
 
@@ -635,7 +635,7 @@ The Google service account Config Sync pulls as when secret_type is
 "gcpserviceaccount": a GcpServiceAccount reference or a literal email.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.fleetDefaultMemberConfig.configmanagement.configSync.oci.policyDir
 
@@ -669,7 +669,7 @@ as (it needs roles/monitoring.metricWriter): a GcpServiceAccount
 reference or a literal email.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.fleetDefaultMemberConfig.configmanagement.configSync.preventDrift
 
@@ -977,7 +977,7 @@ Immutable.
 - references: GcpGkeFleetMembership (`status.outputs.name`), GcpGkeCluster (`status.outputs.fleet_membership`)
 - rule: membership must be a full membership name: projects/{project}/locations/{location}/memberships/{id}
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGkeFleetMembership, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGkeFleetMembership, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.membershipConfigs[].configmanagement
 
@@ -1046,7 +1046,7 @@ The Google service account Config Sync reads as when secret_type is
 "gcpserviceaccount": a GcpServiceAccount reference or a literal email.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.membershipConfigs[].configmanagement.configSync.git.httpsProxy
 
@@ -1115,7 +1115,7 @@ The Google service account Config Sync pulls as when secret_type is
 "gcpserviceaccount": a GcpServiceAccount reference or a literal email.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.membershipConfigs[].configmanagement.configSync.oci.policyDir
 
@@ -1148,7 +1148,7 @@ The service account Config Sync exports metrics as: a
 GcpServiceAccount reference or a literal email.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.membershipConfigs[].configmanagement.configSync.preventDrift
 

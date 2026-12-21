@@ -75,84 +75,62 @@ type KubernetesFlagdSpec struct {
 	// When false, the namespace must already exist.
 	CreateNamespace bool `protobuf:"varint,2,opt,name=create_namespace,json=createNamespace,proto3" json:"create_namespace,omitempty"`
 	// *
-	// flagd container image.
-	Image *KubernetesFlagdImage `protobuf:"bytes,3,opt,name=image,proto3" json:"image,omitempty"`
+	// The flagd container: flagd's image, and every Kubernetes Container
+	// setting at Kubernetes' own key. flagd's name, arguments and ports are the
+	// module's, built from the settings below.
+	Container *KubernetesFlagdContainer `protobuf:"bytes,3,opt,name=container,proto3" json:"container,omitempty"`
 	// *
-	// flagd replicas. flagd is stateless (every replica reads the same
-	// sources), so replicas add availability and evaluation throughput.
-	// Ignored when hpa is enabled.
-	Replicas *int32 `protobuf:"varint,4,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
+	// flagd's pod: Kubernetes' own PodSpec under its own keys (scheduling,
+	// security context, priority, DNS, init containers, extra volumes and the
+	// rest), with the workload kinds' envelope: `serviceAccount` (an existing
+	// account to run as; unset, the module creates flagd's own, see
+	// `service_account`), `imagePullSecrets`, `imageRegistries`,
+	// `secretDelivery`, and the pod's `labels` and `annotations`. The same
+	// message a KubernetesDeployment's pod is, so a pod written for one pastes
+	// into the other.
+	Pod *kubernetes.WorkloadPod `protobuf:"bytes,4,opt,name=pod,proto3" json:"pod,omitempty"`
 	// *
-	// CPU and memory for the flagd container. flagd holds every flag in
-	// memory; these defaults suit hundreds of flags at moderate traffic.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,5,opt,name=resources,proto3" json:"resources,omitempty"`
-	// *
-	// Horizontal pod autoscaling on CPU and memory utilization.
-	Hpa *KubernetesFlagdHpa `protobuf:"bytes,6,opt,name=hpa,proto3" json:"hpa,omitempty"`
-	// *
-	// PodDisruptionBudget for voluntary disruptions.
-	Pdb *KubernetesFlagdPdb `protobuf:"bytes,7,opt,name=pdb,proto3" json:"pdb,omitempty"`
+	// How many flagd pods run, how they scale, how updates roll out, and how
+	// many must survive disruptions. flagd is stateless (every replica reads
+	// the same sources), so replicas add availability and evaluation
+	// throughput.
+	Availability *KubernetesFlagdAvailability `protobuf:"bytes,5,opt,name=availability,proto3" json:"availability,omitempty"`
 	// *
 	// Where flag definitions come from. When several sources define the same
 	// flag key, the source listed later wins.
-	Sources []*KubernetesFlagdSource `protobuf:"bytes,8,rep,name=sources,proto3" json:"sources,omitempty"`
+	Sources []*KubernetesFlagdSource `protobuf:"bytes,6,rep,name=sources,proto3" json:"sources,omitempty"`
 	// *
 	// Listener ports, TLS and the Service.
-	Server *KubernetesFlagdServer `protobuf:"bytes,9,opt,name=server,proto3" json:"server,omitempty"`
+	Server *KubernetesFlagdServer `protobuf:"bytes,7,opt,name=server,proto3" json:"server,omitempty"`
 	// *
 	// Evaluation behavior: static context, header-to-context mapping, CORS.
-	Evaluation *KubernetesFlagdEvaluation `protobuf:"bytes,10,opt,name=evaluation,proto3" json:"evaluation,omitempty"`
+	Evaluation *KubernetesFlagdEvaluation `protobuf:"bytes,8,opt,name=evaluation,proto3" json:"evaluation,omitempty"`
 	// *
 	// The OFREP flag-change event stream (server-sent events on the OFREP
 	// port).
-	OfrepSse *KubernetesFlagdOfrepSse `protobuf:"bytes,11,opt,name=ofrep_sse,json=ofrepSse,proto3" json:"ofrep_sse,omitempty"`
+	OfrepSse *KubernetesFlagdOfrepSse `protobuf:"bytes,9,opt,name=ofrep_sse,json=ofrepSse,proto3" json:"ofrep_sse,omitempty"`
 	// *
 	// The flag sync service in-process providers subscribe to.
-	Sync *KubernetesFlagdSync `protobuf:"bytes,12,opt,name=sync,proto3" json:"sync,omitempty"`
+	Sync *KubernetesFlagdSync `protobuf:"bytes,10,opt,name=sync,proto3" json:"sync,omitempty"`
 	// *
 	// Logging.
-	Log *KubernetesFlagdLog `protobuf:"bytes,13,opt,name=log,proto3" json:"log,omitempty"`
+	Log *KubernetesFlagdLog `protobuf:"bytes,11,opt,name=log,proto3" json:"log,omitempty"`
 	// *
 	// Metrics and traces.
-	Telemetry *KubernetesFlagdTelemetry `protobuf:"bytes,14,opt,name=telemetry,proto3" json:"telemetry,omitempty"`
+	Telemetry *KubernetesFlagdTelemetry `protobuf:"bytes,12,opt,name=telemetry,proto3" json:"telemetry,omitempty"`
 	// *
 	// Request size limits.
-	Limits *KubernetesFlagdLimits `protobuf:"bytes,15,opt,name=limits,proto3" json:"limits,omitempty"`
+	Limits *KubernetesFlagdLimits `protobuf:"bytes,13,opt,name=limits,proto3" json:"limits,omitempty"`
 	// *
-	// Pod scheduling: node selection, tolerations, affinity and topology
-	// spread.
-	Scheduling *KubernetesFlagdScheduling `protobuf:"bytes,16,opt,name=scheduling,proto3" json:"scheduling,omitempty"`
-	// *
-	// flagd's ServiceAccount.
-	ServiceAccount *KubernetesFlagdServiceAccount `protobuf:"bytes,17,opt,name=service_account,json=serviceAccount,proto3" json:"service_account,omitempty"`
-	// *
-	// Annotations added to the flagd pods.
-	PodAnnotations map[string]string `protobuf:"bytes,18,rep,name=pod_annotations,json=podAnnotations,proto3" json:"pod_annotations,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// *
-	// Labels added to the flagd pods.
-	PodLabels map[string]string `protobuf:"bytes,19,rep,name=pod_labels,json=podLabels,proto3" json:"pod_labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// *
-	// Pod-level security context. The flagd image already runs as the
-	// non-root user 65532.
-	PodSecurityContext *kubernetes.KubernetesCoreV1ApiPodSecurityContext `protobuf:"bytes,20,opt,name=pod_security_context,json=podSecurityContext,proto3" json:"pod_security_context,omitempty"`
-	// *
-	// Container-level security context for the flagd container.
-	ContainerSecurityContext *kubernetes.KubernetesCoreV1ApiSecurityContext `protobuf:"bytes,21,opt,name=container_security_context,json=containerSecurityContext,proto3" json:"container_security_context,omitempty"`
-	// *
-	// Extra plain environment variables - e.g. AWS_REGION for an S3 source,
-	// or AZURE_STORAGE_ACCOUNT for an Azure Blob source (an Azure Blob source
-	// needs the account set here or flagd fails to start). Variables named
-	// FLAGD_* override flagd settings and are refused here (use the typed
-	// fields).
-	ExtraEnv map[string]string `protobuf:"bytes,22,rep,name=extra_env,json=extraEnv,proto3" json:"extra_env,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// *
-	// Extra environment variables read from existing Secrets in flagd's
-	// namespace, keyed by variable name - e.g. AWS_ACCESS_KEY_ID and
-	// AWS_SECRET_ACCESS_KEY, or AZURE_STORAGE_KEY.
-	ExtraEnvFromSecret map[string]*kubernetes.KubernetesSecretKey `protobuf:"bytes,23,rep,name=extra_env_from_secret,json=extraEnvFromSecret,proto3" json:"extra_env_from_secret,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// The ServiceAccount the module creates for flagd when `pod.serviceAccount`
+	// names none. flagd runs as its own account, never `default`, because a
+	// `feature_flag` source reads FeatureFlag resources through a Role bound to
+	// it; with `pod.serviceAccount` set, that Role binds to the named account
+	// instead.
+	ServiceAccount *KubernetesFlagdServiceAccount `protobuf:"bytes,14,opt,name=service_account,json=serviceAccount,proto3" json:"service_account,omitempty"`
 	// *
 	// Prometheus scraping of the management port.
-	Metrics       *KubernetesFlagdMetrics `protobuf:"bytes,24,opt,name=metrics,proto3" json:"metrics,omitempty"`
+	Metrics       *KubernetesFlagdMetrics `protobuf:"bytes,15,opt,name=metrics,proto3" json:"metrics,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -201,37 +179,23 @@ func (x *KubernetesFlagdSpec) GetCreateNamespace() bool {
 	return false
 }
 
-func (x *KubernetesFlagdSpec) GetImage() *KubernetesFlagdImage {
+func (x *KubernetesFlagdSpec) GetContainer() *KubernetesFlagdContainer {
 	if x != nil {
-		return x.Image
+		return x.Container
 	}
 	return nil
 }
 
-func (x *KubernetesFlagdSpec) GetReplicas() int32 {
-	if x != nil && x.Replicas != nil {
-		return *x.Replicas
-	}
-	return 0
-}
-
-func (x *KubernetesFlagdSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesFlagdSpec) GetPod() *kubernetes.WorkloadPod {
 	if x != nil {
-		return x.Resources
+		return x.Pod
 	}
 	return nil
 }
 
-func (x *KubernetesFlagdSpec) GetHpa() *KubernetesFlagdHpa {
+func (x *KubernetesFlagdSpec) GetAvailability() *KubernetesFlagdAvailability {
 	if x != nil {
-		return x.Hpa
-	}
-	return nil
-}
-
-func (x *KubernetesFlagdSpec) GetPdb() *KubernetesFlagdPdb {
-	if x != nil {
-		return x.Pdb
+		return x.Availability
 	}
 	return nil
 }
@@ -292,58 +256,9 @@ func (x *KubernetesFlagdSpec) GetLimits() *KubernetesFlagdLimits {
 	return nil
 }
 
-func (x *KubernetesFlagdSpec) GetScheduling() *KubernetesFlagdScheduling {
-	if x != nil {
-		return x.Scheduling
-	}
-	return nil
-}
-
 func (x *KubernetesFlagdSpec) GetServiceAccount() *KubernetesFlagdServiceAccount {
 	if x != nil {
 		return x.ServiceAccount
-	}
-	return nil
-}
-
-func (x *KubernetesFlagdSpec) GetPodAnnotations() map[string]string {
-	if x != nil {
-		return x.PodAnnotations
-	}
-	return nil
-}
-
-func (x *KubernetesFlagdSpec) GetPodLabels() map[string]string {
-	if x != nil {
-		return x.PodLabels
-	}
-	return nil
-}
-
-func (x *KubernetesFlagdSpec) GetPodSecurityContext() *kubernetes.KubernetesCoreV1ApiPodSecurityContext {
-	if x != nil {
-		return x.PodSecurityContext
-	}
-	return nil
-}
-
-func (x *KubernetesFlagdSpec) GetContainerSecurityContext() *kubernetes.KubernetesCoreV1ApiSecurityContext {
-	if x != nil {
-		return x.ContainerSecurityContext
-	}
-	return nil
-}
-
-func (x *KubernetesFlagdSpec) GetExtraEnv() map[string]string {
-	if x != nil {
-		return x.ExtraEnv
-	}
-	return nil
-}
-
-func (x *KubernetesFlagdSpec) GetExtraEnvFromSecret() map[string]*kubernetes.KubernetesSecretKey {
-	if x != nil {
-		return x.ExtraEnvFromSecret
 	}
 	return nil
 }
@@ -353,6 +268,314 @@ func (x *KubernetesFlagdSpec) GetMetrics() *KubernetesFlagdMetrics {
 		return x.Metrics
 	}
 	return nil
+}
+
+// *
+// **KubernetesFlagdContainer** is the flagd container: flagd's image, and
+// every Kubernetes Container field the module doesn't compose, at
+// Kubernetes' own keys and typed with the exact core/v1 library. The module
+// owns the container's name (`flagd`), its arguments (built from the
+// server, sources, evaluation, sync, log, telemetry and limits settings) and
+// its four ports, and mounts its own sources and Secrets beside the mounts
+// declared here.
+type KubernetesFlagdContainer struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// *
+	// flagd's image. Unset, Planton's pinned flagd release runs.
+	Image *KubernetesFlagdImage `protobuf:"bytes,1,opt,name=image,proto3" json:"image,omitempty"`
+	// Image pull policy. One of Always, Never, IfNotPresent. Defaults to Always
+	// if :latest tag is specified, or IfNotPresent otherwise. Cannot be updated.
+	// More info:
+	// https://kubernetes.io/docs/concepts/containers/images#updating-images
+	ImagePullPolicy *string `protobuf:"bytes,2,opt,name=image_pull_policy,json=imagePullPolicy,proto3,oneof" json:"image_pull_policy,omitempty"`
+	// Container's working directory. If not specified, the container runtime's
+	// default will be used, which might be configured in the container image.
+	// Cannot be updated.
+	WorkingDir string `protobuf:"bytes,3,opt,name=working_dir,json=workingDir,proto3" json:"working_dir,omitempty"`
+	// Variables named FLAGD_* override flagd's own settings and are refused
+	// here (use the typed fields). An S3 source reads AWS_REGION and its
+	// credentials from here; an Azure Blob source needs AZURE_STORAGE_ACCOUNT,
+	// or flagd fails to start.
+	Env *kubernetes.ContainerEnv `protobuf:"bytes,4,opt,name=env,proto3" json:"env,omitempty"`
+	// Compute Resources required by this container. Cannot be updated. More info:
+	// https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+	//
+	// Unset, flagd runs with the sizing this field declares (requests 50m CPU
+	// and 64Mi memory, limits 500m and 256Mi): flagd holds every flag in memory,
+	// and these suit hundreds of flags at moderate traffic.
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,5,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resources resize policy for the container. This field cannot be set on
+	// ephemeral containers.
+	//
+	// Requires the InPlacePodVerticalScaling feature gate on the cluster; a
+	// cluster without it drops this field from the pod.
+	ResizePolicy []*kubernetes.KubernetesCoreV1ApiContainerResizePolicy `protobuf:"bytes,6,rep,name=resize_policy,json=resizePolicy,proto3" json:"resize_policy,omitempty"`
+	// `restartPolicy` defines the restart behavior of individual containers in a
+	// pod. This overrides the pod-level restart policy. When this field is not
+	// specified, the restart behavior is defined by the Pod's restart policy and
+	// the container type. Additionally, setting the RestartPolicy as "Always" for
+	// the init container will have the following effect: this init container will
+	// be continually restarted on exit until all regular containers have
+	// terminated. Once all regular containers have completed, all init containers
+	// with restartPolicy "Always" will be shut down. This lifecycle differs from
+	// normal init containers and is often referred to as a "sidecar" container.
+	// Although this init container still starts in the init container sequence,
+	// it does not wait for the container to complete before proceeding to the
+	// next init container. Instead, the next init container starts immediately
+	// after this init container is started, or after any startupProbe has
+	// successfully completed.
+	RestartPolicy *string `protobuf:"bytes,7,opt,name=restart_policy,json=restartPolicy,proto3,oneof" json:"restart_policy,omitempty"`
+	// Represents a list of rules to be checked to determine if the container
+	// should be restarted on exit. The rules are evaluated in order. Once a rule
+	// matches a container exit condition, the remaining rules are ignored. If no
+	// rule matches the container exit condition, the Container-level restart
+	// policy determines the whether the container is restarted or not.
+	// Constraints on the rules: - At most 20 rules are allowed. - Rules can have
+	// the same action. - Identical rules are not forbidden in validations. When
+	// rules are specified, container MUST set RestartPolicy explicitly even it if
+	// matches the Pod's RestartPolicy.
+	//
+	// Requires the ContainerRestartRules feature gate on the cluster; a cluster
+	// without it drops this field from the pod.
+	RestartPolicyRules []*kubernetes.KubernetesCoreV1ApiContainerRestartRule `protobuf:"bytes,8,rep,name=restart_policy_rules,json=restartPolicyRules,proto3" json:"restart_policy_rules,omitempty"`
+	// flagd mounts its own sources, CA certificates and TLS Secrets under the
+	// volume names `source-<n>`, `grpc-ca-<n>`, `server-tls`, `otel-ca` and
+	// `otel-tls`; a mount here takes any other name.
+	VolumeMounts []*kubernetes.VolumeMount `protobuf:"bytes,9,rep,name=volume_mounts,json=volumeMounts,proto3" json:"volume_mounts,omitempty"`
+	// volumeDevices is the list of block devices to be used by the container.
+	VolumeDevices []*kubernetes.KubernetesCoreV1ApiVolumeDevice `protobuf:"bytes,10,rep,name=volume_devices,json=volumeDevices,proto3" json:"volume_devices,omitempty"`
+	// Periodic probe of container liveness. Container will be restarted if the
+	// probe fails. Cannot be updated. More info:
+	// https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
+	//
+	// Unset, flagd's own check runs: GET /healthz on the management port.
+	LivenessProbe *kubernetes.KubernetesCoreV1ApiProbe `protobuf:"bytes,11,opt,name=liveness_probe,json=livenessProbe,proto3" json:"liveness_probe,omitempty"`
+	// Periodic probe of container service readiness. Container will be removed
+	// from service endpoints if the probe fails. Cannot be updated. More info:
+	// https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
+	//
+	// Unset, flagd's own check runs: GET /readyz on the management port, which
+	// answers ready only once every source has synced.
+	ReadinessProbe *kubernetes.KubernetesCoreV1ApiProbe `protobuf:"bytes,12,opt,name=readiness_probe,json=readinessProbe,proto3" json:"readiness_probe,omitempty"`
+	// `startupProbe` indicates that the Pod has successfully initialized. If
+	// specified, no other probes are executed until this completes successfully.
+	// If this probe fails, the Pod will be restarted, just as if the
+	// livenessProbe failed. This can be used to provide different probe
+	// parameters at the beginning of a Pod's lifecycle, when it might take a long
+	// time to load data or warm a cache, than during steady-state operation. This
+	// cannot be updated. More info:
+	// https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
+	StartupProbe *kubernetes.KubernetesCoreV1ApiProbe `protobuf:"bytes,13,opt,name=startup_probe,json=startupProbe,proto3" json:"startup_probe,omitempty"`
+	// Actions that the management system should take in response to container
+	// lifecycle events. Cannot be updated.
+	Lifecycle *kubernetes.KubernetesCoreV1ApiLifecycle `protobuf:"bytes,14,opt,name=lifecycle,proto3" json:"lifecycle,omitempty"`
+	// Optional: Path at which the file to which the container's termination
+	// message will be written is mounted into the container's filesystem. Message
+	// written is intended to be brief final status, such as an assertion failure
+	// message. Will be truncated by the node if greater than 4096 bytes. The
+	// total message length across all containers will be limited to 12kb.
+	// Defaults to /dev/termination-log. Cannot be updated.
+	TerminationMessagePath string `protobuf:"bytes,15,opt,name=termination_message_path,json=terminationMessagePath,proto3" json:"termination_message_path,omitempty"`
+	// Indicate how the termination message should be populated. File will use the
+	// contents of terminationMessagePath to populate the container status message
+	// on both success and failure. FallbackToLogsOnError will use the last chunk
+	// of container log output if the termination message file is empty and the
+	// container exited with an error. The log output is limited to 2048 bytes or
+	// 80 lines, whichever is smaller. Defaults to File. Cannot be updated.
+	TerminationMessagePolicy *string `protobuf:"bytes,16,opt,name=termination_message_policy,json=terminationMessagePolicy,proto3,oneof" json:"termination_message_policy,omitempty"`
+	// `securityContext` defines the security options the container should be run
+	// with. If set, the fields of SecurityContext override the equivalent fields
+	// of PodSecurityContext. More info:
+	// https://kubernetes.io/docs/tasks/configure-pod-container/security-context/
+	SecurityContext *kubernetes.KubernetesCoreV1ApiSecurityContext `protobuf:"bytes,17,opt,name=security_context,json=securityContext,proto3" json:"security_context,omitempty"`
+	// Whether this container should allocate a buffer for stdin in the container
+	// runtime. If this is not set, reads from stdin in the container will always
+	// result in EOF. Default is false.
+	Stdin bool `protobuf:"varint,18,opt,name=stdin,proto3" json:"stdin,omitempty"`
+	// Whether the container runtime should close the stdin channel after it has
+	// been opened by a single attach. When stdin is true the stdin stream will
+	// remain open across multiple attach sessions. If stdinOnce is set to true,
+	// stdin is opened on container start, is empty until the first client
+	// attaches to stdin, and then remains open and accepts data until the client
+	// disconnects, at which time stdin is closed and remains closed until the
+	// container is restarted. If this flag is false, a container processes that
+	// reads from stdin will never receive an EOF. Default is false.
+	StdinOnce bool `protobuf:"varint,19,opt,name=stdin_once,json=stdinOnce,proto3" json:"stdin_once,omitempty"`
+	// Whether this container should allocate a TTY for itself, also requires
+	// 'stdin' to be true. Default is false.
+	Tty           bool `protobuf:"varint,20,opt,name=tty,proto3" json:"tty,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KubernetesFlagdContainer) Reset() {
+	*x = KubernetesFlagdContainer{}
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesFlagdContainer) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesFlagdContainer) ProtoMessage() {}
+
+func (x *KubernetesFlagdContainer) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesFlagdContainer.ProtoReflect.Descriptor instead.
+func (*KubernetesFlagdContainer) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *KubernetesFlagdContainer) GetImage() *KubernetesFlagdImage {
+	if x != nil {
+		return x.Image
+	}
+	return nil
+}
+
+func (x *KubernetesFlagdContainer) GetImagePullPolicy() string {
+	if x != nil && x.ImagePullPolicy != nil {
+		return *x.ImagePullPolicy
+	}
+	return ""
+}
+
+func (x *KubernetesFlagdContainer) GetWorkingDir() string {
+	if x != nil {
+		return x.WorkingDir
+	}
+	return ""
+}
+
+func (x *KubernetesFlagdContainer) GetEnv() *kubernetes.ContainerEnv {
+	if x != nil {
+		return x.Env
+	}
+	return nil
+}
+
+func (x *KubernetesFlagdContainer) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
+	if x != nil {
+		return x.Resources
+	}
+	return nil
+}
+
+func (x *KubernetesFlagdContainer) GetResizePolicy() []*kubernetes.KubernetesCoreV1ApiContainerResizePolicy {
+	if x != nil {
+		return x.ResizePolicy
+	}
+	return nil
+}
+
+func (x *KubernetesFlagdContainer) GetRestartPolicy() string {
+	if x != nil && x.RestartPolicy != nil {
+		return *x.RestartPolicy
+	}
+	return ""
+}
+
+func (x *KubernetesFlagdContainer) GetRestartPolicyRules() []*kubernetes.KubernetesCoreV1ApiContainerRestartRule {
+	if x != nil {
+		return x.RestartPolicyRules
+	}
+	return nil
+}
+
+func (x *KubernetesFlagdContainer) GetVolumeMounts() []*kubernetes.VolumeMount {
+	if x != nil {
+		return x.VolumeMounts
+	}
+	return nil
+}
+
+func (x *KubernetesFlagdContainer) GetVolumeDevices() []*kubernetes.KubernetesCoreV1ApiVolumeDevice {
+	if x != nil {
+		return x.VolumeDevices
+	}
+	return nil
+}
+
+func (x *KubernetesFlagdContainer) GetLivenessProbe() *kubernetes.KubernetesCoreV1ApiProbe {
+	if x != nil {
+		return x.LivenessProbe
+	}
+	return nil
+}
+
+func (x *KubernetesFlagdContainer) GetReadinessProbe() *kubernetes.KubernetesCoreV1ApiProbe {
+	if x != nil {
+		return x.ReadinessProbe
+	}
+	return nil
+}
+
+func (x *KubernetesFlagdContainer) GetStartupProbe() *kubernetes.KubernetesCoreV1ApiProbe {
+	if x != nil {
+		return x.StartupProbe
+	}
+	return nil
+}
+
+func (x *KubernetesFlagdContainer) GetLifecycle() *kubernetes.KubernetesCoreV1ApiLifecycle {
+	if x != nil {
+		return x.Lifecycle
+	}
+	return nil
+}
+
+func (x *KubernetesFlagdContainer) GetTerminationMessagePath() string {
+	if x != nil {
+		return x.TerminationMessagePath
+	}
+	return ""
+}
+
+func (x *KubernetesFlagdContainer) GetTerminationMessagePolicy() string {
+	if x != nil && x.TerminationMessagePolicy != nil {
+		return *x.TerminationMessagePolicy
+	}
+	return ""
+}
+
+func (x *KubernetesFlagdContainer) GetSecurityContext() *kubernetes.KubernetesCoreV1ApiSecurityContext {
+	if x != nil {
+		return x.SecurityContext
+	}
+	return nil
+}
+
+func (x *KubernetesFlagdContainer) GetStdin() bool {
+	if x != nil {
+		return x.Stdin
+	}
+	return false
+}
+
+func (x *KubernetesFlagdContainer) GetStdinOnce() bool {
+	if x != nil {
+		return x.StdinOnce
+	}
+	return false
+}
+
+func (x *KubernetesFlagdContainer) GetTty() bool {
+	if x != nil {
+		return x.Tty
+	}
+	return false
 }
 
 // * flagd container image.
@@ -366,20 +589,14 @@ type KubernetesFlagdImage struct {
 	Tag *string `protobuf:"bytes,2,opt,name=tag,proto3,oneof" json:"tag,omitempty"`
 	// *
 	// Run the FIPS 140-3 build (the module appends `-fips` to the tag).
-	Fips bool `protobuf:"varint,3,opt,name=fips,proto3" json:"fips,omitempty"`
-	// *
-	// Image pull policy: Always, IfNotPresent or Never.
-	PullPolicy *string `protobuf:"bytes,4,opt,name=pull_policy,json=pullPolicy,proto3,oneof" json:"pull_policy,omitempty"`
-	// *
-	// Names of existing image pull Secrets in flagd's namespace.
-	PullSecretNames []string `protobuf:"bytes,5,rep,name=pull_secret_names,json=pullSecretNames,proto3" json:"pull_secret_names,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	Fips          bool `protobuf:"varint,3,opt,name=fips,proto3" json:"fips,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *KubernetesFlagdImage) Reset() {
 	*x = KubernetesFlagdImage{}
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[1]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -391,7 +608,7 @@ func (x *KubernetesFlagdImage) String() string {
 func (*KubernetesFlagdImage) ProtoMessage() {}
 
 func (x *KubernetesFlagdImage) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[1]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -404,7 +621,7 @@ func (x *KubernetesFlagdImage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesFlagdImage.ProtoReflect.Descriptor instead.
 func (*KubernetesFlagdImage) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{1}
+	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *KubernetesFlagdImage) GetRepository() string {
@@ -428,47 +645,165 @@ func (x *KubernetesFlagdImage) GetFips() bool {
 	return false
 }
 
-func (x *KubernetesFlagdImage) GetPullPolicy() string {
-	if x != nil && x.PullPolicy != nil {
-		return *x.PullPolicy
-	}
-	return ""
+// *
+// **KubernetesFlagdAvailability** groups replica management: how many pods
+// run, how they scale, how updates roll out, and how many must survive
+// disruptions. The same shape as a KubernetesDeployment's availability.
+type KubernetesFlagdAvailability struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// *
+	// Desired replica count. Set, it is the size every apply holds the
+	// Deployment to. With `horizontal_pod_autoscaling` enabled, it is the
+	// autoscaler's floor instead (1 when unset): the HPA owns the live count
+	// and an apply never resets it. Unset without the inline autoscaler, the
+	// size is left to Kubernetes or to an external autoscaler: it starts with
+	// 1 pod, and an apply never changes the live count.
+	Replicas *int32 `protobuf:"varint,1,opt,name=replicas,proto3,oneof" json:"replicas,omitempty"`
+	// *
+	// Horizontal pod autoscaling on CPU and/or memory utilization. When
+	// enabled, the module manages an HPA with `replicas` as the floor and
+	// `max_replicas` as the ceiling.
+	HorizontalPodAutoscaling *KubernetesFlagdHpa `protobuf:"bytes,2,opt,name=horizontal_pod_autoscaling,json=horizontalPodAutoscaling,proto3" json:"horizontal_pod_autoscaling,omitempty"`
+	// *
+	// How updates replace pods. Omit for the Kubernetes default
+	// (RollingUpdate, 25% surge / 25% unavailable).
+	Strategy *KubernetesFlagdStrategy `protobuf:"bytes,3,opt,name=strategy,proto3" json:"strategy,omitempty"`
+	// *
+	// PodDisruptionBudget guarding availability during voluntary disruptions
+	// (node drains, cluster upgrades). It only protects availability when
+	// more than one replica runs.
+	PodDisruptionBudget *KubernetesFlagdPodDisruptionBudget `protobuf:"bytes,4,opt,name=pod_disruption_budget,json=podDisruptionBudget,proto3" json:"pod_disruption_budget,omitempty"`
+	// *
+	// Seconds a new pod must stay ready before it counts as available during
+	// rollouts.
+	MinReadySeconds *int32 `protobuf:"varint,5,opt,name=min_ready_seconds,json=minReadySeconds,proto3,oneof" json:"min_ready_seconds,omitempty"`
+	// *
+	// How many old ReplicaSets are retained for rollback. Kubernetes defaults
+	// to 10; 0 disables rollback entirely.
+	RevisionHistoryLimit *int32 `protobuf:"varint,6,opt,name=revision_history_limit,json=revisionHistoryLimit,proto3,oneof" json:"revision_history_limit,omitempty"`
+	// *
+	// Seconds a rollout may make no progress before it is marked failed.
+	// Kubernetes defaults to 600.
+	ProgressDeadlineSeconds *int32 `protobuf:"varint,7,opt,name=progress_deadline_seconds,json=progressDeadlineSeconds,proto3,oneof" json:"progress_deadline_seconds,omitempty"`
+	// *
+	// Pauses rollouts: spec changes accumulate without creating new pods
+	// until unpaused.
+	Paused        bool `protobuf:"varint,8,opt,name=paused,proto3" json:"paused,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
-func (x *KubernetesFlagdImage) GetPullSecretNames() []string {
+func (x *KubernetesFlagdAvailability) Reset() {
+	*x = KubernetesFlagdAvailability{}
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesFlagdAvailability) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesFlagdAvailability) ProtoMessage() {}
+
+func (x *KubernetesFlagdAvailability) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[3]
 	if x != nil {
-		return x.PullSecretNames
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesFlagdAvailability.ProtoReflect.Descriptor instead.
+func (*KubernetesFlagdAvailability) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *KubernetesFlagdAvailability) GetReplicas() int32 {
+	if x != nil && x.Replicas != nil {
+		return *x.Replicas
+	}
+	return 0
+}
+
+func (x *KubernetesFlagdAvailability) GetHorizontalPodAutoscaling() *KubernetesFlagdHpa {
+	if x != nil {
+		return x.HorizontalPodAutoscaling
 	}
 	return nil
 }
 
-// * Horizontal pod autoscaling.
+func (x *KubernetesFlagdAvailability) GetStrategy() *KubernetesFlagdStrategy {
+	if x != nil {
+		return x.Strategy
+	}
+	return nil
+}
+
+func (x *KubernetesFlagdAvailability) GetPodDisruptionBudget() *KubernetesFlagdPodDisruptionBudget {
+	if x != nil {
+		return x.PodDisruptionBudget
+	}
+	return nil
+}
+
+func (x *KubernetesFlagdAvailability) GetMinReadySeconds() int32 {
+	if x != nil && x.MinReadySeconds != nil {
+		return *x.MinReadySeconds
+	}
+	return 0
+}
+
+func (x *KubernetesFlagdAvailability) GetRevisionHistoryLimit() int32 {
+	if x != nil && x.RevisionHistoryLimit != nil {
+		return *x.RevisionHistoryLimit
+	}
+	return 0
+}
+
+func (x *KubernetesFlagdAvailability) GetProgressDeadlineSeconds() int32 {
+	if x != nil && x.ProgressDeadlineSeconds != nil {
+		return *x.ProgressDeadlineSeconds
+	}
+	return 0
+}
+
+func (x *KubernetesFlagdAvailability) GetPaused() bool {
+	if x != nil {
+		return x.Paused
+	}
+	return false
+}
+
+// *
+// **KubernetesFlagdHpa** configures horizontal pod autoscaling. At least one
+// target metric must be set when enabled.
 type KubernetesFlagdHpa struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Enable the HorizontalPodAutoscaler (replicas then belongs to the
-	// autoscaler).
+	// Enables the autoscaler.
 	Enabled bool `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
 	// *
-	// Minimum replicas.
-	MinReplicas *int32 `protobuf:"varint,2,opt,name=min_replicas,json=minReplicas,proto3,oneof" json:"min_replicas,omitempty"`
+	// Maximum replicas the autoscaler may scale to. Required when enabled;
+	// must be at least the availability replica floor.
+	MaxReplicas int32 `protobuf:"varint,2,opt,name=max_replicas,json=maxReplicas,proto3" json:"max_replicas,omitempty"`
 	// *
-	// Maximum replicas.
-	MaxReplicas *int32 `protobuf:"varint,3,opt,name=max_replicas,json=maxReplicas,proto3,oneof" json:"max_replicas,omitempty"`
+	// Target average CPU utilization percentage across replicas (e.g. 80).
+	TargetCpuUtilizationPercent *int32 `protobuf:"varint,3,opt,name=target_cpu_utilization_percent,json=targetCpuUtilizationPercent,proto3,oneof" json:"target_cpu_utilization_percent,omitempty"`
 	// *
-	// Target average CPU utilization percent.
-	TargetCpuUtilizationPercent *int32 `protobuf:"varint,4,opt,name=target_cpu_utilization_percent,json=targetCpuUtilizationPercent,proto3,oneof" json:"target_cpu_utilization_percent,omitempty"`
-	// *
-	// Target average memory utilization percent. Empty = memory does not
-	// drive scaling.
-	TargetMemoryUtilizationPercent *int32 `protobuf:"varint,5,opt,name=target_memory_utilization_percent,json=targetMemoryUtilizationPercent,proto3,oneof" json:"target_memory_utilization_percent,omitempty"`
-	unknownFields                  protoimpl.UnknownFields
-	sizeCache                      protoimpl.SizeCache
+	// Target average memory utilization as an absolute quantity per pod (e.g.
+	// "200Mi").
+	TargetMemoryUtilization string `protobuf:"bytes,4,opt,name=target_memory_utilization,json=targetMemoryUtilization,proto3" json:"target_memory_utilization,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *KubernetesFlagdHpa) Reset() {
 	*x = KubernetesFlagdHpa{}
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[2]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -480,7 +815,7 @@ func (x *KubernetesFlagdHpa) String() string {
 func (*KubernetesFlagdHpa) ProtoMessage() {}
 
 func (x *KubernetesFlagdHpa) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[2]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -493,7 +828,7 @@ func (x *KubernetesFlagdHpa) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesFlagdHpa.ProtoReflect.Descriptor instead.
 func (*KubernetesFlagdHpa) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{2}
+	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *KubernetesFlagdHpa) GetEnabled() bool {
@@ -503,16 +838,9 @@ func (x *KubernetesFlagdHpa) GetEnabled() bool {
 	return false
 }
 
-func (x *KubernetesFlagdHpa) GetMinReplicas() int32 {
-	if x != nil && x.MinReplicas != nil {
-		return *x.MinReplicas
-	}
-	return 0
-}
-
 func (x *KubernetesFlagdHpa) GetMaxReplicas() int32 {
-	if x != nil && x.MaxReplicas != nil {
-		return *x.MaxReplicas
+	if x != nil {
+		return x.MaxReplicas
 	}
 	return 0
 }
@@ -524,49 +852,49 @@ func (x *KubernetesFlagdHpa) GetTargetCpuUtilizationPercent() int32 {
 	return 0
 }
 
-func (x *KubernetesFlagdHpa) GetTargetMemoryUtilizationPercent() int32 {
-	if x != nil && x.TargetMemoryUtilizationPercent != nil {
-		return *x.TargetMemoryUtilizationPercent
+func (x *KubernetesFlagdHpa) GetTargetMemoryUtilization() string {
+	if x != nil {
+		return x.TargetMemoryUtilization
 	}
-	return 0
+	return ""
 }
 
-// * PodDisruptionBudget.
-type KubernetesFlagdPdb struct {
+// *
+// **KubernetesFlagdStrategy** controls how pods are replaced during updates.
+type KubernetesFlagdStrategy struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
-	// Create the PodDisruptionBudget. It only protects availability when
-	// more than one replica runs.
-	Enabled bool `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	// "RollingUpdate" (default) replaces pods gradually per
+	// max_surge/max_unavailable; "Recreate" kills every old pod before
+	// starting new ones.
+	Type string `protobuf:"bytes,1,opt,name=type,proto3" json:"type,omitempty"`
 	// *
-	// Minimum pods that must stay available: an integer ("1") or a
-	// percentage ("50%"). Empty with max_unavailable also empty = 1 - which
-	// with a single replica blocks every voluntary eviction (node drains
-	// wait), so pair the budget with two or more replicas.
-	MinAvailable string `protobuf:"bytes,2,opt,name=min_available,json=minAvailable,proto3" json:"min_available,omitempty"`
+	// Maximum pods below the desired count during a rolling update: a number
+	// (0) or a percentage ("25%"). Ignored for Recreate.
+	MaxUnavailable string `protobuf:"bytes,2,opt,name=max_unavailable,json=maxUnavailable,proto3" json:"max_unavailable,omitempty"`
 	// *
-	// Maximum pods that may be unavailable: an integer or a percentage.
-	// Mutually exclusive with min_available.
-	MaxUnavailable string `protobuf:"bytes,3,opt,name=max_unavailable,json=maxUnavailable,proto3" json:"max_unavailable,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Maximum pods above the desired count during a rolling update: a number
+	// (1) or a percentage ("25%"). Ignored for Recreate.
+	MaxSurge      string `protobuf:"bytes,3,opt,name=max_surge,json=maxSurge,proto3" json:"max_surge,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
-func (x *KubernetesFlagdPdb) Reset() {
-	*x = KubernetesFlagdPdb{}
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[3]
+func (x *KubernetesFlagdStrategy) Reset() {
+	*x = KubernetesFlagdStrategy{}
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *KubernetesFlagdPdb) String() string {
+func (x *KubernetesFlagdStrategy) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*KubernetesFlagdPdb) ProtoMessage() {}
+func (*KubernetesFlagdStrategy) ProtoMessage() {}
 
-func (x *KubernetesFlagdPdb) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[3]
+func (x *KubernetesFlagdStrategy) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -577,26 +905,98 @@ func (x *KubernetesFlagdPdb) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use KubernetesFlagdPdb.ProtoReflect.Descriptor instead.
-func (*KubernetesFlagdPdb) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{3}
+// Deprecated: Use KubernetesFlagdStrategy.ProtoReflect.Descriptor instead.
+func (*KubernetesFlagdStrategy) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{5}
 }
 
-func (x *KubernetesFlagdPdb) GetEnabled() bool {
+func (x *KubernetesFlagdStrategy) GetType() string {
+	if x != nil {
+		return x.Type
+	}
+	return ""
+}
+
+func (x *KubernetesFlagdStrategy) GetMaxUnavailable() string {
+	if x != nil {
+		return x.MaxUnavailable
+	}
+	return ""
+}
+
+func (x *KubernetesFlagdStrategy) GetMaxSurge() string {
+	if x != nil {
+		return x.MaxSurge
+	}
+	return ""
+}
+
+// *
+// **KubernetesFlagdPodDisruptionBudget** bounds voluntary disruptions
+// (drains, upgrades). Set at most one of min_available or max_unavailable.
+type KubernetesFlagdPodDisruptionBudget struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Enables PDB creation.
+	Enabled bool `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	// *
+	// Minimum pods that must stay available: a number (1) or a percentage
+	// ("50%"). With max_unavailable also empty the budget keeps 1, which with
+	// a single replica blocks every voluntary eviction (node drains wait), so
+	// pair the budget with two or more replicas.
+	MinAvailable string `protobuf:"bytes,2,opt,name=min_available,json=minAvailable,proto3" json:"min_available,omitempty"`
+	// *
+	// Maximum pods that may be unavailable: a number or a percentage.
+	// Mutually exclusive with min_available.
+	MaxUnavailable string `protobuf:"bytes,3,opt,name=max_unavailable,json=maxUnavailable,proto3" json:"max_unavailable,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *KubernetesFlagdPodDisruptionBudget) Reset() {
+	*x = KubernetesFlagdPodDisruptionBudget{}
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesFlagdPodDisruptionBudget) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesFlagdPodDisruptionBudget) ProtoMessage() {}
+
+func (x *KubernetesFlagdPodDisruptionBudget) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesFlagdPodDisruptionBudget.ProtoReflect.Descriptor instead.
+func (*KubernetesFlagdPodDisruptionBudget) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *KubernetesFlagdPodDisruptionBudget) GetEnabled() bool {
 	if x != nil {
 		return x.Enabled
 	}
 	return false
 }
 
-func (x *KubernetesFlagdPdb) GetMinAvailable() string {
+func (x *KubernetesFlagdPodDisruptionBudget) GetMinAvailable() string {
 	if x != nil {
 		return x.MinAvailable
 	}
 	return ""
 }
 
-func (x *KubernetesFlagdPdb) GetMaxUnavailable() string {
+func (x *KubernetesFlagdPodDisruptionBudget) GetMaxUnavailable() string {
 	if x != nil {
 		return x.MaxUnavailable
 	}
@@ -623,7 +1023,7 @@ type KubernetesFlagdSource struct {
 
 func (x *KubernetesFlagdSource) Reset() {
 	*x = KubernetesFlagdSource{}
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[4]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -635,7 +1035,7 @@ func (x *KubernetesFlagdSource) String() string {
 func (*KubernetesFlagdSource) ProtoMessage() {}
 
 func (x *KubernetesFlagdSource) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[4]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -648,7 +1048,7 @@ func (x *KubernetesFlagdSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesFlagdSource.ProtoReflect.Descriptor instead.
 func (*KubernetesFlagdSource) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{4}
+	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *KubernetesFlagdSource) GetKind() isKubernetesFlagdSource_Kind {
@@ -813,7 +1213,7 @@ type KubernetesFlagdConfigMapSource struct {
 
 func (x *KubernetesFlagdConfigMapSource) Reset() {
 	*x = KubernetesFlagdConfigMapSource{}
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[5]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -825,7 +1225,7 @@ func (x *KubernetesFlagdConfigMapSource) String() string {
 func (*KubernetesFlagdConfigMapSource) ProtoMessage() {}
 
 func (x *KubernetesFlagdConfigMapSource) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[5]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -838,7 +1238,7 @@ func (x *KubernetesFlagdConfigMapSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesFlagdConfigMapSource.ProtoReflect.Descriptor instead.
 func (*KubernetesFlagdConfigMapSource) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{5}
+	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *KubernetesFlagdConfigMapSource) GetConfigMapName() *v1.StringValueOrRef {
@@ -902,7 +1302,7 @@ type KubernetesFlagdHttpSource struct {
 
 func (x *KubernetesFlagdHttpSource) Reset() {
 	*x = KubernetesFlagdHttpSource{}
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[6]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -914,7 +1314,7 @@ func (x *KubernetesFlagdHttpSource) String() string {
 func (*KubernetesFlagdHttpSource) ProtoMessage() {}
 
 func (x *KubernetesFlagdHttpSource) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[6]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -927,7 +1327,7 @@ func (x *KubernetesFlagdHttpSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesFlagdHttpSource.ProtoReflect.Descriptor instead.
 func (*KubernetesFlagdHttpSource) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{6}
+	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *KubernetesFlagdHttpSource) GetUrl() string {
@@ -1004,7 +1404,7 @@ type KubernetesFlagdHttpOAuth struct {
 
 func (x *KubernetesFlagdHttpOAuth) Reset() {
 	*x = KubernetesFlagdHttpOAuth{}
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[7]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1016,7 +1416,7 @@ func (x *KubernetesFlagdHttpOAuth) String() string {
 func (*KubernetesFlagdHttpOAuth) ProtoMessage() {}
 
 func (x *KubernetesFlagdHttpOAuth) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[7]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1029,7 +1429,7 @@ func (x *KubernetesFlagdHttpOAuth) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesFlagdHttpOAuth.ProtoReflect.Descriptor instead.
 func (*KubernetesFlagdHttpOAuth) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{7}
+	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *KubernetesFlagdHttpOAuth) GetClientId() string {
@@ -1095,7 +1495,7 @@ type KubernetesFlagdGrpcSource struct {
 
 func (x *KubernetesFlagdGrpcSource) Reset() {
 	*x = KubernetesFlagdGrpcSource{}
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[8]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1107,7 +1507,7 @@ func (x *KubernetesFlagdGrpcSource) String() string {
 func (*KubernetesFlagdGrpcSource) ProtoMessage() {}
 
 func (x *KubernetesFlagdGrpcSource) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[8]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1120,7 +1520,7 @@ func (x *KubernetesFlagdGrpcSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesFlagdGrpcSource.ProtoReflect.Descriptor instead.
 func (*KubernetesFlagdGrpcSource) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{8}
+	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *KubernetesFlagdGrpcSource) GetTarget() string {
@@ -1201,7 +1601,7 @@ type KubernetesFlagdFeatureFlagSource struct {
 
 func (x *KubernetesFlagdFeatureFlagSource) Reset() {
 	*x = KubernetesFlagdFeatureFlagSource{}
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[9]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1213,7 +1613,7 @@ func (x *KubernetesFlagdFeatureFlagSource) String() string {
 func (*KubernetesFlagdFeatureFlagSource) ProtoMessage() {}
 
 func (x *KubernetesFlagdFeatureFlagSource) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[9]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1226,7 +1626,7 @@ func (x *KubernetesFlagdFeatureFlagSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesFlagdFeatureFlagSource.ProtoReflect.Descriptor instead.
 func (*KubernetesFlagdFeatureFlagSource) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{9}
+	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *KubernetesFlagdFeatureFlagSource) GetNamespace() string {
@@ -1269,7 +1669,7 @@ type KubernetesFlagdObjectSource struct {
 
 func (x *KubernetesFlagdObjectSource) Reset() {
 	*x = KubernetesFlagdObjectSource{}
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[10]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1281,7 +1681,7 @@ func (x *KubernetesFlagdObjectSource) String() string {
 func (*KubernetesFlagdObjectSource) ProtoMessage() {}
 
 func (x *KubernetesFlagdObjectSource) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[10]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1294,7 +1694,7 @@ func (x *KubernetesFlagdObjectSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesFlagdObjectSource.ProtoReflect.Descriptor instead.
 func (*KubernetesFlagdObjectSource) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{10}
+	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *KubernetesFlagdObjectSource) GetBucket() string {
@@ -1357,7 +1757,7 @@ type KubernetesFlagdServer struct {
 
 func (x *KubernetesFlagdServer) Reset() {
 	*x = KubernetesFlagdServer{}
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[11]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1369,7 +1769,7 @@ func (x *KubernetesFlagdServer) String() string {
 func (*KubernetesFlagdServer) ProtoMessage() {}
 
 func (x *KubernetesFlagdServer) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[11]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1382,7 +1782,7 @@ func (x *KubernetesFlagdServer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesFlagdServer.ProtoReflect.Descriptor instead.
 func (*KubernetesFlagdServer) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{11}
+	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *KubernetesFlagdServer) GetPort() int32 {
@@ -1449,7 +1849,7 @@ type KubernetesFlagdEvaluation struct {
 
 func (x *KubernetesFlagdEvaluation) Reset() {
 	*x = KubernetesFlagdEvaluation{}
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[12]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1461,7 +1861,7 @@ func (x *KubernetesFlagdEvaluation) String() string {
 func (*KubernetesFlagdEvaluation) ProtoMessage() {}
 
 func (x *KubernetesFlagdEvaluation) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[12]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1474,7 +1874,7 @@ func (x *KubernetesFlagdEvaluation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesFlagdEvaluation.ProtoReflect.Descriptor instead.
 func (*KubernetesFlagdEvaluation) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{12}
+	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *KubernetesFlagdEvaluation) GetContextValues() map[string]string {
@@ -1518,7 +1918,7 @@ type KubernetesFlagdOfrepSse struct {
 
 func (x *KubernetesFlagdOfrepSse) Reset() {
 	*x = KubernetesFlagdOfrepSse{}
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[13]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1530,7 +1930,7 @@ func (x *KubernetesFlagdOfrepSse) String() string {
 func (*KubernetesFlagdOfrepSse) ProtoMessage() {}
 
 func (x *KubernetesFlagdOfrepSse) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[13]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1543,7 +1943,7 @@ func (x *KubernetesFlagdOfrepSse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesFlagdOfrepSse.ProtoReflect.Descriptor instead.
 func (*KubernetesFlagdOfrepSse) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{13}
+	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *KubernetesFlagdOfrepSse) GetEnabled() bool {
@@ -1587,7 +1987,7 @@ type KubernetesFlagdSync struct {
 
 func (x *KubernetesFlagdSync) Reset() {
 	*x = KubernetesFlagdSync{}
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[14]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1599,7 +1999,7 @@ func (x *KubernetesFlagdSync) String() string {
 func (*KubernetesFlagdSync) ProtoMessage() {}
 
 func (x *KubernetesFlagdSync) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[14]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1612,7 +2012,7 @@ func (x *KubernetesFlagdSync) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesFlagdSync.ProtoReflect.Descriptor instead.
 func (*KubernetesFlagdSync) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{14}
+	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *KubernetesFlagdSync) GetHttpEnabled() bool {
@@ -1651,7 +2051,7 @@ type KubernetesFlagdLog struct {
 
 func (x *KubernetesFlagdLog) Reset() {
 	*x = KubernetesFlagdLog{}
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[15]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1663,7 +2063,7 @@ func (x *KubernetesFlagdLog) String() string {
 func (*KubernetesFlagdLog) ProtoMessage() {}
 
 func (x *KubernetesFlagdLog) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[15]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1676,7 +2076,7 @@ func (x *KubernetesFlagdLog) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesFlagdLog.ProtoReflect.Descriptor instead.
 func (*KubernetesFlagdLog) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{15}
+	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *KubernetesFlagdLog) GetFormat() string {
@@ -1724,7 +2124,7 @@ type KubernetesFlagdTelemetry struct {
 
 func (x *KubernetesFlagdTelemetry) Reset() {
 	*x = KubernetesFlagdTelemetry{}
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[16]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1736,7 +2136,7 @@ func (x *KubernetesFlagdTelemetry) String() string {
 func (*KubernetesFlagdTelemetry) ProtoMessage() {}
 
 func (x *KubernetesFlagdTelemetry) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[16]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1749,7 +2149,7 @@ func (x *KubernetesFlagdTelemetry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesFlagdTelemetry.ProtoReflect.Descriptor instead.
 func (*KubernetesFlagdTelemetry) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{16}
+	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *KubernetesFlagdTelemetry) GetMetricsExporter() string {
@@ -1804,7 +2204,7 @@ type KubernetesFlagdLimits struct {
 
 func (x *KubernetesFlagdLimits) Reset() {
 	*x = KubernetesFlagdLimits{}
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[17]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1816,7 +2216,7 @@ func (x *KubernetesFlagdLimits) String() string {
 func (*KubernetesFlagdLimits) ProtoMessage() {}
 
 func (x *KubernetesFlagdLimits) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[17]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1829,7 +2229,7 @@ func (x *KubernetesFlagdLimits) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesFlagdLimits.ProtoReflect.Descriptor instead.
 func (*KubernetesFlagdLimits) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{17}
+	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *KubernetesFlagdLimits) GetMaxRequestBodyBytes() int64 {
@@ -1846,25 +2246,20 @@ func (x *KubernetesFlagdLimits) GetMaxRequestHeaderBytes() int64 {
 	return 0
 }
 
-// * flagd's ServiceAccount.
+// * The ServiceAccount the module creates for flagd.
 type KubernetesFlagdServiceAccount struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
 	// Annotations on the ServiceAccount the module creates - the cloud
 	// workload-identity seam for the GCS, S3 and Azure Blob sources.
-	Annotations map[string]string `protobuf:"bytes,1,rep,name=annotations,proto3" json:"annotations,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// *
-	// Run as an existing ServiceAccount instead of creating one (its
-	// annotations are then yours to manage). The module binds FeatureFlag
-	// reads to whichever account runs flagd.
-	ExistingName  string `protobuf:"bytes,2,opt,name=existing_name,json=existingName,proto3" json:"existing_name,omitempty"`
+	Annotations   map[string]string `protobuf:"bytes,1,rep,name=annotations,proto3" json:"annotations,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *KubernetesFlagdServiceAccount) Reset() {
 	*x = KubernetesFlagdServiceAccount{}
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[18]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1876,7 +2271,7 @@ func (x *KubernetesFlagdServiceAccount) String() string {
 func (*KubernetesFlagdServiceAccount) ProtoMessage() {}
 
 func (x *KubernetesFlagdServiceAccount) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[18]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1889,7 +2284,7 @@ func (x *KubernetesFlagdServiceAccount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesFlagdServiceAccount.ProtoReflect.Descriptor instead.
 func (*KubernetesFlagdServiceAccount) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{18}
+	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *KubernetesFlagdServiceAccount) GetAnnotations() map[string]string {
@@ -1897,13 +2292,6 @@ func (x *KubernetesFlagdServiceAccount) GetAnnotations() map[string]string {
 		return x.Annotations
 	}
 	return nil
-}
-
-func (x *KubernetesFlagdServiceAccount) GetExistingName() string {
-	if x != nil {
-		return x.ExistingName
-	}
-	return ""
 }
 
 // * Prometheus scraping.
@@ -1924,7 +2312,7 @@ type KubernetesFlagdMetrics struct {
 
 func (x *KubernetesFlagdMetrics) Reset() {
 	*x = KubernetesFlagdMetrics{}
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[19]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1936,7 +2324,7 @@ func (x *KubernetesFlagdMetrics) String() string {
 func (*KubernetesFlagdMetrics) ProtoMessage() {}
 
 func (x *KubernetesFlagdMetrics) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[19]
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1949,7 +2337,7 @@ func (x *KubernetesFlagdMetrics) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesFlagdMetrics.ProtoReflect.Descriptor instead.
 func (*KubernetesFlagdMetrics) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{19}
+	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *KubernetesFlagdMetrics) GetServiceMonitorEnabled() bool {
@@ -1966,180 +2354,105 @@ func (x *KubernetesFlagdMetrics) GetServiceMonitorLabels() map[string]string {
 	return nil
 }
 
-// *
-// Where flagd's pods may schedule, as Kubernetes writes it: node selection,
-// taint tolerations, affinity and zone or host spreading.
-type KubernetesFlagdScheduling struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Schedule onto nodes carrying these labels.
-	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// *
-	// Tolerations for tainted nodes.
-	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
-	// *
-	// Node affinity, pod affinity and pod anti-affinity.
-	Affinity *kubernetes.KubernetesCoreV1ApiAffinity `protobuf:"bytes,3,opt,name=affinity,proto3" json:"affinity,omitempty"`
-	// *
-	// How flagd's pods spread across zones and hosts.
-	TopologySpreadConstraints []*kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint `protobuf:"bytes,4,rep,name=topology_spread_constraints,json=topologySpreadConstraints,proto3" json:"topology_spread_constraints,omitempty"`
-	// *
-	// The scheduler that places the pods; empty uses the default scheduler.
-	SchedulerName string `protobuf:"bytes,5,opt,name=scheduler_name,json=schedulerName,proto3" json:"scheduler_name,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *KubernetesFlagdScheduling) Reset() {
-	*x = KubernetesFlagdScheduling{}
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[20]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesFlagdScheduling) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesFlagdScheduling) ProtoMessage() {}
-
-func (x *KubernetesFlagdScheduling) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[20]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesFlagdScheduling.ProtoReflect.Descriptor instead.
-func (*KubernetesFlagdScheduling) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{20}
-}
-
-func (x *KubernetesFlagdScheduling) GetNodeSelector() map[string]string {
-	if x != nil {
-		return x.NodeSelector
-	}
-	return nil
-}
-
-func (x *KubernetesFlagdScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
-	if x != nil {
-		return x.Tolerations
-	}
-	return nil
-}
-
-func (x *KubernetesFlagdScheduling) GetAffinity() *kubernetes.KubernetesCoreV1ApiAffinity {
-	if x != nil {
-		return x.Affinity
-	}
-	return nil
-}
-
-func (x *KubernetesFlagdScheduling) GetTopologySpreadConstraints() []*kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint {
-	if x != nil {
-		return x.TopologySpreadConstraints
-	}
-	return nil
-}
-
-func (x *KubernetesFlagdScheduling) GetSchedulerName() string {
-	if x != nil {
-		return x.SchedulerName
-	}
-	return ""
-}
-
 var File_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto protoreflect.FileDescriptor
 
 const file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"6catalog/kubernetes/kubernetesflagd/v1alpha1/spec.proto\x12/dev.planton.kubernetes.kubernetesflagd.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a catalog/kubernetes/options.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xe0\x19\n" +
+	"6catalog/kubernetes/kubernetesflagd/v1alpha1/spec.proto\x12/dev.planton.kubernetes.kubernetesflagd.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&catalog/kubernetes/container_env.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a catalog/kubernetes/options.proto\x1a%catalog/kubernetes/volume_mount.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xa8\x10\n" +
 	"\x13KubernetesFlagdSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
-	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12[\n" +
-	"\x05image\x18\x03 \x01(\v2E.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdImageR\x05image\x12/\n" +
-	"\breplicas\x18\x04 \x01(\x05B\x0e\xbaH\x06\x1a\x04\x182(\x01\x8a\xa6\x1d\x011H\x00R\breplicas\x88\x01\x01\x12k\n" +
-	"\tresources\x18\x05 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB!\xba\xfb\xa4\x02\x1c\n" +
+	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12g\n" +
+	"\tcontainer\x18\x03 \x01(\v2I.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdContainerR\tcontainer\x12\xe9\x02\n" +
+	"\x03pod\x18\x04 \x01(\v2#.dev.planton.kubernetes.WorkloadPodB\xb1\x02\xbaH\xad\x02\xba\x01\xa9\x02\n" +
+	"\x1fspec.pod.volumes.reserved_names\x12yflagd mounts its own volumes as source-<n>, grpc-ca-<n>, server-tls, otel-ca and otel-tls; give this volume another name.\x1a\x8a\x01this.volumes.all(v, !(v.name in ['server-tls', 'otel-ca', 'otel-tls']) && !v.name.startsWith('source-') && !v.name.startsWith('grpc-ca-'))R\x03pod\x12p\n" +
+	"\favailability\x18\x05 \x01(\v2L.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdAvailabilityR\favailability\x12j\n" +
+	"\asources\x18\x06 \x03(\v2F.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSourceB\b\xbaH\x05\x92\x01\x02\b\x01R\asources\x12^\n" +
+	"\x06server\x18\a \x01(\v2F.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServerR\x06server\x12j\n" +
+	"\n" +
+	"evaluation\x18\b \x01(\v2J.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluationR\n" +
+	"evaluation\x12e\n" +
+	"\tofrep_sse\x18\t \x01(\v2H.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdOfrepSseR\bofrepSse\x12X\n" +
+	"\x04sync\x18\n" +
+	" \x01(\v2D.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSyncR\x04sync\x12U\n" +
+	"\x03log\x18\v \x01(\v2C.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdLogR\x03log\x12g\n" +
+	"\ttelemetry\x18\f \x01(\v2I.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdTelemetryR\ttelemetry\x12^\n" +
+	"\x06limits\x18\r \x01(\v2F.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdLimitsR\x06limits\x12w\n" +
+	"\x0fservice_account\x18\x0e \x01(\v2N.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServiceAccountR\x0eserviceAccount\x12a\n" +
+	"\ametrics\x18\x0f \x01(\v2G.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdMetricsR\ametrics:\xbd\x02\xbaH\xb9\x02\x1a\xb6\x02\n" +
+	"2spec.service_account.annotations_only_when_created\x12\x80\x01service_account.annotations apply to the account the module creates; with pod.serviceAccount set, annotate that account instead.\x1a}!has(this.pod) || !has(this.pod.service_account) || !has(this.service_account) || size(this.service_account.annotations) == 0\"\x94\x11\n" +
+	"\x18KubernetesFlagdContainer\x12[\n" +
+	"\x05image\x18\x01 \x01(\v2E.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdImageR\x05image\x12S\n" +
+	"\x11image_pull_policy\x18\x02 \x01(\tB\"\xbaH\x1fr\x1dR\x06AlwaysR\x05NeverR\fIfNotPresentH\x00R\x0fimagePullPolicy\x88\x01\x01\x12\x1f\n" +
+	"\vworking_dir\x18\x03 \x01(\tR\n" +
+	"workingDir\x12\xa2\x02\n" +
+	"\x03env\x18\x04 \x01(\v2$.dev.planton.kubernetes.ContainerEnvB\xe9\x01\xbaH\xe5\x01\xba\x01\xe1\x01\n" +
+	"%spec.container.env.no_flagd_overrides\x12NFLAGD_* variables override flagd's own settings; use the typed fields instead.\x1ahthis.variables.all(v, !v.name.startsWith('FLAGD_')) && this.secrets.all(v, !v.name.startsWith('FLAGD_'))R\x03env\x12\x80\x01\n" +
+	"\tresources\x18\x05 \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsB!\xba\xfb\xa4\x02\x1c\n" +
 	"\r\n" +
 	"\x04500m\x12\x05256Mi\x12\v\n" +
-	"\x0350m\x12\x0464MiR\tresources\x12U\n" +
-	"\x03hpa\x18\x06 \x01(\v2C.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHpaR\x03hpa\x12U\n" +
-	"\x03pdb\x18\a \x01(\v2C.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdPdbR\x03pdb\x12j\n" +
-	"\asources\x18\b \x03(\v2F.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSourceB\b\xbaH\x05\x92\x01\x02\b\x01R\asources\x12^\n" +
-	"\x06server\x18\t \x01(\v2F.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServerR\x06server\x12j\n" +
+	"\x0350m\x12\x0464MiR\tresources\x12e\n" +
+	"\rresize_policy\x18\x06 \x03(\v2@.dev.planton.kubernetes.KubernetesCoreV1ApiContainerResizePolicyR\fresizePolicy\x12K\n" +
+	"\x0erestart_policy\x18\a \x01(\tB\x1f\xbaH\x1cr\x1aR\x06AlwaysR\x05NeverR\tOnFailureH\x01R\rrestartPolicy\x88\x01\x01\x12q\n" +
+	"\x14restart_policy_rules\x18\b \x03(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiContainerRestartRuleR\x12restartPolicyRules\x12\xff\x02\n" +
+	"\rvolume_mounts\x18\t \x03(\v2#.dev.planton.kubernetes.VolumeMountB\xb4\x02\xbaH\xb0\x02\xba\x01\xac\x02\n" +
+	"+spec.container.volume_mounts.reserved_names\x12xflagd mounts its own volumes as source-<n>, grpc-ca-<n>, server-tls, otel-ca and otel-tls; give this mount another name.\x1a\x82\x01this.all(m, !(m.name in ['server-tls', 'otel-ca', 'otel-tls']) && !m.name.startsWith('source-') && !m.name.startsWith('grpc-ca-'))R\fvolumeMounts\x12^\n" +
+	"\x0evolume_devices\x18\n" +
+	" \x03(\v27.dev.planton.kubernetes.KubernetesCoreV1ApiVolumeDeviceR\rvolumeDevices\x12W\n" +
+	"\x0eliveness_probe\x18\v \x01(\v20.dev.planton.kubernetes.KubernetesCoreV1ApiProbeR\rlivenessProbe\x12Y\n" +
+	"\x0freadiness_probe\x18\f \x01(\v20.dev.planton.kubernetes.KubernetesCoreV1ApiProbeR\x0ereadinessProbe\x12U\n" +
+	"\rstartup_probe\x18\r \x01(\v20.dev.planton.kubernetes.KubernetesCoreV1ApiProbeR\fstartupProbe\x12R\n" +
+	"\tlifecycle\x18\x0e \x01(\v24.dev.planton.kubernetes.KubernetesCoreV1ApiLifecycleR\tlifecycle\x128\n" +
+	"\x18termination_message_path\x18\x0f \x01(\tR\x16terminationMessagePath\x12e\n" +
+	"\x1atermination_message_policy\x18\x10 \x01(\tB\"\xbaH\x1fr\x1dR\x04FileR\x15FallbackToLogsOnErrorH\x02R\x18terminationMessagePolicy\x88\x01\x01\x12e\n" +
+	"\x10security_context\x18\x11 \x01(\v2:.dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContextR\x0fsecurityContext\x12\x14\n" +
+	"\x05stdin\x18\x12 \x01(\bR\x05stdin\x12\x1d\n" +
 	"\n" +
-	"evaluation\x18\n" +
-	" \x01(\v2J.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluationR\n" +
-	"evaluation\x12e\n" +
-	"\tofrep_sse\x18\v \x01(\v2H.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdOfrepSseR\bofrepSse\x12X\n" +
-	"\x04sync\x18\f \x01(\v2D.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSyncR\x04sync\x12U\n" +
-	"\x03log\x18\r \x01(\v2C.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdLogR\x03log\x12g\n" +
-	"\ttelemetry\x18\x0e \x01(\v2I.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdTelemetryR\ttelemetry\x12^\n" +
-	"\x06limits\x18\x0f \x01(\v2F.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdLimitsR\x06limits\x12j\n" +
-	"\n" +
-	"scheduling\x18\x10 \x01(\v2J.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSchedulingR\n" +
-	"scheduling\x12w\n" +
-	"\x0fservice_account\x18\x11 \x01(\v2N.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServiceAccountR\x0eserviceAccount\x12\x81\x01\n" +
-	"\x0fpod_annotations\x18\x12 \x03(\v2X.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.PodAnnotationsEntryR\x0epodAnnotations\x12r\n" +
-	"\n" +
-	"pod_labels\x18\x13 \x03(\v2S.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.PodLabelsEntryR\tpodLabels\x12o\n" +
-	"\x14pod_security_context\x18\x14 \x01(\v2=.dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContextR\x12podSecurityContext\x12x\n" +
-	"\x1acontainer_security_context\x18\x15 \x01(\v2:.dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContextR\x18containerSecurityContext\x12\x93\x02\n" +
-	"\textra_env\x18\x16 \x03(\v2R.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.ExtraEnvEntryB\xa1\x01\xbaH\x9d\x01\xba\x01\x99\x01\n" +
-	"!spec.extra_env.no_flagd_overrides\x12NFLAGD_* variables override flagd's own settings; use the typed fields instead.\x1a$this.all(k, !k.startsWith('FLAGD_'))R\bextraEnv\x12\xbf\x02\n" +
-	"\x15extra_env_from_secret\x18\x17 \x03(\v2\\.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.ExtraEnvFromSecretEntryB\xad\x01\xbaH\xa9\x01\xba\x01\xa5\x01\n" +
-	"-spec.extra_env_from_secret.no_flagd_overrides\x12NFLAGD_* variables override flagd's own settings; use the typed fields instead.\x1a$this.all(k, !k.startsWith('FLAGD_'))R\x12extraEnvFromSecret\x12a\n" +
-	"\ametrics\x18\x18 \x01(\v2G.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdMetricsR\ametrics\x1aA\n" +
-	"\x13PodAnnotationsEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a<\n" +
-	"\x0ePodLabelsEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a;\n" +
-	"\rExtraEnvEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1ar\n" +
-	"\x17ExtraEnvFromSecretEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12A\n" +
-	"\x05value\x18\x02 \x01(\v2+.dev.planton.kubernetes.KubernetesSecretKeyR\x05value:\x028\x01:\xad\x01\xbaH\xa9\x01\x1a\xa6\x01\n" +
-	"\x1bspec.extra_env.unique_names\x12KA variable may be declared in extra_env or extra_env_from_secret, not both.\x1a:!this.extra_env.exists(k, k in this.extra_env_from_secret)B\v\n" +
-	"\t_replicas\"\xf9\x03\n" +
+	"stdin_once\x18\x13 \x01(\bR\tstdinOnce\x12\x10\n" +
+	"\x03tty\x18\x14 \x01(\bR\x03ttyB\x14\n" +
+	"\x12_image_pull_policyB\x11\n" +
+	"\x0f_restart_policyB\x1d\n" +
+	"\x1b_termination_message_policy\"\xaa\x01\n" +
 	"\x14KubernetesFlagdImage\x12C\n" +
 	"\n" +
 	"repository\x18\x01 \x01(\tB\x1e\x8a\xa6\x1d\x1aghcr.io/open-feature/flagdH\x00R\n" +
 	"repository\x88\x01\x01\x12\"\n" +
 	"\x03tag\x18\x02 \x01(\tB\v\x8a\xa6\x1d\av0.17.0H\x01R\x03tag\x88\x01\x01\x12\x12\n" +
-	"\x04fips\x18\x03 \x01(\bR\x04fips\x12\xc4\x01\n" +
-	"\vpull_policy\x18\x04 \x01(\tB\x9d\x01\xbaH\x89\x01\xba\x01\x85\x01\n" +
-	"\x16spec.image.pull_policy\x12>Image pull policy must be one of: Always, IfNotPresent, Never.\x1a+this in [\"Always\", \"IfNotPresent\", \"Never\"]\x8a\xa6\x1d\fIfNotPresentH\x02R\n" +
-	"pullPolicy\x88\x01\x01\x12v\n" +
-	"\x11pull_secret_names\x18\x05 \x03(\tBJ\xaa\xa6\x1dFNAMES of existing image pull Secrets (references), not secret materialR\x0fpullSecretNamesB\r\n" +
+	"\x04fips\x18\x03 \x01(\bR\x04fipsB\r\n" +
 	"\v_repositoryB\x06\n" +
-	"\x04_tagB\x0e\n" +
-	"\f_pull_policy\"\x9a\x05\n" +
+	"\x04_tag\"\xf9\x05\n" +
+	"\x1bKubernetesFlagdAvailability\x12*\n" +
+	"\breplicas\x18\x01 \x01(\x05B\t\xbaH\x06\x1a\x04\x182(\x00H\x00R\breplicas\x88\x01\x01\x12\x81\x01\n" +
+	"\x1ahorizontal_pod_autoscaling\x18\x02 \x01(\v2C.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHpaR\x18horizontalPodAutoscaling\x12d\n" +
+	"\bstrategy\x18\x03 \x01(\v2H.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdStrategyR\bstrategy\x12\x87\x01\n" +
+	"\x15pod_disruption_budget\x18\x04 \x01(\v2S.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdPodDisruptionBudgetR\x13podDisruptionBudget\x128\n" +
+	"\x11min_ready_seconds\x18\x05 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00H\x01R\x0fminReadySeconds\x88\x01\x01\x12B\n" +
+	"\x16revision_history_limit\x18\x06 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00H\x02R\x14revisionHistoryLimit\x88\x01\x01\x12H\n" +
+	"\x19progress_deadline_seconds\x18\a \x01(\x05B\a\xbaH\x04\x1a\x02(\x01H\x03R\x17progressDeadlineSeconds\x88\x01\x01\x12\x16\n" +
+	"\x06paused\x18\b \x01(\bR\x06pausedB\v\n" +
+	"\t_replicasB\x14\n" +
+	"\x12_min_ready_secondsB\x19\n" +
+	"\x17_revision_history_limitB\x1c\n" +
+	"\x1a_progress_deadline_seconds\"\xf6\x05\n" +
 	"\x12KubernetesFlagdHpa\x12\x18\n" +
-	"\aenabled\x18\x01 \x01(\bR\aenabled\x124\n" +
-	"\fmin_replicas\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\vminReplicas\x88\x01\x01\x125\n" +
-	"\fmax_replicas\x18\x03 \x01(\x05B\r\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x0210H\x01R\vmaxReplicas\x88\x01\x01\x12Y\n" +
-	"\x1etarget_cpu_utilization_percent\x18\x04 \x01(\x05B\x0f\xbaH\x06\x1a\x04\x18d(\x01\x8a\xa6\x1d\x0280H\x02R\x1btargetCpuUtilizationPercent\x88\x01\x01\x12Y\n" +
-	"!target_memory_utilization_percent\x18\x05 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x01H\x03R\x1etargetMemoryUtilizationPercent\x88\x01\x01:\xdb\x01\xbaH\xd7\x01\x1a\xd4\x01\n" +
-	"\x17spec.hpa.replica_bounds\x12AThe autoscaler's minimum replica count cannot exceed its maximum.\x1av!this.enabled || (has(this.min_replicas) ? this.min_replicas : 1) <= (has(this.max_replicas) ? this.max_replicas : 10)B\x0f\n" +
-	"\r_min_replicasB\x0f\n" +
-	"\r_max_replicasB!\n" +
-	"\x1f_target_cpu_utilization_percentB$\n" +
-	"\"_target_memory_utilization_percent\"\x92\x05\n" +
-	"\x12KubernetesFlagdPdb\x12\x18\n" +
-	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\xd8\x01\n" +
-	"\rmin_available\x18\x02 \x01(\tB\xb2\x01\xbaH\xae\x01\xba\x01\xaa\x01\n" +
-	"\x16spec.pdb.min_available\x12Umin_available must be a non-negative integer or a percentage up to 100%, such as 50%.\x1a9this == '' || this.matches('^([0-9]+|100%|[0-9]{1,2}%)$')R\fminAvailable\x12\xe0\x01\n" +
-	"\x0fmax_unavailable\x18\x03 \x01(\tB\xb6\x01\xbaH\xb2\x01\xba\x01\xae\x01\n" +
-	"\x18spec.pdb.max_unavailable\x12Wmax_unavailable must be a non-negative integer or a percentage up to 100%, such as 25%.\x1a9this == '' || this.matches('^([0-9]+|100%|[0-9]{1,2}%)$')R\x0emaxUnavailable:\xa3\x01\xbaH\x9f\x01\x1a\x9c\x01\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12!\n" +
+	"\fmax_replicas\x18\x02 \x01(\x05R\vmaxReplicas\x12S\n" +
+	"\x1etarget_cpu_utilization_percent\x18\x03 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x01H\x00R\x1btargetCpuUtilizationPercent\x88\x01\x01\x12\x87\x02\n" +
+	"\x19target_memory_utilization\x18\x04 \x01(\tB\xca\x01\xbaH\xc6\x01\xba\x01\xc2\x01\n" +
+	"\"spec.hpa.target_memory_utilization\x12FTarget memory utilization must be a Kubernetes quantity (e.g. \"200Mi\")\x1aTthis == '' || this.matches('^[0-9]+(\\\\.[0-9]+)?(m|k|Ki|M|Mi|G|Gi|T|Ti|P|Pi|E|Ei)?$')R\x17targetMemoryUtilization:\xa0\x02\xbaH\x9c\x02\x1a\x99\x02\n" +
+	"\x18spec.hpa.metric.required\x12}When autoscaling is enabled, set max_replicas and at least one of target_cpu_utilization_percent or target_memory_utilization\x1a~!this.enabled || (this.max_replicas > 0 && (has(this.target_cpu_utilization_percent) || this.target_memory_utilization != ''))B!\n" +
+	"\x1f_target_cpu_utilization_percent\"\xde\x03\n" +
+	"\x17KubernetesFlagdStrategy\x12\xa2\x01\n" +
+	"\x04type\x18\x01 \x01(\tB\x8d\x01\xbaH\x89\x01\xba\x01\x85\x01\n" +
+	"\x12spec.strategy.type\x12:Strategy type must be either \"RollingUpdate\" or \"Recreate\"\x1a3this == '' || this in ['RollingUpdate', 'Recreate']R\x04type\x12-\n" +
+	"\x0fmax_unavailable\x18\x02 \x01(\tB\x04\xe0\xa6\x1d\x01R\x0emaxUnavailable\x12!\n" +
+	"\tmax_surge\x18\x03 \x01(\tB\x04\xe0\xa6\x1d\x01R\bmaxSurge:\xcb\x01\xbaH\xc7\x01\x1a\xc4\x01\n" +
+	"\x1bspec.strategy.not_both_zero\x12\\max_unavailable and max_surge cannot both be 0; the rollout would be unable to make progress\x1aG!(this.max_unavailable in ['0', '0%'] && this.max_surge in ['0', '0%'])\"\xaa\x05\n" +
+	"\"KubernetesFlagdPodDisruptionBudget\x12\x18\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\xdc\x01\n" +
+	"\rmin_available\x18\x02 \x01(\tB\xb6\x01\xbaH\xae\x01\xba\x01\xaa\x01\n" +
+	"\x16spec.pdb.min_available\x12Umin_available must be a non-negative integer or a percentage up to 100%, such as 50%.\x1a9this == '' || this.matches('^([0-9]+|100%|[0-9]{1,2}%)$')\xe0\xa6\x1d\x01R\fminAvailable\x12\xe4\x01\n" +
+	"\x0fmax_unavailable\x18\x03 \x01(\tB\xba\x01\xbaH\xb2\x01\xba\x01\xae\x01\n" +
+	"\x18spec.pdb.max_unavailable\x12Wmax_unavailable must be a non-negative integer or a percentage up to 100%, such as 25%.\x1a9this == '' || this.matches('^([0-9]+|100%|[0-9]{1,2}%)$')\xe0\xa6\x1d\x01R\x0emaxUnavailable:\xa3\x01\xbaH\x9f\x01\x1a\x9c\x01\n" +
 	"\x12spec.pdb.one_bound\x12NA PodDisruptionBudget takes either min_available or max_unavailable, not both.\x1a6this.min_available == '' || this.max_unavailable == ''\"\x9a\x06\n" +
 	"\x15KubernetesFlagdSource\x12p\n" +
 	"\n" +
@@ -2275,10 +2588,9 @@ const file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDesc = "" +
 	"\x16max_request_body_bytes\x18\x01 \x01(\x03B\x12\xbaH\x04\"\x02(\x00\x8a\xa6\x1d\a1000000H\x00R\x13maxRequestBodyBytes\x88\x01\x01\x12P\n" +
 	"\x18max_request_header_bytes\x18\x02 \x01(\x03B\x12\xbaH\x04\"\x02(\x00\x8a\xa6\x1d\a1000000H\x01R\x15maxRequestHeaderBytes\x88\x01\x01B\x19\n" +
 	"\x17_max_request_body_bytesB\x1b\n" +
-	"\x19_max_request_header_bytes\"\x88\x02\n" +
+	"\x19_max_request_header_bytes\"\xe3\x01\n" +
 	"\x1dKubernetesFlagdServiceAccount\x12\x81\x01\n" +
-	"\vannotations\x18\x01 \x03(\v2_.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServiceAccount.AnnotationsEntryR\vannotations\x12#\n" +
-	"\rexisting_name\x18\x02 \x01(\tR\fexistingName\x1a>\n" +
+	"\vannotations\x18\x01 \x03(\v2_.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServiceAccount.AnnotationsEntryR\vannotations\x1a>\n" +
 	"\x10AnnotationsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb3\x02\n" +
@@ -2286,15 +2598,6 @@ const file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDesc = "" +
 	"\x17service_monitor_enabled\x18\x01 \x01(\bR\x15serviceMonitorEnabled\x12\x97\x01\n" +
 	"\x16service_monitor_labels\x18\x02 \x03(\v2a.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdMetrics.ServiceMonitorLabelsEntryR\x14serviceMonitorLabels\x1aG\n" +
 	"\x19ServiceMonitorLabelsEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb7\x04\n" +
-	"\x19KubernetesFlagdScheduling\x12\x81\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2\\.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
-	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12O\n" +
-	"\baffinity\x18\x03 \x01(\v23.dev.planton.kubernetes.KubernetesCoreV1ApiAffinityR\baffinity\x12\x83\x01\n" +
-	"\x1btopology_spread_constraints\x18\x04 \x03(\v2C.dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraintR\x19topologySpreadConstraints\x12%\n" +
-	"\x0escheduler_name\x18\x05 \x01(\tR\rschedulerName\x1a?\n" +
-	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x83\x03\n" +
 	"3com.dev.planton.kubernetes.kubernetesflagd.v1alpha1B\tSpecProtoP\x01Z`github.com/plantonhq/planton/catalog/kubernetes/kubernetesflagd/v1alpha1;kubernetesflagdv1alpha1\xa2\x02\x04DPKK\xaa\x02/Dev.Planton.Kubernetes.Kubernetesflagd.V1alpha1\xca\x02/Dev\\Planton\\Kubernetes\\Kubernetesflagd\\V1alpha1\xe2\x02;Dev\\Planton\\Kubernetes\\Kubernetesflagd\\V1alpha1\\GPBMetadata\xea\x023Dev::Planton::Kubernetes::Kubernetesflagd::V1alpha1b\x06proto3"
@@ -2311,104 +2614,107 @@ func file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP() [
 	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescData
 }
 
-var file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
+var file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 31)
 var file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesFlagdSpec)(nil),              // 0: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec
-	(*KubernetesFlagdImage)(nil),             // 1: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdImage
-	(*KubernetesFlagdHpa)(nil),               // 2: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHpa
-	(*KubernetesFlagdPdb)(nil),               // 3: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdPdb
-	(*KubernetesFlagdSource)(nil),            // 4: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSource
-	(*KubernetesFlagdConfigMapSource)(nil),   // 5: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdConfigMapSource
-	(*KubernetesFlagdHttpSource)(nil),        // 6: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource
-	(*KubernetesFlagdHttpOAuth)(nil),         // 7: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpOAuth
-	(*KubernetesFlagdGrpcSource)(nil),        // 8: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource
-	(*KubernetesFlagdFeatureFlagSource)(nil), // 9: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdFeatureFlagSource
-	(*KubernetesFlagdObjectSource)(nil),      // 10: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdObjectSource
-	(*KubernetesFlagdServer)(nil),            // 11: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServer
-	(*KubernetesFlagdEvaluation)(nil),        // 12: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation
-	(*KubernetesFlagdOfrepSse)(nil),          // 13: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdOfrepSse
-	(*KubernetesFlagdSync)(nil),              // 14: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSync
-	(*KubernetesFlagdLog)(nil),               // 15: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdLog
-	(*KubernetesFlagdTelemetry)(nil),         // 16: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdTelemetry
-	(*KubernetesFlagdLimits)(nil),            // 17: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdLimits
-	(*KubernetesFlagdServiceAccount)(nil),    // 18: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServiceAccount
-	(*KubernetesFlagdMetrics)(nil),           // 19: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdMetrics
-	(*KubernetesFlagdScheduling)(nil),        // 20: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdScheduling
-	nil,                                      // 21: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.PodAnnotationsEntry
-	nil,                                      // 22: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.PodLabelsEntry
-	nil,                                      // 23: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.ExtraEnvEntry
-	nil,                                      // 24: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.ExtraEnvFromSecretEntry
-	nil,                                      // 25: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.HeadersEntry
-	nil,                                      // 26: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.SensitiveHeadersEntry
-	nil,                                      // 27: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.HeadersEntry
-	nil,                                      // 28: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.SensitiveHeadersEntry
-	nil,                                      // 29: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation.ContextValuesEntry
-	nil,                                      // 30: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation.ContextFromHeaderEntry
-	nil,                                      // 31: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServiceAccount.AnnotationsEntry
-	nil,                                      // 32: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdMetrics.ServiceMonitorLabelsEntry
-	nil,                                      // 33: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),              // 34: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),    // 35: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.KubernetesCoreV1ApiPodSecurityContext)(nil),       // 36: dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
-	(*kubernetes.KubernetesCoreV1ApiSecurityContext)(nil),          // 37: dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
-	(*kubernetes.KubernetesSecretKey)(nil),                         // 38: dev.planton.kubernetes.KubernetesSecretKey
-	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),               // 39: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
-	(*kubernetes.KubernetesCoreV1ApiAffinity)(nil),                 // 40: dev.planton.kubernetes.KubernetesCoreV1ApiAffinity
-	(*kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint)(nil), // 41: dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint
+	(*KubernetesFlagdSpec)(nil),                // 0: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec
+	(*KubernetesFlagdContainer)(nil),           // 1: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdContainer
+	(*KubernetesFlagdImage)(nil),               // 2: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdImage
+	(*KubernetesFlagdAvailability)(nil),        // 3: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdAvailability
+	(*KubernetesFlagdHpa)(nil),                 // 4: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHpa
+	(*KubernetesFlagdStrategy)(nil),            // 5: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdStrategy
+	(*KubernetesFlagdPodDisruptionBudget)(nil), // 6: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdPodDisruptionBudget
+	(*KubernetesFlagdSource)(nil),              // 7: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSource
+	(*KubernetesFlagdConfigMapSource)(nil),     // 8: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdConfigMapSource
+	(*KubernetesFlagdHttpSource)(nil),          // 9: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource
+	(*KubernetesFlagdHttpOAuth)(nil),           // 10: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpOAuth
+	(*KubernetesFlagdGrpcSource)(nil),          // 11: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource
+	(*KubernetesFlagdFeatureFlagSource)(nil),   // 12: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdFeatureFlagSource
+	(*KubernetesFlagdObjectSource)(nil),        // 13: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdObjectSource
+	(*KubernetesFlagdServer)(nil),              // 14: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServer
+	(*KubernetesFlagdEvaluation)(nil),          // 15: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation
+	(*KubernetesFlagdOfrepSse)(nil),            // 16: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdOfrepSse
+	(*KubernetesFlagdSync)(nil),                // 17: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSync
+	(*KubernetesFlagdLog)(nil),                 // 18: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdLog
+	(*KubernetesFlagdTelemetry)(nil),           // 19: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdTelemetry
+	(*KubernetesFlagdLimits)(nil),              // 20: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdLimits
+	(*KubernetesFlagdServiceAccount)(nil),      // 21: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServiceAccount
+	(*KubernetesFlagdMetrics)(nil),             // 22: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdMetrics
+	nil,                                        // 23: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.HeadersEntry
+	nil,                                        // 24: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.SensitiveHeadersEntry
+	nil,                                        // 25: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.HeadersEntry
+	nil,                                        // 26: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.SensitiveHeadersEntry
+	nil,                                        // 27: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation.ContextValuesEntry
+	nil,                                        // 28: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation.ContextFromHeaderEntry
+	nil,                                        // 29: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServiceAccount.AnnotationsEntry
+	nil,                                        // 30: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdMetrics.ServiceMonitorLabelsEntry
+	(*v1.StringValueOrRef)(nil),                // 31: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.WorkloadPod)(nil),             // 32: dev.planton.kubernetes.WorkloadPod
+	(*kubernetes.ContainerEnv)(nil),            // 33: dev.planton.kubernetes.ContainerEnv
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil),  // 34: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiContainerResizePolicy)(nil), // 35: dev.planton.kubernetes.KubernetesCoreV1ApiContainerResizePolicy
+	(*kubernetes.KubernetesCoreV1ApiContainerRestartRule)(nil),  // 36: dev.planton.kubernetes.KubernetesCoreV1ApiContainerRestartRule
+	(*kubernetes.VolumeMount)(nil),                              // 37: dev.planton.kubernetes.VolumeMount
+	(*kubernetes.KubernetesCoreV1ApiVolumeDevice)(nil),          // 38: dev.planton.kubernetes.KubernetesCoreV1ApiVolumeDevice
+	(*kubernetes.KubernetesCoreV1ApiProbe)(nil),                 // 39: dev.planton.kubernetes.KubernetesCoreV1ApiProbe
+	(*kubernetes.KubernetesCoreV1ApiLifecycle)(nil),             // 40: dev.planton.kubernetes.KubernetesCoreV1ApiLifecycle
+	(*kubernetes.KubernetesCoreV1ApiSecurityContext)(nil),       // 41: dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
+	(*kubernetes.KubernetesSecretKey)(nil),                      // 42: dev.planton.kubernetes.KubernetesSecretKey
 }
 var file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_depIdxs = []int32{
-	34, // 0: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	1,  // 1: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.image:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdImage
-	35, // 2: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
-	2,  // 3: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.hpa:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHpa
-	3,  // 4: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.pdb:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdPdb
-	4,  // 5: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.sources:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSource
-	11, // 6: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.server:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServer
-	12, // 7: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.evaluation:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation
-	13, // 8: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.ofrep_sse:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdOfrepSse
-	14, // 9: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.sync:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSync
-	15, // 10: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.log:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdLog
-	16, // 11: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.telemetry:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdTelemetry
-	17, // 12: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.limits:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdLimits
-	20, // 13: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.scheduling:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdScheduling
-	18, // 14: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.service_account:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServiceAccount
-	21, // 15: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.pod_annotations:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.PodAnnotationsEntry
-	22, // 16: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.pod_labels:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.PodLabelsEntry
-	36, // 17: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.pod_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
-	37, // 18: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.container_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
-	23, // 19: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.extra_env:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.ExtraEnvEntry
-	24, // 20: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.extra_env_from_secret:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.ExtraEnvFromSecretEntry
-	19, // 21: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.metrics:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdMetrics
-	5,  // 22: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSource.config_map:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdConfigMapSource
-	6,  // 23: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSource.http:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource
-	8,  // 24: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSource.grpc:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource
-	9,  // 25: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSource.feature_flag:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdFeatureFlagSource
-	10, // 26: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSource.google_storage:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdObjectSource
-	10, // 27: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSource.azure_blob:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdObjectSource
-	10, // 28: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSource.s3:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdObjectSource
-	34, // 29: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdConfigMapSource.config_map_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	34, // 30: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdConfigMapSource.key:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	25, // 31: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.headers:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.HeadersEntry
-	26, // 32: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.sensitive_headers:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.SensitiveHeadersEntry
-	7,  // 33: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.oauth:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpOAuth
-	38, // 34: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.ca_cert_secret:type_name -> dev.planton.kubernetes.KubernetesSecretKey
-	27, // 35: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.headers:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.HeadersEntry
-	28, // 36: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.sensitive_headers:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.SensitiveHeadersEntry
-	29, // 37: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation.context_values:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation.ContextValuesEntry
-	30, // 38: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation.context_from_header:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation.ContextFromHeaderEntry
-	38, // 39: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdTelemetry.otel_ca_cert_secret:type_name -> dev.planton.kubernetes.KubernetesSecretKey
-	31, // 40: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServiceAccount.annotations:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServiceAccount.AnnotationsEntry
-	32, // 41: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdMetrics.service_monitor_labels:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdMetrics.ServiceMonitorLabelsEntry
-	33, // 42: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdScheduling.NodeSelectorEntry
-	39, // 43: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
-	40, // 44: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdScheduling.affinity:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiAffinity
-	41, // 45: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdScheduling.topology_spread_constraints:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint
-	38, // 46: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.ExtraEnvFromSecretEntry.value:type_name -> dev.planton.kubernetes.KubernetesSecretKey
-	47, // [47:47] is the sub-list for method output_type
-	47, // [47:47] is the sub-list for method input_type
-	47, // [47:47] is the sub-list for extension type_name
-	47, // [47:47] is the sub-list for extension extendee
-	0,  // [0:47] is the sub-list for field type_name
+	31, // 0: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	1,  // 1: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.container:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdContainer
+	32, // 2: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.pod:type_name -> dev.planton.kubernetes.WorkloadPod
+	3,  // 3: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.availability:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdAvailability
+	7,  // 4: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.sources:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSource
+	14, // 5: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.server:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServer
+	15, // 6: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.evaluation:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation
+	16, // 7: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.ofrep_sse:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdOfrepSse
+	17, // 8: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.sync:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSync
+	18, // 9: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.log:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdLog
+	19, // 10: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.telemetry:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdTelemetry
+	20, // 11: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.limits:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdLimits
+	21, // 12: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.service_account:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServiceAccount
+	22, // 13: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.metrics:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdMetrics
+	2,  // 14: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdContainer.image:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdImage
+	33, // 15: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdContainer.env:type_name -> dev.planton.kubernetes.ContainerEnv
+	34, // 16: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdContainer.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	35, // 17: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdContainer.resize_policy:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiContainerResizePolicy
+	36, // 18: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdContainer.restart_policy_rules:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiContainerRestartRule
+	37, // 19: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdContainer.volume_mounts:type_name -> dev.planton.kubernetes.VolumeMount
+	38, // 20: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdContainer.volume_devices:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiVolumeDevice
+	39, // 21: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdContainer.liveness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
+	39, // 22: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdContainer.readiness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
+	39, // 23: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdContainer.startup_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
+	40, // 24: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdContainer.lifecycle:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLifecycle
+	41, // 25: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdContainer.security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
+	4,  // 26: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdAvailability.horizontal_pod_autoscaling:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHpa
+	5,  // 27: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdAvailability.strategy:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdStrategy
+	6,  // 28: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdAvailability.pod_disruption_budget:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdPodDisruptionBudget
+	8,  // 29: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSource.config_map:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdConfigMapSource
+	9,  // 30: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSource.http:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource
+	11, // 31: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSource.grpc:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource
+	12, // 32: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSource.feature_flag:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdFeatureFlagSource
+	13, // 33: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSource.google_storage:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdObjectSource
+	13, // 34: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSource.azure_blob:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdObjectSource
+	13, // 35: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSource.s3:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdObjectSource
+	31, // 36: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdConfigMapSource.config_map_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	31, // 37: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdConfigMapSource.key:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	23, // 38: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.headers:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.HeadersEntry
+	24, // 39: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.sensitive_headers:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.SensitiveHeadersEntry
+	10, // 40: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.oauth:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpOAuth
+	42, // 41: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.ca_cert_secret:type_name -> dev.planton.kubernetes.KubernetesSecretKey
+	25, // 42: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.headers:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.HeadersEntry
+	26, // 43: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.sensitive_headers:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.SensitiveHeadersEntry
+	27, // 44: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation.context_values:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation.ContextValuesEntry
+	28, // 45: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation.context_from_header:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation.ContextFromHeaderEntry
+	42, // 46: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdTelemetry.otel_ca_cert_secret:type_name -> dev.planton.kubernetes.KubernetesSecretKey
+	29, // 47: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServiceAccount.annotations:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServiceAccount.AnnotationsEntry
+	30, // 48: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdMetrics.service_monitor_labels:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdMetrics.ServiceMonitorLabelsEntry
+	49, // [49:49] is the sub-list for method output_type
+	49, // [49:49] is the sub-list for method input_type
+	49, // [49:49] is the sub-list for extension type_name
+	49, // [49:49] is the sub-list for extension extendee
+	0,  // [0:49] is the sub-list for field type_name
 }
 
 func init() { file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_init() }
@@ -2416,10 +2722,11 @@ func file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_init() {
 	if File_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto != nil {
 		return
 	}
-	file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[0].OneofWrappers = []any{}
 	file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[1].OneofWrappers = []any{}
 	file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[2].OneofWrappers = []any{}
-	file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[4].OneofWrappers = []any{
+	file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[3].OneofWrappers = []any{}
+	file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[4].OneofWrappers = []any{}
+	file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[7].OneofWrappers = []any{
 		(*KubernetesFlagdSource_ConfigMap)(nil),
 		(*KubernetesFlagdSource_Http)(nil),
 		(*KubernetesFlagdSource_Grpc)(nil),
@@ -2428,21 +2735,21 @@ func file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_init() {
 		(*KubernetesFlagdSource_AzureBlob)(nil),
 		(*KubernetesFlagdSource_S3)(nil),
 	}
-	file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[6].OneofWrappers = []any{}
-	file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[8].OneofWrappers = []any{}
-	file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[10].OneofWrappers = []any{}
+	file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[9].OneofWrappers = []any{}
 	file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[11].OneofWrappers = []any{}
 	file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[13].OneofWrappers = []any{}
 	file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[14].OneofWrappers = []any{}
-	file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[15].OneofWrappers = []any{}
+	file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[16].OneofWrappers = []any{}
 	file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[17].OneofWrappers = []any{}
+	file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[18].OneofWrappers = []any{}
+	file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[20].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDesc), len(file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   34,
+			NumMessages:   31,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

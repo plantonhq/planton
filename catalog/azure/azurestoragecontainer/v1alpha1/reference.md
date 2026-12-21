@@ -63,7 +63,7 @@ containers compose in one manifest set. Fixed at creation.
 
 - references: AzureStorageAccount (`status.outputs.storage_account_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_id}}
 
 ### spec.containerName
 
@@ -105,7 +105,7 @@ References an AzureStorageEncryptionScope's name output; the scope
 must live on the SAME account as the container. Fixed at creation.
 
 - references: AzureStorageEncryptionScope (`status.outputs.encryption_scope_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageEncryptionScope, name: <that resource's name>, fieldPath: status.outputs.encryption_scope_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageEncryptionScope, name: <that resource's name>, fieldPath: status.outputs.encryption_scope_name}}
 
 ### spec.encryptionScopeOverrideEnabled
 

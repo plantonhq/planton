@@ -157,7 +157,7 @@ Customer-managed KMS key ARN for encrypting the prompt at rest.
 Without it, AWS uses a Bedrock-managed key.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.defaultVariant
 
@@ -201,7 +201,7 @@ the agent's aliases. Reference an AwsBedrockAgent's `alias_arns`
 output map entry, e.g. valueFrom: {kind: AwsBedrockAgent,
 name: <agent>, fieldPath: "status.outputs.alias_arns.<alias-name>"}.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.variants[].text
 

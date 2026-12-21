@@ -83,7 +83,7 @@ carry the unwrapping identity. Fixed at creation.
 
 - references: AzureEventHubNamespace (`status.outputs.namespace_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureEventHubNamespace, name: <that resource's name>, fieldPath: status.outputs.namespace_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureEventHubNamespace, name: <that resource's name>, fieldPath: status.outputs.namespace_id}}
 
 ### spec.keyVaultKeyIds
 
@@ -98,7 +98,7 @@ keys' vault must have purge protection enabled.
 
 - references: AzureKeyVaultKey (`status.outputs.versionless_id`)
 - rule: {"repeated":{"minItems":"1","maxItems":"10"}}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureKeyVaultKey, name: <that resource's name>, fieldPath: status.outputs.versionless_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureKeyVaultKey, name: <that resource's name>, fieldPath: status.outputs.versionless_id}}
 
 ### spec.infrastructureEncryptionEnabled
 
@@ -121,7 +121,7 @@ system-assigned identity instead (grant IT the vault access, using
 the namespace's identity_principal_id output).
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
 
 ## Outputs
 

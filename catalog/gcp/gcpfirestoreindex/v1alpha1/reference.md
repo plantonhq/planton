@@ -85,7 +85,7 @@ default project is used.
 Immutable: changing the project destroys and recreates the index.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.database
 
@@ -96,7 +96,7 @@ GcpFirestoreDatabase reference resolves to it). Empty falls back to
 the project's "(default)" database. Immutable after creation.
 
 - references: GcpFirestoreDatabase (`status.outputs.database_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpFirestoreDatabase, name: <that resource's name>, fieldPath: status.outputs.database_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpFirestoreDatabase, name: <that resource's name>, fieldPath: status.outputs.database_name}}
 
 ### spec.collection
 

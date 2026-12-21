@@ -5,16 +5,17 @@ import (
 )
 
 // mountVolumes derives the pod's volumes from every container's mounts (app,
-// sidecars and init containers, in that order), one volume per name: two
-// containers mounting the same name share one volume, which is how
-// containers share an emptyDir. The first declaration of a name wins. A mount
-// with no source names a volume declared elsewhere (a StatefulSet's claim
-// template, or an entry of pod.volumes) and adds none.
-func mountVolumes(containers ...*kubernetesv1.WorkloadContainer) []any {
+// sidecars and init containers, in that order; each argument is one
+// container's mounts), one volume per name: two containers mounting the same
+// name share one volume, which is how containers share an emptyDir. The first
+// declaration of a name wins. A mount with no source names a volume declared
+// elsewhere (a StatefulSet's claim template, or an entry of pod.volumes) and
+// adds none.
+func mountVolumes(mountsPerContainer ...[]*kubernetesv1.VolumeMount) []any {
 	volumes := []any{}
 	seen := map[string]bool{}
-	for _, c := range containers {
-		for _, vm := range c.GetVolumeMounts() {
+	for _, mounts := range mountsPerContainer {
+		for _, vm := range mounts {
 			if seen[vm.GetName()] {
 				continue
 			}

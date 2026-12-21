@@ -78,7 +78,7 @@ foundation-model ARN for models AWS allows provisioning directly.
 
 - references: AwsBedrockCustomModel (`status.outputs.custom_model_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsBedrockCustomModel, name: <that resource's name>, fieldPath: status.outputs.custom_model_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsBedrockCustomModel, name: <that resource's name>, fieldPath: status.outputs.custom_model_arn}}
 
 ### spec.modelUnits
 

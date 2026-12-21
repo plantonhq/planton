@@ -137,7 +137,7 @@ name output.
 
 - references: AzureResourceGroup (`status.outputs.resource_group_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureResourceGroup, name: <that resource's name>, fieldPath: status.outputs.resource_group_name}}
 
 ### spec.name
 
@@ -175,7 +175,7 @@ an AzureVirtualNetworkGateway's ARM id. Fixed at creation.
 
 - references: AzureVirtualNetworkGateway (`status.outputs.virtual_network_gateway_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualNetworkGateway, name: <that resource's name>, fieldPath: status.outputs.virtual_network_gateway_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualNetworkGateway, name: <that resource's name>, fieldPath: status.outputs.virtual_network_gateway_id}}
 
 ### spec.localNetworkGatewayId
 
@@ -186,7 +186,7 @@ AzureLocalNetworkGateway's ARM id (the object carrying the device's
 public IP/FQDN and reachable prefixes).
 
 - references: AzureLocalNetworkGateway (`status.outputs.local_network_gateway_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureLocalNetworkGateway, name: <that resource's name>, fieldPath: status.outputs.local_network_gateway_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureLocalNetworkGateway, name: <that resource's name>, fieldPath: status.outputs.local_network_gateway_id}}
 
 ### spec.peerVirtualNetworkGatewayId
 
@@ -198,7 +198,7 @@ needs its own mirror connection back to this gateway carrying the
 same shared_key. Fixed at creation.
 
 - references: AzureVirtualNetworkGateway (`status.outputs.virtual_network_gateway_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureVirtualNetworkGateway, name: <that resource's name>, fieldPath: status.outputs.virtual_network_gateway_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualNetworkGateway, name: <that resource's name>, fieldPath: status.outputs.virtual_network_gateway_id}}
 
 ### spec.expressRouteCircuitId
 
@@ -209,7 +209,7 @@ AzureExpressRouteCircuit's ARM-id output (or a literal ARM ID for a
 circuit outside the catalog). Fixed at creation.
 
 - references: AzureExpressRouteCircuit (`status.outputs.express_route_circuit_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureExpressRouteCircuit, name: <that resource's name>, fieldPath: status.outputs.express_route_circuit_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureExpressRouteCircuit, name: <that resource's name>, fieldPath: status.outputs.express_route_circuit_id}}
 
 ### spec.sharedKey
 
@@ -220,7 +220,7 @@ VNET_TO_VNET connections). Reference a secret rather than embedding
 the literal in manifests. Omit to let Azure generate one (readable
 back from the connection's shared-key API).
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.authorizationKey
 
@@ -230,7 +230,7 @@ EXPRESS_ROUTE connections to a circuit in ANOTHER subscription: the
 circuit authorization key its owner issued. Reference a secret
 rather than embedding the literal.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.bgpEnabled
 
@@ -326,7 +326,7 @@ remote) traffic, by ARM id. The owning gateway publishes its rules'
 ids in its nat_rule_ids output (a map keyed by rule name) -- supply
 the ids as literals or explicit references.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.ingressNatRuleIds
 
@@ -335,7 +335,7 @@ the ids as literals or explicit references.
 Gateway NAT rules applied to this connection's INGRESS (remote ->
 VNet) traffic, by ARM id.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.usePolicyBasedTrafficSelectors
 

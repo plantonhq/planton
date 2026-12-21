@@ -155,7 +155,7 @@ literal string or a reference to an AzureDataFactory output.
 
 - references: AzureDataFactory (`status.outputs.data_factory_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactory, name: <that resource's name>, fieldPath: status.outputs.data_factory_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactory, name: <that resource's name>, fieldPath: status.outputs.data_factory_id}}
 
 ### spec.name
 
@@ -350,7 +350,7 @@ an AzureDataFactoryPipeline's pipeline_name output.
 
 - references: AzureDataFactoryPipeline (`status.outputs.pipeline_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryPipeline, name: <that resource's name>, fieldPath: status.outputs.pipeline_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryPipeline, name: <that resource's name>, fieldPath: status.outputs.pipeline_name}}
 
 ### spec.schedule.pipelines[].parameters
 
@@ -469,7 +469,7 @@ referencing an AzureDataFactoryTrigger's trigger_name output.
 OMIT for a self-dependency (this trigger's own earlier windows).
 
 - references: AzureDataFactoryTrigger (`status.outputs.trigger_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryTrigger, name: <that resource's name>, fieldPath: status.outputs.trigger_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryTrigger, name: <that resource's name>, fieldPath: status.outputs.trigger_name}}
 
 ### spec.tumblingWindow.dependencies[].offset
 
@@ -520,7 +520,7 @@ an AzureDataFactoryPipeline's pipeline_name output.
 
 - references: AzureDataFactoryPipeline (`status.outputs.pipeline_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryPipeline, name: <that resource's name>, fieldPath: status.outputs.pipeline_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryPipeline, name: <that resource's name>, fieldPath: status.outputs.pipeline_name}}
 
 ### spec.tumblingWindow.pipeline.parameters
 
@@ -554,7 +554,7 @@ factory, so on a diagram the reference is access, not placement.
 
 - references: AzureStorageAccount (`status.outputs.storage_account_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_id}}
 
 ### spec.blobEvent.events
 
@@ -614,7 +614,7 @@ an AzureDataFactoryPipeline's pipeline_name output.
 
 - references: AzureDataFactoryPipeline (`status.outputs.pipeline_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryPipeline, name: <that resource's name>, fieldPath: status.outputs.pipeline_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryPipeline, name: <that resource's name>, fieldPath: status.outputs.pipeline_name}}
 
 ### spec.blobEvent.pipelines[].parameters
 
@@ -653,7 +653,7 @@ reference is access, not placement, on a diagram.
 
 - references: AzureEventgridTopic (`status.outputs.topic_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureEventgridTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureEventgridTopic, name: <that resource's name>, fieldPath: status.outputs.topic_id}}
 
 ### spec.customEvent.events
 
@@ -704,7 +704,7 @@ an AzureDataFactoryPipeline's pipeline_name output.
 
 - references: AzureDataFactoryPipeline (`status.outputs.pipeline_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureDataFactoryPipeline, name: <that resource's name>, fieldPath: status.outputs.pipeline_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureDataFactoryPipeline, name: <that resource's name>, fieldPath: status.outputs.pipeline_name}}
 
 ### spec.customEvent.pipelines[].parameters
 

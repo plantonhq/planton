@@ -2,10 +2,13 @@
 # as a directory, HTTP with an authorization header, gRPC with TLS and a CA,
 # an OpenFeature Operator FeatureFlag resource, and the three object stores),
 # server TLS, evaluation context and CORS, the OFREP stream, sync settings,
-# OpenTelemetry with TLS, request limits, HPA, PDB, the full scheduling block,
-# security contexts, extra environment and the ServiceMonitor. Every secret
-# below is a development literal; a real manifest holds managed-secret
-# references ($secret/<slug>) in these fields.
+# OpenTelemetry with TLS, request limits, the container's own Kubernetes
+# settings (resources with ephemeral storage, security context, env from a
+# ConfigMap and a Secret, an extra mount, a startup probe), the pod's
+# (pull secrets, priority, scheduling, a labelled ephemeral volume, an init
+# container), the rollout and disruption settings, and the ServiceMonitor.
+# Every secret below is a development literal; a real manifest holds
+# managed-secret references ($secret/<slug>) in these fields.
 apiVersion: kubernetes.planton.dev/v1alpha1
 kind: KubernetesFlagd
 metadata:
@@ -14,29 +17,111 @@ spec:
   namespace:
     value: flagd-dev
   createNamespace: true
-  image:
-    repository: ghcr.io/open-feature/flagd
-    tag: v0.17.0
-    pullPolicy: IfNotPresent
-    pullSecretNames:
+  container:
+    image:
+      repository: ghcr.io/open-feature/flagd
+      tag: v0.17.0
+    imagePullPolicy: IfNotPresent
+    resources:
+      limits:
+        cpu: 500m
+        memory: 256Mi
+        ephemeral-storage: 1Gi
+      requests:
+        cpu: 50m
+        memory: 64Mi
+    securityContext:
+      readOnlyRootFilesystem: true
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+          - ALL
+    env:
+      variables:
+        - name: AWS_REGION
+          value: us-east-1
+        - name: FLAG_REGION
+          configMapKeyRef:
+            name: flagd-region
+            key: region
+      secrets:
+        - name: AZURE_STORAGE_KEY
+          secretRef:
+            name: azure-storage
+            key: key
+    volumeMounts:
+      - name: scratch
+        mountPath: /tmp/scratch
+        emptyDir: {}
+    startupProbe:
+      httpGet:
+        path: /readyz
+        port: management
+      failureThreshold: 30
+      periodSeconds: 2
+  pod:
+    imagePullSecrets:
       - registry-mirror
-  replicas: 2
-  resources:
-    limits:
-      cpu: 500m
-      memory: 256Mi
-    requests:
-      cpu: 50m
-      memory: 64Mi
-  hpa:
-    enabled: true
-    minReplicas: 2
-    maxReplicas: 6
-    targetCpuUtilizationPercent: 70
-    targetMemoryUtilizationPercent: 80
-  pdb:
-    enabled: true
-    maxUnavailable: "1"
+    priorityClassName: system-cluster-critical
+    annotations:
+      sidecar.istio.io/inject: "false"
+    labels:
+      team: platform
+    securityContext:
+      runAsNonRoot: true
+    nodeSelector:
+      kubernetes.io/os: linux
+    tolerations:
+      - key: dedicated
+        operator: Equal
+        value: platform
+        effect: NoSchedule
+    topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: topology.kubernetes.io/zone
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: flagd
+            app.kubernetes.io/instance: flagd-dev
+    volumes:
+      - name: cache
+        ephemeral:
+          volumeClaimTemplate:
+            metadata:
+              labels:
+                cost-center: platform
+            spec:
+              accessModes:
+                - ReadWriteOnce
+              resources:
+                requests:
+                  storage: 1Gi
+    initContainers:
+      - name: wait-for-dns
+        image:
+          repo: busybox
+          tag: "1.37"
+        command:
+          - sh
+          - -c
+          - nslookup kubernetes.default.svc.cluster.local
+  availability:
+    replicas: 2
+    horizontalPodAutoscaling:
+      enabled: true
+      maxReplicas: 6
+      targetCpuUtilizationPercent: 70
+      targetMemoryUtilization: 200Mi
+    strategy:
+      type: RollingUpdate
+      maxUnavailable: 0
+      maxSurge: 1
+    podDisruptionBudget:
+      enabled: true
+      maxUnavailable: 1
+    minReadySeconds: 5
+    revisionHistoryLimit: 5
   sources:
     - configMap:
         configMapName:
@@ -120,43 +205,9 @@ spec:
   limits:
     maxRequestBodyBytes: 1000000
     maxRequestHeaderBytes: 1000000
-  scheduling:
-    nodeSelector:
-      kubernetes.io/os: linux
-    tolerations:
-      - key: dedicated
-        operator: Equal
-        value: platform
-        effect: NoSchedule
-    topologySpreadConstraints:
-      - maxSkew: 1
-        topologyKey: topology.kubernetes.io/zone
-        whenUnsatisfiable: ScheduleAnyway
-        labelSelector:
-          matchLabels:
-            app.kubernetes.io/name: flagd
-            app.kubernetes.io/instance: flagd-dev
   serviceAccount:
     annotations:
       eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/flagd-dev
-  podAnnotations:
-    sidecar.istio.io/inject: "false"
-  podLabels:
-    team: platform
-  podSecurityContext:
-    runAsNonRoot: true
-  containerSecurityContext:
-    readOnlyRootFilesystem: true
-    allowPrivilegeEscalation: false
-    capabilities:
-      drop:
-        - ALL
-  extraEnv:
-    AWS_REGION: us-east-1
-  extraEnvFromSecret:
-    AZURE_STORAGE_KEY:
-      name: azure-storage
-      key: key
   metrics:
     serviceMonitorEnabled: true
     serviceMonitorLabels:

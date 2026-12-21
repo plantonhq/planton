@@ -265,7 +265,7 @@ misbehaving policy cannot lock Kyverno itself out.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -1067,7 +1067,7 @@ the chart creates by default. Accepts a literal issuer name or a
 reference to a KubernetesClusterIssuer resource.
 
 - references: KubernetesClusterIssuer (`metadata.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesClusterIssuer, name: <that resource's name>, fieldPath: metadata.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesClusterIssuer, name: <that resource's name>, fieldPath: metadata.name}}
 
 ### spec.certificates.certManager.issuerKind
 

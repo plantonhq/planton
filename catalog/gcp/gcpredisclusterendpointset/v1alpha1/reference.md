@@ -135,7 +135,7 @@ GcpProject reference. If omitted, the provider's default project is
 used.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.cluster
 
@@ -150,7 +150,7 @@ set.
 
 - references: GcpRedisCluster (`status.outputs.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpRedisCluster, name: <that resource's name>, fieldPath: status.outputs.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpRedisCluster, name: <that resource's name>, fieldPath: status.outputs.name}}
 
 ### spec.region
 
@@ -192,7 +192,7 @@ so the modules drop a self link's API prefix.
 
 - references: GcpGlobalForwardingRule (`status.outputs.self_link`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGlobalForwardingRule, name: <that resource's name>, fieldPath: status.outputs.self_link}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGlobalForwardingRule, name: <that resource's name>, fieldPath: status.outputs.self_link}}
 
 ### spec.endpoints[].connections[].pscConnectionId
 
@@ -205,7 +205,7 @@ rule is named twice.
 
 - references: GcpGlobalForwardingRule (`status.outputs.psc_connection_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGlobalForwardingRule, name: <that resource's name>, fieldPath: status.outputs.psc_connection_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGlobalForwardingRule, name: <that resource's name>, fieldPath: status.outputs.psc_connection_id}}
 
 ### spec.endpoints[].connections[].address
 
@@ -217,7 +217,7 @@ resolves to its address output.
 
 - references: GcpAddress (`status.outputs.address`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpAddress, name: <that resource's name>, fieldPath: status.outputs.address}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpAddress, name: <that resource's name>, fieldPath: status.outputs.address}}
 
 ### spec.endpoints[].connections[].network
 
@@ -229,7 +229,7 @@ resolves to its network_id output.
 
 - references: GcpVpcNetwork (`status.outputs.network_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVpcNetwork, name: <that resource's name>, fieldPath: status.outputs.network_id}}
 
 ### spec.endpoints[].connections[].serviceAttachment
 
@@ -245,7 +245,7 @@ candidates; a reference naming none is refused as ambiguous).
 
 - references: GcpRedisCluster (`status.outputs.discovery_service_attachment`), GcpRedisCluster (`status.outputs.primary_service_attachment`), GcpRedisCluster (`status.outputs.reader_service_attachment`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpRedisCluster, name: <that resource's name>, fieldPath: status.outputs.discovery_service_attachment}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpRedisCluster, name: <that resource's name>, fieldPath: status.outputs.discovery_service_attachment}}
 
 ### spec.endpoints[].connections[].projectId
 
@@ -256,7 +256,7 @@ Google records the project it finds on the rule -- set it only when
 the rule lives in a different project than the cluster.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.deletionPolicy
 

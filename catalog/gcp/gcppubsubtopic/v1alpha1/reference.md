@@ -121,7 +121,7 @@ Can be a literal project ID or a reference to a GcpProject resource.
 If omitted, the provider's default project is used.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.topicName
 
@@ -146,7 +146,7 @@ The Pub/Sub service account must have roles/cloudkms.cryptoKeyEncrypterDecrypter
 on this key. If not set, messages are encrypted with Google-managed keys.
 
 - references: GcpKmsKey (`status.outputs.key_id`), GcpKmsKeyHandle (`status.outputs.kms_key`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_id}}
 
 ### spec.messageRetentionDuration
 
@@ -207,7 +207,7 @@ before destroying the schema they reference.
 
 - references: GcpPubSubSchema (`status.outputs.schema_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpPubSubSchema, name: <that resource's name>, fieldPath: status.outputs.schema_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpPubSubSchema, name: <that resource's name>, fieldPath: status.outputs.schema_id}}
 
 ### spec.schemaSettings.encoding
 
@@ -231,7 +231,7 @@ current definition committed, so referencing it pins the topic to
 the contract this deploy produced.
 
 - references: GcpPubSubSchema (`status.outputs.revision_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpPubSubSchema, name: <that resource's name>, fieldPath: status.outputs.revision_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpPubSubSchema, name: <that resource's name>, fieldPath: status.outputs.revision_id}}
 
 ### spec.schemaSettings.lastRevisionId
 
@@ -245,7 +245,7 @@ Accepts a literal revision ID or a reference to a GcpPubSubSchema
 resource (its revision_id output).
 
 - references: GcpPubSubSchema (`status.outputs.revision_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpPubSubSchema, name: <that resource's name>, fieldPath: status.outputs.revision_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpPubSubSchema, name: <that resource's name>, fieldPath: status.outputs.revision_id}}
 
 ### spec.ingestionDataSourceSettings
 
@@ -294,7 +294,7 @@ Accepts a literal email or a reference to a GcpServiceAccount resource.
 
 - references: GcpServiceAccount (`status.outputs.email`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.ingestionDataSourceSettings.awsMsk
 
@@ -335,7 +335,7 @@ Accepts a literal email or a reference to a GcpServiceAccount resource.
 
 - references: GcpServiceAccount (`status.outputs.email`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.ingestionDataSourceSettings.azureEventHubs
 
@@ -387,7 +387,7 @@ The GCP service account used for Federated Identity authentication with Azure.
 Accepts a literal email or a reference to a GcpServiceAccount resource.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.ingestionDataSourceSettings.cloudStorage
 
@@ -404,7 +404,7 @@ See: https://cloud.google.com/storage/docs/buckets#naming
 
 - references: GcpGcsBucket (`status.outputs.bucket_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.ingestionDataSourceSettings.cloudStorage.matchGlob
 
@@ -489,7 +489,7 @@ GcpServiceAccount resource.
 
 - references: GcpServiceAccount (`status.outputs.email`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.ingestionDataSourceSettings.confluentCloud.clusterId
 
@@ -584,7 +584,7 @@ for a publisher model — or a reference to a GcpVertexAiEndpoint resource
 
 - references: GcpVertexAiEndpoint (`status.outputs.endpoint_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpVertexAiEndpoint, name: <that resource's name>, fieldPath: status.outputs.endpoint_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpVertexAiEndpoint, name: <that resource's name>, fieldPath: status.outputs.endpoint_id}}
 
 ### spec.messageTransforms[].aiInference.serviceAccountEmail
 
@@ -596,7 +596,7 @@ Accepts a literal email or a reference to a GcpServiceAccount resource.
 Defaults to the Pub/Sub service agent if not specified.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.messageTransforms[].aiInference.unstructuredInference
 
