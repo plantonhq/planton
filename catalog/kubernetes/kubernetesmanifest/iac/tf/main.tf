@@ -39,6 +39,7 @@ resource "kubectl_manifest" "documents" {
   override_namespace = try(yamldecode(each.value).metadata.namespace, "") == "" && local.namespace_name != "" ? local.namespace_name : null
 
   server_side_apply = true
+  field_manager     = "planton"
   force_conflicts   = true
 
   # skip_await parity: wait/wait_for_rollout here, SkipAwait on the Pulumi

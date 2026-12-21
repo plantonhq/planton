@@ -11,13 +11,14 @@
 # changes. flagd reads its sources from FLAGD_SOURCES, out of the
 # <name>-sources Secret this module writes (identity.tf).
 #
-# Server-side apply keeps the provider's default field manager, as every other
-# catalog kubectl_manifest does; force_conflicts takes the fields this module
+# Server-side apply under the catalog's field manager, planton, as every
+# catalog kubectl_manifest applies; force_conflicts takes the fields this module
 # writes back from anyone who changed them by hand. The object never carries
 # spec.replicas: the size has its own owner (kubectl_manifest.replicas below).
 resource "kubectl_manifest" "this" {
   yaml_body         = yamlencode(var.workload_object)
   server_side_apply = true
+  field_manager     = "planton"
   force_conflicts   = true
 
   # The provider waits for a rollout by default; the wait lives on
@@ -60,9 +61,9 @@ resource "kubectl_manifest" "this" {
 # Why a separate manifest rather than replicas in the workload object:
 #  - ignore_fields only hides drift; the provider still sends the field on
 #    every apply, so the HPA's choice would be reset by each deploy.
-#  - Leaving replicas out of the workload object (which keeps the provider's
-#    default field manager like every other catalog module) means the workload
-#    apply never touches the size.
+#  - Leaving replicas out of the workload object (applied under the catalog's
+#    field manager, planton, like every other catalog module) means the
+#    workload apply never touches the size.
 #  - apply_only makes removing this resource a no-op: nothing is sent and
 #    nothing deleted, so when the HPA turns on it takes over the live count
 #    where it stands instead of the field being released and reset to 1.

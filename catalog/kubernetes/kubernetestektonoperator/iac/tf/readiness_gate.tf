@@ -116,6 +116,7 @@ resource "kubectl_manifest" "readiness_gate" {
   })
 
   server_side_apply = true
+  field_manager     = "planton"
   force_conflicts   = true
   force_new         = true
 

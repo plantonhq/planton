@@ -48,6 +48,7 @@ resource "kubectl_manifest" "secret_store" {
   })
 
   server_side_apply = true
+  field_manager     = "planton"
 
   depends_on = [kubernetes_secret_v1.credentials]
 }

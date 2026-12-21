@@ -18,4 +18,5 @@ resource "kubectl_manifest" "topic" {
   yaml_body = yamlencode(local.topic_manifest)
 
   server_side_apply = true
+  field_manager     = "planton"
 }

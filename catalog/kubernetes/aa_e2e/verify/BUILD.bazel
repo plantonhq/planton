@@ -25,6 +25,7 @@ go_library(
         "externaldns.go",
         "externalsecrets.go",
         "featureflags.go",
+        "fieldmanager.go",
         "flinkdeployment.go",
         "flinkoperator.go",
         "gatekeeper.go",

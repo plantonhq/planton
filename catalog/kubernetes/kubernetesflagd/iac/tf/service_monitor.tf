@@ -1,7 +1,9 @@
 # The optional ServiceMonitor scraping /metrics on the management port
 # (Pulumi twin: service_monitor.go). Requires the Prometheus Operator CRDs.
 resource "kubectl_manifest" "service_monitor" {
-  count = try(var.spec.metrics.service_monitor_enabled, false) ? 1 : 0
+  count             = try(var.spec.metrics.service_monitor_enabled, false) ? 1 : 0
+  server_side_apply = true
+  field_manager     = "planton"
 
   yaml_body = yamlencode({
     apiVersion = "monitoring.coreos.com/v1"

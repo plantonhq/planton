@@ -26,4 +26,5 @@ resource "kubectl_manifest" "certificate" {
   })
 
   server_side_apply = true
+  field_manager     = "planton"
 }

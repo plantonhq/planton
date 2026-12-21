@@ -124,6 +124,7 @@ resource "kubectl_manifest" "namespace" {
   yaml_body = yamlencode(each.value)
 
   server_side_apply = true
+  field_manager     = "planton"
   force_conflicts   = true
   wait              = true
 
@@ -140,6 +141,7 @@ resource "kubectl_manifest" "workloads" {
   yaml_body = yamlencode(each.value)
 
   server_side_apply = true
+  field_manager     = "planton"
   force_conflicts   = true
   wait_for_rollout  = true
 

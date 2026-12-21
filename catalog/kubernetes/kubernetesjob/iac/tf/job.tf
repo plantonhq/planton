@@ -9,8 +9,8 @@
 # where the engines drifted, and where fields the provider never modelled had
 # to be refused.
 #
-# Server-side apply keeps the provider's default field manager, as every other
-# catalog kubectl_manifest does; force_conflicts takes the fields this module
+# Server-side apply under the catalog's field manager, planton, as every
+# catalog kubectl_manifest applies; force_conflicts takes the fields this module
 # writes back from anyone who changed them by hand.
 #
 # A Job's pod template is immutable server-side (only parallelism, suspend and
@@ -27,6 +27,7 @@
 resource "kubectl_manifest" "this" {
   yaml_body         = yamlencode(var.workload_object)
   server_side_apply = true
+  field_manager     = "planton"
   force_conflicts   = true
   force_new         = true
   wait              = true

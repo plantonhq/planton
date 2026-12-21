@@ -30,6 +30,7 @@ resource "kubectl_manifest" "ray_cluster" {
   })
 
   server_side_apply = true
+  field_manager     = "planton"
   force_conflicts   = true
 
   # BACKGROUND deletion, explicitly: the OPERATOR owns the RayCluster's

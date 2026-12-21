@@ -168,7 +168,11 @@ SEQUENTIAL STEPS
    ref field must be typed `string` in variables.tf — some older modules carry a
    stale `object({ value = string })` shape that fails at plan time with
    "attribute ...: object required". The generator emits the correct shape;
-   trust it over any hand-written sibling. The same converter DROPS every spec
+   trust it over any hand-written sibling. Every `kubectl_manifest` the module
+   applies sets `server_side_apply = true` and `field_manager = "planton"` (a
+   resource owning one field apart names a narrower `planton-<field>`), never
+   kubectl's default: `TestEveryCatalogKubectlManifestAppliesAsPlanton`
+   (`pkg/providerparity`) refuses one without. The same converter DROPS every spec
    field marked `(dev.planton.shared.options.manifest_only)` before the module
    runs (a manifest word such as a selector's `match_all` or an access config's
    `ephemeral`, whose wire spelling is the absence of its siblings), and the

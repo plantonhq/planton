@@ -30,7 +30,9 @@ resource "kubernetes_secret_v1" "env_secrets" {
 # needs no cluster at plan time, the same as the KubernetesExternalSecret kind;
 # no wait: the Secret appears when the operator reaches the store.
 resource "kubectl_manifest" "env_external_secret" {
-  count = local.env_secret_external && length(local.env_secret_remote) > 0 ? 1 : 0
+  count             = local.env_secret_external && length(local.env_secret_remote) > 0 ? 1 : 0
+  server_side_apply = true
+  field_manager     = "planton"
 
   yaml_body = yamlencode({
     apiVersion = "external-secrets.io/v1"

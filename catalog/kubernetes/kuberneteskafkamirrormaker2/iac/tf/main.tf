@@ -49,6 +49,7 @@ resource "kubectl_manifest" "mirrormaker2" {
   yaml_body = yamlencode(local.mirrormaker2_manifest)
 
   server_side_apply = true
+  field_manager     = "planton"
 
   depends_on = [
     kubernetes_namespace_v1.namespace,

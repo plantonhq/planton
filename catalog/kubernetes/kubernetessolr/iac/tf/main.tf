@@ -46,6 +46,7 @@ resource "kubectl_manifest" "solr_cloud" {
   yaml_body = yamlencode(local.solrcloud_manifest)
 
   server_side_apply = true
+  field_manager     = "planton"
 
   # BACKGROUND deletion, explicitly: the OPERATOR owns the SolrCloud's
   # cascade (its finalizer deletes the StatefulSet, services and the

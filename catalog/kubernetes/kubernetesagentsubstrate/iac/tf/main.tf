@@ -55,6 +55,7 @@ resource "kubectl_manifest" "namespace" {
   yaml_body = yamlencode(each.value)
 
   server_side_apply = true
+  field_manager     = "planton"
   force_conflicts   = true
   wait              = true
 
@@ -69,6 +70,7 @@ resource "kubectl_manifest" "prerequisites" {
   yaml_body = yamlencode(each.value)
 
   server_side_apply = true
+  field_manager     = "planton"
   force_conflicts   = true
   wait_for_rollout  = true
 
@@ -92,6 +94,7 @@ resource "kubectl_manifest" "database" {
   yaml_body = yamlencode(each.value)
 
   server_side_apply = true
+  field_manager     = "planton"
   force_conflicts   = true
   wait_for_rollout  = true
 
@@ -106,6 +109,7 @@ resource "kubectl_manifest" "system" {
   yaml_body = yamlencode(each.value)
 
   server_side_apply = true
+  field_manager     = "planton"
   force_conflicts   = true
   wait_for_rollout  = true
 
@@ -119,6 +123,7 @@ resource "kubectl_manifest" "runtime" {
   yaml_body = yamlencode(each.value)
 
   server_side_apply = true
+  field_manager     = "planton"
   force_conflicts   = true
 
   depends_on = [kubectl_manifest.system]

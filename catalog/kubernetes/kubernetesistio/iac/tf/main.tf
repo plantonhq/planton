@@ -60,6 +60,7 @@ resource "kubectl_manifest" "istio_crds" {
   yaml_body = each.value
 
   server_side_apply = true
+  field_manager     = "planton"
   force_conflicts   = true
 }
 

@@ -240,6 +240,7 @@ resource "kubectl_manifest" "backup_object_store" {
   yaml_body = yamlencode(local.object_store_manifests["backup"])
 
   server_side_apply = true
+  field_manager     = "planton"
 
   depends_on = [
     kubernetes_namespace_v1.namespace,
@@ -259,6 +260,7 @@ resource "kubectl_manifest" "recovery_object_store" {
   yaml_body = yamlencode(local.object_store_manifests["recovery"])
 
   server_side_apply = true
+  field_manager     = "planton"
 
   depends_on = [
     kubernetes_namespace_v1.namespace,
@@ -276,6 +278,7 @@ resource "kubectl_manifest" "cluster" {
   yaml_body = yamlencode(local.cluster_manifest)
 
   server_side_apply = true
+  field_manager     = "planton"
 
   depends_on = [
     kubernetes_namespace_v1.namespace,
@@ -304,6 +307,7 @@ resource "kubectl_manifest" "series_start_backup" {
   yaml_body = yamlencode(local.series_start_backup_manifest)
 
   server_side_apply = true
+  field_manager     = "planton"
   force_new         = true
 
   depends_on = [
@@ -322,6 +326,7 @@ resource "kubectl_manifest" "scheduled_backup" {
   yaml_body = yamlencode(each.value)
 
   server_side_apply = true
+  field_manager     = "planton"
 
   depends_on = [
     kubernetes_namespace_v1.namespace,

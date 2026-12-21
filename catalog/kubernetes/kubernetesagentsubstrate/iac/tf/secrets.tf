@@ -105,6 +105,7 @@ resource "kubectl_manifest" "trust_bundle" {
   })
 
   server_side_apply = true
+  field_manager     = "planton"
   force_conflicts   = true
 
   depends_on = [terraform_data.preflight]

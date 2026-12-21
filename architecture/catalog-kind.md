@@ -627,6 +627,7 @@ func TestGcpCertManagerCertSpec_Validation(t *testing.T) {
   - **MUST NOT** be empty (0 bytes) or contain only comments
   - **MUST** contain actual `resource` blocks using provider SDK
   - **MUST** implement all fields from spec.proto
+  - **A Kubernetes manifest the module applies itself** (`kubectl_manifest`) applies server-side under the catalog's field manager: `server_side_apply = true` and `field_manager = "planton"` (a resource that owns one field apart, such as a workload's size, names a narrower `planton-<field>` owner). A person's own `kubectl apply --server-side` is then a separate owner, so neither silently releases the other's fields. The Pulumi modules apply under the same name, set once by the shared provider (`pkg/iac/pulumi/pulumimodule/provider/kubernetes/pulumikubernetesprovider`). A test beside the Kubernetes module census (`pkg/providerparity`, `TestEveryCatalogKubectlManifestAppliesAsPlanton`) holds every module to it.
 
 - [ ] **outputs.tf** - Output values matching `outputs.proto`:
   - Every field in `<Kind>Outputs` has a corresponding Terraform output

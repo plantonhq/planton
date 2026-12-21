@@ -395,8 +395,9 @@ locals {
 
 # The module-owned CRDs, one per derived document. Server-side apply is
 # required (a CRD past ~256 KB exceeds the client-side last-applied
-# annotation cap) and adopts natively on reinstall; force_conflicts takes
-# fields last written by another manager. apply_only makes Delete a no-op
+# annotation cap) and adopts natively on reinstall, under the catalog's
+# field manager, planton; force_conflicts takes fields last written by
+# another manager. apply_only makes Delete a no-op
 # (the keep-on-uninstall posture); the spec turns it off when a destroy
 # should take the CRDs with it.
 resource "kubectl_manifest" "helm_crds" {
@@ -405,6 +406,7 @@ resource "kubectl_manifest" "helm_crds" {
   yaml_body = each.value
 
   server_side_apply = true
+  field_manager     = "planton"
   force_conflicts   = true
   apply_only        = local.helm_crds_args.keep_on_uninstall
 

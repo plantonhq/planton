@@ -31,6 +31,9 @@ func (v *WorkloadVerifier) VerifyExists(ctx context.Context, kubeconfig string) 
 	if err := KubectlResourceExists(ctx, kubeconfig, v.Kind, v.Name, v.Namespace); err != nil {
 		return err
 	}
+	if err := requireCatalogFieldManager(ctx, kubeconfig, v.Kind, v.Name, v.Namespace); err != nil {
+		return err
+	}
 	if v.SizeLane != "" {
 		return v.proveSize(ctx, kubeconfig)
 	}

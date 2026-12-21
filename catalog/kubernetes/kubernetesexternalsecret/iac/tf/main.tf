@@ -31,4 +31,5 @@ resource "kubectl_manifest" "external_secret" {
   })
 
   server_side_apply = true
+  field_manager     = "planton"
 }

@@ -109,6 +109,7 @@ resource "kubectl_manifest" "keys_gate" {
   })
 
   server_side_apply = true
+  field_manager     = "planton"
   force_conflicts   = true
 
   depends_on = [terraform_data.keys_check]
@@ -160,6 +161,7 @@ resource "terraform_data" "cleanup_wait" {
 resource "kubectl_manifest" "stigmer" {
   yaml_body         = yamlencode(local.stigmer_document)
   server_side_apply = true
+  field_manager     = "planton"
   force_conflicts   = true
 
   depends_on = [kubectl_manifest.keys_gate, terraform_data.cleanup_wait]

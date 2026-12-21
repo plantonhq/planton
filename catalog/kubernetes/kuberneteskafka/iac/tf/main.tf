@@ -59,6 +59,7 @@ resource "kubectl_manifest" "node_pools" {
   yaml_body = yamlencode(each.value)
 
   server_side_apply = true
+  field_manager     = "planton"
 
   depends_on = [
     kubernetes_namespace_v1.namespace,
@@ -69,6 +70,7 @@ resource "kubectl_manifest" "kafka" {
   yaml_body = yamlencode(local.kafka_manifest)
 
   server_side_apply = true
+  field_manager     = "planton"
 
   depends_on = [
     kubernetes_namespace_v1.namespace,

@@ -32,6 +32,7 @@ resource "kubectl_manifest" "percona_server_mongo_db_backup" {
   })
 
   server_side_apply = true
+  field_manager     = "planton"
   wait              = true
 
   timeouts {

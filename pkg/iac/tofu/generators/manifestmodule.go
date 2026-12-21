@@ -337,9 +337,10 @@ func manifestMainTF(resourceName, apiVersion, crdKind string, envelope manifestp
 	metadata := md.String()
 	return fmt.Sprintf(`# Applies the %s custom resource through kubectl_manifest (alekc/kubectl):
 # no plan-time cluster dependency (plannable before the CRDs exist), applied
-# server-side. No wait, deliberately: the CR is configuration its controller
-# consumes; applying it server-side-validated is the whole contract. Pulumi
-# equivalent: the typed CR without await annotations.
+# server-side under the catalog's field manager, planton. No wait,
+# deliberately: the CR is configuration its controller consumes; applying it
+# server-side-validated is the whole contract. Pulumi equivalent: the typed
+# CR without await annotations.
 resource "kubectl_manifest" %q {
   yaml_body = yamlencode({
     apiVersion = %q
@@ -349,6 +350,7 @@ resource "kubectl_manifest" %q {
   })
 
   server_side_apply = true
+  field_manager     = "planton"
 }
 `, crdKind, resourceName, apiVersion, crdKind, metadata)
 }

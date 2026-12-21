@@ -43,5 +43,6 @@ resource "kubectl_manifest" "cluster_operator" {
   yaml_body = yamlencode(each.value)
 
   server_side_apply = true
+  field_manager     = "planton"
   force_conflicts   = true
 }

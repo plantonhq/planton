@@ -130,6 +130,7 @@ resource "kubectl_manifest" "planton_platform" {
   })
 
   server_side_apply = true
+  field_manager     = "planton"
   force_conflicts   = true
 
   timeouts {

@@ -29,6 +29,7 @@ resource "kubectl_manifest" "keycloak" {
   })
 
   server_side_apply = true
+  field_manager     = "planton"
   force_conflicts   = true
 
   # BACKGROUND deletion, explicitly: the OPERATOR owns the Keycloak CR's

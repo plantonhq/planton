@@ -52,6 +52,7 @@ resource "kubectl_manifest" "connect" {
   yaml_body = yamlencode(local.connect_manifest)
 
   server_side_apply = true
+  field_manager     = "planton"
 
   depends_on = [
     kubernetes_namespace_v1.namespace,

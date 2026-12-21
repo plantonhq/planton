@@ -72,6 +72,7 @@ resource "kubectl_manifest" "mysql" {
   yaml_body = yamlencode(local.mysql_manifest)
 
   server_side_apply = true
+  field_manager     = "planton"
 
   depends_on = [
     kubernetes_namespace_v1.namespace,

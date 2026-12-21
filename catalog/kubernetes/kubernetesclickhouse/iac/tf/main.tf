@@ -112,6 +112,7 @@ resource "kubectl_manifest" "keeper" {
   yaml_body = yamlencode(local.keeper_manifest)
 
   server_side_apply = true
+  field_manager     = "planton"
 
   depends_on = [
     kubernetes_namespace_v1.namespace,
@@ -126,6 +127,7 @@ resource "kubectl_manifest" "clickhouse_installation" {
   yaml_body = yamlencode(local.chi_manifest)
 
   server_side_apply = true
+  field_manager     = "planton"
 
   depends_on = [
     kubernetes_namespace_v1.namespace,

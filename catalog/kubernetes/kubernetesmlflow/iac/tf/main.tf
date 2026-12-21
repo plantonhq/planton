@@ -574,7 +574,9 @@ resource "kubernetes_cron_job_v1" "gc" {
 # ---------------------------------------------------------------------------
 
 resource "kubectl_manifest" "service_monitor" {
-  count = local.service_monitor_enabled ? 1 : 0
+  count             = local.service_monitor_enabled ? 1 : 0
+  server_side_apply = true
+  field_manager     = "planton"
 
   yaml_body = yamlencode({
     apiVersion = "monitoring.coreos.com/v1"

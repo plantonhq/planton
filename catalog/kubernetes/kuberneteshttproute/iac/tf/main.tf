@@ -30,4 +30,5 @@ resource "kubectl_manifest" "http_route" {
   })
 
   server_side_apply = true
+  field_manager     = "planton"
 }

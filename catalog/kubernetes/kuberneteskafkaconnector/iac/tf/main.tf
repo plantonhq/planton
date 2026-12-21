@@ -18,4 +18,5 @@ resource "kubectl_manifest" "connector" {
   yaml_body = yamlencode(local.connector_manifest)
 
   server_side_apply = true
+  field_manager     = "planton"
 }
