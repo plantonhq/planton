@@ -17,7 +17,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.airflow installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - ""
@@ -30,7 +30,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.airflow -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces.
       - api_groups:
           - ""
@@ -43,7 +43,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the module-owned Secrets composed BEFORE the Helm release -- the security keys (fernet_key, api_secret_key, webserver_secret_key, jwt_secret), the admin bootstrap password (admin_auth), the bundled-Redis password, the composed connection Secrets (metadata_conn, result_backend_conn, broker_url, log_read_conn), and the PgBouncer config and stats Secrets -- plus read access for the referenced credential Secrets the module composes from (data.kubernetes_secret_v1.db_password, broker_password, log_backend_password). Conditional Secrets render only when their spec arm is set (broker, pgbouncer, logging backends, BYO security names suppress generation).
       - api_groups:
           - ""
@@ -61,7 +61,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the release-owned core objects the airflow chart manages through helm_release.airflow -- component Services (ClusterIP only), configuration ConfigMaps, per-component ServiceAccounts, and the shared DAG and logs PersistentVolumeClaims rendered when dags.persistence (without existing_claim) or logging.persistence declares chart-created storage. StatefulSet volumeClaimTemplates (triggerer, workers, bundled Redis) are provisioned by their controllers, not by the runner.
       - api_groups:
           - ""
@@ -75,7 +75,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Read access supports the modules' wait/atomic install (helm_release.airflow waits for readiness, timeout 900s). The write verbs exist because of Kubernetes RBAC escalation prevention -- the chart's pod-launcher Role grants pod create/delete to the scheduler and workers for KubernetesExecutor task pods, and a principal can only create a Role granting permissions it already holds (or carries the escalate verb).
       - api_groups:
           - apps
@@ -91,7 +91,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the chart's workloads inside helm_release.airflow -- API server, DAG processor, statsd-exporter, and PgBouncer Deployments; triggerer, Celery worker, and bundled-Redis StatefulSets. Workers render only under a Celery-family executor; the Redis StatefulSet only for the bundled_redis broker arm; PgBouncer only when spec.pgbouncer.enabled.
       - api_groups:
           - batch
@@ -106,7 +106,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the chart's database-migration and admin-user bootstrap Jobs, which the modules deliberately run HOOK-LESS (useHelmHooks false in both engines' values) so they apply as ordinary release resources with the install; the chart's ttlSecondsAfterFinished default self-deletes finished Jobs, so day-2 applies recreate them.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -124,7 +124,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the chart's namespaced RBAC templates (pod-launcher and log-reader Roles and RoleBindings at the chart's default rbac.create) rendered through helm_release.airflow. Kubernetes escalation prevention requires the runner to already hold the permissions those Roles grant (see the pods rule) or the escalate verb. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - keda.sh
@@ -139,7 +139,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the chart's worker ScaledObject, rendered only when spec.components.workers.keda.enabled is true (the modules map it to the chart's workers.keda values; the KEDA operator itself must already run on the cluster -- a KubernetesKeda composes naturally).
       - api_groups:
           - policy
@@ -154,7 +154,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The airflow chart carries optional PodDisruptionBudget templates for its components; the typed spec never enables them, but the helm_values overlay (spec.helm_values, merged last) can. The overlay can extend the chart's object surface beyond these rules generally (network policies, priority classes, extra manifests) -- grants for such extensions ride the operator's review of the overlay, not this manifest.
       - api_groups:
           - ""
@@ -164,7 +164,7 @@ spec:
           - list
           - watch
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Secret in secrets.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing. Listing or watching Secrets returns their data, not only their names, so this grants read of every Secret in the namespace. Pulumi's delete wait cannot watch a deleted Secret without it.
       - api_groups:
           - ""
@@ -174,5 +174,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

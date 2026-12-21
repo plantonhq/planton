@@ -1,0 +1,28 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesgofeatureflagflagfile
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /configmaps:create,delete,get,patch,update
+              reach: target
+            - key: /configmaps:list,watch
+              reach: target
+          granted_permissions:
+            - /configmaps:create
+            - /configmaps:delete
+            - /configmaps:get
+            - /configmaps:list
+            - /configmaps:patch
+            - /configmaps:update
+            - /configmaps:watch
+          import:
+            recipe_digest: 68e1878dd071b4e53666602ebb79f5bd76f423302d8bfc6560a998bf4672efbb
+            result: round_tripped
+          module_digest: 719c6bbbf1f9b40864c0e690515cf2f92e14a8573fb09540e8d35f0eedfdc399
+          proven_on: "2026-12-21"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-21T21:33:28Z

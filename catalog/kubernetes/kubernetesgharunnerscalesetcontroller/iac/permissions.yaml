@@ -104,9 +104,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: true
         provenance: derived
-        notes: "Covers the chart's cluster-scoped RBAC for the controller ServiceAccount -- by default the manager watches ALL namespaces and creates listener pods, mirror secrets, and runner resources wherever fleets are declared, so its ClusterRoles carry cluster-wide authority over pods, secrets, and the actions.github.com resources. Kubernetes escalation prevention means the runner must already hold every permission those ClusterRoles grant, or carry the escalate verb."
+        notes: "Covers the chart's cluster-scoped RBAC for the controller ServiceAccount -- by default the manager watches ALL namespaces and creates listener pods, mirror secrets, and runner resources wherever fleets are declared, so its ClusterRoles carry cluster-wide authority over pods, secrets, and the actions.github.com resources. Kubernetes escalation prevention means the runner must already hold every permission those ClusterRoles grant, or carry the escalate verb. A live run was refused clusterroles escalate, so escalate and bind are granted."
       - api_groups:
           - rbac.authorization.k8s.io
         resources:

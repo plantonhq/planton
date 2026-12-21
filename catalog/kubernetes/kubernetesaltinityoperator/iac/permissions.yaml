@@ -17,7 +17,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.altinity_operator installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - ""
@@ -30,7 +30,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.altinity_operator -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces.
       - api_groups:
           - ""
@@ -47,7 +47,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Chart-rendered objects applied by helm_release.altinity_operator -- the operator ServiceAccount, the credentials Secret (created unconditionally, with the documented defaults when operator_credentials is unset), the <name>-metrics ClusterIP Service (while metrics.enabled, the default), and the operator configuration ConfigMaps (the etc/confd/usersd/templatesd/keeper-templatesd files families).
       - api_groups:
           - apps
@@ -61,7 +61,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart's operator Deployment (named exactly the fullname, which the modules pin to metadata.name), running the operator container and the metrics-exporter sidecar.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -77,7 +77,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The chart's default RBAC posture (rbac.namespaceScoped false) grants the operator cluster-wide rights to manage ClickHouseInstallation/ClickHouseKeeperInstallation resources and their children (StatefulSets, Services, ConfigMaps, Secrets, PVCs) in every watched namespace -- an operator chart's RBAC is among the widest in the catalog. Rendered by helm_release.altinity_operator unless spec.namespace_scoped_rbac is true. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -93,7 +93,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The namespace-scoped RBAC alternative -- rendered instead of the cluster-wide pair when spec.namespace_scoped_rbac is true (chart rbac.namespaceScoped). escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - apiextensions.k8s.io
@@ -105,7 +105,7 @@ spec:
           - update
           - patch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The four CRDs ship in the chart's crds/ directory (Helm installs them on first install; skip_crds stays false in both modules) and the crdHook pre-install/pre-upgrade job server-side-applies them on every install and upgrade. No delete -- Helm never deletes crds/ CRDs on uninstall, which is the deliberate keep-on-uninstall posture.
       - api_groups:
           - batch
@@ -119,7 +119,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart's crdHook pre-install/pre-upgrade hook Job (while crd_hook.enabled, the default true) that applies CRD schema changes; Helm creates and cleans it up around each install and upgrade.
       - api_groups:
           - monitoring.coreos.com
@@ -132,7 +132,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart's ServiceMonitor -- rendered only when spec.service_monitor_enabled is true, and requires the Prometheus Operator CRDs on the cluster.
       - api_groups:
           - ""
@@ -142,5 +142,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

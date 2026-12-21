@@ -13,6 +13,15 @@ spec:
       - api_groups:
           - apps
         resources:
+          - deployments
+        verbs:
+          - list
+        cluster_scoped: true
+        provenance: derived
+        notes: The chart finds the controller's Deployment with a Helm lookup across every namespace when it renders, which lists Deployments cluster-wide. A live run was refused this list.
+      - api_groups:
+          - apps
+        resources:
           - replicasets
         verbs:
           - list

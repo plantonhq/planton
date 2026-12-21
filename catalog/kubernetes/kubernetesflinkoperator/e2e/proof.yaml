@@ -1,0 +1,136 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesflinkoperator
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: apps/replicasets:list
+              reach: target
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:create,delete,get,patch,update
+              reach: target
+            - key: /configmaps,serviceaccounts,services:create,delete,get,list,patch,update
+              reach: target
+            - key: apps/deployments:create,delete,get,list,patch,update
+              reach: target
+            - key: rbac.authorization.k8s.io/clusterrolebindings,clusterroles:bind,create,delete,escalate,get,patch,update
+              reach: target
+            - key: rbac.authorization.k8s.io/rolebindings,roles:bind,create,delete,escalate,get,patch,update
+              reach: target
+            - key: apiextensions.k8s.io/customresourcedefinitions:create,get,list
+              reach: target
+            - key: admissionregistration.k8s.io/mutatingwebhookconfigurations,validatingwebhookconfigurations:create,delete,get,patch,update
+              reach: target
+            - key: cert-manager.io/certificates,issuers:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:list,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /configmaps:create
+            - /configmaps:delete
+            - /configmaps:get
+            - /configmaps:list
+            - /configmaps:patch
+            - /configmaps:update
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - /serviceaccounts:create
+            - /serviceaccounts:delete
+            - /serviceaccounts:get
+            - /serviceaccounts:list
+            - /serviceaccounts:patch
+            - /serviceaccounts:update
+            - /services:create
+            - /services:delete
+            - /services:get
+            - /services:list
+            - /services:patch
+            - /services:update
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:create
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:delete
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:get
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:patch
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:update
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:create
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:delete
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:get
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:patch
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:update
+            - apiextensions.k8s.io/customresourcedefinitions:create
+            - apiextensions.k8s.io/customresourcedefinitions:get
+            - apiextensions.k8s.io/customresourcedefinitions:list
+            - apps/deployments:create
+            - apps/deployments:delete
+            - apps/deployments:get
+            - apps/deployments:list
+            - apps/deployments:patch
+            - apps/deployments:update
+            - apps/replicasets:list
+            - cert-manager.io/certificates:create
+            - cert-manager.io/certificates:delete
+            - cert-manager.io/certificates:get
+            - cert-manager.io/certificates:patch
+            - cert-manager.io/certificates:update
+            - cert-manager.io/issuers:create
+            - cert-manager.io/issuers:delete
+            - cert-manager.io/issuers:get
+            - cert-manager.io/issuers:patch
+            - cert-manager.io/issuers:update
+            - rbac.authorization.k8s.io/clusterrolebindings:bind
+            - rbac.authorization.k8s.io/clusterrolebindings:create
+            - rbac.authorization.k8s.io/clusterrolebindings:delete
+            - rbac.authorization.k8s.io/clusterrolebindings:escalate
+            - rbac.authorization.k8s.io/clusterrolebindings:get
+            - rbac.authorization.k8s.io/clusterrolebindings:patch
+            - rbac.authorization.k8s.io/clusterrolebindings:update
+            - rbac.authorization.k8s.io/clusterroles:bind
+            - rbac.authorization.k8s.io/clusterroles:create
+            - rbac.authorization.k8s.io/clusterroles:delete
+            - rbac.authorization.k8s.io/clusterroles:escalate
+            - rbac.authorization.k8s.io/clusterroles:get
+            - rbac.authorization.k8s.io/clusterroles:patch
+            - rbac.authorization.k8s.io/clusterroles:update
+            - rbac.authorization.k8s.io/rolebindings:bind
+            - rbac.authorization.k8s.io/rolebindings:create
+            - rbac.authorization.k8s.io/rolebindings:delete
+            - rbac.authorization.k8s.io/rolebindings:escalate
+            - rbac.authorization.k8s.io/rolebindings:get
+            - rbac.authorization.k8s.io/rolebindings:patch
+            - rbac.authorization.k8s.io/rolebindings:update
+            - rbac.authorization.k8s.io/roles:bind
+            - rbac.authorization.k8s.io/roles:create
+            - rbac.authorization.k8s.io/roles:delete
+            - rbac.authorization.k8s.io/roles:escalate
+            - rbac.authorization.k8s.io/roles:get
+            - rbac.authorization.k8s.io/roles:patch
+            - rbac.authorization.k8s.io/roles:update
+          import:
+            attributes_supplied:
+                - password_value
+                - password_value
+            recipe_digest: 4be477564bdda68589d591dbb73a7c8ddae73d3353a70155a03a115dae93f1cb
+            result: round_tripped
+          module_digest: add1f34ae368d1536ca8c6877023e1bb52aeeefff95d217966056b5f7fb45276
+          proven_on: "2026-12-21"
+          scenarios:
+            - full-surface
+            - minimal
+            - webhook-less
+          source: e2e-prove run on 2026-12-21T21:33:28Z
