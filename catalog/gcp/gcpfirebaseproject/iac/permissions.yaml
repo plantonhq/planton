@@ -33,12 +33,13 @@ spec:
           - firebasestorage.defaultBucket.create
           - firebasestorage.defaultBucket.get
           - firebasestorage.defaultBucket.delete
+          - storage.buckets.create
         provenance: derived
         reach: target
         privilege: ordinary
         condition:
           spec_field_set: default_storage_location
-        notes: Covers google_firebase_storage_default_bucket (Terraform, beta provider) / firebase.StorageDefaultBucket (Pulumi) -- create on first apply (projects.defaultBucket.create on the Firebase Storage API), get on refresh, delete on destroy under deletion_policy DELETE (ABANDON and PREVENT call no delete API). The underlying Cloud Storage bucket is created by the Firebase Storage service on the caller's behalf; the Firebase-side permission class is what the API authorizes.
+        notes: Covers google_firebase_storage_default_bucket (Terraform, beta provider) / firebase.StorageDefaultBucket (Pulumi) -- create on first apply (projects.defaultBucket.create on the Firebase Storage API), get on refresh, delete on destroy under deletion_policy DELETE (ABANDON and PREVENT call no delete API). The Firebase Storage service creates the underlying Cloud Storage bucket with the caller's own access, so creating it also needs storage.buckets.create -- measured live 2026-12-22, when a create holding only the Firebase-side class failed with an unnamed 403 and the project's audit log recorded storage.buckets.create refused.
       - purpose: ManageAppCheckServiceConfigs
         permissions:
           - firebaseappcheck.services.get
