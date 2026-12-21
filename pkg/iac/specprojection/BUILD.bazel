@@ -5,6 +5,7 @@ go_library(
     srcs = [
         "doc.go",
         "flatten.go",
+        "kubernetesvalue.go",
         "projection.go",
         "typerules.go",
     ],
@@ -25,6 +26,7 @@ go_test(
         "flatten_test.go",
         "int64_test.go",
         "kubernetesapi_test.go",
+        "kubernetesvalue_test.go",
         "markers_test.go",
         "typerules_test.go",
     ],
@@ -40,5 +42,6 @@ go_test(
         "//catalog/stripe/stripecoupon/v1alpha1",
         "//shared/foreignkey/v1:foreignkey",
         "@org_golang_google_protobuf//encoding/protojson",
+        "@org_golang_google_protobuf//proto",
     ],
 )
