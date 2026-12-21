@@ -110,10 +110,12 @@ locals {
     try(var.spec.pod.init_containers, [])
   )
 
+  # A secret's value is optional(string): an unset one arrives as null, and
+  # try() passes null through, so both filters below test null before "".
   env_secret_data = local.env_secret_external ? {} : merge([
     for c in local.secret_env_containers : {
       for s in try(c.env.secrets, []) : s.name => s.value
-      if try(s.value, "") != "" && try(s.secret_ref, null) == null
+      if try(s.value, null) != null && s.value != "" && try(s.secret_ref, null) == null
     }
   ]...)
 
@@ -127,7 +129,7 @@ locals {
   env_secret_values_in_external = local.env_secret_external ? flatten([
     for c in local.secret_env_containers : [
       for s in try(c.env.secrets, []) : s.name
-      if try(s.value, "") != ""
+      if try(s.value, null) != null && s.value != ""
     ]
   ]) : []
 
