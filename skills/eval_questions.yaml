@@ -1732,3 +1732,39 @@ questions:
       - skill: planton
         file: references/infra.dependencies.md
         pattern: '`status\.state`\s+for\s+a\s+MongoDB\s+backup\s+or\s+restore'
+
+  - id: engineer-it-worked-yesterday-what-changed
+    persona: platform engineer
+    question: >
+      Staging deploys started failing this morning with an AWS credential
+      refusal, and nothing in the service's code changed. Someone may have
+      edited the AWS connection. How do I find out?
+    answer: >
+      Ask what changed before reading logs. `planton history
+      AwsProviderConnection <name>` lists the connection's versions newest
+      first, each with who made the change, when, its event and its message.
+      Then compare the last version that worked with the newest: `planton
+      diff <last-good-version-id> <newest-version-id>`. With MCP,
+      `list_resource_versions` (or `get_resource_version_count` to ask
+      whether anything changed at all) and `diff_resource_versions`. Name
+      the change, who made it and when, then go to the run that failed
+      after it.
+    checks:
+      - skill: planton
+        file: references/craft.organization-activity.md
+        pattern: '(?s)When\s+something\s+that\s+worked\s+stops\s+working,\s+ask\s+what\s+changed\s+before\s+reading\s+logs'
+      - skill: planton
+        file: references/craft.organization-activity.md
+        pattern: '`planton history <Kind> <name>`'
+      - skill: planton
+        file: references/craft.organization-activity.md
+        pattern: '`planton diff <last-good-version-id> <newest-version-id>`'
+      - skill: planton
+        file: references/craft.organization-activity.md
+        pattern: '(?s)`list_resource_versions`\s+\(or\s+`get_resource_version_count`.*`diff_resource_versions`'
+      - skill: planton
+        file: references/service.fixing-a-failed-run.md
+        pattern: 'read what changed in that record first'
+      - skill: planton
+        file: references/infra.deployed-stacks.md
+        pattern: '(?s)A\s+stack''s\s+revisions\s+are\s+its\s+own\s+changes'

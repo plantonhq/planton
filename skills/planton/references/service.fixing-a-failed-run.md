@@ -24,6 +24,8 @@ Read, then speak; the first turn is one answer after these reads, never a questi
 
 Stop reading when you can name the cause and the fix. Do not read what you do not need: a compile refusal needs no log, a credential failure needs no files.
 
+When the same service deployed before and now fails, and the cause points at configuration rather than code (a credential refused, a variable missing, a connection's role), read what changed in that record first: its history and the diff from the last version that worked (`references/craft.organization-activity.md`, "Review the Actual Change").
+
 ## The consequence comes before the cause
 
 The person's first fear is not "why" but "what did this do to my running service". Say it first, in one sentence, and it is always answerable from the records:

@@ -459,6 +459,12 @@ Rejected, Withdrawn, Lapsed, Preview Failed or Out of Date when it closed
 without applying), who requested it and who approved it, and its run; the
 live revision — the newest that applied — is marked.
 
+A stack's revisions are its own changes. When a run fails after no revision
+changed the stack, the change is often in a record it reads (a connection,
+a variable, a secret): read that record's history and the diff from the
+last version that worked (`references/craft.organization-activity.md`,
+"Review the Actual Change").
+
 ## What a run applies, and what it leaves alone
 
 A stack run applies only the resources whose inputs moved since their last

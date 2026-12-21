@@ -117,6 +117,18 @@ Each card names its audience. Most cards reach whoever may read the card's targe
 
 ## Review the Actual Change
 
+- When something that worked stops working, ask what changed before reading
+  logs. Read the history of the record the failing work depends on (the
+  connection, the environment's variables or secrets, the stack, the
+  service): `planton history <Kind> <name>` lists its versions newest first,
+  each with who made the change, when, its event and its message. Then
+  compare the last version that worked with the newest:
+  `planton diff <last-good-version-id> <newest-version-id>`. A kind that keeps
+  no history is answered as such, with the kinds that do; take that answer
+  rather than guessing. With MCP, `list_resource_versions` (or
+  `get_resource_version_count` first, to ask whether anything changed at all)
+  and `diff_resource_versions` answer the same questions. Name the change, who
+  made it and when, then go to the run that failed after it.
 - Follow `spec.source` to a run. For saved configuration, use
   `spec.resource_change.version_id`, not the resource's ID. Read that exact
   version and its recorded diff; a list of
