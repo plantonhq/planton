@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azureresourcegroup
+spec:
+  # The resource group's identity is its full ARM resource ID.
+  values:
+    - name: resource_group_id
+      derivations:
+        - from_output: resource_group_id
+      where_to_find: >-
+        Portal -> Resource groups -> the group -> Overview -> JSON View ->
+        Resource ID, or `az group show -n <name> --query id`.

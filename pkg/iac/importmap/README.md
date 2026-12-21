@@ -372,6 +372,8 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `gcpfirewallrule` | 2026-12-22, `deny-egress-logged`, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpworkloadidentitypoolprovider` | 2026-12-22, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpbillingbudget` | 2026-12-22, `last-period-forecast`, `minimal` (asks for `budget_name`) | provider-only settings (config-only, see the catalog rows) |
+| `azureresourcegroup` | 2026-12-21, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureroleassignment` | 2026-12-21, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

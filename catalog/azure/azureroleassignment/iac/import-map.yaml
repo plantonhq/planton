@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azureroleassignment
+spec:
+  # The role assignment's identity is its full ARM resource ID.
+  values:
+    - name: role_assignment_id
+      derivations:
+        - from_output: role_assignment_id
+      where_to_find: >-
+        `az role assignment list --scope <scope> --assignee <principal-id>
+        --query "[].id"`.

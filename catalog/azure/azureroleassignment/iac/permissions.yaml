@@ -15,7 +15,7 @@ spec:
           - Microsoft.Authorization/roleAssignments/read
           - Microsoft.Authorization/roleAssignments/write
           - Microsoft.Authorization/roleAssignments/delete
-        provenance: derived
+        provenance: proven
         privilege: grants_access
         assigned_roles:
           roles_fields:
@@ -29,6 +29,6 @@ spec:
       - purpose: ResolveRoleDefinition
         actions:
           - Microsoft.Authorization/roleDefinitions/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: When the spec sets role_definition_name, the provider lists role definitions at the target scope to resolve the built-in name to its definition ID before creating the assignment; the same read refreshes a pinned role_definition_id. Included in the same administrator roles that carry the write.
