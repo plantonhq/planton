@@ -384,7 +384,7 @@ cluster by construction.
 
 - references: KubernetesNamespace (`spec.name`), KubernetesMongodb (`status.outputs.namespace`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.clusterName
 
@@ -395,7 +395,7 @@ default (its `cluster_name`).
 
 - references: KubernetesMongodb (`status.outputs.cluster_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesMongodb, name: <that resource's name>, fieldPath: status.outputs.cluster_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesMongodb, name: <that resource's name>, fieldPath: status.outputs.cluster_name}}
 
 ### spec.image
 
@@ -438,7 +438,7 @@ literal name with `value:` for one Planton does not manage.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.resources
 
@@ -2494,7 +2494,7 @@ a literal.
 
 - references: KubernetesMongodb (`status.outputs.connection_uri`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesMongodb, name: <that resource's name>, fieldPath: status.outputs.connection_uri}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesMongodb, name: <that resource's name>, fieldPath: status.outputs.connection_uri}}
 
 ### spec.source.credentialsSecret
 
@@ -2506,7 +2506,7 @@ them into the URI.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.excludeNamespaces
 
@@ -2658,7 +2658,7 @@ pass the literal name with `value:` for one Planton does not manage.
 
 - references: KubernetesConfigMap (`status.outputs.configmap_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesConfigMap, name: <that resource's name>, fieldPath: status.outputs.configmap_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesConfigMap, name: <that resource's name>, fieldPath: status.outputs.configmap_name}}
 
 ### spec.env[].valueFrom.configMapKeyRef.key
 
@@ -2695,7 +2695,7 @@ literal name with `value:` for one Planton does not manage.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.env[].valueFrom.secretKeyRef.key
 

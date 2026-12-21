@@ -222,7 +222,7 @@ cluster by construction.
 
 - references: KubernetesNamespace (`spec.name`), KubernetesMongodb (`status.outputs.namespace`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.clusterName
 
@@ -233,7 +233,7 @@ The cluster to restore into. A KubernetesMongodb by default (its
 
 - references: KubernetesMongodb (`status.outputs.cluster_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesMongodb, name: <that resource's name>, fieldPath: status.outputs.cluster_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesMongodb, name: <that resource's name>, fieldPath: status.outputs.cluster_name}}
 
 ### spec.backupName
 
@@ -249,7 +249,7 @@ newest last, with `kubectl get psmdb-backup -n <namespace>
 time.
 
 - references: KubernetesMongodbBackup (`status.outputs.backup_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesMongodbBackup, name: <that resource's name>, fieldPath: status.outputs.backup_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesMongodbBackup, name: <that resource's name>, fieldPath: status.outputs.backup_name}}
 
 ### spec.backupSource
 
@@ -336,7 +336,7 @@ A Secret holding keys, under `AWS_ACCESS_KEY_ID` and
 KubernetesSecret by default. Set it, or `keyless: true` on EKS.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.backupSource.s3.uploadPartSize
 
@@ -483,7 +483,7 @@ A Secret holding keys, under `AWS_ACCESS_KEY_ID` and
 `AWS_SECRET_ACCESS_KEY`. A KubernetesSecret by default.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.backupSource.minio.partSize
 
@@ -517,7 +517,7 @@ literal name with `value:` for one Planton does not manage.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.backupSource.minio.caBundle.key
 
@@ -597,7 +597,7 @@ and `GCS_PRIVATE_KEY`. A KubernetesSecret by default. Set it, or
 `keyless: true`.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.backupSource.gcs.chunkSize
 
@@ -677,7 +677,7 @@ KubernetesSecret by default.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.backupSource.azure.endpointUrl
 
@@ -713,7 +713,7 @@ A KubernetesSecret by default.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.backupSource.oss.endpointUrl
 
@@ -789,7 +789,7 @@ A Secret holding the encryption key settings. A KubernetesSecret by
 default.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.backupSource.oss.serverSideEncryption.encryptionMethod
 
@@ -888,7 +888,7 @@ For `userPrincipal`: a Secret holding `OCI_TENANCY`, `OCI_USER`,
 `OCI_PRIVATE_KEY_PASSPHRASE`. A KubernetesSecret by default.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.backupSource.oci.retryer
 
@@ -933,7 +933,7 @@ A Secret holding a customer-provided key under `OCI_SSE_CUSTOMER_KEY`. A
 KubernetesSecret by default.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.backupSource.oci.uploadPartSize
 
