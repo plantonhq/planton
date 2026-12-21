@@ -8,13 +8,17 @@ Nightly backups and their retention are the cluster's own `backup.tasks` on the 
 
 ## The outcome is the backup's status
 
-The apply returns once the operator has the backup; it does not wait for the data to land, because a large backup outlasts any apply. Read the outcome before acting on it:
+The module's apply returns once the operator has the backup; it does not wait for the data to land, because a large backup outlasts any apply. The run's outcome is the backup's own status, and the kind declares where it lives, so Planton's infra job waits for it: the job shows the backup `running`, ends when it is `ready`, and fails with the operator's reason when it ends in `error` or `canceled` (a storage the pods cannot reach, an identity the bucket refuses). A change composed after the backup in a chart therefore starts only once the backup is safe. The job waits up to six hours; a backup still running then fails the job with the operator's waiting reason, and the backup itself carries on.
+
+A failed backup is never taken again under its name. Change its spec, or declare a new backup, to take another; until then every run of the chart reports the same failure, and what depends on the backup waits.
+
+Applied with the open-source CLI alone, nothing waits; read the outcome before acting on it:
 
 ```bash
 kubectl get psmdb-backup before-schema-v2 -n prod-mongo
 ```
 
-`ready` comes with the destination in storage; `error` with the operator's reason (a storage the pods cannot reach, an identity the bucket refuses). A `KubernetesMongodbRestore` whose `backupName` references the backup needs no such check: Percona starts the restore only once the backup is ready, and fails it if the backup failed. Any other change ordered after the backup in a chart starts as soon as the backup is requested, so check the state first when the change is the risky one.
+A `KubernetesMongodbRestore` whose `backupName` references the backup also waits on its own: Percona starts the restore only once the backup is ready, and fails it if the backup failed.
 
 ## Whether the data outlives the resource
 

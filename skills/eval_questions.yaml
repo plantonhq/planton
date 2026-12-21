@@ -1714,24 +1714,24 @@ questions:
       tonight's schema migration. Will the migration wait until the backup
       has finished?
     answer: >
-      No. The backup is a run handed to the operator: its apply ends, and the
-      chart counts it deployed, the moment the operator accepts it, so a
-      consumer ordered after it starts while the backup is still running.
-      A chart cannot pause between the two, so run the migration in a later
-      run, once the outcome reads `ready` where the kind's reference says it
-      lands (`status.state`; `error` carries the reason). A restore that
-      references the backup is the exception: Percona starts it only once
-      the backup is ready.
+      Yes, on Planton. A MongoDB backup declares its run outcome, so its
+      deploy ends with the backup's own outcome: the infra job shows it
+      running, succeeds once it is `ready`, and fails with the operator's
+      reason when it fails, and the migration ordered after it starts only
+      once the backup worked. If the backup fails, change its spec or declare
+      a new one; a failed backup is never retried under its name. A live
+      migration (ClusterSync) is not a run and does not hold back what comes
+      after it.
     checks:
       - skill: planton
         file: references/infra.dependencies.md
-        pattern: 'kind\s+whose\s+reference\s+says\s+its\s+apply\s+does\s+NOT\s+wait'
+        pattern: 'kind\s+that\s+declares\s+its\s+run\s+outcome'
       - skill: planton
         file: references/infra.dependencies.md
-        pattern: 'a\s+consumer\s+ordered\s+after\s+it\s+starts\s+while\s+the\s+work\s+is\s+still\s+running'
+        pattern: 'consumer\s+ordered\s+after\s+it\s+starts\s+only\s+once\s+the\s+run\s+worked'
       - skill: planton
         file: references/infra.dependencies.md
-        pattern: '`status\.state`\s+for\s+a\s+MongoDB\s+backup\s+or\s+restore'
+        pattern: 'failed\s+run\s+is\s+never\s+retried\s+under\s+its\s+name'
 
   - id: engineer-it-worked-yesterday-what-changed
     persona: platform engineer

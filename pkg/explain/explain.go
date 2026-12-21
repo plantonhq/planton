@@ -231,7 +231,7 @@ func (e *Engine) rootReport(res Resource) (*Report, error) {
 	if statusField := res.Message.Fields().ByName("status"); statusField != nil && statusField.Message() != nil {
 		if outputsField := statusField.Message().Fields().ByName("outputs"); outputsField != nil && outputsField.Message() != nil {
 			outMsg := outputsField.Message()
-			report.Outputs = e.walkFields(outMsg, map[protoreflect.FullName]bool{outMsg.FullName(): true})
+			report.Outputs = outputPathNames(e.walkFields(outMsg, map[protoreflect.FullName]bool{outMsg.FullName(): true}))
 		}
 	}
 	return report, nil
@@ -244,4 +244,16 @@ func (e *Engine) doc(name protoreflect.FullName) string {
 		return ""
 	}
 	return e.Docs(name)
+}
+
+// outputPathNames names every output field by its proto name, at every depth.
+// A spec field is named as a manifest writes it (JSON), but an output is named
+// as a valueFrom fieldPath reads it (status.outputs.vpc_id), so the name an
+// agent sees is the leaf it writes.
+func outputPathNames(fields []Field) []Field {
+	for i := range fields {
+		fields[i].Name = fields[i].ProtoName
+		fields[i].Fields = outputPathNames(fields[i].Fields)
+	}
+	return fields
 }

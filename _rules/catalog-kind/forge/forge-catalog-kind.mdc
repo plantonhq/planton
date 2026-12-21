@@ -820,7 +820,17 @@ instead, so a referencing run never starts again because the referenced one
 was taken again: a change to its spec replaces it, delete-before-create
 (OpenTofu `replace_triggered_by` on a `terraform_data` holding the spec's
 hash, Pulumi `ReplaceOnChanges` on `spec` with `DeleteBeforeReplace`), and a
-change to its finalizers alone applies in place. The object's finalizers,
+change to its finalizers alone applies in place. A run's apply waits for
+nothing: neither engine's await can stop on an error, and a failed run is
+never retried under its name. Its outcome is its status, declared once in
+the registry as `run_outcome` on the kind's `kind_meta` (the status path,
+the operator's succeeded and failed states read from its types at the pinned
+release, the reason paths, the outputs that name the object, and a timeout),
+and the runner that applies the kind reads it and reports it as the infra
+job's outcome; `pkg/catalogkindreflect`'s run-outcome tests hold every
+declaration to the kind's outputs and to the served definition. A long-lived
+sync that ends only when someone finalizes it (a live migration) is not a
+run and declares nothing. The object's finalizers,
 when the operator reads them as teardown choices, are an envelope field
 (`kubernetes_object_metadata = object_finalizers`).
 

@@ -66,9 +66,9 @@ func TestRootReport_AwsVpc(t *testing.T) {
 		t.Error("AwsVpc cross-field CEL rules missing")
 	}
 
-	vpcId := fieldByName(report.Outputs, "vpcId")
+	vpcId := fieldByName(report.Outputs, "vpc_id")
 	if vpcId == nil {
-		t.Fatal("vpcId missing from outputs")
+		t.Fatal("outputs must use the valueFrom fieldPath leaf (vpc_id)")
 	}
 	if !strings.Contains(vpcId.Doc, "status.outputs.vpc_id") {
 		t.Errorf("output doc missing: %q", vpcId.Doc)

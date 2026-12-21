@@ -181,6 +181,21 @@ message CatalogKindMeta {
   //both this and kubernetes_manifest_projection: a projection mirrors a
   //custom resource, a workload object is rendered from Planton's envelope.
   KubernetesWorkloadObject kubernetes_workload_object = 13;
+
+  //set ONLY for kinds that declare a run rather than a state: the object asks
+  //an operator to do one piece of work (take one backup, run one restore),
+  //the operator does it in the background after the object is applied, and
+  //the work's outcome lives on the object's status. an apply that the API
+  //server accepted says nothing about whether the run worked, so a runner
+  //that applies such a kind reads the object's status after the apply and
+  //reports the run's outcome as its own: it waits while the run is in
+  //progress, succeeds when the status reaches a succeeded state, and fails
+  //with the operator's reason when it reaches a failed one -- which is what
+  //lets a change composed after the run wait for its success. the modules
+  //themselves never wait (an engine's wait cannot stop on an error, and a
+  //failed run is never retried under its name). only a projection kind
+  //declares one: the object is the kind's kubernetes_manifest_projection.
+  CatalogKindRunOutcome run_outcome = 14;
 }
 
 //marks one of a kind's schema versions as deprecated. carried on
@@ -205,6 +220,34 @@ message KubernetesManifestProjection {
   string api_version = 1;
   //upstream CRD kind, e.g. "DestinationRule".
   string kind = 2;
+}
+
+//where a run kind's outcome lives on the object it applies, and how long the
+//run may take. carried on CatalogKindMeta.run_outcome; see that field for the
+//contract. every path is the object's JSON path, dot-separated
+//("status.state"). the state sets are the operator's own values, read from its
+//types at the pinned release: a state in neither set (including the empty
+//state of an object the operator has not picked up yet) means the run is in
+//progress.
+message CatalogKindRunOutcome {
+  //the path of the run's state, e.g. "status.state".
+  string state_path = 1;
+  //the states that mean the run worked, e.g. "ready".
+  repeated string succeeded_states = 2;
+  //the states that mean the run ended without working, e.g. "error".
+  repeated string failed_states = 3;
+  //the path of the operator's reason for a failed run, e.g. "status.error".
+  string reason_path = 4;
+  //the path of the operator's reason a run has not started yet, e.g.
+  //"status.waitingReason"; reported when the run outlives its timeout.
+  string waiting_reason_path = 5;
+  //the output that names the applied object, e.g. "backup_name".
+  string object_name_output = 6;
+  //the output that holds the applied object's namespace, e.g. "namespace".
+  string namespace_output = 7;
+  //how long a run may take before its outcome is reported as timed out.
+  //the run itself is never stopped: it may still finish on the cluster.
+  uint32 timeout_seconds = 8;
 }
 
 //names the built-in Kubernetes workload object a kind renders and applies.
@@ -7095,6 +7138,19 @@ enum CatalogKind {
       api_version: "psmdb.percona.com/v1"
       kind: "PerconaServerMongoDBRestore"
     }
+    run_outcome: {
+      state_path: "status.state"
+      succeeded_states: ["ready"]
+      failed_states: [
+        "error",
+        "rejected"
+      ]
+      reason_path: "status.error"
+      waiting_reason_path: "status.waitingReason"
+      object_name_output: "restore_name"
+      namespace_output: "namespace"
+      timeout_seconds: 21600
+    }
   }];
   // 4130–4149: Kubernetes analytics and ML
   // KubernetesPostgres is a prerequisite because Airflow's metadata
@@ -7498,6 +7554,19 @@ enum CatalogKind {
     kubernetes_manifest_projection: {
       api_version: "psmdb.percona.com/v1"
       kind: "PerconaServerMongoDBBackup"
+    }
+    run_outcome: {
+      state_path: "status.state"
+      succeeded_states: ["ready"]
+      failed_states: [
+        "error",
+        "canceled"
+      ]
+      reason_path: "status.error"
+      waiting_reason_path: "status.waitingReason"
+      object_name_output: "backup_name"
+      namespace_output: "namespace"
+      timeout_seconds: 21600
     }
   }];
 
