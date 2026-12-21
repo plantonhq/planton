@@ -8,11 +8,11 @@ metadata:
 spec:
   billing_model: usage_based
   cost_drivers:
-    - field_path: template.requirements
+    - field_path: template.spec.requirements
       sku_meter: cloud instance hours
       pricing_unit: hours
       impact: WHAT may launch -- instance families, generations, architecture, and above all karpenter.sh/capacity-type (spot runs the same machines at a deep, interruptible discount to on-demand). Every node Karpenter provisions from this pool bills the cloud's per-hour rate for whatever instance type it picked within these constraints.
-    - field_path: template.node_class_ref
+    - field_path: template.spec.node_class_ref
       sku_meter: cloud instance hours
       pricing_unit: hours
       impact: The machine template each node launches through -- AMI, subnets, security groups, IAM, and the node's EBS volumes all ride the referenced KubernetesKarpenterEc2NodeClass, and the per-node storage charge is declared THERE.
@@ -24,7 +24,7 @@ spec:
       sku_meter: cloud instance hours
       pricing_unit: hours
       impact: "THE OPTIMIZATION LEVER: consolidation_policy WhenEmptyOrUnderutilized (the CRD default) actively replaces under-used nodes with cheaper capacity that still fits the pods; WhenEmpty and Never-style consolidate_after values trade savings for stability; budgets bound how much of the pool may churn at once."
-    - field_path: template.expire_after
+    - field_path: template.spec.expire_after
       sku_meter: cloud instance hours
       pricing_unit: hours
       impact: Maximum node lifetime (CRD default 720h). Shorter values recycle nodes more often -- fresh AMIs and drift correction at the price of churn; the replacement node bills the same rates.

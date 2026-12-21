@@ -55,17 +55,17 @@ spec:
       notes: No backups exist to retain (see backup-recovery).
     - control_id: multi-zone-ha
       status: configurable
-      field_path: template.requirements
+      field_path: template.spec.requirements
       evidence:
         type: spec_default
         reference: Zone spread is declared here -- a topology.kubernetes.io/zone requirement constrains (or deliberately spans) availability zones within the node class's subnets, and min_values forces launched fleets to span distinct values (the 02-spot-diversified preset requires at least 4 instance families so single-pool spot reclaims cannot drain the fleet).
       notes: An unconstrained pool may launch into any zone the node class's subnets cover -- breadth is the availability posture; constraint is the placement one.
     - control_id: deletion-protection
       status: not_applicable
-      notes: No deletion-protection flag exists on the CRD. Deleting the pool drains and terminates every node launched from it -- workloads reschedule onto other pools or go pending. template.termination_grace_period is the drain ceiling (it bypasses blocking PodDisruptionBudgets once reached); disruption budgets bound VOLUNTARY churn but do not guard deletion.
+      notes: No deletion-protection flag exists on the CRD. Deleting the pool drains and terminates every node launched from it -- workloads reschedule onto other pools or go pending. template.spec.termination_grace_period is the drain ceiling (it bypasses blocking PodDisruptionBudgets once reached); disruption budgets bound VOLUNTARY churn but do not guard deletion.
     - control_id: managed-patching
       status: configurable
-      field_path: template.expire_after
+      field_path: template.spec.expire_after
       evidence:
         type: spec_default
         reference: Node recycling IS the patching mechanism -- every node is replaced no later than expire_after (CRD default 720h/30 days), landing on the node class's current AMI; Karpenter's drift detection replaces nodes sooner when the template changes. The 03-gpu-dedicated preset recycles expensive GPU nodes at 168h.
