@@ -11,6 +11,15 @@ spec:
   kubernetes:
     rules:
       - api_groups:
+          - apps
+        resources:
+          - replicasets
+        verbs:
+          - list
+        cluster_scoped: false
+        provenance: derived
+        notes: Helm's readiness wait -- helm_release.openbao installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
+      - api_groups:
           - ""
         resources:
           - namespaces
@@ -82,9 +91,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: true
         provenance: derived
-        notes: The chart binds the server ServiceAccount to system:auth-delegator (ClusterRoleBinding) when spec.service_account.auth_delegator_enabled is true (the default) -- required for OpenBao's Kubernetes auth method to verify client tokens via TokenReview. For every server on a storage engine (the chart's HA mode, Raft or PostgreSQL) the chart also renders the namespaced discovery Role and RoleBinding that let the server patch the openbao-active label onto its own pod -- what the active and standby Services select on. The injector's RBAC objects render only when spec.injector.enabled is true.
+        notes: The chart binds the server ServiceAccount to system:auth-delegator (ClusterRoleBinding) when spec.service_account.auth_delegator_enabled is true (the default) -- required for OpenBao's Kubernetes auth method to verify client tokens via TokenReview. For every server on a storage engine (the chart's HA mode, Raft or PostgreSQL) the chart also renders the namespaced discovery Role and RoleBinding that let the server patch the openbao-active label onto its own pod -- what the active and standby Services select on. The injector's RBAC objects render only when spec.injector.enabled is true. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - admissionregistration.k8s.io
         resources:

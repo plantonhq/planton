@@ -11,6 +11,15 @@ spec:
   kubernetes:
     rules:
       - api_groups:
+          - apps
+        resources:
+          - replicasets
+        verbs:
+          - list
+        cluster_scoped: false
+        provenance: derived
+        notes: Helm's readiness wait -- helm_release.keda installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
+      - api_groups:
           - ""
         resources:
           - namespaces
@@ -64,9 +73,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: true
         provenance: derived
-        notes: The chart's ClusterRoles and bindings -- the operator reads scale targets and drives HPAs cluster-wide (or fenced by watch_namespace), the metrics server binds the aggregation-layer auth-delegation roles, and the operator patches the APIService caBundle on the default certificate path. The runner must be able to grant everything these roles contain.
+        notes: The chart's ClusterRoles and bindings -- the operator reads scale targets and drives HPAs cluster-wide (or fenced by watch_namespace), the metrics server binds the aggregation-layer auth-delegation roles, and the operator patches the APIService caBundle on the default certificate path. The runner must be able to grant everything these roles contain. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
         resources:
@@ -78,9 +89,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: false
         provenance: derived
-        notes: Namespaced RBAC the chart renders -- leader-election and certificate-secret access in the installation namespace, plus the metrics server's extension-apiserver-authentication read in kube-system (the runner touches THAT namespace's RoleBinding, not just the installation one).
+        notes: Namespaced RBAC the chart renders -- leader-election and certificate-secret access in the installation namespace, plus the metrics server's extension-apiserver-authentication read in kube-system (the runner touches THAT namespace's RoleBinding, not just the installation one). escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - admissionregistration.k8s.io
         resources:

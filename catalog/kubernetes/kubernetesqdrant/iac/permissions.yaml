@@ -11,6 +11,15 @@ spec:
   kubernetes:
     rules:
       - api_groups:
+          - apps
+        resources:
+          - replicasets
+        verbs:
+          - list
+        cluster_scoped: false
+        provenance: derived
+        notes: Helm's readiness wait -- helm_release.qdrant installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
+      - api_groups:
           - ""
         resources:
           - namespaces

@@ -11,6 +11,15 @@ spec:
   kubernetes:
     rules:
       - api_groups:
+          - apps
+        resources:
+          - replicasets
+        verbs:
+          - list
+        cluster_scoped: false
+        provenance: derived
+        notes: Helm's readiness wait -- helm_release.kuberay_operator installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
+      - api_groups:
           - ""
         resources:
           - secrets
@@ -77,9 +86,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: true
         provenance: derived
-        notes: The chart's default RBAC posture (empty watch_namespaces = watch every namespace) grants the operator rights to create head and worker pods, Services, and autoscaling updates for Ray clusters cluster-wide -- an operator chart's RBAC is among the widest in the catalog. Rendered by helm_release.kuberay_operator.
+        notes: The chart's default RBAC posture (empty watch_namespaces = watch every namespace) grants the operator rights to create head and worker pods, Services, and autoscaling updates for Ray clusters cluster-wide -- an operator chart's RBAC is among the widest in the catalog. Rendered by helm_release.kuberay_operator. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
         resources:
@@ -91,9 +102,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: false
         provenance: derived
-        notes: Namespaced RBAC the chart renders -- the leader-election Role/RoleBinding in the installation namespace (the "-leader-election" suffix is the longest derived child name, the reason for the 47-character resource-name budget), and the per-namespace reconcile RBAC scoped to the watch_namespaces list in the fenced posture.
+        notes: Namespaced RBAC the chart renders -- the leader-election Role/RoleBinding in the installation namespace (the "-leader-election" suffix is the longest derived child name, the reason for the 47-character resource-name budget), and the per-namespace reconcile RBAC scoped to the watch_namespaces list in the fenced posture. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - monitoring.coreos.com
         resources:

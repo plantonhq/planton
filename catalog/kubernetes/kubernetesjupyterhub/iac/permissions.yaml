@@ -11,6 +11,15 @@ spec:
   kubernetes:
     rules:
       - api_groups:
+          - apps
+        resources:
+          - replicasets
+        verbs:
+          - list
+        cluster_scoped: false
+        provenance: derived
+        notes: Helm's readiness wait -- helm_release.jupyterhub installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
+      - api_groups:
           - ""
         resources:
           - namespaces
@@ -114,9 +123,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: false
         provenance: derived
-        notes: Covers the chart's namespaced RBAC -- the hub's Role and RoleBinding granting KubeSpawner its pod/PVC/events permissions (see the pods rule for the escalation-prevention consequence), and the image-awaiter's read access.
+        notes: Covers the chart's namespaced RBAC -- the hub's Role and RoleBinding granting KubeSpawner its pod/PVC/events permissions (see the pods rule for the escalation-prevention consequence), and the image-awaiter's read access. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
         resources:
@@ -128,9 +139,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: true
         provenance: derived
-        notes: Covers the user-scheduler's cluster-scoped RBAC -- it runs a kube-scheduler binary that must read nodes cluster-wide, which no namespaced Role can grant; rendered while scheduling.user_scheduler_enabled holds (the spec default is true). Escalation prevention applies here too -- the runner must hold the node/pod read permissions that ClusterRole grants.
+        notes: Covers the user-scheduler's cluster-scoped RBAC -- it runs a kube-scheduler binary that must read nodes cluster-wide, which no namespaced Role can grant; rendered while scheduling.user_scheduler_enabled holds (the spec default is true). Escalation prevention applies here too -- the runner must hold the node/pod read permissions that ClusterRole grants. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - scheduling.k8s.io
         resources:

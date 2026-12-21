@@ -11,6 +11,15 @@ spec:
   kubernetes:
     rules:
       - api_groups:
+          - apps
+        resources:
+          - replicasets
+        verbs:
+          - list
+        cluster_scoped: false
+        provenance: derived
+        notes: Helm's readiness wait -- helm_release.otel_operator installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
+      - api_groups:
           - ""
         resources:
           - secrets
@@ -94,9 +103,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: true
         provenance: derived
-        notes: The chart grants the operator the cluster-scoped access it needs to reconcile collector fleets across every namespace (it watches cluster-wide by design) -- a broad ClusterRole by upstream construction; the runner creates and owns it through the release.
+        notes: The chart grants the operator the cluster-scoped access it needs to reconcile collector fleets across every namespace (it watches cluster-wide by design) -- a broad ClusterRole by upstream construction; the runner creates and owns it through the release. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
         resources:
@@ -108,9 +119,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: false
         provenance: derived
-        notes: Namespaced RBAC the chart renders in the install namespace (leader election and manager housekeeping).
+        notes: Namespaced RBAC the chart renders in the install namespace (leader election and manager housekeeping). escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - admissionregistration.k8s.io
         resources:

@@ -11,6 +11,15 @@ spec:
   kubernetes:
     rules:
       - api_groups:
+          - apps
+        resources:
+          - replicasets
+        verbs:
+          - list
+        cluster_scoped: false
+        provenance: derived
+        notes: Helm's readiness wait -- helm_release.controller, helm_release.crds install with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
+      - api_groups:
           - ""
         resources:
           - secrets
@@ -112,9 +121,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: false
         provenance: derived
-        notes: Covers the chart's namespaced RBAC in the install namespace (leader-election lease access for the active-plus-standby replica pair). The same escalation-prevention caveat as the cluster-scoped rule applies.
+        notes: Covers the chart's namespaced RBAC in the install namespace (leader-election lease access for the active-plus-standby replica pair). The same escalation-prevention caveat as the cluster-scoped rule applies. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - policy
         resources:

@@ -11,6 +11,15 @@ spec:
   kubernetes:
     rules:
       - api_groups:
+          - apps
+        resources:
+          - replicasets
+        verbs:
+          - list
+        cluster_scoped: false
+        provenance: derived
+        notes: Helm's readiness wait -- helm_release.percona_mysql_operator installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
+      - api_groups:
           - ""
         resources:
           - secrets
@@ -77,9 +86,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: false
         provenance: derived
-        notes: The chart's watch-scoped RBAC in the default posture -- the operator watches its own namespace with a namespaced Role granting it the StatefulSets, Services, Secrets, ConfigMaps, and PVCs it provisions for every managed database. Rendered by helm_release.percona_mysql_operator.
+        notes: The chart's watch-scoped RBAC in the default posture -- the operator watches its own namespace with a namespaced Role granting it the StatefulSets, Services, Secrets, ConfigMaps, and PVCs it provisions for every managed database. Rendered by helm_release.percona_mysql_operator. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
         resources:
@@ -91,9 +102,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: true
         provenance: derived
-        notes: The widened watch posture -- when spec.watch.cluster_wide is true (or watch.namespaces fences a set) the chart grants cluster-scoped RBAC so the operator reconciles databases beyond its own namespace; an operator chart's RBAC is among the widest in the catalog.
+        notes: The widened watch posture -- when spec.watch.cluster_wide is true (or watch.namespaces fences a set) the chart grants cluster-scoped RBAC so the operator reconciles databases beyond its own namespace; an operator chart's RBAC is among the widest in the catalog. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - admissionregistration.k8s.io
         resources:

@@ -11,6 +11,15 @@ spec:
   kubernetes:
     rules:
       - api_groups:
+          - apps
+        resources:
+          - replicasets
+        verbs:
+          - list
+        cluster_scoped: false
+        provenance: derived
+        notes: Helm's readiness wait -- helm_release.gatekeeper installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
+      - api_groups:
           - ""
         resources:
           - namespaces
@@ -79,9 +88,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: true
         provenance: derived
-        notes: The chart's manager ClusterRole and binding -- broad by the audit function's nature (reading audited kinds cluster-wide, managing Gatekeeper's own resource groups and webhook configurations) -- plus the hook Jobs' cluster RBAC. The runner must be able to grant everything these roles contain.
+        notes: The chart's manager ClusterRole and binding -- broad by the audit function's nature (reading audited kinds cluster-wide, managing Gatekeeper's own resource groups and webhook configurations) -- plus the hook Jobs' cluster RBAC. The runner must be able to grant everything these roles contain. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
         resources:
@@ -93,9 +104,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: false
         provenance: derived
-        notes: Namespaced RBAC the chart renders in the installation namespace (manager and hook-job Roles and bindings).
+        notes: Namespaced RBAC the chart renders in the installation namespace (manager and hook-job Roles and bindings). escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - admissionregistration.k8s.io
         resources:
