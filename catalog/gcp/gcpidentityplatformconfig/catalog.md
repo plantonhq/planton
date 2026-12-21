@@ -21,7 +21,7 @@ When you deploy this Infra Component, the IaC module provisions:
 
 - **The first deploy PERMANENTLY initializes Identity Platform on the project** (billing required). GCP has no de-initialize — destroy abandons the config in place. Choose the project deliberately.
 - **Already-initialized projects deploy with `adoptExisting: true`** — GCP rejects a second initialization outright, so the adoption switch imports the project's config singleton and applies your spec as an update (a re-deploy after destroy needs it too).
-- **IAM**: the deploying identity needs `roles/identityplatform.admin` or broader.
+- **IAM**: the deploying identity needs `roles/identityplatform.admin` or broader. The first deployment on a project without Firebase also needs `firebase.projects.update` (in `roles/firebase.admin`), because Google adds Firebase to the project when it initializes Identity Platform.
 
 ## Deploy
 

@@ -13,7 +13,7 @@ This directory contains the Pulumi implementation for deploying a project's Iden
    ```bash
    gcloud auth application-default login
    ```
-5. **IAM permissions**: `roles/identityplatform.admin` (or broader) on the target project
+5. **IAM permissions**: `roles/identityplatform.admin` (or broader) on the target project, plus `firebase.projects.update` the first time, when the project has no Firebase
 
 ## Directory Structure
 

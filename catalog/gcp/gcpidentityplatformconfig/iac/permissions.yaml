@@ -28,7 +28,14 @@ spec:
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: The Identity Platform admin surface authorizes under the firebaseauth.configs class, not identitytoolkit-prefixed permissions -- Google's REST reference states initializeAuth (the provider's one-way create) requires firebaseauth.configs.create, and the IAM role reference shows roles/identityplatform.admin is exactly firebaseauth.* plus identitytoolkit.tenants.* (https://cloud.google.com/identity-platform/docs/reference/rest/v2/projects.identityPlatform/initializeAuth and https://cloud.google.com/iam/docs/roles-permissions/identityplatform, both read 2026-08-22). get covers read/refresh of projects/{project}/config and the adopt_existing import; update covers applying every setting after initialization. No delete permission exists to need -- destroy abandons the configuration in place and calls no delete API. Both READMEs recommend roles/identityplatform.admin or broader for the deploying identity, which contains all three.
+        notes: The Identity Platform admin surface authorizes under the firebaseauth.configs class, not identitytoolkit-prefixed permissions -- Google's REST reference states initializeAuth (the provider's one-way create) requires firebaseauth.configs.create, and the IAM role reference shows roles/identityplatform.admin is exactly firebaseauth.* plus identitytoolkit.tenants.* (https://cloud.google.com/identity-platform/docs/reference/rest/v2/projects.identityPlatform/initializeAuth and https://cloud.google.com/iam/docs/roles-permissions/identityplatform, both read 2026-08-22). get covers read/refresh of projects/{project}/config and the adopt_existing import; update covers applying every setting after initialization. No delete permission exists to need -- destroy abandons the configuration in place and calls no delete API. roles/identityplatform.admin contains all three.
+      - purpose: AddFirebaseOnFirstInitialization
+        permissions:
+          - firebase.projects.update
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "Initializing Identity Platform on a project that has no Firebase makes Google add Firebase to it on the caller's behalf (FirebaseProjectService.AddFirebase), authorized as firebase.projects.update on the project. initializeAuth's reference names only firebaseauth.configs.create. Measured live 2026-12-22 -- a deploy without this permission failed with a bare 403 INSUFFICIENT_PERMISSION, and the project's audit log recorded AddFirebase refused for exactly this permission. A project that already has Firebase, or one deployed with adopt_existing, does not reach the call. roles/identityplatform.admin does not contain it; roles/firebase.admin and roles/firebase.developAdmin do."
       - purpose: ManageDefaultSupportedIdpConfigs
         permissions:
           - firebaseauth.configs.update

@@ -27,7 +27,7 @@ When you deploy this Infra Component, the IaC module provisions:
 ### GCP Project
 
 - **A GCP project with BILLING enabled** — initialization fails without it. Provide the project ID directly or reference a GcpProject Infra Component via ValueFromRef.
-- **IAM**: the deploying identity needs `roles/identityplatform.admin` or broader.
+- **IAM**: the deploying identity needs `roles/identityplatform.admin` or broader. The first deployment on a project without Firebase also needs `firebase.projects.update` (in `roles/firebase.admin`), because Google adds Firebase to the project when it initializes Identity Platform.
 
 ### Identity Provider Credentials
 
