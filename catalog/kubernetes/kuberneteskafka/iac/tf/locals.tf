@@ -179,7 +179,7 @@ locals {
             "-Xms" = try(coalesce(var.spec.jvm.xms), "") != "" ? var.spec.jvm.xms : null
             "-Xmx" = try(coalesce(var.spec.jvm.xmx), "") != "" ? var.spec.jvm.xmx : null
           } : jk => jv if jv != null
-        }) > 0 ? {
+          }) > 0 ? {
           for jk, jv in {
             "-Xms" = try(coalesce(var.spec.jvm.xms), "") != "" ? var.spec.jvm.xms : null
             "-Xmx" = try(coalesce(var.spec.jvm.xmx), "") != "" ? var.spec.jvm.xmx : null
@@ -250,7 +250,7 @@ locals {
         validityDays = try(var.spec.cluster_ca.validity_days, null)
         renewalDays  = try(var.spec.cluster_ca.renewal_days, null)
       } : k => v if v != null
-    }) > 0 ? {
+      }) > 0 ? {
       for k, v in {
         validityDays = try(var.spec.cluster_ca.validity_days, null)
         renewalDays  = try(var.spec.cluster_ca.renewal_days, null)
@@ -264,7 +264,7 @@ locals {
         validityDays = try(var.spec.clients_ca.validity_days, null)
         renewalDays  = try(var.spec.clients_ca.renewal_days, null)
       } : k => v if v != null
-    }) > 0 ? {
+      }) > 0 ? {
       for k, v in {
         validityDays = try(var.spec.clients_ca.validity_days, null)
         renewalDays  = try(var.spec.clients_ca.renewal_days, null)

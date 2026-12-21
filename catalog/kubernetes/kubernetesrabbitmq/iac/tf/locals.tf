@@ -74,10 +74,10 @@ locals {
   # Rendered only when the spec diverges from the operator's own defaults
   # (ClusterIP, no annotations) — presence discipline keeps the CR minimal.
   service_type = {
-    ""                 = ""
-    "cluster_ip"       = ""
-    "load_balancer"    = "LoadBalancer"
-    "node_port"        = "NodePort"
+    ""              = ""
+    "cluster_ip"    = ""
+    "load_balancer" = "LoadBalancer"
+    "node_port"     = "NodePort"
   }[try(coalesce(var.spec.service.type), "")]
 
   ip_family_policy = {

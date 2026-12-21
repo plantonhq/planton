@@ -40,7 +40,7 @@ locals {
     try(var.spec.image_pull_secrets, []),
     try(coalesce(var.spec.image.pull_secret_name), "") != "" ? [var.spec.image.pull_secret_name] : []
   ))
-  namespace    = var.spec.namespace
+  namespace = var.spec.namespace
 
   # Resource-identity labels stamped on the module-created objects
   # (namespace, OpenSearchCluster). The operator derives ITS objects'

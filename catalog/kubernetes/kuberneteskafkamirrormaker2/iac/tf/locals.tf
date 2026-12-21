@@ -227,7 +227,7 @@ locals {
         "-Xms" = try(coalesce(var.spec.jvm.xms), "") != "" ? var.spec.jvm.xms : null
         "-Xmx" = try(coalesce(var.spec.jvm.xmx), "") != "" ? var.spec.jvm.xmx : null
       } : jk => jv if jv != null
-    }) > 0 ? {
+      }) > 0 ? {
       for jk, jv in {
         "-Xms" = try(coalesce(var.spec.jvm.xms), "") != "" ? var.spec.jvm.xms : null
         "-Xmx" = try(coalesce(var.spec.jvm.xmx), "") != "" ? var.spec.jvm.xmx : null

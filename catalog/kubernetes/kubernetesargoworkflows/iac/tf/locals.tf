@@ -161,7 +161,7 @@ locals {
           enabled    = true
           explicitID = var.spec.controller.instance_id
         } : null
-        parallelism = try(coalesce(var.spec.controller.parallelism), null)
+        parallelism          = try(coalesce(var.spec.controller.parallelism), null)
         namespaceParallelism = try(coalesce(var.spec.controller.namespace_parallelism), null)
         persistence          = local.persistence_block
         retentionPolicy = try(var.spec.retention_policy, null) != null ? {

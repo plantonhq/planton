@@ -37,7 +37,7 @@ locals {
         requestPercentage      = try(var.spec.quotas.request_percentage, null)
         controllerMutationRate = try(var.spec.quotas.controller_mutation_rate, null)
       } : k => v if v != null
-    }) > 0 ? {
+      }) > 0 ? {
       for k, v in {
         producerByteRate       = try(var.spec.quotas.producer_byte_rate, null)
         consumerByteRate       = try(var.spec.quotas.consumer_byte_rate, null)

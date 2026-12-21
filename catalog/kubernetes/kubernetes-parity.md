@@ -52,7 +52,7 @@ people need to run, and every kind the catalog admits is held to full depth.
 
 ## Measurement baseline
 
-**98 of 146 kinds measured; 42 at total accounting; 133 proven live.**
+**98 of 146 kinds measured; 42 at total accounting; 137 proven live.**
 
 Every upstream definition measured, at the exact release it was taken from:
 
@@ -152,8 +152,8 @@ The Kubernetes API release is the newest one every stored custom resource that e
 | KubernetesCloudNativePgOperator | `cloudnative-pg@0.29.0` | 69 | 6 | 0 | 0 | 0 | 2 | 61 | 11 | ❌ | ✅ pulumi, terraform |
 | KubernetesClusterAutoscaler | `cluster-autoscaler@9.59.0` | 118 | 0 | 0 | 0 | 0 | 0 | 118 | 65 | ❌ | ✅ pulumi, terraform |
 | KubernetesCnpgBarmanCloudPlugin | `plugin-barman-cloud@0.9.0` | 51 | 7 | 0 | 0 | 0 | 2 | 42 | 6 | ❌ | ✅ pulumi, terraform |
-| KubernetesCronJob | `apis__batch__v1_openapi.json@v1.37.1` | 940 | 7 | 142 | 53 | 161 | 577 | 0 | 0 | ✅ | partial: pulumi, terraform |
-| KubernetesDaemonSet | `apis__apps__v1_openapi.json@v1.37.1` | 884 | 2 | 115 | 29 | 161 | 577 | 0 | 0 | ✅ | partial: pulumi, terraform |
+| KubernetesCronJob | `apis__batch__v1_openapi.json@v1.37.1` | 940 | 7 | 142 | 53 | 161 | 577 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| KubernetesDaemonSet | `apis__apps__v1_openapi.json@v1.37.1` | 884 | 2 | 115 | 29 | 161 | 577 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | KubernetesDeployment | `apis__apps__v1_openapi.json@v1.37.1` | 887 | 0 | 120 | 29 | 161 | 577 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | KubernetesDestinationRule | `crd-all.gen.yaml@1.30.3` | 239 | 235 | 0 | 0 | 4 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | KubernetesEnvoyFilter | `crd-all.gen.yaml@1.30.3` | 40 | 39 | 0 | 0 | 1 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
@@ -176,7 +176,7 @@ The Kubernetes API release is the newest one every stored custom resource that e
 | KubernetesIngressNginx | `ingress-nginx@4.15.1` | 345 | 1 | 0 | 0 | 0 | 1 | 343 | 55 | ❌ | ✅ pulumi, terraform |
 | KubernetesIstio | `base@1.30.3`, `cni@1.30.3`, `istiod@1.30.3`, `ztunnel@1.30.3` | 261 | 0 | 0 | 0 | 0 | 0 | 261 | 57 | ❌ | ✅ pulumi, terraform |
 | KubernetesJenkins | `jenkins@5.8.8` | 328 | 0 | 0 | 0 | 0 | 0 | 328 | 9 | ❌ | partial: pulumi |
-| KubernetesJob | `apis__batch__v1_openapi.json@v1.37.1` | 907 | 27 | 113 | 29 | 161 | 577 | 0 | 0 | ✅ | partial: pulumi, terraform |
+| KubernetesJob | `apis__batch__v1_openapi.json@v1.37.1` | 907 | 27 | 113 | 29 | 161 | 577 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | KubernetesJupyterHub | `jupyterhub@4.4.0` | 366 | 5 | 0 | 0 | 0 | 1 | 360 | 85 | ❌ | ✅ pulumi, terraform |
 | KubernetesKafkaUi | `kafka-ui@1.6.4` | 73 | 1 | 0 | 0 | 0 | 2 | 70 | 30 | ❌ | ✅ pulumi, terraform |
 | KubernetesKarapace | `apis__apps__v1_openapi.json@v1.37.1`, `apis__apps__v1_openapi.json@v1.37.1` | 1774 | 2 | 0 | 0 | 0 | 0 | 1772 | 47 | ❌ | ✅ pulumi, terraform |
@@ -219,7 +219,7 @@ The Kubernetes API release is the newest one every stored custom resource that e
 | KubernetesSignoz | `signoz@0.133.0` | 523 | 8 | 0 | 0 | 0 | 2 | 513 | 39 | ❌ | ✅ pulumi, terraform |
 | KubernetesSolrOperator | `solr-operator@0.9.1` | 33 | 4 | 0 | 0 | 0 | 2 | 27 | 17 | ❌ | ✅ pulumi, terraform |
 | KubernetesSparkOperator | `spark-kubernetes-operator@1.8.0` | 98 | 1 | 0 | 0 | 0 | 0 | 97 | 23 | ❌ | ✅ pulumi, terraform |
-| KubernetesStatefulSet | `apis__apps__v1_openapi.json@v1.37.1` | 954 | 5 | 120 | 55 | 179 | 595 | 0 | 0 | ✅ | partial: pulumi, terraform |
+| KubernetesStatefulSet | `apis__apps__v1_openapi.json@v1.37.1` | 954 | 5 | 120 | 55 | 179 | 595 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | KubernetesStigmer | — | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ❌ | ✅ pulumi, terraform |
 | KubernetesStrimziKafkaOperator | `strimzi-kafka-operator@1.1.0` | 113 | 13 | 0 | 0 | 0 | 5 | 95 | 8 | ❌ | ✅ pulumi, terraform |
 | KubernetesSuperset | `superset@0.22.4` | 29 | 7 | 0 | 0 | 0 | 0 | 22 | 59 | ❌ | ✅ pulumi, terraform |

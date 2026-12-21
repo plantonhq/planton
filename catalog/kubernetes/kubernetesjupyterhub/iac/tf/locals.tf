@@ -71,7 +71,7 @@ locals {
   # The secured default: an absent authentication block is the
   # shared-password arm with a module-generated password — the chart's
   # own default (any username, NO password) never ships.
-  auth        = try(var.spec.authentication, null)
+  auth = try(var.spec.authentication, null)
   auth_method = try(local.auth.native, null) != null ? "native" : (
     try(local.auth.github, null) != null ? "github" : (
       try(local.auth.google, null) != null ? "google" : (
@@ -85,8 +85,8 @@ locals {
     local.shared_password_byo ? local.auth.shared_password.password_secret.secret_name : "${local.release_name}-auth"
   ) : ""
   shared_password_secret_key_raw = local.shared_password_byo ? try(local.auth.shared_password.password_secret.secret_key, "") : "password"
-  shared_password_secret_key    = local.shared_password_secret_key_raw != "" && local.shared_password_secret_key_raw != null ? local.shared_password_secret_key_raw : "password"
-  shared_password_module_owned  = local.auth_method == "shared_password" && !local.shared_password_byo
+  shared_password_secret_key     = local.shared_password_secret_key_raw != "" && local.shared_password_secret_key_raw != null ? local.shared_password_secret_key_raw : "password"
+  shared_password_module_owned   = local.auth_method == "shared_password" && !local.shared_password_byo
 
   oauth_client_secret_ref = local.auth_method == "github" ? local.auth.github.client_secret_secret : (
     local.auth_method == "google" ? local.auth.google.client_secret_secret : (
@@ -100,7 +100,7 @@ locals {
   # Environment variable names the extraConfig snippets read — the
   # leak-free path for secret material (identical constants in the
   # Pulumi module's vars).
-  shared_password_env_var    = "PLANTON_SHARED_PASSWORD"
+  shared_password_env_var     = "PLANTON_SHARED_PASSWORD"
   oauth_client_secret_env_var = "PLANTON_OAUTH_CLIENT_SECRET"
 
   # Roster: JupyterHub 5 denies sign-in unless an allow rule matches —

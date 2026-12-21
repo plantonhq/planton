@@ -1,53 +1,53 @@
 variable "metadata" {
   description = "Catalog object metadata"
   type = object({
-    name = string
-    id = optional(string, "")
-    org = optional(string, "")
-    env = optional(string, "")
-    labels = optional(map(string), {})
+    name        = string
+    id          = optional(string, "")
+    org         = optional(string, "")
+    env         = optional(string, "")
+    labels      = optional(map(string), {})
     annotations = optional(map(string), {})
-    tags = optional(list(string), [])
+    tags        = optional(list(string), [])
   })
 }
 
 variable "spec" {
   description = "KubernetesKafkaUi specification"
   type = object({
-    namespace = string
+    namespace        = string
     create_namespace = optional(bool, false)
-    chart_version = optional(string)
+    chart_version    = optional(string)
     clusters = list(object({
-      name = string
+      name              = string
       bootstrap_servers = string
-      read_only = optional(bool, false)
+      read_only         = optional(bool, false)
       tls = optional(object({
         ca_secret_name = string
         ca_certificate = optional(string)
       }))
       sasl = optional(object({
         mechanism = string
-        username = string
+        username  = string
         password_secret = object({
           secret_name = string
-          key = optional(string)
+          key         = optional(string)
         })
       }))
       schema_registry = optional(object({
-        url = string
+        url      = string
         username = optional(string, "")
         password_secret = optional(object({
           secret_name = string
-          key = optional(string)
+          key         = optional(string)
         }))
       }))
       kafka_connect = optional(list(object({
-        name = string
-        address = string
+        name     = string
+        address  = string
         username = optional(string, "")
         password_secret = optional(object({
           secret_name = string
-          key = optional(string)
+          key         = optional(string)
         }))
       })), [])
       properties = optional(map(string), {})
@@ -68,8 +68,8 @@ variable "spec" {
         request = optional(string)
       })))
     }))
-    service_type = optional(string)
-    service_port = optional(number)
+    service_type  = optional(string)
+    service_port  = optional(number)
     node_selector = optional(map(string), {})
     tolerations = optional(list(object({
       key               = optional(string)
@@ -79,6 +79,6 @@ variable "spec" {
       tolerationSeconds = optional(number)
     })), [])
     image_registry = optional(string, "")
-    helm_values = optional(string, "")
+    helm_values    = optional(string, "")
   })
 }

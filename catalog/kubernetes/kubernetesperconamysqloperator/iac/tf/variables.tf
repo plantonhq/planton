@@ -1,39 +1,39 @@
 variable "metadata" {
   description = "Catalog object metadata"
   type = object({
-    name = string
-    id = optional(string, "")
-    org = optional(string, "")
-    env = optional(string, "")
-    labels = optional(map(string), {})
+    name        = string
+    id          = optional(string, "")
+    org         = optional(string, "")
+    env         = optional(string, "")
+    labels      = optional(map(string), {})
     annotations = optional(map(string), {})
-    tags = optional(list(string), [])
+    tags        = optional(list(string), [])
   })
 }
 
 variable "spec" {
   description = "KubernetesPerconaMysqlOperator specification"
   type = object({
-    namespace = string
+    namespace        = string
     create_namespace = optional(bool, false)
-    chart_version = optional(string)
-    replicas = optional(number)
+    chart_version    = optional(string)
+    replicas         = optional(number)
     watch = optional(object({
       cluster_wide = optional(bool, false)
-      namespaces = optional(list(string), [])
+      namespaces   = optional(list(string), [])
     }))
     max_concurrent_reconciles = optional(number)
-    s3_workers_limit = optional(number)
+    s3_workers_limit          = optional(number)
     log = optional(object({
       structured = optional(bool, false)
-      level = optional(string)
+      level      = optional(string)
     }))
     disable_telemetry = optional(bool, false)
     leader_election = optional(object({
-      enabled = optional(bool)
+      enabled        = optional(bool)
       lease_duration = optional(string)
       renew_deadline = optional(string)
-      retry_period = optional(string)
+      retry_period   = optional(string)
     }))
     xtrabackup_sidecar = optional(bool, false)
     resources = optional(object({
@@ -55,7 +55,7 @@ variable "spec" {
     image_pull_secrets = optional(list(string), [])
     image = optional(object({
       repository = optional(string, "")
-      tag = optional(string, "")
+      tag        = optional(string, "")
     }))
     helm_values = optional(string, "")
   })

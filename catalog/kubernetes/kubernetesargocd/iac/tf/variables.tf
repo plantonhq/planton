@@ -1,24 +1,24 @@
 variable "metadata" {
   description = "Catalog object metadata"
   type = object({
-    name = string
-    id = optional(string, "")
-    org = optional(string, "")
-    env = optional(string, "")
-    labels = optional(map(string), {})
+    name        = string
+    id          = optional(string, "")
+    org         = optional(string, "")
+    env         = optional(string, "")
+    labels      = optional(map(string), {})
     annotations = optional(map(string), {})
-    tags = optional(list(string), [])
+    tags        = optional(list(string), [])
   })
 }
 
 variable "spec" {
   description = "KubernetesArgocd specification"
   type = object({
-    namespace = string
+    namespace        = string
     create_namespace = optional(bool, false)
-    chart_version = optional(string)
-    admin_enabled = optional(bool)
-    domain = optional(string, "")
+    chart_version    = optional(string)
+    admin_enabled    = optional(bool)
+    domain           = optional(string, "")
     controller = optional(object({
       replicas = optional(number)
       resources = optional(object({
@@ -43,7 +43,7 @@ variable "spec" {
         })))
       }))
       autoscaling = optional(object({
-        enabled = optional(bool, false)
+        enabled      = optional(bool, false)
         min_replicas = optional(number)
         max_replicas = optional(number)
       }))
@@ -61,7 +61,7 @@ variable "spec" {
         })))
       }))
       autoscaling = optional(object({
-        enabled = optional(bool, false)
+        enabled      = optional(bool, false)
         min_replicas = optional(number)
         max_replicas = optional(number)
       }))
@@ -130,52 +130,52 @@ variable "spec" {
         replicas = optional(number)
       }))
       external = optional(object({
-        host = string
-        port = optional(number)
+        host                    = string
+        port                    = optional(number)
         credentials_secret_name = optional(string, "")
       }))
     }))
     sso = optional(object({
       oidc = optional(object({
-        name = string
-        issuer = string
+        name      = string
+        issuer    = string
         client_id = string
         client_secret_secret = optional(object({
           name = string
-          key = string
+          key  = string
         }))
       }))
       dex_config = optional(string, "")
     }))
     rbac = optional(object({
       policy_default = optional(string, "")
-      policy_csv = optional(string, "")
-      scopes = optional(string)
+      policy_csv     = optional(string, "")
+      scopes         = optional(string)
     }))
-    exec_enabled = optional(bool, false)
+    exec_enabled           = optional(bool, false)
     reconciliation_timeout = optional(string, "")
     repositories = optional(list(object({
       name = string
-      url = string
+      url  = string
       type = optional(string)
     })), [])
     crds = optional(object({
       install = optional(bool)
-      keep = optional(bool)
+      keep    = optional(bool)
     }))
     service_monitors_enabled = optional(bool, false)
     image = optional(object({
-      repository = optional(string, "")
-      tag = optional(string, "")
+      repository       = optional(string, "")
+      tag              = optional(string, "")
       pull_secret_name = optional(string, "")
     }))
     scheduling = optional(object({
       node_selector = optional(map(string), {})
       tolerations = optional(list(object({
-        key = optional(string)
-        operator = optional(string)
-        value = optional(string)
-        effect = optional(string)
+        key               = optional(string)
+        operator          = optional(string)
+        value             = optional(string)
+        effect            = optional(string)
         tolerationSeconds = optional(number)
       })), [])
       priority_class_name = optional(string, "")

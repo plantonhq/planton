@@ -125,10 +125,10 @@ variable "spec" {
         repository = string
         tag        = string
       }))
-      memory_guarantee      = optional(string)
-      memory_limit          = optional(string, "")
-      cpu_guarantee         = optional(string, "")
-      cpu_limit             = optional(string, "")
+      memory_guarantee = optional(string)
+      memory_limit     = optional(string, "")
+      cpu_guarantee    = optional(string, "")
+      cpu_limit        = optional(string, "")
       storage = optional(object({
         dynamic = optional(object({
           capacity      = optional(string)

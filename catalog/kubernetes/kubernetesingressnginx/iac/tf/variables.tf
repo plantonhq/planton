@@ -20,8 +20,8 @@ variable "spec" {
 
     ingress_class = optional(object({
       name                        = optional(string)
-      is_default_class           = optional(bool, false)
-      controller_value           = optional(string, "")
+      is_default_class            = optional(bool, false)
+      controller_value            = optional(string, "")
       watch_ingress_without_class = optional(bool, false)
     }))
 
@@ -45,15 +45,15 @@ variable "spec" {
     }))
 
     service = optional(object({
-      type                         = optional(string)
-      annotations                  = optional(map(string), {})
-      external_traffic_policy      = optional(string)
-      load_balancer_source_ranges  = optional(list(string), [])
-      load_balancer_class          = optional(string, "")
-      enable_http                  = optional(bool)
-      enable_https                 = optional(bool)
-      http_node_port               = optional(number)
-      https_node_port              = optional(number)
+      type                        = optional(string)
+      annotations                 = optional(map(string), {})
+      external_traffic_policy     = optional(string)
+      load_balancer_source_ranges = optional(list(string), [])
+      load_balancer_class         = optional(string, "")
+      enable_http                 = optional(bool)
+      enable_https                = optional(bool)
+      http_node_port              = optional(number)
+      https_node_port             = optional(number)
       internal = optional(object({
         enabled     = optional(bool, false)
         annotations = optional(map(string), {})
