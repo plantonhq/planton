@@ -1,6 +1,7 @@
 package module
 
 import (
+	"github.com/pkg/errors"
 	kuberneteslangfusev1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kuberneteslangfuse/v1alpha1"
 )
 
@@ -25,7 +26,7 @@ import (
 //     generated value;
 //   - additionalEnv lists are concatenated (global first, then the
 //     component's own) into each container's env.
-func buildTypedValues(locals *Locals) map[string]interface{} {
+func buildTypedValues(locals *Locals) (map[string]interface{}, error) {
 	spec := locals.Spec
 	instanceRef := func(key string) map[string]interface{} {
 		return map[string]interface{}{"secretKeyRef": map[string]interface{}{"name": locals.InstanceSecretName, "key": key}}
@@ -45,9 +46,17 @@ func buildTypedValues(locals *Locals) map[string]interface{} {
 		},
 		"features":       features,
 		"serviceAccount": serviceAccountValues(spec.GetServiceAccount()),
-		"web":            webValues(locals),
-		"worker":         workerValues(locals),
 	}
+	web, err := webValues(locals)
+	if err != nil {
+		return nil, err
+	}
+	app["web"] = web
+	worker, err := workerValues(locals)
+	if err != nil {
+		return nil, err
+	}
+	app["worker"] = worker
 	logging := map[string]interface{}{}
 	if lvl := spec.GetObservability().GetLogLevel(); lvl != kuberneteslangfusev1alpha1.KubernetesLangfuseObservability_log_level_unspecified {
 		logging["level"] = lvl.String()
@@ -67,13 +76,25 @@ func buildTypedValues(locals *Locals) map[string]interface{} {
 	if spec.GetAuth().GetDisablePasswordSignIn() {
 		app["auth"] = map[string]interface{}{"disableUsernamePassword": true}
 	}
-	if psc := podSecurityContextBody(spec.GetPodSecurityContext()); len(psc) > 0 {
+	psc, err := projected(spec.GetPodSecurityContext())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render pod_security_context")
+	}
+	if psc != nil {
 		app["podSecurityContext"] = psc
 	}
-	if csc := containerSecurityContextBody(spec.GetContainerSecurityContext()); len(csc) > 0 {
+	csc, err := projected(spec.GetContainerSecurityContext())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render container_security_context")
+	}
+	if csc != nil {
 		app["securityContext"] = csc
 	}
-	if dns := dnsConfigBody(spec.GetDnsConfig()); dns != nil {
+	dns, err := projected(spec.GetDnsConfig())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render dns_config")
+	}
+	if dns != nil {
 		app["dnsConfig"] = dns
 	}
 	if len(locals.Volumes) > 0 {
@@ -90,7 +111,7 @@ func buildTypedValues(locals *Locals) map[string]interface{} {
 		"redis":      redisValues(locals),
 		"clickhouse": clickhouseValues(spec.GetClickhouse()),
 		"s3":         blobValues(locals),
-	}
+	}, nil
 }
 
 func serviceAccountValues(sa *kuberneteslangfusev1alpha1.KubernetesLangfuseServiceAccount) map[string]interface{} {
@@ -311,7 +332,7 @@ func componentValues(locals *Locals, component string,
 	scheduling *kuberneteslangfusev1alpha1.KubernetesLangfuseScheduling,
 	workload *kuberneteslangfusev1alpha1.KubernetesLangfuseWorkloadShape,
 	env []envVar,
-) map[string]interface{} {
+) (map[string]interface{}, error) {
 	if workload == nil {
 		workload = &kuberneteslangfusev1alpha1.KubernetesLangfuseWorkloadShape{}
 	}
@@ -389,18 +410,27 @@ func componentValues(locals *Locals, component string,
 	if len(scheduling.GetNodeSelector()) > 0 {
 		pod["nodeSelector"] = stringMap(scheduling.GetNodeSelector())
 	}
-	if len(scheduling.GetTolerations()) > 0 {
-		pod["tolerations"] = tolerationsBody(scheduling.GetTolerations())
+	tolerations, err := projectedList(scheduling.GetTolerations())
+	if err != nil {
+		return nil, errors.Wrapf(err, "failed to render %s scheduling.tolerations", component)
 	}
-	if aff := affinityBody(scheduling.GetNodeAffinity(), scheduling.GetPodAffinity(), scheduling.GetPodAntiAffinity()); aff != nil {
-		pod["affinity"] = aff
+	if tolerations != nil {
+		pod["tolerations"] = tolerations
+	}
+	affinity, err := projected(scheduling.GetAffinity())
+	if err != nil {
+		return nil, errors.Wrapf(err, "failed to render %s scheduling.affinity", component)
+	}
+	if affinity != nil {
+		pod["affinity"] = affinity
 	}
 	if len(scheduling.GetTopologySpreadConstraints()) > 0 {
-		pod["topologySpreadConstraints"] = topologySpreadBody(scheduling.GetTopologySpreadConstraints(), map[string]string{
-			"app.kubernetes.io/name":     vars.HelmChartName,
-			"app.kubernetes.io/instance": locals.ReleaseName,
-			"app":                        component,
-		})
+		// Kubernetes' own TopologySpreadConstraint, passed through as written.
+		constraints, err := projectedList(scheduling.GetTopologySpreadConstraints())
+		if err != nil {
+			return nil, errors.Wrapf(err, "failed to render %s scheduling.topology_spread_constraints", component)
+		}
+		pod["topologySpreadConstraints"] = constraints
 	}
 	setString(pod, "priorityClassName", scheduling.GetPriorityClassName())
 	if e := envBodies(env, locals.InstanceSecretName); len(e) > 0 {
@@ -422,19 +452,26 @@ func componentValues(locals *Locals, component string,
 		out["deployment"] = deployment
 	}
 	setInt(out, "revisionHistoryLimit", workload.RevisionHistoryLimit)
-	if len(workload.GetHostAliases()) > 0 {
-		out["hostAliases"] = hostAliasesBody(workload.GetHostAliases())
+	hostAliases, err := projectedList(workload.GetHostAliases())
+	if err != nil {
+		return nil, errors.Wrapf(err, "failed to render %s workload.host_aliases", component)
 	}
-	return out
+	if hostAliases != nil {
+		out["hostAliases"] = hostAliases
+	}
+	return out, nil
 }
 
-func webValues(locals *Locals) map[string]interface{} {
+func webValues(locals *Locals) (map[string]interface{}, error) {
 	web := locals.Spec.GetWeb()
 	if web == nil {
 		web = &kuberneteslangfusev1alpha1.KubernetesLangfuseWeb{}
 	}
-	out := componentValues(locals, "web", web.GetImage(), web.Replicas, resourcesBody(web.GetResources()),
+	out, err := componentValues(locals, "web", web.GetImage(), web.Replicas, resourcesBody(web.GetResources()),
 		web.GetAutoscaling(), web.GetPdb(), web.GetScheduling(), web.GetWorkload(), locals.WebEnv)
+	if err != nil {
+		return nil, err
+	}
 	if p := probeValues(web.GetLivenessProbe()); len(p) > 0 {
 		out["livenessProbe"] = p
 	}
@@ -458,16 +495,19 @@ func webValues(locals *Locals) map[string]interface{} {
 		service["additionalLabels"] = stringMap(svc.GetLabels())
 	}
 	out["service"] = service
-	return out
+	return out, nil
 }
 
-func workerValues(locals *Locals) map[string]interface{} {
+func workerValues(locals *Locals) (map[string]interface{}, error) {
 	worker := locals.Spec.GetWorker()
 	if worker == nil {
 		worker = &kuberneteslangfusev1alpha1.KubernetesLangfuseWorker{}
 	}
-	out := componentValues(locals, "worker", worker.GetImage(), worker.Replicas, resourcesBody(worker.GetResources()),
+	out, err := componentValues(locals, "worker", worker.GetImage(), worker.Replicas, resourcesBody(worker.GetResources()),
 		worker.GetAutoscaling(), worker.GetPdb(), worker.GetScheduling(), worker.GetWorkload(), locals.WorkerEnv)
+	if err != nil {
+		return nil, err
+	}
 	probe := probeValues(worker.GetLivenessProbe())
 	if worker.GetFailLivenessIfQueueConsumptionStuck() {
 		probe["path"] = vars.WorkerLivenessStuckPath
@@ -475,7 +515,7 @@ func workerValues(locals *Locals) map[string]interface{} {
 	if len(probe) > 0 {
 		out["livenessProbe"] = probe
 	}
-	return out
+	return out, nil
 }
 
 func imageValues(img *kuberneteslangfusev1alpha1.KubernetesLangfuseImage) map[string]interface{} {

@@ -29,13 +29,13 @@ spec:
       ports:
         - name: http
           container_port: 8080
-          network_protocol: TCP
+          protocol: TCP
           app_protocol: http
           service_port: 80
       readiness_probe:
         http_get:
           path: /
-          port_number: 8080
+          port: "8080"
         period_seconds: 3
       volume_mounts:
         - name: shared-scratch
@@ -94,10 +94,12 @@ spec:
       seccomp_profile:
         type: RuntimeDefault
     termination_grace_period_seconds: 30
-    scheduling:
-      topology_spread_constraints:
-        - max_skew: 1
-          topology_key: kubernetes.io/hostname
-          when_unsatisfiable: ScheduleAnyway
+    topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app: e2e-dep-hardened
   availability:
     replicas: 2

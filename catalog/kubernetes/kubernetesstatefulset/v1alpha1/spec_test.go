@@ -38,9 +38,94 @@ func validSpec() *KubernetesStatefulSetSpec {
 
 func validVolumeClaimTemplate() *KubernetesStatefulSetVolumeClaimTemplate {
 	return &KubernetesStatefulSetVolumeClaimTemplate{
-		Name: "data",
-		Size: "10Gi",
+		Metadata: &KubernetesStatefulSetVolumeClaimTemplateMetadata{Name: "data"},
+		Spec: &kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec{
+			AccessModes: []string{"ReadWriteOnce"},
+			Resources: &kubernetes.KubernetesCoreV1ApiVolumeResourceRequirements{
+				Requests: map[string]string{"storage": "10Gi"},
+			},
+		},
 	}
+}
+
+// exactPod is a pod written as Kubernetes writes it: required node affinity,
+// required pod anti-affinity, a toleration, topology spread, a hardened
+// security context and a native sidecar.
+func exactPod() *kubernetes.WorkloadPod {
+	return &kubernetes.WorkloadPod{
+		Affinity: &kubernetes.KubernetesCoreV1ApiAffinity{
+			NodeAffinity: &kubernetes.KubernetesCoreV1ApiNodeAffinity{
+				RequiredDuringSchedulingIgnoredDuringExecution: &kubernetes.KubernetesCoreV1ApiNodeSelector{
+					NodeSelectorTerms: []*kubernetes.KubernetesCoreV1ApiNodeSelectorTerm{{
+						MatchExpressions: []*kubernetes.KubernetesCoreV1ApiNodeSelectorRequirement{
+							{Key: "kubernetes.io/arch", Operator: "In", Values: []string{"amd64", "arm64"}},
+						},
+					}},
+				},
+			},
+			PodAntiAffinity: &kubernetes.KubernetesCoreV1ApiPodAntiAffinity{
+				RequiredDuringSchedulingIgnoredDuringExecution: []*kubernetes.KubernetesCoreV1ApiPodAffinityTerm{{
+					LabelSelector: &kubernetes.KubernetesCoreV1ApiLabelSelector{MatchLabels: map[string]string{"app": "db"}},
+					TopologyKey:   "kubernetes.io/hostname",
+				}},
+			},
+		},
+		Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{
+			{Key: "dedicated", Operator: proto.String("Equal"), Value: "database", Effect: proto.String("NoSchedule")},
+		},
+		TopologySpreadConstraints: []*kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint{{
+			MaxSkew:           proto.Int32(1),
+			TopologyKey:       "topology.kubernetes.io/zone",
+			WhenUnsatisfiable: "ScheduleAnyway",
+			LabelSelector:     &kubernetes.KubernetesCoreV1ApiLabelSelector{MatchLabels: map[string]string{"app": "db"}},
+		}},
+		SecurityContext: &kubernetes.KubernetesCoreV1ApiPodSecurityContext{
+			RunAsNonRoot:        proto.Bool(true),
+			FsGroup:             proto.Int64(999),
+			FsGroupChangePolicy: proto.String("OnRootMismatch"),
+		},
+		InitContainers: []*kubernetes.WorkloadContainer{nativeSidecar()},
+	}
+}
+
+// nativeSidecar is an init container with restartPolicy Always: Kubernetes
+// starts it before the app container and keeps it running beside it.
+func nativeSidecar() *kubernetes.WorkloadContainer {
+	return &kubernetes.WorkloadContainer{
+		Name:          "backup-agent",
+		Image:         &kubernetes.WorkloadContainerImage{Repo: "ghcr.io/acme/backup-agent", Tag: "1.0.0"},
+		RestartPolicy: proto.String("Always"),
+	}
+}
+
+// exactApp is an app container whose probes, lifecycle hook, resources and
+// security context are Kubernetes' own.
+func exactApp() *kubernetes.WorkloadContainer {
+	app := validContainer()
+	app.Ports = []*kubernetes.WorkloadContainerPort{
+		{Name: "pg", ContainerPort: 5432, Protocol: proto.String("TCP"), ServicePort: 5432},
+	}
+	app.Resources = &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+		Requests: map[string]string{"cpu": "250m", "memory": "512Mi"},
+		Limits:   map[string]string{"memory": "1Gi"},
+	}
+	app.ReadinessProbe = &kubernetes.KubernetesCoreV1ApiProbe{
+		TcpSocket:     &kubernetes.KubernetesCoreV1ApiTCPSocketAction{Port: "pg"},
+		PeriodSeconds: 5,
+	}
+	app.LivenessProbe = &kubernetes.KubernetesCoreV1ApiProbe{
+		Exec: &kubernetes.KubernetesCoreV1ApiExecAction{Command: []string{"pg_isready"}},
+	}
+	app.Lifecycle = &kubernetes.KubernetesCoreV1ApiLifecycle{
+		PreStop: &kubernetes.KubernetesCoreV1ApiLifecycleHandler{
+			Exec: &kubernetes.KubernetesCoreV1ApiExecAction{Command: []string{"pg_ctl", "stop", "-m", "fast"}},
+		},
+	}
+	app.SecurityContext = &kubernetes.KubernetesCoreV1ApiSecurityContext{
+		AllowPrivilegeEscalation: proto.Bool(false),
+		Capabilities:             &kubernetes.KubernetesCoreV1ApiCapabilities{Drop: []string{"ALL"}},
+	}
+	return app
 }
 
 func TestKubernetesStatefulSetSpec(t *testing.T) {
@@ -89,15 +174,13 @@ var _ = ginkgo.Describe("KubernetesStatefulSetSpec validations", func() {
 							},
 						},
 					},
-					Scheduling: &kubernetes.WorkloadScheduling{
-						Tolerations: []*kubernetes.WorkloadToleration{
-							{Key: "dedicated", Operator: "Equal", Value: "database", Effect: "NoSchedule"},
-						},
+					Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{
+						{Key: "dedicated", Operator: proto.String("Equal"), Value: "database", Effect: proto.String("NoSchedule")},
 					},
-					SecurityContext: &kubernetes.WorkloadPodSecurityContext{
+					SecurityContext: &kubernetes.KubernetesCoreV1ApiPodSecurityContext{
 						RunAsNonRoot: proto.Bool(true),
 						FsGroup:      proto.Int64(999),
-						SeccompProfile: &kubernetes.WorkloadSeccompProfile{
+						SeccompProfile: &kubernetes.KubernetesCoreV1ApiSeccompProfile{
 							Type: "RuntimeDefault",
 						},
 					},
@@ -114,11 +197,18 @@ var _ = ginkgo.Describe("KubernetesStatefulSetSpec validations", func() {
 				},
 				VolumeClaimTemplates: []*KubernetesStatefulSetVolumeClaimTemplate{
 					{
-						Name:         "data",
-						StorageClass: "ssd-expandable",
-						Size:         "100Gi",
-						AccessModes:  []string{"ReadWriteOnce"},
-						VolumeMode:   "Filesystem",
+						Metadata: &KubernetesStatefulSetVolumeClaimTemplateMetadata{
+							Name:   "data",
+							Labels: map[string]string{"backup": "nightly"},
+						},
+						Spec: &kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec{
+							AccessModes:      []string{"ReadWriteOnce"},
+							StorageClassName: literal("ssd-expandable"),
+							Resources: &kubernetes.KubernetesCoreV1ApiVolumeResourceRequirements{
+								Requests: map[string]string{"storage": "100Gi"},
+							},
+							VolumeMode: proto.String("Filesystem"),
+						},
 					},
 				},
 				UpdateStrategy: &KubernetesStatefulSetUpdateStrategy{
@@ -155,7 +245,7 @@ var _ = ginkgo.Describe("KubernetesStatefulSetSpec validations", func() {
 		ginkgo.It("accepts a volume claim template with a Block volume mode", func() {
 			spec := validSpec()
 			vct := validVolumeClaimTemplate()
-			vct.VolumeMode = "Block"
+			vct.Spec.VolumeMode = proto.String("Block")
 			spec.VolumeClaimTemplates = []*KubernetesStatefulSetVolumeClaimTemplate{vct}
 			err := protovalidate.Validate(spec)
 			gomega.Expect(err).To(gomega.BeNil())
@@ -175,10 +265,10 @@ var _ = ginkgo.Describe("KubernetesStatefulSetSpec validations", func() {
 
 		ginkgo.It("accepts a container-level seccomp profile of type Localhost with a profile path", func() {
 			spec := validSpec()
-			spec.Container.App.SecurityContext = &kubernetes.WorkloadContainerSecurityContext{
-				SeccompProfile: &kubernetes.WorkloadSeccompProfile{
+			spec.Container.App.SecurityContext = &kubernetes.KubernetesCoreV1ApiSecurityContext{
+				SeccompProfile: &kubernetes.KubernetesCoreV1ApiSeccompProfile{
 					Type:             "Localhost",
-					LocalhostProfile: "profiles/audit.json",
+					LocalhostProfile: proto.String("profiles/audit.json"),
 				},
 			}
 			err := protovalidate.Validate(spec)
@@ -188,14 +278,26 @@ var _ = ginkgo.Describe("KubernetesStatefulSetSpec validations", func() {
 		ginkgo.It("accepts a toleration with the Exists operator and no value", func() {
 			spec := validSpec()
 			spec.Pod = &kubernetes.WorkloadPod{
-				Scheduling: &kubernetes.WorkloadScheduling{
-					Tolerations: []*kubernetes.WorkloadToleration{
-						{Key: "dedicated", Operator: "Exists", Effect: "NoExecute"},
-					},
+				Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{
+					{Key: "dedicated", Operator: proto.String("Exists"), Effect: proto.String("NoExecute")},
 				},
 			}
 			err := protovalidate.Validate(spec)
 			gomega.Expect(err).To(gomega.BeNil())
+		})
+
+		ginkgo.It("accepts an init container with restartPolicy Always (a native sidecar)", func() {
+			spec := validSpec()
+			spec.Pod = &kubernetes.WorkloadPod{InitContainers: []*kubernetes.WorkloadContainer{nativeSidecar()}}
+			gomega.Expect(protovalidate.Validate(spec)).To(gomega.Succeed())
+		})
+
+		ginkgo.It("accepts a pod and container written in Kubernetes' own shape", func() {
+			spec := validSpec()
+			spec.Container.App = exactApp()
+			spec.Pod = exactPod()
+			spec.VolumeClaimTemplates = []*KubernetesStatefulSetVolumeClaimTemplate{validVolumeClaimTemplate()}
+			gomega.Expect(protovalidate.Validate(spec)).To(gomega.Succeed())
 		})
 	})
 
@@ -285,7 +387,7 @@ var _ = ginkgo.Describe("KubernetesStatefulSetSpec validations", func() {
 		ginkgo.It("rejects a volume claim template without a name", func() {
 			spec := validSpec()
 			vct := validVolumeClaimTemplate()
-			vct.Name = ""
+			vct.Metadata.Name = ""
 			spec.VolumeClaimTemplates = []*KubernetesStatefulSetVolumeClaimTemplate{vct}
 			err := protovalidate.Validate(spec)
 			gomega.Expect(err).ToNot(gomega.BeNil())
@@ -294,25 +396,27 @@ var _ = ginkgo.Describe("KubernetesStatefulSetSpec validations", func() {
 		ginkgo.It("rejects a volume claim template name that is not a lowercase DNS label", func() {
 			spec := validSpec()
 			vct := validVolumeClaimTemplate()
-			vct.Name = "Data_Volume"
+			vct.Metadata.Name = "Data_Volume"
 			spec.VolumeClaimTemplates = []*KubernetesStatefulSetVolumeClaimTemplate{vct}
 			err := protovalidate.Validate(spec)
 			gomega.Expect(err).ToNot(gomega.BeNil())
 		})
 
-		ginkgo.It("rejects a volume claim template without a size", func() {
-			spec := validSpec()
-			vct := validVolumeClaimTemplate()
-			vct.Size = ""
-			spec.VolumeClaimTemplates = []*KubernetesStatefulSetVolumeClaimTemplate{vct}
-			err := protovalidate.Validate(spec)
-			gomega.Expect(err).ToNot(gomega.BeNil())
+		ginkgo.It("rejects a volume claim template without metadata or a spec", func() {
+			for _, vct := range []*KubernetesStatefulSetVolumeClaimTemplate{
+				{Spec: validVolumeClaimTemplate().Spec},
+				{Metadata: validVolumeClaimTemplate().Metadata},
+			} {
+				spec := validSpec()
+				spec.VolumeClaimTemplates = []*KubernetesStatefulSetVolumeClaimTemplate{vct}
+				gomega.Expect(protovalidate.Validate(spec)).ToNot(gomega.Succeed())
+			}
 		})
 
-		ginkgo.It("rejects a volume claim template size that is not a Kubernetes quantity", func() {
+		ginkgo.It("rejects a storage request that is not a Kubernetes quantity", func() {
 			spec := validSpec()
 			vct := validVolumeClaimTemplate()
-			vct.Size = "ten-gigs"
+			vct.Spec.Resources.Requests["storage"] = "ten-gigs"
 			spec.VolumeClaimTemplates = []*KubernetesStatefulSetVolumeClaimTemplate{vct}
 			err := protovalidate.Validate(spec)
 			gomega.Expect(err).ToNot(gomega.BeNil())
@@ -321,7 +425,7 @@ var _ = ginkgo.Describe("KubernetesStatefulSetSpec validations", func() {
 		ginkgo.It("rejects an unknown access mode", func() {
 			spec := validSpec()
 			vct := validVolumeClaimTemplate()
-			vct.AccessModes = []string{"ReadWriteEverywhere"}
+			vct.Spec.AccessModes = []string{"ReadWriteEverywhere"}
 			spec.VolumeClaimTemplates = []*KubernetesStatefulSetVolumeClaimTemplate{vct}
 			err := protovalidate.Validate(spec)
 			gomega.Expect(err).ToNot(gomega.BeNil())
@@ -330,7 +434,7 @@ var _ = ginkgo.Describe("KubernetesStatefulSetSpec validations", func() {
 		ginkgo.It("rejects an unknown volume mode", func() {
 			spec := validSpec()
 			vct := validVolumeClaimTemplate()
-			vct.VolumeMode = "Raw"
+			vct.Spec.VolumeMode = proto.String("Raw")
 			spec.VolumeClaimTemplates = []*KubernetesStatefulSetVolumeClaimTemplate{vct}
 			err := protovalidate.Validate(spec)
 			gomega.Expect(err).ToNot(gomega.BeNil())
@@ -365,36 +469,48 @@ var _ = ginkgo.Describe("KubernetesStatefulSetSpec validations", func() {
 			gomega.Expect(err).ToNot(gomega.BeNil())
 		})
 
-		ginkgo.It("rejects a Localhost seccomp profile without a profile path", func() {
+		ginkgo.It("rejects an unknown seccomp profile type", func() {
 			spec := validSpec()
-			spec.Container.App.SecurityContext = &kubernetes.WorkloadContainerSecurityContext{
-				SeccompProfile: &kubernetes.WorkloadSeccompProfile{
-					Type: "Localhost",
+			spec.Container.App.SecurityContext = &kubernetes.KubernetesCoreV1ApiSecurityContext{
+				SeccompProfile: &kubernetes.KubernetesCoreV1ApiSeccompProfile{
+					Type: "Strict",
 				},
 			}
 			err := protovalidate.Validate(spec)
 			gomega.Expect(err).ToNot(gomega.BeNil())
 		})
 
-		ginkgo.It("rejects a RuntimeDefault seccomp profile carrying a localhost profile path", func() {
-			spec := validSpec()
-			spec.Container.App.SecurityContext = &kubernetes.WorkloadContainerSecurityContext{
-				SeccompProfile: &kubernetes.WorkloadSeccompProfile{
-					Type:             "RuntimeDefault",
-					LocalhostProfile: "profiles/audit.json",
+		ginkgo.It("rejects what Kubernetes rejects in its own types", func() {
+			for _, mutate := range []func(*KubernetesStatefulSetSpec){
+				func(s *KubernetesStatefulSetSpec) {
+					s.Pod.Affinity.PodAntiAffinity.RequiredDuringSchedulingIgnoredDuringExecution[0].TopologyKey = ""
 				},
+				func(s *KubernetesStatefulSetSpec) {
+					s.Pod.Affinity.NodeAffinity.RequiredDuringSchedulingIgnoredDuringExecution.NodeSelectorTerms[0].MatchExpressions[0].Operator = "Like"
+				},
+				func(s *KubernetesStatefulSetSpec) {
+					s.Container.App.ReadinessProbe.TcpSocket.Port = "0"
+				},
+				func(s *KubernetesStatefulSetSpec) {
+					s.Pod.SecurityContext.FsGroupChangePolicy = proto.String("Sometimes")
+				},
+				func(s *KubernetesStatefulSetSpec) {
+					s.Pod.InitContainers[0].RestartPolicy = proto.String("Sometimes")
+				},
+			} {
+				spec := validSpec()
+				spec.Container.App = exactApp()
+				spec.Pod = exactPod()
+				mutate(spec)
+				gomega.Expect(protovalidate.Validate(spec)).ToNot(gomega.Succeed())
 			}
-			err := protovalidate.Validate(spec)
-			gomega.Expect(err).ToNot(gomega.BeNil())
 		})
 
 		ginkgo.It("rejects an unknown toleration operator", func() {
 			spec := validSpec()
 			spec.Pod = &kubernetes.WorkloadPod{
-				Scheduling: &kubernetes.WorkloadScheduling{
-					Tolerations: []*kubernetes.WorkloadToleration{
-						{Key: "dedicated", Operator: "Matches", Value: "database"},
-					},
+				Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{
+					{Key: "dedicated", Operator: proto.String("Matches"), Value: "database"},
 				},
 			}
 			err := protovalidate.Validate(spec)
@@ -404,10 +520,8 @@ var _ = ginkgo.Describe("KubernetesStatefulSetSpec validations", func() {
 		ginkgo.It("rejects an unknown toleration effect", func() {
 			spec := validSpec()
 			spec.Pod = &kubernetes.WorkloadPod{
-				Scheduling: &kubernetes.WorkloadScheduling{
-					Tolerations: []*kubernetes.WorkloadToleration{
-						{Key: "dedicated", Operator: "Exists", Effect: "Evict"},
-					},
+				Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{
+					{Key: "dedicated", Operator: proto.String("Exists"), Effect: proto.String("Evict")},
 				},
 			}
 			err := protovalidate.Validate(spec)

@@ -214,13 +214,15 @@ spec:
         operator: Equal
         value: platform
         effect: NoSchedule
-    podAntiAffinity:
-      preferred:
-        - weight: 100
-          term:
-            matchLabels:
-              app.kubernetes.io/name: relay-proxy
-            topologyKey: kubernetes.io/hostname
+    affinity:
+      podAntiAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: relay-proxy
+              topologyKey: kubernetes.io/hostname
   serviceAccount:
     annotations:
       iam.gke.io/gcp-service-account: goff-dev@acme-dev.iam.gserviceaccount.com

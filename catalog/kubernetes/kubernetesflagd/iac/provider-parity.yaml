@@ -1,0 +1,244 @@
+# Provider-parity manifest: this kind's recorded judgment against the upstream
+# definitions its module installs (checked by `planton provider-parity
+# --provider kubernetes --check` and the lint.provider-parity CI lane; format
+# documented in pkg/providerparity).
+#
+# KubernetesFlagd applies one apps/v1 Deployment running flagd, rendered by
+# pkg/kubernetes/workload (flagd.go), so it is measured against Kubernetes'
+# published apps/v1 DeploymentSpec at the release catalog/kubernetes/
+# shared-types-parity.yaml names. The kind is curated: its spec describes
+# flagd (sources, server, evaluation, telemetry), and the renderer turns it
+# into the one flagd container (its arguments, ports, environment and
+# mounts) and the pod around it. The Service, ServiceAccount, RBAC,
+# HorizontalPodAutoscaler, PodDisruptionBudget, ServiceMonitor and the
+# sources Secret the module creates beside it are not workload objects and
+# are not measured here.
+#
+# - mappings: where each spec field lands. The scheduling settings are the
+#   pod's own PodSpec fields under their own keys; the security contexts,
+#   affinity, tolerations and topology spread are delegated to their exact
+#   core/v1 types, and resources to ContainerResources (shared-types-
+#   parity.yaml). Every flagd setting that becomes a flagd argument maps
+#   onto the container's args (fan-in), the four ports onto its
+#   containerPort, extra_env onto env, and the Secrets and ConfigMaps flagd
+#   reads onto the pod's volumes. spec.replicas maps onto replicas although
+#   the rendered object never carries it: the module applies the size beside
+#   the object under a field manager of its own while it owns the size.
+# - moduleOwned: what the renderer writes on every object by itself: the
+#   selector, the restart policy, the container's name, health probes and
+#   mounts, the volumes' and ports' names, and the template metadata that
+#   is each pod's identity.
+# - exclusions: only surface Kubernetes itself retires or refuses in a pod
+#   template.
+# - specExclusions: settings that reach flagd through the sources Secret,
+#   or build the other objects the module creates.
+#
+# The rest of the Deployment and its pod (rollout strategy, DNS, host
+# aliases, priority, init containers, extra volumes, the container's other
+# fields) has no spec field yet: those are this kind's open gaps, listed by
+# `planton provider-parity --provider kubernetes --kind KubernetesFlagd`.
+
+resources:
+  api:apps/v1/Deployment:
+    mappings:
+      - spec: spec.replicas
+        arg: replicas
+      - spec: spec.pod_labels
+        arg: template.metadata.labels
+      - spec: spec.pod_annotations
+        arg: template.metadata.annotations
+      - spec: spec.scheduling
+        arg: template.spec
+      - spec: spec.pod_security_context
+        arg: template.spec.securityContext
+      - spec: spec.service_account.existing_name
+        arg: template.spec.serviceAccountName
+      - spec: spec.image.pull_secret_names
+        arg: template.spec.imagePullSecrets.name
+      - spec: spec.image.repository
+        arg: template.spec.containers.image
+      - spec: spec.image.tag
+        arg: template.spec.containers.image
+      - spec: spec.image.fips
+        arg: template.spec.containers.image
+      - spec: spec.image.pull_policy
+        arg: template.spec.containers.imagePullPolicy
+      - spec: spec.resources
+        arg: template.spec.containers.resources
+      - spec: spec.container_security_context
+        arg: template.spec.containers.securityContext
+      - spec: spec.server.port
+        arg: template.spec.containers.args
+      - spec: spec.server.management_port
+        arg: template.spec.containers.args
+      - spec: spec.server.sync_port
+        arg: template.spec.containers.args
+      - spec: spec.server.ofrep_port
+        arg: template.spec.containers.args
+      - spec: spec.server.tls_secret_name
+        arg: template.spec.containers.args
+      - spec: spec.log.format
+        arg: template.spec.containers.args
+      - spec: spec.log.debug
+        arg: template.spec.containers.args
+      - spec: spec.evaluation.context_values
+        arg: template.spec.containers.args
+      - spec: spec.evaluation.context_from_header
+        arg: template.spec.containers.args
+      - spec: spec.evaluation.cors_origins
+        arg: template.spec.containers.args
+      - spec: spec.ofrep_sse.enabled
+        arg: template.spec.containers.args
+      - spec: spec.ofrep_sse.inactivity_delay_seconds
+        arg: template.spec.containers.args
+      - spec: spec.ofrep_sse.public_url
+        arg: template.spec.containers.args
+      - spec: spec.sync.http_enabled
+        arg: template.spec.containers.args
+      - spec: spec.sync.disable_metadata
+        arg: template.spec.containers.args
+      - spec: spec.sync.stream_deadline
+        arg: template.spec.containers.args
+      - spec: spec.telemetry.metrics_exporter
+        arg: template.spec.containers.args
+      - spec: spec.telemetry.otel_collector_uri
+        arg: template.spec.containers.args
+      - spec: spec.telemetry.otel_ca_cert_secret.key
+        arg: template.spec.containers.args
+      - spec: spec.telemetry.otel_client_tls_secret_name
+        arg: template.spec.containers.args
+      - spec: spec.telemetry.otel_reload_interval
+        arg: template.spec.containers.args
+      - spec: spec.limits.max_request_body_bytes
+        arg: template.spec.containers.args
+      - spec: spec.limits.max_request_header_bytes
+        arg: template.spec.containers.args
+      - spec: spec.server.port
+        arg: template.spec.containers.ports.containerPort
+      - spec: spec.server.management_port
+        arg: template.spec.containers.ports.containerPort
+      - spec: spec.server.sync_port
+        arg: template.spec.containers.ports.containerPort
+      - spec: spec.server.ofrep_port
+        arg: template.spec.containers.ports.containerPort
+      - spec: spec.extra_env
+        arg: template.spec.containers.env.name
+      - spec: spec.extra_env
+        arg: template.spec.containers.env.value
+      - spec: spec.extra_env_from_secret.name
+        arg: template.spec.containers.env.valueFrom.secretKeyRef.name
+      - spec: spec.extra_env_from_secret.key
+        arg: template.spec.containers.env.valueFrom.secretKeyRef.key
+      - spec: spec.sources.config_map.config_map_name
+        arg: template.spec.volumes.configMap.name
+      - spec: spec.server.tls_secret_name
+        arg: template.spec.volumes.secret.secretName
+      - spec: spec.telemetry.otel_client_tls_secret_name
+        arg: template.spec.volumes.secret.secretName
+      - spec: spec.telemetry.otel_ca_cert_secret.name
+        arg: template.spec.volumes.secret.secretName
+      - spec: spec.sources.grpc.ca_cert_secret.name
+        arg: template.spec.volumes.secret.secretName
+      - spec: spec.telemetry.otel_ca_cert_secret.key
+        arg: template.spec.volumes.secret.items.key
+      - spec: spec.sources.grpc.ca_cert_secret.key
+        arg: template.spec.volumes.secret.items.key
+      - spec: spec.telemetry.otel_ca_cert_secret.key
+        arg: template.spec.volumes.secret.items.path
+      - spec: spec.sources.grpc.ca_cert_secret.key
+        arg: template.spec.volumes.secret.items.path
+    moduleOwned:
+      - arg: selector
+        reason: "flagd's selector labels (flagdconfig.SelectorLabels, from metadata.name), which the renderer writes on every object; Kubernetes never lets a selector change, so it is fixed by the resource's identity"
+      - arg: template.spec.containers.name
+        reason: the one container is flagd, named flagd on every object
+      - arg: template.spec.containers.livenessProbe
+        reason: "flagd's own liveness endpoint, GET /healthz on the management port"
+      - arg: template.spec.containers.readinessProbe
+        reason: "flagd's own readiness endpoint, GET /readyz on the management port, ready only once every source has synced"
+      - arg: template.spec.containers.volumeMounts
+        reason: "each volume the renderer declares, mounted read-only at the path flagd's arguments name, as a directory (never subPath, which would never see a ConfigMap edit)"
+      - arg: template.spec.containers.ports.name
+        reason: "the names the module's Service targets: evaluation, management, sync and ofrep"
+      - arg: template.spec.containers.env.valueFrom.secretKeyRef.optional
+        reason: "flagd's sources and extra_env_from_secret are required: a missing Secret or key keeps the pod from starting rather than starting flagd without it"
+      - arg: template.spec.volumes.name
+        reason: the names the renderer gives the volumes it declares (source-<n>, grpc-ca-<n>, server-tls, otel-ca, otel-tls), which its mounts refer to
+      - arg: template.spec.restartPolicy
+        reason: "Always, the only restart policy Kubernetes accepts in a Deployment's pod template; the renderer writes it on every object"
+      - arg: template.metadata.name
+        reason: the controller names each pod it creates; a template carries no name of its own
+      - arg: template.metadata.generateName
+        reason: the controller names each pod it creates; a template carries no name prefix of its own
+      - arg: template.metadata.namespace
+        reason: "each pod is created in the workload's namespace (spec.namespace, the object's metadata.namespace); a template carries none"
+      - arg: template.metadata.ownerReferences
+        reason: "the controller sets each pod's owner itself"
+      - arg: template.metadata.finalizers
+        reason: "a pod's finalizers are written by the controllers that act on it, never by its template"
+      - arg: template.metadata.managedFields
+        reason: written by the API server for every apply; never set by a client
+      - arg: template.metadata.creationTimestamp
+        reason: written by the API server; read-only
+      - arg: template.metadata.deletionTimestamp
+        reason: written by the API server; read-only
+      - arg: template.metadata.deletionGracePeriodSeconds
+        reason: written by the API server; read-only
+      - arg: template.metadata.generation
+        reason: written by the API server; read-only
+      - arg: template.metadata.resourceVersion
+        reason: written by the API server; read-only
+      - arg: template.metadata.selfLink
+        reason: written by the API server; read-only
+      - arg: template.metadata.uid
+        reason: written by the API server; read-only
+    exclusions:
+      - arg: template.spec.serviceAccount
+        reason: "deprecated upstream: \"DeprecatedServiceAccount is a deprecated alias for ServiceAccountName. Deprecated: Use serviceAccountName instead.\" spec.pod.service_account reaches serviceAccountName"
+      - arg: template.spec.ephemeralContainers
+        reason: "refused in a pod template: Kubernetes' API says ephemeral containers \"may be run in an existing pod to perform user-initiated actions such as debugging. This list cannot be specified when creating a pod\", and are added only through the running pod's ephemeralcontainers subresource"
+specExclusions:
+  - field: spec.namespace
+    reason: "the object's metadata.namespace, outside the object's spec measured here"
+  - field: spec.create_namespace
+    reason: the module creates the namespace itself, a separate object
+  - field: spec.sources.config_map.key
+    reason: "the file flagd reads in the mounted ConfigMap: written into the sources JSON of the <name>-sources Secret, which flagd reads through FLAGD_SOURCES"
+  - field: spec.sources.config_map.watcher
+    reason: "flagd's source provider for the mounted ConfigMap: written into the sources JSON of the <name>-sources Secret, which flagd reads through FLAGD_SOURCES"
+  - field: spec.sources.http
+    reason: written into the sources JSON of the <name>-sources Secret, which flagd reads through FLAGD_SOURCES
+  - field: spec.sources.grpc.target
+    reason: written into the sources JSON of the <name>-sources Secret, which flagd reads through FLAGD_SOURCES
+  - field: spec.sources.grpc.tls
+    reason: written into the sources JSON of the <name>-sources Secret, which flagd reads through FLAGD_SOURCES
+  - field: spec.sources.grpc.provider_id
+    reason: written into the sources JSON of the <name>-sources Secret, which flagd reads through FLAGD_SOURCES
+  - field: spec.sources.grpc.max_msg_size
+    reason: written into the sources JSON of the <name>-sources Secret, which flagd reads through FLAGD_SOURCES
+  - field: spec.sources.grpc.incremental_updates
+    reason: written into the sources JSON of the <name>-sources Secret, which flagd reads through FLAGD_SOURCES
+  - field: spec.sources.grpc.headers
+    reason: written into the sources JSON of the <name>-sources Secret, which flagd reads through FLAGD_SOURCES
+  - field: spec.sources.grpc.sensitive_headers
+    reason: written into the sources JSON of the <name>-sources Secret, which flagd reads through FLAGD_SOURCES
+  - field: spec.sources.grpc.selector
+    reason: written into the sources JSON of the <name>-sources Secret, which flagd reads through FLAGD_SOURCES
+  - field: spec.sources.feature_flag
+    reason: written into the sources JSON of the <name>-sources Secret, which flagd reads through FLAGD_SOURCES; the module grants the ServiceAccount read access to its namespace
+  - field: spec.sources.google_storage
+    reason: written into the sources JSON of the <name>-sources Secret, which flagd reads through FLAGD_SOURCES
+  - field: spec.sources.azure_blob
+    reason: written into the sources JSON of the <name>-sources Secret, which flagd reads through FLAGD_SOURCES
+  - field: spec.sources.s3
+    reason: written into the sources JSON of the <name>-sources Secret, which flagd reads through FLAGD_SOURCES
+  - field: spec.server.service_type
+    reason: the type of the Service the module creates beside the Deployment
+  - field: spec.service_account.annotations
+    reason: written on the ServiceAccount the module creates when existing_name is empty
+  - field: spec.hpa
+    reason: builds the HorizontalPodAutoscaler the module creates beside the Deployment
+  - field: spec.pdb
+    reason: builds the PodDisruptionBudget the module creates beside the Deployment
+  - field: spec.metrics
+    reason: builds the ServiceMonitor the module creates beside the Deployment

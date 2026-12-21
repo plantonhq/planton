@@ -70,7 +70,7 @@ spec:
       field_path: replicas
       evidence:
         type: spec_default
-        reference: Stateless replicas (default 1) tolerate pod loss once raised; pdb keeps a minimum available through voluntary disruptions, and scheduling.pod_anti_affinity spreads replicas across nodes or zones.
+        reference: Stateless replicas (default 1) tolerate pod loss once raised; pdb keeps a minimum available through voluntary disruptions, and scheduling.affinity.podAntiAffinity spreads replicas across nodes or zones.
     - control_id: deletion-protection
       status: not_applicable
       notes: Neither Helm releases nor the chart's objects carry a deletion-protection flag; protection is operational (cluster RBAC, change review). Deleting the relay loses nothing durable -- the flags survive in their retrievers.

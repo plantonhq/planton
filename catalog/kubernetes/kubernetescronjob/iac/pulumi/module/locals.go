@@ -1,20 +1,18 @@
 package module
 
 import (
-	"fmt"
-	"strconv"
-
 	"github.com/pkg/errors"
 	kubernetescronjobv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetescronjob/v1alpha1"
-	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys"
-	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/workloadpod"
-	"github.com/plantonhq/planton/shared/catalogkind"
+	"github.com/plantonhq/planton/pkg/kubernetes/workload"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
 type Locals struct {
 	KubernetesCronJob *kubernetescronjobv1alpha1.KubernetesCronJob
-	Namespace         string
+
+	// Object is the workload object this module applies (pkg/kubernetes/workload).
+	Object    *workload.Object
+	Namespace string
 
 	// Labels are the full governance label set stamped on every created object
 	// and on the pod template of every scheduled run's Job (workload identity +
@@ -39,22 +37,14 @@ func initializeLocals(ctx *pulumi.Context, iacInput *kubernetescronjobv1alpha1.K
 		return nil, errors.New("spec.job_template.container.app.image is required")
 	}
 
-	locals.Labels = map[string]string{
-		"app":                            target.Metadata.Name,
-		kuberneteslabelkeys.Resource:     strconv.FormatBool(true),
-		kuberneteslabelkeys.ResourceName: target.Metadata.Name,
-		kuberneteslabelkeys.ResourceKind: catalogkind.CatalogKind_KubernetesCronJob.String(),
+	// The workload object, rendered once for both engines. Every object this
+	// module creates beside it carries its labels.
+	object, err := workload.Render(target)
+	if err != nil {
+		return nil, err
 	}
-
-	if target.Metadata.Id != "" {
-		locals.Labels[kuberneteslabelkeys.ResourceId] = target.Metadata.Id
-	}
-	if target.Metadata.Org != "" {
-		locals.Labels[kuberneteslabelkeys.Organization] = target.Metadata.Org
-	}
-	if target.Metadata.Env != "" {
-		locals.Labels[kuberneteslabelkeys.Environment] = target.Metadata.Env
-	}
+	locals.Object = object
+	locals.Labels = object.Labels
 
 	locals.Namespace = target.Spec.Namespace.GetValue()
 	ctx.Export(OpNamespace, pulumi.String(locals.Namespace))
@@ -64,15 +54,15 @@ func initializeLocals(ctx *pulumi.Context, iacInput *kubernetescronjobv1alpha1.K
 	// from outputs rather than from the spec.
 	ctx.Export(OpSchedule, pulumi.String(target.Spec.Schedule))
 
-	locals.EnvSecretName = workloadpod.EnvSecretName(target.Metadata.Name, target.Spec.GetJobTemplate().GetPod())
-	locals.ImagePullSecretName = fmt.Sprintf("%s-image-pull", target.Metadata.Name)
+	locals.EnvSecretName = workload.EnvSecretName(target.Metadata.Name, target.Spec.GetJobTemplate().GetPod())
+	locals.ImagePullSecretName = workload.ImagePullSecretName(target.Metadata.Name)
 
 	// The image-pull Secret's data comes from the workload's OWN spec — the registry
 	// logins declared on pod.image_registries — and from nowhere else. Nil when the
 	// pod declares none: a public image, or a same-cloud registry the cluster's own
 	// identity reaches, or a Secret declared beside the workload and named in
 	// pod.image_pull_secrets, all need no Secret from this module.
-	imagePullSecretData, err := workloadpod.BuildImagePullSecretData(target.Spec.JobTemplate.Pod)
+	imagePullSecretData, err := workload.ImagePullSecretData(target.Spec.JobTemplate.Pod)
 	if err != nil {
 		return nil, err
 	}

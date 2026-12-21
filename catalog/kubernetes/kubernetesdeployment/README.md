@@ -120,7 +120,7 @@ spec:
       readinessProbe:
         httpGet:
           path: /healthz
-          portNumber: 8080
+          port: "8080"
         periodSeconds: 5
       lifecycle:
         preStop:
@@ -133,11 +133,13 @@ spec:
         name: checkout-identity
         fieldPath: status.outputs.service_account_name
     automountServiceAccountToken: false
-    scheduling:
-      topologySpreadConstraints:
-        - maxSkew: 1
-          topologyKey: topology.kubernetes.io/zone
-          whenUnsatisfiable: ScheduleAnyway
+    topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: topology.kubernetes.io/zone
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app: checkout
   availability:
     replicas: 2
     horizontalPodAutoscaling:

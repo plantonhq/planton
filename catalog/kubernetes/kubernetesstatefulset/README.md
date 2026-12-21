@@ -28,7 +28,7 @@ The workload deliberately owns nothing but the workload:
 
 - **`container.app`** — the main container, using the shared workload container model: image (repo + tag, the deploy-pipeline injection point), ports (with `servicePort` driving the Service), env (variables, secrets, bulk `envFrom`), probes, volume mounts, lifecycle hooks, and a container security context. `container.sidecars` are full containers with the same surface.
 - **`pod`** — the shared pod model: ServiceAccount reference, init containers, scheduling (node selection, tolerations, affinity, topology spread), pod security context (including `fsGroup` — essential for non-root writers on persistent volumes), DNS, host aliases, and `terminationGracePeriodSeconds` (size it to a clean member handoff).
-- **`volumeClaimTemplates`** — per-replica storage; mount a template via a `pvc` volume mount whose `claimName` equals the template's `name`. Leave `storageClass` unset for the cluster default.
+- **`volumeClaimTemplates`** — per-replica storage; each template is a `metadata` (the `name`, plus optional labels and annotations) and Kubernetes' own PersistentVolumeClaimSpec as `spec` (`accessModes`, `resources.requests.storage`, `storageClassName`, `volumeMode`). Mount a template via a `pvc` volume mount whose `claimName` equals `metadata.name`. Leave `storageClassName` unset for the cluster default.
 - **`availability`** — replica count, PodDisruptionBudget (set `minAvailable` to your quorum size), `minReadySeconds`, and `revisionHistoryLimit`. Deliberately no autoscaling: stateful members join and leave through application-aware procedures, not HPA.
 - **`updateStrategy`** — `RollingUpdate` (highest ordinal down, one at a time) with `partition` for canary-by-ordinal rollouts, or `OnDelete` for operator-driven updates.
 - **`podManagementPolicy`** — `OrderedReady` (default; safe sequential bootstrap) or `Parallel` (all pods at once, for systems that coordinate their own membership).
@@ -79,7 +79,7 @@ spec:
           servicePort: 5432
       readinessProbe:
         tcpSocket:
-          portNumber: 5432
+          port: "5432"
         periodSeconds: 5
       volumeMounts:
         - name: data
@@ -95,10 +95,14 @@ spec:
       enabled: true
       minAvailable: "2"
   volumeClaimTemplates:
-    - name: data
-      size: 20Gi
-      accessModes:
-        - ReadWriteOnce
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 20Gi
 ```
 
 Deploy with `planton apply -f statefulset.yaml`. Replica 0 is then addressable at `orders-db-0.orders-db.orders.svc.cluster.local`, and the whole cluster load-balances through `orders-db.orders.svc.cluster.local`.

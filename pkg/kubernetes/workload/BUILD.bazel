@@ -1,0 +1,61 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "workload",
+    srcs = [
+        "container.go",
+        "doc.go",
+        "flagd.go",
+        "kinds.go",
+        "names.go",
+        "object.go",
+        "pod.go",
+        "projections.go",
+        "secrets.go",
+        "volumes.go",
+    ],
+    importpath = "github.com/plantonhq/planton/pkg/kubernetes/workload",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//catalog/kubernetes",
+        "//catalog/kubernetes/kubernetescronjob/v1alpha1",
+        "//catalog/kubernetes/kubernetesdaemonset/v1alpha1",
+        "//catalog/kubernetes/kubernetesdeployment/v1alpha1",
+        "//catalog/kubernetes/kubernetesflagd/v1alpha1",
+        "//catalog/kubernetes/kubernetesjob/v1alpha1",
+        "//catalog/kubernetes/kubernetesstatefulset/v1alpha1",
+        "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/externalsecretsstore",
+        "//pkg/iac/specprojection",
+        "//pkg/kubernetes/dockerconfigjson",
+        "//pkg/kubernetes/flagdconfig",
+        "//shared",
+        "//shared/catalogkind",
+        "@com_github_pkg_errors//:errors",
+        "@org_golang_google_protobuf//proto",
+    ],
+)
+
+go_test(
+    name = "workload_test",
+    srcs = [
+        "envelope_test.go",
+        "helpers_test.go",
+        "kinds_test.go",
+        "secrets_test.go",
+    ],
+    embed = [":workload"],
+    deps = [
+        "//catalog/kubernetes",
+        "//catalog/kubernetes/kubernetescronjob/v1alpha1",
+        "//catalog/kubernetes/kubernetesdaemonset/v1alpha1",
+        "//catalog/kubernetes/kubernetesdeployment/v1alpha1",
+        "//catalog/kubernetes/kubernetesflagd/v1alpha1",
+        "//catalog/kubernetes/kubernetesjob/v1alpha1",
+        "//catalog/kubernetes/kubernetesstatefulset/v1alpha1",
+        "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys",
+        "//shared",
+        "//shared/catalogkind",
+        "//shared/foreignkey/v1:foreignkey",
+        "@org_golang_google_protobuf//proto",
+    ],
+)

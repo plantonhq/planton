@@ -182,10 +182,14 @@ locals {
   cr_volume_mounts = [
     for v in try(var.spec.volumes, []) : {
       for mk, mv in {
-        name      = v.name
-        mountPath = v.mount_path
-        readOnly  = try(v.read_only, false) ? true : null
-        subPath   = try(v.sub_path, "") != "" ? v.sub_path : null
+        name              = v.name
+        mountPath         = v.mount_path
+        readOnly          = try(v.read_only, false) ? true : null
+        subPath           = try(v.sub_path, "") != "" ? v.sub_path : null
+        subPathExpr       = try(v.sub_path_expr, "") != "" ? v.sub_path_expr : null
+        mountPropagation  = try(v.mount_propagation, null)
+        recursiveReadOnly = try(v.recursive_read_only, null)
+        bindMountOptions  = length(try(v.bind_mount_options, [])) > 0 ? v.bind_mount_options : null
       } : mk => mv if mv != null
     }
   ]
@@ -232,28 +236,11 @@ locals {
   }
 
   # ---- pod security context ----------------------------------------------------
-  # The daemonset log-collection pattern typically needs runAsUser 0 —
+  # The daemonset log-collection pattern typically needs runAsUser 0 --
   # container runtimes write pod log files readable only by root (taught
-  # on the spec field). Rendered per key, null-pruned.
-  pod_security_context = try(var.spec.pod_security_context, null) == null ? null : {
-    for pk, pv in {
-      runAsUser           = try(var.spec.pod_security_context.run_as_user, null)
-      runAsGroup          = try(var.spec.pod_security_context.run_as_group, null)
-      runAsNonRoot        = try(var.spec.pod_security_context.run_as_non_root, null)
-      fsGroup             = try(var.spec.pod_security_context.fs_group, null)
-      fsGroupChangePolicy = try(var.spec.pod_security_context.fs_group_change_policy, "") != "" ? var.spec.pod_security_context.fs_group_change_policy : null
-      supplementalGroups  = length(try(var.spec.pod_security_context.supplemental_groups, [])) > 0 ? var.spec.pod_security_context.supplemental_groups : null
-      sysctls = length(try(var.spec.pod_security_context.sysctls, [])) > 0 ? [
-        for s in var.spec.pod_security_context.sysctls : { name = s.name, value = s.value }
-      ] : null
-      seccompProfile = try(var.spec.pod_security_context.seccomp_profile, null) == null ? null : {
-        for sk, sv in {
-          type             = try(var.spec.pod_security_context.seccomp_profile.type, "") != "" ? var.spec.pod_security_context.seccomp_profile.type : null
-          localhostProfile = try(var.spec.pod_security_context.seccomp_profile.localhost_profile, "") != "" ? var.spec.pod_security_context.seccomp_profile.localhost_profile : null
-        } : sk => sv if sv != null
-      }
-    } : pk => pv if pv != null
-  }
+  # on the spec field). It arrives in Kubernetes' own shape (Kubernetes JSON
+  # keys) and goes to the CR as given.
+  pod_security_context = try(var.spec.pod_security_context, null)
 
   # ---- the CR spec body (twin of the Pulumi module's collectorSpecBody) --------
   # Field names are the CRD's own JSON keys (verified against the pinned
@@ -296,21 +283,11 @@ locals {
 
       resources = local.resources != null && length(local.resources) > 0 ? local.resources : null
 
-      nodeSelector = length(try(var.spec.scheduling.node_selector, {})) > 0 ? var.spec.scheduling.node_selector : null
-      tolerations = length(try(var.spec.scheduling.tolerations, [])) > 0 ? [
-        for t in var.spec.scheduling.tolerations : {
-          for tk, tv in {
-            key               = try(t.key, "") != "" ? t.key : null
-            operator          = try(t.operator, "") != "" ? t.operator : null
-            value             = try(t.value, "") != "" ? t.value : null
-            effect            = try(t.effect, "") != "" ? t.effect : null
-            tolerationSeconds = try(t.toleration_seconds, null)
-          } : tk => tv if tv != null
-        }
-      ] : null
+      nodeSelector      = length(try(var.spec.scheduling.node_selector, {})) > 0 ? var.spec.scheduling.node_selector : null
+      tolerations       = length(try(var.spec.scheduling.tolerations, [])) > 0 ? var.spec.scheduling.tolerations : null
       priorityClassName = try(var.spec.scheduling.priority_class_name, "") != "" ? var.spec.scheduling.priority_class_name : null
 
-      podSecurityContext = local.pod_security_context != null && length(local.pod_security_context) > 0 ? local.pod_security_context : null
+      podSecurityContext = try(length(local.pod_security_context), 0) > 0 ? local.pod_security_context : null
 
       # The operator then creates the monitor itself (a ServiceMonitor, or a PodMonitor in sidecar
       # mode); absent, it creates none.

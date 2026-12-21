@@ -32,8 +32,8 @@ func service(ctx *pulumi.Context, locals *Locals,
 			Port:       pulumi.Int(servicePort),
 			TargetPort: pulumi.Int(p.ContainerPort),
 		}
-		if p.NetworkProtocol != "" {
-			portArgs.Protocol = pulumi.String(p.NetworkProtocol)
+		if p.GetProtocol() != "" {
+			portArgs.Protocol = pulumi.String(p.GetProtocol())
 		}
 		if p.AppProtocol != "" {
 			portArgs.AppProtocol = pulumi.String(p.AppProtocol)

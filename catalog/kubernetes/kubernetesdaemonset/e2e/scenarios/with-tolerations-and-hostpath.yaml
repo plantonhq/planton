@@ -33,8 +33,7 @@ spec:
             path: /var/log
             type: Directory
   pod:
-    scheduling:
-      tolerations:
-        - key: node-role.kubernetes.io/control-plane
-          operator: Exists
-          effect: NoSchedule
+    tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule

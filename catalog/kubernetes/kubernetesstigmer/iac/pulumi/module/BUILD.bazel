@@ -15,6 +15,7 @@ go_library(
     importpath = "github.com/plantonhq/planton/catalog/kubernetes/kubernetesstigmer/iac/pulumi/module",
     visibility = ["//visibility:public"],
     deps = [
+        "//pkg/iac/specprojection",
         "//catalog/kubernetes",
         "//catalog/kubernetes/kubernetesstigmer/v1alpha1",
         "//pkg/failure",

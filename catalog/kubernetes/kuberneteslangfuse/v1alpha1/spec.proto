@@ -3,12 +3,11 @@ syntax = "proto3";
 package dev.planton.kubernetes.kuberneteslangfuse.v1alpha1;
 
 import "buf/validate/validate.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/kubernetes.proto";
 import "catalog/kubernetes/options.proto";
 import "catalog/kubernetes/volume_mount.proto";
-import "catalog/kubernetes/workload_container.proto";
 import "catalog/kubernetes/workload_identity.proto";
-import "catalog/kubernetes/workload_pod.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -227,17 +226,17 @@ message KubernetesLangfuseSpec {
   /**
    * Pod-level security context for both workloads.
    */
-  dev.planton.kubernetes.WorkloadPodSecurityContext pod_security_context = 25;
+  dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext pod_security_context = 25;
 
   /**
    * Container-level security context for both workloads.
    */
-  dev.planton.kubernetes.WorkloadContainerSecurityContext container_security_context = 26;
+  dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext container_security_context = 26;
 
   /**
    * DNS settings for both workloads' pods.
    */
-  dev.planton.kubernetes.WorkloadPodDnsConfig dns_config = 27;
+  dev.planton.kubernetes.KubernetesCoreV1ApiPodDNSConfig dns_config = 27;
 
   /**
    * Extra volumes mounted into both workloads - a file a variable in
@@ -3515,32 +3514,25 @@ message KubernetesLangfuseScheduling {
   /**
    * Tolerations for tainted nodes.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 2;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
 
   /**
-   * Node affinity: hard requirements and weighted preferences.
+   * Affinity, as Kubernetes writes it: node affinity (hard requirements and
+   * weighted preferences), pod affinity toward pods already running
+   * elsewhere, and pod anti-affinity to spread replicas across nodes or
+   * zones.
    */
-  dev.planton.kubernetes.WorkloadNodeAffinity node_affinity = 3;
-
-  /**
-   * Pod affinity toward pods already running elsewhere.
-   */
-  dev.planton.kubernetes.WorkloadPodAffinity pod_affinity = 4;
-
-  /**
-   * Pod anti-affinity - spread replicas across nodes or zones.
-   */
-  dev.planton.kubernetes.WorkloadPodAffinity pod_anti_affinity = 5;
+  dev.planton.kubernetes.KubernetesCoreV1ApiAffinity affinity = 3;
 
   /**
    * Topology spread constraints.
    */
-  repeated dev.planton.kubernetes.WorkloadTopologySpreadConstraint topology_spread_constraints = 6;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint topology_spread_constraints = 4;
 
   /**
    * PriorityClass for the pods.
    */
-  string priority_class_name = 7;
+  string priority_class_name = 5;
 }
 
 /**
@@ -3580,7 +3572,7 @@ message KubernetesLangfuseWorkloadShape {
   /**
    * Extra /etc/hosts entries.
    */
-  repeated dev.planton.kubernetes.WorkloadHostAlias host_aliases = 7;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiHostAlias host_aliases = 7;
 }
 
 /**

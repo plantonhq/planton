@@ -272,11 +272,16 @@ func withSkipDelete(kind PulumiKubernetesKind) PulumiKubernetesKind {
 }
 
 // PulumiKubernetesCustomResource is the SDK's untyped constructor for any
-// custom resource (apiextensions.CustomResource). Its kind is read from the
-// ApiVersion and Kind the module passes; the provider awaits no custom
-// resource by default (metadata/overrides.go:112-116), so only the delete
-// wait's reads apply -- and skipAwait never releases a custom resource from
-// that (allowsSkipAwaitWithDelete lists built-in kinds only).
+// object (apiextensions.CustomResource). Its kind is read from the ApiVersion
+// and Kind the module passes. It registers the token
+// kubernetes:<apiVersion>:<kind> (sdk/go/kubernetes/apiextensions/
+// customResource.go:73), so for a built-in kind -- a workload object
+// pkg/kubernetes/workload renders, applied untyped -- the token IS the typed
+// constructor's, and the provider awaits and deletes it exactly as that row
+// says (PulumiKubernetesKindByToken). For a custom resource the provider
+// awaits nothing by default (metadata/overrides.go:112-116), so only the
+// delete wait's reads apply -- and skipAwait never releases a custom resource
+// from that (allowsSkipAwaitWithDelete lists built-in kinds only).
 const PulumiKubernetesCustomResource = "NewCustomResource"
 
 // PulumiKubernetesCustomResourcePackage is the package that holds it.
@@ -304,6 +309,17 @@ var PulumiKubernetesDelegated = map[string]string{
 
 // PulumiKubernetesKindByConstructor returns the table's row for a typed
 // constructor.
+// PulumiKubernetesKindByToken returns the table's row for a resource type
+// token, the identity the provider awaits and deletes by.
+func PulumiKubernetesKindByToken(token string) (PulumiKubernetesKind, bool) {
+	for _, kind := range PulumiKubernetesKinds {
+		if kind.Token == token {
+			return kind, true
+		}
+	}
+	return PulumiKubernetesKind{}, false
+}
+
 func PulumiKubernetesKindByConstructor(goPackage, constructor string) (PulumiKubernetesKind, bool) {
 	for _, kind := range PulumiKubernetesKinds {
 		if kind.GoPackage == goPackage && kind.Constructor == constructor {

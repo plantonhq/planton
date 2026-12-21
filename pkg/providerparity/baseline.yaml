@@ -25,6 +25,9 @@
 #
 # Entry format: kind:<Kind> | resource:<terraform resource type> | provider:<cloud>
 #   | admission:<resource> | type:<shared Kubernetes type> | definition:<pin>
+# A projection kind measured against its own stored definition
+# (projection:<Kind>) is never listed: the gate refuses it, so its spec
+# stays a full mirror of the definition.
 # Regenerate with:  PLANTON_REGEN_PROVIDERPARITY_BASELINE=1 go test ./pkg/providerparity/
 entries:
   - kind:AwsBedrockAgentCoreEvaluation
@@ -85,9 +88,6 @@ entries:
   - kind:KubernetesClusterSecretStore
   - kind:KubernetesCnpgBarmanCloudPlugin
   - kind:KubernetesConfigMap
-  - kind:KubernetesCronJob
-  - kind:KubernetesDaemonSet
-  - kind:KubernetesDeployment
   - kind:KubernetesExternalDns
   - kind:KubernetesExternalSecret
   - kind:KubernetesExternalSecretsOperator
@@ -110,7 +110,6 @@ entries:
   - kind:KubernetesIstio
   - kind:KubernetesIstioBaseCrds
   - kind:KubernetesJenkins
-  - kind:KubernetesJob
   - kind:KubernetesJupyterHub
   - kind:KubernetesKafka
   - kind:KubernetesKafkaConnect
@@ -167,7 +166,6 @@ entries:
   - kind:KubernetesSolr
   - kind:KubernetesSolrOperator
   - kind:KubernetesSparkOperator
-  - kind:KubernetesStatefulSet
   - kind:KubernetesStigmer
   - kind:KubernetesStorageClass
   - kind:KubernetesStrimziKafkaOperator
@@ -269,4 +267,4 @@ entries:
   - resource:google_vertex_ai_online_evaluator
   - resource:google_vertex_ai_semantic_governance_policy
   - type:ContainerResources
-  - type:WorkloadPodSecurityContext
+  - type:KubernetesCoreV1ApiObjectMeta

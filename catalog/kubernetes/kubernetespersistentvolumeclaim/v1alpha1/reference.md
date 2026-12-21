@@ -334,6 +334,10 @@ Fields on other kinds that can point at this resource:
 |---|---|---|
 | KubernetesAgentSandbox | `spec.podTemplate.spec.volumes[].persistentVolumeClaim.claimName` | `status.outputs.pvc_name` |
 | KubernetesAgentSandboxTemplate | `spec.podTemplate.spec.volumes[].persistentVolumeClaim.claimName` | `status.outputs.pvc_name` |
+| KubernetesCronJob | `spec.jobTemplate.pod.volumes[].persistentVolumeClaim.claimName` | `status.outputs.pvc_name` |
+| KubernetesDaemonSet | `spec.pod.volumes[].persistentVolumeClaim.claimName` | `status.outputs.pvc_name` |
+| KubernetesDeployment | `spec.pod.volumes[].persistentVolumeClaim.claimName` | `status.outputs.pvc_name` |
+| KubernetesJob | `spec.pod.volumes[].persistentVolumeClaim.claimName` | `status.outputs.pvc_name` |
 | KubernetesMongodb | `spec.replsets[].sidecarVolumes[].persistentVolumeClaim.claimName` | `status.outputs.pvc_name` |
 | KubernetesMongodb | `spec.replsets[].arbiter.sidecarVolumes[].persistentVolumeClaim.claimName` | `status.outputs.pvc_name` |
 | KubernetesMongodb | `spec.replsets[].nonvoting.sidecarVolumes[].persistentVolumeClaim.claimName` | `status.outputs.pvc_name` |
@@ -343,6 +347,7 @@ Fields on other kinds that can point at this resource:
 | KubernetesMongodb | `spec.sharding.configsvrReplSet.nonvoting.sidecarVolumes[].persistentVolumeClaim.claimName` | `status.outputs.pvc_name` |
 | KubernetesMongodb | `spec.sharding.configsvrReplSet.hidden.sidecarVolumes[].persistentVolumeClaim.claimName` | `status.outputs.pvc_name` |
 | KubernetesMongodb | `spec.sharding.mongos.sidecarVolumes[].persistentVolumeClaim.claimName` | `status.outputs.pvc_name` |
+| KubernetesStatefulSet | `spec.pod.volumes[].persistentVolumeClaim.claimName` | `status.outputs.pvc_name` |
 
 ## See Also
 

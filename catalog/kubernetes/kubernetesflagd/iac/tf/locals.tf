@@ -1,7 +1,9 @@
-# Computed values for the KubernetesFlagd module. Every resolution here has an
-# exact twin in the Pulumi module - keep them in lockstep: the same arguments,
-# the same sources document byte for byte (and so the same checksum), the same
-# mounts, the same objects.
+# Computed values for the objects this module still builds itself: the
+# namespace, the sources Secret, the ServiceAccount and FeatureFlag reader
+# RBAC, the Service, the HPA, the PDB and the ServiceMonitor. The flagd
+# Deployment arrives whole in var.workload_object (deployment.tf), rendered in
+# Go with its arguments, mounts and the sources checksum. The sources document
+# here has an exact twin in the Pulumi module: keep them in lockstep.
 
 locals {
   name      = var.metadata.name
@@ -21,13 +23,6 @@ locals {
     "app.kubernetes.io/name"     = "flagd"
     "app.kubernetes.io/instance" = var.metadata.name
   }
-  pod_labels = merge(try(var.spec.pod_labels, {}), local.labels, local.selector_labels)
-
-  image_repository = try(var.spec.image.repository, "") != "" && try(var.spec.image.repository, null) != null ? var.spec.image.repository : "ghcr.io/open-feature/flagd"
-  image_tag        = try(var.spec.image.tag, "") != "" && try(var.spec.image.tag, null) != null ? var.spec.image.tag : "v0.17.0"
-  image            = "${local.image_repository}:${local.image_tag}${try(var.spec.image.fips, false) == true ? "-fips" : ""}"
-  pull_policy      = try(var.spec.image.pull_policy, "") != "" && try(var.spec.image.pull_policy, null) != null ? var.spec.image.pull_policy : "IfNotPresent"
-
   create_service_account = try(var.spec.service_account.existing_name, "") == ""
   service_account_name   = local.create_service_account ? var.metadata.name : var.spec.service_account.existing_name
 
@@ -36,43 +31,6 @@ locals {
   sync_port       = try(var.spec.server.sync_port, null) != null ? var.spec.server.sync_port : 8015
   ofrep_port      = try(var.spec.server.ofrep_port, null) != null ? var.spec.server.ofrep_port : 8016
   service_type    = try(var.spec.server.service_type, "") != "" && try(var.spec.server.service_type, null) != null ? var.spec.server.service_type : "ClusterIP"
-
-  tls_secret_name        = try(var.spec.server.tls_secret_name, "")
-  otel_ca                = try(var.spec.telemetry.otel_ca_cert_secret, null)
-  otel_client_tls_secret = try(var.spec.telemetry.otel_client_tls_secret_name, "")
-  context_values         = try(var.spec.evaluation.context_values, {})
-  context_from_header    = try(var.spec.evaluation.context_from_header, {})
-  cors_origins           = try(var.spec.evaluation.cors_origins, [])
-
-  # ---- flagd arguments (Pulumi twin: buildFlagdConfig) --------------------------
-  args = concat(
-    [
-      "start",
-      "--port=${local.port}",
-      "--management-port=${local.management_port}",
-      "--sync-port=${local.sync_port}",
-      "--ofrep-port=${local.ofrep_port}",
-      "--log-format=${try(var.spec.log.format, "") != "" && try(var.spec.log.format, null) != null ? var.spec.log.format : "json"}",
-    ],
-    try(var.spec.log.debug, false) == true ? ["--debug"] : [],
-    local.tls_secret_name != "" ? ["--server-cert-path=/etc/flagd/tls/tls.crt", "--server-key-path=/etc/flagd/tls/tls.key"] : [],
-    [for k in sort(keys(local.context_values)) : "--context-value=${k}=${local.context_values[k]}"],
-    [for k in sort(keys(local.context_from_header)) : "--context-from-header=${k}=${local.context_from_header[k]}"],
-    length(local.cors_origins) > 0 ? ["--cors-origin=${join(",", local.cors_origins)}"] : [],
-    try(var.spec.ofrep_sse.enabled, null) != null ? ["--ofrep-sse-enabled=${var.spec.ofrep_sse.enabled}"] : [],
-    try(var.spec.ofrep_sse.inactivity_delay_seconds, null) != null ? ["--ofrep-sse-inactivity-delay=${var.spec.ofrep_sse.inactivity_delay_seconds}"] : [],
-    try(var.spec.ofrep_sse.public_url, "") != "" ? ["--ofrep-sse-public-url=${var.spec.ofrep_sse.public_url}"] : [],
-    try(var.spec.sync.http_enabled, null) != null ? ["--sync-http-enabled=${var.spec.sync.http_enabled}"] : [],
-    try(var.spec.sync.disable_metadata, false) == true ? ["--disable-sync-metadata"] : [],
-    try(var.spec.sync.stream_deadline, "") != "" ? ["--stream-deadline=${var.spec.sync.stream_deadline}"] : [],
-    try(var.spec.telemetry.metrics_exporter, "") == "otel" ? ["--metrics-exporter=otel"] : [],
-    try(var.spec.telemetry.otel_collector_uri, "") != "" ? ["--otel-collector-uri=${var.spec.telemetry.otel_collector_uri}"] : [],
-    local.otel_ca != null ? ["--otel-ca-path=/etc/flagd/otel-ca/${local.otel_ca.key}"] : [],
-    local.otel_client_tls_secret != "" ? ["--otel-cert-path=/etc/flagd/otel-tls/tls.crt", "--otel-key-path=/etc/flagd/otel-tls/tls.key"] : [],
-    try(var.spec.telemetry.otel_reload_interval, "") != "" ? ["--otel-reload-interval=${var.spec.telemetry.otel_reload_interval}"] : [],
-    try(var.spec.limits.max_request_body_bytes, null) != null ? ["--max-request-body=${var.spec.limits.max_request_body_bytes}"] : [],
-    try(var.spec.limits.max_request_header_bytes, null) != null ? ["--max-request-header=${var.spec.limits.max_request_header_bytes}"] : [],
-  )
 
   # ---- sources (Pulumi twin: buildFlagdConfig) ----------------------------------
   sources = [for i, s in var.spec.sources : { for k, v in {
@@ -112,11 +70,7 @@ locals {
     selector           = try(s.grpc.selector, "") != "" ? s.grpc.selector : null
   } : k => v if v != null }]
 
-  sources_json     = jsonencode(local.sources)
-  sources_checksum = sha256(local.sources_json)
-
-  config_map_mounts = [for i, s in var.spec.sources : { volume = "source-${i}", config_map = s.config_map.config_map_name, mount_path = "/etc/flagd/sources/${i}" } if s.config_map != null]
-  grpc_ca_mounts    = [for i, s in var.spec.sources : { volume = "grpc-ca-${i}", secret = s.grpc.ca_cert_secret.name, key = s.grpc.ca_cert_secret.key, mount_path = "/etc/flagd/grpc-ca/${i}" } if try(s.grpc.ca_cert_secret, null) != null]
+  sources_json = jsonencode(local.sources)
 
   feature_flag_namespaces = toset([for s in var.spec.sources : (try(s.feature_flag.namespace, "") != "" ? s.feature_flag.namespace : local.namespace) if s.feature_flag != null])
 
@@ -126,13 +80,10 @@ locals {
     [for h in keys(try(s.grpc.sensitive_headers, {})) : h if contains([for x in keys(try(s.grpc.headers, {})) : lower(x)], lower(h))]
   )])
 
-  # With the HPA on it owns the live count: null keeps it (replicas is optional
-  # and computed on kubernetes_deployment_v1), so an apply never resets it.
-  # Pulumi twin: the workloadreplicas package.
-  replicas = try(var.spec.hpa.enabled, false) == true ? null : (try(var.spec.replicas, null) != null ? var.spec.replicas : 1)
-
-  # Empty topology-spread selectors self-spread on flagd's own selector.
-  topology_spread_constraints = [for c in try(var.spec.scheduling.topology_spread_constraints, []) : merge(c, {
-    match_labels = length(try(c.match_labels, {})) > 0 ? c.match_labels : local.selector_labels
-  })]
+  # The live replica count has exactly one owner. With the HPA off the module
+  # owns it: spec.replicas, 1 when unset. With the HPA on, the HPA owns it
+  # (created at Kubernetes' default and raised to the HPA's floor). Pulumi
+  # twin: the workloadreplicas package.
+  module_owns_size = try(var.spec.hpa.enabled, false) != true
+  replicas         = try(var.spec.replicas, null) != null ? var.spec.replicas : 1
 }

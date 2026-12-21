@@ -1,0 +1,286 @@
+# Provider-parity manifest: this kind's recorded judgment against the upstream
+# definitions its module installs (checked by `planton provider-parity
+# --provider kubernetes --check` and the lint.provider-parity CI lane; format
+# documented in pkg/providerparity).
+#
+# KubernetesJob applies one batch/v1 Job, rendered by pkg/kubernetes/workload,
+# so it is measured against Kubernetes' published batch/v1 JobSpec at the
+# release catalog/kubernetes/shared-types-parity.yaml names. Every JobSpec
+# field the kind offers sits at Kubernetes' own key and matches as it is.
+# The Secrets the module creates beside it are not workload objects and are
+# not measured here.
+#
+# The pod is "envelope and exact" (catalog/kubernetes/workload_pod.proto,
+# workload_container.proto). Every pod and container field that is not
+# envelope IS Kubernetes' own PodSpec or Container field at Kubernetes' key,
+# so it matches with nothing written here, and every field typed with the
+# exact core/v1 library (affinity, tolerations, the security contexts,
+# probes, resources, pod.volumes, ...) is delegated to that type, which is
+# measured once against Kubernetes' API (catalog/kubernetes/
+# shared-types-parity.yaml). What is written here is the envelope and the
+# kind's own curated settings:
+#
+# - mappings: where the renderer (pkg/kubernetes/workload) puts a spec field
+#   under another path. The pod is the template's spec; its labels and
+#   annotations are the template's metadata; the service account reference
+#   is serviceAccountName; the app container and the sidecars are both the
+#   containers list (fan-in), init containers the initContainers list; an
+#   image's repo, tag and digest are the one image reference; env's
+#   variables and secrets are env entries and env_from is envFrom; a volume
+#   mount's source becomes one of the pod's volumes, so those mappings reach
+#   into template.spec.volumes, which pod.volumes delegates whole.
+# - moduleOwned: what the renderer writes on every object by itself. The
+#   selector is the workload's selector labels, fixed at creation because
+#   Kubernetes never lets a selector change; the template's metadata other
+#   than labels and annotations is the pod's identity, which the controller
+#   gives each pod it creates.
+# - exclusions: only surface Kubernetes itself retires, refuses in a
+#   template, or reports read-only, each with what Kubernetes' API
+#   description says.
+# - specExclusions: spec fields that build other objects or Planton
+#   behavior and have no counterpart in this object.
+
+resources:
+  api:batch/v1/Job:
+    mappings:
+      - spec: spec.container.app
+        arg: template.spec.containers
+      - spec: spec.container.sidecars
+        arg: template.spec.containers
+      - spec: spec.pod
+        arg: template.spec
+      - spec: spec.pod.labels
+        arg: template.metadata.labels
+      - spec: spec.pod.annotations
+        arg: template.metadata.annotations
+      - spec: spec.pod.service_account
+        arg: template.spec.serviceAccountName
+      - spec: spec.pod.image_pull_secrets
+        arg: template.spec.imagePullSecrets.name
+      - spec: spec.container.app.image.repo
+        arg: template.spec.containers.image
+      - spec: spec.container.app.image.tag
+        arg: template.spec.containers.image
+      - spec: spec.container.app.image.digest
+        arg: template.spec.containers.image
+      - spec: spec.container.app.env.variables.name
+        arg: template.spec.containers.env.name
+      - spec: spec.container.app.env.secrets.name
+        arg: template.spec.containers.env.name
+      - spec: spec.container.app.env.variables.value
+        arg: template.spec.containers.env.value
+      - spec: spec.container.app.env.variables.config_map_key_ref
+        arg: template.spec.containers.env.valueFrom.configMapKeyRef
+      - spec: spec.container.app.env.variables.field_ref
+        arg: template.spec.containers.env.valueFrom.fieldRef
+      - spec: spec.container.app.env.variables.resource_field_ref
+        arg: template.spec.containers.env.valueFrom.resourceFieldRef
+      - spec: spec.container.app.env.variables.file_key_ref
+        arg: template.spec.containers.env.valueFrom.fileKeyRef
+      - spec: spec.container.app.env.secrets.secret_ref
+        arg: template.spec.containers.env.valueFrom.secretKeyRef
+      - spec: spec.container.app.env.env_from
+        arg: template.spec.containers.envFrom
+      - spec: spec.container.app.volume_mounts.config_map
+        arg: template.spec.volumes.configMap
+      - spec: spec.container.app.volume_mounts.config_map
+        arg: template.spec.volumes.configMap.items
+      - spec: spec.container.app.volume_mounts.secret
+        arg: template.spec.volumes.secret
+      - spec: spec.container.app.volume_mounts.secret.name
+        arg: template.spec.volumes.secret.secretName
+      - spec: spec.container.app.volume_mounts.secret
+        arg: template.spec.volumes.secret.items
+      - spec: spec.container.app.volume_mounts.host_path
+        arg: template.spec.volumes.hostPath
+      - spec: spec.container.app.volume_mounts.empty_dir
+        arg: template.spec.volumes.emptyDir
+      - spec: spec.container.app.volume_mounts.pvc
+        arg: template.spec.volumes.persistentVolumeClaim
+      - spec: spec.container.app.volume_mounts.service_account_token
+        arg: template.spec.volumes.projected.sources.serviceAccountToken
+      - spec: spec.container.app.volume_mounts.cluster_trust_bundle
+        arg: template.spec.volumes.projected.sources.clusterTrustBundle
+      - spec: spec.container.app.volume_mounts.pod_certificate
+        arg: template.spec.volumes.projected.sources.podCertificate
+      - spec: spec.container.sidecars.image.repo
+        arg: template.spec.containers.image
+      - spec: spec.container.sidecars.image.tag
+        arg: template.spec.containers.image
+      - spec: spec.container.sidecars.image.digest
+        arg: template.spec.containers.image
+      - spec: spec.container.sidecars.env.variables.name
+        arg: template.spec.containers.env.name
+      - spec: spec.container.sidecars.env.secrets.name
+        arg: template.spec.containers.env.name
+      - spec: spec.container.sidecars.env.variables.value
+        arg: template.spec.containers.env.value
+      - spec: spec.container.sidecars.env.variables.config_map_key_ref
+        arg: template.spec.containers.env.valueFrom.configMapKeyRef
+      - spec: spec.container.sidecars.env.variables.field_ref
+        arg: template.spec.containers.env.valueFrom.fieldRef
+      - spec: spec.container.sidecars.env.variables.resource_field_ref
+        arg: template.spec.containers.env.valueFrom.resourceFieldRef
+      - spec: spec.container.sidecars.env.variables.file_key_ref
+        arg: template.spec.containers.env.valueFrom.fileKeyRef
+      - spec: spec.container.sidecars.env.secrets.secret_ref
+        arg: template.spec.containers.env.valueFrom.secretKeyRef
+      - spec: spec.container.sidecars.env.env_from
+        arg: template.spec.containers.envFrom
+      - spec: spec.container.sidecars.volume_mounts.config_map
+        arg: template.spec.volumes.configMap
+      - spec: spec.container.sidecars.volume_mounts.config_map
+        arg: template.spec.volumes.configMap.items
+      - spec: spec.container.sidecars.volume_mounts.secret
+        arg: template.spec.volumes.secret
+      - spec: spec.container.sidecars.volume_mounts.secret.name
+        arg: template.spec.volumes.secret.secretName
+      - spec: spec.container.sidecars.volume_mounts.secret
+        arg: template.spec.volumes.secret.items
+      - spec: spec.container.sidecars.volume_mounts.host_path
+        arg: template.spec.volumes.hostPath
+      - spec: spec.container.sidecars.volume_mounts.empty_dir
+        arg: template.spec.volumes.emptyDir
+      - spec: spec.container.sidecars.volume_mounts.pvc
+        arg: template.spec.volumes.persistentVolumeClaim
+      - spec: spec.container.sidecars.volume_mounts.service_account_token
+        arg: template.spec.volumes.projected.sources.serviceAccountToken
+      - spec: spec.container.sidecars.volume_mounts.cluster_trust_bundle
+        arg: template.spec.volumes.projected.sources.clusterTrustBundle
+      - spec: spec.container.sidecars.volume_mounts.pod_certificate
+        arg: template.spec.volumes.projected.sources.podCertificate
+      - spec: spec.pod.init_containers.image.repo
+        arg: template.spec.initContainers.image
+      - spec: spec.pod.init_containers.image.tag
+        arg: template.spec.initContainers.image
+      - spec: spec.pod.init_containers.image.digest
+        arg: template.spec.initContainers.image
+      - spec: spec.pod.init_containers.env.variables.name
+        arg: template.spec.initContainers.env.name
+      - spec: spec.pod.init_containers.env.secrets.name
+        arg: template.spec.initContainers.env.name
+      - spec: spec.pod.init_containers.env.variables.value
+        arg: template.spec.initContainers.env.value
+      - spec: spec.pod.init_containers.env.variables.config_map_key_ref
+        arg: template.spec.initContainers.env.valueFrom.configMapKeyRef
+      - spec: spec.pod.init_containers.env.variables.field_ref
+        arg: template.spec.initContainers.env.valueFrom.fieldRef
+      - spec: spec.pod.init_containers.env.variables.resource_field_ref
+        arg: template.spec.initContainers.env.valueFrom.resourceFieldRef
+      - spec: spec.pod.init_containers.env.variables.file_key_ref
+        arg: template.spec.initContainers.env.valueFrom.fileKeyRef
+      - spec: spec.pod.init_containers.env.secrets.secret_ref
+        arg: template.spec.initContainers.env.valueFrom.secretKeyRef
+      - spec: spec.pod.init_containers.env.env_from
+        arg: template.spec.initContainers.envFrom
+      - spec: spec.pod.init_containers.volume_mounts.config_map
+        arg: template.spec.volumes.configMap
+      - spec: spec.pod.init_containers.volume_mounts.config_map
+        arg: template.spec.volumes.configMap.items
+      - spec: spec.pod.init_containers.volume_mounts.secret
+        arg: template.spec.volumes.secret
+      - spec: spec.pod.init_containers.volume_mounts.secret.name
+        arg: template.spec.volumes.secret.secretName
+      - spec: spec.pod.init_containers.volume_mounts.secret
+        arg: template.spec.volumes.secret.items
+      - spec: spec.pod.init_containers.volume_mounts.host_path
+        arg: template.spec.volumes.hostPath
+      - spec: spec.pod.init_containers.volume_mounts.empty_dir
+        arg: template.spec.volumes.emptyDir
+      - spec: spec.pod.init_containers.volume_mounts.pvc
+        arg: template.spec.volumes.persistentVolumeClaim
+      - spec: spec.pod.init_containers.volume_mounts.service_account_token
+        arg: template.spec.volumes.projected.sources.serviceAccountToken
+      - spec: spec.pod.init_containers.volume_mounts.cluster_trust_bundle
+        arg: template.spec.volumes.projected.sources.clusterTrustBundle
+      - spec: spec.pod.init_containers.volume_mounts.pod_certificate
+        arg: template.spec.volumes.projected.sources.podCertificate
+      - spec: spec.restart_policy
+        arg: template.spec.restartPolicy
+    moduleOwned:
+      - arg: selector
+        reason: "left unset on every object: the Job controller generates a selector unique to each Job (its controller-uid), which no two Jobs can collide on"
+      - arg: manualSelector
+        reason: "left unset on every object, so the Job controller generates the Job's selector itself; a hand-written selector risks matching another Job's pods"
+      - arg: template.metadata.name
+        reason: the controller names each pod it creates; a template carries no name of its own
+      - arg: template.metadata.generateName
+        reason: the controller names each pod it creates; a template carries no name prefix of its own
+      - arg: template.metadata.namespace
+        reason: "each pod is created in the workload's namespace (spec.namespace, the object's metadata.namespace); a template carries none"
+      - arg: template.metadata.ownerReferences
+        reason: "the controller sets each pod's owner itself"
+      - arg: template.metadata.finalizers
+        reason: "a pod's finalizers are written by the controllers that act on it, never by its template"
+      - arg: template.metadata.managedFields
+        reason: written by the API server for every apply; never set by a client
+      - arg: template.metadata.creationTimestamp
+        reason: written by the API server; read-only
+      - arg: template.metadata.deletionTimestamp
+        reason: written by the API server; read-only
+      - arg: template.metadata.deletionGracePeriodSeconds
+        reason: written by the API server; read-only
+      - arg: template.metadata.generation
+        reason: written by the API server; read-only
+      - arg: template.metadata.resourceVersion
+        reason: written by the API server; read-only
+      - arg: template.metadata.selfLink
+        reason: written by the API server; read-only
+      - arg: template.metadata.uid
+        reason: written by the API server; read-only
+    exclusions:
+      - arg: template.spec.serviceAccount
+        reason: "deprecated upstream: \"DeprecatedServiceAccount is a deprecated alias for ServiceAccountName. Deprecated: Use serviceAccountName instead.\" spec.pod.service_account reaches serviceAccountName"
+      - arg: template.spec.ephemeralContainers
+        reason: "refused in a pod template: Kubernetes' API says ephemeral containers \"may be run in an existing pod to perform user-initiated actions such as debugging. This list cannot be specified when creating a pod\", and are added only through the running pod's ephemeralcontainers subresource"
+specExclusions:
+  - field: spec.namespace
+    reason: "the object's metadata.namespace, outside the object's spec measured here"
+  - field: spec.create_namespace
+    reason: the module creates the namespace itself, a separate object
+  - field: spec.pod.image_registries
+    reason: registry logins the module writes into the <workload>-image-pull docker-registry Secret it creates; the pod names that Secret in imagePullSecrets
+  - field: spec.pod.secret_delivery
+    reason: "how env.secrets reach the pod: the Secret the module writes, or the ExternalSecret it creates; the containers read either through the secretKeyRef the renderer writes"
+  - field: spec.container.app.ports.app_protocol
+    reason: "the Service port's appProtocol: the module writes it on the Service it creates, never on the container"
+  - field: spec.container.app.ports.service_port
+    reason: "the Service's port for this container port: the module writes it on the Service it creates, never on the container"
+  - field: spec.container.app.env.variables.value_from
+    reason: a Planton reference the platform resolves to a value before any module runs; the resolved value reaches env.value
+  - field: spec.container.app.env.secrets.value_from
+    reason: "a Planton reference the platform resolves to a value before any module runs; the resolved value is written into the workload's env Secret (<workload>-env-secrets) that the module creates; the container reads it through a secretKeyRef the renderer writes"
+  - field: spec.container.app.env.secrets.value
+    reason: "written into the workload's env Secret (<workload>-env-secrets) that the module creates; the container reads it through a secretKeyRef the renderer writes"
+  - field: spec.container.app.env.secrets.remote_ref
+    reason: "where the External Secrets Operator reads the value (pod.secret_delivery.external_secret): written into the ExternalSecret the module creates, which syncs it into <workload>-env-external; the container reads it through a secretKeyRef the renderer writes"
+  - field: spec.container.app.env.secrets.secret_ref.namespace
+    reason: "a container reads a Secret only from its own pod's namespace: Kubernetes' secretKeyRef has no namespace, and the renderer never writes one"
+  - field: spec.container.sidecars.ports.app_protocol
+    reason: "the Service port's appProtocol: the module writes it on the Service it creates, never on the container"
+  - field: spec.container.sidecars.ports.service_port
+    reason: "the Service's port for this container port: the module writes it on the Service it creates, never on the container"
+  - field: spec.container.sidecars.env.variables.value_from
+    reason: a Planton reference the platform resolves to a value before any module runs; the resolved value reaches env.value
+  - field: spec.container.sidecars.env.secrets.value_from
+    reason: "a Planton reference the platform resolves to a value before any module runs; the resolved value is written into the workload's env Secret (<workload>-env-secrets) that the module creates; the container reads it through a secretKeyRef the renderer writes"
+  - field: spec.container.sidecars.env.secrets.value
+    reason: "written into the workload's env Secret (<workload>-env-secrets) that the module creates; the container reads it through a secretKeyRef the renderer writes"
+  - field: spec.container.sidecars.env.secrets.remote_ref
+    reason: "where the External Secrets Operator reads the value (pod.secret_delivery.external_secret): written into the ExternalSecret the module creates, which syncs it into <workload>-env-external; the container reads it through a secretKeyRef the renderer writes"
+  - field: spec.container.sidecars.env.secrets.secret_ref.namespace
+    reason: "a container reads a Secret only from its own pod's namespace: Kubernetes' secretKeyRef has no namespace, and the renderer never writes one"
+  - field: spec.pod.init_containers.ports.app_protocol
+    reason: "the Service port's appProtocol: the module writes it on the Service it creates, never on the container"
+  - field: spec.pod.init_containers.ports.service_port
+    reason: "the Service's port for this container port: the module writes it on the Service it creates, never on the container"
+  - field: spec.pod.init_containers.env.variables.value_from
+    reason: a Planton reference the platform resolves to a value before any module runs; the resolved value reaches env.value
+  - field: spec.pod.init_containers.env.secrets.value_from
+    reason: "a Planton reference the platform resolves to a value before any module runs; the resolved value is written into the workload's env Secret (<workload>-env-secrets) that the module creates; the container reads it through a secretKeyRef the renderer writes"
+  - field: spec.pod.init_containers.env.secrets.value
+    reason: "written into the workload's env Secret (<workload>-env-secrets) that the module creates; the container reads it through a secretKeyRef the renderer writes"
+  - field: spec.pod.init_containers.env.secrets.remote_ref
+    reason: "where the External Secrets Operator reads the value (pod.secret_delivery.external_secret): written into the ExternalSecret the module creates, which syncs it into <workload>-env-external; the container reads it through a secretKeyRef the renderer writes"
+  - field: spec.pod.init_containers.env.secrets.secret_ref.namespace
+    reason: "a container reads a Secret only from its own pod's namespace: Kubernetes' secretKeyRef has no namespace, and the renderer never writes one"

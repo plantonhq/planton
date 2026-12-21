@@ -131,9 +131,11 @@ message KubernetesCronJobSpec {
 }
 
 /**
- * **KubernetesCronJobJobTemplate** is the Job stamped out at each scheduled run.
- * It mirrors KubernetesJobSpec's batch controls, minus `suspend` — suspension
- * lives at the CronJob level, where it pauses the schedule itself.
+ * **KubernetesCronJobJobTemplate** is the Job stamped out at each scheduled run:
+ * KubernetesJobSpec's batch controls at Kubernetes' own JobSpec keys, plus the
+ * labels and annotations each run's Job carries. Its `suspend` creates each
+ * run's Job suspended (for a queue controller such as Kueue to admit);
+ * the CronJob's own `suspend` pauses the schedule itself.
  */
 message KubernetesCronJobJobTemplate {
   // Secrets reach the pod one way for the whole workload (pod.secret_delivery):
@@ -281,6 +283,56 @@ message KubernetesCronJobJobTemplate {
    * successful pods).
    */
   KubernetesCronJobSuccessPolicy success_policy = 13;
+
+  /**
+   * The controller that manages this Job. Kubernetes' Job controller
+   * reconciles a Job with no value or the reserved
+   * "kubernetes.io/job-controller", and skips any other value, so a
+   * multi-cluster dispatcher (Kueue's MultiKueue, for example) can own the
+   * Job. A domain-prefixed path ("acme.io/foo"), at most 63 characters.
+   * Immutable.
+   */
+  optional string managed_by = 14 [(buf.validate.field).string.max_len = 63];
+
+  /**
+   * When to create replacement pods: "TerminatingOrFailed" recreates a pod as
+   * soon as it is terminating or failed; "Failed" waits until it has fully
+   * terminated. With `pod_failure_policy` set, only "Failed" is allowed.
+   * Kubernetes' default depends on that: "Failed" with a pod failure policy,
+   * "TerminatingOrFailed" without one.
+   */
+  optional string pod_replacement_policy = 15 [(buf.validate.field).string = {
+    in: ["TerminatingOrFailed", "Failed"]
+  }];
+
+  /**
+   * Workload-aware scheduling for the Job's pods (alpha; the WorkloadWithJob
+   * feature gate). Omit for standard pod-by-pod scheduling.
+   */
+  KubernetesCronJobSchedulingConfiguration scheduling = 16;
+
+  /**
+   * When true, each run's Job is created suspended: the Job controller creates
+   * no pods until something sets it false (a queue controller such as Kueue
+   * admitting it). Suspending a running Job deletes its active pods and resets
+   * its start time, and with it the active_deadline_seconds timer. Not the
+   * CronJob's own `suspend`, which stops new runs from being scheduled at all.
+   */
+  bool suspend = 17;
+
+  /**
+   * Extra labels stamped on each run's Job, merged under the workload's own
+   * labels (a key in both keeps the workload's value). Where a label every Job
+   * must carry goes, such as a Kueue queue name
+   * (`kueue.x-k8s.io/queue-name`). Labels for the pods go in `pod.labels`.
+   */
+  map<string, string> labels = 18;
+
+  /**
+   * Extra annotations stamped on each run's Job. Annotations for the pods go
+   * in `pod.annotations`.
+   */
+  map<string, string> annotations = 19;
 }
 
 /**
@@ -469,4 +521,120 @@ message KubernetesCronJobSuccessPolicyRule {
     message: "Each success rule must set at least one of succeeded_indexes or succeeded_count"
     expression: "this.succeeded_indexes != '' || has(this.succeeded_count)"
   };
+}
+
+/**
+ * **KubernetesCronJobSchedulingConfiguration** is the Job's workload-aware scheduling: the
+ * scheduling policy (pod by pod, or gang), topology constraints, how its pods
+ * may be disrupted, and resource claims its pods share. Faithful to upstream
+ * batch/v1 JobSchedulingConfiguration. Alpha: requires the WorkloadWithJob
+ * feature gate on the cluster; a cluster without it drops this field.
+ * Immutable after creation, except `schedulingPolicy.gang.minCount`.
+ */
+message KubernetesCronJobSchedulingConfiguration {
+  // How the Job's pods may be disrupted: all together, or one at a time.
+  // Immutable after creation.
+  KubernetesCronJobPodGroupDisruptionMode disruption_mode = 1;
+
+  // Resource claims the Job's pods share (at most 4). A pod consumes a shared
+  // claim by declaring, in its own `resourceClaims`, a claim with the same
+  // name that refers to the same ResourceClaim or ResourceClaimTemplate.
+  // Immutable after creation.
+  repeated KubernetesCronJobPodGroupResourceClaim resource_claims = 2 [(buf.validate.field).repeated.max_items = 4];
+
+  // Scheduling constraints (such as topology) for the Job's pods. Immutable
+  // after creation.
+  KubernetesCronJobPodGroupSchedulingConstraints scheduling_constraints = 3;
+
+  // The scheduling policy: exactly one of `basic` or `gang`. Immutable after
+  // creation, except `gang.minCount`.
+  KubernetesCronJobPodGroupSchedulingPolicy scheduling_policy = 4;
+}
+
+// KubernetesCronJobPodGroupDisruptionMode is how a group's pods can be disrupted: set
+// exactly one mode. Faithful to upstream scheduling/v1alpha3
+// WorkloadPodGroupDisruptionMode.
+message KubernetesCronJobPodGroupDisruptionMode {
+  option (buf.validate.message).cel = {
+    id: "disruption_mode.exactly_one"
+    message: "set exactly one disruption mode: all or single"
+    expression: "has(this.all) != has(this.single)"
+  };
+
+  // All of the group's pods are disrupted together.
+  KubernetesCronJobPodGroupAllDisruptionMode all = 1;
+
+  // Each pod may be disrupted independently.
+  KubernetesCronJobPodGroupSingleDisruptionMode single = 2;
+}
+
+// KubernetesCronJobPodGroupAllDisruptionMode selects disrupting a group's pods together;
+// it carries no settings.
+message KubernetesCronJobPodGroupAllDisruptionMode {}
+
+// KubernetesCronJobPodGroupSingleDisruptionMode selects disrupting a group's pods
+// independently; it carries no settings.
+message KubernetesCronJobPodGroupSingleDisruptionMode {}
+
+// KubernetesCronJobPodGroupResourceClaim references a dynamic resource claim shared across
+// the group's pods. Faithful to upstream scheduling/v1alpha3
+// WorkloadPodGroupResourceClaim.
+message KubernetesCronJobPodGroupResourceClaim {
+  // Uniquely identifies this claim inside the group. A DNS label.
+  string name = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.pattern = "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+  ];
+
+  // The name of a ResourceClaim in the same namespace.
+  string resource_claim_name = 2;
+
+  // The name of a ResourceClaimTemplate in the same namespace.
+  string resource_claim_template_name = 3;
+}
+
+// KubernetesCronJobPodGroupSchedulingConstraints are leaf-level scheduling constraints,
+// such as topology. Faithful to upstream scheduling/v1alpha3
+// WorkloadPodGroupSchedulingConstraints.
+message KubernetesCronJobPodGroupSchedulingConstraints {
+  // Topological placements for all of the group's pods. Unset requests none.
+  repeated KubernetesCronJobTopologyConstraint topology = 1;
+}
+
+// KubernetesCronJobTopologyConstraint colocates a group's pods in one topology domain.
+// Faithful to upstream scheduling/v1alpha3 TopologyConstraint.
+message KubernetesCronJobTopologyConstraint {
+  // The node label naming the topology domain; every pod of the group lands
+  // in the same domain instance (e.g. "topology.kubernetes.io/rack").
+  string key = 1 [(buf.validate.field).required = true];
+}
+
+// KubernetesCronJobPodGroupSchedulingPolicy is the scheduling policy for a group of pods:
+// set exactly one. Faithful to upstream scheduling/v1alpha3
+// WorkloadPodGroupSchedulingPolicy.
+message KubernetesCronJobPodGroupSchedulingPolicy {
+  option (buf.validate.message).cel = {
+    id: "scheduling_policy.exactly_one"
+    message: "set exactly one scheduling policy: basic or gang"
+    expression: "has(this.basic) != has(this.gang)"
+  };
+
+  // Standard pod-by-pod scheduling.
+  KubernetesCronJobPodGroupBasicSchedulingPolicy basic = 1;
+
+  // All-or-nothing scheduling.
+  KubernetesCronJobPodGroupGangSchedulingPolicy gang = 2;
+}
+
+// KubernetesCronJobPodGroupBasicSchedulingPolicy selects standard pod-by-pod scheduling;
+// it carries no settings.
+message KubernetesCronJobPodGroupBasicSchedulingPolicy {}
+
+// KubernetesCronJobPodGroupGangSchedulingPolicy is all-or-nothing scheduling. Faithful to
+// upstream scheduling/v1alpha3 WorkloadPodGroupGangSchedulingPolicy.
+message KubernetesCronJobPodGroupGangSchedulingPolicy {
+  // The minimum number of pods that must be scheduled together for the
+  // scheduler to admit the group. Unset, the Job controller uses the Job's
+  // parallelism.
+  optional int32 min_count = 1 [(buf.validate.field).int32.gt = 0];
 }

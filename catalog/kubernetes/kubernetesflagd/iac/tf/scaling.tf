@@ -39,7 +39,7 @@ resource "kubernetes_horizontal_pod_autoscaler_v2" "flagd" {
       }
     }
   }
-  depends_on = [kubernetes_deployment_v1.flagd]
+  depends_on = [kubectl_manifest.this]
 }
 
 resource "kubernetes_pod_disruption_budget_v1" "flagd" {
@@ -56,5 +56,5 @@ resource "kubernetes_pod_disruption_budget_v1" "flagd" {
       match_labels = local.selector_labels
     }
   }
-  depends_on = [kubernetes_deployment_v1.flagd]
+  depends_on = [kubectl_manifest.this]
 }

@@ -31,7 +31,7 @@ spec:
       ports:
         - name: metrics
           container_port: 9100
-          network_protocol: TCP
+          protocol: TCP
           host_port: 9100
       env:
         variables:
@@ -137,24 +137,25 @@ spec:
       team: hack
     annotations:
       example.org/owner: hack
-    scheduling:
-      node_selector:
-        kubernetes.io/os: linux
-      tolerations:
-        - key: node-role.kubernetes.io/control-plane
-          operator: Exists
-          effect: NoSchedule
-        - key: dedicated
-          operator: Equal
-          value: hack
-          effect: NoExecute
-          toleration_seconds: 300
-      node_affinity:
-        required:
-          - match_expressions:
-              - key: kubernetes.io/arch
-                operator: In
-                values: ["arm64", "amd64"]
+    nodeSelector:
+      kubernetes.io/os: linux
+    tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule
+      - key: dedicated
+        operator: Equal
+        value: hack
+        effect: NoExecute
+        tolerationSeconds: 300
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+                - key: kubernetes.io/arch
+                  operator: In
+                  values: ["arm64", "amd64"]
     security_context:
       run_as_user: 0
       fs_group: 0
@@ -172,8 +173,6 @@ spec:
         hostnames: ["legacy.internal.example"]
     host_network: true
     host_pid: true
-    priority_class_name: ""
-    runtime_class_name: ""
   update_strategy:
     type: RollingUpdate
     max_unavailable: "1"

@@ -4,22 +4,12 @@ metadata:
   name: kubernetesdaemonset
 spec:
   # A DaemonSet creates no Service, HPA, or PDB — the importable surface is
-  # the DaemonSet itself, the optional namespace, and the env Secret. The
-  # Secret carries a fixed suffix ("-env-secrets") that the schema cannot
-  # derive mechanically, so it falls back to guided entry.
+  # the DaemonSet itself, the optional namespace, the satellite Secrets and the
+  # ExternalSecret, whose fixed suffixes ("-env-secrets", "-image-pull",
+  # "-env-external") derive through from_metadata_name_suffix. Two
+  # kubectl_manifest resources share the composed-ID placeholders, so each
+  # declaration is scoped with tofu_resource_name.
   values:
-    - name: daemon_set_name
-      derivations:
-        - from_output: daemon_set_name
-        - from_metadata_name: true
-      where_to_find: >-
-        `kubectl get daemonsets -A` (NAME column).
-    - name: daemon_set_namespace
-      derivations:
-        - from_output: namespace
-        - from_spec_field: namespace.value
-      where_to_find: >-
-        `kubectl get daemonsets -A` (NAMESPACE column).
     - name: namespace_name
       derivations:
         - from_output: namespace
@@ -27,37 +17,72 @@ spec:
       where_to_find: >-
         Only imported when create_namespace is true; the workload's namespace.
     - name: secret_name
+      tofu_resource_name: env_secrets
+      derivations:
+        - from_metadata_name_suffix: "-env-secrets"
       where_to_find: >-
-        `kubectl get secrets -n <namespace>` — named
-        "<metadata.name>-env-secrets"; only present when the spec carries
-        literal secret env values.
+        `kubectl get secrets -n <namespace>`: "<metadata.name>-env-secrets",
+        present only when the spec carries literal secret env values.
+    - name: secret_name
+      tofu_resource_name: image_pull
+      derivations:
+        - from_metadata_name_suffix: "-image-pull"
+      where_to_find: >-
+        `kubectl get secrets -n <namespace>`: "<metadata.name>-image-pull",
+        present only when the pod declares registry logins on
+        pod.image_registries.
     - name: secret_namespace
       derivations:
         - from_output: namespace
         - from_spec_field: namespace.value
       where_to_find: >-
         Same namespace as the workload.
+    # The workload (kubectl_manifest.this): the DaemonSet exactly as Go rendered
+    # it, imported by the provider's composed ID
+    # apps/v1//DaemonSet//<name>//<namespace>.
+    - name: api_version
+      tofu_resource_name: this
+      derivations:
+        - literal: apps/v1
+      where_to_find: Always "apps/v1", the DaemonSet's group/version.
+    - name: kind
+      tofu_resource_name: this
+      derivations:
+        - literal: DaemonSet
+      where_to_find: Always "DaemonSet".
+    - name: name
+      tofu_resource_name: this
+      derivations:
+        - from_output: daemon_set_name
+        - from_metadata_name: true
+      where_to_find: >-
+        `kubectl get daemonsets -A` (NAME column): the resource's own name.
     # The env ExternalSecret (kubectl_manifest), declared only when the
     # workload's secrets reach the pod through external-secrets
     # (pod.secret_delivery.external_secret): <name>-env-external, beside the
     # workload. The Secret it fills is the operator's, never this module's.
     - name: api_version
+      tofu_resource_name: env_external_secret
       derivations:
         - literal: external-secrets.io/v1
       where_to_find: Always "external-secrets.io/v1", the group/version of the ExternalSecret.
     - name: kind
+      tofu_resource_name: env_external_secret
       derivations:
         - literal: ExternalSecret
       where_to_find: Always "ExternalSecret".
     - name: name
+      tofu_resource_name: env_external_secret
       derivations:
         - from_metadata_name_suffix: "-env-external"
       where_to_find: >-
         `kubectl get externalsecrets -A` (NAME column): the workload's name
         followed by -env-external.
+    # Shared by both kubectl_manifest resources (the workload and the
+    # ExternalSecret): both live in the workload's namespace.
     - name: namespace
       derivations:
         - from_output: namespace
         - from_spec_field: namespace.value
       where_to_find: >-
-        The workload's own namespace, where the ExternalSecret lives.
+        The workload's own namespace: `kubectl get daemonsets -A` (NAMESPACE column).

@@ -26,6 +26,41 @@ func validContainer() *kubernetes.WorkloadContainer {
 	}
 }
 
+// requiredNodeAffinity is a pod that runs only on nodes matching one node
+// selector term, in Kubernetes' own shape.
+func requiredNodeAffinity(reqs ...*kubernetes.KubernetesCoreV1ApiNodeSelectorRequirement) *kubernetes.WorkloadPod {
+	return &kubernetes.WorkloadPod{Affinity: &kubernetes.KubernetesCoreV1ApiAffinity{
+		NodeAffinity: &kubernetes.KubernetesCoreV1ApiNodeAffinity{
+			RequiredDuringSchedulingIgnoredDuringExecution: &kubernetes.KubernetesCoreV1ApiNodeSelector{
+				NodeSelectorTerms: []*kubernetes.KubernetesCoreV1ApiNodeSelectorTerm{{MatchExpressions: reqs}},
+			},
+		},
+	}}
+}
+
+// preferredNodeAffinity is a pod that prefers nodes matching one weighted
+// node selector term, in Kubernetes' own shape.
+func preferredNodeAffinity(weight *int32, reqs ...*kubernetes.KubernetesCoreV1ApiNodeSelectorRequirement) *kubernetes.WorkloadPod {
+	return &kubernetes.WorkloadPod{Affinity: &kubernetes.KubernetesCoreV1ApiAffinity{
+		NodeAffinity: &kubernetes.KubernetesCoreV1ApiNodeAffinity{
+			PreferredDuringSchedulingIgnoredDuringExecution: []*kubernetes.KubernetesCoreV1ApiPreferredSchedulingTerm{{
+				Weight:     weight,
+				Preference: &kubernetes.KubernetesCoreV1ApiNodeSelectorTerm{MatchExpressions: reqs},
+			}},
+		},
+	}}
+}
+
+// nativeSidecar is an init container with restartPolicy Always: Kubernetes
+// starts it before the agent container and keeps it running beside it.
+func nativeSidecar() *kubernetes.WorkloadContainer {
+	return &kubernetes.WorkloadContainer{
+		Name:          "log-forwarder",
+		Image:         &kubernetes.WorkloadContainerImage{Repo: "ghcr.io/acme/forwarder", Tag: "1.0.0"},
+		RestartPolicy: proto.String("Always"),
+	}
+}
+
 func validSpec() *KubernetesDaemonSetSpec {
 	return &KubernetesDaemonSetSpec{
 		Namespace: literal("kube-system"),
@@ -52,12 +87,18 @@ var _ = ginkgo.Describe("KubernetesDaemonSetSpec validations", func() {
 		ginkgo.It("accepts a full-featured node agent with host access, sidecars, and scheduling", func() {
 			app := validContainer()
 			app.Name = "agent"
-			app.ImagePullPolicy = "IfNotPresent"
+			app.ImagePullPolicy = proto.String("IfNotPresent")
 			app.Ports = []*kubernetes.WorkloadContainerPort{
 				{Name: "metrics", ContainerPort: 9100, HostPort: 9100},
 			}
-			app.SecurityContext = &kubernetes.WorkloadContainerSecurityContext{
-				Privileged: true,
+			app.SecurityContext = &kubernetes.KubernetesCoreV1ApiSecurityContext{
+				Privileged: proto.Bool(true),
+			}
+			app.ReadinessProbe = &kubernetes.KubernetesCoreV1ApiProbe{
+				HttpGet: &kubernetes.KubernetesCoreV1ApiHTTPGetAction{Path: "/healthz", Port: "metrics"},
+			}
+			app.Resources = &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+				Requests: map[string]string{"cpu": "50m", "memory": "64Mi"},
 			}
 			spec := &KubernetesDaemonSetSpec{
 				Namespace:       literal("monitoring"),
@@ -78,22 +119,23 @@ var _ = ginkgo.Describe("KubernetesDaemonSetSpec validations", func() {
 					ServiceAccount: literal("node-agent-identity"),
 					HostNetwork:    true,
 					HostPid:        true,
-					DnsPolicy:      "ClusterFirstWithHostNet",
-					Scheduling: &kubernetes.WorkloadScheduling{
-						Tolerations: []*kubernetes.WorkloadToleration{
-							{Key: "node-role.kubernetes.io/control-plane", Operator: "Exists", Effect: "NoSchedule"},
-						},
-						NodeAffinity: &kubernetes.WorkloadNodeAffinity{
-							Required: []*kubernetes.WorkloadNodeSelectorTerm{
-								{
-									MatchExpressions: []*kubernetes.WorkloadNodeSelectorRequirement{
+					DnsPolicy:      proto.String("ClusterFirstWithHostNet"),
+					Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{
+						{Key: "node-role.kubernetes.io/control-plane", Operator: proto.String("Exists"), Effect: proto.String("NoSchedule")},
+					},
+					Affinity: &kubernetes.KubernetesCoreV1ApiAffinity{
+						NodeAffinity: &kubernetes.KubernetesCoreV1ApiNodeAffinity{
+							RequiredDuringSchedulingIgnoredDuringExecution: &kubernetes.KubernetesCoreV1ApiNodeSelector{
+								NodeSelectorTerms: []*kubernetes.KubernetesCoreV1ApiNodeSelectorTerm{{
+									MatchExpressions: []*kubernetes.KubernetesCoreV1ApiNodeSelectorRequirement{
 										{Key: "kubernetes.io/os", Operator: "In", Values: []string{"linux"}},
 									},
-								},
+								}},
 							},
 						},
 					},
-					PriorityClassName: "system-node-critical",
+					InitContainers:    []*kubernetes.WorkloadContainer{nativeSidecar()},
+					PriorityClassName: literal("system-node-critical"),
 				},
 				UpdateStrategy: &KubernetesDaemonSetUpdateStrategy{
 					Type:           "RollingUpdate",
@@ -126,49 +168,28 @@ var _ = ginkgo.Describe("KubernetesDaemonSetSpec validations", func() {
 
 		ginkgo.It("accepts a node affinity requirement using Exists with no values", func() {
 			spec := validSpec()
-			spec.Pod = &kubernetes.WorkloadPod{
-				Scheduling: &kubernetes.WorkloadScheduling{
-					NodeAffinity: &kubernetes.WorkloadNodeAffinity{
-						Required: []*kubernetes.WorkloadNodeSelectorTerm{
-							{
-								MatchExpressions: []*kubernetes.WorkloadNodeSelectorRequirement{
-									{Key: "node.kubernetes.io/gpu", Operator: "Exists"},
-								},
-							},
-						},
-					},
-				},
-			}
+			spec.Pod = requiredNodeAffinity(&kubernetes.KubernetesCoreV1ApiNodeSelectorRequirement{Key: "node.kubernetes.io/gpu", Operator: "Exists"})
 			err := protovalidate.Validate(spec)
 			gomega.Expect(err).To(gomega.BeNil())
 		})
 
 		ginkgo.It("accepts a Gt node affinity requirement with exactly one value", func() {
 			spec := validSpec()
-			spec.Pod = &kubernetes.WorkloadPod{
-				Scheduling: &kubernetes.WorkloadScheduling{
-					NodeAffinity: &kubernetes.WorkloadNodeAffinity{
-						Preferred: []*kubernetes.WorkloadPreferredNodeSelectorTerm{
-							{
-								Weight: 50,
-								Term: &kubernetes.WorkloadNodeSelectorTerm{
-									MatchExpressions: []*kubernetes.WorkloadNodeSelectorRequirement{
-										{Key: "acme.io/cpu-count", Operator: "Gt", Values: []string{"8"}},
-									},
-								},
-							},
-						},
-					},
-				},
-			}
+			spec.Pod = preferredNodeAffinity(proto.Int32(50), &kubernetes.KubernetesCoreV1ApiNodeSelectorRequirement{Key: "acme.io/cpu-count", Operator: "Gt", Values: []string{"8"}})
 			err := protovalidate.Validate(spec)
 			gomega.Expect(err).To(gomega.BeNil())
+		})
+
+		ginkgo.It("accepts an init container with restartPolicy Always (a native sidecar)", func() {
+			spec := validSpec()
+			spec.Pod = &kubernetes.WorkloadPod{InitContainers: []*kubernetes.WorkloadContainer{nativeSidecar()}}
+			gomega.Expect(protovalidate.Validate(spec)).To(gomega.Succeed())
 		})
 
 		ginkgo.It("accepts a host alias with a valid IP and hostnames", func() {
 			spec := validSpec()
 			spec.Pod = &kubernetes.WorkloadPod{
-				HostAliases: []*kubernetes.WorkloadHostAlias{
+				HostAliases: []*kubernetes.KubernetesCoreV1ApiHostAlias{
 					{Ip: "10.0.0.5", Hostnames: []string{"registry.internal"}},
 				},
 			}
@@ -252,7 +273,7 @@ var _ = ginkgo.Describe("KubernetesDaemonSetSpec validations", func() {
 
 		ginkgo.It("rejects an unknown image pull policy", func() {
 			spec := validSpec()
-			spec.Container.App.ImagePullPolicy = "Sometimes"
+			spec.Container.App.ImagePullPolicy = proto.String("Sometimes")
 			err := protovalidate.Validate(spec)
 			gomega.Expect(err).ToNot(gomega.BeNil())
 		})
@@ -277,118 +298,44 @@ var _ = ginkgo.Describe("KubernetesDaemonSetSpec validations", func() {
 
 		ginkgo.It("rejects an In node affinity requirement with no values", func() {
 			spec := validSpec()
-			spec.Pod = &kubernetes.WorkloadPod{
-				Scheduling: &kubernetes.WorkloadScheduling{
-					NodeAffinity: &kubernetes.WorkloadNodeAffinity{
-						Required: []*kubernetes.WorkloadNodeSelectorTerm{
-							{
-								MatchExpressions: []*kubernetes.WorkloadNodeSelectorRequirement{
-									{Key: "kubernetes.io/os", Operator: "In"},
-								},
-							},
-						},
-					},
-				},
-			}
+			spec.Pod = requiredNodeAffinity(&kubernetes.KubernetesCoreV1ApiNodeSelectorRequirement{Key: "kubernetes.io/os", Operator: "In"})
 			err := protovalidate.Validate(spec)
 			gomega.Expect(err).ToNot(gomega.BeNil())
 		})
 
 		ginkgo.It("rejects an Exists node affinity requirement carrying values", func() {
 			spec := validSpec()
-			spec.Pod = &kubernetes.WorkloadPod{
-				Scheduling: &kubernetes.WorkloadScheduling{
-					NodeAffinity: &kubernetes.WorkloadNodeAffinity{
-						Required: []*kubernetes.WorkloadNodeSelectorTerm{
-							{
-								MatchExpressions: []*kubernetes.WorkloadNodeSelectorRequirement{
-									{Key: "node.kubernetes.io/gpu", Operator: "Exists", Values: []string{"true"}},
-								},
-							},
-						},
-					},
-				},
-			}
+			spec.Pod = requiredNodeAffinity(&kubernetes.KubernetesCoreV1ApiNodeSelectorRequirement{Key: "node.kubernetes.io/gpu", Operator: "Exists", Values: []string{"true"}})
 			err := protovalidate.Validate(spec)
 			gomega.Expect(err).ToNot(gomega.BeNil())
 		})
 
 		ginkgo.It("rejects a Gt node affinity requirement with two values", func() {
 			spec := validSpec()
-			spec.Pod = &kubernetes.WorkloadPod{
-				Scheduling: &kubernetes.WorkloadScheduling{
-					NodeAffinity: &kubernetes.WorkloadNodeAffinity{
-						Required: []*kubernetes.WorkloadNodeSelectorTerm{
-							{
-								MatchExpressions: []*kubernetes.WorkloadNodeSelectorRequirement{
-									{Key: "acme.io/cpu-count", Operator: "Gt", Values: []string{"4", "8"}},
-								},
-							},
-						},
-					},
-				},
-			}
+			spec.Pod = requiredNodeAffinity(&kubernetes.KubernetesCoreV1ApiNodeSelectorRequirement{Key: "acme.io/cpu-count", Operator: "Gt", Values: []string{"4", "8"}})
 			err := protovalidate.Validate(spec)
 			gomega.Expect(err).ToNot(gomega.BeNil())
 		})
 
 		ginkgo.It("rejects an unknown node affinity operator", func() {
 			spec := validSpec()
-			spec.Pod = &kubernetes.WorkloadPod{
-				Scheduling: &kubernetes.WorkloadScheduling{
-					NodeAffinity: &kubernetes.WorkloadNodeAffinity{
-						Required: []*kubernetes.WorkloadNodeSelectorTerm{
-							{
-								MatchExpressions: []*kubernetes.WorkloadNodeSelectorRequirement{
-									{Key: "kubernetes.io/os", Operator: "Equals", Values: []string{"linux"}},
-								},
-							},
-						},
-					},
-				},
-			}
+			spec.Pod = requiredNodeAffinity(&kubernetes.KubernetesCoreV1ApiNodeSelectorRequirement{Key: "kubernetes.io/os", Operator: "Equals", Values: []string{"linux"}})
 			err := protovalidate.Validate(spec)
 			gomega.Expect(err).ToNot(gomega.BeNil())
 		})
 
-		ginkgo.It("rejects a preferred node affinity term with weight above 100", func() {
+		ginkgo.It("rejects a preferred node affinity term without a weight", func() {
 			spec := validSpec()
-			spec.Pod = &kubernetes.WorkloadPod{
-				Scheduling: &kubernetes.WorkloadScheduling{
-					NodeAffinity: &kubernetes.WorkloadNodeAffinity{
-						Preferred: []*kubernetes.WorkloadPreferredNodeSelectorTerm{
-							{
-								Weight: 101,
-								Term: &kubernetes.WorkloadNodeSelectorTerm{
-									MatchExpressions: []*kubernetes.WorkloadNodeSelectorRequirement{
-										{Key: "kubernetes.io/os", Operator: "Exists"},
-									},
-								},
-							},
-						},
-					},
-				},
-			}
+			spec.Pod = preferredNodeAffinity(nil, &kubernetes.KubernetesCoreV1ApiNodeSelectorRequirement{Key: "kubernetes.io/os", Operator: "Exists"})
 			err := protovalidate.Validate(spec)
 			gomega.Expect(err).ToNot(gomega.BeNil())
 		})
 
-		ginkgo.It("rejects a host alias with an invalid IP", func() {
+		ginkgo.It("rejects a host alias without an IP", func() {
 			spec := validSpec()
 			spec.Pod = &kubernetes.WorkloadPod{
-				HostAliases: []*kubernetes.WorkloadHostAlias{
-					{Ip: "not-an-ip", Hostnames: []string{"registry.internal"}},
-				},
-			}
-			err := protovalidate.Validate(spec)
-			gomega.Expect(err).ToNot(gomega.BeNil())
-		})
-
-		ginkgo.It("rejects a host alias without hostnames", func() {
-			spec := validSpec()
-			spec.Pod = &kubernetes.WorkloadPod{
-				HostAliases: []*kubernetes.WorkloadHostAlias{
-					{Ip: "10.0.0.5"},
+				HostAliases: []*kubernetes.KubernetesCoreV1ApiHostAlias{
+					{Hostnames: []string{"registry.internal"}},
 				},
 			}
 			err := protovalidate.Validate(spec)
@@ -397,7 +344,7 @@ var _ = ginkgo.Describe("KubernetesDaemonSetSpec validations", func() {
 
 		ginkgo.It("rejects an unknown DNS policy", func() {
 			spec := validSpec()
-			spec.Pod = &kubernetes.WorkloadPod{DnsPolicy: "NodeFirst"}
+			spec.Pod = &kubernetes.WorkloadPod{DnsPolicy: proto.String("NodeFirst")}
 			err := protovalidate.Validate(spec)
 			gomega.Expect(err).ToNot(gomega.BeNil())
 		})

@@ -355,10 +355,14 @@ locals {
   extra_volume_mounts = [
     for v in try(var.spec.extra_volumes, []) : {
       for mk, mv in {
-        name      = v.name
-        mountPath = v.mount_path
-        readOnly  = try(v.read_only, false) ? true : null
-        subPath   = try(v.sub_path, "") != "" ? v.sub_path : null
+        name              = v.name
+        mountPath         = v.mount_path
+        readOnly          = try(v.read_only, false) ? true : null
+        subPath           = try(v.sub_path, "") != "" ? v.sub_path : null
+        subPathExpr       = try(v.sub_path_expr, "") != "" ? v.sub_path_expr : null
+        mountPropagation  = try(v.mount_propagation, null)
+        recursiveReadOnly = try(v.recursive_read_only, null)
+        bindMountOptions  = length(try(v.bind_mount_options, [])) > 0 ? v.bind_mount_options : null
       } : mk => mv if mv != null
     }
   ]

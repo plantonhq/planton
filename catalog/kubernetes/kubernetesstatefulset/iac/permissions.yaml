@@ -29,13 +29,14 @@ spec:
           - statefulsets
         verbs:
           - get
+          - watch
           - create
           - update
           - patch
           - delete
         cluster_scoped: false
         provenance: derived
-        notes: Covers kubernetes_stateful_set_v1.this (Terraform) and statefulset.go (Pulumi) -- the apps/v1 StatefulSet itself, created unconditionally. The PVCs stamped from volume_claim_templates are created by the cluster's StatefulSet controller, never by the runner, so no persistentvolumeclaims verbs are needed.
+        notes: Covers kubectl_manifest.this (Terraform statefulset.tf) and statefulset.go (Pulumi) -- the apps/v1 StatefulSet itself, rendered in Go and created unconditionally. On OpenTofu, server-side apply sends the object as one patch (create included), so patch is the verb that writes it; get reads it back after every apply and on refresh; watch is wait_for_rollout, and the delete wait when a change to an immutable field (selector, serviceName, volumeClaimTemplates, podManagementPolicy, tracked by terraform_data.immutable) replaces the StatefulSet. kubectl_manifest.replicas (statefulset.tf), present only while spec.availability.replicas is set, patches spec.replicas on the same StatefulSet under the planton-replicas field manager; it is apply_only, so removing it sends nothing and deletes nothing. The PVCs stamped from volume_claim_templates are created by the cluster's StatefulSet controller, never by the runner, so no persistentvolumeclaims verbs are needed.
       - api_groups:
           - ""
         resources:
@@ -84,7 +85,7 @@ spec:
           - watch
         cluster_scoped: false
         provenance: derived
-        notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the StatefulSet in statefulset.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. The readiness wait on the StatefulSet in statefulset.go reads statefulsets at statefulset.go:195-196 before it starts its timeout. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.
+        notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits. OpenTofu never lists; its kubectl_manifest waits watch only the one statefulset by name, which the rule above grants. Destroying the StatefulSet in statefulset.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. The readiness wait on the StatefulSet in statefulset.go reads statefulsets at statefulset.go:195-196 before it starts its timeout. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.
       - api_groups:
           - policy
         resources:
@@ -135,4 +136,4 @@ spec:
         provenance: derived
         condition:
           spec_field_set: pod.secret_delivery.external_secret
-        notes: Covers kubectl_manifest.env_external_secret (Terraform) and the env ExternalSecret in the shared workloadpod helper (Pulumi) -- one namespaced ExternalSecret (external-secrets.io/v1) naming where each secret lives, rendered only when the workload's secrets reach the pod through external-secrets. The <workload>-env-external Secret it fills is written by the External Secrets Operator, never by the runner. list and watch serve the Pulumi provider's waits -- pulumi-kubernetes v4.33.0 watches a deleted object's kind until it is gone (provider/pkg/await/await.go:984-1006, condition/deleted.go:69-96), and without them a destroy hangs.
+        notes: Covers kubectl_manifest.env_external_secret (Terraform) and the env ExternalSecret in the shared workloadsecret helper (Pulumi) -- one namespaced ExternalSecret (external-secrets.io/v1) naming where each secret lives, rendered only when the workload's secrets reach the pod through external-secrets. The <workload>-env-external Secret it fills is written by the External Secrets Operator, never by the runner. list and watch serve the Pulumi provider's waits -- pulumi-kubernetes v4.33.0 watches a deleted object's kind until it is gone (provider/pkg/await/await.go:984-1006, condition/deleted.go:69-96), and without them a destroy hangs.

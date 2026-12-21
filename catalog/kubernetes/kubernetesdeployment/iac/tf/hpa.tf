@@ -51,5 +51,5 @@ resource "kubernetes_horizontal_pod_autoscaler_v2" "this" {
     }
   }
 
-  depends_on = [kubernetes_deployment_v1.this]
+  depends_on = [kubectl_manifest.this]
 }

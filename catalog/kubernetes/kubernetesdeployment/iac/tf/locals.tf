@@ -1,82 +1,47 @@
-# Computed values shared across the module's resources.
+# Computed values for the objects this module still builds itself: the
+# namespace, the env and image-pull Secrets, the env ExternalSecret, the
+# Service, the HPA and the PDB. The Deployment itself arrives whole in
+# var.workload_object (deployment.tf), rendered in Go.
 #
 # The load-bearing decisions here:
-#  - selector_labels are the IMMUTABLE pod-selection identity (metadata.name
-#    based) — the Deployment selector, the Service selector, and the PDB
-#    selector all use exactly this set. The version label is deliberately NOT
-#    part of it: selectors are immutable on apps/v1 Deployments while version
-#    changes on every pipeline run.
-#  - all_containers normalizes the app container (default name "app") and the
-#    sidecars into ONE uniform list, so deployment.tf renders every container
-#    through a single dynamic block — identical semantics for app and sidecars.
-#  - pod_volumes derives the pod-level volume list from the union of every
-#    container's mounts, de-duplicated by name (two containers sharing an
-#    EmptyDir declare the same mount name and source).
+#  - selector_labels and final_labels come from the rendered object, so
+#    nothing here re-derives a label the pods carry.
+#  - module_owns_size decides whether the module holds the replica count
+#    (deployment.tf, kubectl_manifest.replicas).
 
 locals {
-  resource_id = (
-    var.metadata.id != null && var.metadata.id != ""
-    ? var.metadata.id
-    : var.metadata.name
-  )
-
-  selector_labels = {
-    "app"           = var.metadata.name
-    "resource_name" = var.metadata.name
-  }
-
-  base_labels = merge(local.selector_labels, {
-    "resource"      = "true"
-    "resource_id"   = local.resource_id
-    "resource_kind" = "KubernetesDeployment"
-  })
-
-  org_label = (
-    var.metadata.org != null && var.metadata.org != ""
-  ) ? { "organization" = var.metadata.org } : {}
-
-  env_label = (
-    var.metadata.env != null && try(var.metadata.env, "") != ""
-  ) ? { "environment" = var.metadata.env } : {}
-
-  # The deployment track (deploy-target contract: pipelines set spec.version
-  # from the git branch). A plain label, never a selector key.
-  version_label = (
-    try(var.spec.version, "") != ""
-  ) ? { "version" = var.spec.version } : {}
-
-  final_labels = merge(local.base_labels, local.org_label, local.env_label, local.version_label)
+  # The labels are the renderer's (pkg/kubernetes/workload): the workload
+  # object carries them, so every object this module builds beside it reads
+  # the same set from there -- the Service and PDB selectors above all, which
+  # must select exactly the pods the workload runs.
+  selector_labels = var.workload_object.spec.selector.matchLabels
+  final_labels    = var.workload_object.metadata.labels
 
   namespace = var.spec.namespace
 
   # Satellite resource names, prefixed with metadata.name so multiple
-  # instances sharing a namespace never collide.
+  # instances sharing a namespace never collide. The rendered pod references
+  # them by these same names.
   # How secrets reach the pod (pod.secret_delivery): as the module's own
   # <workload>-env-secrets Secret, or through external-secrets, whose operator
-  # writes <workload>-env-external from the store. The containers reference
-  # whichever Secret this names, so the env wiring is the same in both modes.
+  # writes <workload>-env-external from the store.
   env_secret_external    = try(var.spec.pod.secret_delivery.external_secret, null) != null
   env_secret_name        = local.env_secret_external ? "${var.metadata.name}-env-external" : "${var.metadata.name}-env-secrets"
   image_pull_secret_name = "${var.metadata.name}-image-pull"
 
-  # ---------------------------------------------------------------------------
-  # Container normalization: app first (named "app" unless the spec names it),
-  # then sidecars in declared order. Kubernetes shows containers in declaration
-  # order and tooling conventionally treats the first as primary.
-  # ---------------------------------------------------------------------------
-  app_container = merge(var.spec.container.app, {
-    name = try(var.spec.container.app.name, "") != "" ? var.spec.container.app.name : "app"
-  })
-
-  all_containers = concat([local.app_container], try(var.spec.container.sidecars, []))
-
-  init_containers = try(var.spec.pod.init_containers, [])
+  # Every container whose env.secrets feed the env Secret: the app container,
+  # the sidecars and the init containers.
+  secret_env_containers = concat(
+    [var.spec.container.app],
+    try(var.spec.container.sidecars, []),
+    try(var.spec.pod.init_containers, [])
+  )
 
   # Literal secret env values across ALL containers (app, sidecars, init),
   # materialized into one workload-scoped Secret. secretRef entries are wired
   # directly as env references and never pass through this map.
   env_secret_data = local.env_secret_external ? {} : merge([
-    for c in concat(local.all_containers, local.init_containers) : {
+    for c in local.secret_env_containers : {
       for s in try(c.env.secrets, []) : s.name => s.value
       if try(s.value, "") != "" && try(s.secret_ref, null) == null
     }
@@ -85,7 +50,7 @@ locals {
   # Through external-secrets the module writes no value: each secret names where
   # it lives in the store (remote_ref), and the operator reads it from there.
   env_secret_remote = local.env_secret_external ? merge([
-    for c in concat(local.all_containers, local.init_containers) : {
+    for c in local.secret_env_containers : {
       for s in try(c.env.secrets, []) : s.name => s.remote_ref
       if try(s.remote_ref, null) != null
     }
@@ -95,7 +60,7 @@ locals {
   # Planton resolves to where it lives, or a literal that would land in the
   # ExternalSecret in plain text. Refused by the env_secret_delivery check.
   env_secret_values_in_external = local.env_secret_external ? flatten([
-    for c in concat(local.all_containers, local.init_containers) : [
+    for c in local.secret_env_containers : [
       for s in try(c.env.secrets, []) : s.name
       if try(s.value, "") != ""
     ]
@@ -106,33 +71,6 @@ locals {
     ? { name = var.spec.pod.secret_delivery.external_secret.store.cluster_secret_store.name, kind = "ClusterSecretStore" }
     : { name = var.spec.pod.secret_delivery.external_secret.store.secret_store.name }
   ) : null
-
-  # Pod-level volumes: union of every container's mounts, first declaration of
-  # a name wins. A mount with NO source references a volume defined elsewhere
-  # (not applicable on Deployments, but the shape is shared across workload
-  # kinds) and contributes no pod volume.
-  volume_mounts_flat = flatten([
-    for c in concat(local.all_containers, local.init_containers) : try(c.volume_mounts, [])
-  ])
-
-  pod_volumes = {
-    for vm in local.volume_mounts_flat : vm.name => vm...
-    if(
-      try(vm.config_map, null) != null || try(vm.secret, null) != null || try(vm.host_path, null) != null ||
-      try(vm.empty_dir, null) != null || try(vm.pvc, null) != null || try(vm.service_account_token, null) != null ||
-      try(vm.cluster_trust_bundle, null) != null || try(vm.pod_certificate, null) != null
-    )
-  }
-
-  # PARITY-EXCEPTION: the hashicorp/kubernetes provider models neither the
-  # clusterTrustBundle nor the podCertificate projection, so this engine cannot
-  # write either; the workload resource's precondition refuses them by name.
-  # The Pulumi engine writes both (pkg/iac/pulumi/pulumimodule/provider/
-  # kubernetes/workloadpod).
-  unsupported_projected_mounts = distinct([
-    for vm in local.volume_mounts_flat : vm.name
-    if try(vm.cluster_trust_bundle, null) != null || try(vm.pod_certificate, null) != null
-  ])
 
   # Registry logins the workload declares on pod.image_registries, rendered as the
   # .dockerconfigjson document of the module-owned image-pull Secret: one `auths`
@@ -158,18 +96,6 @@ locals {
 
   create_image_pull_secret = length(local.image_registries) > 0
 
-  # Pod-level image pull secrets: Secrets declared beside the workload and named in
-  # pod.image_pull_secrets, plus the module-owned Secret when the pod declares
-  # registries. ServiceAccount-attached pull secrets need no entry here.
-  image_pull_secret_names = concat(
-    try(var.spec.pod.image_pull_secrets, []),
-    local.create_image_pull_secret ? [local.image_pull_secret_name] : []
-  )
-
-  # Pod template labels: controller labels win over user pod labels so a user
-  # label can never break pod selection.
-  pod_template_labels = merge(try(var.spec.pod.labels, {}), local.final_labels)
-
   # ---------------------------------------------------------------------------
   # Service wiring. The Service is only created when the app container exposes
   # ports; service_port defaults to container_port so the common "expose as-is"
@@ -180,7 +106,7 @@ locals {
   service_ports = [
     for p in local.app_ports : {
       name         = p.name
-      protocol     = try(p.network_protocol, "") != "" ? p.network_protocol : "TCP"
+      protocol     = try(p.protocol, "") != "" && try(p.protocol, null) != null ? p.protocol : "TCP"
       port         = try(p.service_port, 0) > 0 ? p.service_port : p.container_port
       target_port  = p.container_port
       app_protocol = try(p.app_protocol, "") != "" ? p.app_protocol : null
@@ -198,20 +124,16 @@ locals {
   # exact syntax kubectl -l and NetworkPolicy tooling accept.
   selector_labels_string = join(",", [for k in sort(keys(local.selector_labels)) : "${k}=${local.selector_labels[k]}"])
 
-  # Availability with Kubernetes-consistent fallbacks. `replicas` is also the
-  # inline HPA's floor (hpa.tf), 1 when unset.
+  # `replicas` is the inline HPA's floor (hpa.tf), 1 when unset.
   replicas = try(var.spec.availability.replicas, null) != null ? var.spec.availability.replicas : 1
-
-  # The Deployment is held to `replicas` only while the module owns the size.
-  # With the inline HPA on, the HPA owns the live count; with `replicas` unset,
-  # Kubernetes or an external autoscaler does. Then the Deployment's replicas is
-  # null, which keeps the live count (replicas is optional and computed on
-  # kubernetes_deployment_v1), so an apply never moves it. Pulumi twin: the
-  # workloadreplicas package.
-  deployment_replicas = (local.hpa_enabled || try(var.spec.availability.replicas, null) == null) ? null : var.spec.availability.replicas
-
-  strategy_type = try(var.spec.availability.strategy.type, "") != "" ? var.spec.availability.strategy.type : "RollingUpdate"
 
   hpa_enabled = try(var.spec.availability.horizontal_pod_autoscaling.enabled, false)
   pdb_enabled = try(var.spec.availability.pod_disruption_budget.enabled, false)
+
+  # The live replica count has exactly one owner. The module owns it only when
+  # the spec declares replicas and the inline HPA is off. With the HPA on, the
+  # HPA owns it (created at Kubernetes' default and raised to the HPA's floor);
+  # with replicas unset, Kubernetes or an external autoscaler does. Pulumi twin:
+  # the workloadreplicas package.
+  module_owns_size = !local.hpa_enabled && try(var.spec.availability.replicas, null) != null
 }

@@ -4,6 +4,7 @@ import (
 	"reflect"
 	"testing"
 
+	awsefsaccesspointv1alpha1 "github.com/plantonhq/planton/catalog/aws/awsefsaccesspoint/v1alpha1"
 	"github.com/plantonhq/planton/catalog/kubernetes"
 	kubernetesgkecomputeclassv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesgkecomputeclass/v1alpha1"
 	stripecouponv1alpha1 "github.com/plantonhq/planton/catalog/stripe/stripecoupon/v1alpha1"
@@ -30,7 +31,7 @@ func TestProject_Int64_SingularBecomesANumberForAKubernetesObject(t *testing.T) 
 }
 
 func TestProject_Int64_RepeatedElementsBecomeNumbers(t *testing.T) {
-	data, err := Project(&kubernetes.WorkloadPodSecurityContext{SupplementalGroups: []int64{1000, 2000}}, JSONKeys)
+	data, err := Project(&kubernetes.KubernetesCoreV1ApiPodSecurityContext{SupplementalGroups: []int64{1000, 2000}}, JSONKeys)
 	if err != nil {
 		t.Fatalf("Project: %v", err)
 	}
@@ -62,12 +63,12 @@ func TestProject_Int64_BeyondFiftyThreeBitsStaysExact(t *testing.T) {
 }
 
 func TestProject_Int64_SnakeCaseKeysKeepProtojsonStrings(t *testing.T) {
-	data, err := Project(&kubernetes.WorkloadPodSecurityContext{SupplementalGroups: []int64{1000}}, SnakeCaseKeys)
+	data, err := Project(&awsefsaccesspointv1alpha1.AwsEfsAccessPointPosixUser{SecondaryGids: []int64{1000}}, SnakeCaseKeys)
 	if err != nil {
 		t.Fatalf("Project: %v", err)
 	}
 	want := []interface{}{"1000"}
-	if got := data["supplemental_groups"]; !reflect.DeepEqual(got, want) {
-		t.Errorf("supplemental_groups = %#v, want %#v", got, want)
+	if got := data["secondary_gids"]; !reflect.DeepEqual(got, want) {
+		t.Errorf("secondary_gids = %#v, want %#v", got, want)
 	}
 }

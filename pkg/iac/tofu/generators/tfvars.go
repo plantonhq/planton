@@ -9,6 +9,7 @@ import (
 	"github.com/plantonhq/planton/pkg/catalogkindreflect"
 	"github.com/plantonhq/planton/pkg/fileutil"
 	"github.com/plantonhq/planton/pkg/iac/specprojection"
+	"github.com/plantonhq/planton/pkg/kubernetes/workload"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -20,6 +21,9 @@ import (
 //   - Manifest-projection kinds (CatalogKindMeta.kubernetes_manifest_projection
 //     set) -> ProtoToManifestTFVars: camelCase, pruned, fed verbatim to a
 //     kubernetes_manifest passthrough module.
+//   - Workload-object kinds (CatalogKindMeta.kubernetes_workload_object set)
+//     -> the snake_case variables plus the rendered object under
+//     WorkloadObjectVariable, which the module applies verbatim.
 //   - All other (provider-abstraction) kinds -> ProtoToTFVars: snake_case typed
 //     variables consumed by hand-written HCL.
 //
@@ -29,7 +33,31 @@ func RenderTFVars(msg proto.Message) (string, error) {
 	if isManifestProjectionMessage(msg) {
 		return ProtoToManifestTFVars(msg)
 	}
+	if workloadObjectOf(msg) != nil {
+		return protoToWorkloadTFVars(msg)
+	}
 	return ProtoToTFVars(msg)
+}
+
+// protoToWorkloadTFVars is the workload-object variant: the snake_case
+// variables every module reads, plus the object pkg/kubernetes/workload
+// renders from the manifest under WorkloadObjectVariable.
+func protoToWorkloadTFVars(msg proto.Message) (string, error) {
+	data, err := specprojection.Project(msg, specprojection.SnakeCaseKeys)
+	if err != nil {
+		return "", err
+	}
+	obj, err := workload.Render(msg)
+	if err != nil {
+		return "", errors.Wrap(err, "failed to render the workload object")
+	}
+	data[WorkloadObjectVariable] = obj.Manifest()
+
+	var buf bytes.Buffer
+	if err := WriteMapToHCL(&buf, data, 0); err != nil {
+		return "", errors.Wrap(err, "failed to convert map to hcl")
+	}
+	return buf.String(), nil
 }
 
 // isManifestProjectionMessage reports whether the manifest's kind is a thin

@@ -169,10 +169,18 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 	if len(spec.GetCommonLabels()) > 0 {
 		values["commonLabels"] = stringMap(spec.GetCommonLabels())
 	}
-	if psc := podSecurityContextBody(spec.GetPodSecurityContext()); len(psc) > 0 {
+	psc, err := projected(spec.GetPodSecurityContext())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render pod_security_context")
+	}
+	if psc != nil {
 		values["podSecurityContext"] = psc
 	}
-	if csc := containerSecurityContextBody(spec.GetContainerSecurityContext()); len(csc) > 0 {
+	csc, err := projected(spec.GetContainerSecurityContext())
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to render container_security_context")
+	}
+	if csc != nil {
 		values["securityContext"] = csc
 	}
 	if resources := resourcesBody(spec.GetResources()); resources != nil {
@@ -225,10 +233,18 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if len(s.GetNodeSelector()) > 0 {
 			values["nodeSelector"] = stringMap(s.GetNodeSelector())
 		}
-		if len(s.GetTolerations()) > 0 {
-			values["tolerations"] = tolerationsBody(s.GetTolerations())
+		tolerations, err := projectedList(s.GetTolerations())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render scheduling.tolerations")
 		}
-		if affinity := affinityBody(s.GetNodeAffinity(), s.GetPodAffinity(), s.GetPodAntiAffinity()); affinity != nil {
+		if tolerations != nil {
+			values["tolerations"] = tolerations
+		}
+		affinity, err := projected(s.GetAffinity())
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render scheduling.affinity")
+		}
+		if affinity != nil {
 			values["affinity"] = affinity
 		}
 	}

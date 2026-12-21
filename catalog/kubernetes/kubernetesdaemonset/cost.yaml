@@ -14,9 +14,15 @@ spec:
     - field_path: container.sidecars
       sku_meter: cluster CPU and memory reservations
       impact: Each declared sidecar runs alongside the agent on every matching node and adds its own requests and limits per node.
-    - field_path: pod.scheduling
+    - field_path: pod.node_selector
       sku_meter: cluster CPU and memory reservations
-      impact: node_selector and node_affinity narrow which nodes run the agent; tolerations widen the set onto tainted nodes (e.g. control-plane). The scheduling rules ARE the reservation multiplier.
+      impact: node_selector and affinity.nodeAffinity narrow which nodes run the agent; tolerations widen the set onto tainted nodes (e.g. control-plane). The scheduling rules ARE the reservation multiplier.
+    - field_path: pod.affinity
+      sku_meter: cluster CPU and memory reservations
+      impact: Required node affinity narrows which nodes run the agent, multiplying the per-node reservation by fewer nodes.
+    - field_path: pod.tolerations
+      sku_meter: cluster CPU and memory reservations
+      impact: Each tolerated taint widens the set onto nodes the agent would otherwise skip (e.g. control-plane), adding one more per-node reservation for each.
     - field_path: update_strategy.max_surge
       sku_meter: cluster CPU and memory reservations
       impact: Surging rolling updates run the old and new pod side by side on updating nodes -- per-node resource usage doubles for the duration of the rollout.

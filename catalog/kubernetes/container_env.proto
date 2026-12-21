@@ -3,6 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes;
 
 import "buf/validate/validate.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/kubernetes_secret.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
@@ -33,6 +34,11 @@ import "shared/options/options.proto";
  *   - name: CPU_LIMIT
  *     resourceFieldRef:
  *       resource: "limits.cpu"
+ *   - name: CACHE_DIR
+ *     fileKeyRef:
+ *       volumeName: config
+ *       path: app.env
+ *       key: CACHE_DIR
  * ```
  */
 message EnvVar {
@@ -64,6 +70,10 @@ message EnvVar {
 
     // Reference to container resource limits or requests (limits.cpu, requests.memory, etc.).
     ResourceFieldRef resource_field_ref = 6;
+
+    // `fileKeyRef` selects a key of the env file. Requires the EnvFiles feature
+    // gate to be enabled.
+    KubernetesCoreV1ApiFileKeySelector file_key_ref = 7;
   }
 }
 

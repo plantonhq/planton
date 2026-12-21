@@ -31,6 +31,7 @@ go_test(
     embed = [":specprojection"],
     deps = [
         "//catalog/_test/testcatalogkindkubernetes/v1alpha1",
+        "//catalog/aws/awsefsaccesspoint/v1alpha1",
         "//catalog/kubernetes",
         "//catalog/kubernetes/kubernetesagentsubstratesandboxconfig/v1alpha1",
         "//catalog/kubernetes/kubernetesgkecomputeclass/v1alpha1",

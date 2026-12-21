@@ -221,10 +221,11 @@ func buildSourcesAccounting(cloudProvider string, census []KindSource, specs map
 			if shared == nil || (!isValues && !isAPI) {
 				continue
 			}
-			block, sd, taken, gaps, err := shared.delegate(s.block, translated.Resources[s.key], spec, s.refs, isValues)
+			block, sd, taken, gaps, reached, err := shared.delegate(s.block, translated.Resources[s.key], spec, s.refs, isValues)
 			if err != nil {
 				return Accounting{}, errors.Wrapf(err, "%s: delegating %s", ks.Kind, s.key)
 			}
+			dropReached(translated.Resources[s.key], reached)
 			blocks[s.key] = block
 			dels = append(dels, sd...)
 			for j := range taken {

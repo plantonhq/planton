@@ -56,6 +56,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -251,8 +252,12 @@ func (s *sharedTypes) schema(name string) (*typeSchema, error) {
 type delegation struct {
 	// arg is the position in the source's own paths.
 	arg string
-	// spec is the JSON path of the spec field holding the shared type.
+	// spec is the JSON path of the spec field holding the shared type, and
+	// fanIn the other spec fields holding the same message that the kind's
+	// judgment maps onto the same position (a pod's app container and its
+	// sidecars, both one Kubernetes containers list).
 	spec     string
+	fanIn    []string
 	message  protoreflect.MessageDescriptor
 	upstream string
 	// leaves are the upstream settings at or under arg the type accounts
@@ -268,7 +273,23 @@ type delegation struct {
 // side. accountKind itself never changes. refs, when non-nil, restricts
 // delegation to positions whose upstream schema is the type's own (inside a
 // shared type); checkExamples holds a chart's spelled-out keys to the type.
-func (s *sharedTypes) delegate(block *Block, rm *ResourceManifest, spec KubernetesSpecCensus, refs map[string]string, checkExamples bool) (*Block, []delegation, map[string]bool, []string, error) {
+//
+// Two shapes of judgment reach a delegated position from more than one spec
+// field, and both are honored here:
+//
+//   - Fan-in: several spec fields holding the same message map onto one
+//     position (a pod's app container and its sidecars onto one containers
+//     list). One delegation counts the settings once and takes every such
+//     field's leaves.
+//   - Reach-in: a mapping whose arg lies inside a delegated position names a
+//     spec field that reaches some of the type's settings by another
+//     spelling (a volume mount's source, which the module renders as one of
+//     the pod's volumes). The settings stay the type's; the spec leaves the
+//     mapping derives for them are taken, a reach-in mapping that derives
+//     none is a finding, and reached names the mappings so the caller takes
+//     them out of the judgment accountKind walks (whose block no longer holds
+//     their args).
+func (s *sharedTypes) delegate(block *Block, rm *ResourceManifest, spec KubernetesSpecCensus, refs map[string]string, checkExamples bool) (*Block, []delegation, map[string]bool, []string, map[Mapping]bool, error) {
 	type sharedField struct {
 		md       protoreflect.MessageDescriptor
 		upstream string
@@ -280,7 +301,7 @@ func (s *sharedTypes) delegate(block *Block, rm *ResourceManifest, spec Kubernet
 		}
 	}
 	if len(fields) == 0 {
-		return block, nil, nil, nil, nil
+		return block, nil, nil, nil, nil, nil
 	}
 
 	args := block.ConfigurableArgs("")
@@ -322,39 +343,50 @@ func (s *sharedTypes) delegate(block *Block, rm *ResourceManifest, spec Kubernet
 			continue
 		}
 		derived, _, _ := matcher.derive(pos)
+		var del *delegation
 		for _, d := range derived {
 			f, ok := fields[d]
 			if !ok || (refs != nil && refs[pos] != f.upstream) {
 				continue
 			}
-			del := delegation{arg: pos, spec: d, message: f.md, upstream: f.upstream}
-			ts, err := s.schema(f.upstream)
-			if err != nil {
-				return nil, nil, nil, nil, err
+			if del != nil {
+				// Fan-in: another field holding the same message reaches
+				// the same position, and the same delegation covers it.
+				if f.md == del.message {
+					del.fanIn = append(del.fanIn, d)
+				}
+				continue
 			}
-			for _, a := range args {
-				// A key under the value that the kind's judgment governs
-				// (module-owned, excluded) stays with the kind's own
-				// accounting.
-				if !under(a.Path, pos) || matcher.excluded(a.Path) || matcher.moduleOwned(a.Path) {
-					continue
-				}
-				del.leaves = append(del.leaves, a.Path)
-				if !a.Deprecated {
-					del.args++
-				}
-				rel := strings.TrimPrefix(strings.TrimPrefix(a.Path, pos), ".")
-				if checkExamples && rel != "" && !typeHasPath(ts.args, rel) {
-					findings = append(findings, fmt.Sprintf("%s spells out %s under %s, which %s has no setting named -- the value is not the Kubernetes type its spec field holds (%s); model it with the type it is",
-						a.Path, rel, pos, f.upstream, f.md.Name()))
-				}
-			}
-			dels = append(dels, del)
-			break
+			del = &delegation{arg: pos, spec: d, message: f.md, upstream: f.upstream}
 		}
+		if del == nil {
+			continue
+		}
+		ts, err := s.schema(del.upstream)
+		if err != nil {
+			return nil, nil, nil, nil, nil, err
+		}
+		for _, a := range args {
+			// A key under the value that the kind's judgment governs
+			// (module-owned, excluded) stays with the kind's own
+			// accounting.
+			if !under(a.Path, pos) || matcher.excluded(a.Path) || matcher.moduleOwned(a.Path) {
+				continue
+			}
+			del.leaves = append(del.leaves, a.Path)
+			if !a.Deprecated {
+				del.args++
+			}
+			rel := strings.TrimPrefix(strings.TrimPrefix(a.Path, pos), ".")
+			if checkExamples && rel != "" && !typeHasPath(ts.args, rel) {
+				findings = append(findings, fmt.Sprintf("%s spells out %s under %s, which %s has no setting named -- the value is not the Kubernetes type its spec field holds (%s); model it with the type it is",
+					a.Path, rel, pos, del.upstream, del.message.Name()))
+			}
+		}
+		dels = append(dels, *del)
 	}
 	if len(dels) == 0 {
-		return block, nil, nil, nil, nil
+		return block, nil, nil, nil, nil, nil
 	}
 
 	var taken []string
@@ -364,12 +396,93 @@ func (s *sharedTypes) delegate(block *Block, rm *ResourceManifest, spec Kubernet
 	takenSpec := map[string]bool{}
 	for _, j := range spec.Leaves {
 		for _, d := range dels {
-			if under(j, d.spec) {
-				takenSpec[j] = true
+			for _, field := range append([]string{d.spec}, d.fanIn...) {
+				if under(j, field) {
+					takenSpec[j] = true
+				}
 			}
 		}
 	}
-	return withoutPositions(block, "", taken), dels, takenSpec, findings, nil
+	reached, reachFindings := reachIn(rm, dels, spec, takenSpec)
+	findings = append(findings, reachFindings...)
+	return withoutPositions(block, "", taken), dels, takenSpec, findings, reached, nil
+}
+
+// reachIn honors the mappings at or inside a delegated position. One that
+// names the position itself is the delegation's own judgment. One inside it
+// derives, from the delegated settings it governs, the spec leaves that reach
+// them, and those leaves are taken (added to takenSpec). It returns both
+// kinds, which the caller takes out of the judgment accountKind walks, and a
+// finding for each that holds nothing.
+func reachIn(rm *ResourceManifest, dels []delegation, spec KubernetesSpecCensus, takenSpec map[string]bool) (map[Mapping]bool, []string) {
+	if rm == nil {
+		return nil, nil
+	}
+	leaves := map[string]bool{}
+	for _, j := range spec.Leaves {
+		leaves[j] = true
+	}
+	reached := map[Mapping]bool{}
+	var findings []string
+	for _, d := range dels {
+		var inside []Mapping
+		for _, mp := range rm.Mappings {
+			switch {
+			case mp.Arg == d.arg:
+				// The mapping that names the delegated position itself: the
+				// delegation is its judgment, and its arg left the block
+				// with the position.
+				reached[mp] = true
+				if !slices.Contains(append([]string{d.spec}, d.fanIn...), mp.Spec) {
+					findings = append(findings, fmt.Sprintf("mapping %s -> %s names a position delegated to %s, which %s does not hold -- map a field holding %s there, or remove the mapping",
+						mp.Arg, mp.Spec, d.message.Name(), mp.Spec, d.message.Name()))
+				}
+			case strings.HasPrefix(mp.Arg, d.arg+"."):
+				inside = append(inside, mp)
+			}
+		}
+		if len(inside) == 0 {
+			continue
+		}
+		m := newArgMatcher(&ResourceManifest{Mappings: inside})
+		governs := map[Mapping]bool{}
+		for _, leaf := range d.leaves {
+			derived, used, mapped := m.derive(leaf)
+			if !mapped {
+				continue
+			}
+			for i, path := range derived {
+				if leaves[path] {
+					takenSpec[path] = true
+					governs[used[i]] = true
+				}
+			}
+		}
+		for _, mp := range inside {
+			reached[mp] = true
+			if !governs[mp] {
+				findings = append(findings, fmt.Sprintf("mapping %s -> %s reaches into %s, which is delegated to %s, and derives no spec field from its settings -- fix the mapping's arg or spec, or remove it",
+					mp.Arg, mp.Spec, d.arg, d.message.Name()))
+			}
+		}
+	}
+	return reached, findings
+}
+
+// dropReached takes the mappings a delegation honored (reachIn) out of a
+// source's translated judgment: their args left the block with the delegated
+// positions, so accountKind would read them as governing nothing.
+func dropReached(rm *ResourceManifest, reached map[Mapping]bool) {
+	if rm == nil || len(reached) == 0 {
+		return
+	}
+	var kept []Mapping
+	for _, mp := range rm.Mappings {
+		if !reached[mp] {
+			kept = append(kept, mp)
+		}
+	}
+	rm.Mappings = kept
 }
 
 // typeHasPath reports whether a path a chart spells out under a delegated
@@ -455,10 +568,11 @@ func (s *sharedTypes) account(md protoreflect.MessageDescriptor) (KindAccounting
 	}
 	translated := translateManifest(manifest, census)
 
-	block, dels, takenSpec, _, err := s.delegate(ts.block, translated.Resources[up], census, ts.refs, false)
+	block, dels, takenSpec, _, reached, err := s.delegate(ts.block, translated.Resources[up], census, ts.refs, false)
 	if err != nil {
 		return KindAccounting{}, nil, err
 	}
+	dropReached(translated.Resources[up], reached)
 	var specPaths []string
 	seen := map[string]bool{}
 	for _, j := range census.Leaves {

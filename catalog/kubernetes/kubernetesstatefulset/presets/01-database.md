@@ -13,7 +13,7 @@ Clients connect through the StatefulSet's governing Service (exported as the `se
 
 - **Single replica (the default)** — no `availability` block needed; the one pod is `<name>-0` and re-attaches to its PVC wherever it reschedules
 - **`data` volume claim template, 10Gi, ReadWriteOnce** — each replica gets its own claim; growing later requires a StorageClass with volume expansion enabled
-- **Default StorageClass** — `storageClass` is left unset so the cluster's default provisioner serves the claim; pin one explicitly to select SSD-backed or expandable storage
+- **Default StorageClass** — `storageClassName` is left unset so the cluster's default provisioner serves the claim; pin one explicitly to select SSD-backed or expandable storage
 - **TCP probes on the database port** — readiness gates client traffic, liveness restarts a wedged process; swap in your engine's native health command via an `exec` probe if it has one
 - **PVC retention defaults to Retain** — deleting the StatefulSet keeps the data; re-creating it with the same name re-adopts the volume
 

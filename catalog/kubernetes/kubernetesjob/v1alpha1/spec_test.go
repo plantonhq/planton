@@ -69,9 +69,7 @@ var _ = ginkgo.Describe("KubernetesJobSpec validations", func() {
 				},
 				Pod: &kubernetes.WorkloadPod{
 					ServiceAccount: literal("batch-identity"),
-					Scheduling: &kubernetes.WorkloadScheduling{
-						NodeSelector: map[string]string{"workload-tier": "batch"},
-					},
+					NodeSelector:   map[string]string{"workload-tier": "batch"},
 				},
 				Parallelism:             proto.Int32(4),
 				Completions:             proto.Int32(8),
@@ -111,6 +109,16 @@ var _ = ginkgo.Describe("KubernetesJobSpec validations", func() {
 			}
 			err := protovalidate.Validate(spec)
 			gomega.Expect(err).To(gomega.BeNil())
+		})
+
+		ginkgo.It("accepts an init container with restartPolicy Always (a native sidecar)", func() {
+			spec := validSpec()
+			spec.Pod = &kubernetes.WorkloadPod{InitContainers: []*kubernetes.WorkloadContainer{{
+				Name:          "proxy",
+				Image:         &kubernetes.WorkloadContainerImage{Repo: "ghcr.io/acme/proxy", Tag: "1.0.0"},
+				RestartPolicy: proto.String("Always"),
+			}}}
+			gomega.Expect(protovalidate.Validate(spec)).To(gomega.Succeed())
 		})
 
 		ginkgo.It("accepts the OnFailure restart policy", func() {

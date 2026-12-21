@@ -1,0 +1,36 @@
+# A ClusterTrustBundle projection reaches the cluster on both engines: the
+# pod is rendered once, in Kubernetes' own keys, so the projected source
+# lands in the Deployment whichever engine applies it, and the rollout
+# completes. The pod-certificates cluster profile turns the projection's
+# feature gates on, so the API server keeps the source instead of dropping
+# it. The bundle is optional, so the pod starts without a real one; the
+# with-substrate-identity lane proves a real bundle's contents arrive.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesDeployment
+metadata:
+  name: e2e-dep-projected-sources
+  annotations:
+    planton.dev/e2e-cluster-profile: "pod-certificates"
+spec:
+  namespace:
+    value: default
+  version: main
+  container:
+    app:
+      image:
+        repo: nginx
+        tag: "1.27-alpine"
+      ports:
+        - name: http
+          container_port: 80
+          protocol: TCP
+          app_protocol: http
+          service_port: 80
+      volume_mounts:
+        - name: cluster-ca
+          mount_path: /var/run/ca
+          read_only: true
+          cluster_trust_bundle:
+            name:
+              value: example-bundle
+            optional: true

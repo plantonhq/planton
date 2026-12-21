@@ -23,10 +23,11 @@
 // declared count is used only on create (and on a replacement), so an
 // autoscaled workload starts at its floor.
 //
-// The OpenTofu twin writes `replicas = null` in the same cases: the
-// hashicorp/kubernetes provider models replicas as optional and computed on
-// kubernetes_deployment_v1 and kubernetes_stateful_set_v1, and does not use
-// server-side apply, so null keeps the live count.
+// The workload object both engines apply (pkg/kubernetes/workload) never
+// carries the count. A Pulumi module writes the plan's count into it with
+// SetOn and registers the object with Options; OpenTofu sizes the workload
+// with a resource of its own beside the object, under the same ownership
+// table.
 package workloadreplicas
 
 import (
@@ -70,12 +71,14 @@ func For(declared *int32, inlineAutoscaler bool) Plan {
 	}
 }
 
-// Replicas is the value for the workload spec's Replicas field.
-func (p Plan) Replicas() pulumi.IntPtrInput {
+// SetOn writes the declared count into a rendered workload spec (the
+// Kubernetes JSON pkg/kubernetes/workload renders, which never holds
+// replicas), or leaves the field out when the plan declares none.
+func (p Plan) SetOn(spec map[string]any) {
 	if p.Count == nil {
-		return nil
+		return
 	}
-	return pulumi.IntPtr(*p.Count)
+	spec["replicas"] = *p.Count
 }
 
 // Options are the resource options the workload resource is registered with.

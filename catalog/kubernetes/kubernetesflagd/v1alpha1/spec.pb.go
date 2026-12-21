@@ -121,7 +121,7 @@ type KubernetesFlagdSpec struct {
 	// *
 	// Pod scheduling: node selection, tolerations, affinity and topology
 	// spread.
-	Scheduling *kubernetes.WorkloadScheduling `protobuf:"bytes,16,opt,name=scheduling,proto3" json:"scheduling,omitempty"`
+	Scheduling *KubernetesFlagdScheduling `protobuf:"bytes,16,opt,name=scheduling,proto3" json:"scheduling,omitempty"`
 	// *
 	// flagd's ServiceAccount.
 	ServiceAccount *KubernetesFlagdServiceAccount `protobuf:"bytes,17,opt,name=service_account,json=serviceAccount,proto3" json:"service_account,omitempty"`
@@ -134,10 +134,10 @@ type KubernetesFlagdSpec struct {
 	// *
 	// Pod-level security context. The flagd image already runs as the
 	// non-root user 65532.
-	PodSecurityContext *kubernetes.WorkloadPodSecurityContext `protobuf:"bytes,20,opt,name=pod_security_context,json=podSecurityContext,proto3" json:"pod_security_context,omitempty"`
+	PodSecurityContext *kubernetes.KubernetesCoreV1ApiPodSecurityContext `protobuf:"bytes,20,opt,name=pod_security_context,json=podSecurityContext,proto3" json:"pod_security_context,omitempty"`
 	// *
 	// Container-level security context for the flagd container.
-	ContainerSecurityContext *kubernetes.WorkloadContainerSecurityContext `protobuf:"bytes,21,opt,name=container_security_context,json=containerSecurityContext,proto3" json:"container_security_context,omitempty"`
+	ContainerSecurityContext *kubernetes.KubernetesCoreV1ApiSecurityContext `protobuf:"bytes,21,opt,name=container_security_context,json=containerSecurityContext,proto3" json:"container_security_context,omitempty"`
 	// *
 	// Extra plain environment variables - e.g. AWS_REGION for an S3 source,
 	// or AZURE_STORAGE_ACCOUNT for an Azure Blob source (an Azure Blob source
@@ -292,7 +292,7 @@ func (x *KubernetesFlagdSpec) GetLimits() *KubernetesFlagdLimits {
 	return nil
 }
 
-func (x *KubernetesFlagdSpec) GetScheduling() *kubernetes.WorkloadScheduling {
+func (x *KubernetesFlagdSpec) GetScheduling() *KubernetesFlagdScheduling {
 	if x != nil {
 		return x.Scheduling
 	}
@@ -320,14 +320,14 @@ func (x *KubernetesFlagdSpec) GetPodLabels() map[string]string {
 	return nil
 }
 
-func (x *KubernetesFlagdSpec) GetPodSecurityContext() *kubernetes.WorkloadPodSecurityContext {
+func (x *KubernetesFlagdSpec) GetPodSecurityContext() *kubernetes.KubernetesCoreV1ApiPodSecurityContext {
 	if x != nil {
 		return x.PodSecurityContext
 	}
 	return nil
 }
 
-func (x *KubernetesFlagdSpec) GetContainerSecurityContext() *kubernetes.WorkloadContainerSecurityContext {
+func (x *KubernetesFlagdSpec) GetContainerSecurityContext() *kubernetes.KubernetesCoreV1ApiSecurityContext {
 	if x != nil {
 		return x.ContainerSecurityContext
 	}
@@ -1966,11 +1966,100 @@ func (x *KubernetesFlagdMetrics) GetServiceMonitorLabels() map[string]string {
 	return nil
 }
 
+// *
+// Where flagd's pods may schedule, as Kubernetes writes it: node selection,
+// taint tolerations, affinity and zone or host spreading.
+type KubernetesFlagdScheduling struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// *
+	// Schedule onto nodes carrying these labels.
+	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// *
+	// Tolerations for tainted nodes.
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	// *
+	// Node affinity, pod affinity and pod anti-affinity.
+	Affinity *kubernetes.KubernetesCoreV1ApiAffinity `protobuf:"bytes,3,opt,name=affinity,proto3" json:"affinity,omitempty"`
+	// *
+	// How flagd's pods spread across zones and hosts.
+	TopologySpreadConstraints []*kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint `protobuf:"bytes,4,rep,name=topology_spread_constraints,json=topologySpreadConstraints,proto3" json:"topology_spread_constraints,omitempty"`
+	// *
+	// The scheduler that places the pods; empty uses the default scheduler.
+	SchedulerName string `protobuf:"bytes,5,opt,name=scheduler_name,json=schedulerName,proto3" json:"scheduler_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KubernetesFlagdScheduling) Reset() {
+	*x = KubernetesFlagdScheduling{}
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesFlagdScheduling) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesFlagdScheduling) ProtoMessage() {}
+
+func (x *KubernetesFlagdScheduling) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesFlagdScheduling.ProtoReflect.Descriptor instead.
+func (*KubernetesFlagdScheduling) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *KubernetesFlagdScheduling) GetNodeSelector() map[string]string {
+	if x != nil {
+		return x.NodeSelector
+	}
+	return nil
+}
+
+func (x *KubernetesFlagdScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
+	if x != nil {
+		return x.Tolerations
+	}
+	return nil
+}
+
+func (x *KubernetesFlagdScheduling) GetAffinity() *kubernetes.KubernetesCoreV1ApiAffinity {
+	if x != nil {
+		return x.Affinity
+	}
+	return nil
+}
+
+func (x *KubernetesFlagdScheduling) GetTopologySpreadConstraints() []*kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint {
+	if x != nil {
+		return x.TopologySpreadConstraints
+	}
+	return nil
+}
+
+func (x *KubernetesFlagdScheduling) GetSchedulerName() string {
+	if x != nil {
+		return x.SchedulerName
+	}
+	return ""
+}
+
 var File_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto protoreflect.FileDescriptor
 
 const file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"6catalog/kubernetes/kubernetesflagd/v1alpha1/spec.proto\x12/dev.planton.kubernetes.kubernetesflagd.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a catalog/kubernetes/options.proto\x1a+catalog/kubernetes/workload_container.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xb3\x19\n" +
+	"6catalog/kubernetes/kubernetesflagd/v1alpha1/spec.proto\x12/dev.planton.kubernetes.kubernetesflagd.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a catalog/kubernetes/options.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xe0\x19\n" +
 	"\x13KubernetesFlagdSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12[\n" +
@@ -1992,16 +2081,16 @@ const file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDesc = "" +
 	"\x04sync\x18\f \x01(\v2D.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSyncR\x04sync\x12U\n" +
 	"\x03log\x18\r \x01(\v2C.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdLogR\x03log\x12g\n" +
 	"\ttelemetry\x18\x0e \x01(\v2I.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdTelemetryR\ttelemetry\x12^\n" +
-	"\x06limits\x18\x0f \x01(\v2F.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdLimitsR\x06limits\x12J\n" +
+	"\x06limits\x18\x0f \x01(\v2F.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdLimitsR\x06limits\x12j\n" +
 	"\n" +
-	"scheduling\x18\x10 \x01(\v2*.dev.planton.kubernetes.WorkloadSchedulingR\n" +
+	"scheduling\x18\x10 \x01(\v2J.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSchedulingR\n" +
 	"scheduling\x12w\n" +
 	"\x0fservice_account\x18\x11 \x01(\v2N.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServiceAccountR\x0eserviceAccount\x12\x81\x01\n" +
 	"\x0fpod_annotations\x18\x12 \x03(\v2X.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.PodAnnotationsEntryR\x0epodAnnotations\x12r\n" +
 	"\n" +
-	"pod_labels\x18\x13 \x03(\v2S.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.PodLabelsEntryR\tpodLabels\x12d\n" +
-	"\x14pod_security_context\x18\x14 \x01(\v22.dev.planton.kubernetes.WorkloadPodSecurityContextR\x12podSecurityContext\x12v\n" +
-	"\x1acontainer_security_context\x18\x15 \x01(\v28.dev.planton.kubernetes.WorkloadContainerSecurityContextR\x18containerSecurityContext\x12\x93\x02\n" +
+	"pod_labels\x18\x13 \x03(\v2S.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.PodLabelsEntryR\tpodLabels\x12o\n" +
+	"\x14pod_security_context\x18\x14 \x01(\v2=.dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContextR\x12podSecurityContext\x12x\n" +
+	"\x1acontainer_security_context\x18\x15 \x01(\v2:.dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContextR\x18containerSecurityContext\x12\x93\x02\n" +
 	"\textra_env\x18\x16 \x03(\v2R.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.ExtraEnvEntryB\xa1\x01\xbaH\x9d\x01\xba\x01\x99\x01\n" +
 	"!spec.extra_env.no_flagd_overrides\x12NFLAGD_* variables override flagd's own settings; use the typed fields instead.\x1a$this.all(k, !k.startsWith('FLAGD_'))R\bextraEnv\x12\xbf\x02\n" +
 	"\x15extra_env_from_secret\x18\x17 \x03(\v2\\.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.ExtraEnvFromSecretEntryB\xad\x01\xbaH\xa9\x01\xba\x01\xa5\x01\n" +
@@ -2198,6 +2287,15 @@ const file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDesc = "" +
 	"\x16service_monitor_labels\x18\x02 \x03(\v2a.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdMetrics.ServiceMonitorLabelsEntryR\x14serviceMonitorLabels\x1aG\n" +
 	"\x19ServiceMonitorLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb7\x04\n" +
+	"\x19KubernetesFlagdScheduling\x12\x81\x01\n" +
+	"\rnode_selector\x18\x01 \x03(\v2\\.dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12O\n" +
+	"\baffinity\x18\x03 \x01(\v23.dev.planton.kubernetes.KubernetesCoreV1ApiAffinityR\baffinity\x12\x83\x01\n" +
+	"\x1btopology_spread_constraints\x18\x04 \x03(\v2C.dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraintR\x19topologySpreadConstraints\x12%\n" +
+	"\x0escheduler_name\x18\x05 \x01(\tR\rschedulerName\x1a?\n" +
+	"\x11NodeSelectorEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x83\x03\n" +
 	"3com.dev.planton.kubernetes.kubernetesflagd.v1alpha1B\tSpecProtoP\x01Z`github.com/plantonhq/planton/catalog/kubernetes/kubernetesflagd/v1alpha1;kubernetesflagdv1alpha1\xa2\x02\x04DPKK\xaa\x02/Dev.Planton.Kubernetes.Kubernetesflagd.V1alpha1\xca\x02/Dev\\Planton\\Kubernetes\\Kubernetesflagd\\V1alpha1\xe2\x02;Dev\\Planton\\Kubernetes\\Kubernetesflagd\\V1alpha1\\GPBMetadata\xea\x023Dev::Planton::Kubernetes::Kubernetesflagd::V1alpha1b\x06proto3"
 
@@ -2213,7 +2311,7 @@ func file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescGZIP() [
 	return file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDescData
 }
 
-var file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
+var file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
 var file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_goTypes = []any{
 	(*KubernetesFlagdSpec)(nil),              // 0: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec
 	(*KubernetesFlagdImage)(nil),             // 1: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdImage
@@ -2235,29 +2333,33 @@ var file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_goTypes = []any{
 	(*KubernetesFlagdLimits)(nil),            // 17: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdLimits
 	(*KubernetesFlagdServiceAccount)(nil),    // 18: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServiceAccount
 	(*KubernetesFlagdMetrics)(nil),           // 19: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdMetrics
-	nil,                                      // 20: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.PodAnnotationsEntry
-	nil,                                      // 21: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.PodLabelsEntry
-	nil,                                      // 22: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.ExtraEnvEntry
-	nil,                                      // 23: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.ExtraEnvFromSecretEntry
-	nil,                                      // 24: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.HeadersEntry
-	nil,                                      // 25: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.SensitiveHeadersEntry
-	nil,                                      // 26: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.HeadersEntry
-	nil,                                      // 27: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.SensitiveHeadersEntry
-	nil,                                      // 28: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation.ContextValuesEntry
-	nil,                                      // 29: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation.ContextFromHeaderEntry
-	nil,                                      // 30: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServiceAccount.AnnotationsEntry
-	nil,                                      // 31: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdMetrics.ServiceMonitorLabelsEntry
-	(*v1.StringValueOrRef)(nil),              // 32: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),    // 33: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadScheduling)(nil),    // 34: dev.planton.kubernetes.WorkloadScheduling
-	(*kubernetes.WorkloadPodSecurityContext)(nil),       // 35: dev.planton.kubernetes.WorkloadPodSecurityContext
-	(*kubernetes.WorkloadContainerSecurityContext)(nil), // 36: dev.planton.kubernetes.WorkloadContainerSecurityContext
-	(*kubernetes.KubernetesSecretKey)(nil),              // 37: dev.planton.kubernetes.KubernetesSecretKey
+	(*KubernetesFlagdScheduling)(nil),        // 20: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdScheduling
+	nil,                                      // 21: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.PodAnnotationsEntry
+	nil,                                      // 22: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.PodLabelsEntry
+	nil,                                      // 23: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.ExtraEnvEntry
+	nil,                                      // 24: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.ExtraEnvFromSecretEntry
+	nil,                                      // 25: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.HeadersEntry
+	nil,                                      // 26: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.SensitiveHeadersEntry
+	nil,                                      // 27: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.HeadersEntry
+	nil,                                      // 28: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.SensitiveHeadersEntry
+	nil,                                      // 29: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation.ContextValuesEntry
+	nil,                                      // 30: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation.ContextFromHeaderEntry
+	nil,                                      // 31: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServiceAccount.AnnotationsEntry
+	nil,                                      // 32: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdMetrics.ServiceMonitorLabelsEntry
+	nil,                                      // 33: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdScheduling.NodeSelectorEntry
+	(*v1.StringValueOrRef)(nil),              // 34: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.ContainerResources)(nil),    // 35: dev.planton.kubernetes.ContainerResources
+	(*kubernetes.KubernetesCoreV1ApiPodSecurityContext)(nil),       // 36: dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
+	(*kubernetes.KubernetesCoreV1ApiSecurityContext)(nil),          // 37: dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
+	(*kubernetes.KubernetesSecretKey)(nil),                         // 38: dev.planton.kubernetes.KubernetesSecretKey
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),               // 39: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	(*kubernetes.KubernetesCoreV1ApiAffinity)(nil),                 // 40: dev.planton.kubernetes.KubernetesCoreV1ApiAffinity
+	(*kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint)(nil), // 41: dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint
 }
 var file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_depIdxs = []int32{
-	32, // 0: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	34, // 0: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	1,  // 1: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.image:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdImage
-	33, // 2: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
+	35, // 2: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
 	2,  // 3: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.hpa:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHpa
 	3,  // 4: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.pdb:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdPdb
 	4,  // 5: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.sources:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSource
@@ -2268,14 +2370,14 @@ var file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_depIdxs = []int3
 	15, // 10: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.log:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdLog
 	16, // 11: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.telemetry:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdTelemetry
 	17, // 12: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.limits:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdLimits
-	34, // 13: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.scheduling:type_name -> dev.planton.kubernetes.WorkloadScheduling
+	20, // 13: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.scheduling:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdScheduling
 	18, // 14: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.service_account:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServiceAccount
-	20, // 15: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.pod_annotations:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.PodAnnotationsEntry
-	21, // 16: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.pod_labels:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.PodLabelsEntry
-	35, // 17: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.pod_security_context:type_name -> dev.planton.kubernetes.WorkloadPodSecurityContext
-	36, // 18: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.container_security_context:type_name -> dev.planton.kubernetes.WorkloadContainerSecurityContext
-	22, // 19: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.extra_env:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.ExtraEnvEntry
-	23, // 20: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.extra_env_from_secret:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.ExtraEnvFromSecretEntry
+	21, // 15: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.pod_annotations:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.PodAnnotationsEntry
+	22, // 16: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.pod_labels:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.PodLabelsEntry
+	36, // 17: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.pod_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
+	37, // 18: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.container_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
+	23, // 19: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.extra_env:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.ExtraEnvEntry
+	24, // 20: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.extra_env_from_secret:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.ExtraEnvFromSecretEntry
 	19, // 21: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.metrics:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdMetrics
 	5,  // 22: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSource.config_map:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdConfigMapSource
 	6,  // 23: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSource.http:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource
@@ -2284,25 +2386,29 @@ var file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_depIdxs = []int3
 	10, // 26: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSource.google_storage:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdObjectSource
 	10, // 27: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSource.azure_blob:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdObjectSource
 	10, // 28: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSource.s3:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdObjectSource
-	32, // 29: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdConfigMapSource.config_map_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	32, // 30: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdConfigMapSource.key:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	24, // 31: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.headers:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.HeadersEntry
-	25, // 32: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.sensitive_headers:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.SensitiveHeadersEntry
+	34, // 29: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdConfigMapSource.config_map_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	34, // 30: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdConfigMapSource.key:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	25, // 31: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.headers:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.HeadersEntry
+	26, // 32: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.sensitive_headers:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.SensitiveHeadersEntry
 	7,  // 33: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpSource.oauth:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdHttpOAuth
-	37, // 34: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.ca_cert_secret:type_name -> dev.planton.kubernetes.KubernetesSecretKey
-	26, // 35: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.headers:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.HeadersEntry
-	27, // 36: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.sensitive_headers:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.SensitiveHeadersEntry
-	28, // 37: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation.context_values:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation.ContextValuesEntry
-	29, // 38: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation.context_from_header:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation.ContextFromHeaderEntry
-	37, // 39: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdTelemetry.otel_ca_cert_secret:type_name -> dev.planton.kubernetes.KubernetesSecretKey
-	30, // 40: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServiceAccount.annotations:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServiceAccount.AnnotationsEntry
-	31, // 41: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdMetrics.service_monitor_labels:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdMetrics.ServiceMonitorLabelsEntry
-	37, // 42: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.ExtraEnvFromSecretEntry.value:type_name -> dev.planton.kubernetes.KubernetesSecretKey
-	43, // [43:43] is the sub-list for method output_type
-	43, // [43:43] is the sub-list for method input_type
-	43, // [43:43] is the sub-list for extension type_name
-	43, // [43:43] is the sub-list for extension extendee
-	0,  // [0:43] is the sub-list for field type_name
+	38, // 34: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.ca_cert_secret:type_name -> dev.planton.kubernetes.KubernetesSecretKey
+	27, // 35: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.headers:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.HeadersEntry
+	28, // 36: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.sensitive_headers:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdGrpcSource.SensitiveHeadersEntry
+	29, // 37: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation.context_values:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation.ContextValuesEntry
+	30, // 38: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation.context_from_header:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdEvaluation.ContextFromHeaderEntry
+	38, // 39: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdTelemetry.otel_ca_cert_secret:type_name -> dev.planton.kubernetes.KubernetesSecretKey
+	31, // 40: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServiceAccount.annotations:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdServiceAccount.AnnotationsEntry
+	32, // 41: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdMetrics.service_monitor_labels:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdMetrics.ServiceMonitorLabelsEntry
+	33, // 42: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdScheduling.NodeSelectorEntry
+	39, // 43: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	40, // 44: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdScheduling.affinity:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiAffinity
+	41, // 45: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdScheduling.topology_spread_constraints:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint
+	38, // 46: dev.planton.kubernetes.kubernetesflagd.v1alpha1.KubernetesFlagdSpec.ExtraEnvFromSecretEntry.value:type_name -> dev.planton.kubernetes.KubernetesSecretKey
+	47, // [47:47] is the sub-list for method output_type
+	47, // [47:47] is the sub-list for method input_type
+	47, // [47:47] is the sub-list for extension type_name
+	47, // [47:47] is the sub-list for extension extendee
+	0,  // [0:47] is the sub-list for field type_name
 }
 
 func init() { file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_init() }
@@ -2336,7 +2442,7 @@ func file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDesc), len(file_catalog_kubernetes_kubernetesflagd_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   32,
+			NumMessages:   34,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

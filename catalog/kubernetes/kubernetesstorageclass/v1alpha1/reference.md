@@ -258,8 +258,12 @@ Fields on other kinds that can point at this resource:
 | KubernetesAgentSandboxTemplate | `spec.volumeClaimTemplates[].spec.storageClassName` | `status.outputs.storage_class_name` |
 | KubernetesClickHouse | `spec.storageClass` | `status.outputs.storage_class_name` |
 | KubernetesClickHouse | `spec.coordination.keeper.storageClass` | `status.outputs.storage_class_name` |
+| KubernetesCronJob | `spec.jobTemplate.pod.volumes[].ephemeral.volumeClaimTemplate.spec.storageClassName` | `status.outputs.storage_class_name` |
+| KubernetesDaemonSet | `spec.pod.volumes[].ephemeral.volumeClaimTemplate.spec.storageClassName` | `status.outputs.storage_class_name` |
+| KubernetesDeployment | `spec.pod.volumes[].ephemeral.volumeClaimTemplate.spec.storageClassName` | `status.outputs.storage_class_name` |
 | KubernetesGhaRunnerScaleSet | `spec.containerMode.kubernetesWorkVolume.storageClass` | `status.outputs.storage_class_name` |
 | KubernetesGrafana | `spec.storage.storageClass` | `status.outputs.storage_class_name` |
+| KubernetesJob | `spec.pod.volumes[].ephemeral.volumeClaimTemplate.spec.storageClassName` | `status.outputs.storage_class_name` |
 | KubernetesKafka | `spec.nodePools[].storage.storageClass` | `status.outputs.storage_class_name` |
 | KubernetesKafka | `spec.nodePools[].storage.volumes[].storageClass` | `status.outputs.storage_class_name` |
 | KubernetesKubePrometheusStack | `spec.prometheus.storageClass` | `status.outputs.storage_class_name` |
@@ -328,6 +332,8 @@ Fields on other kinds that can point at this resource:
 | KubernetesSignoz | `spec.server.storageClass` | `status.outputs.storage_class_name` |
 | KubernetesSolr | `spec.zookeeper.provided.persistence.storageClass` | `status.outputs.storage_class_name` |
 | KubernetesSolr | `spec.storage.persistent.storageClass` | `status.outputs.storage_class_name` |
+| KubernetesStatefulSet | `spec.pod.volumes[].ephemeral.volumeClaimTemplate.spec.storageClassName` | `status.outputs.storage_class_name` |
+| KubernetesStatefulSet | `spec.volumeClaimTemplates[].spec.storageClassName` | `status.outputs.storage_class_name` |
 | KubernetesTempo | `spec.storageClass` | `status.outputs.storage_class_name` |
 | KubernetesValkey | `spec.replication.persistence.storageClass` | `status.outputs.storage_class_name` |
 | KubernetesValkey | `spec.persistence.storageClass` | `status.outputs.storage_class_name` |

@@ -59,7 +59,10 @@ func helmRelease(ctx *pulumi.Context,
 // helm_release passes values = [yamlencode(typed values), helm_values,
 // yamlencode(re-pins)].
 func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
-	values := buildTypedValues(locals)
+	values, err := buildTypedValues(locals)
+	if err != nil {
+		return nil, err
+	}
 	if hv := locals.Spec.GetHelmValues(); hv != "" {
 		override := map[string]interface{}{}
 		if err := yaml.Unmarshal([]byte(hv), &override); err != nil {

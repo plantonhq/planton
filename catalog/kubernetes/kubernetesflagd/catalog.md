@@ -112,7 +112,7 @@ These are the most important decisions when configuring flagd. Explore the full 
 
 **Browser origins.** An empty `evaluation.corsOrigins` allows ANY origin — flagd always installs its CORS handler. List the origins whenever browsers reach flagd.
 
-**Availability.** flagd is stateless, so `replicas` and `hpa` add throughput and resilience directly. Pair two or more replicas with `pdb`, and spread them with `scheduling.topologySpreadConstraints` — an empty `matchLabels` spreads flagd's own pods.
+**Availability.** flagd is stateless, so `replicas` and `hpa` add throughput and resilience directly. Pair two or more replicas with `pdb`, and spread them with `scheduling.topologySpreadConstraints`, selecting flagd's own pods by the labels the module stamps on them: `app.kubernetes.io/name: flagd` and `app.kubernetes.io/instance: <metadata.name>`.
 
 ## Outputs and Dependencies
 

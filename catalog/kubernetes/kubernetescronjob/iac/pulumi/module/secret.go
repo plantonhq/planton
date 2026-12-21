@@ -3,7 +3,8 @@ package module
 import (
 	"github.com/pkg/errors"
 	kubernetesv1 "github.com/plantonhq/planton/catalog/kubernetes"
-	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/workloadpod"
+	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/workloadsecret"
+	"github.com/plantonhq/planton/pkg/kubernetes/workload"
 	kubernetescorev1 "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/core/v1"
 	metav1 "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/meta/v1"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
@@ -28,12 +29,12 @@ func secret(ctx *pulumi.Context, locals *Locals, kubernetesProvider pulumi.Provi
 
 	// Through external-secrets, the operator writes the Secret from the store;
 	// the module declares only where each value lives, never a value.
-	if delivery := workloadpod.ExternalSecretDelivery(jobTemplate.Pod); delivery != nil {
-		entries, err := workloadpod.CollectRemoteEnvSecrets(secretSourceContainers...)
+	if delivery := workload.ExternalSecretDelivery(jobTemplate.Pod); delivery != nil {
+		entries, err := workload.CollectRemoteEnvSecrets(secretSourceContainers...)
 		if err != nil {
 			return errors.Wrap(err, "failed to collect the secrets external-secrets delivers")
 		}
-		return workloadpod.NewEnvExternalSecret(ctx, workloadpod.EnvExternalSecretArgs{
+		return workloadsecret.NewEnvExternalSecret(ctx, workloadsecret.EnvExternalSecretArgs{
 			Name:      locals.EnvSecretName,
 			Namespace: locals.Namespace,
 			Labels:    locals.Labels,
@@ -42,7 +43,7 @@ func secret(ctx *pulumi.Context, locals *Locals, kubernetesProvider pulumi.Provi
 		}, opts...)
 	}
 
-	dataMap := workloadpod.CollectLiteralEnvSecrets(secretSourceContainers...)
+	dataMap := workload.CollectLiteralEnvSecrets(secretSourceContainers...)
 	if len(dataMap) == 0 {
 		return nil
 	}

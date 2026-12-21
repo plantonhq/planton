@@ -30,5 +30,5 @@ resource "kubernetes_pod_disruption_budget_v1" "this" {
     )
   }
 
-  depends_on = [kubernetes_deployment_v1.this]
+  depends_on = [kubectl_manifest.this]
 }

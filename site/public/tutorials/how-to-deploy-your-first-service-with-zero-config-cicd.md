@@ -126,7 +126,7 @@ spec:
       ports:
         - name: rest
           containerPort: 8080
-          networkProtocol: TCP
+          protocol: TCP
           appProtocol: http
           servicePort: 80
   availability:
@@ -353,7 +353,7 @@ spec:
       ports:
         - name: rest
           containerPort: 8080
-          networkProtocol: TCP
+          protocol: TCP
           appProtocol: http
           servicePort: 80
           isIngressPort: true

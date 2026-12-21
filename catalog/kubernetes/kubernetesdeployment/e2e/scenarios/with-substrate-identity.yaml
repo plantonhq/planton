@@ -9,15 +9,13 @@
 # The substrate installs from its published profile on the pod-certificates
 # cluster profile (the ClusterTrustBundle, ClusterTrustBundleProjection and
 # PodCertificateRequest features); its namespace, store and store key come
-# from this kind's consumer-scoped prerequisites/. Pulumi only: the OpenTofu
-# engine refuses both projections by design (tofu-refuses-projected-sources).
+# from this kind's consumer-scoped prerequisites/.
 apiVersion: kubernetes.planton.dev/v1alpha1
 kind: KubernetesDeployment
 metadata:
   name: e2e-dep-substrate-client
   annotations:
     planton.dev/e2e-cluster-profile: "pod-certificates"
-    planton.dev/e2e-engines: "pulumi"
     planton.dev/e2e-prerequisites: "KubernetesAgentSubstrate"
 spec:
   namespace:
@@ -39,7 +37,7 @@ spec:
       ports:
         - name: http
           container_port: 8080
-          network_protocol: TCP
+          protocol: TCP
           app_protocol: http
           service_port: 8080
       command:

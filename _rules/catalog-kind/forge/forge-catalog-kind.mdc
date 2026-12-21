@@ -749,7 +749,8 @@ schema, read from the upstream definitions store
    part of the comparison. Types the custom resource embeds from Kubernetes
    itself (a pod specification, NetworkPolicy rules) come from the faithful
    libraries `catalog/kubernetes/core_v1_api.proto` and
-   `networking_v1_api.proto`, never from the curated `workload_*` protos.
+   `networking_v1_api.proto`, never from the `workload_*` protos (whose envelope
+   is Planton's own, for the workload kinds).
 3. Run the checks. The provider-parity check's Kubernetes lane
    (`pkg/providerparity`, Phase 6d) measures leaf coverage against the stored
    definition, refuses a stored definition no kind uses, and never lets the

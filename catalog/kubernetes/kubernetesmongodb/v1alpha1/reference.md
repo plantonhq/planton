@@ -9744,7 +9744,7 @@ the most preferred.
 `weight` associated with matching the corresponding nodeSelectorTerm, in
 the range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.replsets[].affinity.advanced.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference
 
@@ -10018,7 +10018,7 @@ highest sum are the most preferred.
 weight associated with matching the corresponding podAffinityTerm, in the
 range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.replsets[].affinity.advanced.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
 
@@ -10376,7 +10376,7 @@ podAffinityTerm; the node(s) with the highest sum are the most preferred.
 weight associated with matching the corresponding podAffinityTerm, in the
 range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.replsets[].affinity.advanced.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
 
@@ -10566,7 +10566,7 @@ scheduled onto any zone. When `whenUnsatisfiable=ScheduleAnyway`, it is
 used to give higher precedence to topologies that satisfy it. It's a
 required field. Default value is 1 and 0 is not allowed.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"gt":0}}
 
 ### spec.replsets[].topologySpreadConstraints[].topologyKey
 
@@ -12772,6 +12772,8 @@ The seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options override
 the pod options. Note that this field cannot be set when spec.os.name is
 windows.
+
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
 
 ### spec.replsets[].sidecars[].securityContext.seccompProfile.type
 
@@ -15999,7 +16001,7 @@ the most preferred.
 `weight` associated with matching the corresponding nodeSelectorTerm, in
 the range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.replsets[].arbiter.affinity.advanced.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference
 
@@ -16273,7 +16275,7 @@ highest sum are the most preferred.
 weight associated with matching the corresponding podAffinityTerm, in the
 range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.replsets[].arbiter.affinity.advanced.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
 
@@ -16631,7 +16633,7 @@ podAffinityTerm; the node(s) with the highest sum are the most preferred.
 weight associated with matching the corresponding podAffinityTerm, in the
 range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.replsets[].arbiter.affinity.advanced.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
 
@@ -16821,7 +16823,7 @@ scheduled onto any zone. When `whenUnsatisfiable=ScheduleAnyway`, it is
 used to give higher precedence to topologies that satisfy it. It's a
 required field. Default value is 1 and 0 is not allowed.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"gt":0}}
 
 ### spec.replsets[].arbiter.topologySpreadConstraints[].topologyKey
 
@@ -19027,6 +19029,8 @@ The seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options override
 the pod options. Note that this field cannot be set when spec.os.name is
 windows.
+
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
 
 ### spec.replsets[].arbiter.sidecars[].securityContext.seccompProfile.type
 
@@ -23377,6 +23381,8 @@ spec.os.name is windows.
 The seccomp options to use by the containers in this pod. Note that this
 field cannot be set when spec.os.name is windows.
 
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
+
 ### spec.replsets[].podSecurityContext.seccompProfile.type
 
 `string`
@@ -23642,6 +23648,8 @@ The seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options override
 the pod options. Note that this field cannot be set when spec.os.name is
 windows.
+
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
 
 ### spec.replsets[].containerSecurityContext.seccompProfile.type
 
@@ -25072,6 +25080,8 @@ spec.os.name is windows.
 The seccomp options to use by the containers in this pod. Note that this
 field cannot be set when spec.os.name is windows.
 
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
+
 ### spec.replsets[].nonvoting.podSecurityContext.seccompProfile.type
 
 `string`
@@ -25337,6 +25347,8 @@ The seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options override
 the pod options. Note that this field cannot be set when spec.os.name is
 windows.
+
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
 
 ### spec.replsets[].nonvoting.containerSecurityContext.seccompProfile.type
 
@@ -26107,7 +26119,7 @@ the most preferred.
 `weight` associated with matching the corresponding nodeSelectorTerm, in
 the range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.replsets[].nonvoting.affinity.advanced.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference
 
@@ -26381,7 +26393,7 @@ highest sum are the most preferred.
 weight associated with matching the corresponding podAffinityTerm, in the
 range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.replsets[].nonvoting.affinity.advanced.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
 
@@ -26739,7 +26751,7 @@ podAffinityTerm; the node(s) with the highest sum are the most preferred.
 weight associated with matching the corresponding podAffinityTerm, in the
 range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.replsets[].nonvoting.affinity.advanced.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
 
@@ -26929,7 +26941,7 @@ scheduled onto any zone. When `whenUnsatisfiable=ScheduleAnyway`, it is
 used to give higher precedence to topologies that satisfy it. It's a
 required field. Default value is 1 and 0 is not allowed.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"gt":0}}
 
 ### spec.replsets[].nonvoting.topologySpreadConstraints[].topologyKey
 
@@ -29135,6 +29147,8 @@ The seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options override
 the pod options. Note that this field cannot be set when spec.os.name is
 windows.
+
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
 
 ### spec.replsets[].nonvoting.sidecars[].securityContext.seccompProfile.type
 
@@ -33389,6 +33403,8 @@ spec.os.name is windows.
 The seccomp options to use by the containers in this pod. Note that this
 field cannot be set when spec.os.name is windows.
 
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
+
 ### spec.replsets[].hidden.podSecurityContext.seccompProfile.type
 
 `string`
@@ -33654,6 +33670,8 @@ The seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options override
 the pod options. Note that this field cannot be set when spec.os.name is
 windows.
+
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
 
 ### spec.replsets[].hidden.containerSecurityContext.seccompProfile.type
 
@@ -34424,7 +34442,7 @@ the most preferred.
 `weight` associated with matching the corresponding nodeSelectorTerm, in
 the range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.replsets[].hidden.affinity.advanced.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference
 
@@ -34698,7 +34716,7 @@ highest sum are the most preferred.
 weight associated with matching the corresponding podAffinityTerm, in the
 range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.replsets[].hidden.affinity.advanced.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
 
@@ -35056,7 +35074,7 @@ podAffinityTerm; the node(s) with the highest sum are the most preferred.
 weight associated with matching the corresponding podAffinityTerm, in the
 range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.replsets[].hidden.affinity.advanced.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
 
@@ -35246,7 +35264,7 @@ scheduled onto any zone. When `whenUnsatisfiable=ScheduleAnyway`, it is
 used to give higher precedence to topologies that satisfy it. It's a
 required field. Default value is 1 and 0 is not allowed.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"gt":0}}
 
 ### spec.replsets[].hidden.topologySpreadConstraints[].topologyKey
 
@@ -37452,6 +37470,8 @@ The seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options override
 the pod options. Note that this field cannot be set when spec.os.name is
 windows.
+
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
 
 ### spec.replsets[].hidden.sidecars[].securityContext.seccompProfile.type
 
@@ -40519,7 +40539,7 @@ Extra /etc/hosts entries for the group's pods.
 
 `ip` address of the host file entry.
 
-- rule: {"string":{"minLen":"1"}}
+- rule: {"string":{"minLen":"1","ip":true}}
 
 ### spec.replsets[].hostAliases[].hostnames
 
@@ -41444,7 +41464,7 @@ the most preferred.
 `weight` associated with matching the corresponding nodeSelectorTerm, in
 the range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.replsets[].search.affinity.advanced.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference
 
@@ -41718,7 +41738,7 @@ highest sum are the most preferred.
 weight associated with matching the corresponding podAffinityTerm, in the
 range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.replsets[].search.affinity.advanced.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
 
@@ -42076,7 +42096,7 @@ podAffinityTerm; the node(s) with the highest sum are the most preferred.
 weight associated with matching the corresponding podAffinityTerm, in the
 range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.replsets[].search.affinity.advanced.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
 
@@ -42500,6 +42520,8 @@ provided at both the pod & container level, the container options override
 the pod options. Note that this field cannot be set when spec.os.name is
 windows.
 
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
+
 ### spec.replsets[].search.containerSecurityContext.seccompProfile.type
 
 `string`
@@ -42752,6 +42774,8 @@ spec.os.name is windows.
 
 The seccomp options to use by the containers in this pod. Note that this
 field cannot be set when spec.os.name is windows.
+
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
 
 ### spec.replsets[].search.podSecurityContext.seccompProfile.type
 
@@ -44502,6 +44526,8 @@ spec.os.name is windows.
 The seccomp options to use by the containers in this pod. Note that this
 field cannot be set when spec.os.name is windows.
 
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
+
 ### spec.backup.podSecurityContext.seccompProfile.type
 
 `string`
@@ -44767,6 +44793,8 @@ The seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options override
 the pod options. Note that this field cannot be set when spec.os.name is
 windows.
+
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
 
 ### spec.backup.containerSecurityContext.seccompProfile.type
 
@@ -45794,6 +45822,8 @@ provided at both the pod & container level, the container options override
 the pod options. Note that this field cannot be set when spec.os.name is
 windows.
 
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
+
 ### spec.pmm.containerSecurityContext.seccompProfile.type
 
 `string`
@@ -46582,7 +46612,7 @@ the most preferred.
 `weight` associated with matching the corresponding nodeSelectorTerm, in
 the range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.sharding.configsvrReplSet.affinity.advanced.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference
 
@@ -46856,7 +46886,7 @@ highest sum are the most preferred.
 weight associated with matching the corresponding podAffinityTerm, in the
 range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.sharding.configsvrReplSet.affinity.advanced.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
 
@@ -47214,7 +47244,7 @@ podAffinityTerm; the node(s) with the highest sum are the most preferred.
 weight associated with matching the corresponding podAffinityTerm, in the
 range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.sharding.configsvrReplSet.affinity.advanced.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
 
@@ -47404,7 +47434,7 @@ scheduled onto any zone. When `whenUnsatisfiable=ScheduleAnyway`, it is
 used to give higher precedence to topologies that satisfy it. It's a
 required field. Default value is 1 and 0 is not allowed.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"gt":0}}
 
 ### spec.sharding.configsvrReplSet.topologySpreadConstraints[].topologyKey
 
@@ -49610,6 +49640,8 @@ The seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options override
 the pod options. Note that this field cannot be set when spec.os.name is
 windows.
+
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
 
 ### spec.sharding.configsvrReplSet.sidecars[].securityContext.seccompProfile.type
 
@@ -52837,7 +52869,7 @@ the most preferred.
 `weight` associated with matching the corresponding nodeSelectorTerm, in
 the range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.sharding.configsvrReplSet.arbiter.affinity.advanced.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference
 
@@ -53111,7 +53143,7 @@ highest sum are the most preferred.
 weight associated with matching the corresponding podAffinityTerm, in the
 range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.sharding.configsvrReplSet.arbiter.affinity.advanced.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
 
@@ -53469,7 +53501,7 @@ podAffinityTerm; the node(s) with the highest sum are the most preferred.
 weight associated with matching the corresponding podAffinityTerm, in the
 range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.sharding.configsvrReplSet.arbiter.affinity.advanced.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
 
@@ -53659,7 +53691,7 @@ scheduled onto any zone. When `whenUnsatisfiable=ScheduleAnyway`, it is
 used to give higher precedence to topologies that satisfy it. It's a
 required field. Default value is 1 and 0 is not allowed.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"gt":0}}
 
 ### spec.sharding.configsvrReplSet.arbiter.topologySpreadConstraints[].topologyKey
 
@@ -55865,6 +55897,8 @@ The seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options override
 the pod options. Note that this field cannot be set when spec.os.name is
 windows.
+
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
 
 ### spec.sharding.configsvrReplSet.arbiter.sidecars[].securityContext.seccompProfile.type
 
@@ -60215,6 +60249,8 @@ spec.os.name is windows.
 The seccomp options to use by the containers in this pod. Note that this
 field cannot be set when spec.os.name is windows.
 
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
+
 ### spec.sharding.configsvrReplSet.podSecurityContext.seccompProfile.type
 
 `string`
@@ -60480,6 +60516,8 @@ The seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options override
 the pod options. Note that this field cannot be set when spec.os.name is
 windows.
+
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
 
 ### spec.sharding.configsvrReplSet.containerSecurityContext.seccompProfile.type
 
@@ -61910,6 +61948,8 @@ spec.os.name is windows.
 The seccomp options to use by the containers in this pod. Note that this
 field cannot be set when spec.os.name is windows.
 
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
+
 ### spec.sharding.configsvrReplSet.nonvoting.podSecurityContext.seccompProfile.type
 
 `string`
@@ -62175,6 +62215,8 @@ The seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options override
 the pod options. Note that this field cannot be set when spec.os.name is
 windows.
+
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
 
 ### spec.sharding.configsvrReplSet.nonvoting.containerSecurityContext.seccompProfile.type
 
@@ -62945,7 +62987,7 @@ the most preferred.
 `weight` associated with matching the corresponding nodeSelectorTerm, in
 the range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.sharding.configsvrReplSet.nonvoting.affinity.advanced.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference
 
@@ -63219,7 +63261,7 @@ highest sum are the most preferred.
 weight associated with matching the corresponding podAffinityTerm, in the
 range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.sharding.configsvrReplSet.nonvoting.affinity.advanced.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
 
@@ -63577,7 +63619,7 @@ podAffinityTerm; the node(s) with the highest sum are the most preferred.
 weight associated with matching the corresponding podAffinityTerm, in the
 range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.sharding.configsvrReplSet.nonvoting.affinity.advanced.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
 
@@ -63767,7 +63809,7 @@ scheduled onto any zone. When `whenUnsatisfiable=ScheduleAnyway`, it is
 used to give higher precedence to topologies that satisfy it. It's a
 required field. Default value is 1 and 0 is not allowed.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"gt":0}}
 
 ### spec.sharding.configsvrReplSet.nonvoting.topologySpreadConstraints[].topologyKey
 
@@ -65973,6 +66015,8 @@ The seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options override
 the pod options. Note that this field cannot be set when spec.os.name is
 windows.
+
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
 
 ### spec.sharding.configsvrReplSet.nonvoting.sidecars[].securityContext.seccompProfile.type
 
@@ -70227,6 +70271,8 @@ spec.os.name is windows.
 The seccomp options to use by the containers in this pod. Note that this
 field cannot be set when spec.os.name is windows.
 
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
+
 ### spec.sharding.configsvrReplSet.hidden.podSecurityContext.seccompProfile.type
 
 `string`
@@ -70492,6 +70538,8 @@ The seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options override
 the pod options. Note that this field cannot be set when spec.os.name is
 windows.
+
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
 
 ### spec.sharding.configsvrReplSet.hidden.containerSecurityContext.seccompProfile.type
 
@@ -71262,7 +71310,7 @@ the most preferred.
 `weight` associated with matching the corresponding nodeSelectorTerm, in
 the range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.sharding.configsvrReplSet.hidden.affinity.advanced.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference
 
@@ -71536,7 +71584,7 @@ highest sum are the most preferred.
 weight associated with matching the corresponding podAffinityTerm, in the
 range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.sharding.configsvrReplSet.hidden.affinity.advanced.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
 
@@ -71894,7 +71942,7 @@ podAffinityTerm; the node(s) with the highest sum are the most preferred.
 weight associated with matching the corresponding podAffinityTerm, in the
 range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.sharding.configsvrReplSet.hidden.affinity.advanced.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
 
@@ -72084,7 +72132,7 @@ scheduled onto any zone. When `whenUnsatisfiable=ScheduleAnyway`, it is
 used to give higher precedence to topologies that satisfy it. It's a
 required field. Default value is 1 and 0 is not allowed.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"gt":0}}
 
 ### spec.sharding.configsvrReplSet.hidden.topologySpreadConstraints[].topologyKey
 
@@ -74290,6 +74338,8 @@ The seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options override
 the pod options. Note that this field cannot be set when spec.os.name is
 windows.
+
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
 
 ### spec.sharding.configsvrReplSet.hidden.sidecars[].securityContext.seccompProfile.type
 
@@ -77357,7 +77407,7 @@ Extra /etc/hosts entries for the group's pods.
 
 `ip` address of the host file entry.
 
-- rule: {"string":{"minLen":"1"}}
+- rule: {"string":{"minLen":"1","ip":true}}
 
 ### spec.sharding.configsvrReplSet.hostAliases[].hostnames
 
@@ -78282,7 +78332,7 @@ the most preferred.
 `weight` associated with matching the corresponding nodeSelectorTerm, in
 the range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.sharding.configsvrReplSet.search.affinity.advanced.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference
 
@@ -78556,7 +78606,7 @@ highest sum are the most preferred.
 weight associated with matching the corresponding podAffinityTerm, in the
 range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.sharding.configsvrReplSet.search.affinity.advanced.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
 
@@ -78914,7 +78964,7 @@ podAffinityTerm; the node(s) with the highest sum are the most preferred.
 weight associated with matching the corresponding podAffinityTerm, in the
 range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.sharding.configsvrReplSet.search.affinity.advanced.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
 
@@ -79338,6 +79388,8 @@ provided at both the pod & container level, the container options override
 the pod options. Note that this field cannot be set when spec.os.name is
 windows.
 
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
+
 ### spec.sharding.configsvrReplSet.search.containerSecurityContext.seccompProfile.type
 
 `string`
@@ -79590,6 +79642,8 @@ spec.os.name is windows.
 
 The seccomp options to use by the containers in this pod. Note that this
 field cannot be set when spec.os.name is windows.
+
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
 
 ### spec.sharding.configsvrReplSet.search.podSecurityContext.seccompProfile.type
 
@@ -80357,7 +80411,7 @@ the most preferred.
 `weight` associated with matching the corresponding nodeSelectorTerm, in
 the range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.sharding.mongos.affinity.advanced.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference
 
@@ -80631,7 +80685,7 @@ highest sum are the most preferred.
 weight associated with matching the corresponding podAffinityTerm, in the
 range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.sharding.mongos.affinity.advanced.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
 
@@ -80989,7 +81043,7 @@ podAffinityTerm; the node(s) with the highest sum are the most preferred.
 weight associated with matching the corresponding podAffinityTerm, in the
 range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.sharding.mongos.affinity.advanced.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
 
@@ -81179,7 +81233,7 @@ scheduled onto any zone. When `whenUnsatisfiable=ScheduleAnyway`, it is
 used to give higher precedence to topologies that satisfy it. It's a
 required field. Default value is 1 and 0 is not allowed.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"gt":0}}
 
 ### spec.sharding.mongos.topologySpreadConstraints[].topologyKey
 
@@ -83385,6 +83439,8 @@ The seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options override
 the pod options. Note that this field cannot be set when spec.os.name is
 windows.
+
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
 
 ### spec.sharding.mongos.sidecars[].securityContext.seccompProfile.type
 
@@ -87207,6 +87263,8 @@ spec.os.name is windows.
 The seccomp options to use by the containers in this pod. Note that this
 field cannot be set when spec.os.name is windows.
 
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
+
 ### spec.sharding.mongos.podSecurityContext.seccompProfile.type
 
 `string`
@@ -87472,6 +87530,8 @@ The seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options override
 the pod options. Note that this field cannot be set when spec.os.name is
 windows.
+
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
 
 ### spec.sharding.mongos.containerSecurityContext.seccompProfile.type
 
@@ -87825,7 +87885,7 @@ Extra /etc/hosts entries for the group's pods.
 
 `ip` address of the host file entry.
 
-- rule: {"string":{"minLen":"1"}}
+- rule: {"string":{"minLen":"1","ip":true}}
 
 ### spec.sharding.mongos.hostAliases[].hostnames
 
@@ -88331,6 +88391,8 @@ The seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options override
 the pod options. Note that this field cannot be set when spec.os.name is
 windows.
+
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
 
 ### spec.initContainerSecurityContext.seccompProfile.type
 
@@ -88915,6 +88977,8 @@ The seccomp options to use by this container. If seccomp options are
 provided at both the pod & container level, the container options override
 the pod options. Note that this field cannot be set when spec.os.name is
 windows.
+
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
 
 ### spec.logcollector.containerSecurityContext.seccompProfile.type
 
@@ -90989,7 +91053,7 @@ the most preferred.
 `weight` associated with matching the corresponding nodeSelectorTerm, in
 the range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.search.affinity.advanced.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference
 
@@ -91263,7 +91327,7 @@ highest sum are the most preferred.
 weight associated with matching the corresponding podAffinityTerm, in the
 range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.search.affinity.advanced.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
 
@@ -91621,7 +91685,7 @@ podAffinityTerm; the node(s) with the highest sum are the most preferred.
 weight associated with matching the corresponding podAffinityTerm, in the
 range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.search.affinity.advanced.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
 
@@ -92045,6 +92109,8 @@ provided at both the pod & container level, the container options override
 the pod options. Note that this field cannot be set when spec.os.name is
 windows.
 
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
+
 ### spec.search.containerSecurityContext.seccompProfile.type
 
 `string`
@@ -92297,6 +92363,8 @@ spec.os.name is windows.
 
 The seccomp options to use by the containers in this pod. Note that this
 field cannot be set when spec.os.name is windows.
+
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
 
 ### spec.search.podSecurityContext.seccompProfile.type
 

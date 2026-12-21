@@ -83,10 +83,13 @@ var _ = ginkgo.Describe("KubernetesCronJobSpec validations", func() {
 					},
 					Pod: &kubernetes.WorkloadPod{
 						ServiceAccount: literal("backup-identity"),
-						Scheduling: &kubernetes.WorkloadScheduling{
-							NodeSelector: map[string]string{"workload-tier": "batch"},
-							TopologySpreadConstraints: []*kubernetes.WorkloadTopologySpreadConstraint{
-								{MaxSkew: 1, TopologyKey: "topology.kubernetes.io/zone", WhenUnsatisfiable: "DoNotSchedule"},
+						NodeSelector:   map[string]string{"workload-tier": "batch"},
+						TopologySpreadConstraints: []*kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint{
+							{
+								MaxSkew:           proto.Int32(1),
+								TopologyKey:       "topology.kubernetes.io/zone",
+								WhenUnsatisfiable: "DoNotSchedule",
+								LabelSelector:     &kubernetes.KubernetesCoreV1ApiLabelSelector{MatchLabels: map[string]string{"app": "nightly-backup"}},
 							},
 						},
 					},
@@ -148,6 +151,16 @@ var _ = ginkgo.Describe("KubernetesCronJobSpec validations", func() {
 			spec.Suspend = true
 			err := protovalidate.Validate(spec)
 			gomega.Expect(err).To(gomega.BeNil())
+		})
+
+		ginkgo.It("accepts an init container with restartPolicy Always (a native sidecar)", func() {
+			spec := validSpec()
+			spec.JobTemplate.Pod = &kubernetes.WorkloadPod{InitContainers: []*kubernetes.WorkloadContainer{{
+				Name:          "proxy",
+				Image:         &kubernetes.WorkloadContainerImage{Repo: "ghcr.io/acme/proxy", Tag: "1.0.0"},
+				RestartPolicy: proto.String("Always"),
+			}}}
+			gomega.Expect(protovalidate.Validate(spec)).To(gomega.Succeed())
 		})
 
 		ginkgo.It("accepts the OnFailure restart policy in the job template", func() {
@@ -354,23 +367,19 @@ var _ = ginkgo.Describe("KubernetesCronJobSpec validations", func() {
 		ginkgo.It("rejects a topology spread constraint with an unknown whenUnsatisfiable", func() {
 			spec := validSpec()
 			spec.JobTemplate.Pod = &kubernetes.WorkloadPod{
-				Scheduling: &kubernetes.WorkloadScheduling{
-					TopologySpreadConstraints: []*kubernetes.WorkloadTopologySpreadConstraint{
-						{MaxSkew: 1, TopologyKey: "topology.kubernetes.io/zone", WhenUnsatisfiable: "Ignore"},
-					},
+				TopologySpreadConstraints: []*kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint{
+					{MaxSkew: proto.Int32(1), TopologyKey: "topology.kubernetes.io/zone", WhenUnsatisfiable: "Ignore"},
 				},
 			}
 			err := protovalidate.Validate(spec)
 			gomega.Expect(err).ToNot(gomega.BeNil())
 		})
 
-		ginkgo.It("rejects a topology spread constraint with max_skew below 1", func() {
+		ginkgo.It("rejects a topology spread constraint without max_skew", func() {
 			spec := validSpec()
 			spec.JobTemplate.Pod = &kubernetes.WorkloadPod{
-				Scheduling: &kubernetes.WorkloadScheduling{
-					TopologySpreadConstraints: []*kubernetes.WorkloadTopologySpreadConstraint{
-						{MaxSkew: 0, TopologyKey: "topology.kubernetes.io/zone", WhenUnsatisfiable: "DoNotSchedule"},
-					},
+				TopologySpreadConstraints: []*kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint{
+					{TopologyKey: "topology.kubernetes.io/zone", WhenUnsatisfiable: "DoNotSchedule"},
 				},
 			}
 			err := protovalidate.Validate(spec)

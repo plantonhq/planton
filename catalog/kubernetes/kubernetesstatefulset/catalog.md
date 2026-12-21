@@ -57,7 +57,7 @@ spec:
       ports:
         - name: tcp
           containerPort: 6379
-          networkProtocol: TCP
+          protocol: TCP
           appProtocol: tcp
           servicePort: 6379
   availability:
@@ -90,7 +90,7 @@ The InfraPipeline resolves the dependency graph, deploys the namespace first, th
 
 These are the most important decisions when configuring a Kubernetes StatefulSet. Explore the full field reference in the [API Explorer](#api-explorer) tab.
 
-**Persistent volume claim templates** — Define `volumeClaimTemplates` to give each replica its own persistent volume. Each template specifies a `name`, `size` (e.g., `"10Gi"`), optional `storageClass`, `accessModes`, and `volumeMode`. Mount a template in `container.app.volumeMounts` with a PVC source whose claim name equals the template's name — replica 0's claim becomes `{template}-{statefulset}-0`. Templates are fixed at creation (the Kubernetes API rejects changing them on a live StatefulSet).
+**Persistent volume claim templates** — Define `volumeClaimTemplates` to give each replica its own persistent volume. Each template carries `metadata.name` (plus optional labels and annotations) and a Kubernetes PersistentVolumeClaimSpec as `spec`: `accessModes`, `resources.requests.storage` (e.g., `"10Gi"`), an optional `storageClassName`, and `volumeMode`. Mount a template in `container.app.volumeMounts` with a PVC source whose claim name equals the template's name — replica 0's claim becomes `{template}-{statefulset}-0`. Templates are fixed at creation (the Kubernetes API rejects changing them on a live StatefulSet).
 
 **PVC retention** — `pvcRetentionPolicy.whenDeleted` and `.whenScaled` control what happens to the stamped volumes. The Kubernetes default for both is `Retain`: data outlives the workload, re-creating the set with the same name re-adopts it, and scale-up rejoins members with their data. `Delete` trades that safety for automatic cleanup — right for reproducible caches, wrong for the only copy of a database.
 

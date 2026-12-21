@@ -17,7 +17,7 @@ This preset deploys a service that creates and calls actors on a KubernetesAgent
 
 ## Engine and Cluster
 
-The trust-bundle and pod-certificate mounts deploy on the **Pulumi engine** (`planton.dev/provisioner: pulumi`); the OpenTofu engine refuses them by name at plan time. The cluster needs the substrate's own prerequisites — the ClusterTrustBundle, ClusterTrustBundleProjection and PodCertificateRequest features — which any cluster running the substrate already has.
+The trust-bundle and pod-certificate mounts deploy on either engine. The cluster needs the substrate's own prerequisites — the ClusterTrustBundle, ClusterTrustBundleProjection and PodCertificateRequest features — which any cluster running the substrate already has.
 
 ## Placeholders to Replace
 

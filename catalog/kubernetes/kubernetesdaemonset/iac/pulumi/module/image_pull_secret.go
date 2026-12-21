@@ -16,7 +16,7 @@ import (
 // Returns nil when the pod declares no registry: a public image, a same-cloud
 // registry the cluster's own identity reaches, or a Secret declared beside the
 // workload need nothing from here. The data itself is built by
-// workloadpod.BuildImagePullSecretData (see locals), so this file only owns the
+// workload.ImagePullSecretData (see locals), so this file only owns the
 // resource.
 func imagePullSecret(ctx *pulumi.Context, locals *Locals,
 	kubernetesProvider pulumi.ProviderResource, namespaceDeps []pulumi.ResourceOption) (*kubernetescorev1.Secret, error) {

@@ -24,11 +24,11 @@ spec:
           servicePort: 5432
       readinessProbe:
         tcpSocket:
-          portNumber: 5432
+          port: "5432"
         periodSeconds: 5
       livenessProbe:
         tcpSocket:
-          portNumber: 5432
+          port: "5432"
         initialDelaySeconds: 15
         periodSeconds: 10
       volumeMounts:
@@ -61,7 +61,11 @@ spec:
       seccompProfile:
         type: RuntimeDefault
   volumeClaimTemplates:
-    - name: data
-      size: 10Gi
-      accessModes:
-        - ReadWriteOnce
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 10Gi

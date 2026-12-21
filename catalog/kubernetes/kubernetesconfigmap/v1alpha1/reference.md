@@ -166,9 +166,17 @@ Fields on other kinds that can point at this resource:
 | KubernetesAgentSandboxTemplate | `spec.podTemplate.spec.ephemeralContainers[].envFrom[].configMapRef.name` | `status.outputs.configmap_name` |
 | KubernetesAgentSandboxTemplate | `spec.podTemplate.spec.ephemeralContainers[].env[].valueFrom.configMapKeyRef.name` | `status.outputs.configmap_name` |
 | KubernetesBackendTlsPolicy | `spec.validation.caCertificateRefs[].name` | `status.outputs.configmap_name` |
+| KubernetesCronJob | `spec.jobTemplate.pod.volumes[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesCronJob | `spec.jobTemplate.pod.volumes[].projected.sources[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesDaemonSet | `spec.pod.volumes[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesDaemonSet | `spec.pod.volumes[].projected.sources[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesDeployment | `spec.pod.volumes[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesDeployment | `spec.pod.volumes[].projected.sources[].configMap.name` | `status.outputs.configmap_name` |
 | KubernetesGateway | `spec.tls.frontend.default.validation.caCertificateRefs[].name` | `status.outputs.configmap_name` |
 | KubernetesGateway | `spec.tls.frontend.perPort[].tls.validation.caCertificateRefs[].name` | `status.outputs.configmap_name` |
 | KubernetesGhaRunnerScaleSet | `spec.githubServerTls.configMapName` | `status.outputs.configmap_name` |
+| KubernetesJob | `spec.pod.volumes[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesJob | `spec.pod.volumes[].projected.sources[].configMap.name` | `status.outputs.configmap_name` |
 | KubernetesKafkaConnector | `spec.listOffsets.toConfigMap` | `status.outputs.configmap_name` |
 | KubernetesKafkaConnector | `spec.alterOffsets.fromConfigMap` | `status.outputs.configmap_name` |
 | KubernetesMongodb | `spec.replsets[].hookScript.configMapRef.name` | `status.outputs.configmap_name` |
@@ -236,6 +244,8 @@ Fields on other kinds that can point at this resource:
 | KubernetesServiceMonitor | `spec.endpoints[].oauth2.clientId.configMap.name` | `status.outputs.configmap_name` |
 | KubernetesServiceMonitor | `spec.endpoints[].oauth2.tlsConfig.ca.configMap.name` | `status.outputs.configmap_name` |
 | KubernetesServiceMonitor | `spec.endpoints[].oauth2.tlsConfig.cert.configMap.name` | `status.outputs.configmap_name` |
+| KubernetesStatefulSet | `spec.pod.volumes[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesStatefulSet | `spec.pod.volumes[].projected.sources[].configMap.name` | `status.outputs.configmap_name` |
 
 ## See Also
 

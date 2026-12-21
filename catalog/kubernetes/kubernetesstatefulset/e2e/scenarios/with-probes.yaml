@@ -21,18 +21,18 @@ spec:
       ports:
         - name: http
           container_port: 80
-          network_protocol: TCP
+          protocol: TCP
           app_protocol: http
           service_port: 80
       liveness_probe:
         http_get:
           path: /
-          port_number: 80
+          port: "80"
         initial_delay_seconds: 5
         period_seconds: 10
       readiness_probe:
         http_get:
           path: /
-          port_number: 80
+          port: "80"
         initial_delay_seconds: 3
         period_seconds: 5

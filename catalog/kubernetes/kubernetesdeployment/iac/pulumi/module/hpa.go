@@ -4,7 +4,6 @@ import (
 	"fmt"
 
 	"github.com/pkg/errors"
-	appsv1 "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/apps/v1"
 	autoscalingv2 "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/autoscaling/v2"
 	metav1 "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/meta/v1"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
@@ -15,7 +14,7 @@ import (
 // (percentage of requests); memory targets as an absolute AverageValue per pod —
 // matching how each metric is meaningfully compared across replicas.
 func horizontalPodAutoscaler(ctx *pulumi.Context, locals *Locals,
-	kubernetesProvider pulumi.ProviderResource, createdDeployment *appsv1.Deployment) error {
+	kubernetesProvider pulumi.ProviderResource, createdDeployment pulumi.Resource) error {
 
 	availability := locals.KubernetesDeployment.Spec.Availability
 	if availability == nil || availability.HorizontalPodAutoscaling == nil ||

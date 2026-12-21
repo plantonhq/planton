@@ -56,7 +56,7 @@ spec:
           - delete
         cluster_scoped: false
         provenance: derived
-        notes: Covers kubernetes_deployment_v1.flagd (deployment.tf; deployment.go in Pulumi) -- the flagd pods. Both engines wait for the rollout; readiness is /readyz, which flagd answers only after every source has synced.
+        notes: Covers kubectl_manifest.this (deployment.tf; deployment.go in Pulumi) -- the flagd Deployment, rendered in Go. On OpenTofu, server-side apply sends the object as one patch (create included), so patch is the verb that writes it; get reads it back after every apply and on refresh; watch is wait_for_rollout, which watches the one Deployment by name. kubectl_manifest.replicas (deployment.tf), present only while spec.hpa.enabled is false, patches spec.replicas on the same Deployment under the planton-replicas field manager; it is apply_only, so removing it sends nothing and deletes nothing. Both engines wait for the rollout; readiness is /readyz, which flagd answers only after every source has synced.
       - api_groups:
           - apps
         resources:

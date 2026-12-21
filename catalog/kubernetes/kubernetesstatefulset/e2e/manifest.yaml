@@ -29,12 +29,12 @@ spec:
       ports:
         - name: http
           container_port: 80
-          network_protocol: TCP
+          protocol: TCP
           app_protocol: http
           service_port: 80
         - name: metrics
           container_port: 9113
-          network_protocol: TCP
+          protocol: TCP
           service_port: 9113
       env:
         variables:
@@ -56,17 +56,17 @@ spec:
       liveness_probe:
         http_get:
           path: /
-          port_number: 80
+          port: "80"
         initial_delay_seconds: 5
         period_seconds: 10
       readiness_probe:
         tcp_socket:
-          port_number: 80
+          port: "80"
         period_seconds: 5
       startup_probe:
         http_get:
           path: /
-          port_number: 80
+          port: "80"
         failure_threshold: 30
         period_seconds: 2
       volume_mounts:
@@ -139,31 +139,35 @@ spec:
       team: hack
     annotations:
       example.org/owner: hack
-    scheduling:
-      node_selector:
-        kubernetes.io/os: linux
-      tolerations:
-        - key: dedicated
-          operator: Equal
-          value: hack
-          effect: NoSchedule
-      node_affinity:
-        preferred:
+    nodeSelector:
+      kubernetes.io/os: linux
+    tolerations:
+      - key: dedicated
+        operator: Equal
+        value: hack
+        effect: NoSchedule
+    affinity:
+      nodeAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
           - weight: 50
-            term:
-              match_expressions:
+            preference:
+              matchExpressions:
                 - key: kubernetes.io/arch
                   operator: In
                   values: ["arm64", "amd64"]
-      pod_anti_affinity:
-        required:
-          - match_labels:
-              app: hack-statefulset
-            topology_key: kubernetes.io/hostname
-      topology_spread_constraints:
-        - max_skew: 1
-          topology_key: topology.kubernetes.io/zone
-          when_unsatisfiable: ScheduleAnyway
+      podAntiAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchLabels:
+                app: hack-statefulset
+            topologyKey: kubernetes.io/hostname
+    topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: topology.kubernetes.io/zone
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app: hack-statefulset
     security_context:
       run_as_user: 101
       run_as_group: 101
@@ -182,8 +186,6 @@ spec:
     host_aliases:
       - ip: 203.0.113.10
         hostnames: ["legacy.internal.example"]
-    priority_class_name: ""
-    runtime_class_name: ""
   availability:
     replicas: 3
     pod_disruption_budget:
@@ -192,16 +194,25 @@ spec:
     min_ready_seconds: 5
     revision_history_limit: 5
   volume_claim_templates:
-    - name: data
-      storage_class: standard
-      size: "1Gi"
-      access_modes:
-        - ReadWriteOnce
-      volume_mode: Filesystem
-    - name: wal
-      size: "500Mi"
-      access_modes:
-        - ReadWriteOnce
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName:
+          value: standard
+        resources:
+          requests:
+            storage: "1Gi"
+        volumeMode: Filesystem
+    - metadata:
+        name: wal
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: "500Mi"
   update_strategy:
     type: RollingUpdate
     partition: 1
@@ -209,6 +220,5 @@ spec:
   pvc_retention_policy:
     when_deleted: Delete
     when_scaled: Retain
-  # ordinals is deliberately absent here: the offline plan proof runs through
-  # BOTH engines from this one manifest, and the Terraform provider cannot
-  # express ordinals (see the PARITY-EXCEPTION in the modules).
+  ordinals:
+    start: 1

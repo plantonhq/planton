@@ -18,14 +18,14 @@ plain StatefulSet leaves entirely to you. Reach for KubernetesStatefulSet
 when the stateful application is your own — or genuinely absent from the
 catalog.
 
-## The storage class edge is a name, not a reference
+## Reference the storage class, don't just name it
 
-`volumeClaimTemplates[].storageClass` is a plain string. Unlike a
-`valueFrom` reference, naming a class created by a KubernetesStorageClass
-resource creates no dependency edge: nothing orders the two deploys and
-nothing draws the relationship on the diagram. Keep the StorageClass in
-the shared-cluster chart, deployed before any application environment
-that names it.
+`volumeClaimTemplates[].spec.storageClassName` takes a literal name
+(`value`) or a reference to a KubernetesStorageClass (`valueFrom`). Only
+the reference creates a dependency edge: the class deploys first and the
+relationship shows on the diagram. A literal name orders nothing, so a
+class named that way belongs in the shared-cluster chart, deployed before
+any application environment that names it.
 
 ## Scaling: set replicas, or leave the size to a scaler
 

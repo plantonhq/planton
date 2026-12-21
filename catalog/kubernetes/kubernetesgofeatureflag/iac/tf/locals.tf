@@ -353,80 +353,13 @@ locals {
     } : rk => rv if rv != null && rv != "" }
   } : k => v if v != null && length(v) > 0 }
 
-  tolerations = [for t in try(var.spec.scheduling.tolerations, []) : { for k, v in {
-    key               = t.key != "" ? t.key : null
-    operator          = t.operator != "" ? t.operator : null
-    value             = t.value != "" ? t.value : null
-    effect            = t.effect != "" ? t.effect : null
-    tolerationSeconds = t.toleration_seconds
-  } : k => v if v != null }]
-
-  node_affinity = try(var.spec.scheduling.node_affinity, null) == null ? null : { for k, v in {
-    requiredDuringSchedulingIgnoredDuringExecution = length(var.spec.scheduling.node_affinity.required) > 0 ? {
-      nodeSelectorTerms = [for t in var.spec.scheduling.node_affinity.required : {
-        matchExpressions = [for e in t.match_expressions : { for ek, ev in { key = e.key, operator = e.operator, values = length(e.values) > 0 ? e.values : null } : ek => ev if ev != null }]
-      }]
-    } : null
-    preferredDuringSchedulingIgnoredDuringExecution = length(var.spec.scheduling.node_affinity.preferred) > 0 ? [for p in var.spec.scheduling.node_affinity.preferred : {
-      weight = p.weight
-      preference = {
-        matchExpressions = [for e in p.term.match_expressions : { for ek, ev in { key = e.key, operator = e.operator, values = length(e.values) > 0 ? e.values : null } : ek => ev if ev != null }]
-      }
-    }] : null
-  } : k => v if v != null }
-
-  pod_affinity_terms = { for kind in ["pod_affinity", "pod_anti_affinity"] : kind => try(var.spec.scheduling[kind], null) == null ? null : { for k, v in {
-    requiredDuringSchedulingIgnoredDuringExecution = length(var.spec.scheduling[kind].required) > 0 ? [for t in var.spec.scheduling[kind].required : { for tk, tv in {
-      labelSelector = { matchLabels = t.match_labels }
-      topologyKey   = t.topology_key
-      namespaces    = length(t.namespaces) > 0 ? t.namespaces : null
-    } : tk => tv if tv != null }] : null
-    preferredDuringSchedulingIgnoredDuringExecution = length(var.spec.scheduling[kind].preferred) > 0 ? [for w in var.spec.scheduling[kind].preferred : {
-      weight = w.weight
-      podAffinityTerm = { for tk, tv in {
-        labelSelector = { matchLabels = w.term.match_labels }
-        topologyKey   = w.term.topology_key
-        namespaces    = length(w.term.namespaces) > 0 ? w.term.namespaces : null
-      } : tk => tv if tv != null }
-    }] : null
-  } : k => v if v != null } }
-
-  affinity_block = { for k, v in {
-    nodeAffinity    = local.node_affinity != null && length(coalesce(local.node_affinity, {})) > 0 ? local.node_affinity : null
-    podAffinity     = local.pod_affinity_terms["pod_affinity"] != null && length(coalesce(local.pod_affinity_terms["pod_affinity"], {})) > 0 ? local.pod_affinity_terms["pod_affinity"] : null
-    podAntiAffinity = local.pod_affinity_terms["pod_anti_affinity"] != null && length(coalesce(local.pod_affinity_terms["pod_anti_affinity"], {})) > 0 ? local.pod_affinity_terms["pod_anti_affinity"] : null
-  } : k => v if v != null }
-
-  pod_security_context = try(var.spec.pod_security_context, null) == null ? null : { for k, v in {
-    runAsUser           = try(var.spec.pod_security_context.run_as_user, null)
-    runAsGroup          = try(var.spec.pod_security_context.run_as_group, null)
-    runAsNonRoot        = try(var.spec.pod_security_context.run_as_non_root, null)
-    fsGroup             = try(var.spec.pod_security_context.fs_group, null)
-    fsGroupChangePolicy = try(var.spec.pod_security_context.fs_group_change_policy, "") != "" ? var.spec.pod_security_context.fs_group_change_policy : null
-    supplementalGroups  = length(try(var.spec.pod_security_context.supplemental_groups, [])) > 0 ? var.spec.pod_security_context.supplemental_groups : null
-    sysctls             = length(try(var.spec.pod_security_context.sysctls, [])) > 0 ? [for s in var.spec.pod_security_context.sysctls : { name = s.name, value = s.value }] : null
-    seccompProfile = try(var.spec.pod_security_context.seccomp_profile, null) == null ? null : { for sk, sv in {
-      type             = try(var.spec.pod_security_context.seccomp_profile.type, "") != "" ? var.spec.pod_security_context.seccomp_profile.type : null
-      localhostProfile = try(var.spec.pod_security_context.seccomp_profile.localhost_profile, "") != "" ? var.spec.pod_security_context.seccomp_profile.localhost_profile : null
-    } : sk => sv if sv != null }
-  } : k => v if v != null && v != {} }
-
-  container_security_context = try(var.spec.container_security_context, null) == null ? null : { for k, v in {
-    privileged               = try(var.spec.container_security_context.privileged, false) == true ? true : null
-    runAsUser                = try(var.spec.container_security_context.run_as_user, null)
-    runAsGroup               = try(var.spec.container_security_context.run_as_group, null)
-    runAsNonRoot             = try(var.spec.container_security_context.run_as_non_root, null)
-    readOnlyRootFilesystem   = try(var.spec.container_security_context.read_only_root_filesystem, null)
-    allowPrivilegeEscalation = try(var.spec.container_security_context.allow_privilege_escalation, null)
-    capabilities = (length(try(var.spec.container_security_context.capabilities.add, [])) + length(try(var.spec.container_security_context.capabilities.drop, []))) > 0 ? { for ck, cv in {
-      add  = length(try(var.spec.container_security_context.capabilities.add, [])) > 0 ? var.spec.container_security_context.capabilities.add : null
-      drop = length(try(var.spec.container_security_context.capabilities.drop, [])) > 0 ? var.spec.container_security_context.capabilities.drop : null
-    } : ck => cv if cv != null } : null
-    seccompProfile = try(var.spec.container_security_context.seccomp_profile, null) == null ? null : { for sk, sv in {
-      type             = try(var.spec.container_security_context.seccomp_profile.type, "") != "" ? var.spec.container_security_context.seccomp_profile.type : null
-      localhostProfile = try(var.spec.container_security_context.seccomp_profile.localhost_profile, "") != "" ? var.spec.container_security_context.seccomp_profile.localhost_profile : null
-    } : sk => sv if sv != null }
-  } : k => v if v != null && v != {} }
+  # Tolerations, affinity and both security contexts arrive in Kubernetes' own
+  # shape (Kubernetes JSON keys) and the chart passes them straight through with
+  # toYaml, so the module hands them over as given (Pulumi twin: projected).
+  tolerations                = length(try(var.spec.scheduling.tolerations, [])) == 0 ? null : var.spec.scheduling.tolerations
+  affinity                   = try(var.spec.scheduling.affinity, null)
+  pod_security_context       = try(var.spec.pod_security_context, null)
+  container_security_context = try(var.spec.container_security_context, null)
 
   service_account_block = { for k, v in {
     create      = try(var.spec.service_account.existing_name, "") != "" ? false : null
@@ -461,8 +394,8 @@ locals {
     resources          = length(local.resources_block) > 0 ? local.resources_block : null
     env                = length(local.env_values) > 0 ? local.env_values : null
     nodeSelector       = length(try(var.spec.scheduling.node_selector, {})) > 0 ? var.spec.scheduling.node_selector : null
-    tolerations        = length(local.tolerations) > 0 ? local.tolerations : null
-    affinity           = length(local.affinity_block) > 0 ? local.affinity_block : null
+    tolerations        = local.tolerations
+    affinity           = local.affinity != null && try(length(local.affinity), 0) > 0 ? local.affinity : null
     serviceAccount     = length(local.service_account_block) > 0 ? local.service_account_block : null
   } : k => v if v != null }
 }

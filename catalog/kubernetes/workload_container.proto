@@ -4,8 +4,7 @@ package dev.planton.kubernetes;
 
 import "buf/validate/validate.proto";
 import "catalog/kubernetes/container_env.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/probe.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/volume_mount.proto";
 
 // =============================================================================
@@ -14,19 +13,25 @@ import "catalog/kubernetes/volume_mount.proto";
 //
 // One container shape for every Kubernetes workload kind (Deployment,
 // StatefulSet, DaemonSet, Job, CronJob) and every container role within a pod:
-// the main application container, sidecar containers, and init containers all
-// use the same fully-modeled WorkloadContainer message. Modeling them
-// identically means anything expressible on the app container — probes,
-// volume mounts, security hardening, lifecycle hooks — is equally expressible
-// on a sidecar, which is exactly how the Kubernetes API treats them.
+// the app container, sidecars and init containers all use WorkloadContainer, as
+// the Kubernetes API treats them alike.
 //
-// Curation note (what is deliberately NOT modeled from core/v1 Container):
-// - stdin/tty            — interactive kubectl-attach sessions, not declarative config
-// - resizePolicy         — in-place pod resize; revisit when the feature is GA and
-//                          supported by both IaC engine providers
-// - restartPolicyRules   — container-level restart rules are still maturing upstream;
-//                          sidecars here are deployed as regular containers, which
-//                          restart with the pod like today's production patterns
+// A WorkloadContainer is Kubernetes' own Container with a thin envelope where
+// Planton composes things, and nothing else:
+//   - the envelope: `image` (repository, tag and digest, the slot a build
+//     injects), `ports` (each optionally fronted by the workload's Service),
+//     `env` (plain variables, and secret variables Planton materializes into a
+//     Secret or an ExternalSecret), and `volume_mounts` (each carrying its
+//     volume source, so the pod's volume list is derived);
+//   - everything else is the Container field itself, at Kubernetes' own key,
+//     typed with the exact core/v1 library (catalog/kubernetes/core_v1_api.proto):
+//     resources, probes, lifecycle hooks, the security context, native sidecar
+//     restart policies, resize policies, devices, terminal settings. A container
+//     written from the Kubernetes documentation pastes in under the same keys.
+//
+// The parity check measures the rendered object against Kubernetes' published
+// apps/v1 and batch/v1 API, so a Container field this message lacks is a
+// finding, never a silent omission.
 // =============================================================================
 
 /**
@@ -62,34 +67,9 @@ message WorkloadContainerImage {
 }
 
 /**
- * **WorkloadContainer** is the complete, typed configuration of one container in a
- * workload's pod. It is used for the app container, each sidecar, and each init
- * container.
- *
- * Example (YAML — a hardened app container):
- * ```yaml
- * name: app
- * image:
- *   repo: ghcr.io/acme/checkout
- *   tag: v1.4.2
- * ports:
- *   - name: http
- *     containerPort: 8080
- *     servicePort: 80
- * env:
- *   variables:
- *     - name: LOG_LEVEL
- *       value: info
- * readinessProbe:
- *   httpGet:
- *     path: /healthz
- *     portNumber: 8080
- * securityContext:
- *   runAsNonRoot: true
- *   readOnlyRootFilesystem: true
- *   capabilities:
- *     drop: ["ALL"]
- * ```
+ * **WorkloadContainer** is one container of a workload's pod: Kubernetes' own
+ * Container under its own keys, with Planton's envelope for the image, ports,
+ * environment and volume mounts.
  */
 message WorkloadContainer {
   /**
@@ -126,35 +106,43 @@ message WorkloadContainer {
     }
   ];
 
-  /**
-   * When the kubelet pulls the image. "IfNotPresent" (the Kubernetes default for tagged
-   * images) reuses a cached copy; "Always" re-resolves the tag on every pod start —
-   * required when a mutable tag like a branch name is reused across builds; "Never"
-   * only uses pre-loaded images (air-gapped nodes, kind-loaded test images).
-   */
-  string image_pull_policy = 3 [(buf.validate.field).cel = {
-    id: "container.image_pull_policy"
-    message: "Image pull policy must be one of \"Always\", \"IfNotPresent\", or \"Never\""
-    expression: "this == '' || this in ['Always', 'IfNotPresent', 'Never']"
+  // Image pull policy. One of Always, Never, IfNotPresent. Defaults to Always
+  // if :latest tag is specified, or IfNotPresent otherwise. Cannot be updated.
+  // More info:
+  // https://kubernetes.io/docs/concepts/containers/images#updating-images
+  optional string image_pull_policy = 3 [(buf.validate.field).string = {
+    in: [
+      "Always",
+      "Never",
+      "IfNotPresent"
+    ]
   }];
 
-  /**
-   * Entrypoint override (Kubernetes `command`, Docker ENTRYPOINT). The image's
-   * entrypoint runs when omitted. Not executed in a shell — provide argv elements,
-   * e.g. ["/bin/sh", "-c", "exec my-server"].
-   */
+  // Entrypoint array. Not executed within a shell. The container image's
+  // ENTRYPOINT is used if this is not provided. Variable references $(VAR_NAME)
+  // are expanded using the container's environment. If a variable cannot be
+  // resolved, the reference in the input string will be unchanged. Double $$
+  // are reduced to a single $, which allows for escaping the $(VAR_NAME)
+  // syntax: i.e. "$$(VAR_NAME)" will produce the string literal "$(VAR_NAME)".
+  // Escaped references will never be expanded, regardless of whether the
+  // variable exists or not. Cannot be updated. More info:
+  // https://kubernetes.io/docs/tasks/inject-data-application/define-command-argument-container/#running-a-command-in-a-shell
   repeated string command = 4;
 
-  /**
-   * Arguments to the entrypoint (Kubernetes `args`, Docker CMD). The image's CMD is
-   * used when omitted. Variable references like $(VAR_NAME) are expanded from the
-   * container's environment by the kubelet.
-   */
+  // Arguments to the entrypoint. The container image's CMD is used if this is
+  // not provided. Variable references $(VAR_NAME) are expanded using the
+  // container's environment. If a variable cannot be resolved, the reference in
+  // the input string will be unchanged. Double $$ are reduced to a single $,
+  // which allows for escaping the $(VAR_NAME) syntax: i.e. "$$(VAR_NAME)" will
+  // produce the string literal "$(VAR_NAME)". Escaped references will never be
+  // expanded, regardless of whether the variable exists or not. Cannot be
+  // updated. More info:
+  // https://kubernetes.io/docs/tasks/inject-data-application/define-command-argument-container/#running-a-command-in-a-shell
   repeated string args = 5;
 
-  /**
-   * Working directory for the entrypoint. Defaults to the image's configured WORKDIR.
-   */
+  // Container's working directory. If not specified, the container runtime's
+  // default will be used, which might be configured in the container image.
+  // Cannot be updated.
   string working_dir = 6;
 
   /**
@@ -172,34 +160,52 @@ message WorkloadContainer {
    */
   ContainerEnv env = 8;
 
-  /**
-   * CPU and memory requests and limits. Requests drive scheduling and are what the
-   * pod is guaranteed; limits are the ceiling enforced at runtime (CPU is throttled,
-   * memory overage is OOM-killed). Omitting limits entirely leaves the container
-   * unbounded — acceptable for batch work on dedicated nodes, risky on shared ones.
-   */
-  ContainerResources resources = 9;
+  // Compute Resources required by this container. Cannot be updated. More info:
+  // https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+  KubernetesCoreV1ApiResourceRequirements resources = 9;
 
-  /**
-   * Liveness probe: restarts the container when it fails. Detects deadlocked or
-   * wedged processes. Keep it strictly about "is the process alive" — checking
-   * downstream dependencies here turns a dependency blip into a restart storm.
-   */
-  Probe liveness_probe = 10;
+  // Resources resize policy for the container. This field cannot be set on
+  // ephemeral containers.
+  //
+  // Requires the InPlacePodVerticalScaling feature gate on the cluster; a
+  // cluster without it drops this field from the pod.
+  repeated KubernetesCoreV1ApiContainerResizePolicy resize_policy = 10;
 
-  /**
-   * Readiness probe: removes the pod from Service endpoints while it fails. This is
-   * the probe that makes rolling updates zero-downtime — traffic only reaches pods
-   * that report ready.
-   */
-  Probe readiness_probe = 11;
+  // `restartPolicy` defines the restart behavior of individual containers in a
+  // pod. This overrides the pod-level restart policy. When this field is not
+  // specified, the restart behavior is defined by the Pod's restart policy and
+  // the container type. Additionally, setting the RestartPolicy as "Always" for
+  // the init container will have the following effect: this init container will
+  // be continually restarted on exit until all regular containers have
+  // terminated. Once all regular containers have completed, all init containers
+  // with restartPolicy "Always" will be shut down. This lifecycle differs from
+  // normal init containers and is often referred to as a "sidecar" container.
+  // Although this init container still starts in the init container sequence,
+  // it does not wait for the container to complete before proceeding to the
+  // next init container. Instead, the next init container starts immediately
+  // after this init container is started, or after any startupProbe has
+  // successfully completed.
+  optional string restart_policy = 11 [(buf.validate.field).string = {
+    in: [
+      "Always",
+      "Never",
+      "OnFailure"
+    ]
+  }];
 
-  /**
-   * Startup probe: holds off liveness and readiness checking until the app has
-   * started, so slow-booting applications are not killed mid-initialization. Size
-   * `failure_threshold × period_seconds` to the worst-case startup time.
-   */
-  Probe startup_probe = 12;
+  // Represents a list of rules to be checked to determine if the container
+  // should be restarted on exit. The rules are evaluated in order. Once a rule
+  // matches a container exit condition, the remaining rules are ignored. If no
+  // rule matches the container exit condition, the Container-level restart
+  // policy determines the whether the container is restarted or not.
+  // Constraints on the rules: - At most 20 rules are allowed. - Rules can have
+  // the same action. - Identical rules are not forbidden in validations. When
+  // rules are specified, container MUST set RestartPolicy explicitly even it if
+  // matches the Pod's RestartPolicy.
+  //
+  // Requires the ContainerRestartRules feature gate on the cluster; a cluster
+  // without it drops this field from the pod.
+  repeated KubernetesCoreV1ApiContainerRestartRule restart_policy_rules = 12;
 
   /**
    * Volume mounts for this container. Each entry both declares the mount path and
@@ -210,25 +216,85 @@ message WorkloadContainer {
    */
   repeated VolumeMount volume_mounts = 13;
 
-  /**
-   * Lifecycle hooks. `post_start` runs immediately after the container starts (the
-   * container is not Running until it completes); `pre_stop` runs before termination
-   * and is the standard lever for connection draining — e.g. a short sleep that keeps
-   * the endpoint serving while load balancers converge on the terminating state.
-   */
-  WorkloadContainerLifecycle lifecycle = 14;
+  // volumeDevices is the list of block devices to be used by the container.
+  repeated KubernetesCoreV1ApiVolumeDevice volume_devices = 14;
 
-  /**
-   * Container-level security hardening. Settings here override the pod-level
-   * security context for this container only.
-   */
-  WorkloadContainerSecurityContext security_context = 15;
+  // Periodic probe of container liveness. Container will be restarted if the
+  // probe fails. Cannot be updated. More info:
+  // https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
+  KubernetesCoreV1ApiProbe liveness_probe = 15;
+
+  // Periodic probe of container service readiness. Container will be removed
+  // from service endpoints if the probe fails. Cannot be updated. More info:
+  // https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
+  KubernetesCoreV1ApiProbe readiness_probe = 16;
+
+  // `startupProbe` indicates that the Pod has successfully initialized. If
+  // specified, no other probes are executed until this completes successfully.
+  // If this probe fails, the Pod will be restarted, just as if the
+  // livenessProbe failed. This can be used to provide different probe
+  // parameters at the beginning of a Pod's lifecycle, when it might take a long
+  // time to load data or warm a cache, than during steady-state operation. This
+  // cannot be updated. More info:
+  // https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
+  KubernetesCoreV1ApiProbe startup_probe = 17;
+
+  // Actions that the management system should take in response to container
+  // lifecycle events. Cannot be updated.
+  KubernetesCoreV1ApiLifecycle lifecycle = 18;
+
+  // Optional: Path at which the file to which the container's termination
+  // message will be written is mounted into the container's filesystem. Message
+  // written is intended to be brief final status, such as an assertion failure
+  // message. Will be truncated by the node if greater than 4096 bytes. The
+  // total message length across all containers will be limited to 12kb.
+  // Defaults to /dev/termination-log. Cannot be updated.
+  string termination_message_path = 19;
+
+  // Indicate how the termination message should be populated. File will use the
+  // contents of terminationMessagePath to populate the container status message
+  // on both success and failure. FallbackToLogsOnError will use the last chunk
+  // of container log output if the termination message file is empty and the
+  // container exited with an error. The log output is limited to 2048 bytes or
+  // 80 lines, whichever is smaller. Defaults to File. Cannot be updated.
+  optional string termination_message_policy = 20 [(buf.validate.field).string = {
+    in: [
+      "File",
+      "FallbackToLogsOnError"
+    ]
+  }];
+
+  // `securityContext` defines the security options the container should be run
+  // with. If set, the fields of SecurityContext override the equivalent fields
+  // of PodSecurityContext. More info:
+  // https://kubernetes.io/docs/tasks/configure-pod-container/security-context/
+  KubernetesCoreV1ApiSecurityContext security_context = 21;
+
+  // Whether this container should allocate a buffer for stdin in the container
+  // runtime. If this is not set, reads from stdin in the container will always
+  // result in EOF. Default is false.
+  bool stdin = 22;
+
+  // Whether the container runtime should close the stdin channel after it has
+  // been opened by a single attach. When stdin is true the stdin stream will
+  // remain open across multiple attach sessions. If stdinOnce is set to true,
+  // stdin is opened on container start, is empty until the first client
+  // attaches to stdin, and then remains open and accepts data until the client
+  // disconnects, at which time stdin is closed and remains closed until the
+  // container is restarted. If this flag is false, a container processes that
+  // reads from stdin will never receive an EOF. Default is false.
+  bool stdin_once = 23;
+
+  // Whether this container should allocate a TTY for itself, also requires
+  // 'stdin' to be true. Default is false.
+  bool tty = 24;
 }
 
 /**
- * **WorkloadContainerPort** describes one network port of a container, including the
- * optional Service-facing mapping used by workload kinds that front pods with a
- * Kubernetes Service (Deployment and StatefulSet).
+ * **WorkloadContainerPort** is one network port of a container: Kubernetes'
+ * ContainerPort under its own keys, plus the Service-facing mapping
+ * (`service_port`, `app_protocol`) the workload kinds that front pods with a
+ * Kubernetes Service (Deployment and StatefulSet) read.
  */
 message WorkloadContainerPort {
   /**
@@ -254,22 +320,38 @@ message WorkloadContainerPort {
     }
   ];
 
-  /**
-   * L4 protocol of the port. Defaults to "TCP" when omitted — the overwhelmingly
-   * common case, so minimal manifests need not repeat it.
-   */
-  string network_protocol = 3 [(buf.validate.field).cel = {
-    id: "container.port.network_protocol"
-    message: "The network protocol must be one of \"TCP\", \"UDP\", or \"SCTP\""
-    expression: "this == '' || this in ['TCP', 'UDP', 'SCTP']"
+  // `protocol` for port. Must be UDP, TCP, or SCTP. Defaults to "TCP".
+  //
+  // Unset, the cluster writes "TCP".
+  optional string protocol = 3 [(buf.validate.field).string = {
+    in: [
+      "TCP",
+      "UDP",
+      "SCTP"
+    ]
   }];
+
+  /**
+   * Exposes the container port directly on the node's IP (hostPort). Chiefly a
+   * DaemonSet pattern (node-level agents that must be reachable on every node);
+   * on other kinds it constrains scheduling to one pod per node per port — prefer
+   * a Service unless node-local reachability is the point.
+   */
+  int32 host_port = 4 [(buf.validate.field).cel = {
+    id: "container.port.host_port"
+    message: "Host port must be between 1 and 65535"
+    expression: "this == 0 || (this >= 1 && this <= 65535)"
+  }];
+
+  // What host IP to bind the external port to.
+  string host_ip = 5 [json_name = "hostIP"];
 
   /**
    * Application protocol hint (e.g. "http", "grpc", "https"). Propagated to the
    * Service port's appProtocol on service-fronted kinds, where meshes and L7 load
    * balancers use it to pick the right protocol handling.
    */
-  string app_protocol = 4;
+  string app_protocol = 6;
 
   /**
    * The port the workload's Kubernetes Service exposes for this container port.
@@ -279,169 +361,9 @@ message WorkloadContainerPort {
    * exposure is composed separately with first-class ingress kinds referencing the
    * workload's exported Service handle — workloads never create ingress themselves.
    */
-  int32 service_port = 5 [(buf.validate.field).cel = {
+  int32 service_port = 7 [(buf.validate.field).cel = {
     id: "container.port.service_port"
     message: "Service port must be between 1 and 65535"
     expression: "this == 0 || (this >= 1 && this <= 65535)"
   }];
-
-  /**
-   * Exposes the container port directly on the node's IP (hostPort). Chiefly a
-   * DaemonSet pattern (node-level agents that must be reachable on every node);
-   * on other kinds it constrains scheduling to one pod per node per port — prefer
-   * a Service unless node-local reachability is the point.
-   */
-  int32 host_port = 6 [(buf.validate.field).cel = {
-    id: "container.port.host_port"
-    message: "Host port must be between 1 and 65535"
-    expression: "this == 0 || (this >= 1 && this <= 65535)"
-  }];
-}
-
-/**
- * **WorkloadContainerLifecycle** attaches actions to the container's lifecycle
- * transitions.
- */
-message WorkloadContainerLifecycle {
-  /**
-   * Runs immediately after the container is created. The container does not reach
-   * Running until the hook completes; a failing post_start kills the container per
-   * its restart policy.
-   */
-  WorkloadLifecycleHandler post_start = 1;
-
-  /**
-   * Runs before the container is terminated by the kubelet (pod deletion, rolling
-   * update, eviction). The termination grace period starts BEFORE the hook runs, so
-   * keep `pod.termination_grace_period_seconds` larger than the hook's worst-case
-   * duration. The classic zero-downtime pattern is a short sleep here so the pod
-   * keeps serving while endpoint removal propagates.
-   */
-  WorkloadLifecycleHandler pre_stop = 2;
-}
-
-/**
- * **WorkloadLifecycleHandler** is the action a lifecycle hook executes. Exactly one
- * action must be set.
- */
-message WorkloadLifecycleHandler {
-  oneof handler {
-    // Execute a command inside the container; non-zero exit fails the hook.
-    ExecAction exec = 1;
-
-    // Perform an HTTP GET against the container.
-    HTTPGetAction http_get = 2;
-
-    // Open a TCP connection against the container.
-    TCPSocketAction tcp_socket = 3;
-
-    // Pause for a fixed number of seconds — the idiomatic pre_stop drain hook,
-    // with no shell or sleep binary required in the image.
-    SleepAction sleep = 4;
-  }
-}
-
-/**
- * **SleepAction** pauses the hook for the given duration. Handled by the kubelet
- * itself, so it works in distroless images that carry no /bin/sleep.
- */
-message SleepAction {
-  // Seconds to sleep.
-  int64 seconds = 1 [(buf.validate.field).int64.gte = 0];
-}
-
-/**
- * **WorkloadContainerSecurityContext** hardens a single container. Anything set here
- * overrides the pod-level security context for this container. The fields cover the
- * complete restricted-profile checklist of the Kubernetes Pod Security Standards, so
- * a fully hardened container is expressible without any escape hatch.
- */
-message WorkloadContainerSecurityContext {
-  /**
-   * Runs the container with full host access — equivalent to root on the node.
-   * Required by some node-level agents (device managers, network plugins). Never
-   * combine with untrusted images.
-   */
-  bool privileged = 1;
-
-  // UID the container process runs as. Overrides the image's USER directive.
-  optional int64 run_as_user = 2;
-
-  // Primary GID the container process runs as.
-  optional int64 run_as_group = 3;
-
-  /**
-   * Refuses to start the container if its effective user is root. The standard
-   * baseline hardening — it catches images that silently default to UID 0.
-   */
-  optional bool run_as_non_root = 4;
-
-  /**
-   * Mounts the container's root filesystem read-only. Pair with EmptyDir mounts for
-   * paths the app must write (e.g. /tmp).
-   */
-  optional bool read_only_root_filesystem = 5;
-
-  /**
-   * Whether the process can gain more privileges than its parent (setuid binaries,
-   * file capabilities). The restricted Pod Security Standard requires this to be
-   * false. Always true when `privileged` is set, so leave it unset in that case.
-   */
-  optional bool allow_privilege_escalation = 6;
-
-  /**
-   * Linux capabilities to add or drop. The restricted profile drops ALL and adds
-   * back only NET_BIND_SERVICE when needed. Capability names are uppercase without
-   * the CAP_ prefix (e.g. "NET_ADMIN", "SYS_TIME").
-   */
-  WorkloadCapabilities capabilities = 7;
-
-  /**
-   * Seccomp syscall filter for the container. "RuntimeDefault" is the hardened
-   * baseline; "Localhost" selects a node-local profile file via `localhost_profile`.
-   */
-  WorkloadSeccompProfile seccomp_profile = 8;
-}
-
-/**
- * **WorkloadCapabilities** adjusts the container's Linux capability set.
- */
-message WorkloadCapabilities {
-  // Capabilities to add (e.g. "NET_BIND_SERVICE").
-  repeated string add = 1;
-
-  // Capabilities to drop. Use ["ALL"] as the hardened baseline.
-  repeated string drop = 2;
-}
-
-/**
- * **WorkloadSeccompProfile** selects the seccomp profile applied to a container or
- * to every container in the pod.
- */
-message WorkloadSeccompProfile {
-  /**
-   * Profile type: "RuntimeDefault" (the container runtime's default filter — the
-   * recommended baseline), "Unconfined" (no filtering), or "Localhost" (a profile
-   * file installed on the node, named via localhost_profile).
-   */
-  string type = 1 [
-    (buf.validate.field).required = true,
-    (buf.validate.field).cel = {
-      id: "seccomp.type"
-      message: "Seccomp profile type must be one of \"RuntimeDefault\", \"Unconfined\", or \"Localhost\""
-      expression: "this in ['RuntimeDefault', 'Unconfined', 'Localhost']"
-    }
-  ];
-
-  /**
-   * Path of the profile file relative to the node's seccomp profile root. Required
-   * when (and only meaningful when) type is "Localhost".
-   */
-  string localhost_profile = 2;
-
-  option (buf.validate.message).cel = {
-    id: "seccomp.localhost_profile.required"
-    message: "localhost_profile is required when type is \"Localhost\" and must be empty otherwise"
-    expression: "(this.type == 'Localhost' && this.localhost_profile != '') || (this.type != 'Localhost' && this.localhost_profile == '')"
-  };
 }

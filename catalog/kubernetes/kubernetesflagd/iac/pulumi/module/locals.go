@@ -2,11 +2,10 @@ package module
 
 import (
 	"fmt"
-	"strconv"
 
 	kubernetesflagdv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesflagd/v1alpha1"
-	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys"
-	"github.com/plantonhq/planton/shared/catalogkind"
+	"github.com/plantonhq/planton/pkg/kubernetes/flagdconfig"
+	"github.com/plantonhq/planton/pkg/kubernetes/workload"
 )
 
 // Locals holds computed values derived from the IaC input. Every resolution
@@ -21,9 +20,11 @@ type Locals struct {
 	// self-spreading topology constraints).
 	SelectorLabels map[string]string
 
+	// Object is flagd's Deployment as pkg/kubernetes/workload renders it.
+	Object *workload.Object
+
 	Name      string
 	Namespace string
-	Image     string
 
 	ServiceAccountName   string
 	CreateServiceAccount bool
@@ -33,7 +34,7 @@ type Locals struct {
 	SyncPort       int
 	OfrepPort      int
 
-	Config *FlagdConfig
+	Config *flagdconfig.Config
 
 	SourcesSecretName  string
 	FlagReaderName     string
@@ -52,67 +53,37 @@ func initializeLocals(iacInput *kubernetesflagdv1alpha1.KubernetesFlagdIacInput)
 	name := target.Metadata.Name
 	namespace := spec.Namespace.GetValue()
 
-	labels := map[string]string{
-		kuberneteslabelkeys.Resource:     strconv.FormatBool(true),
-		kuberneteslabelkeys.ResourceName: name,
-		kuberneteslabelkeys.ResourceKind: catalogkind.CatalogKind_KubernetesFlagd.String(),
-	}
-	if target.Metadata.Id != "" {
-		labels[kuberneteslabelkeys.ResourceId] = target.Metadata.Id
-	}
-	if target.Metadata.Org != "" {
-		labels[kuberneteslabelkeys.Organization] = target.Metadata.Org
-	}
-	if target.Metadata.Env != "" {
-		labels[kuberneteslabelkeys.Environment] = target.Metadata.Env
-	}
-
-	repository := spec.GetImage().GetRepository()
-	if repository == "" {
-		repository = vars.DefaultImageRepository
-	}
-	tag := spec.GetImage().GetTag()
-	if tag == "" {
-		tag = vars.DefaultImageTag
-	}
-	if spec.GetImage().GetFips() {
-		tag += "-fips"
-	}
-
-	cfg, err := buildFlagdConfig(spec, namespace)
+	// flagd's Deployment, rendered once for both engines (pkg/kubernetes/workload);
+	// every other object this module creates carries its labels.
+	object, err := workload.Render(target)
 	if err != nil {
 		return nil, err
 	}
-	port, managementPort, syncPort, ofrepPort := ports(spec)
-
-	serviceAccountName := name
-	createServiceAccount := true
-	if existing := spec.GetServiceAccount().GetExistingName(); existing != "" {
-		serviceAccountName = existing
-		createServiceAccount = false
+	cfg, err := flagdconfig.Build(spec, namespace)
+	if err != nil {
+		return nil, err
 	}
+	port, managementPort, syncPort, ofrepPort := flagdconfig.Ports(spec)
 
+	serviceAccountName := flagdconfig.ServiceAccountName(name, spec)
 	host := fmt.Sprintf("%s.%s.svc.cluster.local", name, namespace)
 	return &Locals{
-		Spec:   spec,
-		Labels: labels,
-		SelectorLabels: map[string]string{
-			"app.kubernetes.io/name":     "flagd",
-			"app.kubernetes.io/instance": name,
-		},
+		Spec:                 spec,
+		Object:               object,
+		Labels:               object.Labels,
+		SelectorLabels:       flagdconfig.SelectorLabels(name),
 		Name:                 name,
 		Namespace:            namespace,
-		Image:                repository + ":" + tag,
 		ServiceAccountName:   serviceAccountName,
-		CreateServiceAccount: createServiceAccount,
+		CreateServiceAccount: spec.GetServiceAccount().GetExistingName() == "",
 		Port:                 port,
 		ManagementPort:       managementPort,
 		SyncPort:             syncPort,
 		OfrepPort:            ofrepPort,
 		Config:               cfg,
-		SourcesSecretName:    name + vars.SourcesSecretSuffix,
-		FlagReaderName:       name + vars.FlagReaderSuffix,
-		ServiceMonitorName:   name + vars.ServiceMonitorSuffix,
+		SourcesSecretName:    flagdconfig.SourcesSecretName(name),
+		FlagReaderName:       name + flagdconfig.FlagReaderSuffix,
+		ServiceMonitorName:   name + flagdconfig.ServiceMonitorSuffix,
 		EvaluationEndpoint:   fmt.Sprintf("%s:%d", host, port),
 		SyncEndpoint:         fmt.Sprintf("%s:%d", host, syncPort),
 		OfrepEndpoint:        fmt.Sprintf("http://%s:%d", host, ofrepPort),

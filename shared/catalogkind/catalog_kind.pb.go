@@ -4776,9 +4776,23 @@ type CatalogKindMeta struct {
 	// default. names rather than the enum because this file cannot import
 	// shared/iac.proto without a package cycle; the catalogkindreflect registry tests
 	// hold every value to a real, non-duplicated provisioner name.
-	Provisioners  []string `protobuf:"bytes,12,rep,name=provisioners,proto3" json:"provisioners,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Provisioners []string `protobuf:"bytes,12,rep,name=provisioners,proto3" json:"provisioners,omitempty"`
+	// set ONLY for Kubernetes kinds whose module applies one built-in workload
+	// object (a Deployment, StatefulSet, DaemonSet, Job or CronJob) that Planton
+	// renders from the spec -- the workload kinds, whose pod is Kubernetes' own
+	// PodSpec with Planton's envelope (catalog/kubernetes/workload_pod.proto),
+	// and kinds that run one service as a Deployment of their own (flagd). one
+	// Go renderer (pkg/kubernetes/workload) builds the object for both engines.
+	// Pulumi applies what it renders; for OpenTofu the proto->tfvars converter
+	// adds it to the tfvars as `workload_object` (which the variables generator
+	// declares), and the module applies it verbatim. the parity check measures
+	// that object against its spec in the Kubernetes API, and the Pulumi
+	// permission gate awaits it as the built-in kind it is. a kind never sets
+	// both this and kubernetes_manifest_projection: a projection mirrors a
+	// custom resource, a workload object is rendered from Planton's envelope.
+	KubernetesWorkloadObject *KubernetesWorkloadObject `protobuf:"bytes,13,opt,name=kubernetes_workload_object,json=kubernetesWorkloadObject,proto3" json:"kubernetes_workload_object,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
 }
 
 func (x *CatalogKindMeta) Reset() {
@@ -4891,6 +4905,13 @@ func (x *CatalogKindMeta) GetPublishesKubernetesConnection() bool {
 func (x *CatalogKindMeta) GetProvisioners() []string {
 	if x != nil {
 		return x.Provisioners
+	}
+	return nil
+}
+
+func (x *CatalogKindMeta) GetKubernetesWorkloadObject() *KubernetesWorkloadObject {
+	if x != nil {
+		return x.KubernetesWorkloadObject
 	}
 	return nil
 }
@@ -5012,6 +5033,62 @@ func (x *KubernetesManifestProjection) GetKind() string {
 	return ""
 }
 
+// names the built-in Kubernetes workload object a kind renders and applies.
+// carried on CatalogKindMeta for workload-object kinds only.
+type KubernetesWorkloadObject struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// the object's groupVersion, e.g. "apps/v1".
+	ApiVersion string `protobuf:"bytes,1,opt,name=api_version,json=apiVersion,proto3" json:"api_version,omitempty"`
+	// the object's kind, e.g. "Deployment".
+	Kind          string `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KubernetesWorkloadObject) Reset() {
+	*x = KubernetesWorkloadObject{}
+	mi := &file_shared_catalogkind_catalog_kind_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesWorkloadObject) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesWorkloadObject) ProtoMessage() {}
+
+func (x *KubernetesWorkloadObject) ProtoReflect() protoreflect.Message {
+	mi := &file_shared_catalogkind_catalog_kind_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesWorkloadObject.ProtoReflect.Descriptor instead.
+func (*KubernetesWorkloadObject) Descriptor() ([]byte, []int) {
+	return file_shared_catalogkind_catalog_kind_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *KubernetesWorkloadObject) GetApiVersion() string {
+	if x != nil {
+		return x.ApiVersion
+	}
+	return ""
+}
+
+func (x *KubernetesWorkloadObject) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
 var file_shared_catalogkind_catalog_kind_proto_extTypes = []protoimpl.ExtensionInfo{
 	{
 		ExtendedType:  (*descriptorpb.EnumValueOptions)(nil),
@@ -5033,7 +5110,7 @@ var File_shared_catalogkind_catalog_kind_proto protoreflect.FileDescriptor
 
 const file_shared_catalogkind_catalog_kind_proto_rawDesc = "" +
 	"\n" +
-	"%shared/catalogkind/catalog_kind.proto\x12\x1edev.planton.shared.catalogkind\x1a google/protobuf/descriptor.proto\x1a)shared/catalogkind/catalog_provider.proto\x1a7shared/catalogkind/catalog_provider_service_group.proto\"\x81\x06\n" +
+	"%shared/catalogkind/catalog_kind.proto\x12\x1edev.planton.shared.catalogkind\x1a google/protobuf/descriptor.proto\x1a)shared/catalogkind/catalog_provider.proto\x1a7shared/catalogkind/catalog_provider_service_group.proto\"\xf9\x06\n" +
 	"\x0fCatalogKindMeta\x12K\n" +
 	"\bprovider\x18\x01 \x01(\x0e2/.dev.planton.shared.catalogkind.CatalogProviderR\bprovider\x12\x18\n" +
 	"\aversion\x18\x02 \x01(\tR\aversion\x12\x12\n" +
@@ -5047,14 +5124,19 @@ const file_shared_catalogkind_catalog_kind_proto_rawDesc = "" +
 	"\rservice_group\x18\n" +
 	" \x01(\x0e2;.dev.planton.shared.catalogkind.CatalogProviderServiceGroupR\fserviceGroup\x12F\n" +
 	"\x1fpublishes_kubernetes_connection\x18\v \x01(\bR\x1dpublishesKubernetesConnection\x12\"\n" +
-	"\fprovisioners\x18\f \x03(\tR\fprovisioners\"M\n" +
+	"\fprovisioners\x18\f \x03(\tR\fprovisioners\x12v\n" +
+	"\x1akubernetes_workload_object\x18\r \x01(\v28.dev.planton.shared.catalogkind.KubernetesWorkloadObjectR\x18kubernetesWorkloadObject\"M\n" +
 	"\x1dCatalogKindVersionDeprecation\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\tR\aversion\x12\x12\n" +
 	"\x04note\x18\x02 \x01(\tR\x04note\"S\n" +
 	"\x1cKubernetesManifestProjection\x12\x1f\n" +
 	"\vapi_version\x18\x01 \x01(\tR\n" +
 	"apiVersion\x12\x12\n" +
-	"\x04kind\x18\x02 \x01(\tR\x04kind*\xa3\xa0\x03\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind\"O\n" +
+	"\x18KubernetesWorkloadObject\x12\x1f\n" +
+	"\vapi_version\x18\x01 \x01(\tR\n" +
+	"apiVersion\x12\x12\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind*\xa5\xa1\x03\n" +
 	"\vCatalogKind\x12\x0f\n" +
 	"\vunspecified\x10\x00\x12`\n" +
 	"\x16TestCatalogKindGeneric\x10\x01\x1aD\xa2\xf7\x04@\b\x01\x12\bv1alpha2\"\x04tckgJ,\n" +
@@ -5685,12 +5767,18 @@ const file_shared_catalogkind_catalog_kind_proto_rawDesc = "" +
 	"\x17GcpCloudBuildWorkerPool\x10\xbc\x19\x1a\x1c\xa2\xf7\x04\x18\b\x12\x12\bv1alpha1\"\agcpcbwpP\xb6\x02\x123\n" +
 	"\x0fGcpDeployPolicy\x10\xbd\x19\x1a\x1d\xa2\xf7\x04\x19\b\x12\x12\bv1alpha1\"\bgcpcdpolP\xb6\x02\x12=\n" +
 	"\x19GcpDeployCustomTargetType\x10\xbe\x19\x1a\x1d\xa2\xf7\x04\x19\b\x12\x12\bv1alpha1\"\bgcpcdcttP\xb6\x02\x126\n" +
-	"\x13KubernetesNamespace\x10\xa0\x1f\x1a\x1c\xa2\xf7\x04\x18\b\x13\x12\bv1alpha1\"\x05k8sns0\x01P\x90\x03\x128\n" +
-	"\x14KubernetesDeployment\x10\xa1\x1f\x1a\x1d\xa2\xf7\x04\x19\b\x13\x12\bv1alpha1\"\x06k8sdpl(\x01P\x90\x03\x129\n" +
-	"\x15KubernetesStatefulSet\x10\xa2\x1f\x1a\x1d\xa2\xf7\x04\x19\b\x13\x12\bv1alpha1\"\x06k8ssts(\x01P\x90\x03\x124\n" +
-	"\x13KubernetesDaemonSet\x10\xa3\x1f\x1a\x1a\xa2\xf7\x04\x16\b\x13\x12\bv1alpha1\"\x05k8sdsP\x90\x03\x12/\n" +
-	"\rKubernetesJob\x10\xa4\x1f\x1a\x1b\xa2\xf7\x04\x17\b\x13\x12\bv1alpha1\"\x06k8sjobP\x90\x03\x126\n" +
-	"\x11KubernetesCronJob\x10\xa5\x1f\x1a\x1e\xa2\xf7\x04\x1a\b\x13\x12\bv1alpha1\"\ak8scron(\x01P\x90\x03\x123\n" +
+	"\x13KubernetesNamespace\x10\xa0\x1f\x1a\x1c\xa2\xf7\x04\x18\b\x13\x12\bv1alpha1\"\x05k8sns0\x01P\x90\x03\x12O\n" +
+	"\x14KubernetesDeployment\x10\xa1\x1f\x1a4\xa2\xf7\x040\b\x13\x12\bv1alpha1\"\x06k8sdpl(\x01P\x90\x03j\x15\n" +
+	"\aapps/v1\x12\n" +
+	"Deployment\x12Q\n" +
+	"\x15KubernetesStatefulSet\x10\xa2\x1f\x1a5\xa2\xf7\x041\b\x13\x12\bv1alpha1\"\x06k8ssts(\x01P\x90\x03j\x16\n" +
+	"\aapps/v1\x12\vStatefulSet\x12J\n" +
+	"\x13KubernetesDaemonSet\x10\xa3\x1f\x1a0\xa2\xf7\x04,\b\x13\x12\bv1alpha1\"\x05k8sdsP\x90\x03j\x14\n" +
+	"\aapps/v1\x12\tDaemonSet\x12@\n" +
+	"\rKubernetesJob\x10\xa4\x1f\x1a,\xa2\xf7\x04(\b\x13\x12\bv1alpha1\"\x06k8sjobP\x90\x03j\x0f\n" +
+	"\bbatch/v1\x12\x03Job\x12K\n" +
+	"\x11KubernetesCronJob\x10\xa5\x1f\x1a3\xa2\xf7\x04/\b\x13\x12\bv1alpha1\"\ak8scron(\x01P\x90\x03j\x13\n" +
+	"\bbatch/v1\x12\aCronJob\x123\n" +
 	"\x11KubernetesService\x10\xa6\x1f\x1a\x1b\xa2\xf7\x04\x17\b\x13\x12\bv1alpha1\"\x06k8ssvcP\x90\x03\x122\n" +
 	"\x10KubernetesSecret\x10\xa7\x1f\x1a\x1b\xa2\xf7\x04\x17\b\x13\x12\bv1alpha1\"\x06k8ssecP\x90\x03\x125\n" +
 	"\x12KubernetesManifest\x10\xa8\x1f\x1a\x1c\xa2\xf7\x04\x18\b\x13\x12\bv1alpha1\"\ak8smfstP\x90\x03\x128\n" +
@@ -5846,8 +5934,10 @@ const file_shared_catalogkind_catalog_kind_proto_rawDesc = "" +
 	"\x17KubernetesPlantonRunner\x10\xcd \x1a\x1b\xa2\xf7\x04\x17\b\x13\x12\bv1alpha1\"\x06k8srunP\x91\x03\x12>\n" +
 	"\x19KubernetesPlantonOperator\x10\xce \x1a\x1e\xa2\xf7\x04\x1a\b\x13\x12\bv1alpha1\"\tk8spltnopP\x91\x03\x12@\n" +
 	"\x19KubernetesPlantonPlatform\x10\xcf \x1a \xa2\xf7\x04\x1c\b\x13\x12\bv1alpha1\"\ak8spltn:\x02\xce P\x92\x03\x12:\n" +
-	"\x17KubernetesGoFeatureFlag\x10\xd0 \x1a\x1c\xa2\xf7\x04\x18\b\x13\x12\bv1alpha1\"\ak8sgoffP\x92\x03\x123\n" +
-	"\x0fKubernetesFlagd\x10\xd1 \x1a\x1d\xa2\xf7\x04\x19\b\x13\x12\bv1alpha1\"\bk8sflagdP\x92\x03\x12C\n" +
+	"\x17KubernetesGoFeatureFlag\x10\xd0 \x1a\x1c\xa2\xf7\x04\x18\b\x13\x12\bv1alpha1\"\ak8sgoffP\x92\x03\x12J\n" +
+	"\x0fKubernetesFlagd\x10\xd1 \x1a4\xa2\xf7\x040\b\x13\x12\bv1alpha1\"\bk8sflagdP\x92\x03j\x15\n" +
+	"\aapps/v1\x12\n" +
+	"Deployment\x12C\n" +
 	"\x1fKubernetesGoFeatureFlagFlagFile\x10\xd2 \x1a\x1d\xa2\xf7\x04\x19\b\x13\x12\bv1alpha1\"\bk8sgofffP\x92\x03\x12;\n" +
 	"\x17KubernetesFlagdFlagFile\x10\xd3 \x1a\x1d\xa2\xf7\x04\x19\b\x13\x12\bv1alpha1\"\bk8sflgdfP\x92\x03\x12C\n" +
 	" KubernetesAgentSandboxController\x10\xd4 \x1a\x1c\xa2\xf7\x04\x18\b\x13\x12\bv1alpha1\"\ak8sasbcP\x91\x03\x12a\n" +
@@ -6023,29 +6113,31 @@ func file_shared_catalogkind_catalog_kind_proto_rawDescGZIP() []byte {
 }
 
 var file_shared_catalogkind_catalog_kind_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_shared_catalogkind_catalog_kind_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_shared_catalogkind_catalog_kind_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_shared_catalogkind_catalog_kind_proto_goTypes = []any{
 	(CatalogKind)(0),                      // 0: dev.planton.shared.catalogkind.CatalogKind
 	(*CatalogKindMeta)(nil),               // 1: dev.planton.shared.catalogkind.CatalogKindMeta
 	(*CatalogKindVersionDeprecation)(nil), // 2: dev.planton.shared.catalogkind.CatalogKindVersionDeprecation
 	(*KubernetesManifestProjection)(nil),  // 3: dev.planton.shared.catalogkind.KubernetesManifestProjection
-	(CatalogProvider)(0),                  // 4: dev.planton.shared.catalogkind.CatalogProvider
-	(CatalogProviderServiceGroup)(0),      // 5: dev.planton.shared.catalogkind.CatalogProviderServiceGroup
-	(*descriptorpb.EnumValueOptions)(nil), // 6: google.protobuf.EnumValueOptions
+	(*KubernetesWorkloadObject)(nil),      // 4: dev.planton.shared.catalogkind.KubernetesWorkloadObject
+	(CatalogProvider)(0),                  // 5: dev.planton.shared.catalogkind.CatalogProvider
+	(CatalogProviderServiceGroup)(0),      // 6: dev.planton.shared.catalogkind.CatalogProviderServiceGroup
+	(*descriptorpb.EnumValueOptions)(nil), // 7: google.protobuf.EnumValueOptions
 }
 var file_shared_catalogkind_catalog_kind_proto_depIdxs = []int32{
-	4, // 0: dev.planton.shared.catalogkind.CatalogKindMeta.provider:type_name -> dev.planton.shared.catalogkind.CatalogProvider
+	5, // 0: dev.planton.shared.catalogkind.CatalogKindMeta.provider:type_name -> dev.planton.shared.catalogkind.CatalogProvider
 	0, // 1: dev.planton.shared.catalogkind.CatalogKindMeta.prerequisites:type_name -> dev.planton.shared.catalogkind.CatalogKind
 	3, // 2: dev.planton.shared.catalogkind.CatalogKindMeta.kubernetes_manifest_projection:type_name -> dev.planton.shared.catalogkind.KubernetesManifestProjection
 	2, // 3: dev.planton.shared.catalogkind.CatalogKindMeta.deprecations:type_name -> dev.planton.shared.catalogkind.CatalogKindVersionDeprecation
-	5, // 4: dev.planton.shared.catalogkind.CatalogKindMeta.service_group:type_name -> dev.planton.shared.catalogkind.CatalogProviderServiceGroup
-	6, // 5: dev.planton.shared.catalogkind.kind_meta:extendee -> google.protobuf.EnumValueOptions
-	1, // 6: dev.planton.shared.catalogkind.kind_meta:type_name -> dev.planton.shared.catalogkind.CatalogKindMeta
-	7, // [7:7] is the sub-list for method output_type
-	7, // [7:7] is the sub-list for method input_type
-	6, // [6:7] is the sub-list for extension type_name
-	5, // [5:6] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	6, // 4: dev.planton.shared.catalogkind.CatalogKindMeta.service_group:type_name -> dev.planton.shared.catalogkind.CatalogProviderServiceGroup
+	4, // 5: dev.planton.shared.catalogkind.CatalogKindMeta.kubernetes_workload_object:type_name -> dev.planton.shared.catalogkind.KubernetesWorkloadObject
+	7, // 6: dev.planton.shared.catalogkind.kind_meta:extendee -> google.protobuf.EnumValueOptions
+	1, // 7: dev.planton.shared.catalogkind.kind_meta:type_name -> dev.planton.shared.catalogkind.CatalogKindMeta
+	8, // [8:8] is the sub-list for method output_type
+	8, // [8:8] is the sub-list for method input_type
+	7, // [7:8] is the sub-list for extension type_name
+	6, // [6:7] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_shared_catalogkind_catalog_kind_proto_init() }
@@ -6061,7 +6153,7 @@ func file_shared_catalogkind_catalog_kind_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_shared_catalogkind_catalog_kind_proto_rawDesc), len(file_shared_catalogkind_catalog_kind_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   3,
+			NumMessages:   4,
 			NumExtensions: 1,
 			NumServices:   0,
 		},

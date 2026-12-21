@@ -26,7 +26,7 @@ spec:
       readinessProbe:
         httpGet:
           path: /healthz
-          portNumber: 8080
+          port: "8080"
         periodSeconds: 5
       lifecycle:
         preStop:

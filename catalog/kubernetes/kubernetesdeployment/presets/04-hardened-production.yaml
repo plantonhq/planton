@@ -26,7 +26,7 @@ spec:
       readinessProbe:
         httpGet:
           path: /healthz
-          portNumber: 8080
+          port: "8080"
         periodSeconds: 5
       volumeMounts:
         - name: tmp
@@ -52,11 +52,13 @@ spec:
       fsGroup: 10001
       seccompProfile:
         type: RuntimeDefault
-    scheduling:
-      topologySpreadConstraints:
-        - maxSkew: 1
-          topologyKey: topology.kubernetes.io/zone
-          whenUnsatisfiable: ScheduleAnyway
+    topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: topology.kubernetes.io/zone
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app: my-hardened-service
   availability:
     replicas: 3
     strategy:

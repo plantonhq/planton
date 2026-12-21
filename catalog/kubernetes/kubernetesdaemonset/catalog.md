@@ -24,7 +24,7 @@ There is no replica count — node membership IS the replica count — and no Se
 ### Kubernetes Cluster
 
 - **Node access** for agents that need host-level resources. If the agent reads node logs or metrics, nodes must allow HostPath volume mounts.
-- **Taint tolerations** configured under `pod.scheduling.tolerations` if the agent must run on control-plane or specially tainted nodes.
+- **Taint tolerations** configured under `pod.tolerations` if the agent must run on control-plane or specially tainted nodes.
 
 ## Deploy
 
@@ -56,13 +56,12 @@ spec:
         - name: metrics
           containerPort: 9100
           hostPort: 9100
-          networkProtocol: TCP
+          protocol: TCP
   pod:
-    scheduling:
-      tolerations:
-        - key: node-role.kubernetes.io/control-plane
-          operator: Exists
-          effect: NoSchedule
+    tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule
 ```
 
 ```shell
@@ -91,9 +90,9 @@ The InfraPipeline resolves the dependency graph, deploys the namespace first, th
 
 These are the most important decisions when configuring a Kubernetes DaemonSet. Explore the full field reference in the [API Explorer](#api-explorer) tab.
 
-**Node coverage** — `pod.scheduling.nodeSelector` and `pod.scheduling.nodeAffinity` NARROW the node set (e.g., `node-type: gpu` for a GPU telemetry agent); `pod.scheduling.tolerations` UNLOCK tainted nodes — tolerate `node-role.kubernetes.io/control-plane` with `operator: Exists` to cover control-plane nodes. With no rules at all, the agent runs on every schedulable node.
+**Node coverage** — `pod.nodeSelector` and `pod.affinity.nodeAffinity` NARROW the node set (e.g., `node-type: gpu` for a GPU telemetry agent); `pod.tolerations` UNLOCK tainted nodes — tolerate `node-role.kubernetes.io/control-plane` with `operator: Exists` to cover control-plane nodes. With no rules at all, the agent runs on every schedulable node.
 
-**Host ports and host namespaces** — Expose node-local endpoints (metrics, health) through each port's `hostPort` — DaemonSets have no Service. Network observers use `pod.hostNetwork` and process monitors `pod.hostPid`; host-network agents that resolve cluster services should also set `pod.dnsPolicy: ClusterFirstWithHostNet`.
+**Host ports and host namespaces** — Expose node-local endpoints (metrics, health) through each port's `hostPort` — DaemonSets have no Service. Network observers use `pod.hostNetwork` and process monitors `pod.hostPID`; host-network agents that resolve cluster services should also set `pod.dnsPolicy: ClusterFirstWithHostNet`.
 
 **Security context** — Agents that touch kernel interfaces need specific capabilities via `container.app.securityContext.capabilities.add` (prefer NET_ADMIN or SYS_ADMIN over `privileged: true`). Observability agents usually need no elevation: run non-root, read-only root filesystem, all capabilities dropped.
 

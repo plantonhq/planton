@@ -3,10 +3,9 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1;
 
 import "buf/validate/validate.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/kubernetes.proto";
 import "catalog/kubernetes/options.proto";
-import "catalog/kubernetes/workload_container.proto";
-import "catalog/kubernetes/workload_pod.proto";
 import "google/protobuf/struct.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
@@ -225,12 +224,12 @@ message KubernetesGoFeatureFlagSpec {
   /**
    * Pod-level security context.
    */
-  dev.planton.kubernetes.WorkloadPodSecurityContext pod_security_context = 24;
+  dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext pod_security_context = 24;
 
   /**
    * Container-level security context for the relay container.
    */
-  dev.planton.kubernetes.WorkloadContainerSecurityContext container_security_context = 25;
+  dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext container_security_context = 25;
 
   /**
    * Extra plain environment variables for the relay container - e.g.
@@ -1661,22 +1660,15 @@ message KubernetesGoFeatureFlagScheduling {
   /**
    * Tolerations for tainted nodes.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 2;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
 
   /**
-   * Node affinity: hard requirements and weighted preferences.
+   * Affinity, as Kubernetes writes it: node affinity (hard requirements and
+   * weighted preferences), pod affinity toward pods already running
+   * elsewhere, and pod anti-affinity to spread replicas across nodes or
+   * zones.
    */
-  dev.planton.kubernetes.WorkloadNodeAffinity node_affinity = 3;
-
-  /**
-   * Pod affinity toward pods already running elsewhere.
-   */
-  dev.planton.kubernetes.WorkloadPodAffinity pod_affinity = 4;
-
-  /**
-   * Pod anti-affinity - spread replicas across nodes or zones.
-   */
-  dev.planton.kubernetes.WorkloadPodAffinity pod_anti_affinity = 5;
+  dev.planton.kubernetes.KubernetesCoreV1ApiAffinity affinity = 3;
 }
 
 /** The relay's ServiceAccount. */

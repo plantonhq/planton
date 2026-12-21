@@ -24,45 +24,12 @@ locals {
   }
 
   # ---- shared renderers (twins: bodies.go) ------------------------------------
-  pod_security_context = { for k, v in {
-    runAsUser           = try(var.spec.pod_security_context.run_as_user, null)
-    runAsGroup          = try(var.spec.pod_security_context.run_as_group, null)
-    runAsNonRoot        = try(var.spec.pod_security_context.run_as_non_root, null)
-    fsGroup             = try(var.spec.pod_security_context.fs_group, null)
-    fsGroupChangePolicy = try(var.spec.pod_security_context.fs_group_change_policy, "") != "" ? var.spec.pod_security_context.fs_group_change_policy : null
-    supplementalGroups  = length(try(var.spec.pod_security_context.supplemental_groups, [])) > 0 ? var.spec.pod_security_context.supplemental_groups : null
-    sysctls             = length(try(var.spec.pod_security_context.sysctls, [])) > 0 ? [for s in var.spec.pod_security_context.sysctls : { name = s.name, value = s.value }] : null
-    seccompProfile = try(var.spec.pod_security_context.seccomp_profile, null) == null ? null : { for sk, sv in {
-      type             = try(var.spec.pod_security_context.seccomp_profile.type, "") != "" ? var.spec.pod_security_context.seccomp_profile.type : null
-      localhostProfile = try(var.spec.pod_security_context.seccomp_profile.localhost_profile, "") != "" ? var.spec.pod_security_context.seccomp_profile.localhost_profile : null
-    } : sk => sv if sv != null }
-  } : k => v if v != null && v != {} }
-
-  container_security_context = { for k, v in {
-    privileged               = try(var.spec.container_security_context.privileged, false) == true ? true : null
-    runAsUser                = try(var.spec.container_security_context.run_as_user, null)
-    runAsGroup               = try(var.spec.container_security_context.run_as_group, null)
-    runAsNonRoot             = try(var.spec.container_security_context.run_as_non_root, null)
-    readOnlyRootFilesystem   = try(var.spec.container_security_context.read_only_root_filesystem, null)
-    allowPrivilegeEscalation = try(var.spec.container_security_context.allow_privilege_escalation, null)
-    capabilities = (length(try(var.spec.container_security_context.capabilities.add, [])) + length(try(var.spec.container_security_context.capabilities.drop, []))) == 0 ? null : { for ck, cv in {
-      add  = length(try(var.spec.container_security_context.capabilities.add, [])) > 0 ? var.spec.container_security_context.capabilities.add : null
-      drop = length(try(var.spec.container_security_context.capabilities.drop, [])) > 0 ? var.spec.container_security_context.capabilities.drop : null
-    } : ck => cv if cv != null }
-    seccompProfile = try(var.spec.container_security_context.seccomp_profile, null) == null ? null : { for sk, sv in {
-      type             = try(var.spec.container_security_context.seccomp_profile.type, "") != "" ? var.spec.container_security_context.seccomp_profile.type : null
-      localhostProfile = try(var.spec.container_security_context.seccomp_profile.localhost_profile, "") != "" ? var.spec.container_security_context.seccomp_profile.localhost_profile : null
-    } : sk => sv if sv != null }
-  } : k => v if v != null && v != {} }
-
-  dns_config = try(var.spec.dns_config, null) == null ? {} : { for k, v in {
-    nameservers = length(try(var.spec.dns_config.nameservers, [])) > 0 ? var.spec.dns_config.nameservers : null
-    searches    = length(try(var.spec.dns_config.searches, [])) > 0 ? var.spec.dns_config.searches : null
-    options = length(try(var.spec.dns_config.options, [])) > 0 ? [for o in var.spec.dns_config.options : { for ok, ov in {
-      name  = o.name
-      value = try(o.value, "") != "" ? o.value : null
-    } : ok => ov if ov != null }] : null
-  } : k => v if v != null }
+  # Both security contexts and the DNS config arrive in Kubernetes' own shape
+  # (Kubernetes JSON keys) and go to the chart as given; unset or empty is
+  # pruned from the values below.
+  pod_security_context       = try(var.spec.pod_security_context, null)
+  container_security_context = try(var.spec.container_security_context, null)
+  dns_config                 = try(var.spec.dns_config, null)
 
   # Workload identity rendered as the ServiceAccount annotation each cloud
   # expects (twin: serviceAccountValues).
@@ -146,24 +113,21 @@ locals {
       labels       = merge(try(c.workload.pod_labels, {}), local.labels)
       annotations  = merge(try(c.workload.pod_annotations, {}), { "checksum/instance-secret" = local.secret_checksum })
       nodeSelector = length(try(c.scheduling.node_selector, {})) > 0 ? c.scheduling.node_selector : null
-      tolerations = length(try(c.scheduling.tolerations, [])) > 0 ? [for t in c.scheduling.tolerations : { for tk, tv in {
-        key               = try(t.key, "") != "" ? t.key : null
-        operator          = try(t.operator, "") != "" ? t.operator : null
-        value             = try(t.value, "") != "" ? t.value : null
-        effect            = try(t.effect, "") != "" ? t.effect : null
-        tolerationSeconds = try(t.toleration_seconds, null)
-      } : tk => tv if tv != null }] : null
-      affinity = local.affinity[name]
-      topologySpreadConstraints = length(try(c.scheduling.topology_spread_constraints, [])) > 0 ? [for t in c.scheduling.topology_spread_constraints : {
-        maxSkew           = try(t.max_skew, 0) == 0 ? 1 : t.max_skew
-        topologyKey       = t.topology_key
-        whenUnsatisfiable = t.when_unsatisfiable
-        labelSelector = { matchLabels = length(try(t.match_labels, {})) > 0 ? t.match_labels : {
+      # Tolerations, affinity and topology spread arrive in Kubernetes' own
+      # shape (Kubernetes JSON keys) and go to the chart as given.
+      tolerations = length(try(c.scheduling.tolerations, [])) > 0 ? c.scheduling.tolerations : null
+      affinity    = try(length(c.scheduling.affinity), 0) > 0 ? c.scheduling.affinity : null
+      # A constraint that selects no pods spreads nothing, so one without a
+      # labelSelector spreads the component's own pods, and an unset maxSkew
+      # is 1 (twin: topologySpreadBody).
+      topologySpreadConstraints = length(try(c.scheduling.topology_spread_constraints, [])) > 0 ? [for t in c.scheduling.topology_spread_constraints : merge(t, {
+        maxSkew = try(t.maxSkew, 0) == 0 ? 1 : t.maxSkew
+        labelSelector = try(length(t.labelSelector), 0) > 0 ? t.labelSelector : { matchLabels = {
           "app.kubernetes.io/name"     = local.helm_chart_name
           "app.kubernetes.io/instance" = local.release_name
           "app"                        = name
         } }
-      }] : null
+      })] : null
       priorityClassName = try(c.scheduling.priority_class_name, "") != "" ? c.scheduling.priority_class_name : null
       additionalEnv     = length(local.component_env[name]) > 0 ? local.component_env[name] : null
     } : pk => pv if pv != null }
@@ -177,7 +141,7 @@ locals {
       strategy         = local.strategy[name]
     } : dk => dv if dv != null }
     revisionHistoryLimit = try(c.workload.revision_history_limit, null)
-    hostAliases          = length(try(c.workload.host_aliases, [])) > 0 ? [for a in c.workload.host_aliases : { ip = a.ip, hostnames = a.hostnames }] : null
+    hostAliases          = length(try(c.workload.host_aliases, [])) > 0 ? c.workload.host_aliases : null
   } : k => v if v != null } }
 
   # Keyed by component so each one reads its own list: a conditional that
@@ -185,51 +149,6 @@ locals {
   # their entries differ.
   component_env = { web = local.web_env, worker = local.worker_env }
 
-  affinity = { for name, c in local.components : name => (
-    length(local.affinity_parts[name]) == 0 ? null : local.affinity_parts[name]
-  ) }
-  affinity_parts = { for name, c in local.components : name => { for k, v in {
-    nodeAffinity = (length(try(c.scheduling.node_affinity.required, [])) + length(try(c.scheduling.node_affinity.preferred, []))) == 0 ? null : { for nk, nv in {
-      requiredDuringSchedulingIgnoredDuringExecution = length(try(c.scheduling.node_affinity.required, [])) > 0 ? {
-        nodeSelectorTerms = [for t in c.scheduling.node_affinity.required : {
-          matchExpressions = [for e in try(t.match_expressions, []) : { for ek, ev in {
-            key      = e.key
-            operator = e.operator
-            values   = length(try(e.values, [])) > 0 ? e.values : null
-          } : ek => ev if ev != null }]
-        }]
-      } : null
-      preferredDuringSchedulingIgnoredDuringExecution = length(try(c.scheduling.node_affinity.preferred, [])) > 0 ? [for p in c.scheduling.node_affinity.preferred : {
-        weight = p.weight
-        preference = {
-          matchExpressions = [for e in try(p.term.match_expressions, []) : { for ek, ev in {
-            key      = e.key
-            operator = e.operator
-            values   = length(try(e.values, [])) > 0 ? e.values : null
-          } : ek => ev if ev != null }]
-        }
-      }] : null
-    } : nk => nv if nv != null }
-    podAffinity     = local.pod_affinity_terms[name]["pod_affinity"]
-    podAntiAffinity = local.pod_affinity_terms[name]["pod_anti_affinity"]
-  } : k => v if v != null } }
-  pod_affinity_terms = { for name, c in local.components : name => { for kind in ["pod_affinity", "pod_anti_affinity"] : kind => (
-    (length(try(c.scheduling[kind].required, [])) + length(try(c.scheduling[kind].preferred, []))) == 0 ? null : { for k, v in {
-      requiredDuringSchedulingIgnoredDuringExecution = length(try(c.scheduling[kind].required, [])) > 0 ? [for t in c.scheduling[kind].required : { for tk, tv in {
-        labelSelector = { matchLabels = try(t.match_labels, {}) }
-        topologyKey   = t.topology_key
-        namespaces    = length(try(t.namespaces, [])) > 0 ? t.namespaces : null
-      } : tk => tv if tv != null }] : null
-      preferredDuringSchedulingIgnoredDuringExecution = length(try(c.scheduling[kind].preferred, [])) > 0 ? [for w in c.scheduling[kind].preferred : {
-        weight = w.weight
-        podAffinityTerm = { for tk, tv in {
-          labelSelector = { matchLabels = try(w.term.match_labels, {}) }
-          topologyKey   = w.term.topology_key
-          namespaces    = length(try(w.term.namespaces, [])) > 0 ? w.term.namespaces : null
-        } : tk => tv if tv != null }
-      }] : null
-    } : k => v if v != null }
-  ) } }
 
   # Rollout strategy; an integer-looking bound renders as a number (a string
   # "1" would read as an invalid percentage) - twin: strategyBody.
@@ -303,9 +222,9 @@ locals {
     licenseKey                  = contains(keys(local.declared_secrets), "license-key") ? local.instance_ref["license-key"] : null
     allowedOrganizationCreators = length(try(var.spec.features.allowed_organization_creators, [])) > 0 ? var.spec.features.allowed_organization_creators : null
     auth                        = try(var.spec.auth.disable_password_sign_in, false) ? { disableUsernamePassword = true } : null
-    podSecurityContext          = length(local.pod_security_context) > 0 ? local.pod_security_context : null
-    securityContext             = length(local.container_security_context) > 0 ? local.container_security_context : null
-    dnsConfig                   = length(local.dns_config) > 0 ? local.dns_config : null
+    podSecurityContext          = try(length(local.pod_security_context), 0) > 0 ? local.pod_security_context : null
+    securityContext             = try(length(local.container_security_context), 0) > 0 ? local.container_security_context : null
+    dnsConfig                   = try(length(local.dns_config), 0) > 0 ? local.dns_config : null
     extraVolumes                = length(local.volumes) > 0 ? local.volumes : null
     extraVolumeMounts           = length(local.volumes) > 0 ? local.volume_mounts : null
     additionalEnv               = length(local.common_env) > 0 ? local.common_env : null

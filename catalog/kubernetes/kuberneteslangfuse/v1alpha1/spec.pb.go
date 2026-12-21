@@ -1068,13 +1068,13 @@ type KubernetesLangfuseSpec struct {
 	ServiceAccount *KubernetesLangfuseServiceAccount `protobuf:"bytes,24,opt,name=service_account,json=serviceAccount,proto3" json:"service_account,omitempty"`
 	// *
 	// Pod-level security context for both workloads.
-	PodSecurityContext *kubernetes.WorkloadPodSecurityContext `protobuf:"bytes,25,opt,name=pod_security_context,json=podSecurityContext,proto3" json:"pod_security_context,omitempty"`
+	PodSecurityContext *kubernetes.KubernetesCoreV1ApiPodSecurityContext `protobuf:"bytes,25,opt,name=pod_security_context,json=podSecurityContext,proto3" json:"pod_security_context,omitempty"`
 	// *
 	// Container-level security context for both workloads.
-	ContainerSecurityContext *kubernetes.WorkloadContainerSecurityContext `protobuf:"bytes,26,opt,name=container_security_context,json=containerSecurityContext,proto3" json:"container_security_context,omitempty"`
+	ContainerSecurityContext *kubernetes.KubernetesCoreV1ApiSecurityContext `protobuf:"bytes,26,opt,name=container_security_context,json=containerSecurityContext,proto3" json:"container_security_context,omitempty"`
 	// *
 	// DNS settings for both workloads' pods.
-	DnsConfig *kubernetes.WorkloadPodDnsConfig `protobuf:"bytes,27,opt,name=dns_config,json=dnsConfig,proto3" json:"dns_config,omitempty"`
+	DnsConfig *kubernetes.KubernetesCoreV1ApiPodDNSConfig `protobuf:"bytes,27,opt,name=dns_config,json=dnsConfig,proto3" json:"dns_config,omitempty"`
 	// *
 	// Extra volumes mounted into both workloads - a file a variable in
 	// `extra_env` points at, for example.
@@ -1301,21 +1301,21 @@ func (x *KubernetesLangfuseSpec) GetServiceAccount() *KubernetesLangfuseServiceA
 	return nil
 }
 
-func (x *KubernetesLangfuseSpec) GetPodSecurityContext() *kubernetes.WorkloadPodSecurityContext {
+func (x *KubernetesLangfuseSpec) GetPodSecurityContext() *kubernetes.KubernetesCoreV1ApiPodSecurityContext {
 	if x != nil {
 		return x.PodSecurityContext
 	}
 	return nil
 }
 
-func (x *KubernetesLangfuseSpec) GetContainerSecurityContext() *kubernetes.WorkloadContainerSecurityContext {
+func (x *KubernetesLangfuseSpec) GetContainerSecurityContext() *kubernetes.KubernetesCoreV1ApiSecurityContext {
 	if x != nil {
 		return x.ContainerSecurityContext
 	}
 	return nil
 }
 
-func (x *KubernetesLangfuseSpec) GetDnsConfig() *kubernetes.WorkloadPodDnsConfig {
+func (x *KubernetesLangfuseSpec) GetDnsConfig() *kubernetes.KubernetesCoreV1ApiPodDNSConfig {
 	if x != nil {
 		return x.DnsConfig
 	}
@@ -8452,22 +8452,19 @@ type KubernetesLangfuseScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for tainted nodes.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
-	// Node affinity: hard requirements and weighted preferences.
-	NodeAffinity *kubernetes.WorkloadNodeAffinity `protobuf:"bytes,3,opt,name=node_affinity,json=nodeAffinity,proto3" json:"node_affinity,omitempty"`
-	// *
-	// Pod affinity toward pods already running elsewhere.
-	PodAffinity *kubernetes.WorkloadPodAffinity `protobuf:"bytes,4,opt,name=pod_affinity,json=podAffinity,proto3" json:"pod_affinity,omitempty"`
-	// *
-	// Pod anti-affinity - spread replicas across nodes or zones.
-	PodAntiAffinity *kubernetes.WorkloadPodAffinity `protobuf:"bytes,5,opt,name=pod_anti_affinity,json=podAntiAffinity,proto3" json:"pod_anti_affinity,omitempty"`
+	// Affinity, as Kubernetes writes it: node affinity (hard requirements and
+	// weighted preferences), pod affinity toward pods already running
+	// elsewhere, and pod anti-affinity to spread replicas across nodes or
+	// zones.
+	Affinity *kubernetes.KubernetesCoreV1ApiAffinity `protobuf:"bytes,3,opt,name=affinity,proto3" json:"affinity,omitempty"`
 	// *
 	// Topology spread constraints.
-	TopologySpreadConstraints []*kubernetes.WorkloadTopologySpreadConstraint `protobuf:"bytes,6,rep,name=topology_spread_constraints,json=topologySpreadConstraints,proto3" json:"topology_spread_constraints,omitempty"`
+	TopologySpreadConstraints []*kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint `protobuf:"bytes,4,rep,name=topology_spread_constraints,json=topologySpreadConstraints,proto3" json:"topology_spread_constraints,omitempty"`
 	// *
 	// PriorityClass for the pods.
-	PriorityClassName string `protobuf:"bytes,7,opt,name=priority_class_name,json=priorityClassName,proto3" json:"priority_class_name,omitempty"`
+	PriorityClassName string `protobuf:"bytes,5,opt,name=priority_class_name,json=priorityClassName,proto3" json:"priority_class_name,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -8509,35 +8506,21 @@ func (x *KubernetesLangfuseScheduling) GetNodeSelector() map[string]string {
 	return nil
 }
 
-func (x *KubernetesLangfuseScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesLangfuseScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
 	return nil
 }
 
-func (x *KubernetesLangfuseScheduling) GetNodeAffinity() *kubernetes.WorkloadNodeAffinity {
+func (x *KubernetesLangfuseScheduling) GetAffinity() *kubernetes.KubernetesCoreV1ApiAffinity {
 	if x != nil {
-		return x.NodeAffinity
+		return x.Affinity
 	}
 	return nil
 }
 
-func (x *KubernetesLangfuseScheduling) GetPodAffinity() *kubernetes.WorkloadPodAffinity {
-	if x != nil {
-		return x.PodAffinity
-	}
-	return nil
-}
-
-func (x *KubernetesLangfuseScheduling) GetPodAntiAffinity() *kubernetes.WorkloadPodAffinity {
-	if x != nil {
-		return x.PodAntiAffinity
-	}
-	return nil
-}
-
-func (x *KubernetesLangfuseScheduling) GetTopologySpreadConstraints() []*kubernetes.WorkloadTopologySpreadConstraint {
+func (x *KubernetesLangfuseScheduling) GetTopologySpreadConstraints() []*kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint {
 	if x != nil {
 		return x.TopologySpreadConstraints
 	}
@@ -8575,7 +8558,7 @@ type KubernetesLangfuseWorkloadShape struct {
 	RevisionHistoryLimit *int32 `protobuf:"varint,6,opt,name=revision_history_limit,json=revisionHistoryLimit,proto3,oneof" json:"revision_history_limit,omitempty"`
 	// *
 	// Extra /etc/hosts entries.
-	HostAliases   []*kubernetes.WorkloadHostAlias `protobuf:"bytes,7,rep,name=host_aliases,json=hostAliases,proto3" json:"host_aliases,omitempty"`
+	HostAliases   []*kubernetes.KubernetesCoreV1ApiHostAlias `protobuf:"bytes,7,rep,name=host_aliases,json=hostAliases,proto3" json:"host_aliases,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -8652,7 +8635,7 @@ func (x *KubernetesLangfuseWorkloadShape) GetRevisionHistoryLimit() int32 {
 	return 0
 }
 
-func (x *KubernetesLangfuseWorkloadShape) GetHostAliases() []*kubernetes.WorkloadHostAlias {
+func (x *KubernetesLangfuseWorkloadShape) GetHostAliases() []*kubernetes.KubernetesCoreV1ApiHostAlias {
 	if x != nil {
 		return x.HostAliases
 	}
@@ -8815,7 +8798,7 @@ var File_catalog_kubernetes_kuberneteslangfuse_v1alpha1_spec_proto protoreflect.
 
 const file_catalog_kubernetes_kuberneteslangfuse_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"9catalog/kubernetes/kuberneteslangfuse/v1alpha1/spec.proto\x122dev.planton.kubernetes.kuberneteslangfuse.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a catalog/kubernetes/options.proto\x1a%catalog/kubernetes/volume_mount.proto\x1a+catalog/kubernetes/workload_container.proto\x1a*catalog/kubernetes/workload_identity.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xb45\n" +
+	"9catalog/kubernetes/kuberneteslangfuse/v1alpha1/spec.proto\x122dev.planton.kubernetes.kuberneteslangfuse.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a catalog/kubernetes/options.proto\x1a%catalog/kubernetes/volume_mount.proto\x1a*catalog/kubernetes/workload_identity.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xcc5\n" +
 	"\x16KubernetesLangfuseSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x123\n" +
@@ -8849,11 +8832,11 @@ const file_catalog_kubernetes_kuberneteslangfuse_v1alpha1_spec_proto_rawDesc = "
 	"\anetwork\x18\x15 \x01(\v2M.dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseNetworkR\anetwork\x12[\n" +
 	"\x03web\x18\x16 \x01(\v2I.dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWebR\x03web\x12d\n" +
 	"\x06worker\x18\x17 \x01(\v2L.dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkerR\x06worker\x12}\n" +
-	"\x0fservice_account\x18\x18 \x01(\v2T.dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseServiceAccountR\x0eserviceAccount\x12d\n" +
-	"\x14pod_security_context\x18\x19 \x01(\v22.dev.planton.kubernetes.WorkloadPodSecurityContextR\x12podSecurityContext\x12v\n" +
-	"\x1acontainer_security_context\x18\x1a \x01(\v28.dev.planton.kubernetes.WorkloadContainerSecurityContextR\x18containerSecurityContext\x12K\n" +
+	"\x0fservice_account\x18\x18 \x01(\v2T.dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseServiceAccountR\x0eserviceAccount\x12o\n" +
+	"\x14pod_security_context\x18\x19 \x01(\v2=.dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContextR\x12podSecurityContext\x12x\n" +
+	"\x1acontainer_security_context\x18\x1a \x01(\v2:.dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContextR\x18containerSecurityContext\x12V\n" +
 	"\n" +
-	"dns_config\x18\x1b \x01(\v2,.dev.planton.kubernetes.WorkloadPodDnsConfigR\tdnsConfig\x12H\n" +
+	"dns_config\x18\x1b \x01(\v27.dev.planton.kubernetes.KubernetesCoreV1ApiPodDNSConfigR\tdnsConfig\x12H\n" +
 	"\rextra_volumes\x18\x1c \x03(\v2#.dev.planton.kubernetes.VolumeMountR\fextraVolumes\x12\x90\x01\n" +
 	"\textra_env\x18\x1d \x03(\v2X.dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSpec.ExtraEnvEntryB\x19Ҧ\x1d\x15extra_env_from_secretR\bextraEnv\x12\x95\x01\n" +
 	"\x15extra_env_from_secret\x18\x1e \x03(\v2b.dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSpec.ExtraEnvFromSecretEntryR\x12extraEnvFromSecret\x12\x1f\n" +
@@ -9652,18 +9635,16 @@ const file_catalog_kubernetes_kuberneteslangfuse_v1alpha1_spec_proto_rawDesc = "
 	"\x05_portB\x10\n" +
 	"\x0e_external_portB\f\n" +
 	"\n" +
-	"_node_port\"\xdd\x05\n" +
+	"_node_port\"\xc9\x04\n" +
 	"\x1cKubernetesLangfuseScheduling\x12\x87\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2b.dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12Q\n" +
-	"\rnode_affinity\x18\x03 \x01(\v2,.dev.planton.kubernetes.WorkloadNodeAffinityR\fnodeAffinity\x12N\n" +
-	"\fpod_affinity\x18\x04 \x01(\v2+.dev.planton.kubernetes.WorkloadPodAffinityR\vpodAffinity\x12W\n" +
-	"\x11pod_anti_affinity\x18\x05 \x01(\v2+.dev.planton.kubernetes.WorkloadPodAffinityR\x0fpodAntiAffinity\x12x\n" +
-	"\x1btopology_spread_constraints\x18\x06 \x03(\v28.dev.planton.kubernetes.WorkloadTopologySpreadConstraintR\x19topologySpreadConstraints\x12.\n" +
-	"\x13priority_class_name\x18\a \x01(\tR\x11priorityClassName\x1a?\n" +
+	"\rnode_selector\x18\x01 \x03(\v2b.dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12O\n" +
+	"\baffinity\x18\x03 \x01(\v23.dev.planton.kubernetes.KubernetesCoreV1ApiAffinityR\baffinity\x12\x83\x01\n" +
+	"\x1btopology_spread_constraints\x18\x04 \x03(\v2C.dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraintR\x19topologySpreadConstraints\x12.\n" +
+	"\x13priority_class_name\x18\x05 \x01(\tR\x11priorityClassName\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xa9\t\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb4\t\n" +
 	"\x1fKubernetesLangfuseWorkloadShape\x12\x90\x01\n" +
 	"\x0fpod_annotations\x18\x01 \x03(\v2g.dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.PodAnnotationsEntryR\x0epodAnnotations\x12\x81\x01\n" +
 	"\n" +
@@ -9671,8 +9652,8 @@ const file_catalog_kubernetes_kuberneteslangfuse_v1alpha1_spec_proto_rawDesc = "
 	"\x16deployment_annotations\x18\x03 \x03(\v2n.dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.DeploymentAnnotationsEntryR\x15deploymentAnnotations\x12\x96\x01\n" +
 	"\x11deployment_labels\x18\x04 \x03(\v2i.dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.DeploymentLabelsEntryR\x10deploymentLabels\x12q\n" +
 	"\bstrategy\x18\x05 \x01(\v2U.dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseRolloutStrategyR\bstrategy\x12B\n" +
-	"\x16revision_history_limit\x18\x06 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00H\x00R\x14revisionHistoryLimit\x88\x01\x01\x12L\n" +
-	"\fhost_aliases\x18\a \x03(\v2).dev.planton.kubernetes.WorkloadHostAliasR\vhostAliases\x1aA\n" +
+	"\x16revision_history_limit\x18\x06 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00H\x00R\x14revisionHistoryLimit\x88\x01\x01\x12W\n" +
+	"\fhost_aliases\x18\a \x03(\v24.dev.planton.kubernetes.KubernetesCoreV1ApiHostAliasR\vhostAliases\x1aA\n" +
 	"\x13PodAnnotationsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a<\n" +
@@ -9719,133 +9700,132 @@ func file_catalog_kubernetes_kuberneteslangfuse_v1alpha1_spec_proto_rawDescGZIP(
 var file_catalog_kubernetes_kuberneteslangfuse_v1alpha1_spec_proto_enumTypes = make([]protoimpl.EnumInfo, 14)
 var file_catalog_kubernetes_kuberneteslangfuse_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 99)
 var file_catalog_kubernetes_kuberneteslangfuse_v1alpha1_spec_proto_goTypes = []any{
-	(KubernetesLangfuseClickHouse_DeleteMode)(0),          // 0: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseClickHouse.DeleteMode
-	(KubernetesLangfuseBlobStorage_ChecksumAlgorithm)(0),  // 1: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseBlobStorage.ChecksumAlgorithm
-	(KubernetesLangfuseServerSideEncryption_Algorithm)(0), // 2: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseServerSideEncryption.Algorithm
-	(KubernetesLangfuseNewUserAccess_Role)(0),             // 3: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseNewUserAccess.Role
-	(KubernetesLangfuseOAuthClient_ClientAuthMethod)(0),   // 4: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseOAuthClient.ClientAuthMethod
-	(KubernetesLangfuseOAuthClient_Check)(0),              // 5: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseOAuthClient.Check
-	(KubernetesLangfuseOAuthClient_IdTokenAlgorithm)(0),   // 6: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseOAuthClient.IdTokenAlgorithm
-	(KubernetesLangfuseAiFeatures_Provider)(0),            // 7: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseAiFeatures.Provider
-	(KubernetesLangfuseEvaluation_MediaTransport)(0),      // 8: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseEvaluation.MediaTransport
-	(KubernetesLangfuseUiCustomization_ModelAdapter)(0),   // 9: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseUiCustomization.ModelAdapter
-	(KubernetesLangfuseObservability_LogLevel)(0),         // 10: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseObservability.LogLevel
-	(KubernetesLangfuseObservability_LogFormat)(0),        // 11: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseObservability.LogFormat
-	(KubernetesLangfuseKeda_Trigger)(0),                   // 12: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseKeda.Trigger
-	(KubernetesLangfuseKeda_MetricType)(0),                // 13: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseKeda.MetricType
-	(*KubernetesLangfuseSpec)(nil),                        // 14: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSpec
-	(*KubernetesLangfusePostgres)(nil),                    // 15: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfusePostgres
-	(*KubernetesLangfusePostgresPasswordSecret)(nil),      // 16: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfusePostgresPasswordSecret
-	(*KubernetesLangfuseClickHouse)(nil),                  // 17: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseClickHouse
-	(*KubernetesLangfuseClickHousePasswordSecret)(nil),    // 18: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseClickHousePasswordSecret
-	(*KubernetesLangfuseClickHouseCluster)(nil),           // 19: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseClickHouseCluster
-	(*KubernetesLangfuseRedis)(nil),                       // 20: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseRedis
-	(*KubernetesLangfuseRedisStandalone)(nil),             // 21: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseRedisStandalone
-	(*KubernetesLangfuseRedisCluster)(nil),                // 22: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseRedisCluster
-	(*KubernetesLangfuseRedisSentinel)(nil),               // 23: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseRedisSentinel
-	(*KubernetesLangfuseRedisPasswordSecret)(nil),         // 24: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseRedisPasswordSecret
-	(*KubernetesLangfuseRedisTls)(nil),                    // 25: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseRedisTls
-	(*KubernetesLangfuseSecretFile)(nil),                  // 26: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSecretFile
-	(*KubernetesLangfuseCertificateFile)(nil),             // 27: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseCertificateFile
-	(*KubernetesLangfuseBlobStorage)(nil),                 // 28: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseBlobStorage
-	(*KubernetesLangfuseBlobTarget)(nil),                  // 29: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseBlobTarget
-	(*KubernetesLangfuseS3CompatibleTarget)(nil),          // 30: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseS3CompatibleTarget
-	(*KubernetesLangfuseS3CredentialsSecret)(nil),         // 31: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseS3CredentialsSecret
-	(*KubernetesLangfuseS3AccessKey)(nil),                 // 32: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseS3AccessKey
-	(*KubernetesLangfuseS3Target)(nil),                    // 33: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseS3Target
-	(*KubernetesLangfuseR2Target)(nil),                    // 34: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseR2Target
-	(*KubernetesLangfuseR2Credentials)(nil),               // 35: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseR2Credentials
-	(*KubernetesLangfuseGcsTarget)(nil),                   // 36: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseGcsTarget
-	(*KubernetesLangfuseAzureBlobTarget)(nil),             // 37: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseAzureBlobTarget
-	(*KubernetesLangfuseServerSideEncryption)(nil),        // 38: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseServerSideEncryption
-	(*KubernetesLangfuseEventUpload)(nil),                 // 39: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseEventUpload
-	(*KubernetesLangfuseMediaUpload)(nil),                 // 40: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseMediaUpload
-	(*KubernetesLangfuseBatchExport)(nil),                 // 41: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseBatchExport
-	(*KubernetesLangfuseInstanceSecrets)(nil),             // 42: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseInstanceSecrets
-	(*KubernetesLangfuseInit)(nil),                        // 43: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseInit
-	(*KubernetesLangfuseInitOrganization)(nil),            // 44: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseInitOrganization
-	(*KubernetesLangfuseInitProject)(nil),                 // 45: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseInitProject
-	(*KubernetesLangfuseInitAdmin)(nil),                   // 46: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseInitAdmin
-	(*KubernetesLangfuseAuth)(nil),                        // 47: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseAuth
-	(*KubernetesLangfuseNewUserAccess)(nil),               // 48: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseNewUserAccess
-	(*KubernetesLangfuseSsoProviders)(nil),                // 49: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSsoProviders
-	(*KubernetesLangfuseOAuthClient)(nil),                 // 50: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseOAuthClient
-	(*KubernetesLangfuseGoogleSso)(nil),                   // 51: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseGoogleSso
-	(*KubernetesLangfuseGitHubSso)(nil),                   // 52: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseGitHubSso
-	(*KubernetesLangfuseGitHubEnterpriseSso)(nil),         // 53: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseGitHubEnterpriseSso
-	(*KubernetesLangfuseGitLabSso)(nil),                   // 54: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseGitLabSso
-	(*KubernetesLangfuseAzureAdSso)(nil),                  // 55: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseAzureAdSso
-	(*KubernetesLangfuseIssuerSso)(nil),                   // 56: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseIssuerSso
-	(*KubernetesLangfuseAuthentikSso)(nil),                // 57: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseAuthentikSso
-	(*KubernetesLangfuseKeycloakSso)(nil),                 // 58: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseKeycloakSso
-	(*KubernetesLangfuseJumpCloudSso)(nil),                // 59: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseJumpCloudSso
-	(*KubernetesLangfuseCustomSso)(nil),                   // 60: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseCustomSso
-	(*KubernetesLangfuseSsoClaims)(nil),                   // 61: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSsoClaims
-	(*KubernetesLangfuseWorkOsSso)(nil),                   // 62: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkOsSso
-	(*KubernetesLangfuseSmtp)(nil),                        // 63: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSmtp
-	(*KubernetesLangfuseFeatures)(nil),                    // 64: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseFeatures
-	(*KubernetesLangfuseCaching)(nil),                     // 65: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseCaching
-	(*KubernetesLangfuseIngestion)(nil),                   // 66: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseIngestion
-	(*KubernetesLangfuseAiFeatures)(nil),                  // 67: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseAiFeatures
-	(*KubernetesLangfuseAssistant)(nil),                   // 68: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseAssistant
-	(*KubernetesLangfuseLambdaMicrovmSandbox)(nil),        // 69: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseLambdaMicrovmSandbox
-	(*KubernetesLangfuseEvaluation)(nil),                  // 70: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseEvaluation
-	(*KubernetesLangfuseCodeEvaluators)(nil),              // 71: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseCodeEvaluators
-	(*KubernetesLangfuseLambdaCodeEvaluators)(nil),        // 72: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseLambdaCodeEvaluators
-	(*KubernetesLangfuseLocalCodeEvaluators)(nil),         // 73: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseLocalCodeEvaluators
-	(*KubernetesLangfuseSlack)(nil),                       // 74: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSlack
-	(*KubernetesLangfuseEnterprise)(nil),                  // 75: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseEnterprise
-	(*KubernetesLangfuseUiCustomization)(nil),             // 76: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseUiCustomization
-	(*KubernetesLangfuseInstanceLink)(nil),                // 77: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseInstanceLink
-	(*KubernetesLangfuseIngestionMasking)(nil),            // 78: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseIngestionMasking
-	(*KubernetesLangfuseObservability)(nil),               // 79: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseObservability
-	(*KubernetesLangfuseNetwork)(nil),                     // 80: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseNetwork
-	(*KubernetesLangfuseOutboundAllowlists)(nil),          // 81: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseOutboundAllowlists
-	(*KubernetesLangfuseAllowlist)(nil),                   // 82: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseAllowlist
-	(*KubernetesLangfuseWeb)(nil),                         // 83: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWeb
-	(*KubernetesLangfuseWorker)(nil),                      // 84: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorker
-	(*KubernetesLangfuseImage)(nil),                       // 85: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseImage
-	(*KubernetesLangfuseAutoscaling)(nil),                 // 86: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseAutoscaling
-	(*KubernetesLangfuseHpa)(nil),                         // 87: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseHpa
-	(*KubernetesLangfuseKeda)(nil),                        // 88: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseKeda
-	(*KubernetesLangfuseVpa)(nil),                         // 89: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseVpa
-	(*KubernetesLangfusePdb)(nil),                         // 90: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfusePdb
-	(*KubernetesLangfuseProbe)(nil),                       // 91: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseProbe
-	(*KubernetesLangfuseWebService)(nil),                  // 92: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWebService
-	(*KubernetesLangfuseScheduling)(nil),                  // 93: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseScheduling
-	(*KubernetesLangfuseWorkloadShape)(nil),               // 94: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape
-	(*KubernetesLangfuseRolloutStrategy)(nil),             // 95: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseRolloutStrategy
-	(*KubernetesLangfuseServiceAccount)(nil),              // 96: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseServiceAccount
-	nil,                                                   // 97: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSpec.ExtraEnvEntry
-	nil,                                                   // 98: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSpec.ExtraEnvFromSecretEntry
-	nil,                                                   // 99: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseAiFeatures.ExtraHeadersEntry
-	nil,                                                   // 100: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWeb.ExtraEnvEntry
-	nil,                                                   // 101: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWeb.ExtraEnvFromSecretEntry
-	nil,                                                   // 102: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorker.ExtraEnvEntry
-	nil,                                                   // 103: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorker.ExtraEnvFromSecretEntry
-	nil,                                                   // 104: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseHpa.AnnotationsEntry
-	nil,                                                   // 105: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWebService.AnnotationsEntry
-	nil,                                                   // 106: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWebService.LabelsEntry
-	nil,                                                   // 107: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseScheduling.NodeSelectorEntry
-	nil,                                                   // 108: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.PodAnnotationsEntry
-	nil,                                                   // 109: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.PodLabelsEntry
-	nil,                                                   // 110: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.DeploymentAnnotationsEntry
-	nil,                                                   // 111: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.DeploymentLabelsEntry
-	nil,                                                   // 112: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseServiceAccount.AnnotationsEntry
-	(*v1.StringValueOrRef)(nil),                           // 113: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.WorkloadPodSecurityContext)(nil),         // 114: dev.planton.kubernetes.WorkloadPodSecurityContext
-	(*kubernetes.WorkloadContainerSecurityContext)(nil),   // 115: dev.planton.kubernetes.WorkloadContainerSecurityContext
-	(*kubernetes.WorkloadPodDnsConfig)(nil),               // 116: dev.planton.kubernetes.WorkloadPodDnsConfig
-	(*kubernetes.VolumeMount)(nil),                        // 117: dev.planton.kubernetes.VolumeMount
-	(*kubernetes.KubernetesSecretKey)(nil),                // 118: dev.planton.kubernetes.KubernetesSecretKey
-	(*kubernetes.ContainerResources)(nil),                 // 119: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.CpuMemory)(nil),                          // 120: dev.planton.kubernetes.CpuMemory
-	(*kubernetes.WorkloadToleration)(nil),                 // 121: dev.planton.kubernetes.WorkloadToleration
-	(*kubernetes.WorkloadNodeAffinity)(nil),               // 122: dev.planton.kubernetes.WorkloadNodeAffinity
-	(*kubernetes.WorkloadPodAffinity)(nil),                // 123: dev.planton.kubernetes.WorkloadPodAffinity
-	(*kubernetes.WorkloadTopologySpreadConstraint)(nil),   // 124: dev.planton.kubernetes.WorkloadTopologySpreadConstraint
-	(*kubernetes.WorkloadHostAlias)(nil),                  // 125: dev.planton.kubernetes.WorkloadHostAlias
-	(*kubernetes.KubernetesWorkloadIdentity)(nil),         // 126: dev.planton.kubernetes.KubernetesWorkloadIdentity
+	(KubernetesLangfuseClickHouse_DeleteMode)(0),                   // 0: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseClickHouse.DeleteMode
+	(KubernetesLangfuseBlobStorage_ChecksumAlgorithm)(0),           // 1: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseBlobStorage.ChecksumAlgorithm
+	(KubernetesLangfuseServerSideEncryption_Algorithm)(0),          // 2: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseServerSideEncryption.Algorithm
+	(KubernetesLangfuseNewUserAccess_Role)(0),                      // 3: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseNewUserAccess.Role
+	(KubernetesLangfuseOAuthClient_ClientAuthMethod)(0),            // 4: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseOAuthClient.ClientAuthMethod
+	(KubernetesLangfuseOAuthClient_Check)(0),                       // 5: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseOAuthClient.Check
+	(KubernetesLangfuseOAuthClient_IdTokenAlgorithm)(0),            // 6: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseOAuthClient.IdTokenAlgorithm
+	(KubernetesLangfuseAiFeatures_Provider)(0),                     // 7: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseAiFeatures.Provider
+	(KubernetesLangfuseEvaluation_MediaTransport)(0),               // 8: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseEvaluation.MediaTransport
+	(KubernetesLangfuseUiCustomization_ModelAdapter)(0),            // 9: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseUiCustomization.ModelAdapter
+	(KubernetesLangfuseObservability_LogLevel)(0),                  // 10: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseObservability.LogLevel
+	(KubernetesLangfuseObservability_LogFormat)(0),                 // 11: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseObservability.LogFormat
+	(KubernetesLangfuseKeda_Trigger)(0),                            // 12: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseKeda.Trigger
+	(KubernetesLangfuseKeda_MetricType)(0),                         // 13: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseKeda.MetricType
+	(*KubernetesLangfuseSpec)(nil),                                 // 14: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSpec
+	(*KubernetesLangfusePostgres)(nil),                             // 15: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfusePostgres
+	(*KubernetesLangfusePostgresPasswordSecret)(nil),               // 16: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfusePostgresPasswordSecret
+	(*KubernetesLangfuseClickHouse)(nil),                           // 17: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseClickHouse
+	(*KubernetesLangfuseClickHousePasswordSecret)(nil),             // 18: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseClickHousePasswordSecret
+	(*KubernetesLangfuseClickHouseCluster)(nil),                    // 19: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseClickHouseCluster
+	(*KubernetesLangfuseRedis)(nil),                                // 20: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseRedis
+	(*KubernetesLangfuseRedisStandalone)(nil),                      // 21: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseRedisStandalone
+	(*KubernetesLangfuseRedisCluster)(nil),                         // 22: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseRedisCluster
+	(*KubernetesLangfuseRedisSentinel)(nil),                        // 23: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseRedisSentinel
+	(*KubernetesLangfuseRedisPasswordSecret)(nil),                  // 24: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseRedisPasswordSecret
+	(*KubernetesLangfuseRedisTls)(nil),                             // 25: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseRedisTls
+	(*KubernetesLangfuseSecretFile)(nil),                           // 26: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSecretFile
+	(*KubernetesLangfuseCertificateFile)(nil),                      // 27: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseCertificateFile
+	(*KubernetesLangfuseBlobStorage)(nil),                          // 28: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseBlobStorage
+	(*KubernetesLangfuseBlobTarget)(nil),                           // 29: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseBlobTarget
+	(*KubernetesLangfuseS3CompatibleTarget)(nil),                   // 30: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseS3CompatibleTarget
+	(*KubernetesLangfuseS3CredentialsSecret)(nil),                  // 31: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseS3CredentialsSecret
+	(*KubernetesLangfuseS3AccessKey)(nil),                          // 32: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseS3AccessKey
+	(*KubernetesLangfuseS3Target)(nil),                             // 33: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseS3Target
+	(*KubernetesLangfuseR2Target)(nil),                             // 34: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseR2Target
+	(*KubernetesLangfuseR2Credentials)(nil),                        // 35: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseR2Credentials
+	(*KubernetesLangfuseGcsTarget)(nil),                            // 36: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseGcsTarget
+	(*KubernetesLangfuseAzureBlobTarget)(nil),                      // 37: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseAzureBlobTarget
+	(*KubernetesLangfuseServerSideEncryption)(nil),                 // 38: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseServerSideEncryption
+	(*KubernetesLangfuseEventUpload)(nil),                          // 39: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseEventUpload
+	(*KubernetesLangfuseMediaUpload)(nil),                          // 40: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseMediaUpload
+	(*KubernetesLangfuseBatchExport)(nil),                          // 41: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseBatchExport
+	(*KubernetesLangfuseInstanceSecrets)(nil),                      // 42: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseInstanceSecrets
+	(*KubernetesLangfuseInit)(nil),                                 // 43: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseInit
+	(*KubernetesLangfuseInitOrganization)(nil),                     // 44: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseInitOrganization
+	(*KubernetesLangfuseInitProject)(nil),                          // 45: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseInitProject
+	(*KubernetesLangfuseInitAdmin)(nil),                            // 46: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseInitAdmin
+	(*KubernetesLangfuseAuth)(nil),                                 // 47: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseAuth
+	(*KubernetesLangfuseNewUserAccess)(nil),                        // 48: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseNewUserAccess
+	(*KubernetesLangfuseSsoProviders)(nil),                         // 49: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSsoProviders
+	(*KubernetesLangfuseOAuthClient)(nil),                          // 50: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseOAuthClient
+	(*KubernetesLangfuseGoogleSso)(nil),                            // 51: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseGoogleSso
+	(*KubernetesLangfuseGitHubSso)(nil),                            // 52: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseGitHubSso
+	(*KubernetesLangfuseGitHubEnterpriseSso)(nil),                  // 53: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseGitHubEnterpriseSso
+	(*KubernetesLangfuseGitLabSso)(nil),                            // 54: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseGitLabSso
+	(*KubernetesLangfuseAzureAdSso)(nil),                           // 55: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseAzureAdSso
+	(*KubernetesLangfuseIssuerSso)(nil),                            // 56: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseIssuerSso
+	(*KubernetesLangfuseAuthentikSso)(nil),                         // 57: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseAuthentikSso
+	(*KubernetesLangfuseKeycloakSso)(nil),                          // 58: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseKeycloakSso
+	(*KubernetesLangfuseJumpCloudSso)(nil),                         // 59: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseJumpCloudSso
+	(*KubernetesLangfuseCustomSso)(nil),                            // 60: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseCustomSso
+	(*KubernetesLangfuseSsoClaims)(nil),                            // 61: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSsoClaims
+	(*KubernetesLangfuseWorkOsSso)(nil),                            // 62: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkOsSso
+	(*KubernetesLangfuseSmtp)(nil),                                 // 63: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSmtp
+	(*KubernetesLangfuseFeatures)(nil),                             // 64: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseFeatures
+	(*KubernetesLangfuseCaching)(nil),                              // 65: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseCaching
+	(*KubernetesLangfuseIngestion)(nil),                            // 66: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseIngestion
+	(*KubernetesLangfuseAiFeatures)(nil),                           // 67: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseAiFeatures
+	(*KubernetesLangfuseAssistant)(nil),                            // 68: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseAssistant
+	(*KubernetesLangfuseLambdaMicrovmSandbox)(nil),                 // 69: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseLambdaMicrovmSandbox
+	(*KubernetesLangfuseEvaluation)(nil),                           // 70: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseEvaluation
+	(*KubernetesLangfuseCodeEvaluators)(nil),                       // 71: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseCodeEvaluators
+	(*KubernetesLangfuseLambdaCodeEvaluators)(nil),                 // 72: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseLambdaCodeEvaluators
+	(*KubernetesLangfuseLocalCodeEvaluators)(nil),                  // 73: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseLocalCodeEvaluators
+	(*KubernetesLangfuseSlack)(nil),                                // 74: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSlack
+	(*KubernetesLangfuseEnterprise)(nil),                           // 75: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseEnterprise
+	(*KubernetesLangfuseUiCustomization)(nil),                      // 76: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseUiCustomization
+	(*KubernetesLangfuseInstanceLink)(nil),                         // 77: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseInstanceLink
+	(*KubernetesLangfuseIngestionMasking)(nil),                     // 78: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseIngestionMasking
+	(*KubernetesLangfuseObservability)(nil),                        // 79: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseObservability
+	(*KubernetesLangfuseNetwork)(nil),                              // 80: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseNetwork
+	(*KubernetesLangfuseOutboundAllowlists)(nil),                   // 81: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseOutboundAllowlists
+	(*KubernetesLangfuseAllowlist)(nil),                            // 82: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseAllowlist
+	(*KubernetesLangfuseWeb)(nil),                                  // 83: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWeb
+	(*KubernetesLangfuseWorker)(nil),                               // 84: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorker
+	(*KubernetesLangfuseImage)(nil),                                // 85: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseImage
+	(*KubernetesLangfuseAutoscaling)(nil),                          // 86: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseAutoscaling
+	(*KubernetesLangfuseHpa)(nil),                                  // 87: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseHpa
+	(*KubernetesLangfuseKeda)(nil),                                 // 88: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseKeda
+	(*KubernetesLangfuseVpa)(nil),                                  // 89: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseVpa
+	(*KubernetesLangfusePdb)(nil),                                  // 90: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfusePdb
+	(*KubernetesLangfuseProbe)(nil),                                // 91: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseProbe
+	(*KubernetesLangfuseWebService)(nil),                           // 92: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWebService
+	(*KubernetesLangfuseScheduling)(nil),                           // 93: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseScheduling
+	(*KubernetesLangfuseWorkloadShape)(nil),                        // 94: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape
+	(*KubernetesLangfuseRolloutStrategy)(nil),                      // 95: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseRolloutStrategy
+	(*KubernetesLangfuseServiceAccount)(nil),                       // 96: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseServiceAccount
+	nil,                                                            // 97: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSpec.ExtraEnvEntry
+	nil,                                                            // 98: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSpec.ExtraEnvFromSecretEntry
+	nil,                                                            // 99: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseAiFeatures.ExtraHeadersEntry
+	nil,                                                            // 100: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWeb.ExtraEnvEntry
+	nil,                                                            // 101: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWeb.ExtraEnvFromSecretEntry
+	nil,                                                            // 102: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorker.ExtraEnvEntry
+	nil,                                                            // 103: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorker.ExtraEnvFromSecretEntry
+	nil,                                                            // 104: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseHpa.AnnotationsEntry
+	nil,                                                            // 105: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWebService.AnnotationsEntry
+	nil,                                                            // 106: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWebService.LabelsEntry
+	nil,                                                            // 107: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseScheduling.NodeSelectorEntry
+	nil,                                                            // 108: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.PodAnnotationsEntry
+	nil,                                                            // 109: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.PodLabelsEntry
+	nil,                                                            // 110: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.DeploymentAnnotationsEntry
+	nil,                                                            // 111: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.DeploymentLabelsEntry
+	nil,                                                            // 112: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseServiceAccount.AnnotationsEntry
+	(*v1.StringValueOrRef)(nil),                                    // 113: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiPodSecurityContext)(nil),       // 114: dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
+	(*kubernetes.KubernetesCoreV1ApiSecurityContext)(nil),          // 115: dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
+	(*kubernetes.KubernetesCoreV1ApiPodDNSConfig)(nil),             // 116: dev.planton.kubernetes.KubernetesCoreV1ApiPodDNSConfig
+	(*kubernetes.VolumeMount)(nil),                                 // 117: dev.planton.kubernetes.VolumeMount
+	(*kubernetes.KubernetesSecretKey)(nil),                         // 118: dev.planton.kubernetes.KubernetesSecretKey
+	(*kubernetes.ContainerResources)(nil),                          // 119: dev.planton.kubernetes.ContainerResources
+	(*kubernetes.CpuMemory)(nil),                                   // 120: dev.planton.kubernetes.CpuMemory
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),               // 121: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	(*kubernetes.KubernetesCoreV1ApiAffinity)(nil),                 // 122: dev.planton.kubernetes.KubernetesCoreV1ApiAffinity
+	(*kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint)(nil), // 123: dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint
+	(*kubernetes.KubernetesCoreV1ApiHostAlias)(nil),                // 124: dev.planton.kubernetes.KubernetesCoreV1ApiHostAlias
+	(*kubernetes.KubernetesWorkloadIdentity)(nil),                  // 125: dev.planton.kubernetes.KubernetesWorkloadIdentity
 }
 var file_catalog_kubernetes_kuberneteslangfuse_v1alpha1_spec_proto_depIdxs = []int32{
 	113, // 0: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -9869,9 +9849,9 @@ var file_catalog_kubernetes_kuberneteslangfuse_v1alpha1_spec_proto_depIdxs = []i
 	83,  // 18: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSpec.web:type_name -> dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWeb
 	84,  // 19: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSpec.worker:type_name -> dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorker
 	96,  // 20: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSpec.service_account:type_name -> dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseServiceAccount
-	114, // 21: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSpec.pod_security_context:type_name -> dev.planton.kubernetes.WorkloadPodSecurityContext
-	115, // 22: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSpec.container_security_context:type_name -> dev.planton.kubernetes.WorkloadContainerSecurityContext
-	116, // 23: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSpec.dns_config:type_name -> dev.planton.kubernetes.WorkloadPodDnsConfig
+	114, // 21: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSpec.pod_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
+	115, // 22: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSpec.container_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
+	116, // 23: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSpec.dns_config:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodDNSConfig
 	117, // 24: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSpec.extra_volumes:type_name -> dev.planton.kubernetes.VolumeMount
 	97,  // 25: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSpec.extra_env:type_name -> dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSpec.ExtraEnvEntry
 	98,  // 26: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSpec.extra_env_from_secret:type_name -> dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSpec.ExtraEnvFromSecretEntry
@@ -10022,27 +10002,25 @@ var file_catalog_kubernetes_kuberneteslangfuse_v1alpha1_spec_proto_depIdxs = []i
 	105, // 171: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWebService.annotations:type_name -> dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWebService.AnnotationsEntry
 	106, // 172: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWebService.labels:type_name -> dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWebService.LabelsEntry
 	107, // 173: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseScheduling.node_selector:type_name -> dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseScheduling.NodeSelectorEntry
-	121, // 174: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
-	122, // 175: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseScheduling.node_affinity:type_name -> dev.planton.kubernetes.WorkloadNodeAffinity
-	123, // 176: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseScheduling.pod_affinity:type_name -> dev.planton.kubernetes.WorkloadPodAffinity
-	123, // 177: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseScheduling.pod_anti_affinity:type_name -> dev.planton.kubernetes.WorkloadPodAffinity
-	124, // 178: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseScheduling.topology_spread_constraints:type_name -> dev.planton.kubernetes.WorkloadTopologySpreadConstraint
-	108, // 179: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.pod_annotations:type_name -> dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.PodAnnotationsEntry
-	109, // 180: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.pod_labels:type_name -> dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.PodLabelsEntry
-	110, // 181: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.deployment_annotations:type_name -> dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.DeploymentAnnotationsEntry
-	111, // 182: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.deployment_labels:type_name -> dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.DeploymentLabelsEntry
-	95,  // 183: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.strategy:type_name -> dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseRolloutStrategy
-	125, // 184: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.host_aliases:type_name -> dev.planton.kubernetes.WorkloadHostAlias
-	112, // 185: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseServiceAccount.annotations:type_name -> dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseServiceAccount.AnnotationsEntry
-	126, // 186: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseServiceAccount.workload_identity:type_name -> dev.planton.kubernetes.KubernetesWorkloadIdentity
-	118, // 187: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSpec.ExtraEnvFromSecretEntry.value:type_name -> dev.planton.kubernetes.KubernetesSecretKey
-	118, // 188: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWeb.ExtraEnvFromSecretEntry.value:type_name -> dev.planton.kubernetes.KubernetesSecretKey
-	118, // 189: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorker.ExtraEnvFromSecretEntry.value:type_name -> dev.planton.kubernetes.KubernetesSecretKey
-	190, // [190:190] is the sub-list for method output_type
-	190, // [190:190] is the sub-list for method input_type
-	190, // [190:190] is the sub-list for extension type_name
-	190, // [190:190] is the sub-list for extension extendee
-	0,   // [0:190] is the sub-list for field type_name
+	121, // 174: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	122, // 175: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseScheduling.affinity:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiAffinity
+	123, // 176: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseScheduling.topology_spread_constraints:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint
+	108, // 177: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.pod_annotations:type_name -> dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.PodAnnotationsEntry
+	109, // 178: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.pod_labels:type_name -> dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.PodLabelsEntry
+	110, // 179: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.deployment_annotations:type_name -> dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.DeploymentAnnotationsEntry
+	111, // 180: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.deployment_labels:type_name -> dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.DeploymentLabelsEntry
+	95,  // 181: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.strategy:type_name -> dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseRolloutStrategy
+	124, // 182: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorkloadShape.host_aliases:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiHostAlias
+	112, // 183: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseServiceAccount.annotations:type_name -> dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseServiceAccount.AnnotationsEntry
+	125, // 184: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseServiceAccount.workload_identity:type_name -> dev.planton.kubernetes.KubernetesWorkloadIdentity
+	118, // 185: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseSpec.ExtraEnvFromSecretEntry.value:type_name -> dev.planton.kubernetes.KubernetesSecretKey
+	118, // 186: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWeb.ExtraEnvFromSecretEntry.value:type_name -> dev.planton.kubernetes.KubernetesSecretKey
+	118, // 187: dev.planton.kubernetes.kuberneteslangfuse.v1alpha1.KubernetesLangfuseWorker.ExtraEnvFromSecretEntry.value:type_name -> dev.planton.kubernetes.KubernetesSecretKey
+	188, // [188:188] is the sub-list for method output_type
+	188, // [188:188] is the sub-list for method input_type
+	188, // [188:188] is the sub-list for extension type_name
+	188, // [188:188] is the sub-list for extension extendee
+	0,   // [0:188] is the sub-list for field type_name
 }
 
 func init() { file_catalog_kubernetes_kuberneteslangfuse_v1alpha1_spec_proto_init() }

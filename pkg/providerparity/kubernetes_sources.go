@@ -98,9 +98,11 @@ type ProjectionSource struct {
 	Installer string
 }
 
-// ObjectSource is one built-in Kubernetes object a module applies itself
-// through a typed resource (a kubernetes_deployment_v1 block): measured
-// against the object's spec in Kubernetes' published API.
+// ObjectSource is one built-in Kubernetes object a module applies itself --
+// through a typed resource (a kubernetes_deployment_v1 block), or, for a kind
+// whose registry entry sets kubernetes_workload_object, as the object Planton
+// renders from the spec and the module applies with kubectl_manifest:
+// measured against the object's spec in Kubernetes' published API.
 type ObjectSource struct {
 	// Label is the block's resource name, e.g. "this" or "agent_reader".
 	Label string
@@ -198,6 +200,15 @@ func KubernetesSourceCensus(repoRoot string) ([]KindSource, error) {
 		ks.CRDInstalls = eval.crdInstalls()
 		ks.Fetches, ks.FetchesUnresolved = eval.fetches()
 		ks.Objects = module.objects
+		if obj := workloadObjectOf(kind); obj != nil {
+			// A workload-object kind's module applies the object Planton
+			// renders from the spec (the registry's fact, never a name
+			// inference); it is measured like a typed resource's object.
+			if !module.appliesWorkloadObject() {
+				return nil, errors.Errorf("kind %s declares kubernetes_workload_object, but its module at %s applies no var.%s", kind, moduleRel, workloadObjectVariable)
+			}
+			ks.Objects = append(ks.Objects, ObjectSource{Label: "this", Resource: "kubectl_manifest", APIVersion: obj.GetApiVersion(), Kind: obj.GetKind()})
+		}
 		if len(ks.Releases) == 0 && len(ks.CRDInstalls) == 0 && ks.Projection == nil && len(ks.Objects) == 0 {
 			ks.NotMeasured = module.notMeasuredReason(catalogkindreflect.Prerequisites(kind))
 		}
@@ -205,6 +216,31 @@ func KubernetesSourceCensus(repoRoot string) ([]KindSource, error) {
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Kind < out[j].Kind })
 	return out, nil
+}
+
+// workloadObjectVariable is the module variable carrying a workload-object
+// kind's rendered object (pkg/iac/tofu/generators.WorkloadObjectVariable).
+const workloadObjectVariable = "workload_object"
+
+// workloadObjectOf reads a kind's kubernetes_workload_object, nil when the
+// kind declares none.
+func workloadObjectOf(kind catalogkind.CatalogKind) *catalogkind.KubernetesWorkloadObject {
+	meta, err := catalogkindreflect.KindMeta(kind)
+	if err != nil {
+		return nil
+	}
+	return meta.GetKubernetesWorkloadObject()
+}
+
+// appliesWorkloadObject reports whether the module applies the rendered
+// workload object: a kubectl_manifest whose body reads var.workload_object.
+func (m *tfModule) appliesWorkloadObject() bool {
+	for _, src := range m.src {
+		if strings.Contains(string(src), "var."+workloadObjectVariable) && m.resources["kubectl_manifest"] {
+			return true
+		}
+	}
+	return false
 }
 
 // projectionOf reads a kind's kubernetes_manifest_projection, nil when the

@@ -4,6 +4,7 @@ import (
 	kubernetes "github.com/plantonhq/planton/catalog/kubernetes"
 	kubernetesstigmerv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesstigmer/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/containerenv"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 )
 
 // The documents this module applies, rendered as plain data so the cross-engine
@@ -443,6 +444,13 @@ func extraEnv(env *kubernetes.ContainerEnv, secretName string) []interface{} {
 			putString(ref, "containerName", source.ResourceFieldRef.GetContainerName())
 			putString(ref, "divisor", source.ResourceFieldRef.GetDivisor())
 			entry["valueFrom"] = map[string]interface{}{"resourceFieldRef": ref}
+		case *kubernetes.EnvVar_FileKeyRef:
+			// Kubernetes' own FileKeySelector, written as Kubernetes spells it.
+			ref, err := specprojection.Project(source.FileKeyRef, specprojection.JSONKeys)
+			if err != nil {
+				continue
+			}
+			entry["valueFrom"] = map[string]interface{}{"fileKeyRef": ref}
 		default:
 			continue
 		}

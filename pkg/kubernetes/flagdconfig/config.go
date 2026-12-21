@@ -1,4 +1,4 @@
-package module
+package flagdconfig
 
 import (
 	"crypto/sha256"
@@ -13,8 +13,8 @@ import (
 	kubernetesflagdv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesflagd/v1alpha1"
 )
 
-// FlagdConfig is everything flagd's own configuration renders into.
-type FlagdConfig struct {
+// Config is everything flagd's own configuration renders into.
+type Config struct {
 	// Args are the `flagd start` arguments (every setting except the
 	// sources).
 	Args []string
@@ -56,12 +56,14 @@ type SecretKeyMount struct {
 	MountPath string
 }
 
-// buildFlagdConfig renders flagd's arguments and sources from the spec.
-// Terraform twin: locals.tf (args, sources_json).
-func buildFlagdConfig(spec *kubernetesflagdv1alpha1.KubernetesFlagdSpec, namespace string) (*FlagdConfig, error) {
-	cfg := &FlagdConfig{}
+// Build renders flagd's arguments and sources from the spec. namespace is
+// the flagd resource's own namespace, where a FeatureFlag source without one
+// is read from. The OpenTofu module renders the same arguments and sources
+// JSON in its locals.
+func Build(spec *kubernetesflagdv1alpha1.KubernetesFlagdSpec, namespace string) (*Config, error) {
+	cfg := &Config{}
 
-	port, managementPort, syncPort, ofrepPort := ports(spec)
+	port, managementPort, syncPort, ofrepPort := Ports(spec)
 	args := []string{
 		"start",
 		"--port=" + strconv.Itoa(port),
@@ -81,15 +83,15 @@ func buildFlagdConfig(spec *kubernetesflagdv1alpha1.KubernetesFlagdSpec, namespa
 
 	if spec.GetServer().GetTlsSecretName() != "" {
 		args = append(args,
-			"--server-cert-path="+vars.ServerTlsMountPath+"/tls.crt",
-			"--server-key-path="+vars.ServerTlsMountPath+"/tls.key")
+			"--server-cert-path="+ServerTlsMountPath+"/tls.crt",
+			"--server-key-path="+ServerTlsMountPath+"/tls.key")
 	}
 
 	ev := spec.GetEvaluation()
-	for _, k := range sortedKeys(ev.GetContextValues()) {
+	for _, k := range SortedKeys(ev.GetContextValues()) {
 		args = append(args, "--context-value="+k+"="+ev.GetContextValues()[k])
 	}
-	for _, k := range sortedKeys(ev.GetContextFromHeader()) {
+	for _, k := range SortedKeys(ev.GetContextFromHeader()) {
 		args = append(args, "--context-from-header="+k+"="+ev.GetContextFromHeader()[k])
 	}
 	if len(ev.GetCorsOrigins()) > 0 {
@@ -128,12 +130,12 @@ func buildFlagdConfig(spec *kubernetesflagdv1alpha1.KubernetesFlagdSpec, namespa
 			args = append(args, "--otel-collector-uri="+t.GetOtelCollectorUri())
 		}
 		if ca := t.GetOtelCaCertSecret(); ca != nil {
-			args = append(args, "--otel-ca-path="+vars.OtelCaMountPath+"/"+ca.GetKey())
+			args = append(args, "--otel-ca-path="+OtelCaMountPath+"/"+ca.GetKey())
 		}
 		if t.GetOtelClientTlsSecretName() != "" {
 			args = append(args,
-				"--otel-cert-path="+vars.OtelTlsMountPath+"/tls.crt",
-				"--otel-key-path="+vars.OtelTlsMountPath+"/tls.key")
+				"--otel-cert-path="+OtelTlsMountPath+"/tls.crt",
+				"--otel-key-path="+OtelTlsMountPath+"/tls.key")
 		}
 		if t.GetOtelReloadInterval() != "" {
 			args = append(args, "--otel-reload-interval="+t.GetOtelReloadInterval())
@@ -158,7 +160,7 @@ func buildFlagdConfig(spec *kubernetesflagdv1alpha1.KubernetesFlagdSpec, namespa
 		case s.GetConfigMap() != nil:
 			cm := s.GetConfigMap()
 			volume := fmt.Sprintf("source-%d", i)
-			mountPath := fmt.Sprintf("%s/%d", vars.SourcesMountRoot, i)
+			mountPath := fmt.Sprintf("%s/%d", SourcesMountRoot, i)
 			cfg.ConfigMapMounts = append(cfg.ConfigMapMounts, ConfigMapMount{
 				Volume: volume, ConfigMap: cm.GetConfigMapName().GetValue(), MountPath: mountPath,
 			})
@@ -206,7 +208,7 @@ func buildFlagdConfig(spec *kubernetesflagdv1alpha1.KubernetesFlagdSpec, namespa
 				src["tls"] = true
 			}
 			if ca := g.GetCaCertSecret(); ca != nil {
-				mountPath := fmt.Sprintf("%s/%d", vars.GrpcCaMountRoot, i)
+				mountPath := fmt.Sprintf("%s/%d", GrpcCaMountRoot, i)
 				cfg.GrpcCaMounts = append(cfg.GrpcCaMounts, SecretKeyMount{
 					Volume: fmt.Sprintf("grpc-ca-%d", i), Secret: ca.GetName(), Key: ca.GetKey(), MountPath: mountPath,
 				})
@@ -297,7 +299,9 @@ func mergeHeaders(field string, plain, sensitive map[string]string) (map[string]
 	return out, nil
 }
 
-func ports(spec *kubernetesflagdv1alpha1.KubernetesFlagdSpec) (int, int, int, int) {
+// Ports returns flagd's evaluation, management, sync and OFREP ports: the
+// spec's, or flagd's own defaults.
+func Ports(spec *kubernetesflagdv1alpha1.KubernetesFlagdSpec) (int, int, int, int) {
 	s := spec.GetServer()
 	pick := func(set bool, v int32, def int) int {
 		if set {
@@ -305,13 +309,15 @@ func ports(spec *kubernetesflagdv1alpha1.KubernetesFlagdSpec) (int, int, int, in
 		}
 		return def
 	}
-	return pick(s != nil && s.Port != nil, s.GetPort(), vars.DefaultPort),
-		pick(s != nil && s.ManagementPort != nil, s.GetManagementPort(), vars.DefaultManagementPort),
-		pick(s != nil && s.SyncPort != nil, s.GetSyncPort(), vars.DefaultSyncPort),
-		pick(s != nil && s.OfrepPort != nil, s.GetOfrepPort(), vars.DefaultOfrepPort)
+	return pick(s != nil && s.Port != nil, s.GetPort(), DefaultPort),
+		pick(s != nil && s.ManagementPort != nil, s.GetManagementPort(), DefaultManagementPort),
+		pick(s != nil && s.SyncPort != nil, s.GetSyncPort(), DefaultSyncPort),
+		pick(s != nil && s.OfrepPort != nil, s.GetOfrepPort(), DefaultOfrepPort)
 }
 
-func sortedKeys(m map[string]string) []string {
+// SortedKeys returns a map's keys in order, the order flagd's arguments and
+// environment are written in.
+func SortedKeys(m map[string]string) []string {
 	keys := make([]string, 0, len(m))
 	for k := range m {
 		keys = append(keys, k)

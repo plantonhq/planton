@@ -2,21 +2,19 @@ package module
 
 import (
 	"fmt"
-	"sort"
-	"strconv"
-	"strings"
 
 	"github.com/pkg/errors"
 	kubernetesstatefulsetv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesstatefulset/v1alpha1"
-	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys"
-	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/workloadpod"
-	"github.com/plantonhq/planton/shared/catalogkind"
+	"github.com/plantonhq/planton/pkg/kubernetes/workload"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
 type Locals struct {
 	KubernetesStatefulSet *kubernetesstatefulsetv1alpha1.KubernetesStatefulSet
-	Namespace             string
+
+	// Object is the workload object this module applies (pkg/kubernetes/workload).
+	Object    *workload.Object
+	Namespace string
 
 	// SelectorLabels are the immutable pod-selection identity of this workload.
 	// They key off metadata.name so multiple stateful sets coexist in one namespace
@@ -49,27 +47,15 @@ func initializeLocals(ctx *pulumi.Context, iacInput *kubernetesstatefulsetv1alph
 		return nil, errors.New("spec.container.app.image is required")
 	}
 
-	locals.SelectorLabels = map[string]string{
-		"app":                            target.Metadata.Name,
-		kuberneteslabelkeys.ResourceName: target.Metadata.Name,
+	// The workload object, rendered once for both engines. Every object this
+	// module creates beside it carries its labels.
+	object, err := workload.Render(target)
+	if err != nil {
+		return nil, err
 	}
-
-	locals.Labels = map[string]string{
-		"app":                            target.Metadata.Name,
-		kuberneteslabelkeys.Resource:     strconv.FormatBool(true),
-		kuberneteslabelkeys.ResourceName: target.Metadata.Name,
-		kuberneteslabelkeys.ResourceKind: catalogkind.CatalogKind_KubernetesStatefulSet.String(),
-	}
-
-	if target.Metadata.Id != "" {
-		locals.Labels[kuberneteslabelkeys.ResourceId] = target.Metadata.Id
-	}
-	if target.Metadata.Org != "" {
-		locals.Labels[kuberneteslabelkeys.Organization] = target.Metadata.Org
-	}
-	if target.Metadata.Env != "" {
-		locals.Labels[kuberneteslabelkeys.Environment] = target.Metadata.Env
-	}
+	locals.Object = object
+	locals.Labels = object.Labels
+	locals.SelectorLabels = workload.SelectorLabels(target.Metadata.Name)
 
 	locals.Namespace = target.Spec.Namespace.GetValue()
 	ctx.Export(OpNamespace, pulumi.String(locals.Namespace))
@@ -78,17 +64,17 @@ func initializeLocals(ctx *pulumi.Context, iacInput *kubernetesstatefulsetv1alph
 	// Selector labels exported as a deterministic "k=v,k=v" string so downstream
 	// resources (NetworkPolicies, sibling workloads' anti-affinity, kubectl -l) can
 	// consume them without re-deriving the labeling convention.
-	ctx.Export(OpSelectorLabels, pulumi.String(formatSelector(locals.SelectorLabels)))
+	ctx.Export(OpSelectorLabels, pulumi.String(workload.FormatSelector(locals.SelectorLabels)))
 
-	locals.EnvSecretName = workloadpod.EnvSecretName(target.Metadata.Name, target.Spec.Pod)
-	locals.ImagePullSecretName = fmt.Sprintf("%s-image-pull", target.Metadata.Name)
+	locals.EnvSecretName = workload.EnvSecretName(target.Metadata.Name, target.Spec.Pod)
+	locals.ImagePullSecretName = workload.ImagePullSecretName(target.Metadata.Name)
 
 	// The image-pull Secret's data comes from the workload's OWN spec — the registry
 	// logins declared on pod.image_registries — and from nowhere else. Nil when the
 	// pod declares none: a public image, or a same-cloud registry the cluster's own
 	// identity reaches, or a Secret declared beside the workload and named in
 	// pod.image_pull_secrets, all need no Secret from this module.
-	imagePullSecretData, err := workloadpod.BuildImagePullSecretData(target.Spec.Pod)
+	imagePullSecretData, err := workload.ImagePullSecretData(target.Spec.Pod)
 	if err != nil {
 		return nil, err
 	}
@@ -115,19 +101,4 @@ func initializeLocals(ctx *pulumi.Context, iacInput *kubernetesstatefulsetv1alph
 			target.Metadata.Name, locals.KubeServiceName, locals.Namespace)))
 
 	return locals, nil
-}
-
-// formatSelector renders selector labels as a deterministic, sorted "k=v,k=v"
-// string — the exact syntax kubectl's -l flag and NetworkPolicy tooling accept.
-func formatSelector(labels map[string]string) string {
-	keys := make([]string, 0, len(labels))
-	for k := range labels {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
-	pairs := make([]string, 0, len(keys))
-	for _, k := range keys {
-		pairs = append(pairs, fmt.Sprintf("%s=%s", k, labels[k]))
-	}
-	return strings.Join(pairs, ",")
 }

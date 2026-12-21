@@ -1,4 +1,4 @@
-package module
+package flagdconfig
 
 import (
 	"encoding/json"
@@ -7,7 +7,6 @@ import (
 
 	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
 	kubernetesflagdv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesflagd/v1alpha1"
-	"github.com/plantonhq/planton/shared"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
 )
 
@@ -24,7 +23,7 @@ func TestConfigMapSourcesMountAsDirectoriesAndDefaultsServeJSONLogs(t *testing.T
 			}}},
 		},
 	}
-	cfg, err := buildFlagdConfig(spec, "flags")
+	cfg, err := Build(spec, "flags")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -75,7 +74,7 @@ func TestEverySourceKindAndSettingRenders(t *testing.T) {
 		Telemetry:  &kubernetesflagdv1alpha1.KubernetesFlagdTelemetry{MetricsExporter: "otel", OtelCollectorUri: "otel:4317", OtelCaCertSecret: &kubernetesprovider.KubernetesSecretKey{Name: "otel-ca", Key: "ca.crt"}, OtelClientTlsSecretName: "otel-tls", OtelReloadInterval: "30m"},
 		Limits:     &kubernetesflagdv1alpha1.KubernetesFlagdLimits{MaxRequestBodyBytes: &body},
 	}
-	cfg, err := buildFlagdConfig(spec, "flags")
+	cfg, err := Build(spec, "flags")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -129,35 +128,7 @@ func TestAHeaderDeclaredPlainAndSensitiveIsRefused(t *testing.T) {
 			Url: "https://x.example.com/f.json", Headers: map[string]string{"authorization": "a"}, SensitiveHeaders: map[string]string{"Authorization": "b"},
 		}}}},
 	}
-	if _, err := buildFlagdConfig(spec, "flags"); err == nil || !strings.Contains(err.Error(), "both plain and sensitive") {
+	if _, err := Build(spec, "flags"); err == nil || !strings.Contains(err.Error(), "both plain and sensitive") {
 		t.Fatalf("got %v", err)
-	}
-}
-
-func TestTheServiceMonitorSelectsTheService(t *testing.T) {
-	locals, err := initializeLocals(&kubernetesflagdv1alpha1.KubernetesFlagdIacInput{Target: &kubernetesflagdv1alpha1.KubernetesFlagd{
-		Metadata: &shared.CatalogObjectMetadata{Name: "flagd"},
-		Spec: &kubernetesflagdv1alpha1.KubernetesFlagdSpec{
-			Namespace: lit("flags"),
-			Sources: []*kubernetesflagdv1alpha1.KubernetesFlagdSource{
-				{Kind: &kubernetesflagdv1alpha1.KubernetesFlagdSource_ConfigMap{ConfigMap: &kubernetesflagdv1alpha1.KubernetesFlagdConfigMapSource{
-					ConfigMapName: lit("release-flags"), Key: lit("flags.flagd.json"),
-				}}},
-			},
-		},
-	}})
-	if err != nil {
-		t.Fatal(err)
-	}
-	labels := serviceLabels(locals)
-	for k, v := range locals.SelectorLabels {
-		if labels[k] != v {
-			t.Fatalf("the ServiceMonitor selects the Service by %s=%s, which the Service does not carry: %v", k, v, labels)
-		}
-	}
-	for k, v := range locals.Labels {
-		if labels[k] != v {
-			t.Fatalf("the Service lost its Planton label %s: %v", k, labels)
-		}
 	}
 }

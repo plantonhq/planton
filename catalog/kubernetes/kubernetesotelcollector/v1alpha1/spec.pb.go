@@ -216,7 +216,7 @@ type KubernetesOtelCollectorSpec struct {
 	// the default collector image runs as a non-root user that cannot
 	// open them (the filelog receiver then reports permission errors
 	// instead of shipping logs).
-	PodSecurityContext *kubernetes.WorkloadPodSecurityContext `protobuf:"bytes,15,opt,name=pod_security_context,json=podSecurityContext,proto3" json:"pod_security_context,omitempty"`
+	PodSecurityContext *kubernetes.KubernetesCoreV1ApiPodSecurityContext `protobuf:"bytes,15,opt,name=pod_security_context,json=podSecurityContext,proto3" json:"pod_security_context,omitempty"`
 	// *
 	// When true, the operator creates a monitor for the collector's own
 	// metrics, so Prometheus sees what the collector is doing: records
@@ -362,7 +362,7 @@ func (x *KubernetesOtelCollectorSpec) GetScheduling() *KubernetesOtelCollectorSc
 	return nil
 }
 
-func (x *KubernetesOtelCollectorSpec) GetPodSecurityContext() *kubernetes.WorkloadPodSecurityContext {
+func (x *KubernetesOtelCollectorSpec) GetPodSecurityContext() *kubernetes.KubernetesCoreV1ApiPodSecurityContext {
 	if x != nil {
 		return x.PodSecurityContext
 	}
@@ -537,7 +537,7 @@ type KubernetesOtelCollectorScheduling struct {
 	// alike (build or GPU pools keep other pods off with a taint), so no
 	// node's logs are skipped. A control-plane-only toleration silently
 	// misses every other tainted node.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
 	// Priority class name for the collector pods.
 	PriorityClassName string `protobuf:"bytes,3,opt,name=priority_class_name,json=priorityClassName,proto3" json:"priority_class_name,omitempty"`
@@ -582,7 +582,7 @@ func (x *KubernetesOtelCollectorScheduling) GetNodeSelector() map[string]string 
 	return nil
 }
 
-func (x *KubernetesOtelCollectorScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesOtelCollectorScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
@@ -600,7 +600,7 @@ var File_catalog_kubernetes_kubernetesotelcollector_v1alpha1_spec_proto protoref
 
 const file_catalog_kubernetes_kubernetesotelcollector_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	">catalog/kubernetes/kubernetesotelcollector/v1alpha1/spec.proto\x127dev.planton.kubernetes.kubernetesotelcollector.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/volume_mount.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x9d\x12\n" +
+	">catalog/kubernetes/kubernetesotelcollector/v1alpha1/spec.proto\x127dev.planton.kubernetes.kubernetesotelcollector.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/volume_mount.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xa8\x12\n" +
 	"\x1bKubernetesOtelCollectorSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12\x85\x01\n" +
@@ -622,8 +622,8 @@ const file_catalog_kubernetes_kubernetesotelcollector_v1alpha1_spec_proto_rawDes
 	"\tresources\x18\r \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12z\n" +
 	"\n" +
 	"scheduling\x18\x0e \x01(\v2Z.dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorSchedulingR\n" +
-	"scheduling\x12d\n" +
-	"\x14pod_security_context\x18\x0f \x01(\v22.dev.planton.kubernetes.WorkloadPodSecurityContextR\x12podSecurityContext\x126\n" +
+	"scheduling\x12o\n" +
+	"\x14pod_security_context\x18\x0f \x01(\v2=.dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContextR\x12podSecurityContext\x126\n" +
 	"\x17service_monitor_enabled\x18\x10 \x01(\bR\x15serviceMonitorEnabled\x1a6\n" +
 	"\bEnvEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -647,10 +647,10 @@ const file_catalog_kubernetes_kubernetesotelcollector_v1alpha1_spec_proto_rawDes
 	"\x04port\x18\x02 \x01(\x05B\v\xbaH\b\x1a\x06\x18\xff\xff\x03(\x01R\x04port\x127\n" +
 	"\bprotocol\x18\x03 \x01(\tB\x16\xbaH\fr\n" +
 	"R\x03TCPR\x03UDP\x8a\xa6\x1d\x03TCPH\x00R\bprotocol\x88\x01\x01B\v\n" +
-	"\t_protocol\"\xf6\x02\n" +
+	"\t_protocol\"\x81\x03\n" +
 	"!KubernetesOtelCollectorScheduling\x12\x91\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2l.dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12.\n" +
+	"\rnode_selector\x18\x01 \x03(\v2l.dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12.\n" +
 	"\x13priority_class_name\x18\x03 \x01(\tR\x11priorityClassName\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -689,8 +689,8 @@ var file_catalog_kubernetes_kubernetesotelcollector_v1alpha1_spec_proto_goTypes 
 	(*v1.StringValueOrRef)(nil),           // 7: dev.planton.shared.foreignkey.v1.StringValueOrRef
 	(*kubernetes.VolumeMount)(nil),        // 8: dev.planton.kubernetes.VolumeMount
 	(*kubernetes.ContainerResources)(nil), // 9: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadPodSecurityContext)(nil), // 10: dev.planton.kubernetes.WorkloadPodSecurityContext
-	(*kubernetes.WorkloadToleration)(nil),         // 11: dev.planton.kubernetes.WorkloadToleration
+	(*kubernetes.KubernetesCoreV1ApiPodSecurityContext)(nil), // 10: dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),         // 11: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 }
 var file_catalog_kubernetes_kubernetesotelcollector_v1alpha1_spec_proto_depIdxs = []int32{
 	7,  // 0: dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -701,9 +701,9 @@ var file_catalog_kubernetes_kubernetesotelcollector_v1alpha1_spec_proto_depIdxs 
 	3,  // 5: dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorSpec.additional_ports:type_name -> dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorPort
 	9,  // 6: dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
 	4,  // 7: dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorSpec.scheduling:type_name -> dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorScheduling
-	10, // 8: dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorSpec.pod_security_context:type_name -> dev.planton.kubernetes.WorkloadPodSecurityContext
+	10, // 8: dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorSpec.pod_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
 	6,  // 9: dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorScheduling.NodeSelectorEntry
-	11, // 10: dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	11, // 10: dev.planton.kubernetes.kubernetesotelcollector.v1alpha1.KubernetesOtelCollectorScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
 	11, // [11:11] is the sub-list for method output_type
 	11, // [11:11] is the sub-list for method input_type
 	11, // [11:11] is the sub-list for extension type_name

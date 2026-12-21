@@ -46,12 +46,11 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetesjobv1alpha1.KubernetesJo
 		return errors.Wrap(err, "failed to create env secret")
 	}
 
-	createdImagePullSecret, err := imagePullSecret(ctx, locals, kubernetesProvider, namespaceDeps)
-	if err != nil {
+	if _, err := imagePullSecret(ctx, locals, kubernetesProvider, namespaceDeps); err != nil {
 		return errors.Wrap(err, "failed to create image pull secret")
 	}
 
-	if _, err := job(ctx, locals, kubernetesProvider, createdImagePullSecret, namespaceDeps); err != nil {
+	if _, err := job(ctx, locals, kubernetesProvider, namespaceDeps); err != nil {
 		return errors.Wrap(err, "failed to create job")
 	}
 

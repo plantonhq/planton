@@ -123,33 +123,37 @@ spec:
         team: hack
       annotations:
         example.org/owner: hack
-      scheduling:
-        node_selector:
-          kubernetes.io/os: linux
-        tolerations:
-          - key: dedicated
-            operator: Equal
-            value: batch
-            effect: NoSchedule
-        node_affinity:
-          preferred:
+      nodeSelector:
+        kubernetes.io/os: linux
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: batch
+          effect: NoSchedule
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 50
-              term:
-                match_expressions:
+              preference:
+                matchExpressions:
                   - key: kubernetes.io/arch
                     operator: In
                     values: ["arm64", "amd64"]
-        pod_anti_affinity:
-          preferred:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 100
-              term:
-                match_labels:
-                  app: hack-cronjob
-                topology_key: kubernetes.io/hostname
-        topology_spread_constraints:
-          - max_skew: 1
-            topology_key: topology.kubernetes.io/zone
-            when_unsatisfiable: ScheduleAnyway
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app: hack-cronjob
+                topologyKey: kubernetes.io/hostname
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: hack-cronjob
       security_context:
         run_as_user: 1000
         run_as_group: 1000
@@ -165,8 +169,6 @@ spec:
       host_aliases:
         - ip: 203.0.113.10
           hostnames: ["legacy.internal.example"]
-      priority_class_name: ""
-      runtime_class_name: ""
     parallelism: 2
     completions: 4
     completion_mode: Indexed
@@ -196,6 +198,6 @@ spec:
           on_pod_conditions:
             - type: ConfigIssue
               status: Unknown
-    # success_policy is deliberately absent here: the offline plan proof runs
-    # through BOTH engines from this one manifest, and the Terraform provider
-    # cannot express success_policy (see the PARITY-EXCEPTION in the modules).
+    success_policy:
+      rules:
+        - succeeded_indexes: "0"

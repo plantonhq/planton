@@ -449,7 +449,7 @@ the most preferred.
 `weight` associated with matching the corresponding nodeSelectorTerm, in
 the range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.template.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference
 

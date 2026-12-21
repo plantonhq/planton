@@ -24,7 +24,7 @@ spec:
       ports:
         - name: http
           container_port: 80
-          network_protocol: TCP
+          protocol: TCP
           app_protocol: http
           service_port: 80
       volume_mounts:
@@ -33,10 +33,14 @@ spec:
           pvc:
             claim_name: scratch
   volume_claim_templates:
-    - name: scratch
-      size: "100Mi"
-      access_modes:
-        - ReadWriteOnce
+    - metadata:
+        name: scratch
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: "100Mi"
   pvc_retention_policy:
     when_deleted: Delete
     when_scaled: Delete

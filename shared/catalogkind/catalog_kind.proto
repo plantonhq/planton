@@ -166,6 +166,21 @@ message CatalogKindMeta {
   //shared/iac.proto without a package cycle; the catalogkindreflect registry tests
   //hold every value to a real, non-duplicated provisioner name.
   repeated string provisioners = 12;
+
+  //set ONLY for Kubernetes kinds whose module applies one built-in workload
+  //object (a Deployment, StatefulSet, DaemonSet, Job or CronJob) that Planton
+  //renders from the spec -- the workload kinds, whose pod is Kubernetes' own
+  //PodSpec with Planton's envelope (catalog/kubernetes/workload_pod.proto),
+  //and kinds that run one service as a Deployment of their own (flagd). one
+  //Go renderer (pkg/kubernetes/workload) builds the object for both engines.
+  //Pulumi applies what it renders; for OpenTofu the proto->tfvars converter
+  //adds it to the tfvars as `workload_object` (which the variables generator
+  //declares), and the module applies it verbatim. the parity check measures
+  //that object against its spec in the Kubernetes API, and the Pulumi
+  //permission gate awaits it as the built-in kind it is. a kind never sets
+  //both this and kubernetes_manifest_projection: a projection mirrors a
+  //custom resource, a workload object is rendered from Planton's envelope.
+  KubernetesWorkloadObject kubernetes_workload_object = 13;
 }
 
 //marks one of a kind's schema versions as deprecated. carried on
@@ -189,6 +204,15 @@ message KubernetesManifestProjection {
   //upstream CRD groupVersion, e.g. "networking.istio.io/v1".
   string api_version = 1;
   //upstream CRD kind, e.g. "DestinationRule".
+  string kind = 2;
+}
+
+//names the built-in Kubernetes workload object a kind renders and applies.
+//carried on CatalogKindMeta for workload-object kinds only.
+message KubernetesWorkloadObject {
+  //the object's groupVersion, e.g. "apps/v1".
+  string api_version = 1;
+  //the object's kind, e.g. "Deployment".
   string kind = 2;
 }
 
@@ -6200,6 +6224,10 @@ enum CatalogKind {
     id_prefix: "k8sdpl"
     is_service_kind: true
     service_group: kubernetes_core_workloads_apis
+    kubernetes_workload_object: {
+      api_version: "apps/v1"
+      kind: "Deployment"
+    }
   }];
   KubernetesStatefulSet = 4002 [(kind_meta) = {
     provider: kubernetes
@@ -6207,18 +6235,30 @@ enum CatalogKind {
     id_prefix: "k8ssts"
     is_service_kind: true
     service_group: kubernetes_core_workloads_apis
+    kubernetes_workload_object: {
+      api_version: "apps/v1"
+      kind: "StatefulSet"
+    }
   }];
   KubernetesDaemonSet = 4003 [(kind_meta) = {
     provider: kubernetes
     version: "v1alpha1"
     id_prefix: "k8sds"
     service_group: kubernetes_core_workloads_apis
+    kubernetes_workload_object: {
+      api_version: "apps/v1"
+      kind: "DaemonSet"
+    }
   }];
   KubernetesJob = 4004 [(kind_meta) = {
     provider: kubernetes
     version: "v1alpha1"
     id_prefix: "k8sjob"
     service_group: kubernetes_core_workloads_apis
+    kubernetes_workload_object: {
+      api_version: "batch/v1"
+      kind: "Job"
+    }
   }];
   KubernetesCronJob = 4005 [(kind_meta) = {
     provider: kubernetes
@@ -6226,6 +6266,10 @@ enum CatalogKind {
     id_prefix: "k8scron"
     is_service_kind: true
     service_group: kubernetes_core_workloads_apis
+    kubernetes_workload_object: {
+      api_version: "batch/v1"
+      kind: "CronJob"
+    }
   }];
   KubernetesService = 4006 [(kind_meta) = {
     provider: kubernetes
@@ -7297,6 +7341,10 @@ enum CatalogKind {
     version: "v1alpha1"
     id_prefix: "k8sflagd"
     service_group: kubernetes_open_source_software
+    kubernetes_workload_object: {
+      api_version: "apps/v1"
+      kind: "Deployment"
+    }
   }];
   KubernetesGoFeatureFlagFlagFile = 4178 [(kind_meta) = {
     provider: kubernetes

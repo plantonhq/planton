@@ -12,7 +12,7 @@ Identity is composed — pods run as a `KubernetesServiceAccount` resource refer
 
 ## Key Configuration Choices
 
-- **No host access at all** — no HostPath mounts, no `hostNetwork`/`hostPid`, no added capabilities; a compromised agent is contained to its own pod. Contrast with `02-node-monitor`, which trades containment for node visibility
+- **No host access at all** — no HostPath mounts, no `hostNetwork`/`hostPID`, no added capabilities; a compromised agent is contained to its own pod. Contrast with `02-node-monitor`, which trades containment for node visibility
 - **`runAsNonRoot` + pinned UID/GID 10001** — refuses to start images that silently default to root
 - **`readOnlyRootFilesystem` + EmptyDir /tmp** — the container cannot modify its own image; the size-limited EmptyDir covers legitimate scratch writes
 - **`drop: ["ALL"]` + `RuntimeDefault` seccomp** — the restricted-profile baseline

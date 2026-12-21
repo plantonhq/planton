@@ -42,10 +42,9 @@ spec:
           add: ["SYS_PTRACE", "SYS_RESOURCE"]
   pod:
     hostNetwork: true
-    hostPid: true
+    hostPID: true
     dnsPolicy: ClusterFirstWithHostNet
-    scheduling:
-      tolerations:
-        - key: node-role.kubernetes.io/control-plane
-          operator: Exists
-          effect: NoSchedule
+    tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule

@@ -25,9 +25,26 @@ const (
 )
 
 // *
-// **WorkloadPod** is the shared pod-level configuration of a workload: which
-// identity pods run as, where they may schedule, how they are hardened, and how
-// they terminate.
+// **WorkloadPod** is a workload's pod: Kubernetes' own PodSpec under its own
+// keys, with Planton's envelope where Planton composes things.
+//
+//   - The envelope: `service_account` and `image_pull_secrets` (references to
+//     resources declared beside the workload), `image_registries` (a login the
+//     module turns into a pull Secret), `secret_delivery` (how the containers'
+//     secret variables reach the pod), `init_containers` (WorkloadContainer, so an
+//     init container has the app container's envelope), and the pod template's
+//     `labels` and `annotations`.
+//   - Everything else is the PodSpec field itself, typed with the exact core/v1
+//     library: affinity, tolerations, topology spread, the security context, DNS,
+//     host namespaces, priority, scheduling gates, resource claims, pod-level
+//     resources, the OS, `volumes` (any volume source, beside the ones a mount
+//     declares), and the rest. A pod written from the Kubernetes documentation
+//     pastes in under the same keys.
+//
+// Not here, because the workload kind owns them: `containers` (the kind's
+// `container.app` and `container.sidecars`), `restartPolicy` (Always for the
+// long-running kinds; the Job kinds' own field), and `ephemeralContainers`
+// (Kubernetes adds those to a running pod, never to a template).
 //
 // Example (YAML — a hardened, spread-out workload):
 // ```yaml
@@ -38,14 +55,17 @@ const (
 //	  name: checkout-identity
 //	  fieldPath: status.outputs.service_account_name
 //
-// scheduling:
+// nodeSelector:
 //
-//	nodeSelector:
-//	  workload-tier: general
-//	topologySpreadConstraints:
-//	  - maxSkew: 1
-//	    topologyKey: topology.kubernetes.io/zone
-//	    whenUnsatisfiable: ScheduleAnyway
+//	workload-tier: general
+//
+// topologySpreadConstraints:
+//   - maxSkew: 1
+//     topologyKey: topology.kubernetes.io/zone
+//     whenUnsatisfiable: ScheduleAnyway
+//     labelSelector:
+//     matchLabels:
+//     app: checkout
 //
 // securityContext:
 //
@@ -65,12 +85,6 @@ type WorkloadPod struct {
 	// federates through the identity's own workload_identity configuration.
 	ServiceAccount *v1.StringValueOrRef `protobuf:"bytes,1,opt,name=service_account,json=serviceAccount,proto3" json:"service_account,omitempty"`
 	// *
-	// Whether pods receive a projected kube-apiserver token mount. Tri-state like the
-	// Kubernetes API: unset defers to the ServiceAccount/cluster default, false hardens
-	// pods that never call the Kubernetes API (a security-baseline recommendation for
-	// ordinary app workloads), true forces the mount.
-	AutomountServiceAccountToken *bool `protobuf:"varint,2,opt,name=automount_service_account_token,json=automountServiceAccountToken,proto3,oneof" json:"automount_service_account_token,omitempty"`
-	// *
 	// Docker-registry Secrets, declared BESIDE this workload, that the kubelet pulls
 	// its images with. Each entry is a literal Secret name or a reference: by default a
 	// KubernetesSecret (its `docker_config_json` arm) resolved at `spec.name`; a
@@ -87,7 +101,7 @@ type WorkloadPod struct {
 	//   - `image_pull_secrets` — the login is a resource beside the workload: share one
 	//     Secret across workloads, or attach it once on the KubernetesServiceAccount the
 	//     pods run as (then no entry is needed here).
-	ImagePullSecrets []*v1.StringValueOrRef `protobuf:"bytes,3,rep,name=image_pull_secrets,json=imagePullSecrets,proto3" json:"image_pull_secrets,omitempty"`
+	ImagePullSecrets []*v1.StringValueOrRef `protobuf:"bytes,2,rep,name=image_pull_secrets,json=imagePullSecrets,proto3" json:"image_pull_secrets,omitempty"`
 	// *
 	// Image registries this workload pulls from that need a login, with the login,
 	// declared on the workload itself. List a registry here ONLY when it needs one: a
@@ -113,70 +127,7 @@ type WorkloadPod struct {
 	//     password: $secret/ghcr-pull-token
 	//
 	// ```
-	ImageRegistries []*WorkloadImageRegistry `protobuf:"bytes,17,rep,name=image_registries,json=imageRegistries,proto3" json:"image_registries,omitempty"`
-	// *
-	// Init containers, run to completion in order before app containers start.
-	// Standard uses: schema migrations, config templating, waiting on dependencies.
-	// A failing init container blocks the pod per its restart policy.
-	InitContainers []*WorkloadContainer `protobuf:"bytes,4,rep,name=init_containers,json=initContainers,proto3" json:"init_containers,omitempty"`
-	// *
-	// Extra labels stamped on the POD TEMPLATE (and therefore every pod), merged with
-	// the workload's own selector and governance labels. This is where cross-cutting
-	// markers pods must carry go — e.g. `azure.workload.identity/use: "true"` for AKS
-	// workload identity, or mesh sidecar-injection toggles. Keys here must not collide
-	// with the selector labels the module derives.
-	Labels map[string]string `protobuf:"bytes,5,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// *
-	// Extra annotations stamped on the pod template — e.g. prometheus.io scrape hints
-	// or mesh proxy tuning. Changing pod-template annotations rolls pods, which is
-	// also the idiomatic config-reload lever.
-	Annotations map[string]string `protobuf:"bytes,6,rep,name=annotations,proto3" json:"annotations,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// *
-	// Where pods may schedule: node selection, taint tolerations, affinity rules, and
-	// zone/host spreading. Omit to let the scheduler place pods anywhere.
-	Scheduling *WorkloadScheduling `protobuf:"bytes,7,opt,name=scheduling,proto3" json:"scheduling,omitempty"`
-	// *
-	// Pod-level security context: the user/group identity and filesystem ownership
-	// every container inherits unless it overrides them in its own security context.
-	SecurityContext *WorkloadPodSecurityContext `protobuf:"bytes,8,opt,name=security_context,json=securityContext,proto3" json:"security_context,omitempty"`
-	// *
-	// Seconds the kubelet waits between SIGTERM and SIGKILL at pod termination.
-	// Kubernetes defaults to 30 when unset. Size it to cover pre_stop hooks plus the
-	// app's own drain time — the grace clock starts before the hook runs.
-	TerminationGracePeriodSeconds *int64 `protobuf:"varint,9,opt,name=termination_grace_period_seconds,json=terminationGracePeriodSeconds,proto3,oneof" json:"termination_grace_period_seconds,omitempty"`
-	// *
-	// Pod DNS resolution policy. "ClusterFirst" (the Kubernetes default) resolves
-	// cluster services first; "Default" inherits the node's resolver;
-	// "ClusterFirstWithHostNet" is what host-network pods need to keep resolving
-	// cluster services; "None" hands control entirely to `dns_config`.
-	DnsPolicy string `protobuf:"bytes,10,opt,name=dns_policy,json=dnsPolicy,proto3" json:"dns_policy,omitempty"`
-	// *
-	// Custom DNS parameters merged into (or, with dns_policy "None", replacing) the
-	// generated resolv.conf.
-	DnsConfig *WorkloadPodDnsConfig `protobuf:"bytes,11,opt,name=dns_config,json=dnsConfig,proto3" json:"dns_config,omitempty"`
-	// *
-	// Static host-file entries injected into every container's /etc/hosts — the
-	// escape hatch for names that no reachable DNS serves.
-	HostAliases []*WorkloadHostAlias `protobuf:"bytes,12,rep,name=host_aliases,json=hostAliases,proto3" json:"host_aliases,omitempty"`
-	// *
-	// Run pods in the node's network namespace. A DaemonSet agent pattern (node
-	// monitoring, CNI components). Host-network pods share the node's port space —
-	// combine with `dns_policy: ClusterFirstWithHostNet` if they resolve cluster
-	// services.
-	HostNetwork bool `protobuf:"varint,13,opt,name=host_network,json=hostNetwork,proto3" json:"host_network,omitempty"`
-	// *
-	// Share the node's PID namespace (process-visibility agents). Requires elevated
-	// trust in the workload.
-	HostPid bool `protobuf:"varint,14,opt,name=host_pid,json=hostPid,proto3" json:"host_pid,omitempty"`
-	// *
-	// PriorityClass name controlling scheduling and eviction precedence. References a
-	// cluster-scoped PriorityClass (e.g. "system-cluster-critical" or one created by a
-	// KubernetesPriorityClass resource).
-	PriorityClassName string `protobuf:"bytes,15,opt,name=priority_class_name,json=priorityClassName,proto3" json:"priority_class_name,omitempty"`
-	// *
-	// RuntimeClass selecting an alternate container runtime configuration (e.g. gVisor
-	// or Kata sandboxing) installed by the cluster administrator.
-	RuntimeClassName string `protobuf:"bytes,16,opt,name=runtime_class_name,json=runtimeClassName,proto3" json:"runtime_class_name,omitempty"`
+	ImageRegistries []*WorkloadImageRegistry `protobuf:"bytes,3,rep,name=image_registries,json=imageRegistries,proto3" json:"image_registries,omitempty"`
 	// *
 	// How the containers' `env.secrets` reach the pod. Unset is a Kubernetes Secret:
 	// the module writes every value into the workload's `<workload>-env-secrets`
@@ -199,9 +150,276 @@ type WorkloadPod struct {
 	//	      name: team-vault
 	//
 	// ```
-	SecretDelivery *WorkloadSecretDelivery `protobuf:"bytes,18,opt,name=secret_delivery,json=secretDelivery,proto3" json:"secret_delivery,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	SecretDelivery *WorkloadSecretDelivery `protobuf:"bytes,4,opt,name=secret_delivery,json=secretDelivery,proto3" json:"secret_delivery,omitempty"`
+	// *
+	// Init containers, run to completion in order before app containers start.
+	// Standard uses: schema migrations, config templating, waiting on dependencies.
+	// A failing init container blocks the pod per its restart policy.
+	InitContainers []*WorkloadContainer `protobuf:"bytes,5,rep,name=init_containers,json=initContainers,proto3" json:"init_containers,omitempty"`
+	// *
+	// Extra labels stamped on the POD TEMPLATE (and therefore every pod), merged with
+	// the workload's own selector and governance labels. This is where cross-cutting
+	// markers pods must carry go — e.g. `azure.workload.identity/use: "true"` for AKS
+	// workload identity, or mesh sidecar-injection toggles. Keys here must not collide
+	// with the selector labels the module derives.
+	Labels map[string]string `protobuf:"bytes,6,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// *
+	// Extra annotations stamped on the pod template — e.g. prometheus.io scrape hints
+	// or mesh proxy tuning. Changing pod-template annotations rolls pods, which is
+	// also the idiomatic config-reload lever.
+	Annotations map[string]string `protobuf:"bytes,7,rep,name=annotations,proto3" json:"annotations,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// List of volumes that can be mounted by containers belonging to the pod.
+	// More info: https://kubernetes.io/docs/concepts/storage/volumes
+	Volumes []*KubernetesCoreV1ApiVolume `protobuf:"bytes,8,rep,name=volumes,proto3" json:"volumes,omitempty"`
+	// Optional duration in seconds the pod needs to terminate gracefully. May be
+	// decreased in delete request. Value must be non-negative integer. The value
+	// zero indicates stop immediately via the kill signal (no opportunity to shut
+	// down). If this value is nil, the default grace period will be used instead.
+	// The grace period is the duration in seconds after the processes running in
+	// the pod are sent a termination signal and the time when the processes are
+	// forcibly halted with a kill signal. Set this value longer than the expected
+	// cleanup time for your process. Defaults to 30 seconds.
+	TerminationGracePeriodSeconds *int64 `protobuf:"varint,9,opt,name=termination_grace_period_seconds,json=terminationGracePeriodSeconds,proto3,oneof" json:"termination_grace_period_seconds,omitempty"`
+	// Optional duration in seconds the pod may be active on the node relative to
+	// StartTime before the system will actively try to mark it failed and kill
+	// associated containers. Value must be a positive integer.
+	ActiveDeadlineSeconds *int64 `protobuf:"varint,10,opt,name=active_deadline_seconds,json=activeDeadlineSeconds,proto3,oneof" json:"active_deadline_seconds,omitempty"`
+	// Set DNS policy for the pod. Defaults to "ClusterFirst". Valid values are
+	// 'ClusterFirstWithHostNet', 'ClusterFirst', 'Default' or 'None'. DNS
+	// parameters given in DNSConfig will be merged with the policy selected with
+	// DNSPolicy. To have DNS options set along with hostNetwork, you have to
+	// specify DNS policy explicitly to 'ClusterFirstWithHostNet'.
+	DnsPolicy *string `protobuf:"bytes,11,opt,name=dns_policy,json=dnsPolicy,proto3,oneof" json:"dns_policy,omitempty"`
+	// `nodeSelector` is a selector which must be true for the pod to fit on a
+	// node. Selector which must match a node's labels for the pod to be scheduled
+	// on that node. More info:
+	// https://kubernetes.io/docs/concepts/configuration/assign-pod-node/
+	NodeSelector map[string]string `protobuf:"bytes,12,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// `automountServiceAccountToken` indicates whether a service account token
+	// should be automatically mounted.
+	AutomountServiceAccountToken *bool `protobuf:"varint,13,opt,name=automount_service_account_token,json=automountServiceAccountToken,proto3,oneof" json:"automount_service_account_token,omitempty"`
+	// `nodeName` indicates in which node this pod is scheduled. If empty, this
+	// pod is a candidate for scheduling by the scheduler defined in
+	// schedulerName. Once this field is set, the kubelet for this node becomes
+	// responsible for the lifecycle of this pod. This field should not be used to
+	// express a desire for the pod to be scheduled on a specific node.
+	// https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#nodename
+	NodeName string `protobuf:"bytes,14,opt,name=node_name,json=nodeName,proto3" json:"node_name,omitempty"`
+	// Host networking requested for this pod. Use the host's network namespace.
+	// When using HostNetwork you should specify ports so the scheduler is aware.
+	// When `hostNetwork` is true, specified `hostPort` fields in port definitions
+	// must match `containerPort`, and unspecified `hostPort` fields in port
+	// definitions are defaulted to match `containerPort`. Default to false.
+	HostNetwork bool `protobuf:"varint,15,opt,name=host_network,json=hostNetwork,proto3" json:"host_network,omitempty"`
+	// Use the host's pid namespace. Optional: Default to false.
+	HostPid bool `protobuf:"varint,16,opt,name=host_pid,json=hostPID,proto3" json:"host_pid,omitempty"`
+	// Use the host's ipc namespace. Optional: Default to false.
+	HostIpc bool `protobuf:"varint,17,opt,name=host_ipc,json=hostIPC,proto3" json:"host_ipc,omitempty"`
+	// Share a single process namespace between all of the containers in a pod.
+	// When this is set containers will be able to view and signal processes from
+	// other containers in the same pod, and the first process in each container
+	// will not be assigned PID 1. HostPID and ShareProcessNamespace cannot both
+	// be set. Optional: Default to false.
+	ShareProcessNamespace *bool `protobuf:"varint,18,opt,name=share_process_namespace,json=shareProcessNamespace,proto3,oneof" json:"share_process_namespace,omitempty"`
+	// `securityContext` holds pod-level security attributes and common container
+	// settings. Optional: Defaults to empty.  See type description for default
+	// values of each field.
+	SecurityContext *KubernetesCoreV1ApiPodSecurityContext `protobuf:"bytes,19,opt,name=security_context,json=securityContext,proto3" json:"security_context,omitempty"`
+	// Specifies the hostname of the Pod If not specified, the pod's hostname will
+	// be set to a system-defined value.
+	Hostname string `protobuf:"bytes,20,opt,name=hostname,proto3" json:"hostname,omitempty"`
+	// If specified, the fully qualified Pod hostname will be
+	// "<hostname>.<subdomain>.<pod namespace>.svc.<cluster domain>". If not
+	// specified, the pod will not have a domainname at all.
+	Subdomain string `protobuf:"bytes,21,opt,name=subdomain,proto3" json:"subdomain,omitempty"`
+	// If specified, the pod's scheduling constraints.
+	Affinity *KubernetesCoreV1ApiAffinity `protobuf:"bytes,22,opt,name=affinity,proto3" json:"affinity,omitempty"`
+	// If specified, the pod will be dispatched by specified scheduler. If not
+	// specified, the pod will be dispatched by default scheduler.
+	SchedulerName string `protobuf:"bytes,23,opt,name=scheduler_name,json=schedulerName,proto3" json:"scheduler_name,omitempty"`
+	// If specified, the pod's tolerations.
+	Tolerations []*KubernetesCoreV1ApiToleration `protobuf:"bytes,24,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	// `hostAliases` is an optional list of hosts and IPs that will be injected
+	// into the pod's hosts file if specified.
+	HostAliases []*KubernetesCoreV1ApiHostAlias `protobuf:"bytes,25,rep,name=host_aliases,json=hostAliases,proto3" json:"host_aliases,omitempty"`
+	// If specified, indicates the pod's priority. "system-node-critical" and
+	// "system-cluster-critical" are two special keywords which indicate the
+	// highest priorities with the former being the highest priority. Any other
+	// name must be defined by creating a PriorityClass object with that name. If
+	// not specified, the pod priority will be default or zero if there is no
+	// default.
+	//
+	// Defaults to a KubernetesPriorityClass reference (its priority_class_name
+	// output); pass the literal name with `value:` for one Planton does not
+	// manage.
+	PriorityClassName *v1.StringValueOrRef `protobuf:"bytes,26,opt,name=priority_class_name,json=priorityClassName,proto3" json:"priority_class_name,omitempty"`
+	// The priority value. Various system components use this field to find the
+	// priority of the pod. When Priority Admission Controller is enabled, it
+	// prevents users from setting this field. The admission controller populates
+	// this field from PriorityClassName. The higher the value, the higher the
+	// priority.
+	Priority *int32 `protobuf:"varint,27,opt,name=priority,proto3,oneof" json:"priority,omitempty"`
+	// Specifies the DNS parameters of a pod. Parameters specified here will be
+	// merged to the generated DNS configuration based on DNSPolicy.
+	DnsConfig *KubernetesCoreV1ApiPodDNSConfig `protobuf:"bytes,28,opt,name=dns_config,json=dnsConfig,proto3" json:"dns_config,omitempty"`
+	// If specified, all readiness gates will be evaluated for pod readiness. A
+	// pod is ready when all its containers are ready AND all conditions specified
+	// in the readiness gates have status equal to "True" More info:
+	// https://git.k8s.io/enhancements/keps/sig-network/580-pod-readiness-gates
+	ReadinessGates []*KubernetesCoreV1ApiPodReadinessGate `protobuf:"bytes,29,rep,name=readiness_gates,json=readinessGates,proto3" json:"readiness_gates,omitempty"`
+	// `runtimeClassName` refers to a RuntimeClass object in the node.k8s.io
+	// group, which should be used to run this pod.  If no RuntimeClass resource
+	// matches the named class, the pod will not be run. If unset or empty, the
+	// "legacy" RuntimeClass will be used, which is an implicit class with an
+	// empty definition that uses the default runtime handler. More info:
+	// https://git.k8s.io/enhancements/keps/sig-node/585-runtime-class
+	RuntimeClassName *string `protobuf:"bytes,30,opt,name=runtime_class_name,json=runtimeClassName,proto3,oneof" json:"runtime_class_name,omitempty"`
+	// `enableServiceLinks` indicates whether information about services should be
+	// injected into pod's environment variables, matching the syntax of Docker
+	// links. Optional: Defaults to true.
+	EnableServiceLinks *bool `protobuf:"varint,31,opt,name=enable_service_links,json=enableServiceLinks,proto3,oneof" json:"enable_service_links,omitempty"`
+	// `preemptionPolicy` is the Policy for preempting pods with lower priority.
+	// One of Never, PreemptLowerPriority. When Priority Admission Controller is
+	// enabled, it prevents users from setting this field. The admission
+	// controller populates this field from PriorityClassName. Defaults to
+	// PreemptLowerPriority if unset.
+	PreemptionPolicy *string `protobuf:"bytes,32,opt,name=preemption_policy,json=preemptionPolicy,proto3,oneof" json:"preemption_policy,omitempty"`
+	// `overhead` represents the resource overhead associated with running a pod
+	// for a given RuntimeClass. This field will be autopopulated at admission
+	// time by the RuntimeClass admission controller. If the RuntimeClass
+	// admission controller is enabled, overhead must not be set in Pod create
+	// requests. The RuntimeClass admission controller will reject Pod create
+	// requests which have the overhead already set. If RuntimeClass is configured
+	// and selected in the PodSpec, Overhead will be set to the value defined in
+	// the corresponding RuntimeClass, otherwise it will remain unset and treated
+	// as zero. More info:
+	// https://git.k8s.io/enhancements/keps/sig-node/688-pod-overhead/README.md
+	Overhead map[string]string `protobuf:"bytes,33,rep,name=overhead,proto3" json:"overhead,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// `topologySpreadConstraints` describes how a group of pods ought to spread
+	// across topology domains. Scheduler will schedule pods in a way which abides
+	// by the constraints. All topologySpreadConstraints are ANDed.
+	TopologySpreadConstraints []*KubernetesCoreV1ApiTopologySpreadConstraint `protobuf:"bytes,34,rep,name=topology_spread_constraints,json=topologySpreadConstraints,proto3" json:"topology_spread_constraints,omitempty"`
+	// If true the pod's hostname will be configured as the pod's FQDN, rather
+	// than the leaf name (the default). In Linux containers, this means setting
+	// the FQDN in the hostname field of the kernel (the nodename field of struct
+	// utsname). In Windows containers, this means setting the registry value of
+	// hostname for the registry key
+	// HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters
+	// to FQDN. If a pod does not have FQDN, this has no effect. Default to false.
+	SetHostnameAsFqdn *bool `protobuf:"varint,35,opt,name=set_hostname_as_fqdn,json=setHostnameAsFQDN,proto3,oneof" json:"set_hostname_as_fqdn,omitempty"`
+	// Specifies the OS of the containers in the pod. Some pod and container
+	// fields are restricted if this is set.
+	//
+	// If the OS field is set to linux, the following fields must be unset:
+	// -securityContext.windowsOptions.
+	//
+	// If the OS field is set to windows, following fields must be unset: -
+	// spec.hostPID - spec.hostIPC - spec.hostUsers - spec.resources -
+	// spec.securityContext.appArmorProfile - spec.securityContext.seLinuxOptions
+	// - spec.securityContext.seccompProfile - spec.securityContext.fsGroup -
+	// spec.securityContext.fsGroupChangePolicy - spec.securityContext.sysctls -
+	// spec.shareProcessNamespace - spec.securityContext.runAsUser -
+	// spec.securityContext.runAsGroup - spec.securityContext.supplementalGroups -
+	// spec.securityContext.supplementalGroupsPolicy -
+	// spec.containers[*].securityContext.appArmorProfile -
+	// spec.containers[*].securityContext.seLinuxOptions -
+	// spec.containers[*].securityContext.seccompProfile -
+	// spec.containers[*].securityContext.capabilities -
+	// spec.containers[*].securityContext.readOnlyRootFilesystem -
+	// spec.containers[*].securityContext.privileged -
+	// spec.containers[*].securityContext.allowPrivilegeEscalation -
+	// spec.containers[*].securityContext.procMount -
+	// spec.containers[*].securityContext.runAsUser -
+	// spec.containers[*].securityContext.runAsGroup.
+	Os *KubernetesCoreV1ApiPodOS `protobuf:"bytes,36,opt,name=os,proto3" json:"os,omitempty"`
+	// Use the host's user namespace. Optional: Default to true. If set to true or
+	// not present, the pod will be run in the host user namespace, useful for
+	// when the pod needs a feature only available to the host user namespace,
+	// such as loading a kernel module with CAP_SYS_MODULE. When set to false, a
+	// new userns is created for the pod. Setting false is useful for mitigating
+	// container breakout vulnerabilities even allowing users to run their
+	// containers as root without actually having root privileges on the host.
+	HostUsers *bool `protobuf:"varint,37,opt,name=host_users,json=hostUsers,proto3,oneof" json:"host_users,omitempty"`
+	// `schedulingGates` is an opaque list of values that if specified will block
+	// scheduling the pod. If schedulingGates is not empty, the pod will stay in
+	// the SchedulingGated state and the scheduler will not attempt to schedule
+	// the pod.
+	//
+	// SchedulingGates can only be set at pod creation time, and be removed only
+	// afterwards.
+	SchedulingGates []*KubernetesCoreV1ApiPodSchedulingGate `protobuf:"bytes,38,rep,name=scheduling_gates,json=schedulingGates,proto3" json:"scheduling_gates,omitempty"`
+	// `resourceClaims` defines which ResourceClaims must be allocated and
+	// reserved before the Pod is allowed to start. The resources will be made
+	// available to those containers which consume them by name.
+	//
+	// This is a stable field but requires that the DynamicResourceAllocation
+	// feature gate is enabled.
+	//
+	// This field is immutable.
+	ResourceClaims []*KubernetesCoreV1ApiPodResourceClaim `protobuf:"bytes,39,rep,name=resource_claims,json=resourceClaims,proto3" json:"resource_claims,omitempty"`
+	// `resources` is the total amount of CPU and Memory resources required by all
+	// containers in the pod. It supports specifying Requests and Limits for
+	// "cpu", "memory" and "hugepages-" resource names only. ResourceClaims are
+	// not supported.
+	//
+	// This field enables fine-grained control over resource allocation for the
+	// entire pod, allowing resource sharing among containers in a pod.
+	//
+	// This is an alpha field and requires enabling the PodLevelResources feature
+	// gate.
+	Resources *KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,40,opt,name=resources,proto3" json:"resources,omitempty"`
+	// `hostnameOverride` specifies an explicit override for the pod's hostname as
+	// perceived by the pod. This field only specifies the pod's hostname and does
+	// not affect its DNS records. When this field is set to a non-empty string: -
+	// It takes precedence over the values set in `hostname` and `subdomain`. -
+	// The Pod's hostname will be set to this value. - `setHostnameAsFQDN` must be
+	// nil or set to false. - `hostNetwork` must be set to false.
+	//
+	// This field must be a valid DNS subdomain as defined in RFC 1123 and contain
+	// at most 64 characters.
+	//
+	// Requires the HostnameOverride feature gate on the cluster; a cluster
+	// without it drops this field from the pod.
+	HostnameOverride *string `protobuf:"bytes,41,opt,name=hostname_override,json=hostnameOverride,proto3,oneof" json:"hostname_override,omitempty"`
+	// `schedulingGroup` provides a reference to the immediate scheduling runtime
+	// grouping object that this Pod belongs to. This field is used by the
+	// scheduler to identify the group and apply the correct group scheduling
+	// policies. The association with a group also impacts other lifecycle aspects
+	// of a Pod that are relevant in a wider context of scheduling like
+	// preemption, resource attachment, etc. If not specified, the Pod is treated
+	// as a single unit in all of these aspects. The group object referenced by
+	// this field may not exist at the time the Pod is created. This field is
+	// immutable, but a group object with the same name may be recreated with
+	// different policies. Doing this during pod scheduling may result in the
+	// placement not conforming to the expected policies.
+	//
+	// Requires the GenericWorkload feature gate on the cluster; a cluster without
+	// it drops this field from the pod.
+	SchedulingGroup *KubernetesCoreV1ApiPodSchedulingGroup `protobuf:"bytes,42,opt,name=scheduling_group,json=schedulingGroup,proto3" json:"scheduling_group,omitempty"`
+	// evictionResponders reference responders that react to Evictions based on
+	// EvictionRequests. Responders should observe and communicate through the
+	// Eviction Resource API to help with the graceful termination of a pod. The
+	// responders are selected sequentially, according to their specified
+	// priority.
+	//
+	// Responders should periodically report on an eviction progress by updating
+	// the .status.responders[].heartbeatTime field of the Eviction object. If
+	// this field is not updated within the heartbeat deadline defined by the
+	// Eviction API (currently 20 minutes), the eviction is passed over to the
+	// next responder with a lower priority. If there is no other responder, the
+	// last default imperative-eviction.k8s.io/evictor responder with a priority
+	// of 100 will evict the pod using the imperative Eviction API
+	// (pods/<name>/eviction subresource).
+	//
+	// The maximum length of the responders list is 10. Responders are not
+	// supported when the pod is part of a PodGroup (.spec.schedulingGroup is
+	// set). This field can only be set on creation and is immutable afterwards.
+	//
+	// Requires the EvictionRequestAPI feature gate on the cluster; a cluster
+	// without it drops this field from the pod.
+	EvictionResponders []*KubernetesCoreV1ApiEvictionResponder `protobuf:"bytes,43,rep,name=eviction_responders,json=evictionResponders,proto3" json:"eviction_responders,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *WorkloadPod) Reset() {
@@ -241,13 +459,6 @@ func (x *WorkloadPod) GetServiceAccount() *v1.StringValueOrRef {
 	return nil
 }
 
-func (x *WorkloadPod) GetAutomountServiceAccountToken() bool {
-	if x != nil && x.AutomountServiceAccountToken != nil {
-		return *x.AutomountServiceAccountToken
-	}
-	return false
-}
-
 func (x *WorkloadPod) GetImagePullSecrets() []*v1.StringValueOrRef {
 	if x != nil {
 		return x.ImagePullSecrets
@@ -258,6 +469,13 @@ func (x *WorkloadPod) GetImagePullSecrets() []*v1.StringValueOrRef {
 func (x *WorkloadPod) GetImageRegistries() []*WorkloadImageRegistry {
 	if x != nil {
 		return x.ImageRegistries
+	}
+	return nil
+}
+
+func (x *WorkloadPod) GetSecretDelivery() *WorkloadSecretDelivery {
+	if x != nil {
+		return x.SecretDelivery
 	}
 	return nil
 }
@@ -283,16 +501,9 @@ func (x *WorkloadPod) GetAnnotations() map[string]string {
 	return nil
 }
 
-func (x *WorkloadPod) GetScheduling() *WorkloadScheduling {
+func (x *WorkloadPod) GetVolumes() []*KubernetesCoreV1ApiVolume {
 	if x != nil {
-		return x.Scheduling
-	}
-	return nil
-}
-
-func (x *WorkloadPod) GetSecurityContext() *WorkloadPodSecurityContext {
-	if x != nil {
-		return x.SecurityContext
+		return x.Volumes
 	}
 	return nil
 }
@@ -304,25 +515,39 @@ func (x *WorkloadPod) GetTerminationGracePeriodSeconds() int64 {
 	return 0
 }
 
+func (x *WorkloadPod) GetActiveDeadlineSeconds() int64 {
+	if x != nil && x.ActiveDeadlineSeconds != nil {
+		return *x.ActiveDeadlineSeconds
+	}
+	return 0
+}
+
 func (x *WorkloadPod) GetDnsPolicy() string {
-	if x != nil {
-		return x.DnsPolicy
+	if x != nil && x.DnsPolicy != nil {
+		return *x.DnsPolicy
 	}
 	return ""
 }
 
-func (x *WorkloadPod) GetDnsConfig() *WorkloadPodDnsConfig {
+func (x *WorkloadPod) GetNodeSelector() map[string]string {
 	if x != nil {
-		return x.DnsConfig
+		return x.NodeSelector
 	}
 	return nil
 }
 
-func (x *WorkloadPod) GetHostAliases() []*WorkloadHostAlias {
-	if x != nil {
-		return x.HostAliases
+func (x *WorkloadPod) GetAutomountServiceAccountToken() bool {
+	if x != nil && x.AutomountServiceAccountToken != nil {
+		return *x.AutomountServiceAccountToken
 	}
-	return nil
+	return false
+}
+
+func (x *WorkloadPod) GetNodeName() string {
+	if x != nil {
+		return x.NodeName
+	}
+	return ""
 }
 
 func (x *WorkloadPod) GetHostNetwork() bool {
@@ -339,23 +564,191 @@ func (x *WorkloadPod) GetHostPid() bool {
 	return false
 }
 
-func (x *WorkloadPod) GetPriorityClassName() string {
+func (x *WorkloadPod) GetHostIpc() bool {
+	if x != nil {
+		return x.HostIpc
+	}
+	return false
+}
+
+func (x *WorkloadPod) GetShareProcessNamespace() bool {
+	if x != nil && x.ShareProcessNamespace != nil {
+		return *x.ShareProcessNamespace
+	}
+	return false
+}
+
+func (x *WorkloadPod) GetSecurityContext() *KubernetesCoreV1ApiPodSecurityContext {
+	if x != nil {
+		return x.SecurityContext
+	}
+	return nil
+}
+
+func (x *WorkloadPod) GetHostname() string {
+	if x != nil {
+		return x.Hostname
+	}
+	return ""
+}
+
+func (x *WorkloadPod) GetSubdomain() string {
+	if x != nil {
+		return x.Subdomain
+	}
+	return ""
+}
+
+func (x *WorkloadPod) GetAffinity() *KubernetesCoreV1ApiAffinity {
+	if x != nil {
+		return x.Affinity
+	}
+	return nil
+}
+
+func (x *WorkloadPod) GetSchedulerName() string {
+	if x != nil {
+		return x.SchedulerName
+	}
+	return ""
+}
+
+func (x *WorkloadPod) GetTolerations() []*KubernetesCoreV1ApiToleration {
+	if x != nil {
+		return x.Tolerations
+	}
+	return nil
+}
+
+func (x *WorkloadPod) GetHostAliases() []*KubernetesCoreV1ApiHostAlias {
+	if x != nil {
+		return x.HostAliases
+	}
+	return nil
+}
+
+func (x *WorkloadPod) GetPriorityClassName() *v1.StringValueOrRef {
 	if x != nil {
 		return x.PriorityClassName
 	}
-	return ""
+	return nil
+}
+
+func (x *WorkloadPod) GetPriority() int32 {
+	if x != nil && x.Priority != nil {
+		return *x.Priority
+	}
+	return 0
+}
+
+func (x *WorkloadPod) GetDnsConfig() *KubernetesCoreV1ApiPodDNSConfig {
+	if x != nil {
+		return x.DnsConfig
+	}
+	return nil
+}
+
+func (x *WorkloadPod) GetReadinessGates() []*KubernetesCoreV1ApiPodReadinessGate {
+	if x != nil {
+		return x.ReadinessGates
+	}
+	return nil
 }
 
 func (x *WorkloadPod) GetRuntimeClassName() string {
-	if x != nil {
-		return x.RuntimeClassName
+	if x != nil && x.RuntimeClassName != nil {
+		return *x.RuntimeClassName
 	}
 	return ""
 }
 
-func (x *WorkloadPod) GetSecretDelivery() *WorkloadSecretDelivery {
+func (x *WorkloadPod) GetEnableServiceLinks() bool {
+	if x != nil && x.EnableServiceLinks != nil {
+		return *x.EnableServiceLinks
+	}
+	return false
+}
+
+func (x *WorkloadPod) GetPreemptionPolicy() string {
+	if x != nil && x.PreemptionPolicy != nil {
+		return *x.PreemptionPolicy
+	}
+	return ""
+}
+
+func (x *WorkloadPod) GetOverhead() map[string]string {
 	if x != nil {
-		return x.SecretDelivery
+		return x.Overhead
+	}
+	return nil
+}
+
+func (x *WorkloadPod) GetTopologySpreadConstraints() []*KubernetesCoreV1ApiTopologySpreadConstraint {
+	if x != nil {
+		return x.TopologySpreadConstraints
+	}
+	return nil
+}
+
+func (x *WorkloadPod) GetSetHostnameAsFqdn() bool {
+	if x != nil && x.SetHostnameAsFqdn != nil {
+		return *x.SetHostnameAsFqdn
+	}
+	return false
+}
+
+func (x *WorkloadPod) GetOs() *KubernetesCoreV1ApiPodOS {
+	if x != nil {
+		return x.Os
+	}
+	return nil
+}
+
+func (x *WorkloadPod) GetHostUsers() bool {
+	if x != nil && x.HostUsers != nil {
+		return *x.HostUsers
+	}
+	return false
+}
+
+func (x *WorkloadPod) GetSchedulingGates() []*KubernetesCoreV1ApiPodSchedulingGate {
+	if x != nil {
+		return x.SchedulingGates
+	}
+	return nil
+}
+
+func (x *WorkloadPod) GetResourceClaims() []*KubernetesCoreV1ApiPodResourceClaim {
+	if x != nil {
+		return x.ResourceClaims
+	}
+	return nil
+}
+
+func (x *WorkloadPod) GetResources() *KubernetesCoreV1ApiResourceRequirements {
+	if x != nil {
+		return x.Resources
+	}
+	return nil
+}
+
+func (x *WorkloadPod) GetHostnameOverride() string {
+	if x != nil && x.HostnameOverride != nil {
+		return *x.HostnameOverride
+	}
+	return ""
+}
+
+func (x *WorkloadPod) GetSchedulingGroup() *KubernetesCoreV1ApiPodSchedulingGroup {
+	if x != nil {
+		return x.SchedulingGroup
+	}
+	return nil
+}
+
+func (x *WorkloadPod) GetEvictionResponders() []*KubernetesCoreV1ApiEvictionResponder {
+	if x != nil {
+		return x.EvictionResponders
 	}
 	return nil
 }
@@ -636,127 +1029,6 @@ func (x *WorkloadImageRegistry) GetEmail() string {
 }
 
 // *
-// **WorkloadScheduling** groups every control over WHERE pods run. The four
-// mechanisms compose: nodeSelector/affinity choose candidate nodes, tolerations
-// unlock tainted ones, and topology spread constraints distribute replicas across
-// the chosen set.
-type WorkloadScheduling struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Simple hard node filter: every listed label must match the node. The right tool
-	// for "run on the GPU pool" — reach for node_affinity only when you need operators
-	// (In/NotIn/Exists) or soft preferences.
-	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// *
-	// Taint tolerations. A toleration does not attract pods to tainted nodes — it only
-	// permits scheduling there; pair with node_selector or affinity to target them.
-	Tolerations []*WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
-	// *
-	// Expressive node selection: hard requirements and weighted soft preferences over
-	// node labels.
-	NodeAffinity *WorkloadNodeAffinity `protobuf:"bytes,3,opt,name=node_affinity,json=nodeAffinity,proto3" json:"node_affinity,omitempty"`
-	// *
-	// Attract pods toward nodes/zones already running matching pods (co-location with
-	// a cache, for example).
-	PodAffinity *WorkloadPodAffinity `protobuf:"bytes,4,opt,name=pod_affinity,json=podAffinity,proto3" json:"pod_affinity,omitempty"`
-	// *
-	// Repel pods from nodes/zones already running matching pods — the classic
-	// high-availability pattern is anti-affinity on the workload's own labels across
-	// `kubernetes.io/hostname`.
-	PodAntiAffinity *WorkloadPodAffinity `protobuf:"bytes,5,opt,name=pod_anti_affinity,json=podAntiAffinity,proto3" json:"pod_anti_affinity,omitempty"`
-	// *
-	// Even distribution of replicas across topology domains (zones, hosts). Preferred
-	// over hostname anti-affinity for large replica counts because skew is bounded
-	// rather than binary.
-	TopologySpreadConstraints []*WorkloadTopologySpreadConstraint `protobuf:"bytes,6,rep,name=topology_spread_constraints,json=topologySpreadConstraints,proto3" json:"topology_spread_constraints,omitempty"`
-	// *
-	// Hand pods to a non-default scheduler installed in the cluster. Leave empty for
-	// the standard scheduler.
-	SchedulerName string `protobuf:"bytes,7,opt,name=scheduler_name,json=schedulerName,proto3" json:"scheduler_name,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *WorkloadScheduling) Reset() {
-	*x = WorkloadScheduling{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkloadScheduling) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkloadScheduling) ProtoMessage() {}
-
-func (x *WorkloadScheduling) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkloadScheduling.ProtoReflect.Descriptor instead.
-func (*WorkloadScheduling) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{5}
-}
-
-func (x *WorkloadScheduling) GetNodeSelector() map[string]string {
-	if x != nil {
-		return x.NodeSelector
-	}
-	return nil
-}
-
-func (x *WorkloadScheduling) GetTolerations() []*WorkloadToleration {
-	if x != nil {
-		return x.Tolerations
-	}
-	return nil
-}
-
-func (x *WorkloadScheduling) GetNodeAffinity() *WorkloadNodeAffinity {
-	if x != nil {
-		return x.NodeAffinity
-	}
-	return nil
-}
-
-func (x *WorkloadScheduling) GetPodAffinity() *WorkloadPodAffinity {
-	if x != nil {
-		return x.PodAffinity
-	}
-	return nil
-}
-
-func (x *WorkloadScheduling) GetPodAntiAffinity() *WorkloadPodAffinity {
-	if x != nil {
-		return x.PodAntiAffinity
-	}
-	return nil
-}
-
-func (x *WorkloadScheduling) GetTopologySpreadConstraints() []*WorkloadTopologySpreadConstraint {
-	if x != nil {
-		return x.TopologySpreadConstraints
-	}
-	return nil
-}
-
-func (x *WorkloadScheduling) GetSchedulerName() string {
-	if x != nil {
-		return x.SchedulerName
-	}
-	return ""
-}
-
-// *
 // **WorkloadToleration** permits scheduling onto nodes carrying a matching taint.
 type WorkloadToleration struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -783,7 +1055,7 @@ type WorkloadToleration struct {
 
 func (x *WorkloadToleration) Reset() {
 	*x = WorkloadToleration{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[6]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -795,7 +1067,7 @@ func (x *WorkloadToleration) String() string {
 func (*WorkloadToleration) ProtoMessage() {}
 
 func (x *WorkloadToleration) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[6]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -808,7 +1080,7 @@ func (x *WorkloadToleration) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkloadToleration.ProtoReflect.Descriptor instead.
 func (*WorkloadToleration) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{6}
+	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *WorkloadToleration) GetKey() string {
@@ -846,893 +1118,85 @@ func (x *WorkloadToleration) GetTolerationSeconds() int64 {
 	return 0
 }
 
-// *
-// **WorkloadNodeAffinity** selects nodes by label expressions: hard requirements
-// (`required` — pod stays Pending until satisfiable) and soft preferences
-// (`preferred` — scheduler maximizes total weight).
-type WorkloadNodeAffinity struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Hard requirement. The outer list ORs its terms; expressions within one term AND.
-	Required []*WorkloadNodeSelectorTerm `protobuf:"bytes,1,rep,name=required,proto3" json:"required,omitempty"`
-	// Weighted soft preferences.
-	Preferred     []*WorkloadPreferredNodeSelectorTerm `protobuf:"bytes,2,rep,name=preferred,proto3" json:"preferred,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *WorkloadNodeAffinity) Reset() {
-	*x = WorkloadNodeAffinity{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[7]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkloadNodeAffinity) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkloadNodeAffinity) ProtoMessage() {}
-
-func (x *WorkloadNodeAffinity) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[7]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkloadNodeAffinity.ProtoReflect.Descriptor instead.
-func (*WorkloadNodeAffinity) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{7}
-}
-
-func (x *WorkloadNodeAffinity) GetRequired() []*WorkloadNodeSelectorTerm {
-	if x != nil {
-		return x.Required
-	}
-	return nil
-}
-
-func (x *WorkloadNodeAffinity) GetPreferred() []*WorkloadPreferredNodeSelectorTerm {
-	if x != nil {
-		return x.Preferred
-	}
-	return nil
-}
-
-// *
-// **WorkloadNodeSelectorTerm** is one AND-group of node label expressions.
-type WorkloadNodeSelectorTerm struct {
-	state            protoimpl.MessageState             `protogen:"open.v1"`
-	MatchExpressions []*WorkloadNodeSelectorRequirement `protobuf:"bytes,1,rep,name=match_expressions,json=matchExpressions,proto3" json:"match_expressions,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *WorkloadNodeSelectorTerm) Reset() {
-	*x = WorkloadNodeSelectorTerm{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[8]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkloadNodeSelectorTerm) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkloadNodeSelectorTerm) ProtoMessage() {}
-
-func (x *WorkloadNodeSelectorTerm) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[8]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkloadNodeSelectorTerm.ProtoReflect.Descriptor instead.
-func (*WorkloadNodeSelectorTerm) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{8}
-}
-
-func (x *WorkloadNodeSelectorTerm) GetMatchExpressions() []*WorkloadNodeSelectorRequirement {
-	if x != nil {
-		return x.MatchExpressions
-	}
-	return nil
-}
-
-// *
-// **WorkloadPreferredNodeSelectorTerm** weights a node selector term for soft
-// preference scheduling.
-type WorkloadPreferredNodeSelectorTerm struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Preference weight, 1–100. Higher weights dominate placement scoring.
-	Weight        int32                     `protobuf:"varint,1,opt,name=weight,proto3" json:"weight,omitempty"`
-	Term          *WorkloadNodeSelectorTerm `protobuf:"bytes,2,opt,name=term,proto3" json:"term,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *WorkloadPreferredNodeSelectorTerm) Reset() {
-	*x = WorkloadPreferredNodeSelectorTerm{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[9]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkloadPreferredNodeSelectorTerm) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkloadPreferredNodeSelectorTerm) ProtoMessage() {}
-
-func (x *WorkloadPreferredNodeSelectorTerm) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[9]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkloadPreferredNodeSelectorTerm.ProtoReflect.Descriptor instead.
-func (*WorkloadPreferredNodeSelectorTerm) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{9}
-}
-
-func (x *WorkloadPreferredNodeSelectorTerm) GetWeight() int32 {
-	if x != nil {
-		return x.Weight
-	}
-	return 0
-}
-
-func (x *WorkloadPreferredNodeSelectorTerm) GetTerm() *WorkloadNodeSelectorTerm {
-	if x != nil {
-		return x.Term
-	}
-	return nil
-}
-
-// *
-// **WorkloadNodeSelectorRequirement** is a single expression over a node label.
-type WorkloadNodeSelectorRequirement struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Node label key, e.g. "topology.kubernetes.io/zone".
-	Key string `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
-	// *
-	// Operator: "In"/"NotIn" (value set), "Exists"/"DoesNotExist" (key presence), or
-	// "Gt"/"Lt" (single integer value, as strings — the Kubernetes API convention).
-	Operator string `protobuf:"bytes,2,opt,name=operator,proto3" json:"operator,omitempty"`
-	// *
-	// Values for the operator: required non-empty for In/NotIn, exactly one integer
-	// string for Gt/Lt, and must be empty for Exists/DoesNotExist.
-	Values        []string `protobuf:"bytes,3,rep,name=values,proto3" json:"values,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *WorkloadNodeSelectorRequirement) Reset() {
-	*x = WorkloadNodeSelectorRequirement{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[10]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkloadNodeSelectorRequirement) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkloadNodeSelectorRequirement) ProtoMessage() {}
-
-func (x *WorkloadNodeSelectorRequirement) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[10]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkloadNodeSelectorRequirement.ProtoReflect.Descriptor instead.
-func (*WorkloadNodeSelectorRequirement) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{10}
-}
-
-func (x *WorkloadNodeSelectorRequirement) GetKey() string {
-	if x != nil {
-		return x.Key
-	}
-	return ""
-}
-
-func (x *WorkloadNodeSelectorRequirement) GetOperator() string {
-	if x != nil {
-		return x.Operator
-	}
-	return ""
-}
-
-func (x *WorkloadNodeSelectorRequirement) GetValues() []string {
-	if x != nil {
-		return x.Values
-	}
-	return nil
-}
-
-// *
-// **WorkloadPodAffinity** co-locates (affinity) or separates (anti-affinity) pods
-// relative to other pods, matched by label, within a topology domain.
-type WorkloadPodAffinity struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Hard rules — unschedulable until satisfied. Use sparingly; they can deadlock rollouts.
-	Required []*WorkloadPodAffinityTerm `protobuf:"bytes,1,rep,name=required,proto3" json:"required,omitempty"`
-	// Weighted soft rules — the scheduler's tiebreakers.
-	Preferred     []*WorkloadWeightedPodAffinityTerm `protobuf:"bytes,2,rep,name=preferred,proto3" json:"preferred,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *WorkloadPodAffinity) Reset() {
-	*x = WorkloadPodAffinity{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[11]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkloadPodAffinity) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkloadPodAffinity) ProtoMessage() {}
-
-func (x *WorkloadPodAffinity) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[11]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkloadPodAffinity.ProtoReflect.Descriptor instead.
-func (*WorkloadPodAffinity) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{11}
-}
-
-func (x *WorkloadPodAffinity) GetRequired() []*WorkloadPodAffinityTerm {
-	if x != nil {
-		return x.Required
-	}
-	return nil
-}
-
-func (x *WorkloadPodAffinity) GetPreferred() []*WorkloadWeightedPodAffinityTerm {
-	if x != nil {
-		return x.Preferred
-	}
-	return nil
-}
-
-// *
-// **WorkloadPodAffinityTerm** matches target pods by label within a topology domain.
-type WorkloadPodAffinityTerm struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Labels of the pods to match against — for self-anti-affinity, the workload's own
-	// selector labels (exported as the `selector_labels` output).
-	MatchLabels map[string]string `protobuf:"bytes,1,rep,name=match_labels,json=matchLabels,proto3" json:"match_labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// *
-	// Node label defining the domain: "kubernetes.io/hostname" separates by node,
-	// "topology.kubernetes.io/zone" by zone.
-	TopologyKey string `protobuf:"bytes,2,opt,name=topology_key,json=topologyKey,proto3" json:"topology_key,omitempty"`
-	// *
-	// Namespaces whose pods are considered. Empty means the workload's own namespace.
-	Namespaces    []string `protobuf:"bytes,3,rep,name=namespaces,proto3" json:"namespaces,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *WorkloadPodAffinityTerm) Reset() {
-	*x = WorkloadPodAffinityTerm{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[12]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkloadPodAffinityTerm) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkloadPodAffinityTerm) ProtoMessage() {}
-
-func (x *WorkloadPodAffinityTerm) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[12]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkloadPodAffinityTerm.ProtoReflect.Descriptor instead.
-func (*WorkloadPodAffinityTerm) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{12}
-}
-
-func (x *WorkloadPodAffinityTerm) GetMatchLabels() map[string]string {
-	if x != nil {
-		return x.MatchLabels
-	}
-	return nil
-}
-
-func (x *WorkloadPodAffinityTerm) GetTopologyKey() string {
-	if x != nil {
-		return x.TopologyKey
-	}
-	return ""
-}
-
-func (x *WorkloadPodAffinityTerm) GetNamespaces() []string {
-	if x != nil {
-		return x.Namespaces
-	}
-	return nil
-}
-
-// *
-// **WorkloadWeightedPodAffinityTerm** weights a pod affinity term for soft scheduling.
-type WorkloadWeightedPodAffinityTerm struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Preference weight, 1–100.
-	Weight        int32                    `protobuf:"varint,1,opt,name=weight,proto3" json:"weight,omitempty"`
-	Term          *WorkloadPodAffinityTerm `protobuf:"bytes,2,opt,name=term,proto3" json:"term,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *WorkloadWeightedPodAffinityTerm) Reset() {
-	*x = WorkloadWeightedPodAffinityTerm{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[13]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkloadWeightedPodAffinityTerm) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkloadWeightedPodAffinityTerm) ProtoMessage() {}
-
-func (x *WorkloadWeightedPodAffinityTerm) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[13]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkloadWeightedPodAffinityTerm.ProtoReflect.Descriptor instead.
-func (*WorkloadWeightedPodAffinityTerm) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{13}
-}
-
-func (x *WorkloadWeightedPodAffinityTerm) GetWeight() int32 {
-	if x != nil {
-		return x.Weight
-	}
-	return 0
-}
-
-func (x *WorkloadWeightedPodAffinityTerm) GetTerm() *WorkloadPodAffinityTerm {
-	if x != nil {
-		return x.Term
-	}
-	return nil
-}
-
-// *
-// **WorkloadTopologySpreadConstraint** bounds how unevenly replicas may distribute
-// across a topology domain.
-type WorkloadTopologySpreadConstraint struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Maximum allowed difference in matching-pod counts between any two domains.
-	// 1 is the strictest even spread.
-	MaxSkew int32 `protobuf:"varint,1,opt,name=max_skew,json=maxSkew,proto3" json:"max_skew,omitempty"`
-	// *
-	// Node label defining the domains to spread across (e.g.
-	// "topology.kubernetes.io/zone").
-	TopologyKey string `protobuf:"bytes,2,opt,name=topology_key,json=topologyKey,proto3" json:"topology_key,omitempty"`
-	// *
-	// What happens when the constraint cannot be met: "DoNotSchedule" (hard — pod
-	// stays Pending) or "ScheduleAnyway" (soft — scheduler minimizes skew).
-	WhenUnsatisfiable string `protobuf:"bytes,3,opt,name=when_unsatisfiable,json=whenUnsatisfiable,proto3" json:"when_unsatisfiable,omitempty"`
-	// *
-	// Labels selecting the pods counted per domain. Omit to have the module default to
-	// the workload's own selector labels — self-spreading, the overwhelmingly common
-	// intent.
-	MatchLabels   map[string]string `protobuf:"bytes,4,rep,name=match_labels,json=matchLabels,proto3" json:"match_labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *WorkloadTopologySpreadConstraint) Reset() {
-	*x = WorkloadTopologySpreadConstraint{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[14]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkloadTopologySpreadConstraint) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkloadTopologySpreadConstraint) ProtoMessage() {}
-
-func (x *WorkloadTopologySpreadConstraint) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[14]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkloadTopologySpreadConstraint.ProtoReflect.Descriptor instead.
-func (*WorkloadTopologySpreadConstraint) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{14}
-}
-
-func (x *WorkloadTopologySpreadConstraint) GetMaxSkew() int32 {
-	if x != nil {
-		return x.MaxSkew
-	}
-	return 0
-}
-
-func (x *WorkloadTopologySpreadConstraint) GetTopologyKey() string {
-	if x != nil {
-		return x.TopologyKey
-	}
-	return ""
-}
-
-func (x *WorkloadTopologySpreadConstraint) GetWhenUnsatisfiable() string {
-	if x != nil {
-		return x.WhenUnsatisfiable
-	}
-	return ""
-}
-
-func (x *WorkloadTopologySpreadConstraint) GetMatchLabels() map[string]string {
-	if x != nil {
-		return x.MatchLabels
-	}
-	return nil
-}
-
-// *
-// **WorkloadPodSecurityContext** is the pod-level security baseline every container
-// inherits (containers override per-field via their own security context). Holds the
-// pod-scoped knobs that have no container-level equivalent: fsGroup, supplemental
-// groups, and sysctls.
-type WorkloadPodSecurityContext struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// UID all container processes run as unless overridden per container.
-	RunAsUser *int64 `protobuf:"varint,1,opt,name=run_as_user,json=runAsUser,proto3,oneof" json:"run_as_user,omitempty"`
-	// Primary GID all container processes run as unless overridden per container.
-	RunAsGroup *int64 `protobuf:"varint,2,opt,name=run_as_group,json=runAsGroup,proto3,oneof" json:"run_as_group,omitempty"`
-	// Refuse to start any container whose effective user is root.
-	RunAsNonRoot *bool `protobuf:"varint,3,opt,name=run_as_non_root,json=runAsNonRoot,proto3,oneof" json:"run_as_non_root,omitempty"`
-	// *
-	// GID that owns mounted volumes and is added to every container's supplemental
-	// groups — the standard fix for "permission denied" on persistent volumes written
-	// by non-root apps.
-	FsGroup *int64 `protobuf:"varint,4,opt,name=fs_group,json=fsGroup,proto3,oneof" json:"fs_group,omitempty"`
-	// *
-	// When volume ownership is re-chowned to fs_group: "Always" (default) or
-	// "OnRootMismatch" (skip the recursive chown when the root already matches —
-	// dramatically faster pod starts on large volumes).
-	FsGroupChangePolicy string `protobuf:"bytes,5,opt,name=fs_group_change_policy,json=fsGroupChangePolicy,proto3" json:"fs_group_change_policy,omitempty"`
-	// Additional group IDs applied to all container processes.
-	SupplementalGroups []int64 `protobuf:"varint,6,rep,packed,name=supplemental_groups,json=supplementalGroups,proto3" json:"supplemental_groups,omitempty"`
-	// *
-	// Kernel parameters set for the pod. Only safe sysctls (or those the cluster
-	// administrator has allow-listed on the kubelet) are admitted.
-	Sysctls []*WorkloadSysctl `protobuf:"bytes,7,rep,name=sysctls,proto3" json:"sysctls,omitempty"`
-	// Pod-wide seccomp profile; containers may override with their own.
-	SeccompProfile *WorkloadSeccompProfile `protobuf:"bytes,8,opt,name=seccomp_profile,json=seccompProfile,proto3" json:"seccomp_profile,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
-}
-
-func (x *WorkloadPodSecurityContext) Reset() {
-	*x = WorkloadPodSecurityContext{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[15]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkloadPodSecurityContext) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkloadPodSecurityContext) ProtoMessage() {}
-
-func (x *WorkloadPodSecurityContext) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[15]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkloadPodSecurityContext.ProtoReflect.Descriptor instead.
-func (*WorkloadPodSecurityContext) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{15}
-}
-
-func (x *WorkloadPodSecurityContext) GetRunAsUser() int64 {
-	if x != nil && x.RunAsUser != nil {
-		return *x.RunAsUser
-	}
-	return 0
-}
-
-func (x *WorkloadPodSecurityContext) GetRunAsGroup() int64 {
-	if x != nil && x.RunAsGroup != nil {
-		return *x.RunAsGroup
-	}
-	return 0
-}
-
-func (x *WorkloadPodSecurityContext) GetRunAsNonRoot() bool {
-	if x != nil && x.RunAsNonRoot != nil {
-		return *x.RunAsNonRoot
-	}
-	return false
-}
-
-func (x *WorkloadPodSecurityContext) GetFsGroup() int64 {
-	if x != nil && x.FsGroup != nil {
-		return *x.FsGroup
-	}
-	return 0
-}
-
-func (x *WorkloadPodSecurityContext) GetFsGroupChangePolicy() string {
-	if x != nil {
-		return x.FsGroupChangePolicy
-	}
-	return ""
-}
-
-func (x *WorkloadPodSecurityContext) GetSupplementalGroups() []int64 {
-	if x != nil {
-		return x.SupplementalGroups
-	}
-	return nil
-}
-
-func (x *WorkloadPodSecurityContext) GetSysctls() []*WorkloadSysctl {
-	if x != nil {
-		return x.Sysctls
-	}
-	return nil
-}
-
-func (x *WorkloadPodSecurityContext) GetSeccompProfile() *WorkloadSeccompProfile {
-	if x != nil {
-		return x.SeccompProfile
-	}
-	return nil
-}
-
-// *
-// **WorkloadSysctl** is one kernel parameter to set in the pod's namespaces.
-type WorkloadSysctl struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Sysctl name, e.g. "net.core.somaxconn".
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Sysctl value, e.g. "1024".
-	Value         string `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *WorkloadSysctl) Reset() {
-	*x = WorkloadSysctl{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[16]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkloadSysctl) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkloadSysctl) ProtoMessage() {}
-
-func (x *WorkloadSysctl) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[16]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkloadSysctl.ProtoReflect.Descriptor instead.
-func (*WorkloadSysctl) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{16}
-}
-
-func (x *WorkloadSysctl) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *WorkloadSysctl) GetValue() string {
-	if x != nil {
-		return x.Value
-	}
-	return ""
-}
-
-// *
-// **WorkloadPodDnsConfig** injects custom DNS resolution parameters into the pod.
-type WorkloadPodDnsConfig struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Nameserver IPs (max 3 total after merging with the policy's servers).
-	Nameservers []string `protobuf:"bytes,1,rep,name=nameservers,proto3" json:"nameservers,omitempty"`
-	// Search domains for hostname lookup.
-	Searches []string `protobuf:"bytes,2,rep,name=searches,proto3" json:"searches,omitempty"`
-	// resolv.conf options, e.g. name "ndots" value "2". Value may be empty for flags.
-	Options       []*WorkloadPodDnsConfigOption `protobuf:"bytes,3,rep,name=options,proto3" json:"options,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *WorkloadPodDnsConfig) Reset() {
-	*x = WorkloadPodDnsConfig{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[17]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkloadPodDnsConfig) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkloadPodDnsConfig) ProtoMessage() {}
-
-func (x *WorkloadPodDnsConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[17]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkloadPodDnsConfig.ProtoReflect.Descriptor instead.
-func (*WorkloadPodDnsConfig) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{17}
-}
-
-func (x *WorkloadPodDnsConfig) GetNameservers() []string {
-	if x != nil {
-		return x.Nameservers
-	}
-	return nil
-}
-
-func (x *WorkloadPodDnsConfig) GetSearches() []string {
-	if x != nil {
-		return x.Searches
-	}
-	return nil
-}
-
-func (x *WorkloadPodDnsConfig) GetOptions() []*WorkloadPodDnsConfigOption {
-	if x != nil {
-		return x.Options
-	}
-	return nil
-}
-
-// *
-// **WorkloadPodDnsConfigOption** is one resolv.conf option.
-type WorkloadPodDnsConfigOption struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	Value         string                 `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *WorkloadPodDnsConfigOption) Reset() {
-	*x = WorkloadPodDnsConfigOption{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[18]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkloadPodDnsConfigOption) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkloadPodDnsConfigOption) ProtoMessage() {}
-
-func (x *WorkloadPodDnsConfigOption) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[18]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkloadPodDnsConfigOption.ProtoReflect.Descriptor instead.
-func (*WorkloadPodDnsConfigOption) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{18}
-}
-
-func (x *WorkloadPodDnsConfigOption) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *WorkloadPodDnsConfigOption) GetValue() string {
-	if x != nil {
-		return x.Value
-	}
-	return ""
-}
-
-// *
-// **WorkloadHostAlias** adds one /etc/hosts entry to every container in the pod.
-type WorkloadHostAlias struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The IP the hostnames resolve to.
-	Ip string `protobuf:"bytes,1,opt,name=ip,proto3" json:"ip,omitempty"`
-	// Hostnames mapped to the IP.
-	Hostnames     []string `protobuf:"bytes,2,rep,name=hostnames,proto3" json:"hostnames,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *WorkloadHostAlias) Reset() {
-	*x = WorkloadHostAlias{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[19]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkloadHostAlias) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkloadHostAlias) ProtoMessage() {}
-
-func (x *WorkloadHostAlias) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[19]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkloadHostAlias.ProtoReflect.Descriptor instead.
-func (*WorkloadHostAlias) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{19}
-}
-
-func (x *WorkloadHostAlias) GetIp() string {
-	if x != nil {
-		return x.Ip
-	}
-	return ""
-}
-
-func (x *WorkloadHostAlias) GetHostnames() []string {
-	if x != nil {
-		return x.Hostnames
-	}
-	return nil
-}
-
 var File_catalog_kubernetes_workload_pod_proto protoreflect.FileDescriptor
 
 const file_catalog_kubernetes_workload_pod_proto_rawDesc = "" +
 	"\n" +
-	"%catalog/kubernetes/workload_pod.proto\x12\x16dev.planton.kubernetes\x1a\x1bbuf/validate/validate.proto\x1a2catalog/kubernetes/external_secret_store_ref.proto\x1a+catalog/kubernetes/workload_container.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x92\x10\n" +
+	"%catalog/kubernetes/workload_pod.proto\x12\x16dev.planton.kubernetes\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a2catalog/kubernetes/external_secret_store_ref.proto\x1a+catalog/kubernetes/workload_container.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xb4!\n" +
 	"\vWorkloadPod\x12\x89\x01\n" +
-	"\x0fservice_account\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB,\x88\xd4a\xab\x1f\x92\xd4a#status.outputs.service_account_nameR\x0eserviceAccount\x12J\n" +
-	"\x1fautomount_service_account_token\x18\x02 \x01(\bH\x00R\x1cautomountServiceAccountToken\x88\x01\x01\x12\xc6\x01\n" +
-	"\x12image_pull_secrets\x18\x03 \x03(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefBd\xaa\xa6\x1dNNames of Kubernetes Secret objects to attach, never the secret material itself\x88\xd4a\xa7\x1f\x92\xd4a\tspec.nameR\x10imagePullSecrets\x12\xaa\x02\n" +
-	"\x10image_registries\x18\x11 \x03(\v2-.dev.planton.kubernetes.WorkloadImageRegistryB\xcf\x01\xbaH\xcb\x01\xba\x01\xc7\x01\n" +
-	"\"pod.image_registries.server.unique\x12\x80\x01Two imageRegistries entries name the same registry server — a workload holds one login per registry; merge them into one entry\x1a\x1ethis.map(r, r.server).unique()R\x0fimageRegistries\x12R\n" +
-	"\x0finit_containers\x18\x04 \x03(\v2).dev.planton.kubernetes.WorkloadContainerR\x0einitContainers\x12G\n" +
-	"\x06labels\x18\x05 \x03(\v2/.dev.planton.kubernetes.WorkloadPod.LabelsEntryR\x06labels\x12V\n" +
-	"\vannotations\x18\x06 \x03(\v24.dev.planton.kubernetes.WorkloadPod.AnnotationsEntryR\vannotations\x12J\n" +
+	"\x0fservice_account\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB,\x88\xd4a\xab\x1f\x92\xd4a#status.outputs.service_account_nameR\x0eserviceAccount\x12\xc6\x01\n" +
+	"\x12image_pull_secrets\x18\x02 \x03(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefBd\xaa\xa6\x1dNNames of Kubernetes Secret objects to attach, never the secret material itself\x88\xd4a\xa7\x1f\x92\xd4a\tspec.nameR\x10imagePullSecrets\x12\xaa\x02\n" +
+	"\x10image_registries\x18\x03 \x03(\v2-.dev.planton.kubernetes.WorkloadImageRegistryB\xcf\x01\xbaH\xcb\x01\xba\x01\xc7\x01\n" +
+	"\"pod.image_registries.server.unique\x12\x80\x01Two imageRegistries entries name the same registry server — a workload holds one login per registry; merge them into one entry\x1a\x1ethis.map(r, r.server).unique()R\x0fimageRegistries\x12W\n" +
+	"\x0fsecret_delivery\x18\x04 \x01(\v2..dev.planton.kubernetes.WorkloadSecretDeliveryR\x0esecretDelivery\x12R\n" +
+	"\x0finit_containers\x18\x05 \x03(\v2).dev.planton.kubernetes.WorkloadContainerR\x0einitContainers\x12G\n" +
+	"\x06labels\x18\x06 \x03(\v2/.dev.planton.kubernetes.WorkloadPod.LabelsEntryR\x06labels\x12V\n" +
+	"\vannotations\x18\a \x03(\v24.dev.planton.kubernetes.WorkloadPod.AnnotationsEntryR\vannotations\x12K\n" +
+	"\avolumes\x18\b \x03(\v21.dev.planton.kubernetes.KubernetesCoreV1ApiVolumeR\avolumes\x12L\n" +
+	" termination_grace_period_seconds\x18\t \x01(\x03H\x00R\x1dterminationGracePeriodSeconds\x88\x01\x01\x12;\n" +
+	"\x17active_deadline_seconds\x18\n" +
+	" \x01(\x03H\x01R\x15activeDeadlineSeconds\x88\x01\x01\x12_\n" +
 	"\n" +
-	"scheduling\x18\a \x01(\v2*.dev.planton.kubernetes.WorkloadSchedulingR\n" +
-	"scheduling\x12]\n" +
-	"\x10security_context\x18\b \x01(\v22.dev.planton.kubernetes.WorkloadPodSecurityContextR\x0fsecurityContext\x12U\n" +
-	" termination_grace_period_seconds\x18\t \x01(\x03B\a\xbaH\x04\"\x02(\x00H\x01R\x1dterminationGracePeriodSeconds\x88\x01\x01\x12\xe9\x01\n" +
+	"dns_policy\x18\v \x01(\tB;\xbaH8r6R\x17ClusterFirstWithHostNetR\fClusterFirstR\aDefaultR\x04NoneH\x02R\tdnsPolicy\x88\x01\x01\x12Z\n" +
+	"\rnode_selector\x18\f \x03(\v25.dev.planton.kubernetes.WorkloadPod.NodeSelectorEntryR\fnodeSelector\x12J\n" +
+	"\x1fautomount_service_account_token\x18\r \x01(\bH\x03R\x1cautomountServiceAccountToken\x88\x01\x01\x12\x1b\n" +
+	"\tnode_name\x18\x0e \x01(\tR\bnodeName\x12!\n" +
+	"\fhost_network\x18\x0f \x01(\bR\vhostNetwork\x12\x19\n" +
+	"\bhost_pid\x18\x10 \x01(\bR\ahostPID\x12\x19\n" +
+	"\bhost_ipc\x18\x11 \x01(\bR\ahostIPC\x12;\n" +
+	"\x17share_process_namespace\x18\x12 \x01(\bH\x04R\x15shareProcessNamespace\x88\x01\x01\x12h\n" +
+	"\x10security_context\x18\x13 \x01(\v2=.dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContextR\x0fsecurityContext\x12\x1a\n" +
+	"\bhostname\x18\x14 \x01(\tR\bhostname\x12\x1c\n" +
+	"\tsubdomain\x18\x15 \x01(\tR\tsubdomain\x12O\n" +
+	"\baffinity\x18\x16 \x01(\v23.dev.planton.kubernetes.KubernetesCoreV1ApiAffinityR\baffinity\x12%\n" +
+	"\x0escheduler_name\x18\x17 \x01(\tR\rschedulerName\x12W\n" +
+	"\vtolerations\x18\x18 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12W\n" +
+	"\fhost_aliases\x18\x19 \x03(\v24.dev.planton.kubernetes.KubernetesCoreV1ApiHostAliasR\vhostAliases\x12\x8f\x01\n" +
+	"\x13priority_class_name\x18\x1a \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB+\x88\xd4a\xb2\x1f\x92\xd4a\"status.outputs.priority_class_nameR\x11priorityClassName\x12\x1f\n" +
+	"\bpriority\x18\x1b \x01(\x05H\x05R\bpriority\x88\x01\x01\x12V\n" +
 	"\n" +
-	"dns_policy\x18\n" +
-	" \x01(\tB\xc9\x01\xbaH\xc5\x01\xba\x01\xc1\x01\n" +
-	"\x0epod.dns_policy\x12YDNS policy must be one of \"ClusterFirst\", \"ClusterFirstWithHostNet\", \"Default\", or \"None\"\x1aTthis == '' || this in ['ClusterFirst', 'ClusterFirstWithHostNet', 'Default', 'None']R\tdnsPolicy\x12K\n" +
+	"dns_config\x18\x1c \x01(\v27.dev.planton.kubernetes.KubernetesCoreV1ApiPodDNSConfigR\tdnsConfig\x12d\n" +
+	"\x0freadiness_gates\x18\x1d \x03(\v2;.dev.planton.kubernetes.KubernetesCoreV1ApiPodReadinessGateR\x0ereadinessGates\x121\n" +
+	"\x12runtime_class_name\x18\x1e \x01(\tH\x06R\x10runtimeClassName\x88\x01\x01\x125\n" +
+	"\x14enable_service_links\x18\x1f \x01(\bH\aR\x12enableServiceLinks\x88\x01\x01\x12T\n" +
+	"\x11preemption_policy\x18  \x01(\tB\"\xbaH\x1fr\x1dR\x14PreemptLowerPriorityR\x05NeverH\bR\x10preemptionPolicy\x88\x01\x01\x12\xcc\x01\n" +
+	"\boverhead\x18! \x03(\v21.dev.planton.kubernetes.WorkloadPod.OverheadEntryB}\xbaHz\x9a\x01w*urs2q^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$R\boverhead\x12\x83\x01\n" +
+	"\x1btopology_spread_constraints\x18\" \x03(\v2C.dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraintR\x19topologySpreadConstraints\x124\n" +
+	"\x14set_hostname_as_fqdn\x18# \x01(\bH\tR\x11setHostnameAsFQDN\x88\x01\x01\x12@\n" +
+	"\x02os\x18$ \x01(\v20.dev.planton.kubernetes.KubernetesCoreV1ApiPodOSR\x02os\x12\"\n" +
 	"\n" +
-	"dns_config\x18\v \x01(\v2,.dev.planton.kubernetes.WorkloadPodDnsConfigR\tdnsConfig\x12L\n" +
-	"\fhost_aliases\x18\f \x03(\v2).dev.planton.kubernetes.WorkloadHostAliasR\vhostAliases\x12!\n" +
-	"\fhost_network\x18\r \x01(\bR\vhostNetwork\x12\x19\n" +
-	"\bhost_pid\x18\x0e \x01(\bR\ahostPid\x12.\n" +
-	"\x13priority_class_name\x18\x0f \x01(\tR\x11priorityClassName\x12,\n" +
-	"\x12runtime_class_name\x18\x10 \x01(\tR\x10runtimeClassName\x12W\n" +
-	"\x0fsecret_delivery\x18\x12 \x01(\v2..dev.planton.kubernetes.WorkloadSecretDeliveryR\x0esecretDelivery\x1a9\n" +
+	"host_users\x18% \x01(\bH\n" +
+	"R\thostUsers\x88\x01\x01\x12g\n" +
+	"\x10scheduling_gates\x18& \x03(\v2<.dev.planton.kubernetes.KubernetesCoreV1ApiPodSchedulingGateR\x0fschedulingGates\x12d\n" +
+	"\x0fresource_claims\x18' \x03(\v2;.dev.planton.kubernetes.KubernetesCoreV1ApiPodResourceClaimR\x0eresourceClaims\x12]\n" +
+	"\tresources\x18( \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x120\n" +
+	"\x11hostname_override\x18) \x01(\tH\vR\x10hostnameOverride\x88\x01\x01\x12h\n" +
+	"\x10scheduling_group\x18* \x01(\v2=.dev.planton.kubernetes.KubernetesCoreV1ApiPodSchedulingGroupR\x0fschedulingGroup\x12m\n" +
+	"\x13eviction_responders\x18+ \x03(\v2<.dev.planton.kubernetes.KubernetesCoreV1ApiEvictionResponderR\x12evictionResponders\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a>\n" +
 	"\x10AnnotationsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\"\n" +
-	" _automount_service_account_tokenB#\n" +
-	"!_termination_grace_period_seconds\"\xfa\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a?\n" +
+	"\x11NodeSelectorEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a;\n" +
+	"\rOverheadEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B#\n" +
+	"!_termination_grace_period_secondsB\x1a\n" +
+	"\x18_active_deadline_secondsB\r\n" +
+	"\v_dns_policyB\"\n" +
+	" _automount_service_account_tokenB\x1a\n" +
+	"\x18_share_process_namespaceB\v\n" +
+	"\t_priorityB\x15\n" +
+	"\x13_runtime_class_nameB\x17\n" +
+	"\x15_enable_service_linksB\x14\n" +
+	"\x12_preemption_policyB\x17\n" +
+	"\x15_set_hostname_as_fqdnB\r\n" +
+	"\v_host_usersB\x14\n" +
+	"\x12_hostname_override\"\xfa\x01\n" +
 	"\x16WorkloadSecretDelivery\x12m\n" +
 	"\x11kubernetes_secret\x18\x01 \x01(\v2>.dev.planton.kubernetes.WorkloadSecretDeliveryKubernetesSecretH\x00R\x10kubernetesSecret\x12g\n" +
 	"\x0fexternal_secret\x18\x02 \x01(\v2<.dev.planton.kubernetes.WorkloadSecretDeliveryExternalSecretH\x00R\x0eexternalSecretB\b\n" +
@@ -1748,18 +1212,7 @@ const file_catalog_kubernetes_workload_pod_proto_rawDesc = "" +
 	"\busername\x18\x02 \x01(\tB\n" +
 	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\busername\x12*\n" +
 	"\bpassword\x18\x03 \x01(\tB\x0e\xbaH\a\xc8\x01\x01r\x02\x10\x01\xa0\xa6\x1d\x01R\bpassword\x12\x14\n" +
-	"\x05email\x18\x04 \x01(\tR\x05email\"\xa3\x05\n" +
-	"\x12WorkloadScheduling\x12a\n" +
-	"\rnode_selector\x18\x01 \x03(\v2<.dev.planton.kubernetes.WorkloadScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12Q\n" +
-	"\rnode_affinity\x18\x03 \x01(\v2,.dev.planton.kubernetes.WorkloadNodeAffinityR\fnodeAffinity\x12N\n" +
-	"\fpod_affinity\x18\x04 \x01(\v2+.dev.planton.kubernetes.WorkloadPodAffinityR\vpodAffinity\x12W\n" +
-	"\x11pod_anti_affinity\x18\x05 \x01(\v2+.dev.planton.kubernetes.WorkloadPodAffinityR\x0fpodAntiAffinity\x12x\n" +
-	"\x1btopology_spread_constraints\x18\x06 \x03(\v28.dev.planton.kubernetes.WorkloadTopologySpreadConstraintR\x19topologySpreadConstraints\x12%\n" +
-	"\x0escheduler_name\x18\a \x01(\tR\rschedulerName\x1a?\n" +
-	"\x11NodeSelectorEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xf5\x03\n" +
+	"\x05email\x18\x04 \x01(\tR\x05email\"\xf5\x03\n" +
 	"\x12WorkloadToleration\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x9a\x01\n" +
 	"\boperator\x18\x02 \x01(\tB~\xbaH{\xba\x01x\n" +
@@ -1768,74 +1221,7 @@ const file_catalog_kubernetes_workload_pod_proto_rawDesc = "" +
 	"\x06effect\x18\x04 \x01(\tB\xb5\x01\xbaH\xb1\x01\xba\x01\xad\x01\n" +
 	"\x11toleration.effect\x12QToleration effect must be one of \"NoSchedule\", \"PreferNoSchedule\", or \"NoExecute\"\x1aEthis == '' || this in ['NoSchedule', 'PreferNoSchedule', 'NoExecute']R\x06effect\x122\n" +
 	"\x12toleration_seconds\x18\x05 \x01(\x03H\x00R\x11tolerationSeconds\x88\x01\x01B\x15\n" +
-	"\x13_toleration_seconds\"\xbd\x01\n" +
-	"\x14WorkloadNodeAffinity\x12L\n" +
-	"\brequired\x18\x01 \x03(\v20.dev.planton.kubernetes.WorkloadNodeSelectorTermR\brequired\x12W\n" +
-	"\tpreferred\x18\x02 \x03(\v29.dev.planton.kubernetes.WorkloadPreferredNodeSelectorTermR\tpreferred\"\x8a\x01\n" +
-	"\x18WorkloadNodeSelectorTerm\x12n\n" +
-	"\x11match_expressions\x18\x01 \x03(\v27.dev.planton.kubernetes.WorkloadNodeSelectorRequirementB\b\xbaH\x05\x92\x01\x02\b\x01R\x10matchExpressions\"\x94\x01\n" +
-	"!WorkloadPreferredNodeSelectorTerm\x12!\n" +
-	"\x06weight\x18\x01 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x01R\x06weight\x12L\n" +
-	"\x04term\x18\x02 \x01(\v20.dev.planton.kubernetes.WorkloadNodeSelectorTermB\x06\xbaH\x03\xc8\x01\x01R\x04term\"\xe9\x04\n" +
-	"\x1fWorkloadNodeSelectorRequirement\x12\x18\n" +
-	"\x03key\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x03key\x12\xcf\x01\n" +
-	"\boperator\x18\x02 \x01(\tB\xb2\x01\xbaH\xae\x01\xba\x01\xa7\x01\n" +
-	"\x16node_selector.operator\x12NOperator must be one of \"In\", \"NotIn\", \"Exists\", \"DoesNotExist\", \"Gt\", or \"Lt\"\x1a=this in ['In', 'NotIn', 'Exists', 'DoesNotExist', 'Gt', 'Lt']\xc8\x01\x01R\boperator\x12\x16\n" +
-	"\x06values\x18\x03 \x03(\tR\x06values:\xc1\x02\xbaH\xbd\x02\x1a\xba\x02\n" +
-	" node_selector.values.consistency\x12PIn/NotIn require at least one value, Gt/Lt exactly one, Exists/DoesNotExist none\x1a\xc3\x01(this.operator in ['In', 'NotIn'] && size(this.values) > 0) || (this.operator in ['Gt', 'Lt'] && size(this.values) == 1) || (this.operator in ['Exists', 'DoesNotExist'] && size(this.values) == 0)\"\xb9\x01\n" +
-	"\x13WorkloadPodAffinity\x12K\n" +
-	"\brequired\x18\x01 \x03(\v2/.dev.planton.kubernetes.WorkloadPodAffinityTermR\brequired\x12U\n" +
-	"\tpreferred\x18\x02 \x03(\v27.dev.planton.kubernetes.WorkloadWeightedPodAffinityTermR\tpreferred\"\x93\x02\n" +
-	"\x17WorkloadPodAffinityTerm\x12m\n" +
-	"\fmatch_labels\x18\x01 \x03(\v2@.dev.planton.kubernetes.WorkloadPodAffinityTerm.MatchLabelsEntryB\b\xbaH\x05\x9a\x01\x02\b\x01R\vmatchLabels\x12)\n" +
-	"\ftopology_key\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\vtopologyKey\x12\x1e\n" +
-	"\n" +
-	"namespaces\x18\x03 \x03(\tR\n" +
-	"namespaces\x1a>\n" +
-	"\x10MatchLabelsEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x91\x01\n" +
-	"\x1fWorkloadWeightedPodAffinityTerm\x12!\n" +
-	"\x06weight\x18\x01 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x01R\x06weight\x12K\n" +
-	"\x04term\x18\x02 \x01(\v2/.dev.planton.kubernetes.WorkloadPodAffinityTermB\x06\xbaH\x03\xc8\x01\x01R\x04term\"\xf4\x03\n" +
-	" WorkloadTopologySpreadConstraint\x12\"\n" +
-	"\bmax_skew\x18\x01 \x01(\x05B\a\xbaH\x04\x1a\x02(\x01R\amaxSkew\x12)\n" +
-	"\ftopology_key\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\vtopologyKey\x12\xd2\x01\n" +
-	"\x12when_unsatisfiable\x18\x03 \x01(\tB\xa2\x01\xbaH\x9e\x01\xba\x01\x97\x01\n" +
-	"\"topology_spread.when_unsatisfiable\x12DwhenUnsatisfiable must be either \"DoNotSchedule\" or \"ScheduleAnyway\"\x1a+this in ['DoNotSchedule', 'ScheduleAnyway']\xc8\x01\x01R\x11whenUnsatisfiable\x12l\n" +
-	"\fmatch_labels\x18\x04 \x03(\v2I.dev.planton.kubernetes.WorkloadTopologySpreadConstraint.MatchLabelsEntryR\vmatchLabels\x1a>\n" +
-	"\x10MatchLabelsEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x9d\x05\n" +
-	"\x1aWorkloadPodSecurityContext\x12#\n" +
-	"\vrun_as_user\x18\x01 \x01(\x03H\x00R\trunAsUser\x88\x01\x01\x12%\n" +
-	"\frun_as_group\x18\x02 \x01(\x03H\x01R\n" +
-	"runAsGroup\x88\x01\x01\x12*\n" +
-	"\x0frun_as_non_root\x18\x03 \x01(\bH\x02R\frunAsNonRoot\x88\x01\x01\x12\x1e\n" +
-	"\bfs_group\x18\x04 \x01(\x03H\x03R\afsGroup\x88\x01\x01\x12\xd8\x01\n" +
-	"\x16fs_group_change_policy\x18\x05 \x01(\tB\xa2\x01\xbaH\x9e\x01\xba\x01\x9a\x01\n" +
-	"#pod_security.fs_group_change_policy\x12?fsGroupChangePolicy must be either \"Always\" or \"OnRootMismatch\"\x1a2this == '' || this in ['Always', 'OnRootMismatch']R\x13fsGroupChangePolicy\x12/\n" +
-	"\x13supplemental_groups\x18\x06 \x03(\x03R\x12supplementalGroups\x12@\n" +
-	"\asysctls\x18\a \x03(\v2&.dev.planton.kubernetes.WorkloadSysctlR\asysctls\x12W\n" +
-	"\x0fseccomp_profile\x18\b \x01(\v2..dev.planton.kubernetes.WorkloadSeccompProfileR\x0eseccompProfileB\x0e\n" +
-	"\f_run_as_userB\x0f\n" +
-	"\r_run_as_groupB\x12\n" +
-	"\x10_run_as_non_rootB\v\n" +
-	"\t_fs_group\"J\n" +
-	"\x0eWorkloadSysctl\x12\x1a\n" +
-	"\x04name\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04name\x12\x1c\n" +
-	"\x05value\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x05value\"\xac\x01\n" +
-	"\x14WorkloadPodDnsConfig\x12*\n" +
-	"\vnameservers\x18\x01 \x03(\tB\b\xbaH\x05\x92\x01\x02\x10\x03R\vnameservers\x12\x1a\n" +
-	"\bsearches\x18\x02 \x03(\tR\bsearches\x12L\n" +
-	"\aoptions\x18\x03 \x03(\v22.dev.planton.kubernetes.WorkloadPodDnsConfigOptionR\aoptions\"N\n" +
-	"\x1aWorkloadPodDnsConfigOption\x12\x1a\n" +
-	"\x04name\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04name\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value\"W\n" +
-	"\x11WorkloadHostAlias\x12\x1a\n" +
-	"\x02ip\x18\x01 \x01(\tB\n" +
-	"\xbaH\a\xc8\x01\x01r\x02p\x01R\x02ip\x12&\n" +
-	"\thostnames\x18\x02 \x03(\tB\b\xbaH\x05\x92\x01\x02\b\x01R\thostnamesB\xd9\x01\n" +
+	"\x13_toleration_secondsB\xd9\x01\n" +
 	"\x1acom.dev.planton.kubernetesB\x10WorkloadPodProtoP\x01Z/github.com/plantonhq/planton/catalog/kubernetes\xa2\x02\x03DPK\xaa\x02\x16Dev.Planton.Kubernetes\xca\x02\x16Dev\\Planton\\Kubernetes\xe2\x02\"Dev\\Planton\\Kubernetes\\GPBMetadata\xea\x02\x18Dev::Planton::Kubernetesb\x06proto3"
 
 var (
@@ -1850,76 +1236,69 @@ func file_catalog_kubernetes_workload_pod_proto_rawDescGZIP() []byte {
 	return file_catalog_kubernetes_workload_pod_proto_rawDescData
 }
 
-var file_catalog_kubernetes_workload_pod_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
+var file_catalog_kubernetes_workload_pod_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_catalog_kubernetes_workload_pod_proto_goTypes = []any{
 	(*WorkloadPod)(nil),                            // 0: dev.planton.kubernetes.WorkloadPod
 	(*WorkloadSecretDelivery)(nil),                 // 1: dev.planton.kubernetes.WorkloadSecretDelivery
 	(*WorkloadSecretDeliveryKubernetesSecret)(nil), // 2: dev.planton.kubernetes.WorkloadSecretDeliveryKubernetesSecret
 	(*WorkloadSecretDeliveryExternalSecret)(nil),   // 3: dev.planton.kubernetes.WorkloadSecretDeliveryExternalSecret
 	(*WorkloadImageRegistry)(nil),                  // 4: dev.planton.kubernetes.WorkloadImageRegistry
-	(*WorkloadScheduling)(nil),                     // 5: dev.planton.kubernetes.WorkloadScheduling
-	(*WorkloadToleration)(nil),                     // 6: dev.planton.kubernetes.WorkloadToleration
-	(*WorkloadNodeAffinity)(nil),                   // 7: dev.planton.kubernetes.WorkloadNodeAffinity
-	(*WorkloadNodeSelectorTerm)(nil),               // 8: dev.planton.kubernetes.WorkloadNodeSelectorTerm
-	(*WorkloadPreferredNodeSelectorTerm)(nil),      // 9: dev.planton.kubernetes.WorkloadPreferredNodeSelectorTerm
-	(*WorkloadNodeSelectorRequirement)(nil),        // 10: dev.planton.kubernetes.WorkloadNodeSelectorRequirement
-	(*WorkloadPodAffinity)(nil),                    // 11: dev.planton.kubernetes.WorkloadPodAffinity
-	(*WorkloadPodAffinityTerm)(nil),                // 12: dev.planton.kubernetes.WorkloadPodAffinityTerm
-	(*WorkloadWeightedPodAffinityTerm)(nil),        // 13: dev.planton.kubernetes.WorkloadWeightedPodAffinityTerm
-	(*WorkloadTopologySpreadConstraint)(nil),       // 14: dev.planton.kubernetes.WorkloadTopologySpreadConstraint
-	(*WorkloadPodSecurityContext)(nil),             // 15: dev.planton.kubernetes.WorkloadPodSecurityContext
-	(*WorkloadSysctl)(nil),                         // 16: dev.planton.kubernetes.WorkloadSysctl
-	(*WorkloadPodDnsConfig)(nil),                   // 17: dev.planton.kubernetes.WorkloadPodDnsConfig
-	(*WorkloadPodDnsConfigOption)(nil),             // 18: dev.planton.kubernetes.WorkloadPodDnsConfigOption
-	(*WorkloadHostAlias)(nil),                      // 19: dev.planton.kubernetes.WorkloadHostAlias
-	nil,                                            // 20: dev.planton.kubernetes.WorkloadPod.LabelsEntry
-	nil,                                            // 21: dev.planton.kubernetes.WorkloadPod.AnnotationsEntry
-	nil,                                            // 22: dev.planton.kubernetes.WorkloadScheduling.NodeSelectorEntry
-	nil,                                            // 23: dev.planton.kubernetes.WorkloadPodAffinityTerm.MatchLabelsEntry
-	nil,                                            // 24: dev.planton.kubernetes.WorkloadTopologySpreadConstraint.MatchLabelsEntry
-	(*v1.StringValueOrRef)(nil),                    // 25: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*WorkloadContainer)(nil),                      // 26: dev.planton.kubernetes.WorkloadContainer
-	(*KubernetesExternalSecretStoreRef)(nil),       // 27: dev.planton.kubernetes.KubernetesExternalSecretStoreRef
-	(*WorkloadSeccompProfile)(nil),                 // 28: dev.planton.kubernetes.WorkloadSeccompProfile
+	(*WorkloadToleration)(nil),                     // 5: dev.planton.kubernetes.WorkloadToleration
+	nil,                                            // 6: dev.planton.kubernetes.WorkloadPod.LabelsEntry
+	nil,                                            // 7: dev.planton.kubernetes.WorkloadPod.AnnotationsEntry
+	nil,                                            // 8: dev.planton.kubernetes.WorkloadPod.NodeSelectorEntry
+	nil,                                            // 9: dev.planton.kubernetes.WorkloadPod.OverheadEntry
+	(*v1.StringValueOrRef)(nil),                    // 10: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*WorkloadContainer)(nil),                      // 11: dev.planton.kubernetes.WorkloadContainer
+	(*KubernetesCoreV1ApiVolume)(nil),              // 12: dev.planton.kubernetes.KubernetesCoreV1ApiVolume
+	(*KubernetesCoreV1ApiPodSecurityContext)(nil),       // 13: dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
+	(*KubernetesCoreV1ApiAffinity)(nil),                 // 14: dev.planton.kubernetes.KubernetesCoreV1ApiAffinity
+	(*KubernetesCoreV1ApiToleration)(nil),               // 15: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	(*KubernetesCoreV1ApiHostAlias)(nil),                // 16: dev.planton.kubernetes.KubernetesCoreV1ApiHostAlias
+	(*KubernetesCoreV1ApiPodDNSConfig)(nil),             // 17: dev.planton.kubernetes.KubernetesCoreV1ApiPodDNSConfig
+	(*KubernetesCoreV1ApiPodReadinessGate)(nil),         // 18: dev.planton.kubernetes.KubernetesCoreV1ApiPodReadinessGate
+	(*KubernetesCoreV1ApiTopologySpreadConstraint)(nil), // 19: dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint
+	(*KubernetesCoreV1ApiPodOS)(nil),                    // 20: dev.planton.kubernetes.KubernetesCoreV1ApiPodOS
+	(*KubernetesCoreV1ApiPodSchedulingGate)(nil),        // 21: dev.planton.kubernetes.KubernetesCoreV1ApiPodSchedulingGate
+	(*KubernetesCoreV1ApiPodResourceClaim)(nil),         // 22: dev.planton.kubernetes.KubernetesCoreV1ApiPodResourceClaim
+	(*KubernetesCoreV1ApiResourceRequirements)(nil),     // 23: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*KubernetesCoreV1ApiPodSchedulingGroup)(nil),       // 24: dev.planton.kubernetes.KubernetesCoreV1ApiPodSchedulingGroup
+	(*KubernetesCoreV1ApiEvictionResponder)(nil),        // 25: dev.planton.kubernetes.KubernetesCoreV1ApiEvictionResponder
+	(*KubernetesExternalSecretStoreRef)(nil),            // 26: dev.planton.kubernetes.KubernetesExternalSecretStoreRef
 }
 var file_catalog_kubernetes_workload_pod_proto_depIdxs = []int32{
-	25, // 0: dev.planton.kubernetes.WorkloadPod.service_account:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	25, // 1: dev.planton.kubernetes.WorkloadPod.image_pull_secrets:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	10, // 0: dev.planton.kubernetes.WorkloadPod.service_account:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	10, // 1: dev.planton.kubernetes.WorkloadPod.image_pull_secrets:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	4,  // 2: dev.planton.kubernetes.WorkloadPod.image_registries:type_name -> dev.planton.kubernetes.WorkloadImageRegistry
-	26, // 3: dev.planton.kubernetes.WorkloadPod.init_containers:type_name -> dev.planton.kubernetes.WorkloadContainer
-	20, // 4: dev.planton.kubernetes.WorkloadPod.labels:type_name -> dev.planton.kubernetes.WorkloadPod.LabelsEntry
-	21, // 5: dev.planton.kubernetes.WorkloadPod.annotations:type_name -> dev.planton.kubernetes.WorkloadPod.AnnotationsEntry
-	5,  // 6: dev.planton.kubernetes.WorkloadPod.scheduling:type_name -> dev.planton.kubernetes.WorkloadScheduling
-	15, // 7: dev.planton.kubernetes.WorkloadPod.security_context:type_name -> dev.planton.kubernetes.WorkloadPodSecurityContext
-	17, // 8: dev.planton.kubernetes.WorkloadPod.dns_config:type_name -> dev.planton.kubernetes.WorkloadPodDnsConfig
-	19, // 9: dev.planton.kubernetes.WorkloadPod.host_aliases:type_name -> dev.planton.kubernetes.WorkloadHostAlias
-	1,  // 10: dev.planton.kubernetes.WorkloadPod.secret_delivery:type_name -> dev.planton.kubernetes.WorkloadSecretDelivery
-	2,  // 11: dev.planton.kubernetes.WorkloadSecretDelivery.kubernetes_secret:type_name -> dev.planton.kubernetes.WorkloadSecretDeliveryKubernetesSecret
-	3,  // 12: dev.planton.kubernetes.WorkloadSecretDelivery.external_secret:type_name -> dev.planton.kubernetes.WorkloadSecretDeliveryExternalSecret
-	27, // 13: dev.planton.kubernetes.WorkloadSecretDeliveryExternalSecret.store:type_name -> dev.planton.kubernetes.KubernetesExternalSecretStoreRef
-	22, // 14: dev.planton.kubernetes.WorkloadScheduling.node_selector:type_name -> dev.planton.kubernetes.WorkloadScheduling.NodeSelectorEntry
-	6,  // 15: dev.planton.kubernetes.WorkloadScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
-	7,  // 16: dev.planton.kubernetes.WorkloadScheduling.node_affinity:type_name -> dev.planton.kubernetes.WorkloadNodeAffinity
-	11, // 17: dev.planton.kubernetes.WorkloadScheduling.pod_affinity:type_name -> dev.planton.kubernetes.WorkloadPodAffinity
-	11, // 18: dev.planton.kubernetes.WorkloadScheduling.pod_anti_affinity:type_name -> dev.planton.kubernetes.WorkloadPodAffinity
-	14, // 19: dev.planton.kubernetes.WorkloadScheduling.topology_spread_constraints:type_name -> dev.planton.kubernetes.WorkloadTopologySpreadConstraint
-	8,  // 20: dev.planton.kubernetes.WorkloadNodeAffinity.required:type_name -> dev.planton.kubernetes.WorkloadNodeSelectorTerm
-	9,  // 21: dev.planton.kubernetes.WorkloadNodeAffinity.preferred:type_name -> dev.planton.kubernetes.WorkloadPreferredNodeSelectorTerm
-	10, // 22: dev.planton.kubernetes.WorkloadNodeSelectorTerm.match_expressions:type_name -> dev.planton.kubernetes.WorkloadNodeSelectorRequirement
-	8,  // 23: dev.planton.kubernetes.WorkloadPreferredNodeSelectorTerm.term:type_name -> dev.planton.kubernetes.WorkloadNodeSelectorTerm
-	12, // 24: dev.planton.kubernetes.WorkloadPodAffinity.required:type_name -> dev.planton.kubernetes.WorkloadPodAffinityTerm
-	13, // 25: dev.planton.kubernetes.WorkloadPodAffinity.preferred:type_name -> dev.planton.kubernetes.WorkloadWeightedPodAffinityTerm
-	23, // 26: dev.planton.kubernetes.WorkloadPodAffinityTerm.match_labels:type_name -> dev.planton.kubernetes.WorkloadPodAffinityTerm.MatchLabelsEntry
-	12, // 27: dev.planton.kubernetes.WorkloadWeightedPodAffinityTerm.term:type_name -> dev.planton.kubernetes.WorkloadPodAffinityTerm
-	24, // 28: dev.planton.kubernetes.WorkloadTopologySpreadConstraint.match_labels:type_name -> dev.planton.kubernetes.WorkloadTopologySpreadConstraint.MatchLabelsEntry
-	16, // 29: dev.planton.kubernetes.WorkloadPodSecurityContext.sysctls:type_name -> dev.planton.kubernetes.WorkloadSysctl
-	28, // 30: dev.planton.kubernetes.WorkloadPodSecurityContext.seccomp_profile:type_name -> dev.planton.kubernetes.WorkloadSeccompProfile
-	18, // 31: dev.planton.kubernetes.WorkloadPodDnsConfig.options:type_name -> dev.planton.kubernetes.WorkloadPodDnsConfigOption
-	32, // [32:32] is the sub-list for method output_type
-	32, // [32:32] is the sub-list for method input_type
-	32, // [32:32] is the sub-list for extension type_name
-	32, // [32:32] is the sub-list for extension extendee
-	0,  // [0:32] is the sub-list for field type_name
+	1,  // 3: dev.planton.kubernetes.WorkloadPod.secret_delivery:type_name -> dev.planton.kubernetes.WorkloadSecretDelivery
+	11, // 4: dev.planton.kubernetes.WorkloadPod.init_containers:type_name -> dev.planton.kubernetes.WorkloadContainer
+	6,  // 5: dev.planton.kubernetes.WorkloadPod.labels:type_name -> dev.planton.kubernetes.WorkloadPod.LabelsEntry
+	7,  // 6: dev.planton.kubernetes.WorkloadPod.annotations:type_name -> dev.planton.kubernetes.WorkloadPod.AnnotationsEntry
+	12, // 7: dev.planton.kubernetes.WorkloadPod.volumes:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiVolume
+	8,  // 8: dev.planton.kubernetes.WorkloadPod.node_selector:type_name -> dev.planton.kubernetes.WorkloadPod.NodeSelectorEntry
+	13, // 9: dev.planton.kubernetes.WorkloadPod.security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
+	14, // 10: dev.planton.kubernetes.WorkloadPod.affinity:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiAffinity
+	15, // 11: dev.planton.kubernetes.WorkloadPod.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	16, // 12: dev.planton.kubernetes.WorkloadPod.host_aliases:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiHostAlias
+	10, // 13: dev.planton.kubernetes.WorkloadPod.priority_class_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	17, // 14: dev.planton.kubernetes.WorkloadPod.dns_config:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodDNSConfig
+	18, // 15: dev.planton.kubernetes.WorkloadPod.readiness_gates:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodReadinessGate
+	9,  // 16: dev.planton.kubernetes.WorkloadPod.overhead:type_name -> dev.planton.kubernetes.WorkloadPod.OverheadEntry
+	19, // 17: dev.planton.kubernetes.WorkloadPod.topology_spread_constraints:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint
+	20, // 18: dev.planton.kubernetes.WorkloadPod.os:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodOS
+	21, // 19: dev.planton.kubernetes.WorkloadPod.scheduling_gates:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSchedulingGate
+	22, // 20: dev.planton.kubernetes.WorkloadPod.resource_claims:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodResourceClaim
+	23, // 21: dev.planton.kubernetes.WorkloadPod.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	24, // 22: dev.planton.kubernetes.WorkloadPod.scheduling_group:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSchedulingGroup
+	25, // 23: dev.planton.kubernetes.WorkloadPod.eviction_responders:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEvictionResponder
+	2,  // 24: dev.planton.kubernetes.WorkloadSecretDelivery.kubernetes_secret:type_name -> dev.planton.kubernetes.WorkloadSecretDeliveryKubernetesSecret
+	3,  // 25: dev.planton.kubernetes.WorkloadSecretDelivery.external_secret:type_name -> dev.planton.kubernetes.WorkloadSecretDeliveryExternalSecret
+	26, // 26: dev.planton.kubernetes.WorkloadSecretDeliveryExternalSecret.store:type_name -> dev.planton.kubernetes.KubernetesExternalSecretStoreRef
+	27, // [27:27] is the sub-list for method output_type
+	27, // [27:27] is the sub-list for method input_type
+	27, // [27:27] is the sub-list for extension type_name
+	27, // [27:27] is the sub-list for extension extendee
+	0,  // [0:27] is the sub-list for field type_name
 }
 
 func init() { file_catalog_kubernetes_workload_pod_proto_init() }
@@ -1927,6 +1306,7 @@ func file_catalog_kubernetes_workload_pod_proto_init() {
 	if File_catalog_kubernetes_workload_pod_proto != nil {
 		return
 	}
+	file_catalog_kubernetes_core_v1_api_proto_init()
 	file_catalog_kubernetes_external_secret_store_ref_proto_init()
 	file_catalog_kubernetes_workload_container_proto_init()
 	file_catalog_kubernetes_workload_pod_proto_msgTypes[0].OneofWrappers = []any{}
@@ -1935,15 +1315,14 @@ func file_catalog_kubernetes_workload_pod_proto_init() {
 		(*WorkloadSecretDelivery_ExternalSecret)(nil),
 	}
 	file_catalog_kubernetes_workload_pod_proto_msgTypes[3].OneofWrappers = []any{}
-	file_catalog_kubernetes_workload_pod_proto_msgTypes[6].OneofWrappers = []any{}
-	file_catalog_kubernetes_workload_pod_proto_msgTypes[15].OneofWrappers = []any{}
+	file_catalog_kubernetes_workload_pod_proto_msgTypes[5].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_kubernetes_workload_pod_proto_rawDesc), len(file_catalog_kubernetes_workload_pod_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   25,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

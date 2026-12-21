@@ -3530,6 +3530,14 @@ message KubernetesCoreV1ApiWindowsSecurityContextOptions {
 //
 // Faithful to upstream core/v1 SeccompProfile.
 message KubernetesCoreV1ApiSeccompProfile {
+  // Kubernetes refuses a Localhost profile without its path, and a path on
+  // any other type, when it creates the pod.
+  option (buf.validate.message).cel = {
+    id: "seccomp_profile.localhost_profile"
+    message: "localhostProfile is required when type is Localhost, and must be unset for any other type"
+    expression: "this.type == 'Localhost' ? (has(this.localhost_profile) && this.localhost_profile != '') : !has(this.localhost_profile)"
+  };
+
   // type indicates which kind of seccomp profile will be applied. Valid options
   // are:
   //
@@ -4010,7 +4018,13 @@ message KubernetesCoreV1ApiNodeSelectorRequirement {
 message KubernetesCoreV1ApiPreferredSchedulingTerm {
   // `weight` associated with matching the corresponding nodeSelectorTerm, in
   // the range 1-100.
-  optional int32 weight = 1 [(buf.validate.field).required = true];
+  optional int32 weight = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).int32 = {
+      gte: 1
+      lte: 100
+    }
+  ];
 
   // A node selector term, associated with the corresponding weight.
   KubernetesCoreV1ApiNodeSelectorTerm preference = 2 [(buf.validate.field).required = true];
@@ -4106,7 +4120,13 @@ message KubernetesCoreV1ApiPodAffinityTerm {
 message KubernetesCoreV1ApiWeightedPodAffinityTerm {
   // weight associated with matching the corresponding podAffinityTerm, in the
   // range 1-100.
-  optional int32 weight = 1 [(buf.validate.field).required = true];
+  optional int32 weight = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).int32 = {
+      gte: 1
+      lte: 100
+    }
+  ];
 
   // Required. A pod affinity term, associated with the corresponding weight.
   KubernetesCoreV1ApiPodAffinityTerm pod_affinity_term = 2 [(buf.validate.field).required = true];
@@ -4198,7 +4218,10 @@ message KubernetesCoreV1ApiToleration {
 // Faithful to upstream core/v1 HostAlias.
 message KubernetesCoreV1ApiHostAlias {
   // `ip` address of the host file entry.
-  string ip = 1 [(buf.validate.field).string.min_len = 1];
+  string ip = 1 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.ip = true
+  ];
 
   // `hostnames` for the above IP address.
   repeated string hostnames = 2;
@@ -4266,7 +4289,10 @@ message KubernetesCoreV1ApiTopologySpreadConstraint {
   // scheduled onto any zone. When `whenUnsatisfiable=ScheduleAnyway`, it is
   // used to give higher precedence to topologies that satisfy it. It's a
   // required field. Default value is 1 and 0 is not allowed.
-  optional int32 max_skew = 1 [(buf.validate.field).required = true];
+  optional int32 max_skew = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).int32.gt = 0
+  ];
 
   // `topologyKey` is the key of node labels. Nodes that have a label with this
   // key and identical values are considered to be in the same topology. We

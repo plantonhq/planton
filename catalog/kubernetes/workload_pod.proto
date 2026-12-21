@@ -3,6 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes;
 
 import "buf/validate/validate.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/external_secret_store_ref.proto";
 import "catalog/kubernetes/workload_container.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
@@ -38,9 +39,26 @@ import "shared/options/options.proto";
 // =============================================================================
 
 /**
- * **WorkloadPod** is the shared pod-level configuration of a workload: which
- * identity pods run as, where they may schedule, how they are hardened, and how
- * they terminate.
+ * **WorkloadPod** is a workload's pod: Kubernetes' own PodSpec under its own
+ * keys, with Planton's envelope where Planton composes things.
+ *
+ * - The envelope: `service_account` and `image_pull_secrets` (references to
+ *   resources declared beside the workload), `image_registries` (a login the
+ *   module turns into a pull Secret), `secret_delivery` (how the containers'
+ *   secret variables reach the pod), `init_containers` (WorkloadContainer, so an
+ *   init container has the app container's envelope), and the pod template's
+ *   `labels` and `annotations`.
+ * - Everything else is the PodSpec field itself, typed with the exact core/v1
+ *   library: affinity, tolerations, topology spread, the security context, DNS,
+ *   host namespaces, priority, scheduling gates, resource claims, pod-level
+ *   resources, the OS, `volumes` (any volume source, beside the ones a mount
+ *   declares), and the rest. A pod written from the Kubernetes documentation
+ *   pastes in under the same keys.
+ *
+ * Not here, because the workload kind owns them: `containers` (the kind's
+ * `container.app` and `container.sidecars`), `restartPolicy` (Always for the
+ * long-running kinds; the Job kinds' own field), and `ephemeralContainers`
+ * (Kubernetes adds those to a running pod, never to a template).
  *
  * Example (YAML — a hardened, spread-out workload):
  * ```yaml
@@ -49,13 +67,15 @@ import "shared/options/options.proto";
  *     kind: KubernetesServiceAccount
  *     name: checkout-identity
  *     fieldPath: status.outputs.service_account_name
- * scheduling:
- *   nodeSelector:
- *     workload-tier: general
- *   topologySpreadConstraints:
- *     - maxSkew: 1
- *       topologyKey: topology.kubernetes.io/zone
- *       whenUnsatisfiable: ScheduleAnyway
+ * nodeSelector:
+ *   workload-tier: general
+ * topologySpreadConstraints:
+ *   - maxSkew: 1
+ *     topologyKey: topology.kubernetes.io/zone
+ *     whenUnsatisfiable: ScheduleAnyway
+ *     labelSelector:
+ *       matchLabels:
+ *         app: checkout
  * securityContext:
  *   runAsNonRoot: true
  *   fsGroup: 2000
@@ -77,14 +97,6 @@ message WorkloadPod {
   ];
 
   /**
-   * Whether pods receive a projected kube-apiserver token mount. Tri-state like the
-   * Kubernetes API: unset defers to the ServiceAccount/cluster default, false hardens
-   * pods that never call the Kubernetes API (a security-baseline recommendation for
-   * ordinary app workloads), true forces the mount.
-   */
-  optional bool automount_service_account_token = 2;
-
-  /**
    * Docker-registry Secrets, declared BESIDE this workload, that the kubelet pulls
    * its images with. Each entry is a literal Secret name or a reference: by default a
    * KubernetesSecret (its `docker_config_json` arm) resolved at `spec.name`; a
@@ -102,7 +114,7 @@ message WorkloadPod {
    *   Secret across workloads, or attach it once on the KubernetesServiceAccount the
    *   pods run as (then no entry is needed here).
    */
-  repeated dev.planton.shared.foreignkey.v1.StringValueOrRef image_pull_secrets = 3 [
+  repeated dev.planton.shared.foreignkey.v1.StringValueOrRef image_pull_secrets = 2 [
     (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesSecret,
     (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "spec.name",
     (dev.planton.shared.options.sensitive_exempt_reason) = "Names of Kubernetes Secret objects to attach, never the secret material itself"
@@ -133,104 +145,11 @@ message WorkloadPod {
    *     password: $secret/ghcr-pull-token
    * ```
    */
-  repeated WorkloadImageRegistry image_registries = 17 [(buf.validate.field).cel = {
+  repeated WorkloadImageRegistry image_registries = 3 [(buf.validate.field).cel = {
     id: "pod.image_registries.server.unique"
     message: "Two imageRegistries entries name the same registry server — a workload holds one login per registry; merge them into one entry"
     expression: "this.map(r, r.server).unique()"
   }];
-
-  /**
-   * Init containers, run to completion in order before app containers start.
-   * Standard uses: schema migrations, config templating, waiting on dependencies.
-   * A failing init container blocks the pod per its restart policy.
-   */
-  repeated WorkloadContainer init_containers = 4;
-
-  /**
-   * Extra labels stamped on the POD TEMPLATE (and therefore every pod), merged with
-   * the workload's own selector and governance labels. This is where cross-cutting
-   * markers pods must carry go — e.g. `azure.workload.identity/use: "true"` for AKS
-   * workload identity, or mesh sidecar-injection toggles. Keys here must not collide
-   * with the selector labels the module derives.
-   */
-  map<string, string> labels = 5;
-
-  /**
-   * Extra annotations stamped on the pod template — e.g. prometheus.io scrape hints
-   * or mesh proxy tuning. Changing pod-template annotations rolls pods, which is
-   * also the idiomatic config-reload lever.
-   */
-  map<string, string> annotations = 6;
-
-  /**
-   * Where pods may schedule: node selection, taint tolerations, affinity rules, and
-   * zone/host spreading. Omit to let the scheduler place pods anywhere.
-   */
-  WorkloadScheduling scheduling = 7;
-
-  /**
-   * Pod-level security context: the user/group identity and filesystem ownership
-   * every container inherits unless it overrides them in its own security context.
-   */
-  WorkloadPodSecurityContext security_context = 8;
-
-  /**
-   * Seconds the kubelet waits between SIGTERM and SIGKILL at pod termination.
-   * Kubernetes defaults to 30 when unset. Size it to cover pre_stop hooks plus the
-   * app's own drain time — the grace clock starts before the hook runs.
-   */
-  optional int64 termination_grace_period_seconds = 9 [(buf.validate.field).int64.gte = 0];
-
-  /**
-   * Pod DNS resolution policy. "ClusterFirst" (the Kubernetes default) resolves
-   * cluster services first; "Default" inherits the node's resolver;
-   * "ClusterFirstWithHostNet" is what host-network pods need to keep resolving
-   * cluster services; "None" hands control entirely to `dns_config`.
-   */
-  string dns_policy = 10 [(buf.validate.field).cel = {
-    id: "pod.dns_policy"
-    message: "DNS policy must be one of \"ClusterFirst\", \"ClusterFirstWithHostNet\", \"Default\", or \"None\""
-    expression: "this == '' || this in ['ClusterFirst', 'ClusterFirstWithHostNet', 'Default', 'None']"
-  }];
-
-  /**
-   * Custom DNS parameters merged into (or, with dns_policy "None", replacing) the
-   * generated resolv.conf.
-   */
-  WorkloadPodDnsConfig dns_config = 11;
-
-  /**
-   * Static host-file entries injected into every container's /etc/hosts — the
-   * escape hatch for names that no reachable DNS serves.
-   */
-  repeated WorkloadHostAlias host_aliases = 12;
-
-  /**
-   * Run pods in the node's network namespace. A DaemonSet agent pattern (node
-   * monitoring, CNI components). Host-network pods share the node's port space —
-   * combine with `dns_policy: ClusterFirstWithHostNet` if they resolve cluster
-   * services.
-   */
-  bool host_network = 13;
-
-  /**
-   * Share the node's PID namespace (process-visibility agents). Requires elevated
-   * trust in the workload.
-   */
-  bool host_pid = 14;
-
-  /**
-   * PriorityClass name controlling scheduling and eviction precedence. References a
-   * cluster-scoped PriorityClass (e.g. "system-cluster-critical" or one created by a
-   * KubernetesPriorityClass resource).
-   */
-  string priority_class_name = 15;
-
-  /**
-   * RuntimeClass selecting an alternate container runtime configuration (e.g. gVisor
-   * or Kata sandboxing) installed by the cluster administrator.
-   */
-  string runtime_class_name = 16;
 
   /**
    * How the containers' `env.secrets` reach the pod. Unset is a Kubernetes Secret:
@@ -253,7 +172,331 @@ message WorkloadPod {
    *         name: team-vault
    * ```
    */
-  WorkloadSecretDelivery secret_delivery = 18;
+  WorkloadSecretDelivery secret_delivery = 4;
+
+  /**
+   * Init containers, run to completion in order before app containers start.
+   * Standard uses: schema migrations, config templating, waiting on dependencies.
+   * A failing init container blocks the pod per its restart policy.
+   */
+  repeated WorkloadContainer init_containers = 5;
+
+  /**
+   * Extra labels stamped on the POD TEMPLATE (and therefore every pod), merged with
+   * the workload's own selector and governance labels. This is where cross-cutting
+   * markers pods must carry go — e.g. `azure.workload.identity/use: "true"` for AKS
+   * workload identity, or mesh sidecar-injection toggles. Keys here must not collide
+   * with the selector labels the module derives.
+   */
+  map<string, string> labels = 6;
+
+  /**
+   * Extra annotations stamped on the pod template — e.g. prometheus.io scrape hints
+   * or mesh proxy tuning. Changing pod-template annotations rolls pods, which is
+   * also the idiomatic config-reload lever.
+   */
+  map<string, string> annotations = 7;
+
+  // List of volumes that can be mounted by containers belonging to the pod.
+  // More info: https://kubernetes.io/docs/concepts/storage/volumes
+  repeated KubernetesCoreV1ApiVolume volumes = 8;
+
+  // Optional duration in seconds the pod needs to terminate gracefully. May be
+  // decreased in delete request. Value must be non-negative integer. The value
+  // zero indicates stop immediately via the kill signal (no opportunity to shut
+  // down). If this value is nil, the default grace period will be used instead.
+  // The grace period is the duration in seconds after the processes running in
+  // the pod are sent a termination signal and the time when the processes are
+  // forcibly halted with a kill signal. Set this value longer than the expected
+  // cleanup time for your process. Defaults to 30 seconds.
+  optional int64 termination_grace_period_seconds = 9;
+
+  // Optional duration in seconds the pod may be active on the node relative to
+  // StartTime before the system will actively try to mark it failed and kill
+  // associated containers. Value must be a positive integer.
+  optional int64 active_deadline_seconds = 10;
+
+  // Set DNS policy for the pod. Defaults to "ClusterFirst". Valid values are
+  // 'ClusterFirstWithHostNet', 'ClusterFirst', 'Default' or 'None'. DNS
+  // parameters given in DNSConfig will be merged with the policy selected with
+  // DNSPolicy. To have DNS options set along with hostNetwork, you have to
+  // specify DNS policy explicitly to 'ClusterFirstWithHostNet'.
+  optional string dns_policy = 11 [(buf.validate.field).string = {
+    in: [
+      "ClusterFirstWithHostNet",
+      "ClusterFirst",
+      "Default",
+      "None"
+    ]
+  }];
+
+  // `nodeSelector` is a selector which must be true for the pod to fit on a
+  // node. Selector which must match a node's labels for the pod to be scheduled
+  // on that node. More info:
+  // https://kubernetes.io/docs/concepts/configuration/assign-pod-node/
+  map<string, string> node_selector = 12;
+
+  // `automountServiceAccountToken` indicates whether a service account token
+  // should be automatically mounted.
+  optional bool automount_service_account_token = 13;
+
+  // `nodeName` indicates in which node this pod is scheduled. If empty, this
+  // pod is a candidate for scheduling by the scheduler defined in
+  // schedulerName. Once this field is set, the kubelet for this node becomes
+  // responsible for the lifecycle of this pod. This field should not be used to
+  // express a desire for the pod to be scheduled on a specific node.
+  // https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#nodename
+  string node_name = 14;
+
+  // Host networking requested for this pod. Use the host's network namespace.
+  // When using HostNetwork you should specify ports so the scheduler is aware.
+  // When `hostNetwork` is true, specified `hostPort` fields in port definitions
+  // must match `containerPort`, and unspecified `hostPort` fields in port
+  // definitions are defaulted to match `containerPort`. Default to false.
+  bool host_network = 15;
+
+  // Use the host's pid namespace. Optional: Default to false.
+  bool host_pid = 16 [json_name = "hostPID"];
+
+  // Use the host's ipc namespace. Optional: Default to false.
+  bool host_ipc = 17 [json_name = "hostIPC"];
+
+  // Share a single process namespace between all of the containers in a pod.
+  // When this is set containers will be able to view and signal processes from
+  // other containers in the same pod, and the first process in each container
+  // will not be assigned PID 1. HostPID and ShareProcessNamespace cannot both
+  // be set. Optional: Default to false.
+  optional bool share_process_namespace = 18;
+
+  // `securityContext` holds pod-level security attributes and common container
+  // settings. Optional: Defaults to empty.  See type description for default
+  // values of each field.
+  KubernetesCoreV1ApiPodSecurityContext security_context = 19;
+
+  // Specifies the hostname of the Pod If not specified, the pod's hostname will
+  // be set to a system-defined value.
+  string hostname = 20;
+
+  // If specified, the fully qualified Pod hostname will be
+  // "<hostname>.<subdomain>.<pod namespace>.svc.<cluster domain>". If not
+  // specified, the pod will not have a domainname at all.
+  string subdomain = 21;
+
+  // If specified, the pod's scheduling constraints.
+  KubernetesCoreV1ApiAffinity affinity = 22;
+
+  // If specified, the pod will be dispatched by specified scheduler. If not
+  // specified, the pod will be dispatched by default scheduler.
+  string scheduler_name = 23;
+
+  // If specified, the pod's tolerations.
+  repeated KubernetesCoreV1ApiToleration tolerations = 24;
+
+  // `hostAliases` is an optional list of hosts and IPs that will be injected
+  // into the pod's hosts file if specified.
+  repeated KubernetesCoreV1ApiHostAlias host_aliases = 25;
+
+  // If specified, indicates the pod's priority. "system-node-critical" and
+  // "system-cluster-critical" are two special keywords which indicate the
+  // highest priorities with the former being the highest priority. Any other
+  // name must be defined by creating a PriorityClass object with that name. If
+  // not specified, the pod priority will be default or zero if there is no
+  // default.
+  //
+  // Defaults to a KubernetesPriorityClass reference (its priority_class_name
+  // output); pass the literal name with `value:` for one Planton does not
+  // manage.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef priority_class_name = 26 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesPriorityClass,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.priority_class_name"
+  ];
+
+  // The priority value. Various system components use this field to find the
+  // priority of the pod. When Priority Admission Controller is enabled, it
+  // prevents users from setting this field. The admission controller populates
+  // this field from PriorityClassName. The higher the value, the higher the
+  // priority.
+  optional int32 priority = 27;
+
+  // Specifies the DNS parameters of a pod. Parameters specified here will be
+  // merged to the generated DNS configuration based on DNSPolicy.
+  KubernetesCoreV1ApiPodDNSConfig dns_config = 28;
+
+  // If specified, all readiness gates will be evaluated for pod readiness. A
+  // pod is ready when all its containers are ready AND all conditions specified
+  // in the readiness gates have status equal to "True" More info:
+  // https://git.k8s.io/enhancements/keps/sig-network/580-pod-readiness-gates
+  repeated KubernetesCoreV1ApiPodReadinessGate readiness_gates = 29;
+
+  // `runtimeClassName` refers to a RuntimeClass object in the node.k8s.io
+  // group, which should be used to run this pod.  If no RuntimeClass resource
+  // matches the named class, the pod will not be run. If unset or empty, the
+  // "legacy" RuntimeClass will be used, which is an implicit class with an
+  // empty definition that uses the default runtime handler. More info:
+  // https://git.k8s.io/enhancements/keps/sig-node/585-runtime-class
+  optional string runtime_class_name = 30;
+
+  // `enableServiceLinks` indicates whether information about services should be
+  // injected into pod's environment variables, matching the syntax of Docker
+  // links. Optional: Defaults to true.
+  optional bool enable_service_links = 31;
+
+  // `preemptionPolicy` is the Policy for preempting pods with lower priority.
+  // One of Never, PreemptLowerPriority. When Priority Admission Controller is
+  // enabled, it prevents users from setting this field. The admission
+  // controller populates this field from PriorityClassName. Defaults to
+  // PreemptLowerPriority if unset.
+  optional string preemption_policy = 32 [(buf.validate.field).string = {
+    in: [
+      "PreemptLowerPriority",
+      "Never"
+    ]
+  }];
+
+  // `overhead` represents the resource overhead associated with running a pod
+  // for a given RuntimeClass. This field will be autopopulated at admission
+  // time by the RuntimeClass admission controller. If the RuntimeClass
+  // admission controller is enabled, overhead must not be set in Pod create
+  // requests. The RuntimeClass admission controller will reject Pod create
+  // requests which have the overhead already set. If RuntimeClass is configured
+  // and selected in the PodSpec, Overhead will be set to the value defined in
+  // the corresponding RuntimeClass, otherwise it will remain unset and treated
+  // as zero. More info:
+  // https://git.k8s.io/enhancements/keps/sig-node/688-pod-overhead/README.md
+  map<string, string> overhead = 33 [(buf.validate.field).map.values.string.pattern = "^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$"];
+
+  // `topologySpreadConstraints` describes how a group of pods ought to spread
+  // across topology domains. Scheduler will schedule pods in a way which abides
+  // by the constraints. All topologySpreadConstraints are ANDed.
+  repeated KubernetesCoreV1ApiTopologySpreadConstraint topology_spread_constraints = 34;
+
+  // If true the pod's hostname will be configured as the pod's FQDN, rather
+  // than the leaf name (the default). In Linux containers, this means setting
+  // the FQDN in the hostname field of the kernel (the nodename field of struct
+  // utsname). In Windows containers, this means setting the registry value of
+  // hostname for the registry key
+  // HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters
+  // to FQDN. If a pod does not have FQDN, this has no effect. Default to false.
+  optional bool set_hostname_as_fqdn = 35 [json_name = "setHostnameAsFQDN"];
+
+  // Specifies the OS of the containers in the pod. Some pod and container
+  // fields are restricted if this is set.
+  //
+  // If the OS field is set to linux, the following fields must be unset:
+  // -securityContext.windowsOptions.
+  //
+  // If the OS field is set to windows, following fields must be unset: -
+  // spec.hostPID - spec.hostIPC - spec.hostUsers - spec.resources -
+  // spec.securityContext.appArmorProfile - spec.securityContext.seLinuxOptions
+  // - spec.securityContext.seccompProfile - spec.securityContext.fsGroup -
+  // spec.securityContext.fsGroupChangePolicy - spec.securityContext.sysctls -
+  // spec.shareProcessNamespace - spec.securityContext.runAsUser -
+  // spec.securityContext.runAsGroup - spec.securityContext.supplementalGroups -
+  // spec.securityContext.supplementalGroupsPolicy -
+  // spec.containers[*].securityContext.appArmorProfile -
+  // spec.containers[*].securityContext.seLinuxOptions -
+  // spec.containers[*].securityContext.seccompProfile -
+  // spec.containers[*].securityContext.capabilities -
+  // spec.containers[*].securityContext.readOnlyRootFilesystem -
+  // spec.containers[*].securityContext.privileged -
+  // spec.containers[*].securityContext.allowPrivilegeEscalation -
+  // spec.containers[*].securityContext.procMount -
+  // spec.containers[*].securityContext.runAsUser -
+  // spec.containers[*].securityContext.runAsGroup.
+  KubernetesCoreV1ApiPodOS os = 36;
+
+  // Use the host's user namespace. Optional: Default to true. If set to true or
+  // not present, the pod will be run in the host user namespace, useful for
+  // when the pod needs a feature only available to the host user namespace,
+  // such as loading a kernel module with CAP_SYS_MODULE. When set to false, a
+  // new userns is created for the pod. Setting false is useful for mitigating
+  // container breakout vulnerabilities even allowing users to run their
+  // containers as root without actually having root privileges on the host.
+  optional bool host_users = 37;
+
+  // `schedulingGates` is an opaque list of values that if specified will block
+  // scheduling the pod. If schedulingGates is not empty, the pod will stay in
+  // the SchedulingGated state and the scheduler will not attempt to schedule
+  // the pod.
+  //
+  // SchedulingGates can only be set at pod creation time, and be removed only
+  // afterwards.
+  repeated KubernetesCoreV1ApiPodSchedulingGate scheduling_gates = 38;
+
+  // `resourceClaims` defines which ResourceClaims must be allocated and
+  // reserved before the Pod is allowed to start. The resources will be made
+  // available to those containers which consume them by name.
+  //
+  // This is a stable field but requires that the DynamicResourceAllocation
+  // feature gate is enabled.
+  //
+  // This field is immutable.
+  repeated KubernetesCoreV1ApiPodResourceClaim resource_claims = 39;
+
+  // `resources` is the total amount of CPU and Memory resources required by all
+  // containers in the pod. It supports specifying Requests and Limits for
+  // "cpu", "memory" and "hugepages-" resource names only. ResourceClaims are
+  // not supported.
+  //
+  // This field enables fine-grained control over resource allocation for the
+  // entire pod, allowing resource sharing among containers in a pod.
+  //
+  // This is an alpha field and requires enabling the PodLevelResources feature
+  // gate.
+  KubernetesCoreV1ApiResourceRequirements resources = 40;
+
+  // `hostnameOverride` specifies an explicit override for the pod's hostname as
+  // perceived by the pod. This field only specifies the pod's hostname and does
+  // not affect its DNS records. When this field is set to a non-empty string: -
+  // It takes precedence over the values set in `hostname` and `subdomain`. -
+  // The Pod's hostname will be set to this value. - `setHostnameAsFQDN` must be
+  // nil or set to false. - `hostNetwork` must be set to false.
+  //
+  // This field must be a valid DNS subdomain as defined in RFC 1123 and contain
+  // at most 64 characters.
+  //
+  // Requires the HostnameOverride feature gate on the cluster; a cluster
+  // without it drops this field from the pod.
+  optional string hostname_override = 41;
+
+  // `schedulingGroup` provides a reference to the immediate scheduling runtime
+  // grouping object that this Pod belongs to. This field is used by the
+  // scheduler to identify the group and apply the correct group scheduling
+  // policies. The association with a group also impacts other lifecycle aspects
+  // of a Pod that are relevant in a wider context of scheduling like
+  // preemption, resource attachment, etc. If not specified, the Pod is treated
+  // as a single unit in all of these aspects. The group object referenced by
+  // this field may not exist at the time the Pod is created. This field is
+  // immutable, but a group object with the same name may be recreated with
+  // different policies. Doing this during pod scheduling may result in the
+  // placement not conforming to the expected policies.
+  //
+  // Requires the GenericWorkload feature gate on the cluster; a cluster without
+  // it drops this field from the pod.
+  KubernetesCoreV1ApiPodSchedulingGroup scheduling_group = 42;
+
+  // evictionResponders reference responders that react to Evictions based on
+  // EvictionRequests. Responders should observe and communicate through the
+  // Eviction Resource API to help with the graceful termination of a pod. The
+  // responders are selected sequentially, according to their specified
+  // priority.
+  //
+  // Responders should periodically report on an eviction progress by updating
+  // the .status.responders[].heartbeatTime field of the Eviction object. If
+  // this field is not updated within the heartbeat deadline defined by the
+  // Eviction API (currently 20 minutes), the eviction is passed over to the
+  // next responder with a lower priority. If there is no other responder, the
+  // last default imperative-eviction.k8s.io/evictor responder with a priority
+  // of 100 will evict the pod using the imperative Eviction API
+  // (pods/<name>/eviction subresource).
+  //
+  // The maximum length of the responders list is 10. Responders are not
+  // supported when the pod is part of a PodGroup (.spec.schedulingGroup is
+  // set). This field can only be set on creation and is immutable afterwards.
+  //
+  // Requires the EvictionRequestAPI feature gate on the cluster; a cluster
+  // without it drops this field from the pod.
+  repeated KubernetesCoreV1ApiEvictionResponder eviction_responders = 43;
 }
 
 /**
@@ -338,59 +581,6 @@ message WorkloadImageRegistry {
 }
 
 /**
- * **WorkloadScheduling** groups every control over WHERE pods run. The four
- * mechanisms compose: nodeSelector/affinity choose candidate nodes, tolerations
- * unlock tainted ones, and topology spread constraints distribute replicas across
- * the chosen set.
- */
-message WorkloadScheduling {
-  /**
-   * Simple hard node filter: every listed label must match the node. The right tool
-   * for "run on the GPU pool" — reach for node_affinity only when you need operators
-   * (In/NotIn/Exists) or soft preferences.
-   */
-  map<string, string> node_selector = 1;
-
-  /**
-   * Taint tolerations. A toleration does not attract pods to tainted nodes — it only
-   * permits scheduling there; pair with node_selector or affinity to target them.
-   */
-  repeated WorkloadToleration tolerations = 2;
-
-  /**
-   * Expressive node selection: hard requirements and weighted soft preferences over
-   * node labels.
-   */
-  WorkloadNodeAffinity node_affinity = 3;
-
-  /**
-   * Attract pods toward nodes/zones already running matching pods (co-location with
-   * a cache, for example).
-   */
-  WorkloadPodAffinity pod_affinity = 4;
-
-  /**
-   * Repel pods from nodes/zones already running matching pods — the classic
-   * high-availability pattern is anti-affinity on the workload's own labels across
-   * `kubernetes.io/hostname`.
-   */
-  WorkloadPodAffinity pod_anti_affinity = 5;
-
-  /**
-   * Even distribution of replicas across topology domains (zones, hosts). Preferred
-   * over hostname anti-affinity for large replica counts because skew is bounded
-   * rather than binary.
-   */
-  repeated WorkloadTopologySpreadConstraint topology_spread_constraints = 6;
-
-  /**
-   * Hand pods to a non-default scheduler installed in the cluster. Leave empty for
-   * the standard scheduler.
-   */
-  string scheduler_name = 7;
-}
-
-/**
  * **WorkloadToleration** permits scheduling onto nodes carrying a matching taint.
  */
 message WorkloadToleration {
@@ -427,252 +617,4 @@ message WorkloadToleration {
    * after the taint appears. Unset means tolerate forever.
    */
   optional int64 toleration_seconds = 5;
-}
-
-/**
- * **WorkloadNodeAffinity** selects nodes by label expressions: hard requirements
- * (`required` — pod stays Pending until satisfiable) and soft preferences
- * (`preferred` — scheduler maximizes total weight).
- */
-message WorkloadNodeAffinity {
-  /**
-   * Hard requirement. The outer list ORs its terms; expressions within one term AND.
-   */
-  repeated WorkloadNodeSelectorTerm required = 1;
-
-  // Weighted soft preferences.
-  repeated WorkloadPreferredNodeSelectorTerm preferred = 2;
-}
-
-/**
- * **WorkloadNodeSelectorTerm** is one AND-group of node label expressions.
- */
-message WorkloadNodeSelectorTerm {
-  repeated WorkloadNodeSelectorRequirement match_expressions = 1 [(buf.validate.field).repeated.min_items = 1];
-}
-
-/**
- * **WorkloadPreferredNodeSelectorTerm** weights a node selector term for soft
- * preference scheduling.
- */
-message WorkloadPreferredNodeSelectorTerm {
-  // Preference weight, 1–100. Higher weights dominate placement scoring.
-  int32 weight = 1 [(buf.validate.field).int32 = {
-    gte: 1
-    lte: 100
-  }];
-
-  WorkloadNodeSelectorTerm term = 2 [(buf.validate.field).required = true];
-}
-
-/**
- * **WorkloadNodeSelectorRequirement** is a single expression over a node label.
- */
-message WorkloadNodeSelectorRequirement {
-  // Node label key, e.g. "topology.kubernetes.io/zone".
-  string key = 1 [(buf.validate.field).required = true];
-
-  /**
-   * Operator: "In"/"NotIn" (value set), "Exists"/"DoesNotExist" (key presence), or
-   * "Gt"/"Lt" (single integer value, as strings — the Kubernetes API convention).
-   */
-  string operator = 2 [
-    (buf.validate.field).required = true,
-    (buf.validate.field).cel = {
-      id: "node_selector.operator"
-      message: "Operator must be one of \"In\", \"NotIn\", \"Exists\", \"DoesNotExist\", \"Gt\", or \"Lt\""
-      expression: "this in ['In', 'NotIn', 'Exists', 'DoesNotExist', 'Gt', 'Lt']"
-    }
-  ];
-
-  /**
-   * Values for the operator: required non-empty for In/NotIn, exactly one integer
-   * string for Gt/Lt, and must be empty for Exists/DoesNotExist.
-   */
-  repeated string values = 3;
-
-  option (buf.validate.message).cel = {
-    id: "node_selector.values.consistency"
-    message: "In/NotIn require at least one value, Gt/Lt exactly one, Exists/DoesNotExist none"
-    expression: "(this.operator in ['In', 'NotIn'] && size(this.values) > 0) || (this.operator in ['Gt', 'Lt'] && size(this.values) == 1) || (this.operator in ['Exists', 'DoesNotExist'] && size(this.values) == 0)"
-  };
-}
-
-/**
- * **WorkloadPodAffinity** co-locates (affinity) or separates (anti-affinity) pods
- * relative to other pods, matched by label, within a topology domain.
- */
-message WorkloadPodAffinity {
-  // Hard rules — unschedulable until satisfied. Use sparingly; they can deadlock rollouts.
-  repeated WorkloadPodAffinityTerm required = 1;
-
-  // Weighted soft rules — the scheduler's tiebreakers.
-  repeated WorkloadWeightedPodAffinityTerm preferred = 2;
-}
-
-/**
- * **WorkloadPodAffinityTerm** matches target pods by label within a topology domain.
- */
-message WorkloadPodAffinityTerm {
-  /**
-   * Labels of the pods to match against — for self-anti-affinity, the workload's own
-   * selector labels (exported as the `selector_labels` output).
-   */
-  map<string, string> match_labels = 1 [(buf.validate.field).map.min_pairs = 1];
-
-  /**
-   * Node label defining the domain: "kubernetes.io/hostname" separates by node,
-   * "topology.kubernetes.io/zone" by zone.
-   */
-  string topology_key = 2 [(buf.validate.field).required = true];
-
-  /**
-   * Namespaces whose pods are considered. Empty means the workload's own namespace.
-   */
-  repeated string namespaces = 3;
-}
-
-/**
- * **WorkloadWeightedPodAffinityTerm** weights a pod affinity term for soft scheduling.
- */
-message WorkloadWeightedPodAffinityTerm {
-  // Preference weight, 1–100.
-  int32 weight = 1 [(buf.validate.field).int32 = {
-    gte: 1
-    lte: 100
-  }];
-
-  WorkloadPodAffinityTerm term = 2 [(buf.validate.field).required = true];
-}
-
-/**
- * **WorkloadTopologySpreadConstraint** bounds how unevenly replicas may distribute
- * across a topology domain.
- */
-message WorkloadTopologySpreadConstraint {
-  /**
-   * Maximum allowed difference in matching-pod counts between any two domains.
-   * 1 is the strictest even spread.
-   */
-  int32 max_skew = 1 [(buf.validate.field).int32.gte = 1];
-
-  /**
-   * Node label defining the domains to spread across (e.g.
-   * "topology.kubernetes.io/zone").
-   */
-  string topology_key = 2 [(buf.validate.field).required = true];
-
-  /**
-   * What happens when the constraint cannot be met: "DoNotSchedule" (hard — pod
-   * stays Pending) or "ScheduleAnyway" (soft — scheduler minimizes skew).
-   */
-  string when_unsatisfiable = 3 [
-    (buf.validate.field).required = true,
-    (buf.validate.field).cel = {
-      id: "topology_spread.when_unsatisfiable"
-      message: "whenUnsatisfiable must be either \"DoNotSchedule\" or \"ScheduleAnyway\""
-      expression: "this in ['DoNotSchedule', 'ScheduleAnyway']"
-    }
-  ];
-
-  /**
-   * Labels selecting the pods counted per domain. Omit to have the module default to
-   * the workload's own selector labels — self-spreading, the overwhelmingly common
-   * intent.
-   */
-  map<string, string> match_labels = 4;
-}
-
-/**
- * **WorkloadPodSecurityContext** is the pod-level security baseline every container
- * inherits (containers override per-field via their own security context). Holds the
- * pod-scoped knobs that have no container-level equivalent: fsGroup, supplemental
- * groups, and sysctls.
- */
-message WorkloadPodSecurityContext {
-  // UID all container processes run as unless overridden per container.
-  optional int64 run_as_user = 1;
-
-  // Primary GID all container processes run as unless overridden per container.
-  optional int64 run_as_group = 2;
-
-  // Refuse to start any container whose effective user is root.
-  optional bool run_as_non_root = 3;
-
-  /**
-   * GID that owns mounted volumes and is added to every container's supplemental
-   * groups — the standard fix for "permission denied" on persistent volumes written
-   * by non-root apps.
-   */
-  optional int64 fs_group = 4;
-
-  /**
-   * When volume ownership is re-chowned to fs_group: "Always" (default) or
-   * "OnRootMismatch" (skip the recursive chown when the root already matches —
-   * dramatically faster pod starts on large volumes).
-   */
-  string fs_group_change_policy = 5 [(buf.validate.field).cel = {
-    id: "pod_security.fs_group_change_policy"
-    message: "fsGroupChangePolicy must be either \"Always\" or \"OnRootMismatch\""
-    expression: "this == '' || this in ['Always', 'OnRootMismatch']"
-  }];
-
-  // Additional group IDs applied to all container processes.
-  repeated int64 supplemental_groups = 6;
-
-  /**
-   * Kernel parameters set for the pod. Only safe sysctls (or those the cluster
-   * administrator has allow-listed on the kubelet) are admitted.
-   */
-  repeated WorkloadSysctl sysctls = 7;
-
-  // Pod-wide seccomp profile; containers may override with their own.
-  WorkloadSeccompProfile seccomp_profile = 8;
-}
-
-/**
- * **WorkloadSysctl** is one kernel parameter to set in the pod's namespaces.
- */
-message WorkloadSysctl {
-  // Sysctl name, e.g. "net.core.somaxconn".
-  string name = 1 [(buf.validate.field).required = true];
-
-  // Sysctl value, e.g. "1024".
-  string value = 2 [(buf.validate.field).required = true];
-}
-
-/**
- * **WorkloadPodDnsConfig** injects custom DNS resolution parameters into the pod.
- */
-message WorkloadPodDnsConfig {
-  // Nameserver IPs (max 3 total after merging with the policy's servers).
-  repeated string nameservers = 1 [(buf.validate.field).repeated.max_items = 3];
-
-  // Search domains for hostname lookup.
-  repeated string searches = 2;
-
-  // resolv.conf options, e.g. name "ndots" value "2". Value may be empty for flags.
-  repeated WorkloadPodDnsConfigOption options = 3;
-}
-
-/**
- * **WorkloadPodDnsConfigOption** is one resolv.conf option.
- */
-message WorkloadPodDnsConfigOption {
-  string name = 1 [(buf.validate.field).required = true];
-  string value = 2;
-}
-
-/**
- * **WorkloadHostAlias** adds one /etc/hosts entry to every container in the pod.
- */
-message WorkloadHostAlias {
-  // The IP the hostnames resolve to.
-  string ip = 1 [
-    (buf.validate.field).required = true,
-    (buf.validate.field).string.ip = true
-  ];
-
-  // Hostnames mapped to the IP.
-  repeated string hostnames = 2 [(buf.validate.field).repeated.min_items = 1];
 }

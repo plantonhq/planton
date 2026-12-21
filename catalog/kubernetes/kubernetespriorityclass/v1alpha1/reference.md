@@ -149,6 +149,10 @@ Fields on other kinds that can point at this resource:
 | KubernetesAgentSandbox | `spec.podTemplate.spec.priorityClassName` | `status.outputs.priority_class_name` |
 | KubernetesAgentSandboxTemplate | `spec.podTemplate.spec.priorityClassName` | `status.outputs.priority_class_name` |
 | KubernetesAgentSubstrateWorkerPool | `spec.template.priorityClassName` | `status.outputs.priority_class_name` |
+| KubernetesCronJob | `spec.jobTemplate.pod.priorityClassName` | `status.outputs.priority_class_name` |
+| KubernetesDaemonSet | `spec.pod.priorityClassName` | `status.outputs.priority_class_name` |
+| KubernetesDeployment | `spec.pod.priorityClassName` | `status.outputs.priority_class_name` |
+| KubernetesJob | `spec.pod.priorityClassName` | `status.outputs.priority_class_name` |
 | KubernetesMongodb | `spec.replsets[].priorityClassName` | `status.outputs.priority_class_name` |
 | KubernetesMongodb | `spec.replsets[].arbiter.priorityClassName` | `status.outputs.priority_class_name` |
 | KubernetesMongodb | `spec.replsets[].nonvoting.priorityClassName` | `status.outputs.priority_class_name` |
@@ -158,6 +162,7 @@ Fields on other kinds that can point at this resource:
 | KubernetesMongodb | `spec.sharding.configsvrReplSet.nonvoting.priorityClassName` | `status.outputs.priority_class_name` |
 | KubernetesMongodb | `spec.sharding.configsvrReplSet.hidden.priorityClassName` | `status.outputs.priority_class_name` |
 | KubernetesMongodb | `spec.sharding.mongos.priorityClassName` | `status.outputs.priority_class_name` |
+| KubernetesStatefulSet | `spec.pod.priorityClassName` | `status.outputs.priority_class_name` |
 
 ## See Also
 

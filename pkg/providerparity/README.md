@@ -432,6 +432,20 @@ Kubernetes publishes (`shared_types.go`, `openapi_definitions.go`).
   copy of a Kubernetes type at its own Kubernetes version, and exact
   matching against that copy is the measurement; a `crd:` source is never
   delegated.
+- **Two spec subtrees onto one upstream value.** A workload's app container
+  and its sidecars are both Kubernetes' one `containers` list, and a volume
+  mount's source is one of the pod's `volumes`, which `pod.volumes`
+  delegates whole. Both are written as ordinary mappings, and the delegation
+  honors them. Fan-in: when several fields holding the same message map onto
+  one position (`spec.container.app` and `spec.container.sidecars` ->
+  `template.spec.containers`), the position's settings are delegated once
+  and every such field is taken. Reach-in: a mapping whose arg lies inside a
+  delegated position (`spec.container.app.volume_mounts.secret.name` ->
+  `template.spec.volumes.secret.secretName`) derives, from the delegated
+  settings, the spec leaves that reach them, and those leaves are covered;
+  the settings stay the type's. A reach-in that derives no spec leaf (a key
+  the type does not have) is a finding, as is a mapping naming a delegated
+  position with a field that does not hold its type.
 - **Once, and only when used.** Each type some measured kind delegates to is
   accounted once, keyed `type:<Message>`. Inside a type, a field holding
   another shared type is delegated too when upstream's field refers to that

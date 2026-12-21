@@ -94,7 +94,7 @@ spec:
       field_path: web.replicas
       evidence:
         type: spec_default
-        reference: Defaults to 1; the web server is stateless, so replicas scale freely, and the worker scales the same way (worker.replicas). web.scheduling and worker.scheduling carry topology spread constraints and pod anti-affinity for spreading replicas across zones.
+        reference: Defaults to 1; the web server is stateless, so replicas scale freely, and the worker scales the same way (worker.replicas). web.scheduling and worker.scheduling carry topology spread constraints and affinity (pod anti-affinity) for spreading replicas across zones.
       notes: Pair two or more replicas with web.pdb and worker.pdb so voluntary disruptions keep one serving. Zone survival of the data rides the composed stores' own replication.
     - control_id: deletion-protection
       status: not_applicable

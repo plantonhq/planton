@@ -18,13 +18,13 @@ Deliberately absent: Services, ingress, HPAs, and PDBs — none of them apply to
 
 - **Identity is composed.** `pod.serviceAccount` references a **KubernetesServiceAccount** resource (or names an existing ServiceAccount literally). API permissions come from **KubernetesRbac** grants targeting that identity — many node agents (kube-state-style collectors, CNI components) need cluster-scoped reads, and those grants are visible resources in the graph, not side effects of the workload.
 - **Configuration is composed.** ConfigMaps are first-class **KubernetesConfigMap** resources that containers mount or import by name.
-- **Node access composes from shared building blocks.** `pod.hostNetwork` / `pod.hostPid` for host namespaces, per-container port `hostPort` for node-IP exposure, HostPath volume mounts for the node filesystem, and the container `securityContext` for capabilities — each an explicit, reviewable line in the spec.
+- **Node access composes from shared building blocks.** `pod.hostNetwork` / `pod.hostPID` for host namespaces, per-container port `hostPort` for node-IP exposure, HostPath volume mounts for the node filesystem, and the container `securityContext` for capabilities — each an explicit, reviewable line in the spec.
 
 ## Spec Highlights
 
 - **`container.app`** — the main agent container, using the shared workload container model: image (repo + tag), env, probes, volume mounts (HostPath sources for node logs and runtime sockets are the classic DaemonSet pattern), lifecycle hooks, and a container security context. Node-local endpoints are exposed through each port's `hostPort` — DaemonSets have no Service. `container.sidecars` are full containers with the same surface.
-- **`pod.scheduling`** — controls WHICH nodes run the agent: `nodeSelector` and `nodeAffinity` narrow the node set, `tolerations` unlock tainted nodes (control-plane nodes carry a `NoSchedule` taint — agents that should cover them need an explicit toleration).
-- **`pod.hostNetwork` / `pod.hostPid`** — host namespaces for agents that observe the node itself; host-network agents that resolve cluster services should also set `dnsPolicy: ClusterFirstWithHostNet`.
+- **`pod.nodeSelector`, `pod.affinity`, `pod.tolerations`** — control WHICH nodes run the agent, in Kubernetes' own shape: `nodeSelector` and `affinity.nodeAffinity` narrow the node set, `tolerations` unlock tainted nodes (control-plane nodes carry a `NoSchedule` taint — agents that should cover them need an explicit toleration).
+- **`pod.hostNetwork` / `pod.hostPID`** — host namespaces for agents that observe the node itself; host-network agents that resolve cluster services should also set `dnsPolicy: ClusterFirstWithHostNet`.
 - **`updateStrategy`** — `RollingUpdate` (node by node within `maxUnavailable`/`maxSurge` bounds) or `OnDelete` (per-node manual control). `maxSurge` gives gapless updates for agents that must never miss data, but requires old and new pods to coexist on a node — it cannot be combined with exclusive host ports.
 - **`minReadySeconds` / `revisionHistoryLimit`** — rollout flap detection and rollback depth.
 
@@ -77,11 +77,10 @@ spec:
             path: /var/log
             type: Directory
   pod:
-    scheduling:
-      tolerations:
-        - key: node-role.kubernetes.io/control-plane
-          operator: Exists
-          effect: NoSchedule
+    tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule
 ```
 
 Deploy with `planton apply -f daemonset.yaml`. One collector pod runs on every node, including control-plane nodes, reading node logs through the read-only HostPath mount.

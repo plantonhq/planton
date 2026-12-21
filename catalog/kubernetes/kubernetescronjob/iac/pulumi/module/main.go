@@ -47,12 +47,11 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetescronjobv1alpha1.Kubernet
 		return errors.Wrap(err, "failed to create env secret")
 	}
 
-	createdImagePullSecret, err := imagePullSecret(ctx, locals, kubernetesProvider, namespaceDeps)
-	if err != nil {
+	if _, err := imagePullSecret(ctx, locals, kubernetesProvider, namespaceDeps); err != nil {
 		return errors.Wrap(err, "failed to create image pull secret")
 	}
 
-	if _, err := cronJob(ctx, locals, kubernetesProvider, createdImagePullSecret, namespaceDeps); err != nil {
+	if _, err := cronJob(ctx, locals, kubernetesProvider, namespaceDeps); err != nil {
 		return errors.Wrap(err, "failed to create cron job")
 	}
 

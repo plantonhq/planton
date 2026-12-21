@@ -14,9 +14,10 @@ terraform {
 provider "kubernetes" {
 }
 
-# kubectl (alekc/kubectl) applies the env ExternalSecret when the workload's
-# secrets reach the pod through external-secrets: kubectl_manifest needs no
-# cluster connection at plan time, so the workload plans before the External
-# Secrets Operator's CRDs exist.
+# kubectl (alekc/kubectl) applies the workload object exactly as Go rendered
+# it (server-side apply, so the API server merges it field by field), and the
+# env ExternalSecret when the workload's secrets reach the pod through
+# external-secrets. kubectl_manifest needs no cluster connection at plan time,
+# so the workload plans before the External Secrets Operator's CRDs exist.
 provider "kubectl" {
 }

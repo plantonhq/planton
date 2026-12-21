@@ -46,14 +46,15 @@ const keptCRDsPackage = "github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodul
 // registry, which the gate reads to model each Apply as that custom resource.
 const manifestCRPackage = "github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/manifestcr"
 
-// workloadPodPackage holds what every workload kind's pod shares. One of its
-// constructors creates a cluster object: NewEnvExternalSecret applies the
-// workload's env ExternalSecret when its secrets reach the pod through
-// external-secrets (secret_delivery.go). The gate models that call as the
-// custom resource it creates; the package's other functions build values.
-const workloadPodPackage = "github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/workloadpod"
+// workloadSecretPackage applies a workload kind's env ExternalSecret when its
+// secrets reach the pod through external-secrets: NewEnvExternalSecret is its
+// one constructor, and the gate models that call as the custom resource it
+// creates. (The workload object itself is rendered by pkg/kubernetes/workload
+// and applied by the module through apiextensions.NewCustomResource, which
+// the gate reads as the built-in kind it is.)
+const workloadSecretPackage = "github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/workloadsecret"
 
-// workloadPodEnvExternalSecret is the one workloadPodPackage constructor
+// workloadPodEnvExternalSecret is the one workloadSecretPackage constructor
 // that creates an object, and the custom resource it creates.
 const (
 	workloadPodEnvExternalSecret      = "NewEnvExternalSecret"
@@ -70,7 +71,7 @@ var helperPackages = map[string]string{
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/pulumikubernetesprovider": "it constructs only the Kubernetes provider itself, a Pulumi resource that is not a cluster object",
 	keptCRDsPackage:    "its CRD ConfigGroups are modelled as the CustomResourceDefinitions they apply (keptCRDsPackage)",
 	manifestCRPackage:  "its one custom resource is modelled as the kind's kubernetes_manifest_projection from the kind registry (manifestCRPackage)",
-	workloadPodPackage: "its one object, the env ExternalSecret NewEnvExternalSecret applies, is modelled as that custom resource (workloadPodPackage)",
+	workloadSecretPackage: "its one object, the env ExternalSecret NewEnvExternalSecret applies, is modelled as that custom resource (workloadSecretPackage)",
 }
 
 const (
@@ -219,7 +220,7 @@ func scanFile(root, moduleDir string, fset *token.FileSet, file *ast.File, pkg *
 				outside[path] = true
 			}
 		}
-		if !isKubernetesTypePackage(path) && path != keptCRDsPackage && path != manifestCRPackage && path != workloadPodPackage {
+		if !isKubernetesTypePackage(path) && path != keptCRDsPackage && path != manifestCRPackage && path != workloadSecretPackage {
 			continue
 		}
 		name := filepath.Base(path)
@@ -252,7 +253,7 @@ func scanFile(root, moduleDir string, fset *token.FileSet, file *ast.File, pkg *
 		if !ok || called[sel] {
 			return true
 		}
-		if id, ok := sel.X.(*ast.Ident); ok && imports[id.Name] != "" && imports[id.Name] != keptCRDsPackage && imports[id.Name] != manifestCRPackage && imports[id.Name] != workloadPodPackage && strings.HasPrefix(sel.Sel.Name, "New") {
+		if id, ok := sel.X.(*ast.Ident); ok && imports[id.Name] != "" && imports[id.Name] != keptCRDsPackage && imports[id.Name] != manifestCRPackage && imports[id.Name] != workloadSecretPackage && strings.HasPrefix(sel.Sel.Name, "New") {
 			scan.problems = append(scan.problems, fmt.Sprintf("%s: %s.%s is used as a value, so the gate cannot see what it creates -- call the constructor directly", where(sel), imports[id.Name], sel.Sel.Name))
 		}
 		return true
@@ -332,11 +333,11 @@ func scanCall(root string, call *ast.CallExpr, where string, imports map[string]
 			scan.projectionApplies = append(scan.projectionApplies, object)
 		}
 		return
-	case importPath == workloadPodPackage:
+	case importPath == workloadSecretPackage:
 		if constructor != workloadPodEnvExternalSecret {
 			return
 		}
-		object.via = "workloadpod." + workloadPodEnvExternalSecret
+		object.via = "workloadsecret." + workloadPodEnvExternalSecret
 		object.crGroup, object.crKind = workloadPodEnvExternalSecretGroup, workloadPodEnvExternalSecretKind
 	case strings.HasPrefix(key, PulumiKubernetesSDK+"/yaml") || key == PulumiKubernetesSDK+"/helm/v3.NewChart":
 		if PulumiKubernetesDelegated[key] == "" {
@@ -349,12 +350,24 @@ func scanCall(root string, call *ast.CallExpr, where string, imports map[string]
 		scan.delegated[key] = true
 		return
 	case importPath == PulumiKubernetesCustomResourcePackage && constructor == PulumiKubernetesCustomResource:
-		group, kind, err := customResourceKind(call, pkg.values)
+		apiVersion, kind, err := customResourceKind(call, pkg.values)
 		if err != nil {
 			scan.problems = append(scan.problems, fmt.Sprintf("%s: %v -- the gate reads a custom resource's kind from the ApiVersion and Kind the call passes: a string, a package constant, or a field of a package-level struct literal", where, err))
 			return
 		}
-		object.crGroup, object.crKind = group, kind
+		// A built-in kind applied untyped (a rendered workload object) has
+		// the typed constructor's token, so the provider awaits it as that
+		// row says.
+		if row, ok := PulumiKubernetesKindByToken("kubernetes:" + apiVersion + ":" + kind); ok {
+			object.kind = &row
+			break
+		}
+		slash := strings.Index(apiVersion, "/")
+		if slash < 0 {
+			scan.problems = append(scan.problems, fmt.Sprintf("%s: apiVersion %q has no group and is no built-in kind the table models", where, apiVersion))
+			return
+		}
+		object.crGroup, object.crKind = apiVersion[:slash], kind
 	case strings.HasPrefix(importPath, crd2pulumiPrefix):
 		tok, err := crd2pulumiToken(root, importPath, constructor)
 		if err != nil {
@@ -547,7 +560,7 @@ func packageValues(files []*ast.File) map[string]ast.Expr {
 
 // customResourceKind reads ApiVersion and Kind from the
 // &apiextensions.CustomResourceArgs{...} a NewCustomResource call passes.
-func customResourceKind(call *ast.CallExpr, values map[string]ast.Expr) (group, kind string, err error) {
+func customResourceKind(call *ast.CallExpr, values map[string]ast.Expr) (apiVersion, kind string, err error) {
 	if len(call.Args) < 3 {
 		return "", "", fmt.Errorf("NewCustomResource called with %d arguments", len(call.Args))
 	}
@@ -559,7 +572,6 @@ func customResourceKind(call *ast.CallExpr, values map[string]ast.Expr) (group, 
 	if !ok {
 		return "", "", fmt.Errorf("NewCustomResource's arguments are not a CustomResourceArgs literal")
 	}
-	var apiVersion string
 	for _, element := range literal.Elts {
 		field, ok := element.(*ast.KeyValueExpr)
 		if !ok {
@@ -583,11 +595,7 @@ func customResourceKind(call *ast.CallExpr, values map[string]ast.Expr) (group, 
 	if apiVersion == "" || kind == "" {
 		return "", "", fmt.Errorf("NewCustomResource names no ApiVersion or no Kind")
 	}
-	slash := strings.Index(apiVersion, "/")
-	if slash < 0 {
-		return "", "", fmt.Errorf("apiVersion %q has no group -- a custom resource always has one", apiVersion)
-	}
-	return apiVersion[:slash], kind, nil
+	return apiVersion, kind, nil
 }
 
 // stringValue resolves a string built as a literal, pulumi.String(...), a

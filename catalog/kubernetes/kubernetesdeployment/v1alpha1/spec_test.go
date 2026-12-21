@@ -27,6 +27,101 @@ func validContainer() *kubernetes.WorkloadContainer {
 	}
 }
 
+// exactPod is a pod written as Kubernetes writes it: required and preferred
+// node affinity, pod anti-affinity, a toleration, topology spread, a
+// hardened security context, DNS settings and a native sidecar.
+func exactPod() *kubernetes.WorkloadPod {
+	return &kubernetes.WorkloadPod{
+		Affinity: &kubernetes.KubernetesCoreV1ApiAffinity{
+			NodeAffinity: &kubernetes.KubernetesCoreV1ApiNodeAffinity{
+				RequiredDuringSchedulingIgnoredDuringExecution: &kubernetes.KubernetesCoreV1ApiNodeSelector{
+					NodeSelectorTerms: []*kubernetes.KubernetesCoreV1ApiNodeSelectorTerm{{
+						MatchExpressions: []*kubernetes.KubernetesCoreV1ApiNodeSelectorRequirement{
+							{Key: "kubernetes.io/arch", Operator: "In", Values: []string{"amd64", "arm64"}},
+						},
+					}},
+				},
+				PreferredDuringSchedulingIgnoredDuringExecution: []*kubernetes.KubernetesCoreV1ApiPreferredSchedulingTerm{{
+					Weight: proto.Int32(50),
+					Preference: &kubernetes.KubernetesCoreV1ApiNodeSelectorTerm{
+						MatchExpressions: []*kubernetes.KubernetesCoreV1ApiNodeSelectorRequirement{
+							{Key: "node-pool", Operator: "Exists"},
+						},
+					},
+				}},
+			},
+			PodAntiAffinity: &kubernetes.KubernetesCoreV1ApiPodAntiAffinity{
+				PreferredDuringSchedulingIgnoredDuringExecution: []*kubernetes.KubernetesCoreV1ApiWeightedPodAffinityTerm{{
+					Weight: proto.Int32(100),
+					PodAffinityTerm: &kubernetes.KubernetesCoreV1ApiPodAffinityTerm{
+						LabelSelector: &kubernetes.KubernetesCoreV1ApiLabelSelector{MatchLabels: map[string]string{"app": "checkout"}},
+						TopologyKey:   "kubernetes.io/hostname",
+					},
+				}},
+			},
+		},
+		Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{
+			{Key: "node-role.kubernetes.io/control-plane", Operator: proto.String("Exists"), Effect: proto.String("NoSchedule")},
+		},
+		TopologySpreadConstraints: []*kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint{{
+			MaxSkew:           proto.Int32(1),
+			TopologyKey:       "topology.kubernetes.io/zone",
+			WhenUnsatisfiable: "DoNotSchedule",
+			LabelSelector:     &kubernetes.KubernetesCoreV1ApiLabelSelector{MatchLabels: map[string]string{"app": "checkout"}},
+		}},
+		SecurityContext: &kubernetes.KubernetesCoreV1ApiPodSecurityContext{
+			RunAsNonRoot:   proto.Bool(true),
+			RunAsUser:      proto.Int64(10001),
+			FsGroup:        proto.Int64(10001),
+			SeccompProfile: &kubernetes.KubernetesCoreV1ApiSeccompProfile{Type: "RuntimeDefault"},
+		},
+		DnsPolicy: proto.String("ClusterFirst"),
+		DnsConfig: &kubernetes.KubernetesCoreV1ApiPodDNSConfig{
+			Options: []*kubernetes.KubernetesCoreV1ApiPodDNSConfigOption{{Name: "ndots", Value: proto.String("2")}},
+		},
+		InitContainers: []*kubernetes.WorkloadContainer{nativeSidecar()},
+	}
+}
+
+// nativeSidecar is an init container with restartPolicy Always: Kubernetes
+// starts it before the app container and keeps it running beside it.
+func nativeSidecar() *kubernetes.WorkloadContainer {
+	return &kubernetes.WorkloadContainer{
+		Name:          "proxy",
+		Image:         &kubernetes.WorkloadContainerImage{Repo: "ghcr.io/acme/proxy", Tag: "1.0.0"},
+		RestartPolicy: proto.String("Always"),
+	}
+}
+
+// exactApp is an app container whose probes, lifecycle hook, resources and
+// security context are Kubernetes' own.
+func exactApp() *kubernetes.WorkloadContainer {
+	app := validContainer()
+	app.Ports = []*kubernetes.WorkloadContainerPort{
+		{Name: "http", ContainerPort: 8080, Protocol: proto.String("TCP"), ServicePort: 80},
+	}
+	app.Resources = &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+		Requests: map[string]string{"cpu": "100m", "memory": "128Mi"},
+		Limits:   map[string]string{"memory": "256Mi"},
+	}
+	app.ReadinessProbe = &kubernetes.KubernetesCoreV1ApiProbe{
+		HttpGet:       &kubernetes.KubernetesCoreV1ApiHTTPGetAction{Path: "/healthz", Port: "http"},
+		PeriodSeconds: 5,
+	}
+	app.LivenessProbe = &kubernetes.KubernetesCoreV1ApiProbe{
+		TcpSocket: &kubernetes.KubernetesCoreV1ApiTCPSocketAction{Port: "8080"},
+	}
+	app.Lifecycle = &kubernetes.KubernetesCoreV1ApiLifecycle{
+		PreStop: &kubernetes.KubernetesCoreV1ApiLifecycleHandler{Sleep: &kubernetes.KubernetesCoreV1ApiSleepAction{Seconds: proto.Int64(10)}},
+	}
+	app.SecurityContext = &kubernetes.KubernetesCoreV1ApiSecurityContext{
+		AllowPrivilegeEscalation: proto.Bool(false),
+		ReadOnlyRootFilesystem:   proto.Bool(true),
+		Capabilities:             &kubernetes.KubernetesCoreV1ApiCapabilities{Drop: []string{"ALL"}},
+	}
+	return app
+}
+
 func validSpec() *KubernetesDeploymentSpec {
 	return &KubernetesDeploymentSpec{
 		Namespace: literal("prod"),
@@ -83,16 +178,19 @@ var _ = ginkgo.Describe("KubernetesDeploymentSpec validations", func() {
 							},
 						},
 					},
-					Scheduling: &kubernetes.WorkloadScheduling{
-						NodeSelector: map[string]string{"workload-tier": "general"},
-						Tolerations: []*kubernetes.WorkloadToleration{
-							{Key: "dedicated", Operator: "Equal", Value: "checkout", Effect: "NoSchedule"},
-						},
-						TopologySpreadConstraints: []*kubernetes.WorkloadTopologySpreadConstraint{
-							{MaxSkew: 1, TopologyKey: "topology.kubernetes.io/zone", WhenUnsatisfiable: "ScheduleAnyway"},
+					NodeSelector: map[string]string{"workload-tier": "general"},
+					Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{
+						{Key: "dedicated", Operator: proto.String("Equal"), Value: "checkout", Effect: proto.String("NoSchedule")},
+					},
+					TopologySpreadConstraints: []*kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint{
+						{
+							MaxSkew:           proto.Int32(1),
+							TopologyKey:       "topology.kubernetes.io/zone",
+							WhenUnsatisfiable: "ScheduleAnyway",
+							LabelSelector:     &kubernetes.KubernetesCoreV1ApiLabelSelector{MatchLabels: map[string]string{"app": "checkout"}},
 						},
 					},
-					SecurityContext: &kubernetes.WorkloadPodSecurityContext{
+					SecurityContext: &kubernetes.KubernetesCoreV1ApiPodSecurityContext{
 						RunAsNonRoot: proto.Bool(true),
 						FsGroup:      proto.Int64(2000),
 					},
@@ -177,6 +275,19 @@ var _ = ginkgo.Describe("KubernetesDeploymentSpec validations", func() {
 			}
 			err := protovalidate.Validate(spec)
 			gomega.Expect(err).To(gomega.BeNil())
+		})
+
+		ginkgo.It("accepts an init container with restartPolicy Always (a native sidecar)", func() {
+			spec := validSpec()
+			spec.Pod = &kubernetes.WorkloadPod{InitContainers: []*kubernetes.WorkloadContainer{nativeSidecar()}}
+			gomega.Expect(protovalidate.Validate(spec)).To(gomega.Succeed())
+		})
+
+		ginkgo.It("accepts a pod and container written in Kubernetes' own shape", func() {
+			spec := validSpec()
+			spec.Container.App = exactApp()
+			spec.Pod = exactPod()
+			gomega.Expect(protovalidate.Validate(spec)).To(gomega.Succeed())
 		})
 
 		ginkgo.It("accepts a disabled HPA with no metrics", func() {
@@ -399,6 +510,35 @@ var _ = ginkgo.Describe("KubernetesDeploymentSpec validations", func() {
 			}
 			err := protovalidate.Validate(spec)
 			gomega.Expect(err).ToNot(gomega.BeNil())
+		})
+
+		ginkgo.It("rejects what Kubernetes rejects in its own types", func() {
+			for _, mutate := range []func(*KubernetesDeploymentSpec){
+				func(s *KubernetesDeploymentSpec) {
+					s.Pod.Tolerations[0].Value = "yes" // Exists takes no value
+				},
+				func(s *KubernetesDeploymentSpec) {
+					s.Pod.TopologySpreadConstraints[0].WhenUnsatisfiable = "Sometimes"
+				},
+				func(s *KubernetesDeploymentSpec) {
+					s.Container.App.ReadinessProbe.HttpGet.Port = "70000"
+				},
+				func(s *KubernetesDeploymentSpec) {
+					s.Container.App.ReadinessProbe.TcpSocket = &kubernetes.KubernetesCoreV1ApiTCPSocketAction{Port: "8080"} // two handlers
+				},
+				func(s *KubernetesDeploymentSpec) {
+					s.Pod.InitContainers[0].RestartPolicy = proto.String("Sometimes")
+				},
+				func(s *KubernetesDeploymentSpec) {
+					s.Container.App.Ports[0].Protocol = proto.String("HTTP")
+				},
+			} {
+				spec := validSpec()
+				spec.Container.App = exactApp()
+				spec.Pod = exactPod()
+				mutate(spec)
+				gomega.Expect(protovalidate.Validate(spec)).ToNot(gomega.Succeed())
+			}
 		})
 
 		ginkgo.It("rejects a port name that is not a lowercase DNS label", func() {

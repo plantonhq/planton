@@ -176,6 +176,10 @@ spec:
 | `spec.volumes[].mountPath` | `string` | yes |  |  |
 | `spec.volumes[].readOnly` | `bool` |  |  |  |
 | `spec.volumes[].subPath` | `string` |  |  |  |
+| `spec.volumes[].subPathExpr` | `string` |  |  |  |
+| `spec.volumes[].mountPropagation` | `string` |  |  |  |
+| `spec.volumes[].recursiveReadOnly` | `string` |  |  |  |
+| `spec.volumes[].bindMountOptions` | `[]string` |  |  |  |
 | `spec.volumes[].configMap` | `ConfigMapVolumeSource` |  |  |  |
 | `spec.volumes[].configMap.name` | `string` | yes |  |  |
 | `spec.volumes[].configMap.key` | `string` |  |  |  |
@@ -231,26 +235,41 @@ spec:
 | `spec.resources.requests.memory` | `string` |  |  |  |
 | `spec.scheduling` | `KubernetesOtelCollectorScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
+| `spec.scheduling.tolerations` | `[]KubernetesCoreV1ApiToleration` |  |  |  |
 | `spec.scheduling.tolerations[].key` | `string` |  |  |  |
 | `spec.scheduling.tolerations[].operator` | `string` |  |  |  |
 | `spec.scheduling.tolerations[].value` | `string` |  |  |  |
 | `spec.scheduling.tolerations[].effect` | `string` |  |  |  |
 | `spec.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
 | `spec.scheduling.priorityClassName` | `string` |  |  |  |
-| `spec.podSecurityContext` | `WorkloadPodSecurityContext` |  |  |  |
+| `spec.podSecurityContext` | `KubernetesCoreV1ApiPodSecurityContext` |  |  |  |
+| `spec.podSecurityContext.seLinuxOptions` | `KubernetesCoreV1ApiSELinuxOptions` |  |  |  |
+| `spec.podSecurityContext.seLinuxOptions.user` | `string` |  |  |  |
+| `spec.podSecurityContext.seLinuxOptions.role` | `string` |  |  |  |
+| `spec.podSecurityContext.seLinuxOptions.type` | `string` |  |  |  |
+| `spec.podSecurityContext.seLinuxOptions.level` | `string` |  |  |  |
+| `spec.podSecurityContext.windowsOptions` | `KubernetesCoreV1ApiWindowsSecurityContextOptions` |  |  |  |
+| `spec.podSecurityContext.windowsOptions.gmsaCredentialSpecName` | `string` |  |  |  |
+| `spec.podSecurityContext.windowsOptions.gmsaCredentialSpec` | `string` |  |  |  |
+| `spec.podSecurityContext.windowsOptions.runAsUserName` | `string` |  |  |  |
+| `spec.podSecurityContext.windowsOptions.hostProcess` | `bool` |  |  |  |
 | `spec.podSecurityContext.runAsUser` | `int64` |  |  |  |
 | `spec.podSecurityContext.runAsGroup` | `int64` |  |  |  |
 | `spec.podSecurityContext.runAsNonRoot` | `bool` |  |  |  |
-| `spec.podSecurityContext.fsGroup` | `int64` |  |  |  |
-| `spec.podSecurityContext.fsGroupChangePolicy` | `string` |  |  |  |
 | `spec.podSecurityContext.supplementalGroups` | `[]int64` |  |  |  |
-| `spec.podSecurityContext.sysctls` | `[]WorkloadSysctl` |  |  |  |
+| `spec.podSecurityContext.supplementalGroupsPolicy` | `string` |  |  |  |
+| `spec.podSecurityContext.fsGroup` | `int64` |  |  |  |
+| `spec.podSecurityContext.sysctls` | `[]KubernetesCoreV1ApiSysctl` |  |  |  |
 | `spec.podSecurityContext.sysctls[].name` | `string` | yes |  |  |
 | `spec.podSecurityContext.sysctls[].value` | `string` | yes |  |  |
-| `spec.podSecurityContext.seccompProfile` | `WorkloadSeccompProfile` |  |  |  |
-| `spec.podSecurityContext.seccompProfile.type` | `string` | yes |  |  |
+| `spec.podSecurityContext.fsGroupChangePolicy` | `string` |  |  |  |
+| `spec.podSecurityContext.seccompProfile` | `KubernetesCoreV1ApiSeccompProfile` |  |  |  |
+| `spec.podSecurityContext.seccompProfile.type` | `string` |  |  |  |
 | `spec.podSecurityContext.seccompProfile.localhostProfile` | `string` |  |  |  |
+| `spec.podSecurityContext.appArmorProfile` | `KubernetesCoreV1ApiAppArmorProfile` |  |  |  |
+| `spec.podSecurityContext.appArmorProfile.type` | `string` |  |  |  |
+| `spec.podSecurityContext.appArmorProfile.localhostProfile` | `string` |  |  |  |
+| `spec.podSecurityContext.seLinuxChangePolicy` | `string` |  |  |  |
 | `spec.serviceMonitorEnabled` | `bool` |  |  |  |
 
 ## Field Details
@@ -436,6 +455,60 @@ Default is false.
 Path within the volume from which the container's volume should be mounted.
 Defaults to "" (volume's root).
 Useful for mounting a subdirectory of a volume.
+
+### spec.volumes[].subPathExpr
+
+`string`
+
+Expanded path within the volume from which the container's volume should be
+mounted. Behaves similarly to SubPath but environment variable references
+$(VAR_NAME) are expanded using the container's environment. Defaults to ""
+(volume's root). SubPathExpr and SubPath are mutually exclusive.
+
+### spec.volumes[].mountPropagation
+
+`string` · optional (explicit presence)
+
+mountPropagation determines how mounts are propagated from the host to
+container and the other way around. When not set, MountPropagationNone is
+used. This field is beta in 1.10. When RecursiveReadOnly is set to
+IfPossible or to Enabled, MountPropagation must be None or unspecified
+(which defaults to None).
+
+- rule: {"string":{"in":["None","HostToContainer","Bidirectional"]}}
+
+### spec.volumes[].recursiveReadOnly
+
+`string` · optional (explicit presence)
+
+`recursiveReadOnly` specifies whether read-only mounts should be handled
+recursively.
+
+If ReadOnly is false, this field has no meaning and must be unspecified.
+
+If ReadOnly is true, and this field is set to Disabled, the mount is not
+made recursively read-only.  If this field is set to IfPossible, the mount
+is made recursively read-only, if it is supported by the container runtime.
+If this field is set to Enabled, the mount is made recursively read-only if
+it is supported by the container runtime, otherwise the pod will not be
+started and an error will be generated to indicate the reason.
+
+If this field is set to IfPossible or Enabled, MountPropagation must be set
+to None (or be unspecified, which defaults to None).
+
+If this field is not specified, it is treated as an equivalent of Disabled.
+
+- rule: {"string":{"in":["Disabled","IfPossible","Enabled"]}}
+
+### spec.volumes[].bindMountOptions
+
+`[]string`
+
+bindMountOptions is the list of additional bind mount options to apply when
+mounting this volume into the container. Allowed values are noexec, nodev,
+and nosuid. These are Linux mount options and have no effect on Windows
+nodes. This field is not supported with image volumes. This is an alpha
+field and requires enabling the VolumeBindMountOptions feature gate.
 
 ### spec.volumes[].configMap
 
@@ -914,7 +987,7 @@ Node selector for the collector pods.
 
 ### spec.scheduling.tolerations
 
-`[]WorkloadToleration`
+`[]KubernetesCoreV1ApiToleration`
 
 Tolerations for the collector pods. A daemonset that reads every
 node's logs tolerates every NoSchedule taint (`operator: Exists`,
@@ -923,42 +996,54 @@ alike (build or GPU pools keep other pods off with a taint), so no
 node's logs are skipped. A control-plane-only toleration silently
 misses every other tainted node.
 
+- rule: A toleration with operator Exists matches any value, so it takes no value
+
 ### spec.scheduling.tolerations[].key
 
 `string`
 
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
+`key` is the taint key that the toleration applies to. Empty means match
+all taint keys. If the key is empty, operator must be Exists; this
+combination means to match all values and all keys.
 
 ### spec.scheduling.tolerations[].operator
 
-`string`
+`string` · optional (explicit presence)
 
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
+`operator` represents a key's relationship to the value. Valid operators
+are Exists, Equal, Lt, and Gt. Defaults to Equal. Exists is equivalent to
+wildcard for value, so that a pod can tolerate all taints of a particular
+category. Lt and Gt perform numeric comparisons (requires feature gate
+TaintTolerationComparisonOperators).
 
-- rule: Toleration operator must be either "Equal" or "Exists"
+- rule: {"string":{"in":["Exists","Equal","Lt","Gt"]}}
 
 ### spec.scheduling.tolerations[].value
 
 `string`
 
-Taint value to match when operator is "Equal".
+`value` is the taint value the toleration matches to. If the operator is
+Exists, the value should be empty, otherwise just a regular string.
 
 ### spec.scheduling.tolerations[].effect
 
-`string`
+`string` · optional (explicit presence)
 
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
+`effect` indicates the taint effect to match. Empty means match all taint
+effects. When specified, allowed values are NoSchedule, PreferNoSchedule
+and NoExecute.
 
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
+- rule: {"string":{"in":["NoSchedule","PreferNoSchedule","NoExecute"]}}
 
 ### spec.scheduling.tolerations[].tolerationSeconds
 
 `int64` · optional (explicit presence)
 
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+`tolerationSeconds` represents the period of time the toleration (which
+must be of effect NoExecute, otherwise this field is ignored) tolerates the
+taint. By default, it is not set, which means tolerate the taint forever
+(do not evict). Zero and negative values will be treated as 0 (evict
+immediately) by the system.
 
 ### spec.scheduling.priorityClassName
 
@@ -968,7 +1053,7 @@ Priority class name for the collector pods.
 
 ### spec.podSecurityContext
 
-`WorkloadPodSecurityContext`
+`KubernetesCoreV1ApiPodSecurityContext`
 
 Pod-level security context for the collector pods. The daemonset
 log-collection pattern typically needs `run_as_user: 0` —
@@ -977,96 +1062,287 @@ the default collector image runs as a non-root user that cannot
 open them (the filelog receiver then reports permission errors
 instead of shipping logs).
 
+### spec.podSecurityContext.seLinuxOptions
+
+`KubernetesCoreV1ApiSELinuxOptions`
+
+The SELinux context to be applied to all containers. If unspecified, the
+container runtime will allocate a random SELinux context for each
+container.  May also be set in SecurityContext.  If set in both
+SecurityContext and PodSecurityContext, the value specified in
+SecurityContext takes precedence for that container. Note that this field
+cannot be set when spec.os.name is windows.
+
+### spec.podSecurityContext.seLinuxOptions.user
+
+`string`
+
+`user` is a SELinux user label that applies to the container.
+
+### spec.podSecurityContext.seLinuxOptions.role
+
+`string`
+
+`role` is a SELinux role label that applies to the container.
+
+### spec.podSecurityContext.seLinuxOptions.type
+
+`string`
+
+`type` is a SELinux type label that applies to the container.
+
+### spec.podSecurityContext.seLinuxOptions.level
+
+`string`
+
+`level` is SELinux level label that applies to the container.
+
+### spec.podSecurityContext.windowsOptions
+
+`KubernetesCoreV1ApiWindowsSecurityContextOptions`
+
+The Windows specific settings applied to all containers. If unspecified,
+the options within a container's SecurityContext will be used. If set in
+both SecurityContext and PodSecurityContext, the value specified in
+SecurityContext takes precedence. Note that this field cannot be set when
+spec.os.name is linux.
+
+### spec.podSecurityContext.windowsOptions.gmsaCredentialSpecName
+
+`string` · optional (explicit presence)
+
+`gmsaCredentialSpecName` is the name of the GMSA credential spec to use.
+
+### spec.podSecurityContext.windowsOptions.gmsaCredentialSpec
+
+`string` · optional (explicit presence)
+
+`gmsaCredentialSpec` is where the GMSA admission webhook
+(https://github.com/kubernetes-sigs/windows-gmsa) inlines the contents of
+the GMSA credential spec named by the GMSACredentialSpecName field.
+
+### spec.podSecurityContext.windowsOptions.runAsUserName
+
+`string` · optional (explicit presence)
+
+The UserName in Windows to run the entrypoint of the container process.
+Defaults to the user specified in image metadata if unspecified. May also
+be set in PodSecurityContext. If set in both SecurityContext and
+PodSecurityContext, the value specified in SecurityContext takes
+precedence.
+
+### spec.podSecurityContext.windowsOptions.hostProcess
+
+`bool` · optional (explicit presence)
+
+`hostProcess` determines if a container should be run as a 'Host Process'
+container. All of a Pod's containers must have the same effective
+HostProcess value (it is not allowed to have a mix of HostProcess
+containers and non-HostProcess containers). In addition, if HostProcess is
+true then HostNetwork must also be set to true.
+
 ### spec.podSecurityContext.runAsUser
 
 `int64` · optional (explicit presence)
 
-UID all container processes run as unless overridden per container.
+The UID to run the entrypoint of the container process. Defaults to user
+specified in image metadata if unspecified. May also be set in
+SecurityContext.  If set in both SecurityContext and PodSecurityContext,
+the value specified in SecurityContext takes precedence for that container.
+Note that this field cannot be set when spec.os.name is windows.
 
 ### spec.podSecurityContext.runAsGroup
 
 `int64` · optional (explicit presence)
 
-Primary GID all container processes run as unless overridden per container.
+The GID to run the entrypoint of the container process. Uses runtime
+default if unset. May also be set in SecurityContext.  If set in both
+SecurityContext and PodSecurityContext, the value specified in
+SecurityContext takes precedence for that container. Note that this field
+cannot be set when spec.os.name is windows.
 
 ### spec.podSecurityContext.runAsNonRoot
 
 `bool` · optional (explicit presence)
 
-Refuse to start any container whose effective user is root.
-
-### spec.podSecurityContext.fsGroup
-
-`int64` · optional (explicit presence)
-
-GID that owns mounted volumes and is added to every container's supplemental
-groups — the standard fix for "permission denied" on persistent volumes written
-by non-root apps.
-
-### spec.podSecurityContext.fsGroupChangePolicy
-
-`string`
-
-When volume ownership is re-chowned to fs_group: "Always" (default) or
-"OnRootMismatch" (skip the recursive chown when the root already matches —
-dramatically faster pod starts on large volumes).
-
-- rule: fsGroupChangePolicy must be either "Always" or "OnRootMismatch"
+Indicates that the container must run as a non-root user. If true, the
+Kubelet will validate the image at runtime to ensure that it does not run
+as UID 0 (root) and fail to start the container if it does. If unset or
+false, no such validation will be performed. May also be set in
+SecurityContext.  If set in both SecurityContext and PodSecurityContext,
+the value specified in SecurityContext takes precedence.
 
 ### spec.podSecurityContext.supplementalGroups
 
 `[]int64`
 
-Additional group IDs applied to all container processes.
+A list of groups applied to the first process run in each container, in
+addition to the container's primary GID and fsGroup (if specified).  If the
+SupplementalGroupsPolicy feature is enabled, the supplementalGroupsPolicy
+field determines whether these are in addition to or instead of any group
+memberships defined in the container image. If unspecified, no additional
+groups are added, though group memberships defined in the container image
+may still be used, depending on the supplementalGroupsPolicy field. Note
+that this field cannot be set when spec.os.name is windows.
+
+### spec.podSecurityContext.supplementalGroupsPolicy
+
+`string` · optional (explicit presence)
+
+Defines how supplemental groups of the first container processes are
+calculated. Valid values are "Merge" and "Strict". If not specified,
+"Merge" is used. (Alpha) Using the field requires the
+SupplementalGroupsPolicy feature gate to be enabled and the container
+runtime must implement support for this feature. Note that this field
+cannot be set when spec.os.name is windows.
+
+- rule: {"string":{"in":["Merge","Strict"]}}
+
+### spec.podSecurityContext.fsGroup
+
+`int64` · optional (explicit presence)
+
+A special supplemental group that applies to all containers in a pod. Some
+volume types allow the Kubelet to change the ownership of that volume to be
+owned by the pod:
+
+1. The owning GID will be the FSGroup 2. The setgid bit is set (new files
+created in the volume will be owned by FSGroup) 3. The permission bits are
+OR'd with rw-rw----.
+
+If unset, the Kubelet will not modify the ownership and permissions of any
+volume. Note that this field cannot be set when spec.os.name is windows.
 
 ### spec.podSecurityContext.sysctls
 
-`[]WorkloadSysctl`
+`[]KubernetesCoreV1ApiSysctl`
 
-Kernel parameters set for the pod. Only safe sysctls (or those the cluster
-administrator has allow-listed on the kubelet) are admitted.
+`sysctls` hold a list of namespaced sysctls used for the pod. Pods with
+unsupported sysctls (by the container runtime) might fail to launch. Note
+that this field cannot be set when spec.os.name is windows.
 
 ### spec.podSecurityContext.sysctls[].name
 
 `string` · required
 
-Sysctl name, e.g. "net.core.somaxconn".
+`name` of a property to set.
 
-- rule: {"required":true}
+- rule: {"string":{"minLen":"1"}}
 
 ### spec.podSecurityContext.sysctls[].value
 
 `string` · required
 
-Sysctl value, e.g. "1024".
+`value` of a property to set.
 
-- rule: {"required":true}
+- rule: {"string":{"minLen":"1"}}
+
+### spec.podSecurityContext.fsGroupChangePolicy
+
+`string` · optional (explicit presence)
+
+fsGroupChangePolicy defines behavior of changing ownership and permission
+of the volume before being exposed inside Pod. This field will only apply
+to volume types which support fsGroup based ownership(and permissions). It
+will have no effect on ephemeral volume types such as: secret, configmaps
+and emptydir. Valid values are "OnRootMismatch" and "Always". If not
+specified, "Always" is used. Note that this field cannot be set when
+spec.os.name is windows.
+
+- rule: {"string":{"in":["OnRootMismatch","Always"]}}
 
 ### spec.podSecurityContext.seccompProfile
 
-`WorkloadSeccompProfile`
+`KubernetesCoreV1ApiSeccompProfile`
 
-Pod-wide seccomp profile; containers may override with their own.
+The seccomp options to use by the containers in this pod. Note that this
+field cannot be set when spec.os.name is windows.
 
-- rule: localhost_profile is required when type is "Localhost" and must be empty otherwise
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
 
 ### spec.podSecurityContext.seccompProfile.type
 
-`string` · required
+`string`
 
-Profile type: "RuntimeDefault" (the container runtime's default filter — the
-recommended baseline), "Unconfined" (no filtering), or "Localhost" (a profile
-file installed on the node, named via localhost_profile).
+type indicates which kind of seccomp profile will be applied. Valid options
+are:
 
-- rule: Seccomp profile type must be one of "RuntimeDefault", "Unconfined", or "Localhost"
-- rule: {"required":true}
+Localhost - a profile defined in a file on the node should be used.
+RuntimeDefault - the container runtime default profile should be used.
+Unconfined - no profile should be applied.
+
+- rule: {"string":{"in":["Unconfined","RuntimeDefault","Localhost"]}}
 
 ### spec.podSecurityContext.seccompProfile.localhostProfile
 
+`string` · optional (explicit presence)
+
+localhostProfile indicates a profile defined in a file on the node should
+be used. The profile must be preconfigured on the node to work. Must be a
+descending path, relative to the kubelet's configured seccomp profile
+location. Must be set if type is "Localhost". Must NOT be set for any other
+type.
+
+### spec.podSecurityContext.appArmorProfile
+
+`KubernetesCoreV1ApiAppArmorProfile`
+
+appArmorProfile is the AppArmor options to use by the containers in this
+pod. Note that this field cannot be set when spec.os.name is windows.
+
+### spec.podSecurityContext.appArmorProfile.type
+
 `string`
 
-Path of the profile file relative to the node's seccomp profile root. Required
-when (and only meaningful when) type is "Localhost".
+type indicates which kind of AppArmor profile will be applied. Valid
+options are: Localhost - a profile pre-loaded on the node. RuntimeDefault -
+the container runtime's default profile. Unconfined - no AppArmor
+enforcement.
+
+- rule: {"string":{"in":["Unconfined","RuntimeDefault","Localhost"]}}
+
+### spec.podSecurityContext.appArmorProfile.localhostProfile
+
+`string` · optional (explicit presence)
+
+localhostProfile indicates a profile loaded on the node that should be
+used. The profile must be preconfigured on the node to work. Must match the
+loaded name of the profile. Must be set if and only if type is "Localhost".
+
+### spec.podSecurityContext.seLinuxChangePolicy
+
+`string` · optional (explicit presence)
+
+seLinuxChangePolicy defines how the container's SELinux label is applied to
+all volumes used by the Pod. It has no effect on nodes that do not support
+SELinux or to volumes does not support SELinux. Valid values are
+"MountOption" and "Recursive".
+
+"Recursive" means relabeling of all files on all Pod volumes by the
+container runtime. This may be slow for large volumes, but allows mixing
+privileged and unprivileged Pods sharing the same volume on the same node.
+
+"MountOption" mounts all eligible Pod volumes with `-o context` mount
+option. This requires all Pods that share the same volume to use the same
+SELinux label. It is not possible to share the same volume among privileged
+and unprivileged Pods. Eligible volumes are in-tree FibreChannel and iSCSI
+volumes, and all CSI volumes whose CSI driver announces SELinux support by
+setting spec.seLinuxMount: true in their CSIDriver instance. Other volumes
+are always re-labelled recursively.
+
+If not specified, "MountOption" is used.
+
+This field affects only Pods that have SELinux label set, either in
+PodSecurityContext or in SecurityContext of all containers.
+
+All Pods that use the same volume should use the same seLinuxChangePolicy,
+otherwise some pods can get stuck in ContainerCreating state. Note that
+this field cannot be set when spec.os.name is windows.
+
+Requires the SELinuxChangePolicy feature gate on the cluster; a cluster
+without it drops this field from the pod.
+
+- rule: {"string":{"in":["Recursive","MountOption"]}}
 
 ### spec.serviceMonitorEnabled
 

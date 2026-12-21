@@ -50,6 +50,11 @@ const (
 //   - name: CPU_LIMIT
 //     resourceFieldRef:
 //     resource: "limits.cpu"
+//   - name: CACHE_DIR
+//     fileKeyRef:
+//     volumeName: config
+//     path: app.env
+//     key: CACHE_DIR
 //
 // ```
 type EnvVar struct {
@@ -65,6 +70,7 @@ type EnvVar struct {
 	//	*EnvVar_ConfigMapKeyRef
 	//	*EnvVar_FieldRef
 	//	*EnvVar_ResourceFieldRef
+	//	*EnvVar_FileKeyRef
 	Source        isEnvVar_Source `protobuf_oneof:"source"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -159,6 +165,15 @@ func (x *EnvVar) GetResourceFieldRef() *ResourceFieldRef {
 	return nil
 }
 
+func (x *EnvVar) GetFileKeyRef() *KubernetesCoreV1ApiFileKeySelector {
+	if x != nil {
+		if x, ok := x.Source.(*EnvVar_FileKeyRef); ok {
+			return x.FileKeyRef
+		}
+	}
+	return nil
+}
+
 type isEnvVar_Source interface {
 	isEnvVar_Source()
 }
@@ -189,6 +204,12 @@ type EnvVar_ResourceFieldRef struct {
 	ResourceFieldRef *ResourceFieldRef `protobuf:"bytes,6,opt,name=resource_field_ref,json=resourceFieldRef,proto3,oneof"`
 }
 
+type EnvVar_FileKeyRef struct {
+	// `fileKeyRef` selects a key of the env file. Requires the EnvFiles feature
+	// gate to be enabled.
+	FileKeyRef *KubernetesCoreV1ApiFileKeySelector `protobuf:"bytes,7,opt,name=file_key_ref,json=fileKeyRef,proto3,oneof"`
+}
+
 func (*EnvVar_Value) isEnvVar_Source() {}
 
 func (*EnvVar_ValueFrom) isEnvVar_Source() {}
@@ -198,6 +219,8 @@ func (*EnvVar_ConfigMapKeyRef) isEnvVar_Source() {}
 func (*EnvVar_FieldRef) isEnvVar_Source() {}
 
 func (*EnvVar_ResourceFieldRef) isEnvVar_Source() {}
+
+func (*EnvVar_FileKeyRef) isEnvVar_Source() {}
 
 // *
 // **SecretEnvVar** represents a single secret environment variable for a container.
@@ -942,7 +965,7 @@ var File_catalog_kubernetes_container_env_proto protoreflect.FileDescriptor
 
 const file_catalog_kubernetes_container_env_proto_rawDesc = "" +
 	"\n" +
-	"&catalog/kubernetes/container_env.proto\x12\x16dev.planton.kubernetes\x1a\x1bbuf/validate/validate.proto\x1a*catalog/kubernetes/kubernetes_secret.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xbe\x04\n" +
+	"&catalog/kubernetes/container_env.proto\x12\x16dev.planton.kubernetes\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a*catalog/kubernetes/kubernetes_secret.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x9e\x05\n" +
 	"\x06EnvVar\x12\xc7\x01\n" +
 	"\x04name\x18\x01 \x01(\tB\xb2\x01\xbaH\xae\x01\xba\x01\xa7\x01\n" +
 	"\x13env.var.name.format\x12fMust be a valid C_IDENTIFIER (start with letter/underscore, contain only letters, digits, underscores)\x1a(this.matches('^[A-Za-z_][A-Za-z0-9_]*$')\xc8\x01\x01R\x04name\x12\x16\n" +
@@ -951,7 +974,9 @@ const file_catalog_kubernetes_container_env_proto_rawDesc = "" +
 	"value_from\x18\x03 \x01(\v2..dev.planton.shared.foreignkey.v1.ValueFromRefH\x00R\tvalueFrom\x12V\n" +
 	"\x12config_map_key_ref\x18\x04 \x01(\v2'.dev.planton.kubernetes.ConfigMapKeyRefH\x00R\x0fconfigMapKeyRef\x12E\n" +
 	"\tfield_ref\x18\x05 \x01(\v2&.dev.planton.kubernetes.ObjectFieldRefH\x00R\bfieldRef\x12X\n" +
-	"\x12resource_field_ref\x18\x06 \x01(\v2(.dev.planton.kubernetes.ResourceFieldRefH\x00R\x10resourceFieldRefB\b\n" +
+	"\x12resource_field_ref\x18\x06 \x01(\v2(.dev.planton.kubernetes.ResourceFieldRefH\x00R\x10resourceFieldRef\x12^\n" +
+	"\ffile_key_ref\x18\a \x01(\v2:.dev.planton.kubernetes.KubernetesCoreV1ApiFileKeySelectorH\x00R\n" +
+	"fileKeyRefB\b\n" +
 	"\x06source\"\xf2\x03\n" +
 	"\fSecretEnvVar\x12\xca\x01\n" +
 	"\x04name\x18\x01 \x01(\tB\xb5\x01\xbaH\xb1\x01\xba\x01\xaa\x01\n" +
@@ -1012,37 +1037,39 @@ func file_catalog_kubernetes_container_env_proto_rawDescGZIP() []byte {
 
 var file_catalog_kubernetes_container_env_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_catalog_kubernetes_container_env_proto_goTypes = []any{
-	(*EnvVar)(nil),                 // 0: dev.planton.kubernetes.EnvVar
-	(*SecretEnvVar)(nil),           // 1: dev.planton.kubernetes.SecretEnvVar
-	(*SecretEnvRemoteRef)(nil),     // 2: dev.planton.kubernetes.SecretEnvRemoteRef
-	(*EnvFromSource)(nil),          // 3: dev.planton.kubernetes.EnvFromSource
-	(*ContainerEnv)(nil),           // 4: dev.planton.kubernetes.ContainerEnv
-	(*ConfigMapKeyRef)(nil),        // 5: dev.planton.kubernetes.ConfigMapKeyRef
-	(*ConfigMapRef)(nil),           // 6: dev.planton.kubernetes.ConfigMapRef
-	(*SecretRef)(nil),              // 7: dev.planton.kubernetes.SecretRef
-	(*ObjectFieldRef)(nil),         // 8: dev.planton.kubernetes.ObjectFieldRef
-	(*ResourceFieldRef)(nil),       // 9: dev.planton.kubernetes.ResourceFieldRef
-	(*v1.ValueFromRef)(nil),        // 10: dev.planton.shared.foreignkey.v1.ValueFromRef
-	(*KubernetesSecretKeyRef)(nil), // 11: dev.planton.kubernetes.KubernetesSecretKeyRef
+	(*EnvVar)(nil),                             // 0: dev.planton.kubernetes.EnvVar
+	(*SecretEnvVar)(nil),                       // 1: dev.planton.kubernetes.SecretEnvVar
+	(*SecretEnvRemoteRef)(nil),                 // 2: dev.planton.kubernetes.SecretEnvRemoteRef
+	(*EnvFromSource)(nil),                      // 3: dev.planton.kubernetes.EnvFromSource
+	(*ContainerEnv)(nil),                       // 4: dev.planton.kubernetes.ContainerEnv
+	(*ConfigMapKeyRef)(nil),                    // 5: dev.planton.kubernetes.ConfigMapKeyRef
+	(*ConfigMapRef)(nil),                       // 6: dev.planton.kubernetes.ConfigMapRef
+	(*SecretRef)(nil),                          // 7: dev.planton.kubernetes.SecretRef
+	(*ObjectFieldRef)(nil),                     // 8: dev.planton.kubernetes.ObjectFieldRef
+	(*ResourceFieldRef)(nil),                   // 9: dev.planton.kubernetes.ResourceFieldRef
+	(*v1.ValueFromRef)(nil),                    // 10: dev.planton.shared.foreignkey.v1.ValueFromRef
+	(*KubernetesCoreV1ApiFileKeySelector)(nil), // 11: dev.planton.kubernetes.KubernetesCoreV1ApiFileKeySelector
+	(*KubernetesSecretKeyRef)(nil),             // 12: dev.planton.kubernetes.KubernetesSecretKeyRef
 }
 var file_catalog_kubernetes_container_env_proto_depIdxs = []int32{
 	10, // 0: dev.planton.kubernetes.EnvVar.value_from:type_name -> dev.planton.shared.foreignkey.v1.ValueFromRef
 	5,  // 1: dev.planton.kubernetes.EnvVar.config_map_key_ref:type_name -> dev.planton.kubernetes.ConfigMapKeyRef
 	8,  // 2: dev.planton.kubernetes.EnvVar.field_ref:type_name -> dev.planton.kubernetes.ObjectFieldRef
 	9,  // 3: dev.planton.kubernetes.EnvVar.resource_field_ref:type_name -> dev.planton.kubernetes.ResourceFieldRef
-	11, // 4: dev.planton.kubernetes.SecretEnvVar.secret_ref:type_name -> dev.planton.kubernetes.KubernetesSecretKeyRef
-	10, // 5: dev.planton.kubernetes.SecretEnvVar.value_from:type_name -> dev.planton.shared.foreignkey.v1.ValueFromRef
-	2,  // 6: dev.planton.kubernetes.SecretEnvVar.remote_ref:type_name -> dev.planton.kubernetes.SecretEnvRemoteRef
-	6,  // 7: dev.planton.kubernetes.EnvFromSource.config_map_ref:type_name -> dev.planton.kubernetes.ConfigMapRef
-	7,  // 8: dev.planton.kubernetes.EnvFromSource.secret_ref:type_name -> dev.planton.kubernetes.SecretRef
-	0,  // 9: dev.planton.kubernetes.ContainerEnv.variables:type_name -> dev.planton.kubernetes.EnvVar
-	1,  // 10: dev.planton.kubernetes.ContainerEnv.secrets:type_name -> dev.planton.kubernetes.SecretEnvVar
-	3,  // 11: dev.planton.kubernetes.ContainerEnv.env_from:type_name -> dev.planton.kubernetes.EnvFromSource
-	12, // [12:12] is the sub-list for method output_type
-	12, // [12:12] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	11, // 4: dev.planton.kubernetes.EnvVar.file_key_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiFileKeySelector
+	12, // 5: dev.planton.kubernetes.SecretEnvVar.secret_ref:type_name -> dev.planton.kubernetes.KubernetesSecretKeyRef
+	10, // 6: dev.planton.kubernetes.SecretEnvVar.value_from:type_name -> dev.planton.shared.foreignkey.v1.ValueFromRef
+	2,  // 7: dev.planton.kubernetes.SecretEnvVar.remote_ref:type_name -> dev.planton.kubernetes.SecretEnvRemoteRef
+	6,  // 8: dev.planton.kubernetes.EnvFromSource.config_map_ref:type_name -> dev.planton.kubernetes.ConfigMapRef
+	7,  // 9: dev.planton.kubernetes.EnvFromSource.secret_ref:type_name -> dev.planton.kubernetes.SecretRef
+	0,  // 10: dev.planton.kubernetes.ContainerEnv.variables:type_name -> dev.planton.kubernetes.EnvVar
+	1,  // 11: dev.planton.kubernetes.ContainerEnv.secrets:type_name -> dev.planton.kubernetes.SecretEnvVar
+	3,  // 12: dev.planton.kubernetes.ContainerEnv.env_from:type_name -> dev.planton.kubernetes.EnvFromSource
+	13, // [13:13] is the sub-list for method output_type
+	13, // [13:13] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_catalog_kubernetes_container_env_proto_init() }
@@ -1050,6 +1077,7 @@ func file_catalog_kubernetes_container_env_proto_init() {
 	if File_catalog_kubernetes_container_env_proto != nil {
 		return
 	}
+	file_catalog_kubernetes_core_v1_api_proto_init()
 	file_catalog_kubernetes_kubernetes_secret_proto_init()
 	file_catalog_kubernetes_container_env_proto_msgTypes[0].OneofWrappers = []any{
 		(*EnvVar_Value)(nil),
@@ -1057,6 +1085,7 @@ func file_catalog_kubernetes_container_env_proto_init() {
 		(*EnvVar_ConfigMapKeyRef)(nil),
 		(*EnvVar_FieldRef)(nil),
 		(*EnvVar_ResourceFieldRef)(nil),
+		(*EnvVar_FileKeyRef)(nil),
 	}
 	file_catalog_kubernetes_container_env_proto_msgTypes[1].OneofWrappers = []any{
 		(*SecretEnvVar_Value)(nil),

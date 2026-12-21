@@ -46,8 +46,7 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetesstatefulsetv1alpha1.Kube
 		return errors.Wrap(err, "failed to create env secret")
 	}
 
-	createdImagePullSecret, err := imagePullSecret(ctx, locals, kubernetesProvider, namespaceDeps)
-	if err != nil {
+	if _, err := imagePullSecret(ctx, locals, kubernetesProvider, namespaceDeps); err != nil {
 		return errors.Wrap(err, "failed to create image pull secret")
 	}
 
@@ -60,7 +59,7 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetesstatefulsetv1alpha1.Kube
 		return errors.Wrap(err, "failed to create headless service")
 	}
 
-	if err := statefulSet(ctx, locals, kubernetesProvider, createdImagePullSecret, createdService, namespaceDeps); err != nil {
+	if err := statefulSet(ctx, locals, kubernetesProvider, createdService, namespaceDeps); err != nil {
 		return errors.Wrap(err, "failed to create stateful set")
 	}
 

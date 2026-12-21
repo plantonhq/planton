@@ -24,7 +24,7 @@ spec:
       ports:
         - name: http
           container_port: 80
-          network_protocol: TCP
+          protocol: TCP
           app_protocol: http
           service_port: 80
       volume_mounts:
@@ -33,7 +33,11 @@ spec:
           pvc:
             claim_name: data
   volume_claim_templates:
-    - name: data
-      size: "100Mi"
-      access_modes:
-        - ReadWriteOnce
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: "100Mi"

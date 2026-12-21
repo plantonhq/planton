@@ -9,10 +9,10 @@ This preset deploys a node-metrics agent (the node-exporter shape) that observes
 
 ## Key Configuration Choices
 
-- **`hostNetwork` + `hostPid`** — the agent observes the node's real network interfaces and process table rather than the pod's namespaced view; both imply elevated trust in the image
+- **`hostNetwork` + `hostPID`** — the agent observes the node's real network interfaces and process table rather than the pod's namespaced view; both imply elevated trust in the image
 - **`dnsPolicy: ClusterFirstWithHostNet`** — host-network pods otherwise inherit the node's resolver and lose cluster DNS; this keeps `*.svc.cluster.local` names resolving for agents that push to in-cluster sinks
 - **`hostPort: 9100`** — the scrape endpoint is reachable at `<node-ip>:9100` on every node; DaemonSets have no Service, so node-IP exposure is the addressing model. Note a host port is exclusive per node — it conflicts with surge updates (`updateStrategy.maxSurge`), so this preset keeps the default one-node-at-a-time rollout
-- **Privileged-lite security context** — `drop: ["ALL"]` then add back only `SYS_PTRACE` (inspect host processes via `hostPid`) and `SYS_RESOURCE` (read resource accounting); adjust to exactly what your agent documents needing, and resist `privileged: true`, which is root on the node
+- **Privileged-lite security context** — `drop: ["ALL"]` then add back only `SYS_PTRACE` (inspect host processes via `hostPID`) and `SYS_RESOURCE` (read resource accounting); adjust to exactly what your agent documents needing, and resist `privileged: true`, which is root on the node
 - **Read-only `/proc` and `/sys` mounts under `/host/...`** — mounted off-root so the agent distinguishes host stats from its own; read-only because a monitor must not write kernel interfaces
 - **Control-plane toleration** — monitoring that skips the control plane is monitoring with a blind spot
 

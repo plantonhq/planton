@@ -3,6 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesstatefulset.v1alpha1;
 
 import "buf/validate/validate.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/workload_container.proto";
 import "catalog/kubernetes/workload_pod.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
@@ -305,65 +306,81 @@ message KubernetesStatefulSetOrdinals {
 }
 
 /**
- * **KubernetesStatefulSetVolumeClaimTemplate** defines one PVC template. Each replica
- * gets its own PVC stamped from it (named <template-name>-<statefulset-name>-<ordinal>)
- * that survives pod restarts and rescheduling. Containers mount it via
- * `volume_mounts` with a PVC source whose claim name equals this template's `name`.
+ * **KubernetesStatefulSetVolumeClaimTemplate** is one PersistentVolumeClaim
+ * template, as Kubernetes writes it: the claim's name, labels and annotations,
+ * and Kubernetes' own claim spec. Each replica gets its own claim stamped from
+ * it (named <template-name>-<statefulset-name>-<ordinal>) that survives pod
+ * restarts and rescheduling. Containers mount it via `volume_mounts` with a PVC
+ * source whose claim name equals this template's `metadata.name`.
+ *
+ * Example (YAML):
+ * ```yaml
+ * volumeClaimTemplates:
+ *   - metadata:
+ *       name: data
+ *     spec:
+ *       accessModes: [ReadWriteOnce]
+ *       storageClassName: fast-ssd
+ *       resources:
+ *         requests:
+ *           storage: 20Gi
+ * ```
  */
 message KubernetesStatefulSetVolumeClaimTemplate {
+  // Kubernetes refuses a claim with no access mode or no requested size when
+  // it stamps one from the template, so the template carries both.
+  option (buf.validate.message).cel = {
+    id: "spec.volume_claim_templates.access_modes"
+    message: "A volume claim template needs at least one access mode in spec.accessModes (ReadWriteOnce suits per-replica storage)"
+    expression: "!has(this.spec) || this.spec.access_modes.size() > 0"
+  };
+  option (buf.validate.message).cel = {
+    id: "spec.volume_claim_templates.storage"
+    message: "A volume claim template needs its size in spec.resources.requests.storage (e.g. \"10Gi\")"
+    expression: "!has(this.spec) || (has(this.spec.resources) && 'storage' in this.spec.resources.requests)"
+  };
+
   /**
-   * Template name — the claim name containers reference in their PVC volume mounts.
-   * Must be a lowercase DNS label.
+   * The claim's name, labels and annotations.
+   */
+  KubernetesStatefulSetVolumeClaimTemplateMetadata metadata = 1 [(buf.validate.field).required = true];
+
+  /**
+   * The claim's spec: access modes, requested storage, the StorageClass, the
+   * volume mode, a data source to populate it from, a selector for a
+   * pre-provisioned volume, and the volume attributes class. Growing
+   * `resources.requests.storage` later needs a StorageClass that allows volume
+   * expansion.
+   */
+  dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec spec = 2 [(buf.validate.field).required = true];
+}
+
+/**
+ * **KubernetesStatefulSetVolumeClaimTemplateMetadata** is the part of a claim
+ * template's metadata a claim carries: its name, labels and annotations.
+ */
+message KubernetesStatefulSetVolumeClaimTemplateMetadata {
+  /**
+   * The template's name: the claim name containers reference in their PVC
+   * volume mounts. A lowercase DNS label.
    */
   string name = 1 [
     (buf.validate.field).required = true,
     (buf.validate.field).cel = {
-      id: "spec.volume_claim_templates.name"
+      id: "spec.volume_claim_templates.metadata.name"
       message: "Volume claim template name must be a lowercase DNS label (alphanumeric and hyphens, starting and ending with an alphanumeric character, e.g. \"data\")"
       expression: "this.matches('^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$')"
     }
   ];
 
   /**
-   * StorageClass provisioning the volumes. Empty uses the cluster's default
-   * StorageClass. Reference a class created by a KubernetesStorageClass resource to
-   * pin performance characteristics (e.g. SSD-backed, expandable) explicitly.
+   * Labels on every claim stamped from the template.
    */
-  string storage_class = 2;
+  map<string, string> labels = 2;
 
   /**
-   * Requested storage per replica, as a Kubernetes quantity (e.g. "10Gi", "500Mi").
-   * Growing later requires a StorageClass with volume expansion enabled.
+   * Annotations on every claim stamped from the template (a snapshot
+   * policy's hint, for example).
    */
-  string size = 3 [
-    (buf.validate.field).required = true,
-    (buf.validate.field).cel = {
-      id: "spec.volume_claim_templates.size"
-      message: "Size must be a Kubernetes quantity (e.g. \"10Gi\", \"500Mi\")"
-      expression: "this.matches('^[0-9]+(\\\\.[0-9]+)?(m|k|Ki|M|Mi|G|Gi|T|Ti|P|Pi|E|Ei)?$')"
-    }
-  ];
-
-  /**
-   * How the volume may be mounted. Defaults to ["ReadWriteOnce"] — one node at a
-   * time, which suits per-replica stateful storage; the other modes require a
-   * storage driver that supports them ("ReadWriteMany" for shared filesystems,
-   * "ReadWriteOncePod" to pin access to a single pod).
-   */
-  repeated string access_modes = 4 [(buf.validate.field).cel = {
-    id: "spec.volume_claim_templates.access_modes"
-    message: "Each access mode must be one of \"ReadWriteOnce\", \"ReadOnlyMany\", \"ReadWriteMany\", or \"ReadWriteOncePod\""
-    expression: "this.all(m, m in ['ReadWriteOnce', 'ReadOnlyMany', 'ReadWriteMany', 'ReadWriteOncePod'])"
-  }];
-
-  /**
-   * "Filesystem" (default) mounts a formatted filesystem at the mount path; "Block"
-   * hands the container the raw block device — only for applications that manage
-   * their own on-disk layout.
-   */
-  string volume_mode = 5 [(buf.validate.field).cel = {
-    id: "spec.volume_claim_templates.volume_mode"
-    message: "Volume mode must be either \"Filesystem\" or \"Block\""
-    expression: "this == '' || this in ['Filesystem', 'Block']"
-  }];
+  map<string, string> annotations = 3;
 }

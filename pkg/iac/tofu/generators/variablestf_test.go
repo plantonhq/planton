@@ -202,9 +202,14 @@ func TestProtoToVariablesTF_CronJob_ValidHCL(t *testing.T) {
 		t.Fatalf("failed to get content: %s", diags.Error())
 	}
 
-	// Should have exactly 2 variable blocks: metadata and spec
-	if len(content.Blocks) != 2 {
-		t.Errorf("expected 2 variable blocks, got %d", len(content.Blocks))
+	// metadata and spec, plus workload_object: the CronJob is a
+	// workload-object kind, whose module applies the object Planton renders.
+	var names []string
+	for _, b := range content.Blocks {
+		names = append(names, b.Labels[0])
+	}
+	if strings.Join(names, ",") != "metadata,spec,"+WorkloadObjectVariable {
+		t.Errorf("variable blocks = %v, want metadata, spec and %s", names, WorkloadObjectVariable)
 	}
 }
 

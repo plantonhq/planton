@@ -102,43 +102,9 @@ func (x *WorkloadContainerImage) GetDigest() string {
 }
 
 // *
-// **WorkloadContainer** is the complete, typed configuration of one container in a
-// workload's pod. It is used for the app container, each sidecar, and each init
-// container.
-//
-// Example (YAML — a hardened app container):
-// ```yaml
-// name: app
-// image:
-//
-//	repo: ghcr.io/acme/checkout
-//	tag: v1.4.2
-//
-// ports:
-//   - name: http
-//     containerPort: 8080
-//     servicePort: 80
-//
-// env:
-//
-//	variables:
-//	  - name: LOG_LEVEL
-//	    value: info
-//
-// readinessProbe:
-//
-//	httpGet:
-//	  path: /healthz
-//	  portNumber: 8080
-//
-// securityContext:
-//
-//	runAsNonRoot: true
-//	readOnlyRootFilesystem: true
-//	capabilities:
-//	  drop: ["ALL"]
-//
-// ```
+// **WorkloadContainer** is one container of a workload's pod: Kubernetes' own
+// Container under its own keys, with Planton's envelope for the image, ports,
+// environment and volume mounts.
 type WorkloadContainer struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
@@ -155,24 +121,34 @@ type WorkloadContainer struct {
 	// pod-wide — on `pod.image_registries` (the login itself) or `pod.image_pull_secrets`
 	// (a Secret declared beside the workload), or on the ServiceAccount the pod runs as.
 	Image *WorkloadContainerImage `protobuf:"bytes,2,opt,name=image,proto3" json:"image,omitempty"`
-	// *
-	// When the kubelet pulls the image. "IfNotPresent" (the Kubernetes default for tagged
-	// images) reuses a cached copy; "Always" re-resolves the tag on every pod start —
-	// required when a mutable tag like a branch name is reused across builds; "Never"
-	// only uses pre-loaded images (air-gapped nodes, kind-loaded test images).
-	ImagePullPolicy string `protobuf:"bytes,3,opt,name=image_pull_policy,json=imagePullPolicy,proto3" json:"image_pull_policy,omitempty"`
-	// *
-	// Entrypoint override (Kubernetes `command`, Docker ENTRYPOINT). The image's
-	// entrypoint runs when omitted. Not executed in a shell — provide argv elements,
-	// e.g. ["/bin/sh", "-c", "exec my-server"].
+	// Image pull policy. One of Always, Never, IfNotPresent. Defaults to Always
+	// if :latest tag is specified, or IfNotPresent otherwise. Cannot be updated.
+	// More info:
+	// https://kubernetes.io/docs/concepts/containers/images#updating-images
+	ImagePullPolicy *string `protobuf:"bytes,3,opt,name=image_pull_policy,json=imagePullPolicy,proto3,oneof" json:"image_pull_policy,omitempty"`
+	// Entrypoint array. Not executed within a shell. The container image's
+	// ENTRYPOINT is used if this is not provided. Variable references $(VAR_NAME)
+	// are expanded using the container's environment. If a variable cannot be
+	// resolved, the reference in the input string will be unchanged. Double $$
+	// are reduced to a single $, which allows for escaping the $(VAR_NAME)
+	// syntax: i.e. "$$(VAR_NAME)" will produce the string literal "$(VAR_NAME)".
+	// Escaped references will never be expanded, regardless of whether the
+	// variable exists or not. Cannot be updated. More info:
+	// https://kubernetes.io/docs/tasks/inject-data-application/define-command-argument-container/#running-a-command-in-a-shell
 	Command []string `protobuf:"bytes,4,rep,name=command,proto3" json:"command,omitempty"`
-	// *
-	// Arguments to the entrypoint (Kubernetes `args`, Docker CMD). The image's CMD is
-	// used when omitted. Variable references like $(VAR_NAME) are expanded from the
-	// container's environment by the kubelet.
+	// Arguments to the entrypoint. The container image's CMD is used if this is
+	// not provided. Variable references $(VAR_NAME) are expanded using the
+	// container's environment. If a variable cannot be resolved, the reference in
+	// the input string will be unchanged. Double $$ are reduced to a single $,
+	// which allows for escaping the $(VAR_NAME) syntax: i.e. "$$(VAR_NAME)" will
+	// produce the string literal "$(VAR_NAME)". Escaped references will never be
+	// expanded, regardless of whether the variable exists or not. Cannot be
+	// updated. More info:
+	// https://kubernetes.io/docs/tasks/inject-data-application/define-command-argument-container/#running-a-command-in-a-shell
 	Args []string `protobuf:"bytes,5,rep,name=args,proto3" json:"args,omitempty"`
-	// *
-	// Working directory for the entrypoint. Defaults to the image's configured WORKDIR.
+	// Container's working directory. If not specified, the container runtime's
+	// default will be used, which might be configured in the container image.
+	// Cannot be updated.
 	WorkingDir string `protobuf:"bytes,6,opt,name=working_dir,json=workingDir,proto3" json:"working_dir,omitempty"`
 	// *
 	// Network ports this container exposes. Purely informational to Kubernetes for plain
@@ -185,27 +161,43 @@ type WorkloadContainer struct {
 	// and Planton cross-resource references), secret variables (materialized into a
 	// managed Kubernetes Secret), and bulk envFrom imports.
 	Env *ContainerEnv `protobuf:"bytes,8,opt,name=env,proto3" json:"env,omitempty"`
-	// *
-	// CPU and memory requests and limits. Requests drive scheduling and are what the
-	// pod is guaranteed; limits are the ceiling enforced at runtime (CPU is throttled,
-	// memory overage is OOM-killed). Omitting limits entirely leaves the container
-	// unbounded — acceptable for batch work on dedicated nodes, risky on shared ones.
-	Resources *ContainerResources `protobuf:"bytes,9,opt,name=resources,proto3" json:"resources,omitempty"`
-	// *
-	// Liveness probe: restarts the container when it fails. Detects deadlocked or
-	// wedged processes. Keep it strictly about "is the process alive" — checking
-	// downstream dependencies here turns a dependency blip into a restart storm.
-	LivenessProbe *Probe `protobuf:"bytes,10,opt,name=liveness_probe,json=livenessProbe,proto3" json:"liveness_probe,omitempty"`
-	// *
-	// Readiness probe: removes the pod from Service endpoints while it fails. This is
-	// the probe that makes rolling updates zero-downtime — traffic only reaches pods
-	// that report ready.
-	ReadinessProbe *Probe `protobuf:"bytes,11,opt,name=readiness_probe,json=readinessProbe,proto3" json:"readiness_probe,omitempty"`
-	// *
-	// Startup probe: holds off liveness and readiness checking until the app has
-	// started, so slow-booting applications are not killed mid-initialization. Size
-	// `failure_threshold × period_seconds` to the worst-case startup time.
-	StartupProbe *Probe `protobuf:"bytes,12,opt,name=startup_probe,json=startupProbe,proto3" json:"startup_probe,omitempty"`
+	// Compute Resources required by this container. Cannot be updated. More info:
+	// https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+	Resources *KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,9,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Resources resize policy for the container. This field cannot be set on
+	// ephemeral containers.
+	//
+	// Requires the InPlacePodVerticalScaling feature gate on the cluster; a
+	// cluster without it drops this field from the pod.
+	ResizePolicy []*KubernetesCoreV1ApiContainerResizePolicy `protobuf:"bytes,10,rep,name=resize_policy,json=resizePolicy,proto3" json:"resize_policy,omitempty"`
+	// `restartPolicy` defines the restart behavior of individual containers in a
+	// pod. This overrides the pod-level restart policy. When this field is not
+	// specified, the restart behavior is defined by the Pod's restart policy and
+	// the container type. Additionally, setting the RestartPolicy as "Always" for
+	// the init container will have the following effect: this init container will
+	// be continually restarted on exit until all regular containers have
+	// terminated. Once all regular containers have completed, all init containers
+	// with restartPolicy "Always" will be shut down. This lifecycle differs from
+	// normal init containers and is often referred to as a "sidecar" container.
+	// Although this init container still starts in the init container sequence,
+	// it does not wait for the container to complete before proceeding to the
+	// next init container. Instead, the next init container starts immediately
+	// after this init container is started, or after any startupProbe has
+	// successfully completed.
+	RestartPolicy *string `protobuf:"bytes,11,opt,name=restart_policy,json=restartPolicy,proto3,oneof" json:"restart_policy,omitempty"`
+	// Represents a list of rules to be checked to determine if the container
+	// should be restarted on exit. The rules are evaluated in order. Once a rule
+	// matches a container exit condition, the remaining rules are ignored. If no
+	// rule matches the container exit condition, the Container-level restart
+	// policy determines the whether the container is restarted or not.
+	// Constraints on the rules: - At most 20 rules are allowed. - Rules can have
+	// the same action. - Identical rules are not forbidden in validations. When
+	// rules are specified, container MUST set RestartPolicy explicitly even it if
+	// matches the Pod's RestartPolicy.
+	//
+	// Requires the ContainerRestartRules feature gate on the cluster; a cluster
+	// without it drops this field from the pod.
+	RestartPolicyRules []*KubernetesCoreV1ApiContainerRestartRule `protobuf:"bytes,12,rep,name=restart_policy_rules,json=restartPolicyRules,proto3" json:"restart_policy_rules,omitempty"`
 	// *
 	// Volume mounts for this container. Each entry both declares the mount path and
 	// carries its volume source (ConfigMap, Secret, HostPath, EmptyDir, or PVC); the
@@ -213,18 +205,65 @@ type WorkloadContainer struct {
 	// mounts, de-duplicating by name — so two containers sharing an EmptyDir simply
 	// declare the same mount name and source.
 	VolumeMounts []*VolumeMount `protobuf:"bytes,13,rep,name=volume_mounts,json=volumeMounts,proto3" json:"volume_mounts,omitempty"`
-	// *
-	// Lifecycle hooks. `post_start` runs immediately after the container starts (the
-	// container is not Running until it completes); `pre_stop` runs before termination
-	// and is the standard lever for connection draining — e.g. a short sleep that keeps
-	// the endpoint serving while load balancers converge on the terminating state.
-	Lifecycle *WorkloadContainerLifecycle `protobuf:"bytes,14,opt,name=lifecycle,proto3" json:"lifecycle,omitempty"`
-	// *
-	// Container-level security hardening. Settings here override the pod-level
-	// security context for this container only.
-	SecurityContext *WorkloadContainerSecurityContext `protobuf:"bytes,15,opt,name=security_context,json=securityContext,proto3" json:"security_context,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// volumeDevices is the list of block devices to be used by the container.
+	VolumeDevices []*KubernetesCoreV1ApiVolumeDevice `protobuf:"bytes,14,rep,name=volume_devices,json=volumeDevices,proto3" json:"volume_devices,omitempty"`
+	// Periodic probe of container liveness. Container will be restarted if the
+	// probe fails. Cannot be updated. More info:
+	// https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
+	LivenessProbe *KubernetesCoreV1ApiProbe `protobuf:"bytes,15,opt,name=liveness_probe,json=livenessProbe,proto3" json:"liveness_probe,omitempty"`
+	// Periodic probe of container service readiness. Container will be removed
+	// from service endpoints if the probe fails. Cannot be updated. More info:
+	// https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
+	ReadinessProbe *KubernetesCoreV1ApiProbe `protobuf:"bytes,16,opt,name=readiness_probe,json=readinessProbe,proto3" json:"readiness_probe,omitempty"`
+	// `startupProbe` indicates that the Pod has successfully initialized. If
+	// specified, no other probes are executed until this completes successfully.
+	// If this probe fails, the Pod will be restarted, just as if the
+	// livenessProbe failed. This can be used to provide different probe
+	// parameters at the beginning of a Pod's lifecycle, when it might take a long
+	// time to load data or warm a cache, than during steady-state operation. This
+	// cannot be updated. More info:
+	// https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
+	StartupProbe *KubernetesCoreV1ApiProbe `protobuf:"bytes,17,opt,name=startup_probe,json=startupProbe,proto3" json:"startup_probe,omitempty"`
+	// Actions that the management system should take in response to container
+	// lifecycle events. Cannot be updated.
+	Lifecycle *KubernetesCoreV1ApiLifecycle `protobuf:"bytes,18,opt,name=lifecycle,proto3" json:"lifecycle,omitempty"`
+	// Optional: Path at which the file to which the container's termination
+	// message will be written is mounted into the container's filesystem. Message
+	// written is intended to be brief final status, such as an assertion failure
+	// message. Will be truncated by the node if greater than 4096 bytes. The
+	// total message length across all containers will be limited to 12kb.
+	// Defaults to /dev/termination-log. Cannot be updated.
+	TerminationMessagePath string `protobuf:"bytes,19,opt,name=termination_message_path,json=terminationMessagePath,proto3" json:"termination_message_path,omitempty"`
+	// Indicate how the termination message should be populated. File will use the
+	// contents of terminationMessagePath to populate the container status message
+	// on both success and failure. FallbackToLogsOnError will use the last chunk
+	// of container log output if the termination message file is empty and the
+	// container exited with an error. The log output is limited to 2048 bytes or
+	// 80 lines, whichever is smaller. Defaults to File. Cannot be updated.
+	TerminationMessagePolicy *string `protobuf:"bytes,20,opt,name=termination_message_policy,json=terminationMessagePolicy,proto3,oneof" json:"termination_message_policy,omitempty"`
+	// `securityContext` defines the security options the container should be run
+	// with. If set, the fields of SecurityContext override the equivalent fields
+	// of PodSecurityContext. More info:
+	// https://kubernetes.io/docs/tasks/configure-pod-container/security-context/
+	SecurityContext *KubernetesCoreV1ApiSecurityContext `protobuf:"bytes,21,opt,name=security_context,json=securityContext,proto3" json:"security_context,omitempty"`
+	// Whether this container should allocate a buffer for stdin in the container
+	// runtime. If this is not set, reads from stdin in the container will always
+	// result in EOF. Default is false.
+	Stdin bool `protobuf:"varint,22,opt,name=stdin,proto3" json:"stdin,omitempty"`
+	// Whether the container runtime should close the stdin channel after it has
+	// been opened by a single attach. When stdin is true the stdin stream will
+	// remain open across multiple attach sessions. If stdinOnce is set to true,
+	// stdin is opened on container start, is empty until the first client
+	// attaches to stdin, and then remains open and accepts data until the client
+	// disconnects, at which time stdin is closed and remains closed until the
+	// container is restarted. If this flag is false, a container processes that
+	// reads from stdin will never receive an EOF. Default is false.
+	StdinOnce bool `protobuf:"varint,23,opt,name=stdin_once,json=stdinOnce,proto3" json:"stdin_once,omitempty"`
+	// Whether this container should allocate a TTY for itself, also requires
+	// 'stdin' to be true. Default is false.
+	Tty           bool `protobuf:"varint,24,opt,name=tty,proto3" json:"tty,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *WorkloadContainer) Reset() {
@@ -272,8 +311,8 @@ func (x *WorkloadContainer) GetImage() *WorkloadContainerImage {
 }
 
 func (x *WorkloadContainer) GetImagePullPolicy() string {
-	if x != nil {
-		return x.ImagePullPolicy
+	if x != nil && x.ImagePullPolicy != nil {
+		return *x.ImagePullPolicy
 	}
 	return ""
 }
@@ -313,30 +352,30 @@ func (x *WorkloadContainer) GetEnv() *ContainerEnv {
 	return nil
 }
 
-func (x *WorkloadContainer) GetResources() *ContainerResources {
+func (x *WorkloadContainer) GetResources() *KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
 	return nil
 }
 
-func (x *WorkloadContainer) GetLivenessProbe() *Probe {
+func (x *WorkloadContainer) GetResizePolicy() []*KubernetesCoreV1ApiContainerResizePolicy {
 	if x != nil {
-		return x.LivenessProbe
+		return x.ResizePolicy
 	}
 	return nil
 }
 
-func (x *WorkloadContainer) GetReadinessProbe() *Probe {
-	if x != nil {
-		return x.ReadinessProbe
+func (x *WorkloadContainer) GetRestartPolicy() string {
+	if x != nil && x.RestartPolicy != nil {
+		return *x.RestartPolicy
 	}
-	return nil
+	return ""
 }
 
-func (x *WorkloadContainer) GetStartupProbe() *Probe {
+func (x *WorkloadContainer) GetRestartPolicyRules() []*KubernetesCoreV1ApiContainerRestartRule {
 	if x != nil {
-		return x.StartupProbe
+		return x.RestartPolicyRules
 	}
 	return nil
 }
@@ -348,24 +387,88 @@ func (x *WorkloadContainer) GetVolumeMounts() []*VolumeMount {
 	return nil
 }
 
-func (x *WorkloadContainer) GetLifecycle() *WorkloadContainerLifecycle {
+func (x *WorkloadContainer) GetVolumeDevices() []*KubernetesCoreV1ApiVolumeDevice {
+	if x != nil {
+		return x.VolumeDevices
+	}
+	return nil
+}
+
+func (x *WorkloadContainer) GetLivenessProbe() *KubernetesCoreV1ApiProbe {
+	if x != nil {
+		return x.LivenessProbe
+	}
+	return nil
+}
+
+func (x *WorkloadContainer) GetReadinessProbe() *KubernetesCoreV1ApiProbe {
+	if x != nil {
+		return x.ReadinessProbe
+	}
+	return nil
+}
+
+func (x *WorkloadContainer) GetStartupProbe() *KubernetesCoreV1ApiProbe {
+	if x != nil {
+		return x.StartupProbe
+	}
+	return nil
+}
+
+func (x *WorkloadContainer) GetLifecycle() *KubernetesCoreV1ApiLifecycle {
 	if x != nil {
 		return x.Lifecycle
 	}
 	return nil
 }
 
-func (x *WorkloadContainer) GetSecurityContext() *WorkloadContainerSecurityContext {
+func (x *WorkloadContainer) GetTerminationMessagePath() string {
+	if x != nil {
+		return x.TerminationMessagePath
+	}
+	return ""
+}
+
+func (x *WorkloadContainer) GetTerminationMessagePolicy() string {
+	if x != nil && x.TerminationMessagePolicy != nil {
+		return *x.TerminationMessagePolicy
+	}
+	return ""
+}
+
+func (x *WorkloadContainer) GetSecurityContext() *KubernetesCoreV1ApiSecurityContext {
 	if x != nil {
 		return x.SecurityContext
 	}
 	return nil
 }
 
+func (x *WorkloadContainer) GetStdin() bool {
+	if x != nil {
+		return x.Stdin
+	}
+	return false
+}
+
+func (x *WorkloadContainer) GetStdinOnce() bool {
+	if x != nil {
+		return x.StdinOnce
+	}
+	return false
+}
+
+func (x *WorkloadContainer) GetTty() bool {
+	if x != nil {
+		return x.Tty
+	}
+	return false
+}
+
 // *
-// **WorkloadContainerPort** describes one network port of a container, including the
-// optional Service-facing mapping used by workload kinds that front pods with a
-// Kubernetes Service (Deployment and StatefulSet).
+// **WorkloadContainerPort** is one network port of a container: Kubernetes'
+// ContainerPort under its own keys, plus the Service-facing mapping
+// (`service_port`, `app_protocol`) the workload kinds that front pods with a
+// Kubernetes Service (Deployment and StatefulSet) read.
 type WorkloadContainerPort struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
@@ -375,15 +478,23 @@ type WorkloadContainerPort struct {
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// The port number the container listens on (1–65535).
 	ContainerPort int32 `protobuf:"varint,2,opt,name=container_port,json=containerPort,proto3" json:"container_port,omitempty"`
+	// `protocol` for port. Must be UDP, TCP, or SCTP. Defaults to "TCP".
+	//
+	// Unset, the cluster writes "TCP".
+	Protocol *string `protobuf:"bytes,3,opt,name=protocol,proto3,oneof" json:"protocol,omitempty"`
 	// *
-	// L4 protocol of the port. Defaults to "TCP" when omitted — the overwhelmingly
-	// common case, so minimal manifests need not repeat it.
-	NetworkProtocol string `protobuf:"bytes,3,opt,name=network_protocol,json=networkProtocol,proto3" json:"network_protocol,omitempty"`
+	// Exposes the container port directly on the node's IP (hostPort). Chiefly a
+	// DaemonSet pattern (node-level agents that must be reachable on every node);
+	// on other kinds it constrains scheduling to one pod per node per port — prefer
+	// a Service unless node-local reachability is the point.
+	HostPort int32 `protobuf:"varint,4,opt,name=host_port,json=hostPort,proto3" json:"host_port,omitempty"`
+	// What host IP to bind the external port to.
+	HostIp string `protobuf:"bytes,5,opt,name=host_ip,json=hostIP,proto3" json:"host_ip,omitempty"`
 	// *
 	// Application protocol hint (e.g. "http", "grpc", "https"). Propagated to the
 	// Service port's appProtocol on service-fronted kinds, where meshes and L7 load
 	// balancers use it to pick the right protocol handling.
-	AppProtocol string `protobuf:"bytes,4,opt,name=app_protocol,json=appProtocol,proto3" json:"app_protocol,omitempty"`
+	AppProtocol string `protobuf:"bytes,6,opt,name=app_protocol,json=appProtocol,proto3" json:"app_protocol,omitempty"`
 	// *
 	// The port the workload's Kubernetes Service exposes for this container port.
 	// Only meaningful on kinds that create a Service (Deployment, StatefulSet); other
@@ -391,13 +502,7 @@ type WorkloadContainerPort struct {
 	// the conventional port while the process binds an unprivileged one. External
 	// exposure is composed separately with first-class ingress kinds referencing the
 	// workload's exported Service handle — workloads never create ingress themselves.
-	ServicePort int32 `protobuf:"varint,5,opt,name=service_port,json=servicePort,proto3" json:"service_port,omitempty"`
-	// *
-	// Exposes the container port directly on the node's IP (hostPort). Chiefly a
-	// DaemonSet pattern (node-level agents that must be reachable on every node);
-	// on other kinds it constrains scheduling to one pod per node per port — prefer
-	// a Service unless node-local reachability is the point.
-	HostPort      int32 `protobuf:"varint,6,opt,name=host_port,json=hostPort,proto3" json:"host_port,omitempty"`
+	ServicePort   int32 `protobuf:"varint,7,opt,name=service_port,json=servicePort,proto3" json:"service_port,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -446,9 +551,23 @@ func (x *WorkloadContainerPort) GetContainerPort() int32 {
 	return 0
 }
 
-func (x *WorkloadContainerPort) GetNetworkProtocol() string {
+func (x *WorkloadContainerPort) GetProtocol() string {
+	if x != nil && x.Protocol != nil {
+		return *x.Protocol
+	}
+	return ""
+}
+
+func (x *WorkloadContainerPort) GetHostPort() int32 {
 	if x != nil {
-		return x.NetworkProtocol
+		return x.HostPort
+	}
+	return 0
+}
+
+func (x *WorkloadContainerPort) GetHostIp() string {
+	if x != nil {
+		return x.HostIp
 	}
 	return ""
 }
@@ -467,575 +586,62 @@ func (x *WorkloadContainerPort) GetServicePort() int32 {
 	return 0
 }
 
-func (x *WorkloadContainerPort) GetHostPort() int32 {
-	if x != nil {
-		return x.HostPort
-	}
-	return 0
-}
-
-// *
-// **WorkloadContainerLifecycle** attaches actions to the container's lifecycle
-// transitions.
-type WorkloadContainerLifecycle struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Runs immediately after the container is created. The container does not reach
-	// Running until the hook completes; a failing post_start kills the container per
-	// its restart policy.
-	PostStart *WorkloadLifecycleHandler `protobuf:"bytes,1,opt,name=post_start,json=postStart,proto3" json:"post_start,omitempty"`
-	// *
-	// Runs before the container is terminated by the kubelet (pod deletion, rolling
-	// update, eviction). The termination grace period starts BEFORE the hook runs, so
-	// keep `pod.termination_grace_period_seconds` larger than the hook's worst-case
-	// duration. The classic zero-downtime pattern is a short sleep here so the pod
-	// keeps serving while endpoint removal propagates.
-	PreStop       *WorkloadLifecycleHandler `protobuf:"bytes,2,opt,name=pre_stop,json=preStop,proto3" json:"pre_stop,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *WorkloadContainerLifecycle) Reset() {
-	*x = WorkloadContainerLifecycle{}
-	mi := &file_catalog_kubernetes_workload_container_proto_msgTypes[3]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkloadContainerLifecycle) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkloadContainerLifecycle) ProtoMessage() {}
-
-func (x *WorkloadContainerLifecycle) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_container_proto_msgTypes[3]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkloadContainerLifecycle.ProtoReflect.Descriptor instead.
-func (*WorkloadContainerLifecycle) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_container_proto_rawDescGZIP(), []int{3}
-}
-
-func (x *WorkloadContainerLifecycle) GetPostStart() *WorkloadLifecycleHandler {
-	if x != nil {
-		return x.PostStart
-	}
-	return nil
-}
-
-func (x *WorkloadContainerLifecycle) GetPreStop() *WorkloadLifecycleHandler {
-	if x != nil {
-		return x.PreStop
-	}
-	return nil
-}
-
-// *
-// **WorkloadLifecycleHandler** is the action a lifecycle hook executes. Exactly one
-// action must be set.
-type WorkloadLifecycleHandler struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Types that are valid to be assigned to Handler:
-	//
-	//	*WorkloadLifecycleHandler_Exec
-	//	*WorkloadLifecycleHandler_HttpGet
-	//	*WorkloadLifecycleHandler_TcpSocket
-	//	*WorkloadLifecycleHandler_Sleep
-	Handler       isWorkloadLifecycleHandler_Handler `protobuf_oneof:"handler"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *WorkloadLifecycleHandler) Reset() {
-	*x = WorkloadLifecycleHandler{}
-	mi := &file_catalog_kubernetes_workload_container_proto_msgTypes[4]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkloadLifecycleHandler) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkloadLifecycleHandler) ProtoMessage() {}
-
-func (x *WorkloadLifecycleHandler) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_container_proto_msgTypes[4]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkloadLifecycleHandler.ProtoReflect.Descriptor instead.
-func (*WorkloadLifecycleHandler) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_container_proto_rawDescGZIP(), []int{4}
-}
-
-func (x *WorkloadLifecycleHandler) GetHandler() isWorkloadLifecycleHandler_Handler {
-	if x != nil {
-		return x.Handler
-	}
-	return nil
-}
-
-func (x *WorkloadLifecycleHandler) GetExec() *ExecAction {
-	if x != nil {
-		if x, ok := x.Handler.(*WorkloadLifecycleHandler_Exec); ok {
-			return x.Exec
-		}
-	}
-	return nil
-}
-
-func (x *WorkloadLifecycleHandler) GetHttpGet() *HTTPGetAction {
-	if x != nil {
-		if x, ok := x.Handler.(*WorkloadLifecycleHandler_HttpGet); ok {
-			return x.HttpGet
-		}
-	}
-	return nil
-}
-
-func (x *WorkloadLifecycleHandler) GetTcpSocket() *TCPSocketAction {
-	if x != nil {
-		if x, ok := x.Handler.(*WorkloadLifecycleHandler_TcpSocket); ok {
-			return x.TcpSocket
-		}
-	}
-	return nil
-}
-
-func (x *WorkloadLifecycleHandler) GetSleep() *SleepAction {
-	if x != nil {
-		if x, ok := x.Handler.(*WorkloadLifecycleHandler_Sleep); ok {
-			return x.Sleep
-		}
-	}
-	return nil
-}
-
-type isWorkloadLifecycleHandler_Handler interface {
-	isWorkloadLifecycleHandler_Handler()
-}
-
-type WorkloadLifecycleHandler_Exec struct {
-	// Execute a command inside the container; non-zero exit fails the hook.
-	Exec *ExecAction `protobuf:"bytes,1,opt,name=exec,proto3,oneof"`
-}
-
-type WorkloadLifecycleHandler_HttpGet struct {
-	// Perform an HTTP GET against the container.
-	HttpGet *HTTPGetAction `protobuf:"bytes,2,opt,name=http_get,json=httpGet,proto3,oneof"`
-}
-
-type WorkloadLifecycleHandler_TcpSocket struct {
-	// Open a TCP connection against the container.
-	TcpSocket *TCPSocketAction `protobuf:"bytes,3,opt,name=tcp_socket,json=tcpSocket,proto3,oneof"`
-}
-
-type WorkloadLifecycleHandler_Sleep struct {
-	// Pause for a fixed number of seconds — the idiomatic pre_stop drain hook,
-	// with no shell or sleep binary required in the image.
-	Sleep *SleepAction `protobuf:"bytes,4,opt,name=sleep,proto3,oneof"`
-}
-
-func (*WorkloadLifecycleHandler_Exec) isWorkloadLifecycleHandler_Handler() {}
-
-func (*WorkloadLifecycleHandler_HttpGet) isWorkloadLifecycleHandler_Handler() {}
-
-func (*WorkloadLifecycleHandler_TcpSocket) isWorkloadLifecycleHandler_Handler() {}
-
-func (*WorkloadLifecycleHandler_Sleep) isWorkloadLifecycleHandler_Handler() {}
-
-// *
-// **SleepAction** pauses the hook for the given duration. Handled by the kubelet
-// itself, so it works in distroless images that carry no /bin/sleep.
-type SleepAction struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Seconds to sleep.
-	Seconds       int64 `protobuf:"varint,1,opt,name=seconds,proto3" json:"seconds,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SleepAction) Reset() {
-	*x = SleepAction{}
-	mi := &file_catalog_kubernetes_workload_container_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SleepAction) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SleepAction) ProtoMessage() {}
-
-func (x *SleepAction) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_container_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SleepAction.ProtoReflect.Descriptor instead.
-func (*SleepAction) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_container_proto_rawDescGZIP(), []int{5}
-}
-
-func (x *SleepAction) GetSeconds() int64 {
-	if x != nil {
-		return x.Seconds
-	}
-	return 0
-}
-
-// *
-// **WorkloadContainerSecurityContext** hardens a single container. Anything set here
-// overrides the pod-level security context for this container. The fields cover the
-// complete restricted-profile checklist of the Kubernetes Pod Security Standards, so
-// a fully hardened container is expressible without any escape hatch.
-type WorkloadContainerSecurityContext struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Runs the container with full host access — equivalent to root on the node.
-	// Required by some node-level agents (device managers, network plugins). Never
-	// combine with untrusted images.
-	Privileged bool `protobuf:"varint,1,opt,name=privileged,proto3" json:"privileged,omitempty"`
-	// UID the container process runs as. Overrides the image's USER directive.
-	RunAsUser *int64 `protobuf:"varint,2,opt,name=run_as_user,json=runAsUser,proto3,oneof" json:"run_as_user,omitempty"`
-	// Primary GID the container process runs as.
-	RunAsGroup *int64 `protobuf:"varint,3,opt,name=run_as_group,json=runAsGroup,proto3,oneof" json:"run_as_group,omitempty"`
-	// *
-	// Refuses to start the container if its effective user is root. The standard
-	// baseline hardening — it catches images that silently default to UID 0.
-	RunAsNonRoot *bool `protobuf:"varint,4,opt,name=run_as_non_root,json=runAsNonRoot,proto3,oneof" json:"run_as_non_root,omitempty"`
-	// *
-	// Mounts the container's root filesystem read-only. Pair with EmptyDir mounts for
-	// paths the app must write (e.g. /tmp).
-	ReadOnlyRootFilesystem *bool `protobuf:"varint,5,opt,name=read_only_root_filesystem,json=readOnlyRootFilesystem,proto3,oneof" json:"read_only_root_filesystem,omitempty"`
-	// *
-	// Whether the process can gain more privileges than its parent (setuid binaries,
-	// file capabilities). The restricted Pod Security Standard requires this to be
-	// false. Always true when `privileged` is set, so leave it unset in that case.
-	AllowPrivilegeEscalation *bool `protobuf:"varint,6,opt,name=allow_privilege_escalation,json=allowPrivilegeEscalation,proto3,oneof" json:"allow_privilege_escalation,omitempty"`
-	// *
-	// Linux capabilities to add or drop. The restricted profile drops ALL and adds
-	// back only NET_BIND_SERVICE when needed. Capability names are uppercase without
-	// the CAP_ prefix (e.g. "NET_ADMIN", "SYS_TIME").
-	Capabilities *WorkloadCapabilities `protobuf:"bytes,7,opt,name=capabilities,proto3" json:"capabilities,omitempty"`
-	// *
-	// Seccomp syscall filter for the container. "RuntimeDefault" is the hardened
-	// baseline; "Localhost" selects a node-local profile file via `localhost_profile`.
-	SeccompProfile *WorkloadSeccompProfile `protobuf:"bytes,8,opt,name=seccomp_profile,json=seccompProfile,proto3" json:"seccomp_profile,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
-}
-
-func (x *WorkloadContainerSecurityContext) Reset() {
-	*x = WorkloadContainerSecurityContext{}
-	mi := &file_catalog_kubernetes_workload_container_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkloadContainerSecurityContext) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkloadContainerSecurityContext) ProtoMessage() {}
-
-func (x *WorkloadContainerSecurityContext) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_container_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkloadContainerSecurityContext.ProtoReflect.Descriptor instead.
-func (*WorkloadContainerSecurityContext) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_container_proto_rawDescGZIP(), []int{6}
-}
-
-func (x *WorkloadContainerSecurityContext) GetPrivileged() bool {
-	if x != nil {
-		return x.Privileged
-	}
-	return false
-}
-
-func (x *WorkloadContainerSecurityContext) GetRunAsUser() int64 {
-	if x != nil && x.RunAsUser != nil {
-		return *x.RunAsUser
-	}
-	return 0
-}
-
-func (x *WorkloadContainerSecurityContext) GetRunAsGroup() int64 {
-	if x != nil && x.RunAsGroup != nil {
-		return *x.RunAsGroup
-	}
-	return 0
-}
-
-func (x *WorkloadContainerSecurityContext) GetRunAsNonRoot() bool {
-	if x != nil && x.RunAsNonRoot != nil {
-		return *x.RunAsNonRoot
-	}
-	return false
-}
-
-func (x *WorkloadContainerSecurityContext) GetReadOnlyRootFilesystem() bool {
-	if x != nil && x.ReadOnlyRootFilesystem != nil {
-		return *x.ReadOnlyRootFilesystem
-	}
-	return false
-}
-
-func (x *WorkloadContainerSecurityContext) GetAllowPrivilegeEscalation() bool {
-	if x != nil && x.AllowPrivilegeEscalation != nil {
-		return *x.AllowPrivilegeEscalation
-	}
-	return false
-}
-
-func (x *WorkloadContainerSecurityContext) GetCapabilities() *WorkloadCapabilities {
-	if x != nil {
-		return x.Capabilities
-	}
-	return nil
-}
-
-func (x *WorkloadContainerSecurityContext) GetSeccompProfile() *WorkloadSeccompProfile {
-	if x != nil {
-		return x.SeccompProfile
-	}
-	return nil
-}
-
-// *
-// **WorkloadCapabilities** adjusts the container's Linux capability set.
-type WorkloadCapabilities struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Capabilities to add (e.g. "NET_BIND_SERVICE").
-	Add []string `protobuf:"bytes,1,rep,name=add,proto3" json:"add,omitempty"`
-	// Capabilities to drop. Use ["ALL"] as the hardened baseline.
-	Drop          []string `protobuf:"bytes,2,rep,name=drop,proto3" json:"drop,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *WorkloadCapabilities) Reset() {
-	*x = WorkloadCapabilities{}
-	mi := &file_catalog_kubernetes_workload_container_proto_msgTypes[7]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkloadCapabilities) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkloadCapabilities) ProtoMessage() {}
-
-func (x *WorkloadCapabilities) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_container_proto_msgTypes[7]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkloadCapabilities.ProtoReflect.Descriptor instead.
-func (*WorkloadCapabilities) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_container_proto_rawDescGZIP(), []int{7}
-}
-
-func (x *WorkloadCapabilities) GetAdd() []string {
-	if x != nil {
-		return x.Add
-	}
-	return nil
-}
-
-func (x *WorkloadCapabilities) GetDrop() []string {
-	if x != nil {
-		return x.Drop
-	}
-	return nil
-}
-
-// *
-// **WorkloadSeccompProfile** selects the seccomp profile applied to a container or
-// to every container in the pod.
-type WorkloadSeccompProfile struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Profile type: "RuntimeDefault" (the container runtime's default filter — the
-	// recommended baseline), "Unconfined" (no filtering), or "Localhost" (a profile
-	// file installed on the node, named via localhost_profile).
-	Type string `protobuf:"bytes,1,opt,name=type,proto3" json:"type,omitempty"`
-	// *
-	// Path of the profile file relative to the node's seccomp profile root. Required
-	// when (and only meaningful when) type is "Localhost".
-	LocalhostProfile string `protobuf:"bytes,2,opt,name=localhost_profile,json=localhostProfile,proto3" json:"localhost_profile,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *WorkloadSeccompProfile) Reset() {
-	*x = WorkloadSeccompProfile{}
-	mi := &file_catalog_kubernetes_workload_container_proto_msgTypes[8]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkloadSeccompProfile) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkloadSeccompProfile) ProtoMessage() {}
-
-func (x *WorkloadSeccompProfile) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_container_proto_msgTypes[8]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WorkloadSeccompProfile.ProtoReflect.Descriptor instead.
-func (*WorkloadSeccompProfile) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_container_proto_rawDescGZIP(), []int{8}
-}
-
-func (x *WorkloadSeccompProfile) GetType() string {
-	if x != nil {
-		return x.Type
-	}
-	return ""
-}
-
-func (x *WorkloadSeccompProfile) GetLocalhostProfile() string {
-	if x != nil {
-		return x.LocalhostProfile
-	}
-	return ""
-}
-
 var File_catalog_kubernetes_workload_container_proto protoreflect.FileDescriptor
 
 const file_catalog_kubernetes_workload_container_proto_rawDesc = "" +
 	"\n" +
-	"+catalog/kubernetes/workload_container.proto\x12\x16dev.planton.kubernetes\x1a\x1bbuf/validate/validate.proto\x1a&catalog/kubernetes/container_env.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a\x1ecatalog/kubernetes/probe.proto\x1a%catalog/kubernetes/volume_mount.proto\"\xf7\x01\n" +
+	"+catalog/kubernetes/workload_container.proto\x12\x16dev.planton.kubernetes\x1a\x1bbuf/validate/validate.proto\x1a&catalog/kubernetes/container_env.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a%catalog/kubernetes/volume_mount.proto\"\xf7\x01\n" +
 	"\x16WorkloadContainerImage\x12\x12\n" +
 	"\x04repo\x18\x01 \x01(\tR\x04repo\x12\x10\n" +
 	"\x03tag\x18\x02 \x01(\tR\x03tag\x12\xb6\x01\n" +
 	"\x06digest\x18\x03 \x01(\tB\x9d\x01\xbaH\x99\x01\xba\x01\x95\x01\n" +
-	"\x16container.image.digest\x12FImage digest must be \"sha256:\" followed by 64 lowercase hex characters\x1a3this == '' || this.matches('^sha256:[a-f0-9]{64}$')R\x06digest\"\xc9\r\n" +
+	"\x16container.image.digest\x12FImage digest must be \"sha256:\" followed by 64 lowercase hex characters\x1a3this == '' || this.matches('^sha256:[a-f0-9]{64}$')R\x06digest\"\xd0\x12\n" +
 	"\x11WorkloadContainer\x12\xf8\x01\n" +
 	"\x04name\x18\x01 \x01(\tB\xe3\x01\xbaH\xdf\x01\xba\x01\xdb\x01\n" +
 	"\x18container.name.dns_label\x12{Container name must be a lowercase DNS label (alphanumeric and hyphens, starting and ending with an alphanumeric character)\x1aBthis == '' || this.matches('^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$')R\x04name\x12\xf8\x03\n" +
 	"\x05image\x18\x02 \x01(\v2..dev.planton.kubernetes.WorkloadContainerImageB\xb1\x03\xbaH\xad\x03\xba\x01\xa5\x01\n" +
 	"\x14container.image.repo\x12jImage repo is required — the repository half of the image reference (e.g. \"nginx\" or \"ghcr.io/acme/api\")\x1a!has(this.repo) && this.repo != ''\xba\x01\xfd\x01\n" +
-	"\x13container.image.tag\x12\x97\x01Image tag or digest is required — pin a version (e.g. \"1.27.1\") or an exact build (\"sha256:…\"); avoid \"latest\" for anything you intend to roll back\x1aL(has(this.tag) && this.tag != '') || (has(this.digest) && this.digest != '')\xc8\x01\x01R\x05image\x12\xd4\x01\n" +
-	"\x11image_pull_policy\x18\x03 \x01(\tB\xa7\x01\xbaH\xa3\x01\xba\x01\x9f\x01\n" +
-	"\x1bcontainer.image_pull_policy\x12EImage pull policy must be one of \"Always\", \"IfNotPresent\", or \"Never\"\x1a9this == '' || this in ['Always', 'IfNotPresent', 'Never']R\x0fimagePullPolicy\x12\x18\n" +
+	"\x13container.image.tag\x12\x97\x01Image tag or digest is required — pin a version (e.g. \"1.27.1\") or an exact build (\"sha256:…\"); avoid \"latest\" for anything you intend to roll back\x1aL(has(this.tag) && this.tag != '') || (has(this.digest) && this.digest != '')\xc8\x01\x01R\x05image\x12S\n" +
+	"\x11image_pull_policy\x18\x03 \x01(\tB\"\xbaH\x1fr\x1dR\x06AlwaysR\x05NeverR\fIfNotPresentH\x00R\x0fimagePullPolicy\x88\x01\x01\x12\x18\n" +
 	"\acommand\x18\x04 \x03(\tR\acommand\x12\x12\n" +
 	"\x04args\x18\x05 \x03(\tR\x04args\x12\x1f\n" +
 	"\vworking_dir\x18\x06 \x01(\tR\n" +
 	"workingDir\x12C\n" +
 	"\x05ports\x18\a \x03(\v2-.dev.planton.kubernetes.WorkloadContainerPortR\x05ports\x126\n" +
-	"\x03env\x18\b \x01(\v2$.dev.planton.kubernetes.ContainerEnvR\x03env\x12H\n" +
-	"\tresources\x18\t \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12D\n" +
-	"\x0eliveness_probe\x18\n" +
-	" \x01(\v2\x1d.dev.planton.kubernetes.ProbeR\rlivenessProbe\x12F\n" +
-	"\x0freadiness_probe\x18\v \x01(\v2\x1d.dev.planton.kubernetes.ProbeR\x0ereadinessProbe\x12B\n" +
-	"\rstartup_probe\x18\f \x01(\v2\x1d.dev.planton.kubernetes.ProbeR\fstartupProbe\x12H\n" +
-	"\rvolume_mounts\x18\r \x03(\v2#.dev.planton.kubernetes.VolumeMountR\fvolumeMounts\x12P\n" +
-	"\tlifecycle\x18\x0e \x01(\v22.dev.planton.kubernetes.WorkloadContainerLifecycleR\tlifecycle\x12c\n" +
-	"\x10security_context\x18\x0f \x01(\v28.dev.planton.kubernetes.WorkloadContainerSecurityContextR\x0fsecurityContext\"\xe5\x06\n" +
+	"\x03env\x18\b \x01(\v2$.dev.planton.kubernetes.ContainerEnvR\x03env\x12]\n" +
+	"\tresources\x18\t \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12e\n" +
+	"\rresize_policy\x18\n" +
+	" \x03(\v2@.dev.planton.kubernetes.KubernetesCoreV1ApiContainerResizePolicyR\fresizePolicy\x12K\n" +
+	"\x0erestart_policy\x18\v \x01(\tB\x1f\xbaH\x1cr\x1aR\x06AlwaysR\x05NeverR\tOnFailureH\x01R\rrestartPolicy\x88\x01\x01\x12q\n" +
+	"\x14restart_policy_rules\x18\f \x03(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiContainerRestartRuleR\x12restartPolicyRules\x12H\n" +
+	"\rvolume_mounts\x18\r \x03(\v2#.dev.planton.kubernetes.VolumeMountR\fvolumeMounts\x12^\n" +
+	"\x0evolume_devices\x18\x0e \x03(\v27.dev.planton.kubernetes.KubernetesCoreV1ApiVolumeDeviceR\rvolumeDevices\x12W\n" +
+	"\x0eliveness_probe\x18\x0f \x01(\v20.dev.planton.kubernetes.KubernetesCoreV1ApiProbeR\rlivenessProbe\x12Y\n" +
+	"\x0freadiness_probe\x18\x10 \x01(\v20.dev.planton.kubernetes.KubernetesCoreV1ApiProbeR\x0ereadinessProbe\x12U\n" +
+	"\rstartup_probe\x18\x11 \x01(\v20.dev.planton.kubernetes.KubernetesCoreV1ApiProbeR\fstartupProbe\x12R\n" +
+	"\tlifecycle\x18\x12 \x01(\v24.dev.planton.kubernetes.KubernetesCoreV1ApiLifecycleR\tlifecycle\x128\n" +
+	"\x18termination_message_path\x18\x13 \x01(\tR\x16terminationMessagePath\x12e\n" +
+	"\x1atermination_message_policy\x18\x14 \x01(\tB\"\xbaH\x1fr\x1dR\x04FileR\x15FallbackToLogsOnErrorH\x02R\x18terminationMessagePolicy\x88\x01\x01\x12e\n" +
+	"\x10security_context\x18\x15 \x01(\v2:.dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContextR\x0fsecurityContext\x12\x14\n" +
+	"\x05stdin\x18\x16 \x01(\bR\x05stdin\x12\x1d\n" +
+	"\n" +
+	"stdin_once\x18\x17 \x01(\bR\tstdinOnce\x12\x10\n" +
+	"\x03tty\x18\x18 \x01(\bR\x03ttyB\x14\n" +
+	"\x12_image_pull_policyB\x11\n" +
+	"\x0f_restart_policyB\x1d\n" +
+	"\x1b_termination_message_policy\"\x80\x06\n" +
 	"\x15WorkloadContainerPort\x12\xfe\x01\n" +
 	"\x04name\x18\x01 \x01(\tB\xe9\x01\xbaH\xe5\x01\xba\x01\xde\x01\n" +
 	"\x13container.port.name\x12\x95\x01Port name must contain only lowercase alphanumeric characters and hyphens, and start and end with an alphanumeric character (e.g. \"http\", \"grpc-web\")\x1a/this.matches('^[a-z0-9]([a-z0-9-]*[a-z0-9])?$')\xc8\x01\x01R\x04name\x125\n" +
-	"\x0econtainer_port\x18\x02 \x01(\x05B\x0e\xbaH\v\xc8\x01\x01\x1a\x06\x18\xff\xff\x03(\x01R\rcontainerPort\x12\xc0\x01\n" +
-	"\x10network_protocol\x18\x03 \x01(\tB\x94\x01\xbaH\x90\x01\xba\x01\x8c\x01\n" +
-	"\x1fcontainer.port.network_protocol\x12;The network protocol must be one of \"TCP\", \"UDP\", or \"SCTP\"\x1a,this == '' || this in ['TCP', 'UDP', 'SCTP']R\x0fnetworkProtocol\x12!\n" +
-	"\fapp_protocol\x18\x04 \x01(\tR\vappProtocol\x12\x9b\x01\n" +
-	"\fservice_port\x18\x05 \x01(\x05Bx\xbaHu\xba\x01r\n" +
-	"\x1bcontainer.port.service_port\x12(Service port must be between 1 and 65535\x1a)this == 0 || (this >= 1 && this <= 65535)R\vservicePort\x12\x8f\x01\n" +
-	"\thost_port\x18\x06 \x01(\x05Br\xbaHo\xba\x01l\n" +
-	"\x18container.port.host_port\x12%Host port must be between 1 and 65535\x1a)this == 0 || (this >= 1 && this <= 65535)R\bhostPort\"\xba\x01\n" +
-	"\x1aWorkloadContainerLifecycle\x12O\n" +
-	"\n" +
-	"post_start\x18\x01 \x01(\v20.dev.planton.kubernetes.WorkloadLifecycleHandlerR\tpostStart\x12K\n" +
-	"\bpre_stop\x18\x02 \x01(\v20.dev.planton.kubernetes.WorkloadLifecycleHandlerR\apreStop\"\xaa\x02\n" +
-	"\x18WorkloadLifecycleHandler\x128\n" +
-	"\x04exec\x18\x01 \x01(\v2\".dev.planton.kubernetes.ExecActionH\x00R\x04exec\x12B\n" +
-	"\bhttp_get\x18\x02 \x01(\v2%.dev.planton.kubernetes.HTTPGetActionH\x00R\ahttpGet\x12H\n" +
-	"\n" +
-	"tcp_socket\x18\x03 \x01(\v2'.dev.planton.kubernetes.TCPSocketActionH\x00R\ttcpSocket\x12;\n" +
-	"\x05sleep\x18\x04 \x01(\v2#.dev.planton.kubernetes.SleepActionH\x00R\x05sleepB\t\n" +
-	"\ahandler\"0\n" +
-	"\vSleepAction\x12!\n" +
-	"\aseconds\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02(\x00R\aseconds\"\xda\x04\n" +
-	" WorkloadContainerSecurityContext\x12\x1e\n" +
-	"\n" +
-	"privileged\x18\x01 \x01(\bR\n" +
-	"privileged\x12#\n" +
-	"\vrun_as_user\x18\x02 \x01(\x03H\x00R\trunAsUser\x88\x01\x01\x12%\n" +
-	"\frun_as_group\x18\x03 \x01(\x03H\x01R\n" +
-	"runAsGroup\x88\x01\x01\x12*\n" +
-	"\x0frun_as_non_root\x18\x04 \x01(\bH\x02R\frunAsNonRoot\x88\x01\x01\x12>\n" +
-	"\x19read_only_root_filesystem\x18\x05 \x01(\bH\x03R\x16readOnlyRootFilesystem\x88\x01\x01\x12A\n" +
-	"\x1aallow_privilege_escalation\x18\x06 \x01(\bH\x04R\x18allowPrivilegeEscalation\x88\x01\x01\x12P\n" +
-	"\fcapabilities\x18\a \x01(\v2,.dev.planton.kubernetes.WorkloadCapabilitiesR\fcapabilities\x12W\n" +
-	"\x0fseccomp_profile\x18\b \x01(\v2..dev.planton.kubernetes.WorkloadSeccompProfileR\x0eseccompProfileB\x0e\n" +
-	"\f_run_as_userB\x0f\n" +
-	"\r_run_as_groupB\x12\n" +
-	"\x10_run_as_non_rootB\x1c\n" +
-	"\x1a_read_only_root_filesystemB\x1d\n" +
-	"\x1b_allow_privilege_escalation\"<\n" +
-	"\x14WorkloadCapabilities\x12\x10\n" +
-	"\x03add\x18\x01 \x03(\tR\x03add\x12\x12\n" +
-	"\x04drop\x18\x02 \x03(\tR\x04drop\"\xfd\x03\n" +
-	"\x16WorkloadSeccompProfile\x12\xb9\x01\n" +
-	"\x04type\x18\x01 \x01(\tB\xa4\x01\xbaH\xa0\x01\xba\x01\x99\x01\n" +
-	"\fseccomp.type\x12RSeccomp profile type must be one of \"RuntimeDefault\", \"Unconfined\", or \"Localhost\"\x1a5this in ['RuntimeDefault', 'Unconfined', 'Localhost']\xc8\x01\x01R\x04type\x12+\n" +
-	"\x11localhost_profile\x18\x02 \x01(\tR\x10localhostProfile:\xf9\x01\xbaH\xf5\x01\x1a\xf2\x01\n" +
-	"\"seccomp.localhost_profile.required\x12Rlocalhost_profile is required when type is \"Localhost\" and must be empty otherwise\x1ax(this.type == 'Localhost' && this.localhost_profile != '') || (this.type != 'Localhost' && this.localhost_profile == '')B\xdf\x01\n" +
+	"\x0econtainer_port\x18\x02 \x01(\x05B\x0e\xbaH\v\xc8\x01\x01\x1a\x06\x18\xff\xff\x03(\x01R\rcontainerPort\x126\n" +
+	"\bprotocol\x18\x03 \x01(\tB\x15\xbaH\x12r\x10R\x03TCPR\x03UDPR\x04SCTPH\x00R\bprotocol\x88\x01\x01\x12\x8f\x01\n" +
+	"\thost_port\x18\x04 \x01(\x05Br\xbaHo\xba\x01l\n" +
+	"\x18container.port.host_port\x12%Host port must be between 1 and 65535\x1a)this == 0 || (this >= 1 && this <= 65535)R\bhostPort\x12\x17\n" +
+	"\ahost_ip\x18\x05 \x01(\tR\x06hostIP\x12!\n" +
+	"\fapp_protocol\x18\x06 \x01(\tR\vappProtocol\x12\x9b\x01\n" +
+	"\fservice_port\x18\a \x01(\x05Bx\xbaHu\xba\x01r\n" +
+	"\x1bcontainer.port.service_port\x12(Service port must be between 1 and 65535\x1a)this == 0 || (this >= 1 && this <= 65535)R\vservicePortB\v\n" +
+	"\t_protocolB\xdf\x01\n" +
 	"\x1acom.dev.planton.kubernetesB\x16WorkloadContainerProtoP\x01Z/github.com/plantonhq/planton/catalog/kubernetes\xa2\x02\x03DPK\xaa\x02\x16Dev.Planton.Kubernetes\xca\x02\x16Dev\\Planton\\Kubernetes\xe2\x02\"Dev\\Planton\\Kubernetes\\GPBMetadata\xea\x02\x18Dev::Planton::Kubernetesb\x06proto3"
 
 var (
@@ -1050,49 +656,40 @@ func file_catalog_kubernetes_workload_container_proto_rawDescGZIP() []byte {
 	return file_catalog_kubernetes_workload_container_proto_rawDescData
 }
 
-var file_catalog_kubernetes_workload_container_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_catalog_kubernetes_workload_container_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_catalog_kubernetes_workload_container_proto_goTypes = []any{
-	(*WorkloadContainerImage)(nil),           // 0: dev.planton.kubernetes.WorkloadContainerImage
-	(*WorkloadContainer)(nil),                // 1: dev.planton.kubernetes.WorkloadContainer
-	(*WorkloadContainerPort)(nil),            // 2: dev.planton.kubernetes.WorkloadContainerPort
-	(*WorkloadContainerLifecycle)(nil),       // 3: dev.planton.kubernetes.WorkloadContainerLifecycle
-	(*WorkloadLifecycleHandler)(nil),         // 4: dev.planton.kubernetes.WorkloadLifecycleHandler
-	(*SleepAction)(nil),                      // 5: dev.planton.kubernetes.SleepAction
-	(*WorkloadContainerSecurityContext)(nil), // 6: dev.planton.kubernetes.WorkloadContainerSecurityContext
-	(*WorkloadCapabilities)(nil),             // 7: dev.planton.kubernetes.WorkloadCapabilities
-	(*WorkloadSeccompProfile)(nil),           // 8: dev.planton.kubernetes.WorkloadSeccompProfile
-	(*ContainerEnv)(nil),                     // 9: dev.planton.kubernetes.ContainerEnv
-	(*ContainerResources)(nil),               // 10: dev.planton.kubernetes.ContainerResources
-	(*Probe)(nil),                            // 11: dev.planton.kubernetes.Probe
-	(*VolumeMount)(nil),                      // 12: dev.planton.kubernetes.VolumeMount
-	(*ExecAction)(nil),                       // 13: dev.planton.kubernetes.ExecAction
-	(*HTTPGetAction)(nil),                    // 14: dev.planton.kubernetes.HTTPGetAction
-	(*TCPSocketAction)(nil),                  // 15: dev.planton.kubernetes.TCPSocketAction
+	(*WorkloadContainerImage)(nil),                   // 0: dev.planton.kubernetes.WorkloadContainerImage
+	(*WorkloadContainer)(nil),                        // 1: dev.planton.kubernetes.WorkloadContainer
+	(*WorkloadContainerPort)(nil),                    // 2: dev.planton.kubernetes.WorkloadContainerPort
+	(*ContainerEnv)(nil),                             // 3: dev.planton.kubernetes.ContainerEnv
+	(*KubernetesCoreV1ApiResourceRequirements)(nil),  // 4: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*KubernetesCoreV1ApiContainerResizePolicy)(nil), // 5: dev.planton.kubernetes.KubernetesCoreV1ApiContainerResizePolicy
+	(*KubernetesCoreV1ApiContainerRestartRule)(nil),  // 6: dev.planton.kubernetes.KubernetesCoreV1ApiContainerRestartRule
+	(*VolumeMount)(nil),                              // 7: dev.planton.kubernetes.VolumeMount
+	(*KubernetesCoreV1ApiVolumeDevice)(nil),          // 8: dev.planton.kubernetes.KubernetesCoreV1ApiVolumeDevice
+	(*KubernetesCoreV1ApiProbe)(nil),                 // 9: dev.planton.kubernetes.KubernetesCoreV1ApiProbe
+	(*KubernetesCoreV1ApiLifecycle)(nil),             // 10: dev.planton.kubernetes.KubernetesCoreV1ApiLifecycle
+	(*KubernetesCoreV1ApiSecurityContext)(nil),       // 11: dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
 }
 var file_catalog_kubernetes_workload_container_proto_depIdxs = []int32{
 	0,  // 0: dev.planton.kubernetes.WorkloadContainer.image:type_name -> dev.planton.kubernetes.WorkloadContainerImage
 	2,  // 1: dev.planton.kubernetes.WorkloadContainer.ports:type_name -> dev.planton.kubernetes.WorkloadContainerPort
-	9,  // 2: dev.planton.kubernetes.WorkloadContainer.env:type_name -> dev.planton.kubernetes.ContainerEnv
-	10, // 3: dev.planton.kubernetes.WorkloadContainer.resources:type_name -> dev.planton.kubernetes.ContainerResources
-	11, // 4: dev.planton.kubernetes.WorkloadContainer.liveness_probe:type_name -> dev.planton.kubernetes.Probe
-	11, // 5: dev.planton.kubernetes.WorkloadContainer.readiness_probe:type_name -> dev.planton.kubernetes.Probe
-	11, // 6: dev.planton.kubernetes.WorkloadContainer.startup_probe:type_name -> dev.planton.kubernetes.Probe
-	12, // 7: dev.planton.kubernetes.WorkloadContainer.volume_mounts:type_name -> dev.planton.kubernetes.VolumeMount
-	3,  // 8: dev.planton.kubernetes.WorkloadContainer.lifecycle:type_name -> dev.planton.kubernetes.WorkloadContainerLifecycle
-	6,  // 9: dev.planton.kubernetes.WorkloadContainer.security_context:type_name -> dev.planton.kubernetes.WorkloadContainerSecurityContext
-	4,  // 10: dev.planton.kubernetes.WorkloadContainerLifecycle.post_start:type_name -> dev.planton.kubernetes.WorkloadLifecycleHandler
-	4,  // 11: dev.planton.kubernetes.WorkloadContainerLifecycle.pre_stop:type_name -> dev.planton.kubernetes.WorkloadLifecycleHandler
-	13, // 12: dev.planton.kubernetes.WorkloadLifecycleHandler.exec:type_name -> dev.planton.kubernetes.ExecAction
-	14, // 13: dev.planton.kubernetes.WorkloadLifecycleHandler.http_get:type_name -> dev.planton.kubernetes.HTTPGetAction
-	15, // 14: dev.planton.kubernetes.WorkloadLifecycleHandler.tcp_socket:type_name -> dev.planton.kubernetes.TCPSocketAction
-	5,  // 15: dev.planton.kubernetes.WorkloadLifecycleHandler.sleep:type_name -> dev.planton.kubernetes.SleepAction
-	7,  // 16: dev.planton.kubernetes.WorkloadContainerSecurityContext.capabilities:type_name -> dev.planton.kubernetes.WorkloadCapabilities
-	8,  // 17: dev.planton.kubernetes.WorkloadContainerSecurityContext.seccomp_profile:type_name -> dev.planton.kubernetes.WorkloadSeccompProfile
-	18, // [18:18] is the sub-list for method output_type
-	18, // [18:18] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	3,  // 2: dev.planton.kubernetes.WorkloadContainer.env:type_name -> dev.planton.kubernetes.ContainerEnv
+	4,  // 3: dev.planton.kubernetes.WorkloadContainer.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	5,  // 4: dev.planton.kubernetes.WorkloadContainer.resize_policy:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiContainerResizePolicy
+	6,  // 5: dev.planton.kubernetes.WorkloadContainer.restart_policy_rules:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiContainerRestartRule
+	7,  // 6: dev.planton.kubernetes.WorkloadContainer.volume_mounts:type_name -> dev.planton.kubernetes.VolumeMount
+	8,  // 7: dev.planton.kubernetes.WorkloadContainer.volume_devices:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiVolumeDevice
+	9,  // 8: dev.planton.kubernetes.WorkloadContainer.liveness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
+	9,  // 9: dev.planton.kubernetes.WorkloadContainer.readiness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
+	9,  // 10: dev.planton.kubernetes.WorkloadContainer.startup_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
+	10, // 11: dev.planton.kubernetes.WorkloadContainer.lifecycle:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLifecycle
+	11, // 12: dev.planton.kubernetes.WorkloadContainer.security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
+	13, // [13:13] is the sub-list for method output_type
+	13, // [13:13] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_catalog_kubernetes_workload_container_proto_init() }
@@ -1101,23 +698,17 @@ func file_catalog_kubernetes_workload_container_proto_init() {
 		return
 	}
 	file_catalog_kubernetes_container_env_proto_init()
-	file_catalog_kubernetes_kubernetes_proto_init()
-	file_catalog_kubernetes_probe_proto_init()
+	file_catalog_kubernetes_core_v1_api_proto_init()
 	file_catalog_kubernetes_volume_mount_proto_init()
-	file_catalog_kubernetes_workload_container_proto_msgTypes[4].OneofWrappers = []any{
-		(*WorkloadLifecycleHandler_Exec)(nil),
-		(*WorkloadLifecycleHandler_HttpGet)(nil),
-		(*WorkloadLifecycleHandler_TcpSocket)(nil),
-		(*WorkloadLifecycleHandler_Sleep)(nil),
-	}
-	file_catalog_kubernetes_workload_container_proto_msgTypes[6].OneofWrappers = []any{}
+	file_catalog_kubernetes_workload_container_proto_msgTypes[1].OneofWrappers = []any{}
+	file_catalog_kubernetes_workload_container_proto_msgTypes[2].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_kubernetes_workload_container_proto_rawDesc), len(file_catalog_kubernetes_workload_container_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   9,
+			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

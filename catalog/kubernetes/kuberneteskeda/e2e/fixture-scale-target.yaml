@@ -21,7 +21,7 @@ spec:
         - name: http
           container_port: 8080
           service_port: 80
-          network_protocol: TCP
+          protocol: TCP
       resources:
         requests:
           cpu: "10m"

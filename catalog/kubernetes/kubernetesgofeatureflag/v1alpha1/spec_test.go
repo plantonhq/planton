@@ -189,14 +189,23 @@ var _ = ginkgo.Describe("KubernetesGoFeatureFlag Validation Tests", func() {
 				Metrics: &KubernetesGoFeatureFlagMetrics{ServiceMonitorEnabled: true, ServiceMonitorLabels: map[string]string{"release": "kube-prometheus-stack"}},
 				Scheduling: &KubernetesGoFeatureFlagScheduling{
 					NodeSelector: map[string]string{"pool": "system"},
-					Tolerations:  []*kubernetes.WorkloadToleration{{Key: "dedicated", Operator: "Equal", Value: "system", Effect: "NoSchedule"}},
+					Tolerations:  []*kubernetes.KubernetesCoreV1ApiToleration{{Key: "dedicated", Operator: strPtr("Equal"), Value: "system", Effect: strPtr("NoSchedule")}},
+					Affinity: &kubernetes.KubernetesCoreV1ApiAffinity{PodAntiAffinity: &kubernetes.KubernetesCoreV1ApiPodAntiAffinity{
+						PreferredDuringSchedulingIgnoredDuringExecution: []*kubernetes.KubernetesCoreV1ApiWeightedPodAffinityTerm{{
+							Weight: int32Ptr(100),
+							PodAffinityTerm: &kubernetes.KubernetesCoreV1ApiPodAffinityTerm{
+								LabelSelector: &kubernetes.KubernetesCoreV1ApiLabelSelector{MatchLabels: map[string]string{"app.kubernetes.io/name": "relay-proxy"}},
+								TopologyKey:   "kubernetes.io/hostname",
+							},
+						}},
+					}},
 				},
 				ServiceAccount:           &KubernetesGoFeatureFlagServiceAccount{Annotations: map[string]string{"iam.gke.io/gcp-service-account": "flags@acme.iam.gserviceaccount.com"}},
 				PodAnnotations:           map[string]string{"sidecar.istio.io/inject": "false"},
 				PodLabels:                map[string]string{"team": "platform"},
 				CommonLabels:             map[string]string{"app.kubernetes.io/part-of": "flags"},
-				PodSecurityContext:       &kubernetes.WorkloadPodSecurityContext{RunAsNonRoot: boolPtr(true)},
-				ContainerSecurityContext: &kubernetes.WorkloadContainerSecurityContext{ReadOnlyRootFilesystem: boolPtr(true)},
+				PodSecurityContext:       &kubernetes.KubernetesCoreV1ApiPodSecurityContext{RunAsNonRoot: boolPtr(true)},
+				ContainerSecurityContext: &kubernetes.KubernetesCoreV1ApiSecurityContext{ReadOnlyRootFilesystem: boolPtr(true)},
 				ExtraEnv:                 map[string]string{"AWS_REGION": "us-east-1"},
 				ExtraEnvFromSecret:       map[string]*kubernetes.KubernetesSecretKey{"AWS_ACCESS_KEY_ID": {Name: "aws", Key: "id"}},
 				HelmValues:               "extraManifests: []\n",

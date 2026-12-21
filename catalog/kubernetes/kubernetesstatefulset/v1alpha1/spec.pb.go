@@ -635,36 +635,38 @@ func (x *KubernetesStatefulSetOrdinals) GetStart() int32 {
 }
 
 // *
-// **KubernetesStatefulSetVolumeClaimTemplate** defines one PVC template. Each replica
-// gets its own PVC stamped from it (named <template-name>-<statefulset-name>-<ordinal>)
-// that survives pod restarts and rescheduling. Containers mount it via
-// `volume_mounts` with a PVC source whose claim name equals this template's `name`.
+// **KubernetesStatefulSetVolumeClaimTemplate** is one PersistentVolumeClaim
+// template, as Kubernetes writes it: the claim's name, labels and annotations,
+// and Kubernetes' own claim spec. Each replica gets its own claim stamped from
+// it (named <template-name>-<statefulset-name>-<ordinal>) that survives pod
+// restarts and rescheduling. Containers mount it via `volume_mounts` with a PVC
+// source whose claim name equals this template's `metadata.name`.
+//
+// Example (YAML):
+// ```yaml
+// volumeClaimTemplates:
+//   - metadata:
+//     name: data
+//     spec:
+//     accessModes: [ReadWriteOnce]
+//     storageClassName: fast-ssd
+//     resources:
+//     requests:
+//     storage: 20Gi
+//
+// ```
 type KubernetesStatefulSetVolumeClaimTemplate struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
-	// Template name — the claim name containers reference in their PVC volume mounts.
-	// Must be a lowercase DNS label.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The claim's name, labels and annotations.
+	Metadata *KubernetesStatefulSetVolumeClaimTemplateMetadata `protobuf:"bytes,1,opt,name=metadata,proto3" json:"metadata,omitempty"`
 	// *
-	// StorageClass provisioning the volumes. Empty uses the cluster's default
-	// StorageClass. Reference a class created by a KubernetesStorageClass resource to
-	// pin performance characteristics (e.g. SSD-backed, expandable) explicitly.
-	StorageClass string `protobuf:"bytes,2,opt,name=storage_class,json=storageClass,proto3" json:"storage_class,omitempty"`
-	// *
-	// Requested storage per replica, as a Kubernetes quantity (e.g. "10Gi", "500Mi").
-	// Growing later requires a StorageClass with volume expansion enabled.
-	Size string `protobuf:"bytes,3,opt,name=size,proto3" json:"size,omitempty"`
-	// *
-	// How the volume may be mounted. Defaults to ["ReadWriteOnce"] — one node at a
-	// time, which suits per-replica stateful storage; the other modes require a
-	// storage driver that supports them ("ReadWriteMany" for shared filesystems,
-	// "ReadWriteOncePod" to pin access to a single pod).
-	AccessModes []string `protobuf:"bytes,4,rep,name=access_modes,json=accessModes,proto3" json:"access_modes,omitempty"`
-	// *
-	// "Filesystem" (default) mounts a formatted filesystem at the mount path; "Block"
-	// hands the container the raw block device — only for applications that manage
-	// their own on-disk layout.
-	VolumeMode    string `protobuf:"bytes,5,opt,name=volume_mode,json=volumeMode,proto3" json:"volume_mode,omitempty"`
+	// The claim's spec: access modes, requested storage, the StorageClass, the
+	// volume mode, a data source to populate it from, a selector for a
+	// pre-provisioned volume, and the volume attributes class. Growing
+	// `resources.requests.storage` later needs a StorageClass that allows volume
+	// expansion.
+	Spec          *kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec `protobuf:"bytes,2,opt,name=spec,proto3" json:"spec,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -699,46 +701,96 @@ func (*KubernetesStatefulSetVolumeClaimTemplate) Descriptor() ([]byte, []int) {
 	return file_catalog_kubernetes_kubernetesstatefulset_v1alpha1_spec_proto_rawDescGZIP(), []int{7}
 }
 
-func (x *KubernetesStatefulSetVolumeClaimTemplate) GetName() string {
+func (x *KubernetesStatefulSetVolumeClaimTemplate) GetMetadata() *KubernetesStatefulSetVolumeClaimTemplateMetadata {
+	if x != nil {
+		return x.Metadata
+	}
+	return nil
+}
+
+func (x *KubernetesStatefulSetVolumeClaimTemplate) GetSpec() *kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec {
+	if x != nil {
+		return x.Spec
+	}
+	return nil
+}
+
+// *
+// **KubernetesStatefulSetVolumeClaimTemplateMetadata** is the part of a claim
+// template's metadata a claim carries: its name, labels and annotations.
+type KubernetesStatefulSetVolumeClaimTemplateMetadata struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// *
+	// The template's name: the claim name containers reference in their PVC
+	// volume mounts. A lowercase DNS label.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// *
+	// Labels on every claim stamped from the template.
+	Labels map[string]string `protobuf:"bytes,2,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// *
+	// Annotations on every claim stamped from the template (a snapshot
+	// policy's hint, for example).
+	Annotations   map[string]string `protobuf:"bytes,3,rep,name=annotations,proto3" json:"annotations,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KubernetesStatefulSetVolumeClaimTemplateMetadata) Reset() {
+	*x = KubernetesStatefulSetVolumeClaimTemplateMetadata{}
+	mi := &file_catalog_kubernetes_kubernetesstatefulset_v1alpha1_spec_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesStatefulSetVolumeClaimTemplateMetadata) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesStatefulSetVolumeClaimTemplateMetadata) ProtoMessage() {}
+
+func (x *KubernetesStatefulSetVolumeClaimTemplateMetadata) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_kubernetesstatefulset_v1alpha1_spec_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesStatefulSetVolumeClaimTemplateMetadata.ProtoReflect.Descriptor instead.
+func (*KubernetesStatefulSetVolumeClaimTemplateMetadata) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_kubernetesstatefulset_v1alpha1_spec_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *KubernetesStatefulSetVolumeClaimTemplateMetadata) GetName() string {
 	if x != nil {
 		return x.Name
 	}
 	return ""
 }
 
-func (x *KubernetesStatefulSetVolumeClaimTemplate) GetStorageClass() string {
+func (x *KubernetesStatefulSetVolumeClaimTemplateMetadata) GetLabels() map[string]string {
 	if x != nil {
-		return x.StorageClass
-	}
-	return ""
-}
-
-func (x *KubernetesStatefulSetVolumeClaimTemplate) GetSize() string {
-	if x != nil {
-		return x.Size
-	}
-	return ""
-}
-
-func (x *KubernetesStatefulSetVolumeClaimTemplate) GetAccessModes() []string {
-	if x != nil {
-		return x.AccessModes
+		return x.Labels
 	}
 	return nil
 }
 
-func (x *KubernetesStatefulSetVolumeClaimTemplate) GetVolumeMode() string {
+func (x *KubernetesStatefulSetVolumeClaimTemplateMetadata) GetAnnotations() map[string]string {
 	if x != nil {
-		return x.VolumeMode
+		return x.Annotations
 	}
-	return ""
+	return nil
 }
 
 var File_catalog_kubernetes_kubernetesstatefulset_v1alpha1_spec_proto protoreflect.FileDescriptor
 
 const file_catalog_kubernetes_kubernetesstatefulset_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"<catalog/kubernetes/kubernetesstatefulset/v1alpha1/spec.proto\x125dev.planton.kubernetes.kubernetesstatefulset.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a+catalog/kubernetes/workload_container.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xbe\x11\n" +
+	"<catalog/kubernetes/kubernetesstatefulset/v1alpha1/spec.proto\x125dev.planton.kubernetes.kubernetesstatefulset.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a+catalog/kubernetes/workload_container.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xbe\x11\n" +
 	"\x19KubernetesStatefulSetSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12{\n" +
@@ -786,18 +838,23 @@ const file_catalog_kubernetes_kubernetesstatefulset_v1alpha1_spec_proto_rawDesc 
 	"whenScaled\"M\n" +
 	"\x1dKubernetesStatefulSetOrdinals\x12\"\n" +
 	"\x05start\x18\x01 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00H\x00R\x05start\x88\x01\x01B\b\n" +
-	"\x06_start\"\xfe\a\n" +
-	"(KubernetesStatefulSetVolumeClaimTemplate\x12\x8f\x02\n" +
-	"\x04name\x18\x01 \x01(\tB\xfa\x01\xbaH\xf6\x01\xba\x01\xef\x01\n" +
-	" spec.volume_claim_templates.name\x12\x94\x01Volume claim template name must be a lowercase DNS label (alphanumeric and hyphens, starting and ending with an alphanumeric character, e.g. \"data\")\x1a4this.matches('^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$')\xc8\x01\x01R\x04name\x12#\n" +
-	"\rstorage_class\x18\x02 \x01(\tR\fstorageClass\x12\xc5\x01\n" +
-	"\x04size\x18\x03 \x01(\tB\xb0\x01\xbaH\xac\x01\xba\x01\xa5\x01\n" +
-	" spec.volume_claim_templates.size\x129Size must be a Kubernetes quantity (e.g. \"10Gi\", \"500Mi\")\x1aFthis.matches('^[0-9]+(\\\\.[0-9]+)?(m|k|Ki|M|Mi|G|Gi|T|Ti|P|Pi|E|Ei)?$')\xc8\x01\x01R\x04size\x12\x99\x02\n" +
-	"\faccess_modes\x18\x04 \x03(\tB\xf5\x01\xbaH\xf1\x01\xba\x01\xed\x01\n" +
-	"(spec.volume_claim_templates.access_modes\x12gEach access mode must be one of \"ReadWriteOnce\", \"ReadOnlyMany\", \"ReadWriteMany\", or \"ReadWriteOncePod\"\x1aXthis.all(m, m in ['ReadWriteOnce', 'ReadOnlyMany', 'ReadWriteMany', 'ReadWriteOncePod'])R\vaccessModes\x12\xb6\x01\n" +
-	"\vvolume_mode\x18\x05 \x01(\tB\x94\x01\xbaH\x90\x01\xba\x01\x8c\x01\n" +
-	"'spec.volume_claim_templates.volume_mode\x122Volume mode must be either \"Filesystem\" or \"Block\"\x1a-this == '' || this in ['Filesystem', 'Block']R\n" +
-	"volumeModeB\xad\x03\n" +
+	"\x06_start\"\xd7\x05\n" +
+	"(KubernetesStatefulSetVolumeClaimTemplate\x12\x8b\x01\n" +
+	"\bmetadata\x18\x01 \x01(\v2g.dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetVolumeClaimTemplateMetadataB\x06\xbaH\x03\xc8\x01\x01R\bmetadata\x12`\n" +
+	"\x04spec\x18\x02 \x01(\v2D.dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpecB\x06\xbaH\x03\xc8\x01\x01R\x04spec:\xba\x03\xbaH\xb6\x03\x1a\xd6\x01\n" +
+	"(spec.volume_claim_templates.access_modes\x12tA volume claim template needs at least one access mode in spec.accessModes (ReadWriteOnce suits per-replica storage)\x1a4!has(this.spec) || this.spec.access_modes.size() > 0\x1a\xda\x01\n" +
+	"#spec.volume_claim_templates.storage\x12WA volume claim template needs its size in spec.resources.requests.storage (e.g. \"10Gi\")\x1aZ!has(this.spec) || (has(this.spec.resources) && 'storage' in this.spec.resources.requests)\"\xf3\x05\n" +
+	"0KubernetesStatefulSetVolumeClaimTemplateMetadata\x12\x98\x02\n" +
+	"\x04name\x18\x01 \x01(\tB\x83\x02\xbaH\xff\x01\xba\x01\xf8\x01\n" +
+	")spec.volume_claim_templates.metadata.name\x12\x94\x01Volume claim template name must be a lowercase DNS label (alphanumeric and hyphens, starting and ending with an alphanumeric character, e.g. \"data\")\x1a4this.matches('^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$')\xc8\x01\x01R\x04name\x12\x8b\x01\n" +
+	"\x06labels\x18\x02 \x03(\v2s.dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetVolumeClaimTemplateMetadata.LabelsEntryR\x06labels\x12\x9a\x01\n" +
+	"\vannotations\x18\x03 \x03(\v2x.dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetVolumeClaimTemplateMetadata.AnnotationsEntryR\vannotations\x1a9\n" +
+	"\vLabelsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a>\n" +
+	"\x10AnnotationsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\xad\x03\n" +
 	"9com.dev.planton.kubernetes.kubernetesstatefulset.v1alpha1B\tSpecProtoP\x01Zlgithub.com/plantonhq/planton/catalog/kubernetes/kubernetesstatefulset/v1alpha1;kubernetesstatefulsetv1alpha1\xa2\x02\x04DPKK\xaa\x025Dev.Planton.Kubernetes.Kubernetesstatefulset.V1alpha1\xca\x025Dev\\Planton\\Kubernetes\\Kubernetesstatefulset\\V1alpha1\xe2\x02ADev\\Planton\\Kubernetes\\Kubernetesstatefulset\\V1alpha1\\GPBMetadata\xea\x029Dev::Planton::Kubernetes::Kubernetesstatefulset::V1alpha1b\x06proto3"
 
 var (
@@ -812,37 +869,45 @@ func file_catalog_kubernetes_kubernetesstatefulset_v1alpha1_spec_proto_rawDescGZ
 	return file_catalog_kubernetes_kubernetesstatefulset_v1alpha1_spec_proto_rawDescData
 }
 
-var file_catalog_kubernetes_kubernetesstatefulset_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_catalog_kubernetes_kubernetesstatefulset_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_catalog_kubernetes_kubernetesstatefulset_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesStatefulSetSpec)(nil),                // 0: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetSpec
-	(*KubernetesStatefulSetContainer)(nil),           // 1: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetContainer
-	(*KubernetesStatefulSetAvailability)(nil),        // 2: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetAvailability
-	(*KubernetesStatefulSetPodDisruptionBudget)(nil), // 3: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetPodDisruptionBudget
-	(*KubernetesStatefulSetUpdateStrategy)(nil),      // 4: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetUpdateStrategy
-	(*KubernetesStatefulSetPvcRetentionPolicy)(nil),  // 5: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetPvcRetentionPolicy
-	(*KubernetesStatefulSetOrdinals)(nil),            // 6: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetOrdinals
-	(*KubernetesStatefulSetVolumeClaimTemplate)(nil), // 7: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetVolumeClaimTemplate
-	(*v1.StringValueOrRef)(nil),                      // 8: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.WorkloadPod)(nil),                   // 9: dev.planton.kubernetes.WorkloadPod
-	(*kubernetes.WorkloadContainer)(nil),             // 10: dev.planton.kubernetes.WorkloadContainer
+	(*KubernetesStatefulSetSpec)(nil),                        // 0: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetSpec
+	(*KubernetesStatefulSetContainer)(nil),                   // 1: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetContainer
+	(*KubernetesStatefulSetAvailability)(nil),                // 2: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetAvailability
+	(*KubernetesStatefulSetPodDisruptionBudget)(nil),         // 3: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetPodDisruptionBudget
+	(*KubernetesStatefulSetUpdateStrategy)(nil),              // 4: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetUpdateStrategy
+	(*KubernetesStatefulSetPvcRetentionPolicy)(nil),          // 5: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetPvcRetentionPolicy
+	(*KubernetesStatefulSetOrdinals)(nil),                    // 6: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetOrdinals
+	(*KubernetesStatefulSetVolumeClaimTemplate)(nil),         // 7: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetVolumeClaimTemplate
+	(*KubernetesStatefulSetVolumeClaimTemplateMetadata)(nil), // 8: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetVolumeClaimTemplateMetadata
+	nil,                                  // 9: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetVolumeClaimTemplateMetadata.LabelsEntry
+	nil,                                  // 10: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetVolumeClaimTemplateMetadata.AnnotationsEntry
+	(*v1.StringValueOrRef)(nil),          // 11: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.WorkloadPod)(nil),       // 12: dev.planton.kubernetes.WorkloadPod
+	(*kubernetes.WorkloadContainer)(nil), // 13: dev.planton.kubernetes.WorkloadContainer
+	(*kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec)(nil), // 14: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec
 }
 var file_catalog_kubernetes_kubernetesstatefulset_v1alpha1_spec_proto_depIdxs = []int32{
-	8,  // 0: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	11, // 0: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	1,  // 1: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetSpec.container:type_name -> dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetContainer
-	9,  // 2: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetSpec.pod:type_name -> dev.planton.kubernetes.WorkloadPod
+	12, // 2: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetSpec.pod:type_name -> dev.planton.kubernetes.WorkloadPod
 	2,  // 3: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetSpec.availability:type_name -> dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetAvailability
 	7,  // 4: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetSpec.volume_claim_templates:type_name -> dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetVolumeClaimTemplate
 	4,  // 5: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetSpec.update_strategy:type_name -> dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetUpdateStrategy
 	5,  // 6: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetSpec.pvc_retention_policy:type_name -> dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetPvcRetentionPolicy
 	6,  // 7: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetSpec.ordinals:type_name -> dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetOrdinals
-	10, // 8: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetContainer.app:type_name -> dev.planton.kubernetes.WorkloadContainer
-	10, // 9: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetContainer.sidecars:type_name -> dev.planton.kubernetes.WorkloadContainer
+	13, // 8: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetContainer.app:type_name -> dev.planton.kubernetes.WorkloadContainer
+	13, // 9: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetContainer.sidecars:type_name -> dev.planton.kubernetes.WorkloadContainer
 	3,  // 10: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetAvailability.pod_disruption_budget:type_name -> dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetPodDisruptionBudget
-	11, // [11:11] is the sub-list for method output_type
-	11, // [11:11] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	8,  // 11: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetVolumeClaimTemplate.metadata:type_name -> dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetVolumeClaimTemplateMetadata
+	14, // 12: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetVolumeClaimTemplate.spec:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec
+	9,  // 13: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetVolumeClaimTemplateMetadata.labels:type_name -> dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetVolumeClaimTemplateMetadata.LabelsEntry
+	10, // 14: dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetVolumeClaimTemplateMetadata.annotations:type_name -> dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetVolumeClaimTemplateMetadata.AnnotationsEntry
+	15, // [15:15] is the sub-list for method output_type
+	15, // [15:15] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_catalog_kubernetes_kubernetesstatefulset_v1alpha1_spec_proto_init() }
@@ -859,7 +924,7 @@ func file_catalog_kubernetes_kubernetesstatefulset_v1alpha1_spec_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_kubernetes_kubernetesstatefulset_v1alpha1_spec_proto_rawDesc), len(file_catalog_kubernetes_kubernetesstatefulset_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   8,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -37,5 +37,3 @@ types:
     # no claims. No mapping folds the maps onto the two keys: that would
     # read as complete. The gaps stay open, here, once.
     upstream: io.k8s.api.core.v1.ResourceRequirements
-  WorkloadPodSecurityContext:
-    upstream: io.k8s.api.core.v1.PodSecurityContext

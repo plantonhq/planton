@@ -61,6 +61,40 @@ type VolumeMount struct {
 	// Defaults to "" (volume's root).
 	// Useful for mounting a subdirectory of a volume.
 	SubPath string `protobuf:"bytes,4,opt,name=sub_path,json=subPath,proto3" json:"sub_path,omitempty"`
+	// Expanded path within the volume from which the container's volume should be
+	// mounted. Behaves similarly to SubPath but environment variable references
+	// $(VAR_NAME) are expanded using the container's environment. Defaults to ""
+	// (volume's root). SubPathExpr and SubPath are mutually exclusive.
+	SubPathExpr string `protobuf:"bytes,15,opt,name=sub_path_expr,json=subPathExpr,proto3" json:"sub_path_expr,omitempty"`
+	// mountPropagation determines how mounts are propagated from the host to
+	// container and the other way around. When not set, MountPropagationNone is
+	// used. This field is beta in 1.10. When RecursiveReadOnly is set to
+	// IfPossible or to Enabled, MountPropagation must be None or unspecified
+	// (which defaults to None).
+	MountPropagation *string `protobuf:"bytes,13,opt,name=mount_propagation,json=mountPropagation,proto3,oneof" json:"mount_propagation,omitempty"`
+	// `recursiveReadOnly` specifies whether read-only mounts should be handled
+	// recursively.
+	//
+	// If ReadOnly is false, this field has no meaning and must be unspecified.
+	//
+	// If ReadOnly is true, and this field is set to Disabled, the mount is not
+	// made recursively read-only.  If this field is set to IfPossible, the mount
+	// is made recursively read-only, if it is supported by the container runtime.
+	// If this field is set to Enabled, the mount is made recursively read-only if
+	// it is supported by the container runtime, otherwise the pod will not be
+	// started and an error will be generated to indicate the reason.
+	//
+	// If this field is set to IfPossible or Enabled, MountPropagation must be set
+	// to None (or be unspecified, which defaults to None).
+	//
+	// If this field is not specified, it is treated as an equivalent of Disabled.
+	RecursiveReadOnly *string `protobuf:"bytes,14,opt,name=recursive_read_only,json=recursiveReadOnly,proto3,oneof" json:"recursive_read_only,omitempty"`
+	// bindMountOptions is the list of additional bind mount options to apply when
+	// mounting this volume into the container. Allowed values are noexec, nodev,
+	// and nosuid. These are Linux mount options and have no effect on Windows
+	// nodes. This field is not supported with image volumes. This is an alpha
+	// field and requires enabling the VolumeBindMountOptions feature gate.
+	BindMountOptions []string `protobuf:"bytes,16,rep,name=bind_mount_options,json=bindMountOptions,proto3" json:"bind_mount_options,omitempty"`
 	// ConfigMap volume source.
 	// Use this to mount a ConfigMap as a file or directory.
 	ConfigMap *ConfigMapVolumeSource `protobuf:"bytes,5,opt,name=config_map,json=configMap,proto3" json:"config_map,omitempty"`
@@ -165,6 +199,34 @@ func (x *VolumeMount) GetSubPath() string {
 		return x.SubPath
 	}
 	return ""
+}
+
+func (x *VolumeMount) GetSubPathExpr() string {
+	if x != nil {
+		return x.SubPathExpr
+	}
+	return ""
+}
+
+func (x *VolumeMount) GetMountPropagation() string {
+	if x != nil && x.MountPropagation != nil {
+		return *x.MountPropagation
+	}
+	return ""
+}
+
+func (x *VolumeMount) GetRecursiveReadOnly() string {
+	if x != nil && x.RecursiveReadOnly != nil {
+		return *x.RecursiveReadOnly
+	}
+	return ""
+}
+
+func (x *VolumeMount) GetBindMountOptions() []string {
+	if x != nil {
+		return x.BindMountOptions
+	}
+	return nil
 }
 
 func (x *VolumeMount) GetConfigMap() *ConfigMapVolumeSource {
@@ -978,13 +1040,18 @@ var File_catalog_kubernetes_volume_mount_proto protoreflect.FileDescriptor
 
 const file_catalog_kubernetes_volume_mount_proto_rawDesc = "" +
 	"\n" +
-	"%catalog/kubernetes/volume_mount.proto\x12\x16dev.planton.kubernetes\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xb5\t\n" +
+	"%catalog/kubernetes/volume_mount.proto\x12\x16dev.planton.kubernetes\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xef\v\n" +
 	"\vVolumeMount\x12\x1a\n" +
 	"\x04name\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04name\x12%\n" +
 	"\n" +
 	"mount_path\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\tmountPath\x12\x1b\n" +
 	"\tread_only\x18\x03 \x01(\bR\breadOnly\x12\x19\n" +
-	"\bsub_path\x18\x04 \x01(\tR\asubPath\x12L\n" +
+	"\bsub_path\x18\x04 \x01(\tR\asubPath\x12\"\n" +
+	"\rsub_path_expr\x18\x0f \x01(\tR\vsubPathExpr\x12]\n" +
+	"\x11mount_propagation\x18\r \x01(\tB+\xbaH(r&R\x04NoneR\x0fHostToContainerR\rBidirectionalH\x00R\x10mountPropagation\x88\x01\x01\x12Y\n" +
+	"\x13recursive_read_only\x18\x0e \x01(\tB$\xbaH!r\x1fR\bDisabledR\n" +
+	"IfPossibleR\aEnabledH\x01R\x11recursiveReadOnly\x88\x01\x01\x12,\n" +
+	"\x12bind_mount_options\x18\x10 \x03(\tR\x10bindMountOptions\x12L\n" +
 	"\n" +
 	"config_map\x18\x05 \x01(\v2-.dev.planton.kubernetes.ConfigMapVolumeSourceR\tconfigMap\x12B\n" +
 	"\x06secret\x18\x06 \x01(\v2*.dev.planton.kubernetes.SecretVolumeSourceR\x06secret\x12I\n" +
@@ -995,7 +1062,9 @@ const file_catalog_kubernetes_volume_mount_proto_rawDesc = "" +
 	" \x01(\v27.dev.planton.kubernetes.ServiceAccountTokenVolumeSourceR\x13serviceAccountToken\x12h\n" +
 	"\x14cluster_trust_bundle\x18\v \x01(\v26.dev.planton.kubernetes.ClusterTrustBundleVolumeSourceR\x12clusterTrustBundle\x12[\n" +
 	"\x0fpod_certificate\x18\f \x01(\v22.dev.planton.kubernetes.PodCertificateVolumeSourceR\x0epodCertificate:\x93\x03\xbaH\x8f\x03\x1a\x8c\x03\n" +
-	"\x1fvolume_mount.at_most_one_source\x12\x8f\x01a volume mount takes at most one source (configMap, secret, hostPath, emptyDir, pvc, serviceAccountToken, clusterTrustBundle or podCertificate)\x1a\xd6\x01[has(this.config_map), has(this.secret), has(this.host_path), has(this.empty_dir), has(this.pvc), has(this.service_account_token), has(this.cluster_trust_bundle), has(this.pod_certificate)].filter(x, x).size() <= 1\"|\n" +
+	"\x1fvolume_mount.at_most_one_source\x12\x8f\x01a volume mount takes at most one source (configMap, secret, hostPath, emptyDir, pvc, serviceAccountToken, clusterTrustBundle or podCertificate)\x1a\xd6\x01[has(this.config_map), has(this.secret), has(this.host_path), has(this.empty_dir), has(this.pvc), has(this.service_account_token), has(this.cluster_trust_bundle), has(this.pod_certificate)].filter(x, x).size() <= 1B\x14\n" +
+	"\x12_mount_propagationB\x16\n" +
+	"\x14_recursive_read_only\"|\n" +
 	"\x15ConfigMapVolumeSource\x12\x1a\n" +
 	"\x04name\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04name\x12\x10\n" +
 	"\x03key\x18\x02 \x01(\tR\x03key\x12\x12\n" +
@@ -1103,6 +1172,7 @@ func file_catalog_kubernetes_volume_mount_proto_init() {
 		return
 	}
 	file_catalog_kubernetes_core_v1_api_proto_init()
+	file_catalog_kubernetes_volume_mount_proto_msgTypes[0].OneofWrappers = []any{}
 	file_catalog_kubernetes_volume_mount_proto_msgTypes[8].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

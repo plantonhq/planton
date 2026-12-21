@@ -103,6 +103,15 @@ func ProtoToVariablesTF(msg proto.Message) (string, error) {
 			caseconverter.ToSnakeCase(fieldName), desc, typeStr)
 	}
 
+	// A workload-object kind's module applies the object Planton renders
+	// from the spec (see WorkloadObjectVariable); declare the variable that
+	// carries it.
+	if obj := workloadObjectOf(msg); obj != nil {
+		fmt.Fprintf(&buf, "variable %q {\n  description = %q\n  type = any\n}\n\n",
+			WorkloadObjectVariable,
+			fmt.Sprintf("The %s %s object Planton renders from the spec, applied verbatim", obj.GetApiVersion(), obj.GetKind()))
+	}
+
 	// hclwrite.Format is the same routine `tofu fmt` runs: it aligns the `=`
 	// of consecutive single-line attributes and normalizes indentation, and
 	// leaves comments and blank lines where they are. Formatting the whole

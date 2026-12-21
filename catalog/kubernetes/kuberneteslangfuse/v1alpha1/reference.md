@@ -713,52 +713,123 @@ spec:
 | `spec.web.service.labels` | `map<string, string>` |  |  |  |
 | `spec.web.scheduling` | `KubernetesLangfuseScheduling` |  |  |  |
 | `spec.web.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.web.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
+| `spec.web.scheduling.tolerations` | `[]KubernetesCoreV1ApiToleration` |  |  |  |
 | `spec.web.scheduling.tolerations[].key` | `string` |  |  |  |
 | `spec.web.scheduling.tolerations[].operator` | `string` |  |  |  |
 | `spec.web.scheduling.tolerations[].value` | `string` |  |  |  |
 | `spec.web.scheduling.tolerations[].effect` | `string` |  |  |  |
 | `spec.web.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
-| `spec.web.scheduling.nodeAffinity` | `WorkloadNodeAffinity` |  |  |  |
-| `spec.web.scheduling.nodeAffinity.required` | `[]WorkloadNodeSelectorTerm` |  |  |  |
-| `spec.web.scheduling.nodeAffinity.required[].matchExpressions` | `[]WorkloadNodeSelectorRequirement` | yes |  |  |
-| `spec.web.scheduling.nodeAffinity.required[].matchExpressions[].key` | `string` | yes |  |  |
-| `spec.web.scheduling.nodeAffinity.required[].matchExpressions[].operator` | `string` | yes |  |  |
-| `spec.web.scheduling.nodeAffinity.required[].matchExpressions[].values` | `[]string` |  |  |  |
-| `spec.web.scheduling.nodeAffinity.preferred` | `[]WorkloadPreferredNodeSelectorTerm` |  |  |  |
-| `spec.web.scheduling.nodeAffinity.preferred[].weight` | `int32` |  |  |  |
-| `spec.web.scheduling.nodeAffinity.preferred[].term` | `WorkloadNodeSelectorTerm` | yes |  |  |
-| `spec.web.scheduling.nodeAffinity.preferred[].term.matchExpressions` | `[]WorkloadNodeSelectorRequirement` | yes |  |  |
-| `spec.web.scheduling.nodeAffinity.preferred[].term.matchExpressions[].key` | `string` | yes |  |  |
-| `spec.web.scheduling.nodeAffinity.preferred[].term.matchExpressions[].operator` | `string` | yes |  |  |
-| `spec.web.scheduling.nodeAffinity.preferred[].term.matchExpressions[].values` | `[]string` |  |  |  |
-| `spec.web.scheduling.podAffinity` | `WorkloadPodAffinity` |  |  |  |
-| `spec.web.scheduling.podAffinity.required` | `[]WorkloadPodAffinityTerm` |  |  |  |
-| `spec.web.scheduling.podAffinity.required[].matchLabels` | `map<string, string>` | yes |  |  |
-| `spec.web.scheduling.podAffinity.required[].topologyKey` | `string` | yes |  |  |
-| `spec.web.scheduling.podAffinity.required[].namespaces` | `[]string` |  |  |  |
-| `spec.web.scheduling.podAffinity.preferred` | `[]WorkloadWeightedPodAffinityTerm` |  |  |  |
-| `spec.web.scheduling.podAffinity.preferred[].weight` | `int32` |  |  |  |
-| `spec.web.scheduling.podAffinity.preferred[].term` | `WorkloadPodAffinityTerm` | yes |  |  |
-| `spec.web.scheduling.podAffinity.preferred[].term.matchLabels` | `map<string, string>` | yes |  |  |
-| `spec.web.scheduling.podAffinity.preferred[].term.topologyKey` | `string` | yes |  |  |
-| `spec.web.scheduling.podAffinity.preferred[].term.namespaces` | `[]string` |  |  |  |
-| `spec.web.scheduling.podAntiAffinity` | `WorkloadPodAffinity` |  |  |  |
-| `spec.web.scheduling.podAntiAffinity.required` | `[]WorkloadPodAffinityTerm` |  |  |  |
-| `spec.web.scheduling.podAntiAffinity.required[].matchLabels` | `map<string, string>` | yes |  |  |
-| `spec.web.scheduling.podAntiAffinity.required[].topologyKey` | `string` | yes |  |  |
-| `spec.web.scheduling.podAntiAffinity.required[].namespaces` | `[]string` |  |  |  |
-| `spec.web.scheduling.podAntiAffinity.preferred` | `[]WorkloadWeightedPodAffinityTerm` |  |  |  |
-| `spec.web.scheduling.podAntiAffinity.preferred[].weight` | `int32` |  |  |  |
-| `spec.web.scheduling.podAntiAffinity.preferred[].term` | `WorkloadPodAffinityTerm` | yes |  |  |
-| `spec.web.scheduling.podAntiAffinity.preferred[].term.matchLabels` | `map<string, string>` | yes |  |  |
-| `spec.web.scheduling.podAntiAffinity.preferred[].term.topologyKey` | `string` | yes |  |  |
-| `spec.web.scheduling.podAntiAffinity.preferred[].term.namespaces` | `[]string` |  |  |  |
-| `spec.web.scheduling.topologySpreadConstraints` | `[]WorkloadTopologySpreadConstraint` |  |  |  |
-| `spec.web.scheduling.topologySpreadConstraints[].maxSkew` | `int32` |  |  |  |
+| `spec.web.scheduling.affinity` | `KubernetesCoreV1ApiAffinity` |  |  |  |
+| `spec.web.scheduling.affinity.nodeAffinity` | `KubernetesCoreV1ApiNodeAffinity` |  |  |  |
+| `spec.web.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution` | `KubernetesCoreV1ApiNodeSelector` |  |  |  |
+| `spec.web.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms` | `[]KubernetesCoreV1ApiNodeSelectorTerm` | yes |  |  |
+| `spec.web.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions` | `[]KubernetesCoreV1ApiNodeSelectorRequirement` |  |  |  |
+| `spec.web.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions[].key` | `string` | yes |  |  |
+| `spec.web.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions[].operator` | `string` |  |  |  |
+| `spec.web.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions[].values` | `[]string` |  |  |  |
+| `spec.web.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchFields` | `[]KubernetesCoreV1ApiNodeSelectorRequirement` |  |  |  |
+| `spec.web.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchFields[].key` | `string` | yes |  |  |
+| `spec.web.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchFields[].operator` | `string` |  |  |  |
+| `spec.web.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchFields[].values` | `[]string` |  |  |  |
+| `spec.web.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution` | `[]KubernetesCoreV1ApiPreferredSchedulingTerm` |  |  |  |
+| `spec.web.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].weight` | `int32` | yes |  |  |
+| `spec.web.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference` | `KubernetesCoreV1ApiNodeSelectorTerm` | yes |  |  |
+| `spec.web.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchExpressions` | `[]KubernetesCoreV1ApiNodeSelectorRequirement` |  |  |  |
+| `spec.web.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchExpressions[].key` | `string` | yes |  |  |
+| `spec.web.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchExpressions[].operator` | `string` |  |  |  |
+| `spec.web.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchExpressions[].values` | `[]string` |  |  |  |
+| `spec.web.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchFields` | `[]KubernetesCoreV1ApiNodeSelectorRequirement` |  |  |  |
+| `spec.web.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchFields[].key` | `string` | yes |  |  |
+| `spec.web.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchFields[].operator` | `string` |  |  |  |
+| `spec.web.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchFields[].values` | `[]string` |  |  |  |
+| `spec.web.scheduling.affinity.podAffinity` | `KubernetesCoreV1ApiPodAffinity` |  |  |  |
+| `spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution` | `[]KubernetesCoreV1ApiPodAffinityTerm` |  |  |  |
+| `spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector` | `KubernetesCoreV1ApiLabelSelector` |  |  |  |
+| `spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchLabels` | `map<string, string>` |  |  |  |
+| `spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions` | `[]KubernetesCoreV1ApiLabelSelectorRequirement` |  |  |  |
+| `spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions[].key` | `string` | yes |  |  |
+| `spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions[].operator` | `string` | yes |  |  |
+| `spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions[].values` | `[]string` |  |  |  |
+| `spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaces` | `[]string` |  |  |  |
+| `spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].topologyKey` | `string` | yes |  |  |
+| `spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector` | `KubernetesCoreV1ApiLabelSelector` |  |  |  |
+| `spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchLabels` | `map<string, string>` |  |  |  |
+| `spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions` | `[]KubernetesCoreV1ApiLabelSelectorRequirement` |  |  |  |
+| `spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions[].key` | `string` | yes |  |  |
+| `spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions[].operator` | `string` | yes |  |  |
+| `spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions[].values` | `[]string` |  |  |  |
+| `spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].matchLabelKeys` | `[]string` |  |  |  |
+| `spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].mismatchLabelKeys` | `[]string` |  |  |  |
+| `spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution` | `[]KubernetesCoreV1ApiWeightedPodAffinityTerm` |  |  |  |
+| `spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].weight` | `int32` | yes |  |  |
+| `spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm` | `KubernetesCoreV1ApiPodAffinityTerm` | yes |  |  |
+| `spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector` | `KubernetesCoreV1ApiLabelSelector` |  |  |  |
+| `spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchLabels` | `map<string, string>` |  |  |  |
+| `spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions` | `[]KubernetesCoreV1ApiLabelSelectorRequirement` |  |  |  |
+| `spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions[].key` | `string` | yes |  |  |
+| `spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions[].operator` | `string` | yes |  |  |
+| `spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions[].values` | `[]string` |  |  |  |
+| `spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaces` | `[]string` |  |  |  |
+| `spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.topologyKey` | `string` | yes |  |  |
+| `spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector` | `KubernetesCoreV1ApiLabelSelector` |  |  |  |
+| `spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchLabels` | `map<string, string>` |  |  |  |
+| `spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions` | `[]KubernetesCoreV1ApiLabelSelectorRequirement` |  |  |  |
+| `spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions[].key` | `string` | yes |  |  |
+| `spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions[].operator` | `string` | yes |  |  |
+| `spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions[].values` | `[]string` |  |  |  |
+| `spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.matchLabelKeys` | `[]string` |  |  |  |
+| `spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.mismatchLabelKeys` | `[]string` |  |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity` | `KubernetesCoreV1ApiPodAntiAffinity` |  |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution` | `[]KubernetesCoreV1ApiPodAffinityTerm` |  |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector` | `KubernetesCoreV1ApiLabelSelector` |  |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchLabels` | `map<string, string>` |  |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions` | `[]KubernetesCoreV1ApiLabelSelectorRequirement` |  |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions[].key` | `string` | yes |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions[].operator` | `string` | yes |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions[].values` | `[]string` |  |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaces` | `[]string` |  |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].topologyKey` | `string` | yes |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector` | `KubernetesCoreV1ApiLabelSelector` |  |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchLabels` | `map<string, string>` |  |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions` | `[]KubernetesCoreV1ApiLabelSelectorRequirement` |  |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions[].key` | `string` | yes |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions[].operator` | `string` | yes |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions[].values` | `[]string` |  |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].matchLabelKeys` | `[]string` |  |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].mismatchLabelKeys` | `[]string` |  |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution` | `[]KubernetesCoreV1ApiWeightedPodAffinityTerm` |  |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].weight` | `int32` | yes |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm` | `KubernetesCoreV1ApiPodAffinityTerm` | yes |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector` | `KubernetesCoreV1ApiLabelSelector` |  |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchLabels` | `map<string, string>` |  |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions` | `[]KubernetesCoreV1ApiLabelSelectorRequirement` |  |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions[].key` | `string` | yes |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions[].operator` | `string` | yes |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions[].values` | `[]string` |  |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaces` | `[]string` |  |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.topologyKey` | `string` | yes |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector` | `KubernetesCoreV1ApiLabelSelector` |  |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchLabels` | `map<string, string>` |  |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions` | `[]KubernetesCoreV1ApiLabelSelectorRequirement` |  |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions[].key` | `string` | yes |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions[].operator` | `string` | yes |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions[].values` | `[]string` |  |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.matchLabelKeys` | `[]string` |  |  |  |
+| `spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.mismatchLabelKeys` | `[]string` |  |  |  |
+| `spec.web.scheduling.topologySpreadConstraints` | `[]KubernetesCoreV1ApiTopologySpreadConstraint` |  |  |  |
+| `spec.web.scheduling.topologySpreadConstraints[].maxSkew` | `int32` | yes |  |  |
 | `spec.web.scheduling.topologySpreadConstraints[].topologyKey` | `string` | yes |  |  |
-| `spec.web.scheduling.topologySpreadConstraints[].whenUnsatisfiable` | `string` | yes |  |  |
-| `spec.web.scheduling.topologySpreadConstraints[].matchLabels` | `map<string, string>` |  |  |  |
+| `spec.web.scheduling.topologySpreadConstraints[].whenUnsatisfiable` | `string` |  |  |  |
+| `spec.web.scheduling.topologySpreadConstraints[].labelSelector` | `KubernetesCoreV1ApiLabelSelector` |  |  |  |
+| `spec.web.scheduling.topologySpreadConstraints[].labelSelector.matchLabels` | `map<string, string>` |  |  |  |
+| `spec.web.scheduling.topologySpreadConstraints[].labelSelector.matchExpressions` | `[]KubernetesCoreV1ApiLabelSelectorRequirement` |  |  |  |
+| `spec.web.scheduling.topologySpreadConstraints[].labelSelector.matchExpressions[].key` | `string` | yes |  |  |
+| `spec.web.scheduling.topologySpreadConstraints[].labelSelector.matchExpressions[].operator` | `string` | yes |  |  |
+| `spec.web.scheduling.topologySpreadConstraints[].labelSelector.matchExpressions[].values` | `[]string` |  |  |  |
+| `spec.web.scheduling.topologySpreadConstraints[].minDomains` | `int32` |  |  |  |
+| `spec.web.scheduling.topologySpreadConstraints[].nodeAffinityPolicy` | `string` |  |  |  |
+| `spec.web.scheduling.topologySpreadConstraints[].nodeTaintsPolicy` | `string` |  |  |  |
+| `spec.web.scheduling.topologySpreadConstraints[].matchLabelKeys` | `[]string` |  |  |  |
 | `spec.web.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.web.workload` | `KubernetesLangfuseWorkloadShape` |  |  |  |
 | `spec.web.workload.podAnnotations` | `map<string, string>` |  |  |  |
@@ -770,9 +841,9 @@ spec:
 | `spec.web.workload.strategy.maxSurge` | `string` |  |  |  |
 | `spec.web.workload.strategy.maxUnavailable` | `string` |  |  |  |
 | `spec.web.workload.revisionHistoryLimit` | `int32` |  |  |  |
-| `spec.web.workload.hostAliases` | `[]WorkloadHostAlias` |  |  |  |
+| `spec.web.workload.hostAliases` | `[]KubernetesCoreV1ApiHostAlias` |  |  |  |
 | `spec.web.workload.hostAliases[].ip` | `string` | yes |  |  |
-| `spec.web.workload.hostAliases[].hostnames` | `[]string` | yes |  |  |
+| `spec.web.workload.hostAliases[].hostnames` | `[]string` |  |  |  |
 | `spec.web.extraEnv` | `map<string, string>` (no secrets: use `extraEnvFromSecret`) |  |  |  |
 | `spec.web.extraEnvFromSecret` | `map<string, KubernetesSecretKey>` |  |  |  |
 | `spec.web.extraEnvFromSecret.*.name` | `string` |  |  |  |
@@ -829,52 +900,123 @@ spec:
 | `spec.worker.queueConsumptionStuckThresholdMinutes` | `int32` |  |  |  |
 | `spec.worker.scheduling` | `KubernetesLangfuseScheduling` |  |  |  |
 | `spec.worker.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.worker.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
+| `spec.worker.scheduling.tolerations` | `[]KubernetesCoreV1ApiToleration` |  |  |  |
 | `spec.worker.scheduling.tolerations[].key` | `string` |  |  |  |
 | `spec.worker.scheduling.tolerations[].operator` | `string` |  |  |  |
 | `spec.worker.scheduling.tolerations[].value` | `string` |  |  |  |
 | `spec.worker.scheduling.tolerations[].effect` | `string` |  |  |  |
 | `spec.worker.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
-| `spec.worker.scheduling.nodeAffinity` | `WorkloadNodeAffinity` |  |  |  |
-| `spec.worker.scheduling.nodeAffinity.required` | `[]WorkloadNodeSelectorTerm` |  |  |  |
-| `spec.worker.scheduling.nodeAffinity.required[].matchExpressions` | `[]WorkloadNodeSelectorRequirement` | yes |  |  |
-| `spec.worker.scheduling.nodeAffinity.required[].matchExpressions[].key` | `string` | yes |  |  |
-| `spec.worker.scheduling.nodeAffinity.required[].matchExpressions[].operator` | `string` | yes |  |  |
-| `spec.worker.scheduling.nodeAffinity.required[].matchExpressions[].values` | `[]string` |  |  |  |
-| `spec.worker.scheduling.nodeAffinity.preferred` | `[]WorkloadPreferredNodeSelectorTerm` |  |  |  |
-| `spec.worker.scheduling.nodeAffinity.preferred[].weight` | `int32` |  |  |  |
-| `spec.worker.scheduling.nodeAffinity.preferred[].term` | `WorkloadNodeSelectorTerm` | yes |  |  |
-| `spec.worker.scheduling.nodeAffinity.preferred[].term.matchExpressions` | `[]WorkloadNodeSelectorRequirement` | yes |  |  |
-| `spec.worker.scheduling.nodeAffinity.preferred[].term.matchExpressions[].key` | `string` | yes |  |  |
-| `spec.worker.scheduling.nodeAffinity.preferred[].term.matchExpressions[].operator` | `string` | yes |  |  |
-| `spec.worker.scheduling.nodeAffinity.preferred[].term.matchExpressions[].values` | `[]string` |  |  |  |
-| `spec.worker.scheduling.podAffinity` | `WorkloadPodAffinity` |  |  |  |
-| `spec.worker.scheduling.podAffinity.required` | `[]WorkloadPodAffinityTerm` |  |  |  |
-| `spec.worker.scheduling.podAffinity.required[].matchLabels` | `map<string, string>` | yes |  |  |
-| `spec.worker.scheduling.podAffinity.required[].topologyKey` | `string` | yes |  |  |
-| `spec.worker.scheduling.podAffinity.required[].namespaces` | `[]string` |  |  |  |
-| `spec.worker.scheduling.podAffinity.preferred` | `[]WorkloadWeightedPodAffinityTerm` |  |  |  |
-| `spec.worker.scheduling.podAffinity.preferred[].weight` | `int32` |  |  |  |
-| `spec.worker.scheduling.podAffinity.preferred[].term` | `WorkloadPodAffinityTerm` | yes |  |  |
-| `spec.worker.scheduling.podAffinity.preferred[].term.matchLabels` | `map<string, string>` | yes |  |  |
-| `spec.worker.scheduling.podAffinity.preferred[].term.topologyKey` | `string` | yes |  |  |
-| `spec.worker.scheduling.podAffinity.preferred[].term.namespaces` | `[]string` |  |  |  |
-| `spec.worker.scheduling.podAntiAffinity` | `WorkloadPodAffinity` |  |  |  |
-| `spec.worker.scheduling.podAntiAffinity.required` | `[]WorkloadPodAffinityTerm` |  |  |  |
-| `spec.worker.scheduling.podAntiAffinity.required[].matchLabels` | `map<string, string>` | yes |  |  |
-| `spec.worker.scheduling.podAntiAffinity.required[].topologyKey` | `string` | yes |  |  |
-| `spec.worker.scheduling.podAntiAffinity.required[].namespaces` | `[]string` |  |  |  |
-| `spec.worker.scheduling.podAntiAffinity.preferred` | `[]WorkloadWeightedPodAffinityTerm` |  |  |  |
-| `spec.worker.scheduling.podAntiAffinity.preferred[].weight` | `int32` |  |  |  |
-| `spec.worker.scheduling.podAntiAffinity.preferred[].term` | `WorkloadPodAffinityTerm` | yes |  |  |
-| `spec.worker.scheduling.podAntiAffinity.preferred[].term.matchLabels` | `map<string, string>` | yes |  |  |
-| `spec.worker.scheduling.podAntiAffinity.preferred[].term.topologyKey` | `string` | yes |  |  |
-| `spec.worker.scheduling.podAntiAffinity.preferred[].term.namespaces` | `[]string` |  |  |  |
-| `spec.worker.scheduling.topologySpreadConstraints` | `[]WorkloadTopologySpreadConstraint` |  |  |  |
-| `spec.worker.scheduling.topologySpreadConstraints[].maxSkew` | `int32` |  |  |  |
+| `spec.worker.scheduling.affinity` | `KubernetesCoreV1ApiAffinity` |  |  |  |
+| `spec.worker.scheduling.affinity.nodeAffinity` | `KubernetesCoreV1ApiNodeAffinity` |  |  |  |
+| `spec.worker.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution` | `KubernetesCoreV1ApiNodeSelector` |  |  |  |
+| `spec.worker.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms` | `[]KubernetesCoreV1ApiNodeSelectorTerm` | yes |  |  |
+| `spec.worker.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions` | `[]KubernetesCoreV1ApiNodeSelectorRequirement` |  |  |  |
+| `spec.worker.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions[].key` | `string` | yes |  |  |
+| `spec.worker.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions[].operator` | `string` |  |  |  |
+| `spec.worker.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions[].values` | `[]string` |  |  |  |
+| `spec.worker.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchFields` | `[]KubernetesCoreV1ApiNodeSelectorRequirement` |  |  |  |
+| `spec.worker.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchFields[].key` | `string` | yes |  |  |
+| `spec.worker.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchFields[].operator` | `string` |  |  |  |
+| `spec.worker.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchFields[].values` | `[]string` |  |  |  |
+| `spec.worker.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution` | `[]KubernetesCoreV1ApiPreferredSchedulingTerm` |  |  |  |
+| `spec.worker.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].weight` | `int32` | yes |  |  |
+| `spec.worker.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference` | `KubernetesCoreV1ApiNodeSelectorTerm` | yes |  |  |
+| `spec.worker.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchExpressions` | `[]KubernetesCoreV1ApiNodeSelectorRequirement` |  |  |  |
+| `spec.worker.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchExpressions[].key` | `string` | yes |  |  |
+| `spec.worker.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchExpressions[].operator` | `string` |  |  |  |
+| `spec.worker.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchExpressions[].values` | `[]string` |  |  |  |
+| `spec.worker.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchFields` | `[]KubernetesCoreV1ApiNodeSelectorRequirement` |  |  |  |
+| `spec.worker.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchFields[].key` | `string` | yes |  |  |
+| `spec.worker.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchFields[].operator` | `string` |  |  |  |
+| `spec.worker.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchFields[].values` | `[]string` |  |  |  |
+| `spec.worker.scheduling.affinity.podAffinity` | `KubernetesCoreV1ApiPodAffinity` |  |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution` | `[]KubernetesCoreV1ApiPodAffinityTerm` |  |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector` | `KubernetesCoreV1ApiLabelSelector` |  |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchLabels` | `map<string, string>` |  |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions` | `[]KubernetesCoreV1ApiLabelSelectorRequirement` |  |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions[].key` | `string` | yes |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions[].operator` | `string` | yes |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions[].values` | `[]string` |  |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaces` | `[]string` |  |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].topologyKey` | `string` | yes |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector` | `KubernetesCoreV1ApiLabelSelector` |  |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchLabels` | `map<string, string>` |  |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions` | `[]KubernetesCoreV1ApiLabelSelectorRequirement` |  |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions[].key` | `string` | yes |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions[].operator` | `string` | yes |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions[].values` | `[]string` |  |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].matchLabelKeys` | `[]string` |  |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].mismatchLabelKeys` | `[]string` |  |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution` | `[]KubernetesCoreV1ApiWeightedPodAffinityTerm` |  |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].weight` | `int32` | yes |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm` | `KubernetesCoreV1ApiPodAffinityTerm` | yes |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector` | `KubernetesCoreV1ApiLabelSelector` |  |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchLabels` | `map<string, string>` |  |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions` | `[]KubernetesCoreV1ApiLabelSelectorRequirement` |  |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions[].key` | `string` | yes |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions[].operator` | `string` | yes |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions[].values` | `[]string` |  |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaces` | `[]string` |  |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.topologyKey` | `string` | yes |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector` | `KubernetesCoreV1ApiLabelSelector` |  |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchLabels` | `map<string, string>` |  |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions` | `[]KubernetesCoreV1ApiLabelSelectorRequirement` |  |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions[].key` | `string` | yes |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions[].operator` | `string` | yes |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions[].values` | `[]string` |  |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.matchLabelKeys` | `[]string` |  |  |  |
+| `spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.mismatchLabelKeys` | `[]string` |  |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity` | `KubernetesCoreV1ApiPodAntiAffinity` |  |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution` | `[]KubernetesCoreV1ApiPodAffinityTerm` |  |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector` | `KubernetesCoreV1ApiLabelSelector` |  |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchLabels` | `map<string, string>` |  |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions` | `[]KubernetesCoreV1ApiLabelSelectorRequirement` |  |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions[].key` | `string` | yes |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions[].operator` | `string` | yes |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions[].values` | `[]string` |  |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaces` | `[]string` |  |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].topologyKey` | `string` | yes |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector` | `KubernetesCoreV1ApiLabelSelector` |  |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchLabels` | `map<string, string>` |  |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions` | `[]KubernetesCoreV1ApiLabelSelectorRequirement` |  |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions[].key` | `string` | yes |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions[].operator` | `string` | yes |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions[].values` | `[]string` |  |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].matchLabelKeys` | `[]string` |  |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].mismatchLabelKeys` | `[]string` |  |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution` | `[]KubernetesCoreV1ApiWeightedPodAffinityTerm` |  |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].weight` | `int32` | yes |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm` | `KubernetesCoreV1ApiPodAffinityTerm` | yes |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector` | `KubernetesCoreV1ApiLabelSelector` |  |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchLabels` | `map<string, string>` |  |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions` | `[]KubernetesCoreV1ApiLabelSelectorRequirement` |  |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions[].key` | `string` | yes |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions[].operator` | `string` | yes |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions[].values` | `[]string` |  |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaces` | `[]string` |  |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.topologyKey` | `string` | yes |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector` | `KubernetesCoreV1ApiLabelSelector` |  |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchLabels` | `map<string, string>` |  |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions` | `[]KubernetesCoreV1ApiLabelSelectorRequirement` |  |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions[].key` | `string` | yes |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions[].operator` | `string` | yes |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions[].values` | `[]string` |  |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.matchLabelKeys` | `[]string` |  |  |  |
+| `spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.mismatchLabelKeys` | `[]string` |  |  |  |
+| `spec.worker.scheduling.topologySpreadConstraints` | `[]KubernetesCoreV1ApiTopologySpreadConstraint` |  |  |  |
+| `spec.worker.scheduling.topologySpreadConstraints[].maxSkew` | `int32` | yes |  |  |
 | `spec.worker.scheduling.topologySpreadConstraints[].topologyKey` | `string` | yes |  |  |
-| `spec.worker.scheduling.topologySpreadConstraints[].whenUnsatisfiable` | `string` | yes |  |  |
-| `spec.worker.scheduling.topologySpreadConstraints[].matchLabels` | `map<string, string>` |  |  |  |
+| `spec.worker.scheduling.topologySpreadConstraints[].whenUnsatisfiable` | `string` |  |  |  |
+| `spec.worker.scheduling.topologySpreadConstraints[].labelSelector` | `KubernetesCoreV1ApiLabelSelector` |  |  |  |
+| `spec.worker.scheduling.topologySpreadConstraints[].labelSelector.matchLabels` | `map<string, string>` |  |  |  |
+| `spec.worker.scheduling.topologySpreadConstraints[].labelSelector.matchExpressions` | `[]KubernetesCoreV1ApiLabelSelectorRequirement` |  |  |  |
+| `spec.worker.scheduling.topologySpreadConstraints[].labelSelector.matchExpressions[].key` | `string` | yes |  |  |
+| `spec.worker.scheduling.topologySpreadConstraints[].labelSelector.matchExpressions[].operator` | `string` | yes |  |  |
+| `spec.worker.scheduling.topologySpreadConstraints[].labelSelector.matchExpressions[].values` | `[]string` |  |  |  |
+| `spec.worker.scheduling.topologySpreadConstraints[].minDomains` | `int32` |  |  |  |
+| `spec.worker.scheduling.topologySpreadConstraints[].nodeAffinityPolicy` | `string` |  |  |  |
+| `spec.worker.scheduling.topologySpreadConstraints[].nodeTaintsPolicy` | `string` |  |  |  |
+| `spec.worker.scheduling.topologySpreadConstraints[].matchLabelKeys` | `[]string` |  |  |  |
 | `spec.worker.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.worker.workload` | `KubernetesLangfuseWorkloadShape` |  |  |  |
 | `spec.worker.workload.podAnnotations` | `map<string, string>` |  |  |  |
@@ -886,9 +1028,9 @@ spec:
 | `spec.worker.workload.strategy.maxSurge` | `string` |  |  |  |
 | `spec.worker.workload.strategy.maxUnavailable` | `string` |  |  |  |
 | `spec.worker.workload.revisionHistoryLimit` | `int32` |  |  |  |
-| `spec.worker.workload.hostAliases` | `[]WorkloadHostAlias` |  |  |  |
+| `spec.worker.workload.hostAliases` | `[]KubernetesCoreV1ApiHostAlias` |  |  |  |
 | `spec.worker.workload.hostAliases[].ip` | `string` | yes |  |  |
-| `spec.worker.workload.hostAliases[].hostnames` | `[]string` | yes |  |  |
+| `spec.worker.workload.hostAliases[].hostnames` | `[]string` |  |  |  |
 | `spec.worker.extraEnv` | `map<string, string>` (no secrets: use `extraEnvFromSecret`) |  |  |  |
 | `spec.worker.extraEnvFromSecret` | `map<string, KubernetesSecretKey>` |  |  |  |
 | `spec.worker.extraEnvFromSecret.*.name` | `string` |  |  |  |
@@ -905,43 +1047,76 @@ spec:
 | `spec.serviceAccount.workloadIdentity.aks.clientId` | `string \| valueFrom` | yes |  | AzureUserAssignedIdentity (`status.outputs.client_id`) |
 | `spec.serviceAccount.workloadIdentity.aks.tenantId` | `string` |  |  |  |
 | `spec.serviceAccount.automountToken` | `bool` |  | `true` |  |
-| `spec.podSecurityContext` | `WorkloadPodSecurityContext` |  |  |  |
+| `spec.podSecurityContext` | `KubernetesCoreV1ApiPodSecurityContext` |  |  |  |
+| `spec.podSecurityContext.seLinuxOptions` | `KubernetesCoreV1ApiSELinuxOptions` |  |  |  |
+| `spec.podSecurityContext.seLinuxOptions.user` | `string` |  |  |  |
+| `spec.podSecurityContext.seLinuxOptions.role` | `string` |  |  |  |
+| `spec.podSecurityContext.seLinuxOptions.type` | `string` |  |  |  |
+| `spec.podSecurityContext.seLinuxOptions.level` | `string` |  |  |  |
+| `spec.podSecurityContext.windowsOptions` | `KubernetesCoreV1ApiWindowsSecurityContextOptions` |  |  |  |
+| `spec.podSecurityContext.windowsOptions.gmsaCredentialSpecName` | `string` |  |  |  |
+| `spec.podSecurityContext.windowsOptions.gmsaCredentialSpec` | `string` |  |  |  |
+| `spec.podSecurityContext.windowsOptions.runAsUserName` | `string` |  |  |  |
+| `spec.podSecurityContext.windowsOptions.hostProcess` | `bool` |  |  |  |
 | `spec.podSecurityContext.runAsUser` | `int64` |  |  |  |
 | `spec.podSecurityContext.runAsGroup` | `int64` |  |  |  |
 | `spec.podSecurityContext.runAsNonRoot` | `bool` |  |  |  |
-| `spec.podSecurityContext.fsGroup` | `int64` |  |  |  |
-| `spec.podSecurityContext.fsGroupChangePolicy` | `string` |  |  |  |
 | `spec.podSecurityContext.supplementalGroups` | `[]int64` |  |  |  |
-| `spec.podSecurityContext.sysctls` | `[]WorkloadSysctl` |  |  |  |
+| `spec.podSecurityContext.supplementalGroupsPolicy` | `string` |  |  |  |
+| `spec.podSecurityContext.fsGroup` | `int64` |  |  |  |
+| `spec.podSecurityContext.sysctls` | `[]KubernetesCoreV1ApiSysctl` |  |  |  |
 | `spec.podSecurityContext.sysctls[].name` | `string` | yes |  |  |
 | `spec.podSecurityContext.sysctls[].value` | `string` | yes |  |  |
-| `spec.podSecurityContext.seccompProfile` | `WorkloadSeccompProfile` |  |  |  |
-| `spec.podSecurityContext.seccompProfile.type` | `string` | yes |  |  |
+| `spec.podSecurityContext.fsGroupChangePolicy` | `string` |  |  |  |
+| `spec.podSecurityContext.seccompProfile` | `KubernetesCoreV1ApiSeccompProfile` |  |  |  |
+| `spec.podSecurityContext.seccompProfile.type` | `string` |  |  |  |
 | `spec.podSecurityContext.seccompProfile.localhostProfile` | `string` |  |  |  |
-| `spec.containerSecurityContext` | `WorkloadContainerSecurityContext` |  |  |  |
+| `spec.podSecurityContext.appArmorProfile` | `KubernetesCoreV1ApiAppArmorProfile` |  |  |  |
+| `spec.podSecurityContext.appArmorProfile.type` | `string` |  |  |  |
+| `spec.podSecurityContext.appArmorProfile.localhostProfile` | `string` |  |  |  |
+| `spec.podSecurityContext.seLinuxChangePolicy` | `string` |  |  |  |
+| `spec.containerSecurityContext` | `KubernetesCoreV1ApiSecurityContext` |  |  |  |
+| `spec.containerSecurityContext.capabilities` | `KubernetesCoreV1ApiCapabilities` |  |  |  |
+| `spec.containerSecurityContext.capabilities.add` | `[]string` |  |  |  |
+| `spec.containerSecurityContext.capabilities.drop` | `[]string` |  |  |  |
 | `spec.containerSecurityContext.privileged` | `bool` |  |  |  |
+| `spec.containerSecurityContext.seLinuxOptions` | `KubernetesCoreV1ApiSELinuxOptions` |  |  |  |
+| `spec.containerSecurityContext.seLinuxOptions.user` | `string` |  |  |  |
+| `spec.containerSecurityContext.seLinuxOptions.role` | `string` |  |  |  |
+| `spec.containerSecurityContext.seLinuxOptions.type` | `string` |  |  |  |
+| `spec.containerSecurityContext.seLinuxOptions.level` | `string` |  |  |  |
+| `spec.containerSecurityContext.windowsOptions` | `KubernetesCoreV1ApiWindowsSecurityContextOptions` |  |  |  |
+| `spec.containerSecurityContext.windowsOptions.gmsaCredentialSpecName` | `string` |  |  |  |
+| `spec.containerSecurityContext.windowsOptions.gmsaCredentialSpec` | `string` |  |  |  |
+| `spec.containerSecurityContext.windowsOptions.runAsUserName` | `string` |  |  |  |
+| `spec.containerSecurityContext.windowsOptions.hostProcess` | `bool` |  |  |  |
 | `spec.containerSecurityContext.runAsUser` | `int64` |  |  |  |
 | `spec.containerSecurityContext.runAsGroup` | `int64` |  |  |  |
 | `spec.containerSecurityContext.runAsNonRoot` | `bool` |  |  |  |
 | `spec.containerSecurityContext.readOnlyRootFilesystem` | `bool` |  |  |  |
 | `spec.containerSecurityContext.allowPrivilegeEscalation` | `bool` |  |  |  |
-| `spec.containerSecurityContext.capabilities` | `WorkloadCapabilities` |  |  |  |
-| `spec.containerSecurityContext.capabilities.add` | `[]string` |  |  |  |
-| `spec.containerSecurityContext.capabilities.drop` | `[]string` |  |  |  |
-| `spec.containerSecurityContext.seccompProfile` | `WorkloadSeccompProfile` |  |  |  |
-| `spec.containerSecurityContext.seccompProfile.type` | `string` | yes |  |  |
+| `spec.containerSecurityContext.procMount` | `string` |  |  |  |
+| `spec.containerSecurityContext.seccompProfile` | `KubernetesCoreV1ApiSeccompProfile` |  |  |  |
+| `spec.containerSecurityContext.seccompProfile.type` | `string` |  |  |  |
 | `spec.containerSecurityContext.seccompProfile.localhostProfile` | `string` |  |  |  |
-| `spec.dnsConfig` | `WorkloadPodDnsConfig` |  |  |  |
+| `spec.containerSecurityContext.appArmorProfile` | `KubernetesCoreV1ApiAppArmorProfile` |  |  |  |
+| `spec.containerSecurityContext.appArmorProfile.type` | `string` |  |  |  |
+| `spec.containerSecurityContext.appArmorProfile.localhostProfile` | `string` |  |  |  |
+| `spec.dnsConfig` | `KubernetesCoreV1ApiPodDNSConfig` |  |  |  |
 | `spec.dnsConfig.nameservers` | `[]string` |  |  |  |
 | `spec.dnsConfig.searches` | `[]string` |  |  |  |
-| `spec.dnsConfig.options` | `[]WorkloadPodDnsConfigOption` |  |  |  |
-| `spec.dnsConfig.options[].name` | `string` | yes |  |  |
+| `spec.dnsConfig.options` | `[]KubernetesCoreV1ApiPodDNSConfigOption` |  |  |  |
+| `spec.dnsConfig.options[].name` | `string` |  |  |  |
 | `spec.dnsConfig.options[].value` | `string` |  |  |  |
 | `spec.extraVolumes` | `[]VolumeMount` |  |  |  |
 | `spec.extraVolumes[].name` | `string` | yes |  |  |
 | `spec.extraVolumes[].mountPath` | `string` | yes |  |  |
 | `spec.extraVolumes[].readOnly` | `bool` |  |  |  |
 | `spec.extraVolumes[].subPath` | `string` |  |  |  |
+| `spec.extraVolumes[].subPathExpr` | `string` |  |  |  |
+| `spec.extraVolumes[].mountPropagation` | `string` |  |  |  |
+| `spec.extraVolumes[].recursiveReadOnly` | `string` |  |  |  |
+| `spec.extraVolumes[].bindMountOptions` | `[]string` |  |  |  |
 | `spec.extraVolumes[].configMap` | `ConfigMapVolumeSource` |  |  |  |
 | `spec.extraVolumes[].configMap.name` | `string` | yes |  |  |
 | `spec.extraVolumes[].configMap.key` | `string` |  |  |  |
@@ -6152,344 +6327,1160 @@ Schedule onto nodes carrying these labels.
 
 ### spec.web.scheduling.tolerations
 
-`[]WorkloadToleration`
+`[]KubernetesCoreV1ApiToleration`
 
 Tolerations for tainted nodes.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.web.scheduling.tolerations[].key
 
 `string`
 
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
+`key` is the taint key that the toleration applies to. Empty means match
+all taint keys. If the key is empty, operator must be Exists; this
+combination means to match all values and all keys.
 
 ### spec.web.scheduling.tolerations[].operator
 
-`string`
+`string` · optional (explicit presence)
 
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
+`operator` represents a key's relationship to the value. Valid operators
+are Exists, Equal, Lt, and Gt. Defaults to Equal. Exists is equivalent to
+wildcard for value, so that a pod can tolerate all taints of a particular
+category. Lt and Gt perform numeric comparisons (requires feature gate
+TaintTolerationComparisonOperators).
 
-- rule: Toleration operator must be either "Equal" or "Exists"
+- rule: {"string":{"in":["Exists","Equal","Lt","Gt"]}}
 
 ### spec.web.scheduling.tolerations[].value
 
 `string`
 
-Taint value to match when operator is "Equal".
+`value` is the taint value the toleration matches to. If the operator is
+Exists, the value should be empty, otherwise just a regular string.
 
 ### spec.web.scheduling.tolerations[].effect
 
-`string`
+`string` · optional (explicit presence)
 
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
+`effect` indicates the taint effect to match. Empty means match all taint
+effects. When specified, allowed values are NoSchedule, PreferNoSchedule
+and NoExecute.
 
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
+- rule: {"string":{"in":["NoSchedule","PreferNoSchedule","NoExecute"]}}
 
 ### spec.web.scheduling.tolerations[].tolerationSeconds
 
 `int64` · optional (explicit presence)
 
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+`tolerationSeconds` represents the period of time the toleration (which
+must be of effect NoExecute, otherwise this field is ignored) tolerates the
+taint. By default, it is not set, which means tolerate the taint forever
+(do not evict). Zero and negative values will be treated as 0 (evict
+immediately) by the system.
 
-### spec.web.scheduling.nodeAffinity
+### spec.web.scheduling.affinity
 
-`WorkloadNodeAffinity`
+`KubernetesCoreV1ApiAffinity`
 
-Node affinity: hard requirements and weighted preferences.
+Affinity, as Kubernetes writes it: node affinity (hard requirements and
+weighted preferences), pod affinity toward pods already running
+elsewhere, and pod anti-affinity to spread replicas across nodes or
+zones.
 
-### spec.web.scheduling.nodeAffinity.required
+### spec.web.scheduling.affinity.nodeAffinity
 
-`[]WorkloadNodeSelectorTerm`
+`KubernetesCoreV1ApiNodeAffinity`
 
-Hard requirement. The outer list ORs its terms; expressions within one term AND.
+Describes node affinity scheduling rules for the pod.
 
-### spec.web.scheduling.nodeAffinity.required[].matchExpressions
+### spec.web.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution
 
-`[]WorkloadNodeSelectorRequirement` · required
+`KubernetesCoreV1ApiNodeSelector`
 
-- rule: {"repeated":{"minItems":"1"}}
-- rule: In/NotIn require at least one value, Gt/Lt exactly one, Exists/DoesNotExist none
+If the affinity requirements specified by this field are not met at
+scheduling time, the pod will not be scheduled onto the node. If the
+affinity requirements specified by this field cease to be met at some point
+during pod execution (e.g. due to an update), the system may or may not try
+to eventually evict the pod from its node.
 
-### spec.web.scheduling.nodeAffinity.required[].matchExpressions[].key
+### spec.web.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms
 
-`string` · required
+`[]KubernetesCoreV1ApiNodeSelectorTerm` · required
 
-Node label key, e.g. "topology.kubernetes.io/zone".
-
-- rule: {"required":true}
-
-### spec.web.scheduling.nodeAffinity.required[].matchExpressions[].operator
-
-`string` · required
-
-Operator: "In"/"NotIn" (value set), "Exists"/"DoesNotExist" (key presence), or
-"Gt"/"Lt" (single integer value, as strings — the Kubernetes API convention).
-
-- rule: Operator must be one of "In", "NotIn", "Exists", "DoesNotExist", "Gt", or "Lt"
-- rule: {"required":true}
-
-### spec.web.scheduling.nodeAffinity.required[].matchExpressions[].values
-
-`[]string`
-
-Values for the operator: required non-empty for In/NotIn, exactly one integer
-string for Gt/Lt, and must be empty for Exists/DoesNotExist.
-
-### spec.web.scheduling.nodeAffinity.preferred
-
-`[]WorkloadPreferredNodeSelectorTerm`
-
-Weighted soft preferences.
-
-### spec.web.scheduling.nodeAffinity.preferred[].weight
-
-`int32`
-
-Preference weight, 1–100. Higher weights dominate placement scoring.
-
-- rule: {"int32":{"lte":100,"gte":1}}
-
-### spec.web.scheduling.nodeAffinity.preferred[].term
-
-`WorkloadNodeSelectorTerm` · required
-
-- rule: {"required":true}
-
-### spec.web.scheduling.nodeAffinity.preferred[].term.matchExpressions
-
-`[]WorkloadNodeSelectorRequirement` · required
+Required. A list of node selector terms. The terms are ORed.
 
 - rule: {"repeated":{"minItems":"1"}}
-- rule: In/NotIn require at least one value, Gt/Lt exactly one, Exists/DoesNotExist none
 
-### spec.web.scheduling.nodeAffinity.preferred[].term.matchExpressions[].key
+### spec.web.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions
+
+`[]KubernetesCoreV1ApiNodeSelectorRequirement`
+
+A list of node selector requirements by node's labels.
+
+- rule: In and NotIn need at least one value, Gt and Lt exactly one integer, and Exists and DoesNotExist none
+
+### spec.web.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions[].key
 
 `string` · required
 
-Node label key, e.g. "topology.kubernetes.io/zone".
+The label key that the selector applies to.
 
-- rule: {"required":true}
+- rule: {"string":{"minLen":"1"}}
 
-### spec.web.scheduling.nodeAffinity.preferred[].term.matchExpressions[].operator
+### spec.web.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions[].operator
 
-`string` · required
+`string`
 
-Operator: "In"/"NotIn" (value set), "Exists"/"DoesNotExist" (key presence), or
-"Gt"/"Lt" (single integer value, as strings — the Kubernetes API convention).
+Represents a key's relationship to a set of values. Valid operators are In,
+NotIn, Exists, DoesNotExist. Gt, and Lt.
 
-- rule: Operator must be one of "In", "NotIn", "Exists", "DoesNotExist", "Gt", or "Lt"
-- rule: {"required":true}
+- rule: {"string":{"in":["In","NotIn","Exists","DoesNotExist","Gt","Lt"]}}
 
-### spec.web.scheduling.nodeAffinity.preferred[].term.matchExpressions[].values
+### spec.web.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions[].values
 
 `[]string`
 
-Values for the operator: required non-empty for In/NotIn, exactly one integer
-string for Gt/Lt, and must be empty for Exists/DoesNotExist.
+An array of string values. If the operator is In or NotIn, the values array
+must be non-empty. If the operator is Exists or DoesNotExist, the values
+array must be empty. If the operator is Gt or Lt, the values array must
+have a single element, which will be interpreted as an integer. This array
+is replaced during a strategic merge patch.
 
-### spec.web.scheduling.podAffinity
+### spec.web.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchFields
 
-`WorkloadPodAffinity`
+`[]KubernetesCoreV1ApiNodeSelectorRequirement`
 
-Pod affinity toward pods already running elsewhere.
+A list of node selector requirements by node's fields.
 
-### spec.web.scheduling.podAffinity.required
+- rule: In and NotIn need at least one value, Gt and Lt exactly one integer, and Exists and DoesNotExist none
 
-`[]WorkloadPodAffinityTerm`
-
-Hard rules — unschedulable until satisfied. Use sparingly; they can deadlock rollouts.
-
-### spec.web.scheduling.podAffinity.required[].matchLabels
-
-`map<string, string>` · required
-
-Labels of the pods to match against — for self-anti-affinity, the workload's own
-selector labels (exported as the `selector_labels` output).
-
-- rule: {"map":{"minPairs":"1"}}
-
-### spec.web.scheduling.podAffinity.required[].topologyKey
+### spec.web.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchFields[].key
 
 `string` · required
 
-Node label defining the domain: "kubernetes.io/hostname" separates by node,
-"topology.kubernetes.io/zone" by zone.
+The label key that the selector applies to.
 
-- rule: {"required":true}
+- rule: {"string":{"minLen":"1"}}
 
-### spec.web.scheduling.podAffinity.required[].namespaces
+### spec.web.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchFields[].operator
+
+`string`
+
+Represents a key's relationship to a set of values. Valid operators are In,
+NotIn, Exists, DoesNotExist. Gt, and Lt.
+
+- rule: {"string":{"in":["In","NotIn","Exists","DoesNotExist","Gt","Lt"]}}
+
+### spec.web.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchFields[].values
 
 `[]string`
 
-Namespaces whose pods are considered. Empty means the workload's own namespace.
+An array of string values. If the operator is In or NotIn, the values array
+must be non-empty. If the operator is Exists or DoesNotExist, the values
+array must be empty. If the operator is Gt or Lt, the values array must
+have a single element, which will be interpreted as an integer. This array
+is replaced during a strategic merge patch.
 
-### spec.web.scheduling.podAffinity.preferred
+### spec.web.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution
 
-`[]WorkloadWeightedPodAffinityTerm`
+`[]KubernetesCoreV1ApiPreferredSchedulingTerm`
 
-Weighted soft rules — the scheduler's tiebreakers.
+The scheduler will prefer to schedule pods to nodes that satisfy the
+affinity expressions specified by this field, but it may choose a node that
+violates one or more of the expressions. The node that is most preferred is
+the one with the greatest sum of weights, i.e. for each node that meets all
+of the scheduling requirements (resource request, requiredDuringScheduling
+affinity expressions, etc.), compute a sum by iterating through the
+elements of this field and adding "weight" to the sum if the node matches
+the corresponding matchExpressions; the node(s) with the highest sum are
+the most preferred.
 
-### spec.web.scheduling.podAffinity.preferred[].weight
+### spec.web.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].weight
 
-`int32`
+`int32` · required · optional (explicit presence)
 
-Preference weight, 1–100.
+`weight` associated with matching the corresponding nodeSelectorTerm, in
+the range 1-100.
 
-- rule: {"int32":{"lte":100,"gte":1}}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
-### spec.web.scheduling.podAffinity.preferred[].term
+### spec.web.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference
 
-`WorkloadPodAffinityTerm` · required
+`KubernetesCoreV1ApiNodeSelectorTerm` · required
+
+A node selector term, associated with the corresponding weight.
 
 - rule: {"required":true}
 
-### spec.web.scheduling.podAffinity.preferred[].term.matchLabels
+### spec.web.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchExpressions
 
-`map<string, string>` · required
+`[]KubernetesCoreV1ApiNodeSelectorRequirement`
 
-Labels of the pods to match against — for self-anti-affinity, the workload's own
-selector labels (exported as the `selector_labels` output).
+A list of node selector requirements by node's labels.
 
-- rule: {"map":{"minPairs":"1"}}
+- rule: In and NotIn need at least one value, Gt and Lt exactly one integer, and Exists and DoesNotExist none
 
-### spec.web.scheduling.podAffinity.preferred[].term.topologyKey
+### spec.web.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchExpressions[].key
 
 `string` · required
 
-Node label defining the domain: "kubernetes.io/hostname" separates by node,
-"topology.kubernetes.io/zone" by zone.
+The label key that the selector applies to.
 
-- rule: {"required":true}
+- rule: {"string":{"minLen":"1"}}
 
-### spec.web.scheduling.podAffinity.preferred[].term.namespaces
+### spec.web.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchExpressions[].operator
+
+`string`
+
+Represents a key's relationship to a set of values. Valid operators are In,
+NotIn, Exists, DoesNotExist. Gt, and Lt.
+
+- rule: {"string":{"in":["In","NotIn","Exists","DoesNotExist","Gt","Lt"]}}
+
+### spec.web.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchExpressions[].values
 
 `[]string`
 
-Namespaces whose pods are considered. Empty means the workload's own namespace.
+An array of string values. If the operator is In or NotIn, the values array
+must be non-empty. If the operator is Exists or DoesNotExist, the values
+array must be empty. If the operator is Gt or Lt, the values array must
+have a single element, which will be interpreted as an integer. This array
+is replaced during a strategic merge patch.
 
-### spec.web.scheduling.podAntiAffinity
+### spec.web.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchFields
 
-`WorkloadPodAffinity`
+`[]KubernetesCoreV1ApiNodeSelectorRequirement`
 
-Pod anti-affinity - spread replicas across nodes or zones.
+A list of node selector requirements by node's fields.
 
-### spec.web.scheduling.podAntiAffinity.required
+- rule: In and NotIn need at least one value, Gt and Lt exactly one integer, and Exists and DoesNotExist none
 
-`[]WorkloadPodAffinityTerm`
-
-Hard rules — unschedulable until satisfied. Use sparingly; they can deadlock rollouts.
-
-### spec.web.scheduling.podAntiAffinity.required[].matchLabels
-
-`map<string, string>` · required
-
-Labels of the pods to match against — for self-anti-affinity, the workload's own
-selector labels (exported as the `selector_labels` output).
-
-- rule: {"map":{"minPairs":"1"}}
-
-### spec.web.scheduling.podAntiAffinity.required[].topologyKey
+### spec.web.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchFields[].key
 
 `string` · required
 
-Node label defining the domain: "kubernetes.io/hostname" separates by node,
-"topology.kubernetes.io/zone" by zone.
+The label key that the selector applies to.
 
-- rule: {"required":true}
+- rule: {"string":{"minLen":"1"}}
 
-### spec.web.scheduling.podAntiAffinity.required[].namespaces
+### spec.web.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchFields[].operator
+
+`string`
+
+Represents a key's relationship to a set of values. Valid operators are In,
+NotIn, Exists, DoesNotExist. Gt, and Lt.
+
+- rule: {"string":{"in":["In","NotIn","Exists","DoesNotExist","Gt","Lt"]}}
+
+### spec.web.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchFields[].values
 
 `[]string`
 
-Namespaces whose pods are considered. Empty means the workload's own namespace.
+An array of string values. If the operator is In or NotIn, the values array
+must be non-empty. If the operator is Exists or DoesNotExist, the values
+array must be empty. If the operator is Gt or Lt, the values array must
+have a single element, which will be interpreted as an integer. This array
+is replaced during a strategic merge patch.
 
-### spec.web.scheduling.podAntiAffinity.preferred
+### spec.web.scheduling.affinity.podAffinity
 
-`[]WorkloadWeightedPodAffinityTerm`
+`KubernetesCoreV1ApiPodAffinity`
 
-Weighted soft rules — the scheduler's tiebreakers.
+Describes pod affinity scheduling rules (e.g. co-locate this pod in the
+same node, zone, etc. as some other pod(s)).
 
-### spec.web.scheduling.podAntiAffinity.preferred[].weight
+### spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution
 
-`int32`
+`[]KubernetesCoreV1ApiPodAffinityTerm`
 
-Preference weight, 1–100.
+If the affinity requirements specified by this field are not met at
+scheduling time, the pod will not be scheduled onto the node. If the
+affinity requirements specified by this field cease to be met at some point
+during pod execution (e.g. due to a pod label update), the system may or
+may not try to eventually evict the pod from its node. When there are
+multiple elements, the lists of nodes corresponding to each podAffinityTerm
+are intersected, i.e. all terms must be satisfied.
 
-- rule: {"int32":{"lte":100,"gte":1}}
+### spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector
 
-### spec.web.scheduling.podAntiAffinity.preferred[].term
+`KubernetesCoreV1ApiLabelSelector`
 
-`WorkloadPodAffinityTerm` · required
+A label query over a set of resources, in this case pods. If it's null,
+this PodAffinityTerm matches with no Pods.
 
-- rule: {"required":true}
+### spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchLabels
 
-### spec.web.scheduling.podAntiAffinity.preferred[].term.matchLabels
+`map<string, string>`
 
-`map<string, string>` · required
+matchLabels is a map of {key,value} pairs. A single {key,value} in the
+matchLabels map is equivalent to an element of matchExpressions, whose key
+field is "key", the operator is "In", and the values array contains only
+"value". The requirements are ANDed.
 
-Labels of the pods to match against — for self-anti-affinity, the workload's own
-selector labels (exported as the `selector_labels` output).
+### spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions
 
-- rule: {"map":{"minPairs":"1"}}
+`[]KubernetesCoreV1ApiLabelSelectorRequirement`
 
-### spec.web.scheduling.podAntiAffinity.preferred[].term.topologyKey
+matchExpressions is a list of label selector requirements. The requirements
+are ANDed.
+
+- rule: In and NotIn need at least one value; Exists and DoesNotExist take none
+
+### spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions[].key
 
 `string` · required
 
-Node label defining the domain: "kubernetes.io/hostname" separates by node,
-"topology.kubernetes.io/zone" by zone.
+key is the label key that the selector applies to.
 
-- rule: {"required":true}
+- rule: {"string":{"minLen":"1"}}
 
-### spec.web.scheduling.podAntiAffinity.preferred[].term.namespaces
+### spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions[].operator
+
+`string` · required
+
+operator represents a key's relationship to a set of values. Valid
+operators are In, NotIn, Exists and DoesNotExist.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions[].values
 
 `[]string`
 
-Namespaces whose pods are considered. Empty means the workload's own namespace.
+values is an array of string values. If the operator is In or NotIn, the
+values array must be non-empty. If the operator is Exists or DoesNotExist,
+the values array must be empty. This array is replaced during a strategic
+merge patch.
+
+### spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaces
+
+`[]string`
+
+namespaces specifies a static list of namespace names that the term applies
+to. The term is applied to the union of the namespaces listed in this field
+and the ones selected by namespaceSelector. null or empty namespaces list
+and null namespaceSelector means "this pod's namespace".
+
+### spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].topologyKey
+
+`string` · required
+
+This pod should be co-located (affinity) or not co-located (anti-affinity)
+with the pods matching the labelSelector in the specified namespaces, where
+co-located is defined as running on a node whose value of the label with
+key topologyKey matches that of any node on which any of the selected pods
+is running. Empty topologyKey is not allowed.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector
+
+`KubernetesCoreV1ApiLabelSelector`
+
+A label query over the set of namespaces that the term applies to. The term
+is applied to the union of the namespaces selected by this field and the
+ones listed in the namespaces field. null selector and null or empty
+namespaces list means "this pod's namespace". An empty selector ({})
+matches all namespaces.
+
+### spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchLabels
+
+`map<string, string>`
+
+matchLabels is a map of {key,value} pairs. A single {key,value} in the
+matchLabels map is equivalent to an element of matchExpressions, whose key
+field is "key", the operator is "In", and the values array contains only
+"value". The requirements are ANDed.
+
+### spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions
+
+`[]KubernetesCoreV1ApiLabelSelectorRequirement`
+
+matchExpressions is a list of label selector requirements. The requirements
+are ANDed.
+
+- rule: In and NotIn need at least one value; Exists and DoesNotExist take none
+
+### spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions[].key
+
+`string` · required
+
+key is the label key that the selector applies to.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions[].operator
+
+`string` · required
+
+operator represents a key's relationship to a set of values. Valid
+operators are In, NotIn, Exists and DoesNotExist.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions[].values
+
+`[]string`
+
+values is an array of string values. If the operator is In or NotIn, the
+values array must be non-empty. If the operator is Exists or DoesNotExist,
+the values array must be empty. This array is replaced during a strategic
+merge patch.
+
+### spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].matchLabelKeys
+
+`[]string`
+
+`matchLabelKeys` is a set of pod label keys to select which pods will be
+taken into consideration. The keys are used to lookup values from the
+incoming pod labels, those key-value labels are merged with `labelSelector`
+as `key in (value)` to select the group of existing pods which pods will be
+taken into consideration for the incoming pod's pod (anti) affinity. Keys
+that don't exist in the incoming pod labels will be ignored. The default
+value is empty. The same key is forbidden to exist in both matchLabelKeys
+and labelSelector. Also, matchLabelKeys cannot be set when labelSelector
+isn't set.
+
+### spec.web.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].mismatchLabelKeys
+
+`[]string`
+
+`mismatchLabelKeys` is a set of pod label keys to select which pods will be
+taken into consideration. The keys are used to lookup values from the
+incoming pod labels, those key-value labels are merged with `labelSelector`
+as `key notin (value)` to select the group of existing pods which pods will
+be taken into consideration for the incoming pod's pod (anti) affinity.
+Keys that don't exist in the incoming pod labels will be ignored. The
+default value is empty. The same key is forbidden to exist in both
+mismatchLabelKeys and labelSelector. Also, mismatchLabelKeys cannot be set
+when labelSelector isn't set.
+
+### spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution
+
+`[]KubernetesCoreV1ApiWeightedPodAffinityTerm`
+
+The scheduler will prefer to schedule pods to nodes that satisfy the
+affinity expressions specified by this field, but it may choose a node that
+violates one or more of the expressions. The node that is most preferred is
+the one with the greatest sum of weights, i.e. for each node that meets all
+of the scheduling requirements (resource request, requiredDuringScheduling
+affinity expressions, etc.), compute a sum by iterating through the
+elements of this field and adding "weight" to the sum if the node has pods
+which matches the corresponding podAffinityTerm; the node(s) with the
+highest sum are the most preferred.
+
+### spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].weight
+
+`int32` · required · optional (explicit presence)
+
+weight associated with matching the corresponding podAffinityTerm, in the
+range 1-100.
+
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
+
+### spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
+
+`KubernetesCoreV1ApiPodAffinityTerm` · required
+
+Required. A pod affinity term, associated with the corresponding weight.
+
+- rule: {"required":true}
+
+### spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector
+
+`KubernetesCoreV1ApiLabelSelector`
+
+A label query over a set of resources, in this case pods. If it's null,
+this PodAffinityTerm matches with no Pods.
+
+### spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchLabels
+
+`map<string, string>`
+
+matchLabels is a map of {key,value} pairs. A single {key,value} in the
+matchLabels map is equivalent to an element of matchExpressions, whose key
+field is "key", the operator is "In", and the values array contains only
+"value". The requirements are ANDed.
+
+### spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions
+
+`[]KubernetesCoreV1ApiLabelSelectorRequirement`
+
+matchExpressions is a list of label selector requirements. The requirements
+are ANDed.
+
+- rule: In and NotIn need at least one value; Exists and DoesNotExist take none
+
+### spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions[].key
+
+`string` · required
+
+key is the label key that the selector applies to.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions[].operator
+
+`string` · required
+
+operator represents a key's relationship to a set of values. Valid
+operators are In, NotIn, Exists and DoesNotExist.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions[].values
+
+`[]string`
+
+values is an array of string values. If the operator is In or NotIn, the
+values array must be non-empty. If the operator is Exists or DoesNotExist,
+the values array must be empty. This array is replaced during a strategic
+merge patch.
+
+### spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaces
+
+`[]string`
+
+namespaces specifies a static list of namespace names that the term applies
+to. The term is applied to the union of the namespaces listed in this field
+and the ones selected by namespaceSelector. null or empty namespaces list
+and null namespaceSelector means "this pod's namespace".
+
+### spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.topologyKey
+
+`string` · required
+
+This pod should be co-located (affinity) or not co-located (anti-affinity)
+with the pods matching the labelSelector in the specified namespaces, where
+co-located is defined as running on a node whose value of the label with
+key topologyKey matches that of any node on which any of the selected pods
+is running. Empty topologyKey is not allowed.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector
+
+`KubernetesCoreV1ApiLabelSelector`
+
+A label query over the set of namespaces that the term applies to. The term
+is applied to the union of the namespaces selected by this field and the
+ones listed in the namespaces field. null selector and null or empty
+namespaces list means "this pod's namespace". An empty selector ({})
+matches all namespaces.
+
+### spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchLabels
+
+`map<string, string>`
+
+matchLabels is a map of {key,value} pairs. A single {key,value} in the
+matchLabels map is equivalent to an element of matchExpressions, whose key
+field is "key", the operator is "In", and the values array contains only
+"value". The requirements are ANDed.
+
+### spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions
+
+`[]KubernetesCoreV1ApiLabelSelectorRequirement`
+
+matchExpressions is a list of label selector requirements. The requirements
+are ANDed.
+
+- rule: In and NotIn need at least one value; Exists and DoesNotExist take none
+
+### spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions[].key
+
+`string` · required
+
+key is the label key that the selector applies to.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions[].operator
+
+`string` · required
+
+operator represents a key's relationship to a set of values. Valid
+operators are In, NotIn, Exists and DoesNotExist.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions[].values
+
+`[]string`
+
+values is an array of string values. If the operator is In or NotIn, the
+values array must be non-empty. If the operator is Exists or DoesNotExist,
+the values array must be empty. This array is replaced during a strategic
+merge patch.
+
+### spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.matchLabelKeys
+
+`[]string`
+
+`matchLabelKeys` is a set of pod label keys to select which pods will be
+taken into consideration. The keys are used to lookup values from the
+incoming pod labels, those key-value labels are merged with `labelSelector`
+as `key in (value)` to select the group of existing pods which pods will be
+taken into consideration for the incoming pod's pod (anti) affinity. Keys
+that don't exist in the incoming pod labels will be ignored. The default
+value is empty. The same key is forbidden to exist in both matchLabelKeys
+and labelSelector. Also, matchLabelKeys cannot be set when labelSelector
+isn't set.
+
+### spec.web.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.mismatchLabelKeys
+
+`[]string`
+
+`mismatchLabelKeys` is a set of pod label keys to select which pods will be
+taken into consideration. The keys are used to lookup values from the
+incoming pod labels, those key-value labels are merged with `labelSelector`
+as `key notin (value)` to select the group of existing pods which pods will
+be taken into consideration for the incoming pod's pod (anti) affinity.
+Keys that don't exist in the incoming pod labels will be ignored. The
+default value is empty. The same key is forbidden to exist in both
+mismatchLabelKeys and labelSelector. Also, mismatchLabelKeys cannot be set
+when labelSelector isn't set.
+
+### spec.web.scheduling.affinity.podAntiAffinity
+
+`KubernetesCoreV1ApiPodAntiAffinity`
+
+Describes pod anti-affinity scheduling rules (e.g. avoid putting this pod
+in the same node, zone, etc. as some other pod(s)).
+
+### spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution
+
+`[]KubernetesCoreV1ApiPodAffinityTerm`
+
+If the anti-affinity requirements specified by this field are not met at
+scheduling time, the pod will not be scheduled onto the node. If the
+anti-affinity requirements specified by this field cease to be met at some
+point during pod execution (e.g. due to a pod label update), the system may
+or may not try to eventually evict the pod from its node. When there are
+multiple elements, the lists of nodes corresponding to each podAffinityTerm
+are intersected, i.e. all terms must be satisfied.
+
+### spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector
+
+`KubernetesCoreV1ApiLabelSelector`
+
+A label query over a set of resources, in this case pods. If it's null,
+this PodAffinityTerm matches with no Pods.
+
+### spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchLabels
+
+`map<string, string>`
+
+matchLabels is a map of {key,value} pairs. A single {key,value} in the
+matchLabels map is equivalent to an element of matchExpressions, whose key
+field is "key", the operator is "In", and the values array contains only
+"value". The requirements are ANDed.
+
+### spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions
+
+`[]KubernetesCoreV1ApiLabelSelectorRequirement`
+
+matchExpressions is a list of label selector requirements. The requirements
+are ANDed.
+
+- rule: In and NotIn need at least one value; Exists and DoesNotExist take none
+
+### spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions[].key
+
+`string` · required
+
+key is the label key that the selector applies to.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions[].operator
+
+`string` · required
+
+operator represents a key's relationship to a set of values. Valid
+operators are In, NotIn, Exists and DoesNotExist.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions[].values
+
+`[]string`
+
+values is an array of string values. If the operator is In or NotIn, the
+values array must be non-empty. If the operator is Exists or DoesNotExist,
+the values array must be empty. This array is replaced during a strategic
+merge patch.
+
+### spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaces
+
+`[]string`
+
+namespaces specifies a static list of namespace names that the term applies
+to. The term is applied to the union of the namespaces listed in this field
+and the ones selected by namespaceSelector. null or empty namespaces list
+and null namespaceSelector means "this pod's namespace".
+
+### spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].topologyKey
+
+`string` · required
+
+This pod should be co-located (affinity) or not co-located (anti-affinity)
+with the pods matching the labelSelector in the specified namespaces, where
+co-located is defined as running on a node whose value of the label with
+key topologyKey matches that of any node on which any of the selected pods
+is running. Empty topologyKey is not allowed.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector
+
+`KubernetesCoreV1ApiLabelSelector`
+
+A label query over the set of namespaces that the term applies to. The term
+is applied to the union of the namespaces selected by this field and the
+ones listed in the namespaces field. null selector and null or empty
+namespaces list means "this pod's namespace". An empty selector ({})
+matches all namespaces.
+
+### spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchLabels
+
+`map<string, string>`
+
+matchLabels is a map of {key,value} pairs. A single {key,value} in the
+matchLabels map is equivalent to an element of matchExpressions, whose key
+field is "key", the operator is "In", and the values array contains only
+"value". The requirements are ANDed.
+
+### spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions
+
+`[]KubernetesCoreV1ApiLabelSelectorRequirement`
+
+matchExpressions is a list of label selector requirements. The requirements
+are ANDed.
+
+- rule: In and NotIn need at least one value; Exists and DoesNotExist take none
+
+### spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions[].key
+
+`string` · required
+
+key is the label key that the selector applies to.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions[].operator
+
+`string` · required
+
+operator represents a key's relationship to a set of values. Valid
+operators are In, NotIn, Exists and DoesNotExist.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions[].values
+
+`[]string`
+
+values is an array of string values. If the operator is In or NotIn, the
+values array must be non-empty. If the operator is Exists or DoesNotExist,
+the values array must be empty. This array is replaced during a strategic
+merge patch.
+
+### spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].matchLabelKeys
+
+`[]string`
+
+`matchLabelKeys` is a set of pod label keys to select which pods will be
+taken into consideration. The keys are used to lookup values from the
+incoming pod labels, those key-value labels are merged with `labelSelector`
+as `key in (value)` to select the group of existing pods which pods will be
+taken into consideration for the incoming pod's pod (anti) affinity. Keys
+that don't exist in the incoming pod labels will be ignored. The default
+value is empty. The same key is forbidden to exist in both matchLabelKeys
+and labelSelector. Also, matchLabelKeys cannot be set when labelSelector
+isn't set.
+
+### spec.web.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].mismatchLabelKeys
+
+`[]string`
+
+`mismatchLabelKeys` is a set of pod label keys to select which pods will be
+taken into consideration. The keys are used to lookup values from the
+incoming pod labels, those key-value labels are merged with `labelSelector`
+as `key notin (value)` to select the group of existing pods which pods will
+be taken into consideration for the incoming pod's pod (anti) affinity.
+Keys that don't exist in the incoming pod labels will be ignored. The
+default value is empty. The same key is forbidden to exist in both
+mismatchLabelKeys and labelSelector. Also, mismatchLabelKeys cannot be set
+when labelSelector isn't set.
+
+### spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution
+
+`[]KubernetesCoreV1ApiWeightedPodAffinityTerm`
+
+The scheduler will prefer to schedule pods to nodes that satisfy the
+anti-affinity expressions specified by this field, but it may choose a node
+that violates one or more of the expressions. The node that is most
+preferred is the one with the greatest sum of weights, i.e. for each node
+that meets all of the scheduling requirements (resource request,
+requiredDuringScheduling anti-affinity expressions, etc.), compute a sum by
+iterating through the elements of this field and subtracting "weight" from
+the sum if the node has pods which matches the corresponding
+podAffinityTerm; the node(s) with the highest sum are the most preferred.
+
+### spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].weight
+
+`int32` · required · optional (explicit presence)
+
+weight associated with matching the corresponding podAffinityTerm, in the
+range 1-100.
+
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
+
+### spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
+
+`KubernetesCoreV1ApiPodAffinityTerm` · required
+
+Required. A pod affinity term, associated with the corresponding weight.
+
+- rule: {"required":true}
+
+### spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector
+
+`KubernetesCoreV1ApiLabelSelector`
+
+A label query over a set of resources, in this case pods. If it's null,
+this PodAffinityTerm matches with no Pods.
+
+### spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchLabels
+
+`map<string, string>`
+
+matchLabels is a map of {key,value} pairs. A single {key,value} in the
+matchLabels map is equivalent to an element of matchExpressions, whose key
+field is "key", the operator is "In", and the values array contains only
+"value". The requirements are ANDed.
+
+### spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions
+
+`[]KubernetesCoreV1ApiLabelSelectorRequirement`
+
+matchExpressions is a list of label selector requirements. The requirements
+are ANDed.
+
+- rule: In and NotIn need at least one value; Exists and DoesNotExist take none
+
+### spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions[].key
+
+`string` · required
+
+key is the label key that the selector applies to.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions[].operator
+
+`string` · required
+
+operator represents a key's relationship to a set of values. Valid
+operators are In, NotIn, Exists and DoesNotExist.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions[].values
+
+`[]string`
+
+values is an array of string values. If the operator is In or NotIn, the
+values array must be non-empty. If the operator is Exists or DoesNotExist,
+the values array must be empty. This array is replaced during a strategic
+merge patch.
+
+### spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaces
+
+`[]string`
+
+namespaces specifies a static list of namespace names that the term applies
+to. The term is applied to the union of the namespaces listed in this field
+and the ones selected by namespaceSelector. null or empty namespaces list
+and null namespaceSelector means "this pod's namespace".
+
+### spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.topologyKey
+
+`string` · required
+
+This pod should be co-located (affinity) or not co-located (anti-affinity)
+with the pods matching the labelSelector in the specified namespaces, where
+co-located is defined as running on a node whose value of the label with
+key topologyKey matches that of any node on which any of the selected pods
+is running. Empty topologyKey is not allowed.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector
+
+`KubernetesCoreV1ApiLabelSelector`
+
+A label query over the set of namespaces that the term applies to. The term
+is applied to the union of the namespaces selected by this field and the
+ones listed in the namespaces field. null selector and null or empty
+namespaces list means "this pod's namespace". An empty selector ({})
+matches all namespaces.
+
+### spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchLabels
+
+`map<string, string>`
+
+matchLabels is a map of {key,value} pairs. A single {key,value} in the
+matchLabels map is equivalent to an element of matchExpressions, whose key
+field is "key", the operator is "In", and the values array contains only
+"value". The requirements are ANDed.
+
+### spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions
+
+`[]KubernetesCoreV1ApiLabelSelectorRequirement`
+
+matchExpressions is a list of label selector requirements. The requirements
+are ANDed.
+
+- rule: In and NotIn need at least one value; Exists and DoesNotExist take none
+
+### spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions[].key
+
+`string` · required
+
+key is the label key that the selector applies to.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions[].operator
+
+`string` · required
+
+operator represents a key's relationship to a set of values. Valid
+operators are In, NotIn, Exists and DoesNotExist.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions[].values
+
+`[]string`
+
+values is an array of string values. If the operator is In or NotIn, the
+values array must be non-empty. If the operator is Exists or DoesNotExist,
+the values array must be empty. This array is replaced during a strategic
+merge patch.
+
+### spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.matchLabelKeys
+
+`[]string`
+
+`matchLabelKeys` is a set of pod label keys to select which pods will be
+taken into consideration. The keys are used to lookup values from the
+incoming pod labels, those key-value labels are merged with `labelSelector`
+as `key in (value)` to select the group of existing pods which pods will be
+taken into consideration for the incoming pod's pod (anti) affinity. Keys
+that don't exist in the incoming pod labels will be ignored. The default
+value is empty. The same key is forbidden to exist in both matchLabelKeys
+and labelSelector. Also, matchLabelKeys cannot be set when labelSelector
+isn't set.
+
+### spec.web.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.mismatchLabelKeys
+
+`[]string`
+
+`mismatchLabelKeys` is a set of pod label keys to select which pods will be
+taken into consideration. The keys are used to lookup values from the
+incoming pod labels, those key-value labels are merged with `labelSelector`
+as `key notin (value)` to select the group of existing pods which pods will
+be taken into consideration for the incoming pod's pod (anti) affinity.
+Keys that don't exist in the incoming pod labels will be ignored. The
+default value is empty. The same key is forbidden to exist in both
+mismatchLabelKeys and labelSelector. Also, mismatchLabelKeys cannot be set
+when labelSelector isn't set.
 
 ### spec.web.scheduling.topologySpreadConstraints
 
-`[]WorkloadTopologySpreadConstraint`
+`[]KubernetesCoreV1ApiTopologySpreadConstraint`
 
 Topology spread constraints.
 
 ### spec.web.scheduling.topologySpreadConstraints[].maxSkew
 
-`int32`
+`int32` · required · optional (explicit presence)
 
-Maximum allowed difference in matching-pod counts between any two domains.
-1 is the strictest even spread.
+`maxSkew` describes the degree to which pods may be unevenly distributed.
+When `whenUnsatisfiable=DoNotSchedule`, it is the maximum permitted
+difference between the number of matching pods in the target topology and
+the global minimum. The global minimum is the minimum number of matching
+pods in an eligible domain or zero if the number of eligible domains is
+less than MinDomains. For example, in a 3-zone cluster, MaxSkew is set to
+1, and pods with the same labelSelector spread as 2/2/1: In this case, the
+global minimum is 1. | zone1 | zone2 | zone3 | |  P P  |  P P  |   P   | -
+if MaxSkew is 1, incoming pod can only be scheduled to zone3 to become
+2/2/2; scheduling it onto zone1(zone2) would make the ActualSkew(3-1) on
+zone1(zone2) violate MaxSkew(1). - if MaxSkew is 2, incoming pod can be
+scheduled onto any zone. When `whenUnsatisfiable=ScheduleAnyway`, it is
+used to give higher precedence to topologies that satisfy it. It's a
+required field. Default value is 1 and 0 is not allowed.
 
-- rule: {"int32":{"gte":1}}
+- rule: {"required":true,"int32":{"gt":0}}
 
 ### spec.web.scheduling.topologySpreadConstraints[].topologyKey
 
 `string` · required
 
-Node label defining the domains to spread across (e.g.
-"topology.kubernetes.io/zone").
+`topologyKey` is the key of node labels. Nodes that have a label with this
+key and identical values are considered to be in the same topology. We
+consider each <key, value> as a "bucket", and try to put balanced number of
+pods into each bucket. We define a domain as a particular instance of a
+topology. Also, we define an eligible domain as a domain whose nodes meet
+the requirements of nodeAffinityPolicy and nodeTaintsPolicy. e.g. If
+TopologyKey is "kubernetes.io/hostname", each Node is a domain of that
+topology. And, if TopologyKey is "topology.kubernetes.io/zone", each zone
+is a domain of that topology. It's a required field.
 
-- rule: {"required":true}
+- rule: {"string":{"minLen":"1"}}
 
 ### spec.web.scheduling.topologySpreadConstraints[].whenUnsatisfiable
 
-`string` · required
+`string`
 
-What happens when the constraint cannot be met: "DoNotSchedule" (hard — pod
-stays Pending) or "ScheduleAnyway" (soft — scheduler minimizes skew).
+`whenUnsatisfiable` indicates how to deal with a pod if it doesn't satisfy
+the spread constraint. - DoNotSchedule (default) tells the scheduler not to
+schedule it. - ScheduleAnyway tells the scheduler to schedule the pod in
+any location, but giving higher precedence to topologies that would help
+reduce the skew. A constraint is considered "Unsatisfiable" for an incoming
+pod if and only if every possible node assignment for that pod would
+violate "MaxSkew" on some topology. For example, in a 3-zone cluster,
+MaxSkew is set to 1, and pods with the same labelSelector spread as 3/1/1:
+| zone1 | zone2 | zone3 | | P P P |   P   |   P   | If WhenUnsatisfiable is
+set to DoNotSchedule, incoming pod can only be scheduled to zone2(zone3) to
+become 3/2/1(3/1/2) as ActualSkew(2-1) on zone2(zone3) satisfies
+MaxSkew(1). In other words, the cluster can still be imbalanced, but
+scheduler won't make it *more* imbalanced. It's a required field.
 
-- rule: whenUnsatisfiable must be either "DoNotSchedule" or "ScheduleAnyway"
-- rule: {"required":true}
+- rule: {"string":{"in":["DoNotSchedule","ScheduleAnyway"]}}
 
-### spec.web.scheduling.topologySpreadConstraints[].matchLabels
+### spec.web.scheduling.topologySpreadConstraints[].labelSelector
+
+`KubernetesCoreV1ApiLabelSelector`
+
+`labelSelector` is used to find matching pods. Pods that match this label
+selector are counted to determine the number of pods in their corresponding
+topology domain.
+
+### spec.web.scheduling.topologySpreadConstraints[].labelSelector.matchLabels
 
 `map<string, string>`
 
-Labels selecting the pods counted per domain. Omit to have the module default to
-the workload's own selector labels — self-spreading, the overwhelmingly common
-intent.
+matchLabels is a map of {key,value} pairs. A single {key,value} in the
+matchLabels map is equivalent to an element of matchExpressions, whose key
+field is "key", the operator is "In", and the values array contains only
+"value". The requirements are ANDed.
+
+### spec.web.scheduling.topologySpreadConstraints[].labelSelector.matchExpressions
+
+`[]KubernetesCoreV1ApiLabelSelectorRequirement`
+
+matchExpressions is a list of label selector requirements. The requirements
+are ANDed.
+
+- rule: In and NotIn need at least one value; Exists and DoesNotExist take none
+
+### spec.web.scheduling.topologySpreadConstraints[].labelSelector.matchExpressions[].key
+
+`string` · required
+
+key is the label key that the selector applies to.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.web.scheduling.topologySpreadConstraints[].labelSelector.matchExpressions[].operator
+
+`string` · required
+
+operator represents a key's relationship to a set of values. Valid
+operators are In, NotIn, Exists and DoesNotExist.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.web.scheduling.topologySpreadConstraints[].labelSelector.matchExpressions[].values
+
+`[]string`
+
+values is an array of string values. If the operator is In or NotIn, the
+values array must be non-empty. If the operator is Exists or DoesNotExist,
+the values array must be empty. This array is replaced during a strategic
+merge patch.
+
+### spec.web.scheduling.topologySpreadConstraints[].minDomains
+
+`int32` · optional (explicit presence)
+
+`minDomains` indicates a minimum number of eligible domains. When the
+number of eligible domains with matching topology keys is less than
+minDomains, Pod Topology Spread treats "global minimum" as 0, and then the
+calculation of Skew is performed. And when the number of eligible domains
+with matching topology keys equals or greater than minDomains, this value
+has no effect on scheduling. As a result, when the number of eligible
+domains is less than minDomains, scheduler won't schedule more than maxSkew
+Pods to those domains. If value is nil, the constraint behaves as if
+MinDomains is equal to 1. Valid values are integers greater than 0. When
+value is not nil, WhenUnsatisfiable must be DoNotSchedule.
+
+For example, in a 3-zone cluster, MaxSkew is set to 2, MinDomains is set to
+5 and pods with the same labelSelector spread as 2/2/2: | zone1 | zone2 |
+zone3 | |  P P  |  P P  |  P P  | The number of domains is less than
+5(MinDomains), so "global minimum" is treated as 0. In this situation, new
+pod with the same labelSelector cannot be scheduled, because computed skew
+will be 3(3 - 0) if new Pod is scheduled to any of the three zones, it will
+violate MaxSkew.
+
+### spec.web.scheduling.topologySpreadConstraints[].nodeAffinityPolicy
+
+`string` · optional (explicit presence)
+
+`nodeAffinityPolicy` indicates how we will treat Pod's
+nodeAffinity/nodeSelector when calculating pod topology spread skew.
+Options are: - Honor: only nodes matching nodeAffinity/nodeSelector are
+included in the calculations. - Ignore: nodeAffinity/nodeSelector are
+ignored. All nodes are included in the calculations.
+
+If this value is nil, the behavior is equivalent to the Honor policy.
+
+- rule: {"string":{"in":["Ignore","Honor"]}}
+
+### spec.web.scheduling.topologySpreadConstraints[].nodeTaintsPolicy
+
+`string` · optional (explicit presence)
+
+`nodeTaintsPolicy` indicates how we will treat node taints when calculating
+pod topology spread skew. Options are: - Honor: nodes without taints, along
+with tainted nodes for which the incoming pod has a toleration, are
+included. - Ignore: node taints are ignored. All nodes are included.
+
+If this value is nil, the behavior is equivalent to the Ignore policy.
+
+- rule: {"string":{"in":["Ignore","Honor"]}}
+
+### spec.web.scheduling.topologySpreadConstraints[].matchLabelKeys
+
+`[]string`
+
+`matchLabelKeys` is a set of pod label keys to select the pods over which
+spreading will be calculated. The keys are used to lookup values from the
+incoming pod labels, those key-value labels are ANDed with labelSelector to
+select the group of existing pods over which spreading will be calculated
+for the incoming pod. The same key is forbidden to exist in both
+MatchLabelKeys and LabelSelector. MatchLabelKeys cannot be set when
+LabelSelector isn't set. Keys that don't exist in the incoming pod labels
+will be ignored. A null or empty list means only match against
+labelSelector.
+
+This is a beta field and requires the MatchLabelKeysInPodTopologySpread
+feature gate to be enabled (enabled by default).
 
 ### spec.web.scheduling.priorityClassName
 
@@ -6565,7 +7556,7 @@ Old ReplicaSets kept for rollback. Empty = 10.
 
 ### spec.web.workload.hostAliases
 
-`[]WorkloadHostAlias`
+`[]KubernetesCoreV1ApiHostAlias`
 
 Extra /etc/hosts entries.
 
@@ -6573,17 +7564,15 @@ Extra /etc/hosts entries.
 
 `string` · required
 
-The IP the hostnames resolve to.
+`ip` address of the host file entry.
 
-- rule: {"required":true,"string":{"ip":true}}
+- rule: {"string":{"minLen":"1","ip":true}}
 
 ### spec.web.workload.hostAliases[].hostnames
 
-`[]string` · required
+`[]string`
 
-Hostnames mapped to the IP.
-
-- rule: {"repeated":{"minItems":"1"}}
+`hostnames` for the above IP address.
 
 ### spec.web.extraEnv
 
@@ -7000,344 +7989,1160 @@ Schedule onto nodes carrying these labels.
 
 ### spec.worker.scheduling.tolerations
 
-`[]WorkloadToleration`
+`[]KubernetesCoreV1ApiToleration`
 
 Tolerations for tainted nodes.
+
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.worker.scheduling.tolerations[].key
 
 `string`
 
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
+`key` is the taint key that the toleration applies to. Empty means match
+all taint keys. If the key is empty, operator must be Exists; this
+combination means to match all values and all keys.
 
 ### spec.worker.scheduling.tolerations[].operator
 
-`string`
+`string` · optional (explicit presence)
 
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
+`operator` represents a key's relationship to the value. Valid operators
+are Exists, Equal, Lt, and Gt. Defaults to Equal. Exists is equivalent to
+wildcard for value, so that a pod can tolerate all taints of a particular
+category. Lt and Gt perform numeric comparisons (requires feature gate
+TaintTolerationComparisonOperators).
 
-- rule: Toleration operator must be either "Equal" or "Exists"
+- rule: {"string":{"in":["Exists","Equal","Lt","Gt"]}}
 
 ### spec.worker.scheduling.tolerations[].value
 
 `string`
 
-Taint value to match when operator is "Equal".
+`value` is the taint value the toleration matches to. If the operator is
+Exists, the value should be empty, otherwise just a regular string.
 
 ### spec.worker.scheduling.tolerations[].effect
 
-`string`
+`string` · optional (explicit presence)
 
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
+`effect` indicates the taint effect to match. Empty means match all taint
+effects. When specified, allowed values are NoSchedule, PreferNoSchedule
+and NoExecute.
 
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
+- rule: {"string":{"in":["NoSchedule","PreferNoSchedule","NoExecute"]}}
 
 ### spec.worker.scheduling.tolerations[].tolerationSeconds
 
 `int64` · optional (explicit presence)
 
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+`tolerationSeconds` represents the period of time the toleration (which
+must be of effect NoExecute, otherwise this field is ignored) tolerates the
+taint. By default, it is not set, which means tolerate the taint forever
+(do not evict). Zero and negative values will be treated as 0 (evict
+immediately) by the system.
 
-### spec.worker.scheduling.nodeAffinity
+### spec.worker.scheduling.affinity
 
-`WorkloadNodeAffinity`
+`KubernetesCoreV1ApiAffinity`
 
-Node affinity: hard requirements and weighted preferences.
+Affinity, as Kubernetes writes it: node affinity (hard requirements and
+weighted preferences), pod affinity toward pods already running
+elsewhere, and pod anti-affinity to spread replicas across nodes or
+zones.
 
-### spec.worker.scheduling.nodeAffinity.required
+### spec.worker.scheduling.affinity.nodeAffinity
 
-`[]WorkloadNodeSelectorTerm`
+`KubernetesCoreV1ApiNodeAffinity`
 
-Hard requirement. The outer list ORs its terms; expressions within one term AND.
+Describes node affinity scheduling rules for the pod.
 
-### spec.worker.scheduling.nodeAffinity.required[].matchExpressions
+### spec.worker.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution
 
-`[]WorkloadNodeSelectorRequirement` · required
+`KubernetesCoreV1ApiNodeSelector`
 
-- rule: {"repeated":{"minItems":"1"}}
-- rule: In/NotIn require at least one value, Gt/Lt exactly one, Exists/DoesNotExist none
+If the affinity requirements specified by this field are not met at
+scheduling time, the pod will not be scheduled onto the node. If the
+affinity requirements specified by this field cease to be met at some point
+during pod execution (e.g. due to an update), the system may or may not try
+to eventually evict the pod from its node.
 
-### spec.worker.scheduling.nodeAffinity.required[].matchExpressions[].key
+### spec.worker.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms
 
-`string` · required
+`[]KubernetesCoreV1ApiNodeSelectorTerm` · required
 
-Node label key, e.g. "topology.kubernetes.io/zone".
-
-- rule: {"required":true}
-
-### spec.worker.scheduling.nodeAffinity.required[].matchExpressions[].operator
-
-`string` · required
-
-Operator: "In"/"NotIn" (value set), "Exists"/"DoesNotExist" (key presence), or
-"Gt"/"Lt" (single integer value, as strings — the Kubernetes API convention).
-
-- rule: Operator must be one of "In", "NotIn", "Exists", "DoesNotExist", "Gt", or "Lt"
-- rule: {"required":true}
-
-### spec.worker.scheduling.nodeAffinity.required[].matchExpressions[].values
-
-`[]string`
-
-Values for the operator: required non-empty for In/NotIn, exactly one integer
-string for Gt/Lt, and must be empty for Exists/DoesNotExist.
-
-### spec.worker.scheduling.nodeAffinity.preferred
-
-`[]WorkloadPreferredNodeSelectorTerm`
-
-Weighted soft preferences.
-
-### spec.worker.scheduling.nodeAffinity.preferred[].weight
-
-`int32`
-
-Preference weight, 1–100. Higher weights dominate placement scoring.
-
-- rule: {"int32":{"lte":100,"gte":1}}
-
-### spec.worker.scheduling.nodeAffinity.preferred[].term
-
-`WorkloadNodeSelectorTerm` · required
-
-- rule: {"required":true}
-
-### spec.worker.scheduling.nodeAffinity.preferred[].term.matchExpressions
-
-`[]WorkloadNodeSelectorRequirement` · required
+Required. A list of node selector terms. The terms are ORed.
 
 - rule: {"repeated":{"minItems":"1"}}
-- rule: In/NotIn require at least one value, Gt/Lt exactly one, Exists/DoesNotExist none
 
-### spec.worker.scheduling.nodeAffinity.preferred[].term.matchExpressions[].key
+### spec.worker.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions
+
+`[]KubernetesCoreV1ApiNodeSelectorRequirement`
+
+A list of node selector requirements by node's labels.
+
+- rule: In and NotIn need at least one value, Gt and Lt exactly one integer, and Exists and DoesNotExist none
+
+### spec.worker.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions[].key
 
 `string` · required
 
-Node label key, e.g. "topology.kubernetes.io/zone".
+The label key that the selector applies to.
 
-- rule: {"required":true}
+- rule: {"string":{"minLen":"1"}}
 
-### spec.worker.scheduling.nodeAffinity.preferred[].term.matchExpressions[].operator
+### spec.worker.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions[].operator
 
-`string` · required
+`string`
 
-Operator: "In"/"NotIn" (value set), "Exists"/"DoesNotExist" (key presence), or
-"Gt"/"Lt" (single integer value, as strings — the Kubernetes API convention).
+Represents a key's relationship to a set of values. Valid operators are In,
+NotIn, Exists, DoesNotExist. Gt, and Lt.
 
-- rule: Operator must be one of "In", "NotIn", "Exists", "DoesNotExist", "Gt", or "Lt"
-- rule: {"required":true}
+- rule: {"string":{"in":["In","NotIn","Exists","DoesNotExist","Gt","Lt"]}}
 
-### spec.worker.scheduling.nodeAffinity.preferred[].term.matchExpressions[].values
+### spec.worker.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions[].values
 
 `[]string`
 
-Values for the operator: required non-empty for In/NotIn, exactly one integer
-string for Gt/Lt, and must be empty for Exists/DoesNotExist.
+An array of string values. If the operator is In or NotIn, the values array
+must be non-empty. If the operator is Exists or DoesNotExist, the values
+array must be empty. If the operator is Gt or Lt, the values array must
+have a single element, which will be interpreted as an integer. This array
+is replaced during a strategic merge patch.
 
-### spec.worker.scheduling.podAffinity
+### spec.worker.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchFields
 
-`WorkloadPodAffinity`
+`[]KubernetesCoreV1ApiNodeSelectorRequirement`
 
-Pod affinity toward pods already running elsewhere.
+A list of node selector requirements by node's fields.
 
-### spec.worker.scheduling.podAffinity.required
+- rule: In and NotIn need at least one value, Gt and Lt exactly one integer, and Exists and DoesNotExist none
 
-`[]WorkloadPodAffinityTerm`
-
-Hard rules — unschedulable until satisfied. Use sparingly; they can deadlock rollouts.
-
-### spec.worker.scheduling.podAffinity.required[].matchLabels
-
-`map<string, string>` · required
-
-Labels of the pods to match against — for self-anti-affinity, the workload's own
-selector labels (exported as the `selector_labels` output).
-
-- rule: {"map":{"minPairs":"1"}}
-
-### spec.worker.scheduling.podAffinity.required[].topologyKey
+### spec.worker.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchFields[].key
 
 `string` · required
 
-Node label defining the domain: "kubernetes.io/hostname" separates by node,
-"topology.kubernetes.io/zone" by zone.
+The label key that the selector applies to.
 
-- rule: {"required":true}
+- rule: {"string":{"minLen":"1"}}
 
-### spec.worker.scheduling.podAffinity.required[].namespaces
+### spec.worker.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchFields[].operator
+
+`string`
+
+Represents a key's relationship to a set of values. Valid operators are In,
+NotIn, Exists, DoesNotExist. Gt, and Lt.
+
+- rule: {"string":{"in":["In","NotIn","Exists","DoesNotExist","Gt","Lt"]}}
+
+### spec.worker.scheduling.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchFields[].values
 
 `[]string`
 
-Namespaces whose pods are considered. Empty means the workload's own namespace.
+An array of string values. If the operator is In or NotIn, the values array
+must be non-empty. If the operator is Exists or DoesNotExist, the values
+array must be empty. If the operator is Gt or Lt, the values array must
+have a single element, which will be interpreted as an integer. This array
+is replaced during a strategic merge patch.
 
-### spec.worker.scheduling.podAffinity.preferred
+### spec.worker.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution
 
-`[]WorkloadWeightedPodAffinityTerm`
+`[]KubernetesCoreV1ApiPreferredSchedulingTerm`
 
-Weighted soft rules — the scheduler's tiebreakers.
+The scheduler will prefer to schedule pods to nodes that satisfy the
+affinity expressions specified by this field, but it may choose a node that
+violates one or more of the expressions. The node that is most preferred is
+the one with the greatest sum of weights, i.e. for each node that meets all
+of the scheduling requirements (resource request, requiredDuringScheduling
+affinity expressions, etc.), compute a sum by iterating through the
+elements of this field and adding "weight" to the sum if the node matches
+the corresponding matchExpressions; the node(s) with the highest sum are
+the most preferred.
 
-### spec.worker.scheduling.podAffinity.preferred[].weight
+### spec.worker.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].weight
 
-`int32`
+`int32` · required · optional (explicit presence)
 
-Preference weight, 1–100.
+`weight` associated with matching the corresponding nodeSelectorTerm, in
+the range 1-100.
 
-- rule: {"int32":{"lte":100,"gte":1}}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
-### spec.worker.scheduling.podAffinity.preferred[].term
+### spec.worker.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference
 
-`WorkloadPodAffinityTerm` · required
+`KubernetesCoreV1ApiNodeSelectorTerm` · required
+
+A node selector term, associated with the corresponding weight.
 
 - rule: {"required":true}
 
-### spec.worker.scheduling.podAffinity.preferred[].term.matchLabels
+### spec.worker.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchExpressions
 
-`map<string, string>` · required
+`[]KubernetesCoreV1ApiNodeSelectorRequirement`
 
-Labels of the pods to match against — for self-anti-affinity, the workload's own
-selector labels (exported as the `selector_labels` output).
+A list of node selector requirements by node's labels.
 
-- rule: {"map":{"minPairs":"1"}}
+- rule: In and NotIn need at least one value, Gt and Lt exactly one integer, and Exists and DoesNotExist none
 
-### spec.worker.scheduling.podAffinity.preferred[].term.topologyKey
+### spec.worker.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchExpressions[].key
 
 `string` · required
 
-Node label defining the domain: "kubernetes.io/hostname" separates by node,
-"topology.kubernetes.io/zone" by zone.
+The label key that the selector applies to.
 
-- rule: {"required":true}
+- rule: {"string":{"minLen":"1"}}
 
-### spec.worker.scheduling.podAffinity.preferred[].term.namespaces
+### spec.worker.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchExpressions[].operator
+
+`string`
+
+Represents a key's relationship to a set of values. Valid operators are In,
+NotIn, Exists, DoesNotExist. Gt, and Lt.
+
+- rule: {"string":{"in":["In","NotIn","Exists","DoesNotExist","Gt","Lt"]}}
+
+### spec.worker.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchExpressions[].values
 
 `[]string`
 
-Namespaces whose pods are considered. Empty means the workload's own namespace.
+An array of string values. If the operator is In or NotIn, the values array
+must be non-empty. If the operator is Exists or DoesNotExist, the values
+array must be empty. If the operator is Gt or Lt, the values array must
+have a single element, which will be interpreted as an integer. This array
+is replaced during a strategic merge patch.
 
-### spec.worker.scheduling.podAntiAffinity
+### spec.worker.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchFields
 
-`WorkloadPodAffinity`
+`[]KubernetesCoreV1ApiNodeSelectorRequirement`
 
-Pod anti-affinity - spread replicas across nodes or zones.
+A list of node selector requirements by node's fields.
 
-### spec.worker.scheduling.podAntiAffinity.required
+- rule: In and NotIn need at least one value, Gt and Lt exactly one integer, and Exists and DoesNotExist none
 
-`[]WorkloadPodAffinityTerm`
-
-Hard rules — unschedulable until satisfied. Use sparingly; they can deadlock rollouts.
-
-### spec.worker.scheduling.podAntiAffinity.required[].matchLabels
-
-`map<string, string>` · required
-
-Labels of the pods to match against — for self-anti-affinity, the workload's own
-selector labels (exported as the `selector_labels` output).
-
-- rule: {"map":{"minPairs":"1"}}
-
-### spec.worker.scheduling.podAntiAffinity.required[].topologyKey
+### spec.worker.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchFields[].key
 
 `string` · required
 
-Node label defining the domain: "kubernetes.io/hostname" separates by node,
-"topology.kubernetes.io/zone" by zone.
+The label key that the selector applies to.
 
-- rule: {"required":true}
+- rule: {"string":{"minLen":"1"}}
 
-### spec.worker.scheduling.podAntiAffinity.required[].namespaces
+### spec.worker.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchFields[].operator
+
+`string`
+
+Represents a key's relationship to a set of values. Valid operators are In,
+NotIn, Exists, DoesNotExist. Gt, and Lt.
+
+- rule: {"string":{"in":["In","NotIn","Exists","DoesNotExist","Gt","Lt"]}}
+
+### spec.worker.scheduling.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchFields[].values
 
 `[]string`
 
-Namespaces whose pods are considered. Empty means the workload's own namespace.
+An array of string values. If the operator is In or NotIn, the values array
+must be non-empty. If the operator is Exists or DoesNotExist, the values
+array must be empty. If the operator is Gt or Lt, the values array must
+have a single element, which will be interpreted as an integer. This array
+is replaced during a strategic merge patch.
 
-### spec.worker.scheduling.podAntiAffinity.preferred
+### spec.worker.scheduling.affinity.podAffinity
 
-`[]WorkloadWeightedPodAffinityTerm`
+`KubernetesCoreV1ApiPodAffinity`
 
-Weighted soft rules — the scheduler's tiebreakers.
+Describes pod affinity scheduling rules (e.g. co-locate this pod in the
+same node, zone, etc. as some other pod(s)).
 
-### spec.worker.scheduling.podAntiAffinity.preferred[].weight
+### spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution
 
-`int32`
+`[]KubernetesCoreV1ApiPodAffinityTerm`
 
-Preference weight, 1–100.
+If the affinity requirements specified by this field are not met at
+scheduling time, the pod will not be scheduled onto the node. If the
+affinity requirements specified by this field cease to be met at some point
+during pod execution (e.g. due to a pod label update), the system may or
+may not try to eventually evict the pod from its node. When there are
+multiple elements, the lists of nodes corresponding to each podAffinityTerm
+are intersected, i.e. all terms must be satisfied.
 
-- rule: {"int32":{"lte":100,"gte":1}}
+### spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector
 
-### spec.worker.scheduling.podAntiAffinity.preferred[].term
+`KubernetesCoreV1ApiLabelSelector`
 
-`WorkloadPodAffinityTerm` · required
+A label query over a set of resources, in this case pods. If it's null,
+this PodAffinityTerm matches with no Pods.
 
-- rule: {"required":true}
+### spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchLabels
 
-### spec.worker.scheduling.podAntiAffinity.preferred[].term.matchLabels
+`map<string, string>`
 
-`map<string, string>` · required
+matchLabels is a map of {key,value} pairs. A single {key,value} in the
+matchLabels map is equivalent to an element of matchExpressions, whose key
+field is "key", the operator is "In", and the values array contains only
+"value". The requirements are ANDed.
 
-Labels of the pods to match against — for self-anti-affinity, the workload's own
-selector labels (exported as the `selector_labels` output).
+### spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions
 
-- rule: {"map":{"minPairs":"1"}}
+`[]KubernetesCoreV1ApiLabelSelectorRequirement`
 
-### spec.worker.scheduling.podAntiAffinity.preferred[].term.topologyKey
+matchExpressions is a list of label selector requirements. The requirements
+are ANDed.
+
+- rule: In and NotIn need at least one value; Exists and DoesNotExist take none
+
+### spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions[].key
 
 `string` · required
 
-Node label defining the domain: "kubernetes.io/hostname" separates by node,
-"topology.kubernetes.io/zone" by zone.
+key is the label key that the selector applies to.
 
-- rule: {"required":true}
+- rule: {"string":{"minLen":"1"}}
 
-### spec.worker.scheduling.podAntiAffinity.preferred[].term.namespaces
+### spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions[].operator
+
+`string` · required
+
+operator represents a key's relationship to a set of values. Valid
+operators are In, NotIn, Exists and DoesNotExist.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions[].values
 
 `[]string`
 
-Namespaces whose pods are considered. Empty means the workload's own namespace.
+values is an array of string values. If the operator is In or NotIn, the
+values array must be non-empty. If the operator is Exists or DoesNotExist,
+the values array must be empty. This array is replaced during a strategic
+merge patch.
+
+### spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaces
+
+`[]string`
+
+namespaces specifies a static list of namespace names that the term applies
+to. The term is applied to the union of the namespaces listed in this field
+and the ones selected by namespaceSelector. null or empty namespaces list
+and null namespaceSelector means "this pod's namespace".
+
+### spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].topologyKey
+
+`string` · required
+
+This pod should be co-located (affinity) or not co-located (anti-affinity)
+with the pods matching the labelSelector in the specified namespaces, where
+co-located is defined as running on a node whose value of the label with
+key topologyKey matches that of any node on which any of the selected pods
+is running. Empty topologyKey is not allowed.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector
+
+`KubernetesCoreV1ApiLabelSelector`
+
+A label query over the set of namespaces that the term applies to. The term
+is applied to the union of the namespaces selected by this field and the
+ones listed in the namespaces field. null selector and null or empty
+namespaces list means "this pod's namespace". An empty selector ({})
+matches all namespaces.
+
+### spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchLabels
+
+`map<string, string>`
+
+matchLabels is a map of {key,value} pairs. A single {key,value} in the
+matchLabels map is equivalent to an element of matchExpressions, whose key
+field is "key", the operator is "In", and the values array contains only
+"value". The requirements are ANDed.
+
+### spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions
+
+`[]KubernetesCoreV1ApiLabelSelectorRequirement`
+
+matchExpressions is a list of label selector requirements. The requirements
+are ANDed.
+
+- rule: In and NotIn need at least one value; Exists and DoesNotExist take none
+
+### spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions[].key
+
+`string` · required
+
+key is the label key that the selector applies to.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions[].operator
+
+`string` · required
+
+operator represents a key's relationship to a set of values. Valid
+operators are In, NotIn, Exists and DoesNotExist.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions[].values
+
+`[]string`
+
+values is an array of string values. If the operator is In or NotIn, the
+values array must be non-empty. If the operator is Exists or DoesNotExist,
+the values array must be empty. This array is replaced during a strategic
+merge patch.
+
+### spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].matchLabelKeys
+
+`[]string`
+
+`matchLabelKeys` is a set of pod label keys to select which pods will be
+taken into consideration. The keys are used to lookup values from the
+incoming pod labels, those key-value labels are merged with `labelSelector`
+as `key in (value)` to select the group of existing pods which pods will be
+taken into consideration for the incoming pod's pod (anti) affinity. Keys
+that don't exist in the incoming pod labels will be ignored. The default
+value is empty. The same key is forbidden to exist in both matchLabelKeys
+and labelSelector. Also, matchLabelKeys cannot be set when labelSelector
+isn't set.
+
+### spec.worker.scheduling.affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[].mismatchLabelKeys
+
+`[]string`
+
+`mismatchLabelKeys` is a set of pod label keys to select which pods will be
+taken into consideration. The keys are used to lookup values from the
+incoming pod labels, those key-value labels are merged with `labelSelector`
+as `key notin (value)` to select the group of existing pods which pods will
+be taken into consideration for the incoming pod's pod (anti) affinity.
+Keys that don't exist in the incoming pod labels will be ignored. The
+default value is empty. The same key is forbidden to exist in both
+mismatchLabelKeys and labelSelector. Also, mismatchLabelKeys cannot be set
+when labelSelector isn't set.
+
+### spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution
+
+`[]KubernetesCoreV1ApiWeightedPodAffinityTerm`
+
+The scheduler will prefer to schedule pods to nodes that satisfy the
+affinity expressions specified by this field, but it may choose a node that
+violates one or more of the expressions. The node that is most preferred is
+the one with the greatest sum of weights, i.e. for each node that meets all
+of the scheduling requirements (resource request, requiredDuringScheduling
+affinity expressions, etc.), compute a sum by iterating through the
+elements of this field and adding "weight" to the sum if the node has pods
+which matches the corresponding podAffinityTerm; the node(s) with the
+highest sum are the most preferred.
+
+### spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].weight
+
+`int32` · required · optional (explicit presence)
+
+weight associated with matching the corresponding podAffinityTerm, in the
+range 1-100.
+
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
+
+### spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
+
+`KubernetesCoreV1ApiPodAffinityTerm` · required
+
+Required. A pod affinity term, associated with the corresponding weight.
+
+- rule: {"required":true}
+
+### spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector
+
+`KubernetesCoreV1ApiLabelSelector`
+
+A label query over a set of resources, in this case pods. If it's null,
+this PodAffinityTerm matches with no Pods.
+
+### spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchLabels
+
+`map<string, string>`
+
+matchLabels is a map of {key,value} pairs. A single {key,value} in the
+matchLabels map is equivalent to an element of matchExpressions, whose key
+field is "key", the operator is "In", and the values array contains only
+"value". The requirements are ANDed.
+
+### spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions
+
+`[]KubernetesCoreV1ApiLabelSelectorRequirement`
+
+matchExpressions is a list of label selector requirements. The requirements
+are ANDed.
+
+- rule: In and NotIn need at least one value; Exists and DoesNotExist take none
+
+### spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions[].key
+
+`string` · required
+
+key is the label key that the selector applies to.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions[].operator
+
+`string` · required
+
+operator represents a key's relationship to a set of values. Valid
+operators are In, NotIn, Exists and DoesNotExist.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions[].values
+
+`[]string`
+
+values is an array of string values. If the operator is In or NotIn, the
+values array must be non-empty. If the operator is Exists or DoesNotExist,
+the values array must be empty. This array is replaced during a strategic
+merge patch.
+
+### spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaces
+
+`[]string`
+
+namespaces specifies a static list of namespace names that the term applies
+to. The term is applied to the union of the namespaces listed in this field
+and the ones selected by namespaceSelector. null or empty namespaces list
+and null namespaceSelector means "this pod's namespace".
+
+### spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.topologyKey
+
+`string` · required
+
+This pod should be co-located (affinity) or not co-located (anti-affinity)
+with the pods matching the labelSelector in the specified namespaces, where
+co-located is defined as running on a node whose value of the label with
+key topologyKey matches that of any node on which any of the selected pods
+is running. Empty topologyKey is not allowed.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector
+
+`KubernetesCoreV1ApiLabelSelector`
+
+A label query over the set of namespaces that the term applies to. The term
+is applied to the union of the namespaces selected by this field and the
+ones listed in the namespaces field. null selector and null or empty
+namespaces list means "this pod's namespace". An empty selector ({})
+matches all namespaces.
+
+### spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchLabels
+
+`map<string, string>`
+
+matchLabels is a map of {key,value} pairs. A single {key,value} in the
+matchLabels map is equivalent to an element of matchExpressions, whose key
+field is "key", the operator is "In", and the values array contains only
+"value". The requirements are ANDed.
+
+### spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions
+
+`[]KubernetesCoreV1ApiLabelSelectorRequirement`
+
+matchExpressions is a list of label selector requirements. The requirements
+are ANDed.
+
+- rule: In and NotIn need at least one value; Exists and DoesNotExist take none
+
+### spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions[].key
+
+`string` · required
+
+key is the label key that the selector applies to.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions[].operator
+
+`string` · required
+
+operator represents a key's relationship to a set of values. Valid
+operators are In, NotIn, Exists and DoesNotExist.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions[].values
+
+`[]string`
+
+values is an array of string values. If the operator is In or NotIn, the
+values array must be non-empty. If the operator is Exists or DoesNotExist,
+the values array must be empty. This array is replaced during a strategic
+merge patch.
+
+### spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.matchLabelKeys
+
+`[]string`
+
+`matchLabelKeys` is a set of pod label keys to select which pods will be
+taken into consideration. The keys are used to lookup values from the
+incoming pod labels, those key-value labels are merged with `labelSelector`
+as `key in (value)` to select the group of existing pods which pods will be
+taken into consideration for the incoming pod's pod (anti) affinity. Keys
+that don't exist in the incoming pod labels will be ignored. The default
+value is empty. The same key is forbidden to exist in both matchLabelKeys
+and labelSelector. Also, matchLabelKeys cannot be set when labelSelector
+isn't set.
+
+### spec.worker.scheduling.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.mismatchLabelKeys
+
+`[]string`
+
+`mismatchLabelKeys` is a set of pod label keys to select which pods will be
+taken into consideration. The keys are used to lookup values from the
+incoming pod labels, those key-value labels are merged with `labelSelector`
+as `key notin (value)` to select the group of existing pods which pods will
+be taken into consideration for the incoming pod's pod (anti) affinity.
+Keys that don't exist in the incoming pod labels will be ignored. The
+default value is empty. The same key is forbidden to exist in both
+mismatchLabelKeys and labelSelector. Also, mismatchLabelKeys cannot be set
+when labelSelector isn't set.
+
+### spec.worker.scheduling.affinity.podAntiAffinity
+
+`KubernetesCoreV1ApiPodAntiAffinity`
+
+Describes pod anti-affinity scheduling rules (e.g. avoid putting this pod
+in the same node, zone, etc. as some other pod(s)).
+
+### spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution
+
+`[]KubernetesCoreV1ApiPodAffinityTerm`
+
+If the anti-affinity requirements specified by this field are not met at
+scheduling time, the pod will not be scheduled onto the node. If the
+anti-affinity requirements specified by this field cease to be met at some
+point during pod execution (e.g. due to a pod label update), the system may
+or may not try to eventually evict the pod from its node. When there are
+multiple elements, the lists of nodes corresponding to each podAffinityTerm
+are intersected, i.e. all terms must be satisfied.
+
+### spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector
+
+`KubernetesCoreV1ApiLabelSelector`
+
+A label query over a set of resources, in this case pods. If it's null,
+this PodAffinityTerm matches with no Pods.
+
+### spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchLabels
+
+`map<string, string>`
+
+matchLabels is a map of {key,value} pairs. A single {key,value} in the
+matchLabels map is equivalent to an element of matchExpressions, whose key
+field is "key", the operator is "In", and the values array contains only
+"value". The requirements are ANDed.
+
+### spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions
+
+`[]KubernetesCoreV1ApiLabelSelectorRequirement`
+
+matchExpressions is a list of label selector requirements. The requirements
+are ANDed.
+
+- rule: In and NotIn need at least one value; Exists and DoesNotExist take none
+
+### spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions[].key
+
+`string` · required
+
+key is the label key that the selector applies to.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions[].operator
+
+`string` · required
+
+operator represents a key's relationship to a set of values. Valid
+operators are In, NotIn, Exists and DoesNotExist.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].labelSelector.matchExpressions[].values
+
+`[]string`
+
+values is an array of string values. If the operator is In or NotIn, the
+values array must be non-empty. If the operator is Exists or DoesNotExist,
+the values array must be empty. This array is replaced during a strategic
+merge patch.
+
+### spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaces
+
+`[]string`
+
+namespaces specifies a static list of namespace names that the term applies
+to. The term is applied to the union of the namespaces listed in this field
+and the ones selected by namespaceSelector. null or empty namespaces list
+and null namespaceSelector means "this pod's namespace".
+
+### spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].topologyKey
+
+`string` · required
+
+This pod should be co-located (affinity) or not co-located (anti-affinity)
+with the pods matching the labelSelector in the specified namespaces, where
+co-located is defined as running on a node whose value of the label with
+key topologyKey matches that of any node on which any of the selected pods
+is running. Empty topologyKey is not allowed.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector
+
+`KubernetesCoreV1ApiLabelSelector`
+
+A label query over the set of namespaces that the term applies to. The term
+is applied to the union of the namespaces selected by this field and the
+ones listed in the namespaces field. null selector and null or empty
+namespaces list means "this pod's namespace". An empty selector ({})
+matches all namespaces.
+
+### spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchLabels
+
+`map<string, string>`
+
+matchLabels is a map of {key,value} pairs. A single {key,value} in the
+matchLabels map is equivalent to an element of matchExpressions, whose key
+field is "key", the operator is "In", and the values array contains only
+"value". The requirements are ANDed.
+
+### spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions
+
+`[]KubernetesCoreV1ApiLabelSelectorRequirement`
+
+matchExpressions is a list of label selector requirements. The requirements
+are ANDed.
+
+- rule: In and NotIn need at least one value; Exists and DoesNotExist take none
+
+### spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions[].key
+
+`string` · required
+
+key is the label key that the selector applies to.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions[].operator
+
+`string` · required
+
+operator represents a key's relationship to a set of values. Valid
+operators are In, NotIn, Exists and DoesNotExist.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].namespaceSelector.matchExpressions[].values
+
+`[]string`
+
+values is an array of string values. If the operator is In or NotIn, the
+values array must be non-empty. If the operator is Exists or DoesNotExist,
+the values array must be empty. This array is replaced during a strategic
+merge patch.
+
+### spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].matchLabelKeys
+
+`[]string`
+
+`matchLabelKeys` is a set of pod label keys to select which pods will be
+taken into consideration. The keys are used to lookup values from the
+incoming pod labels, those key-value labels are merged with `labelSelector`
+as `key in (value)` to select the group of existing pods which pods will be
+taken into consideration for the incoming pod's pod (anti) affinity. Keys
+that don't exist in the incoming pod labels will be ignored. The default
+value is empty. The same key is forbidden to exist in both matchLabelKeys
+and labelSelector. Also, matchLabelKeys cannot be set when labelSelector
+isn't set.
+
+### spec.worker.scheduling.affinity.podAntiAffinity.requiredDuringSchedulingIgnoredDuringExecution[].mismatchLabelKeys
+
+`[]string`
+
+`mismatchLabelKeys` is a set of pod label keys to select which pods will be
+taken into consideration. The keys are used to lookup values from the
+incoming pod labels, those key-value labels are merged with `labelSelector`
+as `key notin (value)` to select the group of existing pods which pods will
+be taken into consideration for the incoming pod's pod (anti) affinity.
+Keys that don't exist in the incoming pod labels will be ignored. The
+default value is empty. The same key is forbidden to exist in both
+mismatchLabelKeys and labelSelector. Also, mismatchLabelKeys cannot be set
+when labelSelector isn't set.
+
+### spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution
+
+`[]KubernetesCoreV1ApiWeightedPodAffinityTerm`
+
+The scheduler will prefer to schedule pods to nodes that satisfy the
+anti-affinity expressions specified by this field, but it may choose a node
+that violates one or more of the expressions. The node that is most
+preferred is the one with the greatest sum of weights, i.e. for each node
+that meets all of the scheduling requirements (resource request,
+requiredDuringScheduling anti-affinity expressions, etc.), compute a sum by
+iterating through the elements of this field and subtracting "weight" from
+the sum if the node has pods which matches the corresponding
+podAffinityTerm; the node(s) with the highest sum are the most preferred.
+
+### spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].weight
+
+`int32` · required · optional (explicit presence)
+
+weight associated with matching the corresponding podAffinityTerm, in the
+range 1-100.
+
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
+
+### spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
+
+`KubernetesCoreV1ApiPodAffinityTerm` · required
+
+Required. A pod affinity term, associated with the corresponding weight.
+
+- rule: {"required":true}
+
+### spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector
+
+`KubernetesCoreV1ApiLabelSelector`
+
+A label query over a set of resources, in this case pods. If it's null,
+this PodAffinityTerm matches with no Pods.
+
+### spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchLabels
+
+`map<string, string>`
+
+matchLabels is a map of {key,value} pairs. A single {key,value} in the
+matchLabels map is equivalent to an element of matchExpressions, whose key
+field is "key", the operator is "In", and the values array contains only
+"value". The requirements are ANDed.
+
+### spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions
+
+`[]KubernetesCoreV1ApiLabelSelectorRequirement`
+
+matchExpressions is a list of label selector requirements. The requirements
+are ANDed.
+
+- rule: In and NotIn need at least one value; Exists and DoesNotExist take none
+
+### spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions[].key
+
+`string` · required
+
+key is the label key that the selector applies to.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions[].operator
+
+`string` · required
+
+operator represents a key's relationship to a set of values. Valid
+operators are In, NotIn, Exists and DoesNotExist.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.labelSelector.matchExpressions[].values
+
+`[]string`
+
+values is an array of string values. If the operator is In or NotIn, the
+values array must be non-empty. If the operator is Exists or DoesNotExist,
+the values array must be empty. This array is replaced during a strategic
+merge patch.
+
+### spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaces
+
+`[]string`
+
+namespaces specifies a static list of namespace names that the term applies
+to. The term is applied to the union of the namespaces listed in this field
+and the ones selected by namespaceSelector. null or empty namespaces list
+and null namespaceSelector means "this pod's namespace".
+
+### spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.topologyKey
+
+`string` · required
+
+This pod should be co-located (affinity) or not co-located (anti-affinity)
+with the pods matching the labelSelector in the specified namespaces, where
+co-located is defined as running on a node whose value of the label with
+key topologyKey matches that of any node on which any of the selected pods
+is running. Empty topologyKey is not allowed.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector
+
+`KubernetesCoreV1ApiLabelSelector`
+
+A label query over the set of namespaces that the term applies to. The term
+is applied to the union of the namespaces selected by this field and the
+ones listed in the namespaces field. null selector and null or empty
+namespaces list means "this pod's namespace". An empty selector ({})
+matches all namespaces.
+
+### spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchLabels
+
+`map<string, string>`
+
+matchLabels is a map of {key,value} pairs. A single {key,value} in the
+matchLabels map is equivalent to an element of matchExpressions, whose key
+field is "key", the operator is "In", and the values array contains only
+"value". The requirements are ANDed.
+
+### spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions
+
+`[]KubernetesCoreV1ApiLabelSelectorRequirement`
+
+matchExpressions is a list of label selector requirements. The requirements
+are ANDed.
+
+- rule: In and NotIn need at least one value; Exists and DoesNotExist take none
+
+### spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions[].key
+
+`string` · required
+
+key is the label key that the selector applies to.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions[].operator
+
+`string` · required
+
+operator represents a key's relationship to a set of values. Valid
+operators are In, NotIn, Exists and DoesNotExist.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.namespaceSelector.matchExpressions[].values
+
+`[]string`
+
+values is an array of string values. If the operator is In or NotIn, the
+values array must be non-empty. If the operator is Exists or DoesNotExist,
+the values array must be empty. This array is replaced during a strategic
+merge patch.
+
+### spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.matchLabelKeys
+
+`[]string`
+
+`matchLabelKeys` is a set of pod label keys to select which pods will be
+taken into consideration. The keys are used to lookup values from the
+incoming pod labels, those key-value labels are merged with `labelSelector`
+as `key in (value)` to select the group of existing pods which pods will be
+taken into consideration for the incoming pod's pod (anti) affinity. Keys
+that don't exist in the incoming pod labels will be ignored. The default
+value is empty. The same key is forbidden to exist in both matchLabelKeys
+and labelSelector. Also, matchLabelKeys cannot be set when labelSelector
+isn't set.
+
+### spec.worker.scheduling.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm.mismatchLabelKeys
+
+`[]string`
+
+`mismatchLabelKeys` is a set of pod label keys to select which pods will be
+taken into consideration. The keys are used to lookup values from the
+incoming pod labels, those key-value labels are merged with `labelSelector`
+as `key notin (value)` to select the group of existing pods which pods will
+be taken into consideration for the incoming pod's pod (anti) affinity.
+Keys that don't exist in the incoming pod labels will be ignored. The
+default value is empty. The same key is forbidden to exist in both
+mismatchLabelKeys and labelSelector. Also, mismatchLabelKeys cannot be set
+when labelSelector isn't set.
 
 ### spec.worker.scheduling.topologySpreadConstraints
 
-`[]WorkloadTopologySpreadConstraint`
+`[]KubernetesCoreV1ApiTopologySpreadConstraint`
 
 Topology spread constraints.
 
 ### spec.worker.scheduling.topologySpreadConstraints[].maxSkew
 
-`int32`
+`int32` · required · optional (explicit presence)
 
-Maximum allowed difference in matching-pod counts between any two domains.
-1 is the strictest even spread.
+`maxSkew` describes the degree to which pods may be unevenly distributed.
+When `whenUnsatisfiable=DoNotSchedule`, it is the maximum permitted
+difference between the number of matching pods in the target topology and
+the global minimum. The global minimum is the minimum number of matching
+pods in an eligible domain or zero if the number of eligible domains is
+less than MinDomains. For example, in a 3-zone cluster, MaxSkew is set to
+1, and pods with the same labelSelector spread as 2/2/1: In this case, the
+global minimum is 1. | zone1 | zone2 | zone3 | |  P P  |  P P  |   P   | -
+if MaxSkew is 1, incoming pod can only be scheduled to zone3 to become
+2/2/2; scheduling it onto zone1(zone2) would make the ActualSkew(3-1) on
+zone1(zone2) violate MaxSkew(1). - if MaxSkew is 2, incoming pod can be
+scheduled onto any zone. When `whenUnsatisfiable=ScheduleAnyway`, it is
+used to give higher precedence to topologies that satisfy it. It's a
+required field. Default value is 1 and 0 is not allowed.
 
-- rule: {"int32":{"gte":1}}
+- rule: {"required":true,"int32":{"gt":0}}
 
 ### spec.worker.scheduling.topologySpreadConstraints[].topologyKey
 
 `string` · required
 
-Node label defining the domains to spread across (e.g.
-"topology.kubernetes.io/zone").
+`topologyKey` is the key of node labels. Nodes that have a label with this
+key and identical values are considered to be in the same topology. We
+consider each <key, value> as a "bucket", and try to put balanced number of
+pods into each bucket. We define a domain as a particular instance of a
+topology. Also, we define an eligible domain as a domain whose nodes meet
+the requirements of nodeAffinityPolicy and nodeTaintsPolicy. e.g. If
+TopologyKey is "kubernetes.io/hostname", each Node is a domain of that
+topology. And, if TopologyKey is "topology.kubernetes.io/zone", each zone
+is a domain of that topology. It's a required field.
 
-- rule: {"required":true}
+- rule: {"string":{"minLen":"1"}}
 
 ### spec.worker.scheduling.topologySpreadConstraints[].whenUnsatisfiable
 
-`string` · required
+`string`
 
-What happens when the constraint cannot be met: "DoNotSchedule" (hard — pod
-stays Pending) or "ScheduleAnyway" (soft — scheduler minimizes skew).
+`whenUnsatisfiable` indicates how to deal with a pod if it doesn't satisfy
+the spread constraint. - DoNotSchedule (default) tells the scheduler not to
+schedule it. - ScheduleAnyway tells the scheduler to schedule the pod in
+any location, but giving higher precedence to topologies that would help
+reduce the skew. A constraint is considered "Unsatisfiable" for an incoming
+pod if and only if every possible node assignment for that pod would
+violate "MaxSkew" on some topology. For example, in a 3-zone cluster,
+MaxSkew is set to 1, and pods with the same labelSelector spread as 3/1/1:
+| zone1 | zone2 | zone3 | | P P P |   P   |   P   | If WhenUnsatisfiable is
+set to DoNotSchedule, incoming pod can only be scheduled to zone2(zone3) to
+become 3/2/1(3/1/2) as ActualSkew(2-1) on zone2(zone3) satisfies
+MaxSkew(1). In other words, the cluster can still be imbalanced, but
+scheduler won't make it *more* imbalanced. It's a required field.
 
-- rule: whenUnsatisfiable must be either "DoNotSchedule" or "ScheduleAnyway"
-- rule: {"required":true}
+- rule: {"string":{"in":["DoNotSchedule","ScheduleAnyway"]}}
 
-### spec.worker.scheduling.topologySpreadConstraints[].matchLabels
+### spec.worker.scheduling.topologySpreadConstraints[].labelSelector
+
+`KubernetesCoreV1ApiLabelSelector`
+
+`labelSelector` is used to find matching pods. Pods that match this label
+selector are counted to determine the number of pods in their corresponding
+topology domain.
+
+### spec.worker.scheduling.topologySpreadConstraints[].labelSelector.matchLabels
 
 `map<string, string>`
 
-Labels selecting the pods counted per domain. Omit to have the module default to
-the workload's own selector labels — self-spreading, the overwhelmingly common
-intent.
+matchLabels is a map of {key,value} pairs. A single {key,value} in the
+matchLabels map is equivalent to an element of matchExpressions, whose key
+field is "key", the operator is "In", and the values array contains only
+"value". The requirements are ANDed.
+
+### spec.worker.scheduling.topologySpreadConstraints[].labelSelector.matchExpressions
+
+`[]KubernetesCoreV1ApiLabelSelectorRequirement`
+
+matchExpressions is a list of label selector requirements. The requirements
+are ANDed.
+
+- rule: In and NotIn need at least one value; Exists and DoesNotExist take none
+
+### spec.worker.scheduling.topologySpreadConstraints[].labelSelector.matchExpressions[].key
+
+`string` · required
+
+key is the label key that the selector applies to.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.worker.scheduling.topologySpreadConstraints[].labelSelector.matchExpressions[].operator
+
+`string` · required
+
+operator represents a key's relationship to a set of values. Valid
+operators are In, NotIn, Exists and DoesNotExist.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.worker.scheduling.topologySpreadConstraints[].labelSelector.matchExpressions[].values
+
+`[]string`
+
+values is an array of string values. If the operator is In or NotIn, the
+values array must be non-empty. If the operator is Exists or DoesNotExist,
+the values array must be empty. This array is replaced during a strategic
+merge patch.
+
+### spec.worker.scheduling.topologySpreadConstraints[].minDomains
+
+`int32` · optional (explicit presence)
+
+`minDomains` indicates a minimum number of eligible domains. When the
+number of eligible domains with matching topology keys is less than
+minDomains, Pod Topology Spread treats "global minimum" as 0, and then the
+calculation of Skew is performed. And when the number of eligible domains
+with matching topology keys equals or greater than minDomains, this value
+has no effect on scheduling. As a result, when the number of eligible
+domains is less than minDomains, scheduler won't schedule more than maxSkew
+Pods to those domains. If value is nil, the constraint behaves as if
+MinDomains is equal to 1. Valid values are integers greater than 0. When
+value is not nil, WhenUnsatisfiable must be DoNotSchedule.
+
+For example, in a 3-zone cluster, MaxSkew is set to 2, MinDomains is set to
+5 and pods with the same labelSelector spread as 2/2/2: | zone1 | zone2 |
+zone3 | |  P P  |  P P  |  P P  | The number of domains is less than
+5(MinDomains), so "global minimum" is treated as 0. In this situation, new
+pod with the same labelSelector cannot be scheduled, because computed skew
+will be 3(3 - 0) if new Pod is scheduled to any of the three zones, it will
+violate MaxSkew.
+
+### spec.worker.scheduling.topologySpreadConstraints[].nodeAffinityPolicy
+
+`string` · optional (explicit presence)
+
+`nodeAffinityPolicy` indicates how we will treat Pod's
+nodeAffinity/nodeSelector when calculating pod topology spread skew.
+Options are: - Honor: only nodes matching nodeAffinity/nodeSelector are
+included in the calculations. - Ignore: nodeAffinity/nodeSelector are
+ignored. All nodes are included in the calculations.
+
+If this value is nil, the behavior is equivalent to the Honor policy.
+
+- rule: {"string":{"in":["Ignore","Honor"]}}
+
+### spec.worker.scheduling.topologySpreadConstraints[].nodeTaintsPolicy
+
+`string` · optional (explicit presence)
+
+`nodeTaintsPolicy` indicates how we will treat node taints when calculating
+pod topology spread skew. Options are: - Honor: nodes without taints, along
+with tainted nodes for which the incoming pod has a toleration, are
+included. - Ignore: node taints are ignored. All nodes are included.
+
+If this value is nil, the behavior is equivalent to the Ignore policy.
+
+- rule: {"string":{"in":["Ignore","Honor"]}}
+
+### spec.worker.scheduling.topologySpreadConstraints[].matchLabelKeys
+
+`[]string`
+
+`matchLabelKeys` is a set of pod label keys to select the pods over which
+spreading will be calculated. The keys are used to lookup values from the
+incoming pod labels, those key-value labels are ANDed with labelSelector to
+select the group of existing pods over which spreading will be calculated
+for the incoming pod. The same key is forbidden to exist in both
+MatchLabelKeys and LabelSelector. MatchLabelKeys cannot be set when
+LabelSelector isn't set. Keys that don't exist in the incoming pod labels
+will be ignored. A null or empty list means only match against
+labelSelector.
+
+This is a beta field and requires the MatchLabelKeysInPodTopologySpread
+feature gate to be enabled (enabled by default).
 
 ### spec.worker.scheduling.priorityClassName
 
@@ -7413,7 +9218,7 @@ Old ReplicaSets kept for rollback. Empty = 10.
 
 ### spec.worker.workload.hostAliases
 
-`[]WorkloadHostAlias`
+`[]KubernetesCoreV1ApiHostAlias`
 
 Extra /etc/hosts entries.
 
@@ -7421,17 +9226,15 @@ Extra /etc/hosts entries.
 
 `string` · required
 
-The IP the hostnames resolve to.
+`ip` address of the host file entry.
 
-- rule: {"required":true,"string":{"ip":true}}
+- rule: {"string":{"minLen":"1","ip":true}}
 
 ### spec.worker.workload.hostAliases[].hostnames
 
-`[]string` · required
+`[]string`
 
-Hostnames mapped to the IP.
-
-- rule: {"repeated":{"minItems":"1"}}
+`hostnames` for the above IP address.
 
 ### spec.worker.extraEnv
 
@@ -7570,199 +9373,529 @@ EKS and GKE needs it.
 
 ### spec.podSecurityContext
 
-`WorkloadPodSecurityContext`
+`KubernetesCoreV1ApiPodSecurityContext`
 
 Pod-level security context for both workloads.
+
+### spec.podSecurityContext.seLinuxOptions
+
+`KubernetesCoreV1ApiSELinuxOptions`
+
+The SELinux context to be applied to all containers. If unspecified, the
+container runtime will allocate a random SELinux context for each
+container.  May also be set in SecurityContext.  If set in both
+SecurityContext and PodSecurityContext, the value specified in
+SecurityContext takes precedence for that container. Note that this field
+cannot be set when spec.os.name is windows.
+
+### spec.podSecurityContext.seLinuxOptions.user
+
+`string`
+
+`user` is a SELinux user label that applies to the container.
+
+### spec.podSecurityContext.seLinuxOptions.role
+
+`string`
+
+`role` is a SELinux role label that applies to the container.
+
+### spec.podSecurityContext.seLinuxOptions.type
+
+`string`
+
+`type` is a SELinux type label that applies to the container.
+
+### spec.podSecurityContext.seLinuxOptions.level
+
+`string`
+
+`level` is SELinux level label that applies to the container.
+
+### spec.podSecurityContext.windowsOptions
+
+`KubernetesCoreV1ApiWindowsSecurityContextOptions`
+
+The Windows specific settings applied to all containers. If unspecified,
+the options within a container's SecurityContext will be used. If set in
+both SecurityContext and PodSecurityContext, the value specified in
+SecurityContext takes precedence. Note that this field cannot be set when
+spec.os.name is linux.
+
+### spec.podSecurityContext.windowsOptions.gmsaCredentialSpecName
+
+`string` · optional (explicit presence)
+
+`gmsaCredentialSpecName` is the name of the GMSA credential spec to use.
+
+### spec.podSecurityContext.windowsOptions.gmsaCredentialSpec
+
+`string` · optional (explicit presence)
+
+`gmsaCredentialSpec` is where the GMSA admission webhook
+(https://github.com/kubernetes-sigs/windows-gmsa) inlines the contents of
+the GMSA credential spec named by the GMSACredentialSpecName field.
+
+### spec.podSecurityContext.windowsOptions.runAsUserName
+
+`string` · optional (explicit presence)
+
+The UserName in Windows to run the entrypoint of the container process.
+Defaults to the user specified in image metadata if unspecified. May also
+be set in PodSecurityContext. If set in both SecurityContext and
+PodSecurityContext, the value specified in SecurityContext takes
+precedence.
+
+### spec.podSecurityContext.windowsOptions.hostProcess
+
+`bool` · optional (explicit presence)
+
+`hostProcess` determines if a container should be run as a 'Host Process'
+container. All of a Pod's containers must have the same effective
+HostProcess value (it is not allowed to have a mix of HostProcess
+containers and non-HostProcess containers). In addition, if HostProcess is
+true then HostNetwork must also be set to true.
 
 ### spec.podSecurityContext.runAsUser
 
 `int64` · optional (explicit presence)
 
-UID all container processes run as unless overridden per container.
+The UID to run the entrypoint of the container process. Defaults to user
+specified in image metadata if unspecified. May also be set in
+SecurityContext.  If set in both SecurityContext and PodSecurityContext,
+the value specified in SecurityContext takes precedence for that container.
+Note that this field cannot be set when spec.os.name is windows.
 
 ### spec.podSecurityContext.runAsGroup
 
 `int64` · optional (explicit presence)
 
-Primary GID all container processes run as unless overridden per container.
+The GID to run the entrypoint of the container process. Uses runtime
+default if unset. May also be set in SecurityContext.  If set in both
+SecurityContext and PodSecurityContext, the value specified in
+SecurityContext takes precedence for that container. Note that this field
+cannot be set when spec.os.name is windows.
 
 ### spec.podSecurityContext.runAsNonRoot
 
 `bool` · optional (explicit presence)
 
-Refuse to start any container whose effective user is root.
-
-### spec.podSecurityContext.fsGroup
-
-`int64` · optional (explicit presence)
-
-GID that owns mounted volumes and is added to every container's supplemental
-groups — the standard fix for "permission denied" on persistent volumes written
-by non-root apps.
-
-### spec.podSecurityContext.fsGroupChangePolicy
-
-`string`
-
-When volume ownership is re-chowned to fs_group: "Always" (default) or
-"OnRootMismatch" (skip the recursive chown when the root already matches —
-dramatically faster pod starts on large volumes).
-
-- rule: fsGroupChangePolicy must be either "Always" or "OnRootMismatch"
+Indicates that the container must run as a non-root user. If true, the
+Kubelet will validate the image at runtime to ensure that it does not run
+as UID 0 (root) and fail to start the container if it does. If unset or
+false, no such validation will be performed. May also be set in
+SecurityContext.  If set in both SecurityContext and PodSecurityContext,
+the value specified in SecurityContext takes precedence.
 
 ### spec.podSecurityContext.supplementalGroups
 
 `[]int64`
 
-Additional group IDs applied to all container processes.
+A list of groups applied to the first process run in each container, in
+addition to the container's primary GID and fsGroup (if specified).  If the
+SupplementalGroupsPolicy feature is enabled, the supplementalGroupsPolicy
+field determines whether these are in addition to or instead of any group
+memberships defined in the container image. If unspecified, no additional
+groups are added, though group memberships defined in the container image
+may still be used, depending on the supplementalGroupsPolicy field. Note
+that this field cannot be set when spec.os.name is windows.
+
+### spec.podSecurityContext.supplementalGroupsPolicy
+
+`string` · optional (explicit presence)
+
+Defines how supplemental groups of the first container processes are
+calculated. Valid values are "Merge" and "Strict". If not specified,
+"Merge" is used. (Alpha) Using the field requires the
+SupplementalGroupsPolicy feature gate to be enabled and the container
+runtime must implement support for this feature. Note that this field
+cannot be set when spec.os.name is windows.
+
+- rule: {"string":{"in":["Merge","Strict"]}}
+
+### spec.podSecurityContext.fsGroup
+
+`int64` · optional (explicit presence)
+
+A special supplemental group that applies to all containers in a pod. Some
+volume types allow the Kubelet to change the ownership of that volume to be
+owned by the pod:
+
+1. The owning GID will be the FSGroup 2. The setgid bit is set (new files
+created in the volume will be owned by FSGroup) 3. The permission bits are
+OR'd with rw-rw----.
+
+If unset, the Kubelet will not modify the ownership and permissions of any
+volume. Note that this field cannot be set when spec.os.name is windows.
 
 ### spec.podSecurityContext.sysctls
 
-`[]WorkloadSysctl`
+`[]KubernetesCoreV1ApiSysctl`
 
-Kernel parameters set for the pod. Only safe sysctls (or those the cluster
-administrator has allow-listed on the kubelet) are admitted.
+`sysctls` hold a list of namespaced sysctls used for the pod. Pods with
+unsupported sysctls (by the container runtime) might fail to launch. Note
+that this field cannot be set when spec.os.name is windows.
 
 ### spec.podSecurityContext.sysctls[].name
 
 `string` · required
 
-Sysctl name, e.g. "net.core.somaxconn".
+`name` of a property to set.
 
-- rule: {"required":true}
+- rule: {"string":{"minLen":"1"}}
 
 ### spec.podSecurityContext.sysctls[].value
 
 `string` · required
 
-Sysctl value, e.g. "1024".
+`value` of a property to set.
 
-- rule: {"required":true}
+- rule: {"string":{"minLen":"1"}}
+
+### spec.podSecurityContext.fsGroupChangePolicy
+
+`string` · optional (explicit presence)
+
+fsGroupChangePolicy defines behavior of changing ownership and permission
+of the volume before being exposed inside Pod. This field will only apply
+to volume types which support fsGroup based ownership(and permissions). It
+will have no effect on ephemeral volume types such as: secret, configmaps
+and emptydir. Valid values are "OnRootMismatch" and "Always". If not
+specified, "Always" is used. Note that this field cannot be set when
+spec.os.name is windows.
+
+- rule: {"string":{"in":["OnRootMismatch","Always"]}}
 
 ### spec.podSecurityContext.seccompProfile
 
-`WorkloadSeccompProfile`
+`KubernetesCoreV1ApiSeccompProfile`
 
-Pod-wide seccomp profile; containers may override with their own.
+The seccomp options to use by the containers in this pod. Note that this
+field cannot be set when spec.os.name is windows.
 
-- rule: localhost_profile is required when type is "Localhost" and must be empty otherwise
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
 
 ### spec.podSecurityContext.seccompProfile.type
 
-`string` · required
+`string`
 
-Profile type: "RuntimeDefault" (the container runtime's default filter — the
-recommended baseline), "Unconfined" (no filtering), or "Localhost" (a profile
-file installed on the node, named via localhost_profile).
+type indicates which kind of seccomp profile will be applied. Valid options
+are:
 
-- rule: Seccomp profile type must be one of "RuntimeDefault", "Unconfined", or "Localhost"
-- rule: {"required":true}
+Localhost - a profile defined in a file on the node should be used.
+RuntimeDefault - the container runtime default profile should be used.
+Unconfined - no profile should be applied.
+
+- rule: {"string":{"in":["Unconfined","RuntimeDefault","Localhost"]}}
 
 ### spec.podSecurityContext.seccompProfile.localhostProfile
 
+`string` · optional (explicit presence)
+
+localhostProfile indicates a profile defined in a file on the node should
+be used. The profile must be preconfigured on the node to work. Must be a
+descending path, relative to the kubelet's configured seccomp profile
+location. Must be set if type is "Localhost". Must NOT be set for any other
+type.
+
+### spec.podSecurityContext.appArmorProfile
+
+`KubernetesCoreV1ApiAppArmorProfile`
+
+appArmorProfile is the AppArmor options to use by the containers in this
+pod. Note that this field cannot be set when spec.os.name is windows.
+
+### spec.podSecurityContext.appArmorProfile.type
+
 `string`
 
-Path of the profile file relative to the node's seccomp profile root. Required
-when (and only meaningful when) type is "Localhost".
+type indicates which kind of AppArmor profile will be applied. Valid
+options are: Localhost - a profile pre-loaded on the node. RuntimeDefault -
+the container runtime's default profile. Unconfined - no AppArmor
+enforcement.
+
+- rule: {"string":{"in":["Unconfined","RuntimeDefault","Localhost"]}}
+
+### spec.podSecurityContext.appArmorProfile.localhostProfile
+
+`string` · optional (explicit presence)
+
+localhostProfile indicates a profile loaded on the node that should be
+used. The profile must be preconfigured on the node to work. Must match the
+loaded name of the profile. Must be set if and only if type is "Localhost".
+
+### spec.podSecurityContext.seLinuxChangePolicy
+
+`string` · optional (explicit presence)
+
+seLinuxChangePolicy defines how the container's SELinux label is applied to
+all volumes used by the Pod. It has no effect on nodes that do not support
+SELinux or to volumes does not support SELinux. Valid values are
+"MountOption" and "Recursive".
+
+"Recursive" means relabeling of all files on all Pod volumes by the
+container runtime. This may be slow for large volumes, but allows mixing
+privileged and unprivileged Pods sharing the same volume on the same node.
+
+"MountOption" mounts all eligible Pod volumes with `-o context` mount
+option. This requires all Pods that share the same volume to use the same
+SELinux label. It is not possible to share the same volume among privileged
+and unprivileged Pods. Eligible volumes are in-tree FibreChannel and iSCSI
+volumes, and all CSI volumes whose CSI driver announces SELinux support by
+setting spec.seLinuxMount: true in their CSIDriver instance. Other volumes
+are always re-labelled recursively.
+
+If not specified, "MountOption" is used.
+
+This field affects only Pods that have SELinux label set, either in
+PodSecurityContext or in SecurityContext of all containers.
+
+All Pods that use the same volume should use the same seLinuxChangePolicy,
+otherwise some pods can get stuck in ContainerCreating state. Note that
+this field cannot be set when spec.os.name is windows.
+
+Requires the SELinuxChangePolicy feature gate on the cluster; a cluster
+without it drops this field from the pod.
+
+- rule: {"string":{"in":["Recursive","MountOption"]}}
 
 ### spec.containerSecurityContext
 
-`WorkloadContainerSecurityContext`
+`KubernetesCoreV1ApiSecurityContext`
 
 Container-level security context for both workloads.
 
-### spec.containerSecurityContext.privileged
-
-`bool`
-
-Runs the container with full host access — equivalent to root on the node.
-Required by some node-level agents (device managers, network plugins). Never
-combine with untrusted images.
-
-### spec.containerSecurityContext.runAsUser
-
-`int64` · optional (explicit presence)
-
-UID the container process runs as. Overrides the image's USER directive.
-
-### spec.containerSecurityContext.runAsGroup
-
-`int64` · optional (explicit presence)
-
-Primary GID the container process runs as.
-
-### spec.containerSecurityContext.runAsNonRoot
-
-`bool` · optional (explicit presence)
-
-Refuses to start the container if its effective user is root. The standard
-baseline hardening — it catches images that silently default to UID 0.
-
-### spec.containerSecurityContext.readOnlyRootFilesystem
-
-`bool` · optional (explicit presence)
-
-Mounts the container's root filesystem read-only. Pair with EmptyDir mounts for
-paths the app must write (e.g. /tmp).
-
-### spec.containerSecurityContext.allowPrivilegeEscalation
-
-`bool` · optional (explicit presence)
-
-Whether the process can gain more privileges than its parent (setuid binaries,
-file capabilities). The restricted Pod Security Standard requires this to be
-false. Always true when `privileged` is set, so leave it unset in that case.
-
 ### spec.containerSecurityContext.capabilities
 
-`WorkloadCapabilities`
+`KubernetesCoreV1ApiCapabilities`
 
-Linux capabilities to add or drop. The restricted profile drops ALL and adds
-back only NET_BIND_SERVICE when needed. Capability names are uppercase without
-the CAP_ prefix (e.g. "NET_ADMIN", "SYS_TIME").
+The capabilities to add/drop when running containers. Defaults to the
+default set of capabilities granted by the container runtime. Note that
+this field cannot be set when spec.os.name is windows.
 
 ### spec.containerSecurityContext.capabilities.add
 
 `[]string`
 
-Capabilities to add (e.g. "NET_BIND_SERVICE").
+Added capabilities.
 
 ### spec.containerSecurityContext.capabilities.drop
 
 `[]string`
 
-Capabilities to drop. Use ["ALL"] as the hardened baseline.
+Removed capabilities.
 
-### spec.containerSecurityContext.seccompProfile
+### spec.containerSecurityContext.privileged
 
-`WorkloadSeccompProfile`
+`bool` · optional (explicit presence)
 
-Seccomp syscall filter for the container. "RuntimeDefault" is the hardened
-baseline; "Localhost" selects a node-local profile file via `localhost_profile`.
+Run container in privileged mode. Processes in privileged containers are
+essentially equivalent to root on the host. Defaults to false. Note that
+this field cannot be set when spec.os.name is windows.
 
-- rule: localhost_profile is required when type is "Localhost" and must be empty otherwise
+### spec.containerSecurityContext.seLinuxOptions
 
-### spec.containerSecurityContext.seccompProfile.type
+`KubernetesCoreV1ApiSELinuxOptions`
 
-`string` · required
+The SELinux context to be applied to the container. If unspecified, the
+container runtime will allocate a random SELinux context for each
+container.  May also be set in PodSecurityContext.  If set in both
+SecurityContext and PodSecurityContext, the value specified in
+SecurityContext takes precedence. Note that this field cannot be set when
+spec.os.name is windows.
 
-Profile type: "RuntimeDefault" (the container runtime's default filter — the
-recommended baseline), "Unconfined" (no filtering), or "Localhost" (a profile
-file installed on the node, named via localhost_profile).
-
-- rule: Seccomp profile type must be one of "RuntimeDefault", "Unconfined", or "Localhost"
-- rule: {"required":true}
-
-### spec.containerSecurityContext.seccompProfile.localhostProfile
+### spec.containerSecurityContext.seLinuxOptions.user
 
 `string`
 
-Path of the profile file relative to the node's seccomp profile root. Required
-when (and only meaningful when) type is "Localhost".
+`user` is a SELinux user label that applies to the container.
+
+### spec.containerSecurityContext.seLinuxOptions.role
+
+`string`
+
+`role` is a SELinux role label that applies to the container.
+
+### spec.containerSecurityContext.seLinuxOptions.type
+
+`string`
+
+`type` is a SELinux type label that applies to the container.
+
+### spec.containerSecurityContext.seLinuxOptions.level
+
+`string`
+
+`level` is SELinux level label that applies to the container.
+
+### spec.containerSecurityContext.windowsOptions
+
+`KubernetesCoreV1ApiWindowsSecurityContextOptions`
+
+The Windows specific settings applied to all containers. If unspecified,
+the options from the PodSecurityContext will be used. If set in both
+SecurityContext and PodSecurityContext, the value specified in
+SecurityContext takes precedence. Note that this field cannot be set when
+spec.os.name is linux.
+
+### spec.containerSecurityContext.windowsOptions.gmsaCredentialSpecName
+
+`string` · optional (explicit presence)
+
+`gmsaCredentialSpecName` is the name of the GMSA credential spec to use.
+
+### spec.containerSecurityContext.windowsOptions.gmsaCredentialSpec
+
+`string` · optional (explicit presence)
+
+`gmsaCredentialSpec` is where the GMSA admission webhook
+(https://github.com/kubernetes-sigs/windows-gmsa) inlines the contents of
+the GMSA credential spec named by the GMSACredentialSpecName field.
+
+### spec.containerSecurityContext.windowsOptions.runAsUserName
+
+`string` · optional (explicit presence)
+
+The UserName in Windows to run the entrypoint of the container process.
+Defaults to the user specified in image metadata if unspecified. May also
+be set in PodSecurityContext. If set in both SecurityContext and
+PodSecurityContext, the value specified in SecurityContext takes
+precedence.
+
+### spec.containerSecurityContext.windowsOptions.hostProcess
+
+`bool` · optional (explicit presence)
+
+`hostProcess` determines if a container should be run as a 'Host Process'
+container. All of a Pod's containers must have the same effective
+HostProcess value (it is not allowed to have a mix of HostProcess
+containers and non-HostProcess containers). In addition, if HostProcess is
+true then HostNetwork must also be set to true.
+
+### spec.containerSecurityContext.runAsUser
+
+`int64` · optional (explicit presence)
+
+The UID to run the entrypoint of the container process. Defaults to user
+specified in image metadata if unspecified. May also be set in
+PodSecurityContext.  If set in both SecurityContext and PodSecurityContext,
+the value specified in SecurityContext takes precedence. Note that this
+field cannot be set when spec.os.name is windows.
+
+### spec.containerSecurityContext.runAsGroup
+
+`int64` · optional (explicit presence)
+
+The GID to run the entrypoint of the container process. Uses runtime
+default if unset. May also be set in PodSecurityContext.  If set in both
+SecurityContext and PodSecurityContext, the value specified in
+SecurityContext takes precedence. Note that this field cannot be set when
+spec.os.name is windows.
+
+### spec.containerSecurityContext.runAsNonRoot
+
+`bool` · optional (explicit presence)
+
+Indicates that the container must run as a non-root user. If true, the
+Kubelet will validate the image at runtime to ensure that it does not run
+as UID 0 (root) and fail to start the container if it does. If unset or
+false, no such validation will be performed. May also be set in
+PodSecurityContext.  If set in both SecurityContext and PodSecurityContext,
+the value specified in SecurityContext takes precedence.
+
+### spec.containerSecurityContext.readOnlyRootFilesystem
+
+`bool` · optional (explicit presence)
+
+Whether this container has a read-only root filesystem. Default is false.
+Note that this field cannot be set when spec.os.name is windows.
+
+### spec.containerSecurityContext.allowPrivilegeEscalation
+
+`bool` · optional (explicit presence)
+
+`allowPrivilegeEscalation` controls whether a process can gain more
+privileges than its parent process. This bool directly controls if the
+no_new_privs flag will be set on the container process.
+AllowPrivilegeEscalation is true always when the container is: 1) run as
+Privileged 2) has CAP_SYS_ADMIN Note that this field cannot be set when
+spec.os.name is windows.
+
+### spec.containerSecurityContext.procMount
+
+`string` · optional (explicit presence)
+
+procMount denotes the type of proc mount to use for the containers. The
+default value is Default which uses the container runtime defaults for
+readonly paths and masked paths. Note that this field cannot be set when
+spec.os.name is windows.
+
+- rule: {"string":{"in":["Default","Unmasked"]}}
+
+### spec.containerSecurityContext.seccompProfile
+
+`KubernetesCoreV1ApiSeccompProfile`
+
+The seccomp options to use by this container. If seccomp options are
+provided at both the pod & container level, the container options override
+the pod options. Note that this field cannot be set when spec.os.name is
+windows.
+
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
+
+### spec.containerSecurityContext.seccompProfile.type
+
+`string`
+
+type indicates which kind of seccomp profile will be applied. Valid options
+are:
+
+Localhost - a profile defined in a file on the node should be used.
+RuntimeDefault - the container runtime default profile should be used.
+Unconfined - no profile should be applied.
+
+- rule: {"string":{"in":["Unconfined","RuntimeDefault","Localhost"]}}
+
+### spec.containerSecurityContext.seccompProfile.localhostProfile
+
+`string` · optional (explicit presence)
+
+localhostProfile indicates a profile defined in a file on the node should
+be used. The profile must be preconfigured on the node to work. Must be a
+descending path, relative to the kubelet's configured seccomp profile
+location. Must be set if type is "Localhost". Must NOT be set for any other
+type.
+
+### spec.containerSecurityContext.appArmorProfile
+
+`KubernetesCoreV1ApiAppArmorProfile`
+
+appArmorProfile is the AppArmor options to use by this container. If set,
+this profile overrides the pod's appArmorProfile. Note that this field
+cannot be set when spec.os.name is windows.
+
+### spec.containerSecurityContext.appArmorProfile.type
+
+`string`
+
+type indicates which kind of AppArmor profile will be applied. Valid
+options are: Localhost - a profile pre-loaded on the node. RuntimeDefault -
+the container runtime's default profile. Unconfined - no AppArmor
+enforcement.
+
+- rule: {"string":{"in":["Unconfined","RuntimeDefault","Localhost"]}}
+
+### spec.containerSecurityContext.appArmorProfile.localhostProfile
+
+`string` · optional (explicit presence)
+
+localhostProfile indicates a profile loaded on the node that should be
+used. The profile must be preconfigured on the node to work. Must match the
+loaded name of the profile. Must be set if and only if type is "Localhost".
 
 ### spec.dnsConfig
 
-`WorkloadPodDnsConfig`
+`KubernetesCoreV1ApiPodDNSConfig`
 
 DNS settings for both workloads' pods.
 
@@ -7770,31 +9903,38 @@ DNS settings for both workloads' pods.
 
 `[]string`
 
-Nameserver IPs (max 3 total after merging with the policy's servers).
-
-- rule: {"repeated":{"maxItems":"3"}}
+A list of DNS name server IP addresses. This will be appended to the base
+nameservers generated from DNSPolicy. Duplicated nameservers will be
+removed.
 
 ### spec.dnsConfig.searches
 
 `[]string`
 
-Search domains for hostname lookup.
+A list of DNS search domains for host-name lookup. This will be appended to
+the base search paths generated from DNSPolicy. Duplicated search paths
+will be removed.
 
 ### spec.dnsConfig.options
 
-`[]WorkloadPodDnsConfigOption`
+`[]KubernetesCoreV1ApiPodDNSConfigOption`
 
-resolv.conf options, e.g. name "ndots" value "2". Value may be empty for flags.
+A list of DNS resolver options. This will be merged with the base options
+generated from DNSPolicy. Duplicated entries will be removed. Resolution
+options given in Options will override those that appear in the base
+DNSPolicy.
 
 ### spec.dnsConfig.options[].name
 
-`string` · required
+`string`
 
-- rule: {"required":true}
+`name` is this DNS resolver option's name. Required.
 
 ### spec.dnsConfig.options[].value
 
-`string`
+`string` · optional (explicit presence)
+
+`value` is this DNS resolver option's value.
 
 ### spec.extraVolumes
 
@@ -7837,6 +9977,60 @@ Default is false.
 Path within the volume from which the container's volume should be mounted.
 Defaults to "" (volume's root).
 Useful for mounting a subdirectory of a volume.
+
+### spec.extraVolumes[].subPathExpr
+
+`string`
+
+Expanded path within the volume from which the container's volume should be
+mounted. Behaves similarly to SubPath but environment variable references
+$(VAR_NAME) are expanded using the container's environment. Defaults to ""
+(volume's root). SubPathExpr and SubPath are mutually exclusive.
+
+### spec.extraVolumes[].mountPropagation
+
+`string` · optional (explicit presence)
+
+mountPropagation determines how mounts are propagated from the host to
+container and the other way around. When not set, MountPropagationNone is
+used. This field is beta in 1.10. When RecursiveReadOnly is set to
+IfPossible or to Enabled, MountPropagation must be None or unspecified
+(which defaults to None).
+
+- rule: {"string":{"in":["None","HostToContainer","Bidirectional"]}}
+
+### spec.extraVolumes[].recursiveReadOnly
+
+`string` · optional (explicit presence)
+
+`recursiveReadOnly` specifies whether read-only mounts should be handled
+recursively.
+
+If ReadOnly is false, this field has no meaning and must be unspecified.
+
+If ReadOnly is true, and this field is set to Disabled, the mount is not
+made recursively read-only.  If this field is set to IfPossible, the mount
+is made recursively read-only, if it is supported by the container runtime.
+If this field is set to Enabled, the mount is made recursively read-only if
+it is supported by the container runtime, otherwise the pod will not be
+started and an error will be generated to indicate the reason.
+
+If this field is set to IfPossible or Enabled, MountPropagation must be set
+to None (or be unspecified, which defaults to None).
+
+If this field is not specified, it is treated as an equivalent of Disabled.
+
+- rule: {"string":{"in":["Disabled","IfPossible","Enabled"]}}
+
+### spec.extraVolumes[].bindMountOptions
+
+`[]string`
+
+bindMountOptions is the list of additional bind mount options to apply when
+mounting this volume into the container. Allowed values are noexec, nodev,
+and nosuid. These are Linux mount options and have no effect on Windows
+nodes. This field is not supported with image volumes. This is an alpha
+field and requires enabling the VolumeBindMountOptions feature gate.
 
 ### spec.extraVolumes[].configMap
 

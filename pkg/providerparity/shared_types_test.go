@@ -419,3 +419,118 @@ func TestSharedTypes_TwoObjectsOfOneKindAndAnInternalHelper(t *testing.T) {
 		t.Errorf("kind: %+v", k)
 	}
 }
+
+// fixtureFanInAPI is an apps/v1 Deployment whose pod has one containers list
+// (each container's resources a ResourceRequirements) and a volumes list
+// (each volume's secret a SecretVolumeSource).
+const fixtureFanInAPI = `{"openapi": "3.0.0", "components": {"schemas": {
+  "io.k8s.api.apps.v1.DeploymentSpec": {"type": "object", "properties": {
+    "template": {"allOf": [{"$ref": "#/components/schemas/io.k8s.api.core.v1.PodTemplateSpec"}]}}},
+  "io.k8s.api.core.v1.PodTemplateSpec": {"type": "object", "properties": {
+    "spec": {"allOf": [{"$ref": "#/components/schemas/io.k8s.api.core.v1.PodSpec"}]}}},
+  "io.k8s.api.core.v1.PodSpec": {"type": "object", "properties": {
+    "hostUsers": {"type": "boolean"},
+    "containers": {"type": "array", "items": {"$ref": "#/components/schemas/io.k8s.api.core.v1.Container"}},
+    "volumes": {"type": "array", "items": {"$ref": "#/components/schemas/io.k8s.api.core.v1.Volume"}}}},
+  "io.k8s.api.core.v1.Container": {"type": "object", "properties": {
+    "name": {"type": "string"},
+    "resources": {"allOf": [{"$ref": "#/components/schemas/io.k8s.api.core.v1.ResourceRequirements"}]}}},
+  "io.k8s.api.core.v1.Volume": {"type": "object", "properties": {
+    "name": {"type": "string"},
+    "secret": {"allOf": [{"$ref": "#/components/schemas/io.k8s.api.core.v1.SecretVolumeSource"}]}}},
+  "io.k8s.api.core.v1.SecretVolumeSource": {"type": "object", "properties": {
+    "secretName": {"type": "string"}, "defaultMode": {"type": "integer"}}}
+}}}
+`
+
+// Two spec subtrees onto one upstream list. The app container and the
+// sidecars both map onto the containers list (fan-in): each container's
+// resources is delegated once, and both fields holding the type are taken.
+// A mount's secret maps into the pod's volumes, which pod.volumes delegates
+// whole (reach-in): the mount reaches a setting of the delegated type, and a
+// reach-in naming a setting the type lacks is a finding.
+func TestSharedTypes_FanInAndReachIntoADelegatedValue(t *testing.T) {
+	md := fixtureSpec(t, map[string][]fixtureField{
+		"Spec": {
+			msgField("app", "app", "Ctr"),
+			{name: "sidecars", jsonName: "sidecars", typ: descriptorpb.FieldDescriptorProto_TYPE_MESSAGE, message: "Ctr", repeated: true},
+			msgField("pod", "pod", "Pod"),
+		},
+		"Ctr": {
+			str("name", "name"),
+			msgField("resources", "resources", "KubernetesCoreV1ApiResourceRequirements"),
+			{name: "mounts", jsonName: "mounts", typ: descriptorpb.FieldDescriptorProto_TYPE_MESSAGE, message: "Mount", repeated: true},
+		},
+		"Mount": {str("secret_name", "secretName")},
+		"Pod":   {{name: "host_users", jsonName: "hostUsers", typ: descriptorpb.FieldDescriptorProto_TYPE_BOOL}, {name: "volumes", jsonName: "volumes", typ: descriptorpb.FieldDescriptorProto_TYPE_MESSAGE, message: "KubernetesCoreV1ApiVolume", repeated: true}},
+		"KubernetesCoreV1ApiResourceRequirements": {
+			{name: "claims", jsonName: "claims", typ: descriptorpb.FieldDescriptorProto_TYPE_MESSAGE, message: "KubernetesCoreV1ApiResourceClaim", repeated: true},
+		},
+		"KubernetesCoreV1ApiResourceClaim":      {str("name", "name")},
+		"KubernetesCoreV1ApiVolume":             {str("name", "name"), msgField("secret", "secret", "KubernetesCoreV1ApiSecretVolumeSource")},
+		"KubernetesCoreV1ApiSecretVolumeSource": {str("secret_name", "secretName"), {name: "default_mode", jsonName: "defaultMode", typ: descriptorpb.FieldDescriptorProto_TYPE_INT32}},
+	}, map[string][2]fixtureField{
+		"KubernetesCoreV1ApiResourceRequirements": {{name: "limits", jsonName: "limits"}, str("value", "value")},
+	})
+	spec := map[string]KubernetesSpecCensus{"KubernetesFanInFixture": CollectKubernetesSpecCensus(md, false)}
+	census := []KindSource{{Kind: "KubernetesFanInFixture", Objects: []ObjectSource{
+		{Label: "this", Resource: "kubectl_manifest", APIVersion: "apps/v1", Kind: "Deployment"},
+	}}}
+	shared := fixtureSharedTypes(t, nil)
+	api, err := ReadOpenAPI([]byte(fixtureFanInAPI))
+	if err != nil {
+		t.Fatal(err)
+	}
+	shared.api.merge(api)
+	shared.k8s.pins["apis__apps__v1"] = KubernetesAPIGroups[1].Pin("v1.0.0")
+
+	judgment := func(extra ...Mapping) map[string]*Manifest {
+		return map[string]*Manifest{"KubernetesFanInFixture": {Resources: map[string]*ResourceManifest{"api:apps/v1/Deployment": {
+			Mappings: append([]Mapping{
+				{Spec: "spec.app", Arg: "template.spec.containers"},
+				{Spec: "spec.sidecars", Arg: "template.spec.containers"},
+				{Spec: "spec.pod", Arg: "template.spec"},
+			}, extra...),
+		}}}}
+	}
+	mounts := []Mapping{
+		{Spec: "spec.app.mounts.secret_name", Arg: "template.spec.volumes.secret.secretName"},
+		{Spec: "spec.sidecars.mounts.secret_name", Arg: "template.spec.volumes.secret.secretName"},
+	}
+
+	acc, err := buildSourcesAccounting("kubernetes", census, spec, judgment(mounts...), &upstreamschemas.Store{}, shared, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(acc.Findings) != 0 {
+		t.Fatalf("both subtrees are accounted:\n%s", strings.Join(findingDetails(acc), "\n"))
+	}
+	k := acc.Kinds[0]
+	// containers.name is one argument both containers reach, beside
+	// hostUsers; resources' two settings and the volume's three are
+	// delegated once each.
+	if k.MappedArgs != 2 || k.DelegatedArgs != 5 || !k.Accounted() ||
+		strings.Join(k.DelegatedTo, ",") != "KubernetesCoreV1ApiResourceRequirements,KubernetesCoreV1ApiVolume" {
+		t.Errorf("kind: %+v", k)
+	}
+
+	// Without the reach-in mappings the mounts reach nothing.
+	acc, err = buildSourcesAccounting("kubernetes", census, spec, judgment(), &upstreamschemas.Store{}, shared, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !containsLine(findingDetails(acc), "spec field spec.app.mounts.secret_name reaches no upstream setting") ||
+		!containsLine(findingDetails(acc), "spec field spec.sidecars.mounts.secret_name reaches no upstream setting") {
+		t.Errorf("the mounts are uncovered without their mappings:\n%s", strings.Join(findingDetails(acc), "\n"))
+	}
+
+	// A reach-in naming a setting the delegated type lacks governs nothing.
+	acc, err = buildSourcesAccounting("kubernetes", census, spec, judgment(append(mounts,
+		Mapping{Spec: "spec.app.mounts.secret_name", Arg: "template.spec.volumes.secret.nothing"})...), &upstreamschemas.Store{}, shared, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !containsLine(findingDetails(acc), "mapping template.spec.volumes.secret.nothing -> spec.app.mounts.secretName reaches into template.spec.volumes, which is delegated to KubernetesCoreV1ApiVolume, and derives no spec field") {
+		t.Errorf("a reach-in that holds nothing is a finding:\n%s", strings.Join(findingDetails(acc), "\n"))
+	}
+}

@@ -2178,157 +2178,16 @@ variable "spec" {
         node_selector = optional(map(string), {})
 
         # Tolerations for tainted nodes.
-        tolerations = optional(list(object({
-          # Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-          key = optional(string, "")
+        tolerations = optional(any, [])
 
-          # How key/value match: "Equal" (default — value must match too) or "Exists"
-          # (key presence alone matches).
-          operator = optional(string, "")
-
-          # Taint value to match when operator is "Equal".
-          value = optional(string, "")
-
-          # Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-          # "NoExecute". Empty tolerates all effects for the key.
-          effect = optional(string, "")
-
-          # For "NoExecute" taints only: how many seconds already-running pods stay bound
-          # after the taint appears. Unset means tolerate forever.
-          toleration_seconds = optional(number)
-        })), [])
-
-        # Node affinity: hard requirements and weighted preferences.
-        node_affinity = optional(object({
-          # Hard requirement. The outer list ORs its terms; expressions within one term AND.
-          required = optional(list(object({
-            match_expressions = list(object({
-              # Node label key, e.g. "topology.kubernetes.io/zone".
-              key = string
-
-              # Operator: "In"/"NotIn" (value set), "Exists"/"DoesNotExist" (key presence), or
-              # "Gt"/"Lt" (single integer value, as strings — the Kubernetes API convention).
-              operator = string
-
-              # Values for the operator: required non-empty for In/NotIn, exactly one integer
-              # string for Gt/Lt, and must be empty for Exists/DoesNotExist.
-              values = optional(list(string), [])
-            }))
-          })), [])
-
-          # Weighted soft preferences.
-          preferred = optional(list(object({
-            # Preference weight, 1–100. Higher weights dominate placement scoring.
-            weight = optional(number, 0)
-
-            term = object({
-              match_expressions = list(object({
-                # Node label key, e.g. "topology.kubernetes.io/zone".
-                key = string
-
-                # Operator: "In"/"NotIn" (value set), "Exists"/"DoesNotExist" (key presence), or
-                # "Gt"/"Lt" (single integer value, as strings — the Kubernetes API convention).
-                operator = string
-
-                # Values for the operator: required non-empty for In/NotIn, exactly one integer
-                # string for Gt/Lt, and must be empty for Exists/DoesNotExist.
-                values = optional(list(string), [])
-              }))
-            })
-          })), [])
-        }))
-
-        # Pod affinity toward pods already running elsewhere.
-        pod_affinity = optional(object({
-          # Hard rules — unschedulable until satisfied. Use sparingly; they can deadlock rollouts.
-          required = optional(list(object({
-            # Labels of the pods to match against — for self-anti-affinity, the workload's own
-            # selector labels (exported as the `selector_labels` output).
-            match_labels = optional(map(string), {})
-
-            # Node label defining the domain: "kubernetes.io/hostname" separates by node,
-            # "topology.kubernetes.io/zone" by zone.
-            topology_key = string
-
-            # Namespaces whose pods are considered. Empty means the workload's own namespace.
-            namespaces = optional(list(string), [])
-          })), [])
-
-          # Weighted soft rules — the scheduler's tiebreakers.
-          preferred = optional(list(object({
-            # Preference weight, 1–100.
-            weight = optional(number, 0)
-
-            term = object({
-              # Labels of the pods to match against — for self-anti-affinity, the workload's own
-              # selector labels (exported as the `selector_labels` output).
-              match_labels = optional(map(string), {})
-
-              # Node label defining the domain: "kubernetes.io/hostname" separates by node,
-              # "topology.kubernetes.io/zone" by zone.
-              topology_key = string
-
-              # Namespaces whose pods are considered. Empty means the workload's own namespace.
-              namespaces = optional(list(string), [])
-            })
-          })), [])
-        }))
-
-        # Pod anti-affinity - spread replicas across nodes or zones.
-        pod_anti_affinity = optional(object({
-          # Hard rules — unschedulable until satisfied. Use sparingly; they can deadlock rollouts.
-          required = optional(list(object({
-            # Labels of the pods to match against — for self-anti-affinity, the workload's own
-            # selector labels (exported as the `selector_labels` output).
-            match_labels = optional(map(string), {})
-
-            # Node label defining the domain: "kubernetes.io/hostname" separates by node,
-            # "topology.kubernetes.io/zone" by zone.
-            topology_key = string
-
-            # Namespaces whose pods are considered. Empty means the workload's own namespace.
-            namespaces = optional(list(string), [])
-          })), [])
-
-          # Weighted soft rules — the scheduler's tiebreakers.
-          preferred = optional(list(object({
-            # Preference weight, 1–100.
-            weight = optional(number, 0)
-
-            term = object({
-              # Labels of the pods to match against — for self-anti-affinity, the workload's own
-              # selector labels (exported as the `selector_labels` output).
-              match_labels = optional(map(string), {})
-
-              # Node label defining the domain: "kubernetes.io/hostname" separates by node,
-              # "topology.kubernetes.io/zone" by zone.
-              topology_key = string
-
-              # Namespaces whose pods are considered. Empty means the workload's own namespace.
-              namespaces = optional(list(string), [])
-            })
-          })), [])
-        }))
+        # Affinity, as Kubernetes writes it: node affinity (hard requirements and
+        # weighted preferences), pod affinity toward pods already running
+        # elsewhere, and pod anti-affinity to spread replicas across nodes or
+        # zones.
+        affinity = optional(any)
 
         # Topology spread constraints.
-        topology_spread_constraints = optional(list(object({
-          # Maximum allowed difference in matching-pod counts between any two domains.
-          # 1 is the strictest even spread.
-          max_skew = optional(number, 0)
-
-          # Node label defining the domains to spread across (e.g.
-          # "topology.kubernetes.io/zone").
-          topology_key = string
-
-          # What happens when the constraint cannot be met: "DoNotSchedule" (hard — pod
-          # stays Pending) or "ScheduleAnyway" (soft — scheduler minimizes skew).
-          when_unsatisfiable = string
-
-          # Labels selecting the pods counted per domain. Omit to have the module default to
-          # the workload's own selector labels — self-spreading, the overwhelmingly common
-          # intent.
-          match_labels = optional(map(string), {})
-        })), [])
+        topology_spread_constraints = optional(any, [])
 
         # PriorityClass for the pods.
         priority_class_name = optional(string, "")
@@ -2364,13 +2223,7 @@ variable "spec" {
         revision_history_limit = optional(number)
 
         # Extra /etc/hosts entries.
-        host_aliases = optional(list(object({
-          # The IP the hostnames resolve to.
-          ip = string
-
-          # Hostnames mapped to the IP.
-          hostnames = list(string)
-        })), [])
+        host_aliases = optional(any, [])
       }))
 
       # Extra plain environment variables for the web server only.
@@ -2551,157 +2404,16 @@ variable "spec" {
         node_selector = optional(map(string), {})
 
         # Tolerations for tainted nodes.
-        tolerations = optional(list(object({
-          # Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-          key = optional(string, "")
+        tolerations = optional(any, [])
 
-          # How key/value match: "Equal" (default — value must match too) or "Exists"
-          # (key presence alone matches).
-          operator = optional(string, "")
-
-          # Taint value to match when operator is "Equal".
-          value = optional(string, "")
-
-          # Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-          # "NoExecute". Empty tolerates all effects for the key.
-          effect = optional(string, "")
-
-          # For "NoExecute" taints only: how many seconds already-running pods stay bound
-          # after the taint appears. Unset means tolerate forever.
-          toleration_seconds = optional(number)
-        })), [])
-
-        # Node affinity: hard requirements and weighted preferences.
-        node_affinity = optional(object({
-          # Hard requirement. The outer list ORs its terms; expressions within one term AND.
-          required = optional(list(object({
-            match_expressions = list(object({
-              # Node label key, e.g. "topology.kubernetes.io/zone".
-              key = string
-
-              # Operator: "In"/"NotIn" (value set), "Exists"/"DoesNotExist" (key presence), or
-              # "Gt"/"Lt" (single integer value, as strings — the Kubernetes API convention).
-              operator = string
-
-              # Values for the operator: required non-empty for In/NotIn, exactly one integer
-              # string for Gt/Lt, and must be empty for Exists/DoesNotExist.
-              values = optional(list(string), [])
-            }))
-          })), [])
-
-          # Weighted soft preferences.
-          preferred = optional(list(object({
-            # Preference weight, 1–100. Higher weights dominate placement scoring.
-            weight = optional(number, 0)
-
-            term = object({
-              match_expressions = list(object({
-                # Node label key, e.g. "topology.kubernetes.io/zone".
-                key = string
-
-                # Operator: "In"/"NotIn" (value set), "Exists"/"DoesNotExist" (key presence), or
-                # "Gt"/"Lt" (single integer value, as strings — the Kubernetes API convention).
-                operator = string
-
-                # Values for the operator: required non-empty for In/NotIn, exactly one integer
-                # string for Gt/Lt, and must be empty for Exists/DoesNotExist.
-                values = optional(list(string), [])
-              }))
-            })
-          })), [])
-        }))
-
-        # Pod affinity toward pods already running elsewhere.
-        pod_affinity = optional(object({
-          # Hard rules — unschedulable until satisfied. Use sparingly; they can deadlock rollouts.
-          required = optional(list(object({
-            # Labels of the pods to match against — for self-anti-affinity, the workload's own
-            # selector labels (exported as the `selector_labels` output).
-            match_labels = optional(map(string), {})
-
-            # Node label defining the domain: "kubernetes.io/hostname" separates by node,
-            # "topology.kubernetes.io/zone" by zone.
-            topology_key = string
-
-            # Namespaces whose pods are considered. Empty means the workload's own namespace.
-            namespaces = optional(list(string), [])
-          })), [])
-
-          # Weighted soft rules — the scheduler's tiebreakers.
-          preferred = optional(list(object({
-            # Preference weight, 1–100.
-            weight = optional(number, 0)
-
-            term = object({
-              # Labels of the pods to match against — for self-anti-affinity, the workload's own
-              # selector labels (exported as the `selector_labels` output).
-              match_labels = optional(map(string), {})
-
-              # Node label defining the domain: "kubernetes.io/hostname" separates by node,
-              # "topology.kubernetes.io/zone" by zone.
-              topology_key = string
-
-              # Namespaces whose pods are considered. Empty means the workload's own namespace.
-              namespaces = optional(list(string), [])
-            })
-          })), [])
-        }))
-
-        # Pod anti-affinity - spread replicas across nodes or zones.
-        pod_anti_affinity = optional(object({
-          # Hard rules — unschedulable until satisfied. Use sparingly; they can deadlock rollouts.
-          required = optional(list(object({
-            # Labels of the pods to match against — for self-anti-affinity, the workload's own
-            # selector labels (exported as the `selector_labels` output).
-            match_labels = optional(map(string), {})
-
-            # Node label defining the domain: "kubernetes.io/hostname" separates by node,
-            # "topology.kubernetes.io/zone" by zone.
-            topology_key = string
-
-            # Namespaces whose pods are considered. Empty means the workload's own namespace.
-            namespaces = optional(list(string), [])
-          })), [])
-
-          # Weighted soft rules — the scheduler's tiebreakers.
-          preferred = optional(list(object({
-            # Preference weight, 1–100.
-            weight = optional(number, 0)
-
-            term = object({
-              # Labels of the pods to match against — for self-anti-affinity, the workload's own
-              # selector labels (exported as the `selector_labels` output).
-              match_labels = optional(map(string), {})
-
-              # Node label defining the domain: "kubernetes.io/hostname" separates by node,
-              # "topology.kubernetes.io/zone" by zone.
-              topology_key = string
-
-              # Namespaces whose pods are considered. Empty means the workload's own namespace.
-              namespaces = optional(list(string), [])
-            })
-          })), [])
-        }))
+        # Affinity, as Kubernetes writes it: node affinity (hard requirements and
+        # weighted preferences), pod affinity toward pods already running
+        # elsewhere, and pod anti-affinity to spread replicas across nodes or
+        # zones.
+        affinity = optional(any)
 
         # Topology spread constraints.
-        topology_spread_constraints = optional(list(object({
-          # Maximum allowed difference in matching-pod counts between any two domains.
-          # 1 is the strictest even spread.
-          max_skew = optional(number, 0)
-
-          # Node label defining the domains to spread across (e.g.
-          # "topology.kubernetes.io/zone").
-          topology_key = string
-
-          # What happens when the constraint cannot be met: "DoNotSchedule" (hard — pod
-          # stays Pending) or "ScheduleAnyway" (soft — scheduler minimizes skew).
-          when_unsatisfiable = string
-
-          # Labels selecting the pods counted per domain. Omit to have the module default to
-          # the workload's own selector labels — self-spreading, the overwhelmingly common
-          # intent.
-          match_labels = optional(map(string), {})
-        })), [])
+        topology_spread_constraints = optional(any, [])
 
         # PriorityClass for the pods.
         priority_class_name = optional(string, "")
@@ -2737,13 +2449,7 @@ variable "spec" {
         revision_history_limit = optional(number)
 
         # Extra /etc/hosts entries.
-        host_aliases = optional(list(object({
-          # The IP the hostnames resolve to.
-          ip = string
-
-          # Hostnames mapped to the IP.
-          hostnames = list(string)
-        })), [])
+        host_aliases = optional(any, [])
       }))
 
       # Extra plain environment variables for the worker only (queue consumer
@@ -2806,7 +2512,9 @@ variable "spec" {
 
           # Entra tenant ID (GUID). Optional: only needed for cross-tenant scenarios; when
           # omitted the azure-workload-identity webhook uses its default tenant. Applied as
-          # the `azure.workload.identity/tenant-id` annotation when set.
+          # the `azure.workload.identity/tenant-id` annotation when set. A secret store that
+          # signs in as this ServiceAccount then leaves its own tenant empty: external-secrets
+          # refuses a tenant named on both the store and the ServiceAccount.
           tenant_id = optional(string)
         }))
       }))
@@ -2817,277 +2525,17 @@ variable "spec" {
     }))
 
     # Pod-level security context for both workloads.
-    pod_security_context = optional(object({
-      # UID all container processes run as unless overridden per container.
-      run_as_user = optional(number)
-
-      # Primary GID all container processes run as unless overridden per container.
-      run_as_group = optional(number)
-
-      # Refuse to start any container whose effective user is root.
-      run_as_non_root = optional(bool)
-
-      # GID that owns mounted volumes and is added to every container's supplemental
-      # groups — the standard fix for "permission denied" on persistent volumes written
-      # by non-root apps.
-      fs_group = optional(number)
-
-      # When volume ownership is re-chowned to fs_group: "Always" (default) or
-      # "OnRootMismatch" (skip the recursive chown when the root already matches —
-      # dramatically faster pod starts on large volumes).
-      fs_group_change_policy = optional(string, "")
-
-      # Additional group IDs applied to all container processes.
-      supplemental_groups = optional(list(number), [])
-
-      # Kernel parameters set for the pod. Only safe sysctls (or those the cluster
-      # administrator has allow-listed on the kubelet) are admitted.
-      sysctls = optional(list(object({
-        # Sysctl name, e.g. "net.core.somaxconn".
-        name = string
-
-        # Sysctl value, e.g. "1024".
-        value = string
-      })), [])
-
-      # Pod-wide seccomp profile; containers may override with their own.
-      seccomp_profile = optional(object({
-        # Profile type: "RuntimeDefault" (the container runtime's default filter — the
-        # recommended baseline), "Unconfined" (no filtering), or "Localhost" (a profile
-        # file installed on the node, named via localhost_profile).
-        type = string
-
-        # Path of the profile file relative to the node's seccomp profile root. Required
-        # when (and only meaningful when) type is "Localhost".
-        localhost_profile = optional(string, "")
-      }))
-    }))
+    pod_security_context = optional(any)
 
     # Container-level security context for both workloads.
-    container_security_context = optional(object({
-      # Runs the container with full host access — equivalent to root on the node.
-      # Required by some node-level agents (device managers, network plugins). Never
-      # combine with untrusted images.
-      privileged = optional(bool, false)
-
-      # UID the container process runs as. Overrides the image's USER directive.
-      run_as_user = optional(number)
-
-      # Primary GID the container process runs as.
-      run_as_group = optional(number)
-
-      # Refuses to start the container if its effective user is root. The standard
-      # baseline hardening — it catches images that silently default to UID 0.
-      run_as_non_root = optional(bool)
-
-      # Mounts the container's root filesystem read-only. Pair with EmptyDir mounts for
-      # paths the app must write (e.g. /tmp).
-      read_only_root_filesystem = optional(bool)
-
-      # Whether the process can gain more privileges than its parent (setuid binaries,
-      # file capabilities). The restricted Pod Security Standard requires this to be
-      # false. Always true when `privileged` is set, so leave it unset in that case.
-      allow_privilege_escalation = optional(bool)
-
-      # Linux capabilities to add or drop. The restricted profile drops ALL and adds
-      # back only NET_BIND_SERVICE when needed. Capability names are uppercase without
-      # the CAP_ prefix (e.g. "NET_ADMIN", "SYS_TIME").
-      capabilities = optional(object({
-        # Capabilities to add (e.g. "NET_BIND_SERVICE").
-        add = optional(list(string), [])
-
-        # Capabilities to drop. Use ["ALL"] as the hardened baseline.
-        drop = optional(list(string), [])
-      }))
-
-      # Seccomp syscall filter for the container. "RuntimeDefault" is the hardened
-      # baseline; "Localhost" selects a node-local profile file via `localhost_profile`.
-      seccomp_profile = optional(object({
-        # Profile type: "RuntimeDefault" (the container runtime's default filter — the
-        # recommended baseline), "Unconfined" (no filtering), or "Localhost" (a profile
-        # file installed on the node, named via localhost_profile).
-        type = string
-
-        # Path of the profile file relative to the node's seccomp profile root. Required
-        # when (and only meaningful when) type is "Localhost".
-        localhost_profile = optional(string, "")
-      }))
-    }))
+    container_security_context = optional(any)
 
     # DNS settings for both workloads' pods.
-    dns_config = optional(object({
-      # Nameserver IPs (max 3 total after merging with the policy's servers).
-      nameservers = optional(list(string), [])
-
-      # Search domains for hostname lookup.
-      searches = optional(list(string), [])
-
-      # resolv.conf options, e.g. name "ndots" value "2". Value may be empty for flags.
-      options = optional(list(object({
-        name  = string
-        value = optional(string, "")
-      })), [])
-    }))
+    dns_config = optional(any)
 
     # Extra volumes mounted into both workloads - a file a variable in
     # `extra_env` points at, for example.
-    extra_volumes = optional(list(object({
-      # Name of the volume mount. Must be unique within the container.
-      # Used to correlate with the volume definition.
-      name = string
-
-      # Path within the container at which the volume should be mounted.
-      # Must be an absolute path.
-      mount_path = string
-
-      # Whether the volume should be mounted read-only.
-      # Default is false.
-      read_only = optional(bool, false)
-
-      # Path within the volume from which the container's volume should be mounted.
-      # Defaults to "" (volume's root).
-      # Useful for mounting a subdirectory of a volume.
-      sub_path = optional(string, "")
-
-      # ConfigMap volume source.
-      # Use this to mount a ConfigMap as a file or directory.
-      config_map = optional(object({
-        # Name of the ConfigMap to mount.
-        # Can reference a ConfigMap defined in spec.config_maps or an existing one in the namespace.
-        name = string
-
-        # Specific key from the ConfigMap to mount as a single file.
-        # If not specified, all keys are mounted as files in the directory.
-        key = optional(string, "")
-
-        # If key is specified, this is the filename to use for the mounted file.
-        # Defaults to the key name if not specified.
-        # Example: key="config" path="app.yaml" mounts the "config" key as "app.yaml"
-        path = optional(string, "")
-
-        # Mode bits to use on created files. Must be a value between 0 and 0777.
-        # Defaults to 0644.
-        # Use 0755 (493 in decimal) for executable scripts.
-        default_mode = optional(number, 0)
-      }))
-
-      # Secret volume source.
-      # Use this to mount a Secret as a file or directory.
-      secret = optional(object({
-        # Name of the Secret to mount.
-        name = string
-
-        # Specific key from the Secret to mount as a single file.
-        # If not specified, all keys are mounted as files in the directory.
-        key = optional(string, "")
-
-        # If key is specified, this is the filename to use for the mounted file.
-        # Defaults to the key name if not specified.
-        path = optional(string, "")
-
-        # Mode bits to use on created files. Must be a value between 0 and 0777.
-        # Defaults to 0644.
-        default_mode = optional(number, 0)
-      }))
-
-      # HostPath volume source.
-      # Use this to mount a file or directory from the host node's filesystem.
-      # Common for DaemonSets that need access to node-level resources.
-      host_path = optional(object({
-        # Path on the host to mount.
-        path = string
-
-        # Type of the host path.
-        # Valid values:
-        #   "" - Empty string (default) means no check is performed before mounting
-        #   "DirectoryOrCreate" - Create directory if it doesn't exist
-        #   "Directory" - Directory must exist
-        #   "FileOrCreate" - Create file if it doesn't exist
-        #   "File" - File must exist
-        #   "Socket" - UNIX socket must exist
-        #   "CharDevice" - Character device must exist
-        #   "BlockDevice" - Block device must exist
-        type = optional(string, "")
-      }))
-
-      # EmptyDir volume source.
-      # Use this for temporary storage that is erased when the pod is removed.
-      # Useful for scratch space, caching, or sharing data between containers.
-      empty_dir = optional(object({
-        # Medium for the empty directory.
-        # "" (default) uses the node's default medium (typically disk).
-        # "Memory" uses a tmpfs (RAM-backed filesystem).
-        #
-        # Memory-backed volumes are faster but:
-        # - Count against container memory limits
-        # - Are lost on node restart
-        # - Should have sizeLimit set to prevent OOM
-        medium = optional(string, "")
-
-        # Size limit for the empty directory.
-        # Format: Kubernetes quantity (e.g., "1Gi", "500Mi").
-        # Only strictly enforced when medium is "Memory".
-        # For disk-backed volumes, this is a best-effort limit.
-        size_limit = optional(string, "")
-      }))
-
-      # PersistentVolumeClaim volume source.
-      # Use this to mount an existing PVC.
-      # For StatefulSets, this can reference a volumeClaimTemplate.
-      pvc = optional(object({
-        # Name of the PersistentVolumeClaim to mount.
-        # For StatefulSets, this can be the name of a volumeClaimTemplate.
-        claim_name = string
-
-        # Whether the PVC should be mounted read-only.
-        # Default is false.
-        read_only = optional(bool, false)
-      }))
-
-      # Projected ServiceAccount token volume source.
-      # Use this to mount a short-lived, audience-bound identity token that the
-      # kubelet issues for the pod's ServiceAccount and rotates automatically.
-      service_account_token = optional(object({
-        # Intended audience of the token. The receiving service must identify
-        # itself with this audience when verifying the token; a token minted for a
-        # different audience is rejected. Required: an audience-less token would be
-        # replayable against any service in the cluster.
-        audience = string
-
-        # Requested lifetime of the token in seconds. The kubelet starts rotating
-        # the token when it passes 80% of its lifetime or 24 hours, whichever is
-        # shorter. Defaults to 3600 (1 hour). The Kubernetes API enforces a
-        # minimum of 600 (10 minutes).
-        expiration_seconds = optional(number, 0)
-
-        # Filename for the token relative to the mount path.
-        # Defaults to "token".
-        path = optional(string, "")
-      }))
-      cluster_trust_bundle = optional(object({
-        name        = optional(string, "")
-        signer_name = optional(string, "")
-        label_selector = optional(object({
-          matchLabels = optional(map(string), {})
-          matchExpressions = optional(list(object({
-            key      = string
-            operator = string
-            values   = optional(list(string), [])
-          })), [])
-        }))
-        optional = optional(bool, false)
-        path     = optional(string, "")
-      }))
-      pod_certificate = optional(object({
-        signer_name            = string
-        key_type               = string
-        max_expiration_seconds = optional(number)
-        credential_bundle_path = optional(string, "")
-        key_path               = optional(string, "")
-        certificate_chain_path = optional(string, "")
-        user_annotations       = optional(map(string), {})
-      }))
-    })), [])
+    extra_volumes = optional(any, [])
 
     # Extra plain environment variables for both workloads: any Langfuse
     # variable this spec does not type, set verbatim (e.g.

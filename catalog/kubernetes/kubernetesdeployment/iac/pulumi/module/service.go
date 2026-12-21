@@ -2,7 +2,6 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	appsv1 "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/apps/v1"
 	kubernetescorev1 "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/core/v1"
 	kubernetesmetav1 "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/meta/v1"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
@@ -12,7 +11,7 @@ import (
 // port per app-container port. No Service is created when the app container
 // exposes no ports (workers, consumers).
 func service(ctx *pulumi.Context, locals *Locals,
-	kubernetesProvider pulumi.ProviderResource, createdDeployment *appsv1.Deployment, namespaceDeps []pulumi.ResourceOption) error {
+	kubernetesProvider pulumi.ProviderResource, createdDeployment pulumi.Resource, namespaceDeps []pulumi.ResourceOption) error {
 
 	appPorts := locals.KubernetesDeployment.Spec.Container.App.Ports
 	if len(appPorts) == 0 {
@@ -33,8 +32,8 @@ func service(ctx *pulumi.Context, locals *Locals,
 			Port:       pulumi.Int(servicePort),
 			TargetPort: pulumi.Int(p.ContainerPort),
 		}
-		if p.NetworkProtocol != "" {
-			portArgs.Protocol = pulumi.String(p.NetworkProtocol)
+		if p.GetProtocol() != "" {
+			portArgs.Protocol = pulumi.String(p.GetProtocol())
 		}
 		if p.AppProtocol != "" {
 			portArgs.AppProtocol = pulumi.String(p.AppProtocol)

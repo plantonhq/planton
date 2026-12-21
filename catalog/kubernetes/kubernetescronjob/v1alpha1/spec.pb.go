@@ -207,9 +207,11 @@ func (x *KubernetesCronJobSpec) GetJobTemplate() *KubernetesCronJobJobTemplate {
 }
 
 // *
-// **KubernetesCronJobJobTemplate** is the Job stamped out at each scheduled run.
-// It mirrors KubernetesJobSpec's batch controls, minus `suspend` — suspension
-// lives at the CronJob level, where it pauses the schedule itself.
+// **KubernetesCronJobJobTemplate** is the Job stamped out at each scheduled run:
+// KubernetesJobSpec's batch controls at Kubernetes' own JobSpec keys, plus the
+// labels and annotations each run's Job carries. Its `suspend` creates each
+// run's Job suspended (for a queue controller such as Kueue to admit);
+// the CronJob's own `suspend` pauses the schedule itself.
 type KubernetesCronJobJobTemplate struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
@@ -295,6 +297,42 @@ type KubernetesCronJobJobTemplate struct {
 	// index. Omit for the default behavior (success requires `completions`
 	// successful pods).
 	SuccessPolicy *KubernetesCronJobSuccessPolicy `protobuf:"bytes,13,opt,name=success_policy,json=successPolicy,proto3" json:"success_policy,omitempty"`
+	// *
+	// The controller that manages this Job. Kubernetes' Job controller
+	// reconciles a Job with no value or the reserved
+	// "kubernetes.io/job-controller", and skips any other value, so a
+	// multi-cluster dispatcher (Kueue's MultiKueue, for example) can own the
+	// Job. A domain-prefixed path ("acme.io/foo"), at most 63 characters.
+	// Immutable.
+	ManagedBy *string `protobuf:"bytes,14,opt,name=managed_by,json=managedBy,proto3,oneof" json:"managed_by,omitempty"`
+	// *
+	// When to create replacement pods: "TerminatingOrFailed" recreates a pod as
+	// soon as it is terminating or failed; "Failed" waits until it has fully
+	// terminated. With `pod_failure_policy` set, only "Failed" is allowed.
+	// Kubernetes' default depends on that: "Failed" with a pod failure policy,
+	// "TerminatingOrFailed" without one.
+	PodReplacementPolicy *string `protobuf:"bytes,15,opt,name=pod_replacement_policy,json=podReplacementPolicy,proto3,oneof" json:"pod_replacement_policy,omitempty"`
+	// *
+	// Workload-aware scheduling for the Job's pods (alpha; the WorkloadWithJob
+	// feature gate). Omit for standard pod-by-pod scheduling.
+	Scheduling *KubernetesCronJobSchedulingConfiguration `protobuf:"bytes,16,opt,name=scheduling,proto3" json:"scheduling,omitempty"`
+	// *
+	// When true, each run's Job is created suspended: the Job controller creates
+	// no pods until something sets it false (a queue controller such as Kueue
+	// admitting it). Suspending a running Job deletes its active pods and resets
+	// its start time, and with it the active_deadline_seconds timer. Not the
+	// CronJob's own `suspend`, which stops new runs from being scheduled at all.
+	Suspend bool `protobuf:"varint,17,opt,name=suspend,proto3" json:"suspend,omitempty"`
+	// *
+	// Extra labels stamped on each run's Job, merged under the workload's own
+	// labels (a key in both keeps the workload's value). Where a label every Job
+	// must carry goes, such as a Kueue queue name
+	// (`kueue.x-k8s.io/queue-name`). Labels for the pods go in `pod.labels`.
+	Labels map[string]string `protobuf:"bytes,18,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// *
+	// Extra annotations stamped on each run's Job. Annotations for the pods go
+	// in `pod.annotations`.
+	Annotations   map[string]string `protobuf:"bytes,19,rep,name=annotations,proto3" json:"annotations,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -416,6 +454,48 @@ func (x *KubernetesCronJobJobTemplate) GetPodFailurePolicy() *KubernetesCronJobP
 func (x *KubernetesCronJobJobTemplate) GetSuccessPolicy() *KubernetesCronJobSuccessPolicy {
 	if x != nil {
 		return x.SuccessPolicy
+	}
+	return nil
+}
+
+func (x *KubernetesCronJobJobTemplate) GetManagedBy() string {
+	if x != nil && x.ManagedBy != nil {
+		return *x.ManagedBy
+	}
+	return ""
+}
+
+func (x *KubernetesCronJobJobTemplate) GetPodReplacementPolicy() string {
+	if x != nil && x.PodReplacementPolicy != nil {
+		return *x.PodReplacementPolicy
+	}
+	return ""
+}
+
+func (x *KubernetesCronJobJobTemplate) GetScheduling() *KubernetesCronJobSchedulingConfiguration {
+	if x != nil {
+		return x.Scheduling
+	}
+	return nil
+}
+
+func (x *KubernetesCronJobJobTemplate) GetSuspend() bool {
+	if x != nil {
+		return x.Suspend
+	}
+	return false
+}
+
+func (x *KubernetesCronJobJobTemplate) GetLabels() map[string]string {
+	if x != nil {
+		return x.Labels
+	}
+	return nil
+}
+
+func (x *KubernetesCronJobJobTemplate) GetAnnotations() map[string]string {
+	if x != nil {
+		return x.Annotations
 	}
 	return nil
 }
@@ -870,6 +950,530 @@ func (x *KubernetesCronJobSuccessPolicyRule) GetSucceededCount() int32 {
 	return 0
 }
 
+// *
+// **KubernetesCronJobSchedulingConfiguration** is the Job's workload-aware scheduling: the
+// scheduling policy (pod by pod, or gang), topology constraints, how its pods
+// may be disrupted, and resource claims its pods share. Faithful to upstream
+// batch/v1 JobSchedulingConfiguration. Alpha: requires the WorkloadWithJob
+// feature gate on the cluster; a cluster without it drops this field.
+// Immutable after creation, except `schedulingPolicy.gang.minCount`.
+type KubernetesCronJobSchedulingConfiguration struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// How the Job's pods may be disrupted: all together, or one at a time.
+	// Immutable after creation.
+	DisruptionMode *KubernetesCronJobPodGroupDisruptionMode `protobuf:"bytes,1,opt,name=disruption_mode,json=disruptionMode,proto3" json:"disruption_mode,omitempty"`
+	// Resource claims the Job's pods share (at most 4). A pod consumes a shared
+	// claim by declaring, in its own `resourceClaims`, a claim with the same
+	// name that refers to the same ResourceClaim or ResourceClaimTemplate.
+	// Immutable after creation.
+	ResourceClaims []*KubernetesCronJobPodGroupResourceClaim `protobuf:"bytes,2,rep,name=resource_claims,json=resourceClaims,proto3" json:"resource_claims,omitempty"`
+	// Scheduling constraints (such as topology) for the Job's pods. Immutable
+	// after creation.
+	SchedulingConstraints *KubernetesCronJobPodGroupSchedulingConstraints `protobuf:"bytes,3,opt,name=scheduling_constraints,json=schedulingConstraints,proto3" json:"scheduling_constraints,omitempty"`
+	// The scheduling policy: exactly one of `basic` or `gang`. Immutable after
+	// creation, except `gang.minCount`.
+	SchedulingPolicy *KubernetesCronJobPodGroupSchedulingPolicy `protobuf:"bytes,4,opt,name=scheduling_policy,json=schedulingPolicy,proto3" json:"scheduling_policy,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *KubernetesCronJobSchedulingConfiguration) Reset() {
+	*x = KubernetesCronJobSchedulingConfiguration{}
+	mi := &file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesCronJobSchedulingConfiguration) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesCronJobSchedulingConfiguration) ProtoMessage() {}
+
+func (x *KubernetesCronJobSchedulingConfiguration) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesCronJobSchedulingConfiguration.ProtoReflect.Descriptor instead.
+func (*KubernetesCronJobSchedulingConfiguration) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *KubernetesCronJobSchedulingConfiguration) GetDisruptionMode() *KubernetesCronJobPodGroupDisruptionMode {
+	if x != nil {
+		return x.DisruptionMode
+	}
+	return nil
+}
+
+func (x *KubernetesCronJobSchedulingConfiguration) GetResourceClaims() []*KubernetesCronJobPodGroupResourceClaim {
+	if x != nil {
+		return x.ResourceClaims
+	}
+	return nil
+}
+
+func (x *KubernetesCronJobSchedulingConfiguration) GetSchedulingConstraints() *KubernetesCronJobPodGroupSchedulingConstraints {
+	if x != nil {
+		return x.SchedulingConstraints
+	}
+	return nil
+}
+
+func (x *KubernetesCronJobSchedulingConfiguration) GetSchedulingPolicy() *KubernetesCronJobPodGroupSchedulingPolicy {
+	if x != nil {
+		return x.SchedulingPolicy
+	}
+	return nil
+}
+
+// KubernetesCronJobPodGroupDisruptionMode is how a group's pods can be disrupted: set
+// exactly one mode. Faithful to upstream scheduling/v1alpha3
+// WorkloadPodGroupDisruptionMode.
+type KubernetesCronJobPodGroupDisruptionMode struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// All of the group's pods are disrupted together.
+	All *KubernetesCronJobPodGroupAllDisruptionMode `protobuf:"bytes,1,opt,name=all,proto3" json:"all,omitempty"`
+	// Each pod may be disrupted independently.
+	Single        *KubernetesCronJobPodGroupSingleDisruptionMode `protobuf:"bytes,2,opt,name=single,proto3" json:"single,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KubernetesCronJobPodGroupDisruptionMode) Reset() {
+	*x = KubernetesCronJobPodGroupDisruptionMode{}
+	mi := &file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesCronJobPodGroupDisruptionMode) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesCronJobPodGroupDisruptionMode) ProtoMessage() {}
+
+func (x *KubernetesCronJobPodGroupDisruptionMode) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesCronJobPodGroupDisruptionMode.ProtoReflect.Descriptor instead.
+func (*KubernetesCronJobPodGroupDisruptionMode) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *KubernetesCronJobPodGroupDisruptionMode) GetAll() *KubernetesCronJobPodGroupAllDisruptionMode {
+	if x != nil {
+		return x.All
+	}
+	return nil
+}
+
+func (x *KubernetesCronJobPodGroupDisruptionMode) GetSingle() *KubernetesCronJobPodGroupSingleDisruptionMode {
+	if x != nil {
+		return x.Single
+	}
+	return nil
+}
+
+// KubernetesCronJobPodGroupAllDisruptionMode selects disrupting a group's pods together;
+// it carries no settings.
+type KubernetesCronJobPodGroupAllDisruptionMode struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KubernetesCronJobPodGroupAllDisruptionMode) Reset() {
+	*x = KubernetesCronJobPodGroupAllDisruptionMode{}
+	mi := &file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesCronJobPodGroupAllDisruptionMode) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesCronJobPodGroupAllDisruptionMode) ProtoMessage() {}
+
+func (x *KubernetesCronJobPodGroupAllDisruptionMode) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesCronJobPodGroupAllDisruptionMode.ProtoReflect.Descriptor instead.
+func (*KubernetesCronJobPodGroupAllDisruptionMode) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_rawDescGZIP(), []int{11}
+}
+
+// KubernetesCronJobPodGroupSingleDisruptionMode selects disrupting a group's pods
+// independently; it carries no settings.
+type KubernetesCronJobPodGroupSingleDisruptionMode struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KubernetesCronJobPodGroupSingleDisruptionMode) Reset() {
+	*x = KubernetesCronJobPodGroupSingleDisruptionMode{}
+	mi := &file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesCronJobPodGroupSingleDisruptionMode) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesCronJobPodGroupSingleDisruptionMode) ProtoMessage() {}
+
+func (x *KubernetesCronJobPodGroupSingleDisruptionMode) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesCronJobPodGroupSingleDisruptionMode.ProtoReflect.Descriptor instead.
+func (*KubernetesCronJobPodGroupSingleDisruptionMode) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_rawDescGZIP(), []int{12}
+}
+
+// KubernetesCronJobPodGroupResourceClaim references a dynamic resource claim shared across
+// the group's pods. Faithful to upstream scheduling/v1alpha3
+// WorkloadPodGroupResourceClaim.
+type KubernetesCronJobPodGroupResourceClaim struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Uniquely identifies this claim inside the group. A DNS label.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The name of a ResourceClaim in the same namespace.
+	ResourceClaimName string `protobuf:"bytes,2,opt,name=resource_claim_name,json=resourceClaimName,proto3" json:"resource_claim_name,omitempty"`
+	// The name of a ResourceClaimTemplate in the same namespace.
+	ResourceClaimTemplateName string `protobuf:"bytes,3,opt,name=resource_claim_template_name,json=resourceClaimTemplateName,proto3" json:"resource_claim_template_name,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *KubernetesCronJobPodGroupResourceClaim) Reset() {
+	*x = KubernetesCronJobPodGroupResourceClaim{}
+	mi := &file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesCronJobPodGroupResourceClaim) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesCronJobPodGroupResourceClaim) ProtoMessage() {}
+
+func (x *KubernetesCronJobPodGroupResourceClaim) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesCronJobPodGroupResourceClaim.ProtoReflect.Descriptor instead.
+func (*KubernetesCronJobPodGroupResourceClaim) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *KubernetesCronJobPodGroupResourceClaim) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *KubernetesCronJobPodGroupResourceClaim) GetResourceClaimName() string {
+	if x != nil {
+		return x.ResourceClaimName
+	}
+	return ""
+}
+
+func (x *KubernetesCronJobPodGroupResourceClaim) GetResourceClaimTemplateName() string {
+	if x != nil {
+		return x.ResourceClaimTemplateName
+	}
+	return ""
+}
+
+// KubernetesCronJobPodGroupSchedulingConstraints are leaf-level scheduling constraints,
+// such as topology. Faithful to upstream scheduling/v1alpha3
+// WorkloadPodGroupSchedulingConstraints.
+type KubernetesCronJobPodGroupSchedulingConstraints struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Topological placements for all of the group's pods. Unset requests none.
+	Topology      []*KubernetesCronJobTopologyConstraint `protobuf:"bytes,1,rep,name=topology,proto3" json:"topology,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KubernetesCronJobPodGroupSchedulingConstraints) Reset() {
+	*x = KubernetesCronJobPodGroupSchedulingConstraints{}
+	mi := &file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesCronJobPodGroupSchedulingConstraints) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesCronJobPodGroupSchedulingConstraints) ProtoMessage() {}
+
+func (x *KubernetesCronJobPodGroupSchedulingConstraints) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesCronJobPodGroupSchedulingConstraints.ProtoReflect.Descriptor instead.
+func (*KubernetesCronJobPodGroupSchedulingConstraints) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *KubernetesCronJobPodGroupSchedulingConstraints) GetTopology() []*KubernetesCronJobTopologyConstraint {
+	if x != nil {
+		return x.Topology
+	}
+	return nil
+}
+
+// KubernetesCronJobTopologyConstraint colocates a group's pods in one topology domain.
+// Faithful to upstream scheduling/v1alpha3 TopologyConstraint.
+type KubernetesCronJobTopologyConstraint struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The node label naming the topology domain; every pod of the group lands
+	// in the same domain instance (e.g. "topology.kubernetes.io/rack").
+	Key           string `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KubernetesCronJobTopologyConstraint) Reset() {
+	*x = KubernetesCronJobTopologyConstraint{}
+	mi := &file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesCronJobTopologyConstraint) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesCronJobTopologyConstraint) ProtoMessage() {}
+
+func (x *KubernetesCronJobTopologyConstraint) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesCronJobTopologyConstraint.ProtoReflect.Descriptor instead.
+func (*KubernetesCronJobTopologyConstraint) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *KubernetesCronJobTopologyConstraint) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+// KubernetesCronJobPodGroupSchedulingPolicy is the scheduling policy for a group of pods:
+// set exactly one. Faithful to upstream scheduling/v1alpha3
+// WorkloadPodGroupSchedulingPolicy.
+type KubernetesCronJobPodGroupSchedulingPolicy struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Standard pod-by-pod scheduling.
+	Basic *KubernetesCronJobPodGroupBasicSchedulingPolicy `protobuf:"bytes,1,opt,name=basic,proto3" json:"basic,omitempty"`
+	// All-or-nothing scheduling.
+	Gang          *KubernetesCronJobPodGroupGangSchedulingPolicy `protobuf:"bytes,2,opt,name=gang,proto3" json:"gang,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KubernetesCronJobPodGroupSchedulingPolicy) Reset() {
+	*x = KubernetesCronJobPodGroupSchedulingPolicy{}
+	mi := &file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesCronJobPodGroupSchedulingPolicy) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesCronJobPodGroupSchedulingPolicy) ProtoMessage() {}
+
+func (x *KubernetesCronJobPodGroupSchedulingPolicy) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesCronJobPodGroupSchedulingPolicy.ProtoReflect.Descriptor instead.
+func (*KubernetesCronJobPodGroupSchedulingPolicy) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *KubernetesCronJobPodGroupSchedulingPolicy) GetBasic() *KubernetesCronJobPodGroupBasicSchedulingPolicy {
+	if x != nil {
+		return x.Basic
+	}
+	return nil
+}
+
+func (x *KubernetesCronJobPodGroupSchedulingPolicy) GetGang() *KubernetesCronJobPodGroupGangSchedulingPolicy {
+	if x != nil {
+		return x.Gang
+	}
+	return nil
+}
+
+// KubernetesCronJobPodGroupBasicSchedulingPolicy selects standard pod-by-pod scheduling;
+// it carries no settings.
+type KubernetesCronJobPodGroupBasicSchedulingPolicy struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KubernetesCronJobPodGroupBasicSchedulingPolicy) Reset() {
+	*x = KubernetesCronJobPodGroupBasicSchedulingPolicy{}
+	mi := &file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesCronJobPodGroupBasicSchedulingPolicy) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesCronJobPodGroupBasicSchedulingPolicy) ProtoMessage() {}
+
+func (x *KubernetesCronJobPodGroupBasicSchedulingPolicy) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesCronJobPodGroupBasicSchedulingPolicy.ProtoReflect.Descriptor instead.
+func (*KubernetesCronJobPodGroupBasicSchedulingPolicy) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_rawDescGZIP(), []int{17}
+}
+
+// KubernetesCronJobPodGroupGangSchedulingPolicy is all-or-nothing scheduling. Faithful to
+// upstream scheduling/v1alpha3 WorkloadPodGroupGangSchedulingPolicy.
+type KubernetesCronJobPodGroupGangSchedulingPolicy struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The minimum number of pods that must be scheduled together for the
+	// scheduler to admit the group. Unset, the Job controller uses the Job's
+	// parallelism.
+	MinCount      *int32 `protobuf:"varint,1,opt,name=min_count,json=minCount,proto3,oneof" json:"min_count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KubernetesCronJobPodGroupGangSchedulingPolicy) Reset() {
+	*x = KubernetesCronJobPodGroupGangSchedulingPolicy{}
+	mi := &file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesCronJobPodGroupGangSchedulingPolicy) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesCronJobPodGroupGangSchedulingPolicy) ProtoMessage() {}
+
+func (x *KubernetesCronJobPodGroupGangSchedulingPolicy) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesCronJobPodGroupGangSchedulingPolicy.ProtoReflect.Descriptor instead.
+func (*KubernetesCronJobPodGroupGangSchedulingPolicy) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *KubernetesCronJobPodGroupGangSchedulingPolicy) GetMinCount() int32 {
+	if x != nil && x.MinCount != nil {
+		return *x.MinCount
+	}
+	return 0
+}
+
 var File_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto protoreflect.FileDescriptor
 
 const file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_rawDesc = "" +
@@ -894,7 +1498,7 @@ const file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_rawDesc = ""
 	"\x1a_starting_deadline_secondsB\x15\n" +
 	"\x13_concurrency_policyB \n" +
 	"\x1e_successful_jobs_history_limitB\x1c\n" +
-	"\x1a_failed_jobs_history_limit\"\x83\x14\n" +
+	"\x1a_failed_jobs_history_limit\"\xc5\x19\n" +
 	"\x1cKubernetesCronJobJobTemplate\x12s\n" +
 	"\tcontainer\x18\x01 \x01(\v2M.dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobContainerB\x06\xbaH\x03\xc8\x01\x01R\tcontainer\x125\n" +
 	"\x03pod\x18\x02 \x01(\v2#.dev.planton.kubernetes.WorkloadPodR\x03pod\x123\n" +
@@ -912,7 +1516,23 @@ const file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_rawDesc = ""
 	"\x0erestart_policy\x18\v \x01(\tB\xe7\x01\xbaH\xda\x01\xba\x01\xd6\x01\n" +
 	" spec.job_template.restart_policy\x12\x83\x01Restart policy must be either \"Never\" or \"OnFailure\" — \"Always\" would restart completed containers and the Job could never finish\x1a,this == '' || this in ['Never', 'OnFailure']\x8a\xa6\x1d\x05NeverH\bR\rrestartPolicy\x88\x01\x01\x12\x82\x01\n" +
 	"\x12pod_failure_policy\x18\f \x01(\v2T.dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodFailurePolicyR\x10podFailurePolicy\x12x\n" +
-	"\x0esuccess_policy\x18\r \x01(\v2Q.dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobSuccessPolicyR\rsuccessPolicy:\xe1\a\xbaH\xdd\a\x1a\xe2\x04\n" +
+	"\x0esuccess_policy\x18\r \x01(\v2Q.dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobSuccessPolicyR\rsuccessPolicy\x12+\n" +
+	"\n" +
+	"managed_by\x18\x0e \x01(\tB\a\xbaH\x04r\x02\x18?H\tR\tmanagedBy\x88\x01\x01\x12]\n" +
+	"\x16pod_replacement_policy\x18\x0f \x01(\tB\"\xbaH\x1fr\x1dR\x13TerminatingOrFailedR\x06FailedH\n" +
+	"R\x14podReplacementPolicy\x88\x01\x01\x12{\n" +
+	"\n" +
+	"scheduling\x18\x10 \x01(\v2[.dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobSchedulingConfigurationR\n" +
+	"scheduling\x12\x18\n" +
+	"\asuspend\x18\x11 \x01(\bR\asuspend\x12s\n" +
+	"\x06labels\x18\x12 \x03(\v2[.dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobJobTemplate.LabelsEntryR\x06labels\x12\x82\x01\n" +
+	"\vannotations\x18\x13 \x03(\v2`.dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobJobTemplate.AnnotationsEntryR\vannotations\x1a9\n" +
+	"\vLabelsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a>\n" +
+	"\x10AnnotationsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xe1\a\xbaH\xdd\a\x1a\xe2\x04\n" +
 	"-pod.secret_delivery.external_secret.locations\x12\xca\x02With pod.secretDelivery.externalSecret, external-secrets reads each secret from the store, so each one names where it lives: a remoteRef, or on Planton a $secret/ reference. A literal value or a valueFrom output would land in the ExternalSecret in plain text -- deliver those as a Kubernetes Secret, or keep them in your own vault\x1a\xe3\x01!has(this.pod.secret_delivery.external_secret) || ([this.container.app] + this.container.sidecars + this.pod.init_containers).all(c, c.env.secrets.all(s, !has(s.value_from) && (!has(s.value) || s.value.startsWith('$secret/'))))\x1a\xf5\x02\n" +
 	"4pod.secret_delivery.remote_ref.needs_external_secret\x12\x8c\x01A secret's remoteRef names where it lives in an external-secrets store, so the pod needs pod.secretDelivery.externalSecret naming that store\x1a\xad\x01has(this.pod.secret_delivery.external_secret) || ([this.container.app] + this.container.sidecars + this.pod.init_containers).all(c, c.env.secrets.all(s, !has(s.remote_ref)))B\x0e\n" +
 	"\f_parallelismB\x0e\n" +
@@ -923,7 +1543,9 @@ const file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_rawDesc = ""
 	"\x13_max_failed_indexesB\x1a\n" +
 	"\x18_active_deadline_secondsB\x1d\n" +
 	"\x1b_ttl_seconds_after_finishedB\x11\n" +
-	"\x0f_restart_policy\"\xa2\x02\n" +
+	"\x0f_restart_policyB\r\n" +
+	"\v_managed_byB\x19\n" +
+	"\x17_pod_replacement_policy\"\xa2\x02\n" +
 	"\x1aKubernetesCronJobContainer\x12C\n" +
 	"\x03app\x18\x01 \x01(\v2).dev.planton.kubernetes.WorkloadContainerB\x06\xbaH\x03\xc8\x01\x01R\x03app\x12\xbe\x01\n" +
 	"\bsidecars\x18\x02 \x03(\v2).dev.planton.kubernetes.WorkloadContainerBw\xbaHt\xba\x01q\n" +
@@ -953,7 +1575,35 @@ const file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_rawDesc = ""
 	"7spec.job_template.success_policy.rule.succeeded_indexes\x12PSucceeded indexes must be comma-separated integers or ranges (e.g. \"0\", \"0-2,4\")\x1aDthis == '' || this.matches('^[0-9]+(-[0-9]+)?(,[0-9]+(-[0-9]+)?)*$')R\x10succeededIndexes\x125\n" +
 	"\x0fsucceeded_count\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02(\x01H\x00R\x0esucceededCount\x88\x01\x01:\xd1\x01\xbaH\xcd\x01\x1a\xca\x01\n" +
 	"<spec.job_template.success_policy.rule.at_least_one_criterion\x12OEach success rule must set at least one of succeeded_indexes or succeeded_count\x1a9this.succeeded_indexes != '' || has(this.succeeded_count)B\x12\n" +
-	"\x10_succeeded_countB\x91\x03\n" +
+	"\x10_succeeded_count\"\xe6\x04\n" +
+	"(KubernetesCronJobSchedulingConfiguration\x12\x83\x01\n" +
+	"\x0fdisruption_mode\x18\x01 \x01(\v2Z.dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupDisruptionModeR\x0edisruptionMode\x12\x8c\x01\n" +
+	"\x0fresource_claims\x18\x02 \x03(\v2Y.dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupResourceClaimB\b\xbaH\x05\x92\x01\x02\x10\x04R\x0eresourceClaims\x12\x98\x01\n" +
+	"\x16scheduling_constraints\x18\x03 \x01(\v2a.dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupSchedulingConstraintsR\x15schedulingConstraints\x12\x89\x01\n" +
+	"\x11scheduling_policy\x18\x04 \x01(\v2\\.dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupSchedulingPolicyR\x10schedulingPolicy\"\x8b\x03\n" +
+	"'KubernetesCronJobPodGroupDisruptionMode\x12o\n" +
+	"\x03all\x18\x01 \x01(\v2].dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupAllDisruptionModeR\x03all\x12x\n" +
+	"\x06single\x18\x02 \x01(\v2`.dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupSingleDisruptionModeR\x06single:u\xbaHr\x1ap\n" +
+	"\x1bdisruption_mode.exactly_one\x12.set exactly one disruption mode: all or single\x1a!has(this.all) != has(this.single)\",\n" +
+	"*KubernetesCronJobPodGroupAllDisruptionMode\"/\n" +
+	"-KubernetesCronJobPodGroupSingleDisruptionMode\"\xd8\x01\n" +
+	"&KubernetesCronJobPodGroupResourceClaim\x12=\n" +
+	"\x04name\x18\x01 \x01(\tB)\xbaH&\xc8\x01\x01r!2\x1f^[a-z0-9]([-a-z0-9]*[a-z0-9])?$R\x04name\x12.\n" +
+	"\x13resource_claim_name\x18\x02 \x01(\tR\x11resourceClaimName\x12?\n" +
+	"\x1cresource_claim_template_name\x18\x03 \x01(\tR\x19resourceClaimTemplateName\"\xa4\x01\n" +
+	".KubernetesCronJobPodGroupSchedulingConstraints\x12r\n" +
+	"\btopology\x18\x01 \x03(\v2V.dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobTopologyConstraintR\btopology\"?\n" +
+	"#KubernetesCronJobTopologyConstraint\x12\x18\n" +
+	"\x03key\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x03key\"\x95\x03\n" +
+	")KubernetesCronJobPodGroupSchedulingPolicy\x12w\n" +
+	"\x05basic\x18\x01 \x01(\v2a.dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupBasicSchedulingPolicyR\x05basic\x12t\n" +
+	"\x04gang\x18\x02 \x01(\v2`.dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupGangSchedulingPolicyR\x04gang:y\xbaHv\x1at\n" +
+	"\x1dscheduling_policy.exactly_one\x120set exactly one scheduling policy: basic or gang\x1a!has(this.basic) != has(this.gang)\"0\n" +
+	".KubernetesCronJobPodGroupBasicSchedulingPolicy\"h\n" +
+	"-KubernetesCronJobPodGroupGangSchedulingPolicy\x12)\n" +
+	"\tmin_count\x18\x01 \x01(\x05B\a\xbaH\x04\x1a\x02 \x00H\x00R\bminCount\x88\x01\x01B\f\n" +
+	"\n" +
+	"_min_countB\x91\x03\n" +
 	"5com.dev.planton.kubernetes.kubernetescronjob.v1alpha1B\tSpecProtoP\x01Zdgithub.com/plantonhq/planton/catalog/kubernetes/kubernetescronjob/v1alpha1;kubernetescronjobv1alpha1\xa2\x02\x04DPKK\xaa\x021Dev.Planton.Kubernetes.Kubernetescronjob.V1alpha1\xca\x021Dev\\Planton\\Kubernetes\\Kubernetescronjob\\V1alpha1\xe2\x02=Dev\\Planton\\Kubernetes\\Kubernetescronjob\\V1alpha1\\GPBMetadata\xea\x025Dev::Planton::Kubernetes::Kubernetescronjob::V1alpha1b\x06proto3"
 
 var (
@@ -968,7 +1618,7 @@ func file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_rawDescGZIP()
 	return file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_rawDescData
 }
 
-var file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_goTypes = []any{
 	(*KubernetesCronJobSpec)(nil),                           // 0: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobSpec
 	(*KubernetesCronJobJobTemplate)(nil),                    // 1: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobJobTemplate
@@ -979,28 +1629,52 @@ var file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_goTypes = []an
 	(*KubernetesCronJobPodFailurePolicyOnPodCondition)(nil), // 6: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodFailurePolicyOnPodCondition
 	(*KubernetesCronJobSuccessPolicy)(nil),                  // 7: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobSuccessPolicy
 	(*KubernetesCronJobSuccessPolicyRule)(nil),              // 8: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobSuccessPolicyRule
-	(*v1.StringValueOrRef)(nil),                             // 9: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.WorkloadPod)(nil),                          // 10: dev.planton.kubernetes.WorkloadPod
-	(*kubernetes.WorkloadContainer)(nil),                    // 11: dev.planton.kubernetes.WorkloadContainer
+	(*KubernetesCronJobSchedulingConfiguration)(nil),        // 9: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobSchedulingConfiguration
+	(*KubernetesCronJobPodGroupDisruptionMode)(nil),         // 10: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupDisruptionMode
+	(*KubernetesCronJobPodGroupAllDisruptionMode)(nil),      // 11: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupAllDisruptionMode
+	(*KubernetesCronJobPodGroupSingleDisruptionMode)(nil),   // 12: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupSingleDisruptionMode
+	(*KubernetesCronJobPodGroupResourceClaim)(nil),          // 13: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupResourceClaim
+	(*KubernetesCronJobPodGroupSchedulingConstraints)(nil),  // 14: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupSchedulingConstraints
+	(*KubernetesCronJobTopologyConstraint)(nil),             // 15: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobTopologyConstraint
+	(*KubernetesCronJobPodGroupSchedulingPolicy)(nil),       // 16: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupSchedulingPolicy
+	(*KubernetesCronJobPodGroupBasicSchedulingPolicy)(nil),  // 17: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupBasicSchedulingPolicy
+	(*KubernetesCronJobPodGroupGangSchedulingPolicy)(nil),   // 18: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupGangSchedulingPolicy
+	nil,                                  // 19: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobJobTemplate.LabelsEntry
+	nil,                                  // 20: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobJobTemplate.AnnotationsEntry
+	(*v1.StringValueOrRef)(nil),          // 21: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.WorkloadPod)(nil),       // 22: dev.planton.kubernetes.WorkloadPod
+	(*kubernetes.WorkloadContainer)(nil), // 23: dev.planton.kubernetes.WorkloadContainer
 }
 var file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_depIdxs = []int32{
-	9,  // 0: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	21, // 0: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	1,  // 1: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobSpec.job_template:type_name -> dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobJobTemplate
 	2,  // 2: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobJobTemplate.container:type_name -> dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobContainer
-	10, // 3: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobJobTemplate.pod:type_name -> dev.planton.kubernetes.WorkloadPod
+	22, // 3: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobJobTemplate.pod:type_name -> dev.planton.kubernetes.WorkloadPod
 	3,  // 4: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobJobTemplate.pod_failure_policy:type_name -> dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodFailurePolicy
 	7,  // 5: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobJobTemplate.success_policy:type_name -> dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobSuccessPolicy
-	11, // 6: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobContainer.app:type_name -> dev.planton.kubernetes.WorkloadContainer
-	11, // 7: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobContainer.sidecars:type_name -> dev.planton.kubernetes.WorkloadContainer
-	4,  // 8: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodFailurePolicy.rules:type_name -> dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodFailurePolicyRule
-	5,  // 9: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodFailurePolicyRule.on_exit_codes:type_name -> dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodFailurePolicyOnExitCodes
-	6,  // 10: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodFailurePolicyRule.on_pod_conditions:type_name -> dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodFailurePolicyOnPodCondition
-	8,  // 11: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobSuccessPolicy.rules:type_name -> dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobSuccessPolicyRule
-	12, // [12:12] is the sub-list for method output_type
-	12, // [12:12] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	9,  // 6: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobJobTemplate.scheduling:type_name -> dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobSchedulingConfiguration
+	19, // 7: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobJobTemplate.labels:type_name -> dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobJobTemplate.LabelsEntry
+	20, // 8: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobJobTemplate.annotations:type_name -> dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobJobTemplate.AnnotationsEntry
+	23, // 9: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobContainer.app:type_name -> dev.planton.kubernetes.WorkloadContainer
+	23, // 10: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobContainer.sidecars:type_name -> dev.planton.kubernetes.WorkloadContainer
+	4,  // 11: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodFailurePolicy.rules:type_name -> dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodFailurePolicyRule
+	5,  // 12: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodFailurePolicyRule.on_exit_codes:type_name -> dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodFailurePolicyOnExitCodes
+	6,  // 13: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodFailurePolicyRule.on_pod_conditions:type_name -> dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodFailurePolicyOnPodCondition
+	8,  // 14: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobSuccessPolicy.rules:type_name -> dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobSuccessPolicyRule
+	10, // 15: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobSchedulingConfiguration.disruption_mode:type_name -> dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupDisruptionMode
+	13, // 16: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobSchedulingConfiguration.resource_claims:type_name -> dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupResourceClaim
+	14, // 17: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobSchedulingConfiguration.scheduling_constraints:type_name -> dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupSchedulingConstraints
+	16, // 18: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobSchedulingConfiguration.scheduling_policy:type_name -> dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupSchedulingPolicy
+	11, // 19: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupDisruptionMode.all:type_name -> dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupAllDisruptionMode
+	12, // 20: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupDisruptionMode.single:type_name -> dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupSingleDisruptionMode
+	15, // 21: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupSchedulingConstraints.topology:type_name -> dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobTopologyConstraint
+	17, // 22: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupSchedulingPolicy.basic:type_name -> dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupBasicSchedulingPolicy
+	18, // 23: dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupSchedulingPolicy.gang:type_name -> dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodGroupGangSchedulingPolicy
+	24, // [24:24] is the sub-list for method output_type
+	24, // [24:24] is the sub-list for method input_type
+	24, // [24:24] is the sub-list for extension type_name
+	24, // [24:24] is the sub-list for extension extendee
+	0,  // [0:24] is the sub-list for field type_name
 }
 
 func init() { file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_init() }
@@ -1012,13 +1686,14 @@ func file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_init() {
 	file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_msgTypes[1].OneofWrappers = []any{}
 	file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_msgTypes[6].OneofWrappers = []any{}
 	file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_msgTypes[8].OneofWrappers = []any{}
+	file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_msgTypes[18].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_rawDesc), len(file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   9,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

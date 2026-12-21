@@ -86,9 +86,8 @@ as the substrate rotates its CA and certificates, which a hand-copied
 ConfigMap never does. Run the workload in a namespace carrying
 `api_access_namespace_label`, name its SPIFFE ID
 (`spiffe://cluster.local/ns/<namespace>/sa/<service-account>`) in the
-substrate's `router.allowed_client_spiffe_ids`, and deploy it on the Pulumi
-engine — the OpenTofu engine cannot write the last two projections. The
-**Agent Substrate Client** preset wires all of it.
+substrate's `router.allowed_client_spiffe_ids`. The **Agent Substrate
+Client** preset wires all of it.
 
 ## On the diagram
 

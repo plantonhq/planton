@@ -3,9 +3,9 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesotelcollector.v1alpha1;
 
 import "buf/validate/validate.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/kubernetes.proto";
 import "catalog/kubernetes/volume_mount.proto";
-import "catalog/kubernetes/workload_pod.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -173,7 +173,7 @@ message KubernetesOtelCollectorSpec {
    * open them (the filelog receiver then reports permission errors
    * instead of shipping logs).
    */
-  dev.planton.kubernetes.WorkloadPodSecurityContext pod_security_context = 15;
+  dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext pod_security_context = 15;
 
   /**
    * When true, the operator creates a monitor for the collector's own
@@ -332,7 +332,7 @@ message KubernetesOtelCollectorScheduling {
    * node's logs are skipped. A control-plane-only toleration silently
    * misses every other tainted node.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 2;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
 
   /**
    * Priority class name for the collector pods.

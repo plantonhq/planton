@@ -4,22 +4,13 @@ metadata:
   name: kubernetesdeployment
 spec:
   # Every object this module creates keys off the workload's namespace/name
-  # pair. The Deployment, Service, HPA, and PDB share metadata.name; the env
-  # Secret carries the fixed conventional "-env-secrets" suffix derived
-  # through from_metadata_name_suffix.
+  # pair. The Deployment (and the replicas apply that holds its size), the
+  # Service, HPA and PDB share metadata.name; the satellite Secrets and the
+  # ExternalSecret carry fixed suffixes ("-env-secrets", "-image-pull",
+  # "-env-external") derived through from_metadata_name_suffix. Three
+  # kubectl_manifest resources share the composed-ID placeholders, so each
+  # declaration is scoped with tofu_resource_name.
   values:
-    - name: deployment_name
-      derivations:
-        - from_output: deployment_name
-        - from_metadata_name: true
-      where_to_find: >-
-        `kubectl get deployments -A` (NAME column).
-    - name: deployment_namespace
-      derivations:
-        - from_output: namespace
-        - from_spec_field: namespace.value
-      where_to_find: >-
-        `kubectl get deployments -A` (NAMESPACE column).
     - name: namespace_name
       derivations:
         - from_output: namespace
@@ -70,33 +61,88 @@ spec:
         `kubectl get secrets -n <namespace>` — named
         "<metadata.name>-env-secrets"; only present when the spec carries
         literal secret env values.
+    - name: secret_name
+      tofu_resource_name: image_pull
+      derivations:
+        - from_metadata_name_suffix: "-image-pull"
+      where_to_find: >-
+        `kubectl get secrets -n <namespace>`: "<metadata.name>-image-pull",
+        present only when the pod declares registry logins on
+        pod.image_registries.
     - name: secret_namespace
       derivations:
         - from_output: namespace
         - from_spec_field: namespace.value
       where_to_find: >-
         Same namespace as the workload.
+    # The workload (kubectl_manifest.this): the Deployment exactly as Go rendered
+    # it, imported by the provider's composed ID
+    # apps/v1//Deployment//<name>//<namespace>.
+    - name: api_version
+      tofu_resource_name: this
+      derivations:
+        - literal: apps/v1
+      where_to_find: Always "apps/v1", the Deployment's group/version.
+    - name: kind
+      tofu_resource_name: this
+      derivations:
+        - literal: Deployment
+      where_to_find: Always "Deployment".
+    - name: name
+      tofu_resource_name: this
+      derivations:
+        - from_output: deployment_name
+        - from_metadata_name: true
+      where_to_find: >-
+        `kubectl get deployments -A` (NAME column): the resource's own name.
+    # The size (kubectl_manifest.replicas), present only while the module owns
+    # the replica count: a second apply of the same Deployment that holds only
+    # spec.replicas, so it imports by the workload's own ID. Its yaml_body
+    # comes back as the whole live object and the first apply after import
+    # rewrites it to the replicas-only body (yaml_body is write-normalized).
+    - name: api_version
+      tofu_resource_name: replicas
+      derivations:
+        - literal: apps/v1
+      where_to_find: Always "apps/v1", the Deployment's group/version.
+    - name: kind
+      tofu_resource_name: replicas
+      derivations:
+        - literal: Deployment
+      where_to_find: Always "Deployment".
+    - name: name
+      tofu_resource_name: replicas
+      derivations:
+        - from_output: deployment_name
+        - from_metadata_name: true
+      where_to_find: >-
+        `kubectl get deployments -A` (NAME column): the resource's own name.
     # The env ExternalSecret (kubectl_manifest), declared only when the
     # workload's secrets reach the pod through external-secrets
     # (pod.secret_delivery.external_secret): <name>-env-external, beside the
     # workload. The Secret it fills is the operator's, never this module's.
     - name: api_version
+      tofu_resource_name: env_external_secret
       derivations:
         - literal: external-secrets.io/v1
       where_to_find: Always "external-secrets.io/v1", the group/version of the ExternalSecret.
     - name: kind
+      tofu_resource_name: env_external_secret
       derivations:
         - literal: ExternalSecret
       where_to_find: Always "ExternalSecret".
     - name: name
+      tofu_resource_name: env_external_secret
       derivations:
         - from_metadata_name_suffix: "-env-external"
       where_to_find: >-
         `kubectl get externalsecrets -A` (NAME column): the workload's name
         followed by -env-external.
+    # Shared by every kubectl_manifest here (the workload, its size and the
+    # ExternalSecret): all live in the workload's namespace.
     - name: namespace
       derivations:
         - from_output: namespace
         - from_spec_field: namespace.value
       where_to_find: >-
-        The workload's own namespace, where the ExternalSecret lives.
+        The workload's own namespace: `kubectl get deployments -A` (NAMESPACE column).

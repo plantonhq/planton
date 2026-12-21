@@ -223,6 +223,11 @@ spec:
 | `spec.server.extraEnv.variables[].resourceFieldRef.containerName` | `string` |  |  |  |
 | `spec.server.extraEnv.variables[].resourceFieldRef.resource` | `string` | yes |  |  |
 | `spec.server.extraEnv.variables[].resourceFieldRef.divisor` | `string` |  |  |  |
+| `spec.server.extraEnv.variables[].fileKeyRef` | `KubernetesCoreV1ApiFileKeySelector` |  |  |  |
+| `spec.server.extraEnv.variables[].fileKeyRef.volumeName` | `string` | yes |  |  |
+| `spec.server.extraEnv.variables[].fileKeyRef.path` | `string` | yes |  |  |
+| `spec.server.extraEnv.variables[].fileKeyRef.key` | `string` | yes |  |  |
+| `spec.server.extraEnv.variables[].fileKeyRef.optional` | `bool` |  |  |  |
 | `spec.server.extraEnv.secrets` | `[]SecretEnvVar` |  |  |  |
 | `spec.server.extraEnv.secrets[].name` | `string` | yes |  |  |
 | `spec.server.extraEnv.secrets[].value` | `string` (sensitive) |  |  |  |
@@ -285,6 +290,11 @@ spec:
 | `spec.runner.extraEnv.variables[].resourceFieldRef.containerName` | `string` |  |  |  |
 | `spec.runner.extraEnv.variables[].resourceFieldRef.resource` | `string` | yes |  |  |
 | `spec.runner.extraEnv.variables[].resourceFieldRef.divisor` | `string` |  |  |  |
+| `spec.runner.extraEnv.variables[].fileKeyRef` | `KubernetesCoreV1ApiFileKeySelector` |  |  |  |
+| `spec.runner.extraEnv.variables[].fileKeyRef.volumeName` | `string` | yes |  |  |
+| `spec.runner.extraEnv.variables[].fileKeyRef.path` | `string` | yes |  |  |
+| `spec.runner.extraEnv.variables[].fileKeyRef.key` | `string` | yes |  |  |
+| `spec.runner.extraEnv.variables[].fileKeyRef.optional` | `bool` |  |  |  |
 | `spec.runner.extraEnv.secrets` | `[]SecretEnvVar` |  |  |  |
 | `spec.runner.extraEnv.secrets[].name` | `string` | yes |  |  |
 | `spec.runner.extraEnv.secrets[].value` | `string` (sensitive) |  |  |  |
@@ -1906,6 +1916,55 @@ Resource to select (e.g., "limits.cpu", "requests.memory").
 
 Specifies the output format of the exposed resource.
 For CPU: "1" means cores. For memory: "1", "1Ki", "1Mi", "1Gi".
+
+### spec.server.extraEnv.variables[].fileKeyRef
+
+`KubernetesCoreV1ApiFileKeySelector`
+
+`fileKeyRef` selects a key of the env file. Requires the EnvFiles feature
+gate to be enabled.
+
+### spec.server.extraEnv.variables[].fileKeyRef.volumeName
+
+`string` · required
+
+The name of the volume mount containing the env file.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.server.extraEnv.variables[].fileKeyRef.path
+
+`string` · required
+
+The path within the volume from which to select the file. Must be relative
+and may not contain the '..' path or start with '..'.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.server.extraEnv.variables[].fileKeyRef.key
+
+`string` · required
+
+The key within the env file. An invalid key will prevent the pod from
+starting. The keys defined within a source may consist of any printable
+ASCII characters except '='. During Alpha stage of the EnvFiles feature
+gate, the key size is limited to 128 characters.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.server.extraEnv.variables[].fileKeyRef.optional
+
+`bool` · optional (explicit presence)
+
+Specify whether the file or its key must be defined. If the file or key
+does not exist, then the env var is not published. If optional is set to
+true and the specified key does not exist, the environment variable will
+not be set in the Pod's containers.
+
+If optional is set to false and the specified key does not exist, an error
+will be returned during Pod creation.
+
+Unset, the cluster writes false.
 
 ### spec.server.extraEnv.secrets
 
@@ -4080,6 +4139,55 @@ Resource to select (e.g., "limits.cpu", "requests.memory").
 
 Specifies the output format of the exposed resource.
 For CPU: "1" means cores. For memory: "1", "1Ki", "1Mi", "1Gi".
+
+### spec.runner.extraEnv.variables[].fileKeyRef
+
+`KubernetesCoreV1ApiFileKeySelector`
+
+`fileKeyRef` selects a key of the env file. Requires the EnvFiles feature
+gate to be enabled.
+
+### spec.runner.extraEnv.variables[].fileKeyRef.volumeName
+
+`string` · required
+
+The name of the volume mount containing the env file.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.runner.extraEnv.variables[].fileKeyRef.path
+
+`string` · required
+
+The path within the volume from which to select the file. Must be relative
+and may not contain the '..' path or start with '..'.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.runner.extraEnv.variables[].fileKeyRef.key
+
+`string` · required
+
+The key within the env file. An invalid key will prevent the pod from
+starting. The keys defined within a source may consist of any printable
+ASCII characters except '='. During Alpha stage of the EnvFiles feature
+gate, the key size is limited to 128 characters.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.runner.extraEnv.variables[].fileKeyRef.optional
+
+`bool` · optional (explicit presence)
+
+Specify whether the file or its key must be defined. If the file or key
+does not exist, then the env var is not published. If optional is set to
+true and the specified key does not exist, the environment variable will
+not be set in the Pod's containers.
+
+If optional is set to false and the specified key does not exist, an error
+will be returned during Pod creation.
+
+Unset, the cluster writes false.
 
 ### spec.runner.extraEnv.secrets
 

@@ -6,7 +6,8 @@ import (
 	"github.com/pkg/errors"
 	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
 	kubernetesotelcollectorv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesotelcollector/v1alpha1"
-	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/workloadpod"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
+	"github.com/plantonhq/planton/pkg/kubernetes/workload"
 	"github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/apiextensions"
 	kubernetesmeta "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/meta/v1"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
@@ -210,15 +211,34 @@ func collectorSpecBody(locals *Locals) (map[string]interface{}, error) {
 			body["nodeSelector"] = nodeSelector
 		}
 		if len(sched.GetTolerations()) > 0 {
-			body["tolerations"] = tolerationsBody(sched.GetTolerations())
+			tolerations := make([]interface{}, 0, len(sched.GetTolerations()))
+			for _, t := range sched.GetTolerations() {
+				toleration, err := specprojection.Project(t, specprojection.JSONKeys)
+				if err != nil {
+					return nil, errors.Wrap(err, "failed to render scheduling.tolerations")
+				}
+				tolerations = append(tolerations, toleration)
+			}
+			body["tolerations"] = tolerations
 		}
 		if sched.GetPriorityClassName() != "" {
 			body["priorityClassName"] = sched.GetPriorityClassName()
 		}
 	}
 
-	if psc := podSecurityContextBody(spec.GetPodSecurityContext()); len(psc) > 0 {
-		body["podSecurityContext"] = psc
+	// The pod security context is Kubernetes' own type, written as
+	// Kubernetes writes it. The daemonset log-collection pattern typically
+	// needs runAsUser 0 -- container runtimes write pod log files readable
+	// only by root (taught on the spec field). Twin: the Terraform module's
+	// pod_security_context, which receives the same rendering in its tfvars.
+	if psc := spec.GetPodSecurityContext(); psc != nil {
+		rendered, err := specprojection.Project(psc, specprojection.JSONKeys)
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to render pod_security_context")
+		}
+		if len(rendered) > 0 {
+			body["podSecurityContext"] = rendered
+		}
 	}
 
 	// The operator then creates the monitor itself (a ServiceMonitor, or a
@@ -230,63 +250,6 @@ func collectorSpecBody(locals *Locals) (map[string]interface{}, error) {
 	}
 
 	return body, nil
-}
-
-// podSecurityContextBody renders the shared WorkloadPodSecurityContext
-// message into the CR's podSecurityContext shape. The daemonset
-// log-collection pattern typically needs runAsUser 0 — container
-// runtimes write pod log files readable only by root (taught on the
-// spec field). Twin: the Terraform module's pod_security_context.
-func podSecurityContextBody(p *kubernetesprovider.WorkloadPodSecurityContext) map[string]interface{} {
-	out := map[string]interface{}{}
-	if p == nil {
-		return out
-	}
-	if p.RunAsUser != nil {
-		out["runAsUser"] = p.GetRunAsUser()
-	}
-	if p.RunAsGroup != nil {
-		out["runAsGroup"] = p.GetRunAsGroup()
-	}
-	if p.RunAsNonRoot != nil {
-		out["runAsNonRoot"] = p.GetRunAsNonRoot()
-	}
-	if p.FsGroup != nil {
-		out["fsGroup"] = p.GetFsGroup()
-	}
-	if p.GetFsGroupChangePolicy() != "" {
-		out["fsGroupChangePolicy"] = p.GetFsGroupChangePolicy()
-	}
-	if len(p.GetSupplementalGroups()) > 0 {
-		groups := make([]interface{}, 0, len(p.GetSupplementalGroups()))
-		for _, g := range p.GetSupplementalGroups() {
-			groups = append(groups, g)
-		}
-		out["supplementalGroups"] = groups
-	}
-	if len(p.GetSysctls()) > 0 {
-		sysctls := make([]interface{}, 0, len(p.GetSysctls()))
-		for _, s := range p.GetSysctls() {
-			sysctls = append(sysctls, map[string]interface{}{
-				"name":  s.GetName(),
-				"value": s.GetValue(),
-			})
-		}
-		out["sysctls"] = sysctls
-	}
-	if sp := p.GetSeccompProfile(); sp != nil {
-		seccomp := map[string]interface{}{}
-		if sp.GetType() != "" {
-			seccomp["type"] = sp.GetType()
-		}
-		if sp.GetLocalhostProfile() != "" {
-			seccomp["localhostProfile"] = sp.GetLocalhostProfile()
-		}
-		if len(seccomp) > 0 {
-			out["seccompProfile"] = seccomp
-		}
-	}
-	return out
 }
 
 // volumeBody renders one shared-VolumeMount entry's VOLUME half (the pod
@@ -371,13 +334,13 @@ func volumeBody(v *kubernetesprovider.VolumeMount) map[string]interface{} {
 	case v.GetClusterTrustBundle() != nil:
 		volume["projected"] = map[string]interface{}{
 			"sources": []interface{}{map[string]interface{}{
-				"clusterTrustBundle": workloadpod.ClusterTrustBundleProjectionBody(v.GetClusterTrustBundle()),
+				"clusterTrustBundle": workload.ClusterTrustBundleProjection(v.GetClusterTrustBundle()),
 			}},
 		}
 	case v.GetPodCertificate() != nil:
 		volume["projected"] = map[string]interface{}{
 			"sources": []interface{}{map[string]interface{}{
-				"podCertificate": workloadpod.PodCertificateProjectionBody(v.GetPodCertificate()),
+				"podCertificate": workload.PodCertificateProjection(v.GetPodCertificate()),
 			}},
 		}
 	}
@@ -396,6 +359,18 @@ func volumeMountBody(v *kubernetesprovider.VolumeMount) map[string]interface{} {
 	}
 	if v.GetSubPath() != "" {
 		mount["subPath"] = v.GetSubPath()
+	}
+	if v.GetSubPathExpr() != "" {
+		mount["subPathExpr"] = v.GetSubPathExpr()
+	}
+	if v.GetMountPropagation() != "" {
+		mount["mountPropagation"] = v.GetMountPropagation()
+	}
+	if v.GetRecursiveReadOnly() != "" {
+		mount["recursiveReadOnly"] = v.GetRecursiveReadOnly()
+	}
+	if opts := v.GetBindMountOptions(); len(opts) > 0 {
+		mount["bindMountOptions"] = opts
 	}
 	return mount
 }
@@ -426,32 +401,6 @@ func resourcesBody(r *kubernetesprovider.ContainerResources) map[string]interfac
 			requests["memory"] = q.GetMemory()
 		}
 		out["requests"] = requests
-	}
-	return out
-}
-
-// tolerationsBody renders the shared WorkloadToleration list into the
-// CR's tolerations shape.
-func tolerationsBody(tolerations []*kubernetesprovider.WorkloadToleration) []interface{} {
-	out := make([]interface{}, 0, len(tolerations))
-	for _, t := range tolerations {
-		tol := map[string]interface{}{}
-		if t.GetKey() != "" {
-			tol["key"] = t.GetKey()
-		}
-		if t.GetOperator() != "" {
-			tol["operator"] = t.GetOperator()
-		}
-		if t.GetValue() != "" {
-			tol["value"] = t.GetValue()
-		}
-		if t.GetEffect() != "" {
-			tol["effect"] = t.GetEffect()
-		}
-		if t.TolerationSeconds != nil {
-			tol["tolerationSeconds"] = t.GetTolerationSeconds()
-		}
-		out = append(out, tol)
 	}
 	return out
 }

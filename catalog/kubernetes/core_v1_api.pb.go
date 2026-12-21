@@ -11820,11 +11820,12 @@ const file_catalog_kubernetes_core_v1_api_proto_rawDesc = "" +
 	"\x1a_gmsa_credential_spec_nameB\x17\n" +
 	"\x15_gmsa_credential_specB\x13\n" +
 	"\x11_run_as_user_nameB\x0f\n" +
-	"\r_host_process\"\xad\x01\n" +
+	"\r_host_process\"\xae\x03\n" +
 	"!KubernetesCoreV1ApiSeccompProfile\x12@\n" +
 	"\x04type\x18\x01 \x01(\tB,\xbaH)r'R\n" +
 	"UnconfinedR\x0eRuntimeDefaultR\tLocalhostR\x04type\x120\n" +
-	"\x11localhost_profile\x18\x02 \x01(\tH\x00R\x10localhostProfile\x88\x01\x01B\x14\n" +
+	"\x11localhost_profile\x18\x02 \x01(\tH\x00R\x10localhostProfile\x88\x01\x01:\xfe\x01\xbaH\xfa\x01\x1a\xf7\x01\n" +
+	"!seccomp_profile.localhost_profile\x12YlocalhostProfile is required when type is Localhost, and must be unset for any other type\x1awthis.type == 'Localhost' ? (has(this.localhost_profile) && this.localhost_profile != '') : !has(this.localhost_profile)B\x14\n" +
 	"\x12_localhost_profile\"\xae\x01\n" +
 	"\"KubernetesCoreV1ApiAppArmorProfile\x12@\n" +
 	"\x04type\x18\x01 \x01(\tB,\xbaH)r'R\n" +
@@ -11906,9 +11907,9 @@ const file_catalog_kubernetes_core_v1_api_proto_rawDesc = "" +
 	"\x03key\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x03key\x12J\n" +
 	"\boperator\x18\x02 \x01(\tB.\xbaH+r)R\x02InR\x05NotInR\x06ExistsR\fDoesNotExistR\x02GtR\x02LtR\boperator\x12\x16\n" +
 	"\x06values\x18\x03 \x03(\tR\x06values:\xd5\x02\xbaH\xd1\x02\x1a\xce\x02\n" +
-	",node_selector_requirement.values_by_operator\x12eIn and NotIn need at least one value, Gt and Lt exactly one integer, and Exists and DoesNotExist none\x1a\xb6\x01this.operator in ['In', 'NotIn'] ? size(this.values) > 0 : (this.operator in ['Gt', 'Lt'] ? (size(this.values) == 1 && this.values[0].matches('^-?[0-9]+$')) : size(this.values) == 0)\"\xc1\x01\n" +
-	"*KubernetesCoreV1ApiPreferredSchedulingTerm\x12#\n" +
-	"\x06weight\x18\x01 \x01(\x05B\x06\xbaH\x03\xc8\x01\x01H\x00R\x06weight\x88\x01\x01\x12c\n" +
+	",node_selector_requirement.values_by_operator\x12eIn and NotIn need at least one value, Gt and Lt exactly one integer, and Exists and DoesNotExist none\x1a\xb6\x01this.operator in ['In', 'NotIn'] ? size(this.values) > 0 : (this.operator in ['Gt', 'Lt'] ? (size(this.values) == 1 && this.values[0].matches('^-?[0-9]+$')) : size(this.values) == 0)\"\xc7\x01\n" +
+	"*KubernetesCoreV1ApiPreferredSchedulingTerm\x12)\n" +
+	"\x06weight\x18\x01 \x01(\x05B\f\xbaH\t\xc8\x01\x01\x1a\x04\x18d(\x01H\x00R\x06weight\x88\x01\x01\x12c\n" +
 	"\n" +
 	"preference\x18\x02 \x01(\v2;.dev.planton.kubernetes.KubernetesCoreV1ApiNodeSelectorTermB\x06\xbaH\x03\xc8\x01\x01R\n" +
 	"preferenceB\t\n" +
@@ -11924,9 +11925,9 @@ const file_catalog_kubernetes_core_v1_api_proto_rawDesc = "" +
 	"\ftopology_key\x18\x03 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\vtopologyKey\x12g\n" +
 	"\x12namespace_selector\x18\x04 \x01(\v28.dev.planton.kubernetes.KubernetesCoreV1ApiLabelSelectorR\x11namespaceSelector\x12(\n" +
 	"\x10match_label_keys\x18\x05 \x03(\tR\x0ematchLabelKeys\x12.\n" +
-	"\x13mismatch_label_keys\x18\x06 \x03(\tR\x11mismatchLabelKeys\"\xcc\x01\n" +
-	"*KubernetesCoreV1ApiWeightedPodAffinityTerm\x12#\n" +
-	"\x06weight\x18\x01 \x01(\x05B\x06\xbaH\x03\xc8\x01\x01H\x00R\x06weight\x88\x01\x01\x12n\n" +
+	"\x13mismatch_label_keys\x18\x06 \x03(\tR\x11mismatchLabelKeys\"\xd2\x01\n" +
+	"*KubernetesCoreV1ApiWeightedPodAffinityTerm\x12)\n" +
+	"\x06weight\x18\x01 \x01(\x05B\f\xbaH\t\xc8\x01\x01\x1a\x04\x18d(\x01H\x00R\x06weight\x88\x01\x01\x12n\n" +
 	"\x11pod_affinity_term\x18\x02 \x01(\v2:.dev.planton.kubernetes.KubernetesCoreV1ApiPodAffinityTermB\x06\xbaH\x03\xc8\x01\x01R\x0fpodAffinityTermB\t\n" +
 	"\a_weight\"\x82\x03\n" +
 	"\"KubernetesCoreV1ApiPodAntiAffinity\x12\xa7\x01\n" +
@@ -11942,9 +11943,9 @@ const file_catalog_kubernetes_core_v1_api_proto_rawDesc = "" +
 	" toleration.exists_takes_no_value\x12IA toleration with operator Exists matches any value, so it takes no value\x1a-this.operator != 'Exists' || this.value == ''B\v\n" +
 	"\t_operatorB\t\n" +
 	"\a_effectB\x15\n" +
-	"\x13_toleration_seconds\"U\n" +
-	"\x1cKubernetesCoreV1ApiHostAlias\x12\x17\n" +
-	"\x02ip\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x02ip\x12\x1c\n" +
+	"\x13_toleration_seconds\"W\n" +
+	"\x1cKubernetesCoreV1ApiHostAlias\x12\x19\n" +
+	"\x02ip\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01p\x01R\x02ip\x12\x1c\n" +
 	"\thostnames\x18\x02 \x03(\tR\thostnames\"\xb8\x01\n" +
 	"\x1fKubernetesCoreV1ApiPodDNSConfig\x12 \n" +
 	"\vnameservers\x18\x01 \x03(\tR\vnameservers\x12\x1a\n" +
@@ -11955,9 +11956,10 @@ const file_catalog_kubernetes_core_v1_api_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tH\x00R\x05value\x88\x01\x01B\b\n" +
 	"\x06_value\"U\n" +
 	"#KubernetesCoreV1ApiPodReadinessGate\x12.\n" +
-	"\x0econdition_type\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\rconditionType\"\xea\x04\n" +
-	"+KubernetesCoreV1ApiTopologySpreadConstraint\x12&\n" +
-	"\bmax_skew\x18\x01 \x01(\x05B\x06\xbaH\x03\xc8\x01\x01H\x00R\amaxSkew\x88\x01\x01\x12*\n" +
+	"\x0econdition_type\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\rconditionType\"\xee\x04\n" +
+	"+KubernetesCoreV1ApiTopologySpreadConstraint\x12*\n" +
+	"\bmax_skew\x18\x01 \x01(\x05B\n" +
+	"\xbaH\a\xc8\x01\x01\x1a\x02 \x00H\x00R\amaxSkew\x88\x01\x01\x12*\n" +
 	"\ftopology_key\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\vtopologyKey\x12S\n" +
 	"\x12when_unsatisfiable\x18\x03 \x01(\tB$\xbaH!r\x1fR\rDoNotScheduleR\x0eScheduleAnywayR\x11whenUnsatisfiable\x12_\n" +
 	"\x0elabel_selector\x18\x04 \x01(\v28.dev.planton.kubernetes.KubernetesCoreV1ApiLabelSelectorR\rlabelSelector\x12$\n" +

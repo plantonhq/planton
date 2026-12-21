@@ -3,10 +3,9 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesflagd.v1alpha1;
 
 import "buf/validate/validate.proto";
+import "catalog/kubernetes/core_v1_api.proto";
 import "catalog/kubernetes/kubernetes.proto";
 import "catalog/kubernetes/options.proto";
-import "catalog/kubernetes/workload_container.proto";
-import "catalog/kubernetes/workload_pod.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -156,7 +155,7 @@ message KubernetesFlagdSpec {
    * Pod scheduling: node selection, tolerations, affinity and topology
    * spread.
    */
-  dev.planton.kubernetes.WorkloadScheduling scheduling = 16;
+  KubernetesFlagdScheduling scheduling = 16;
 
   /**
    * flagd's ServiceAccount.
@@ -177,12 +176,12 @@ message KubernetesFlagdSpec {
    * Pod-level security context. The flagd image already runs as the
    * non-root user 65532.
    */
-  dev.planton.kubernetes.WorkloadPodSecurityContext pod_security_context = 20;
+  dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext pod_security_context = 20;
 
   /**
    * Container-level security context for the flagd container.
    */
-  dev.planton.kubernetes.WorkloadContainerSecurityContext container_security_context = 21;
+  dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext container_security_context = 21;
 
   /**
    * Extra plain environment variables - e.g. AWS_REGION for an S3 source,
@@ -910,4 +909,35 @@ message KubernetesFlagdMetrics {
    * serviceMonitorSelector.
    */
   map<string, string> service_monitor_labels = 2;
+}
+
+/**
+ * Where flagd's pods may schedule, as Kubernetes writes it: node selection,
+ * taint tolerations, affinity and zone or host spreading.
+ */
+message KubernetesFlagdScheduling {
+  /**
+   * Schedule onto nodes carrying these labels.
+   */
+  map<string, string> node_selector = 1;
+
+  /**
+   * Tolerations for tainted nodes.
+   */
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 2;
+
+  /**
+   * Node affinity, pod affinity and pod anti-affinity.
+   */
+  dev.planton.kubernetes.KubernetesCoreV1ApiAffinity affinity = 3;
+
+  /**
+   * How flagd's pods spread across zones and hosts.
+   */
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint topology_spread_constraints = 4;
+
+  /**
+   * The scheduler that places the pods; empty uses the default scheduler.
+   */
+  string scheduler_name = 5;
 }

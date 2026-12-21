@@ -19,6 +19,8 @@ func TestKubernetesOtelCollector(t *testing.T) {
 
 func int32Ptr(i int32) *int32 { return &i }
 
+func strPtr(s string) *string { return &s }
+
 func modePtr(m KubernetesOtelCollectorMode) *KubernetesOtelCollectorMode { return &m }
 
 func literal(value string) *foreignkeyv1.StringValueOrRef {
@@ -103,7 +105,7 @@ var _ = ginkgo.Describe("KubernetesOtelCollector Validation Tests", func() {
 			// The daemonset log pattern: container runtimes write pod
 			// log files readable only by root (taught on the field).
 			input.Spec.Mode = modePtr(KubernetesOtelCollectorMode_daemonset)
-			input.Spec.PodSecurityContext = &kubernetes.WorkloadPodSecurityContext{
+			input.Spec.PodSecurityContext = &kubernetes.KubernetesCoreV1ApiPodSecurityContext{
 				RunAsUser: func() *int64 { v := int64(0); return &v }(),
 			}
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
@@ -118,10 +120,10 @@ var _ = ginkgo.Describe("KubernetesOtelCollector Validation Tests", func() {
 				HostPath:  &kubernetes.HostPathVolumeSource{Path: "/var/log/pods"},
 			}}
 			input.Spec.Scheduling = &KubernetesOtelCollectorScheduling{
-				Tolerations: []*kubernetes.WorkloadToleration{{
+				Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{{
 					Key:      "node-role.kubernetes.io/control-plane",
-					Operator: "Exists",
-					Effect:   "NoSchedule",
+					Operator: strPtr("Exists"),
+					Effect:   strPtr("NoSchedule"),
 				}},
 			}
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
@@ -208,8 +210,8 @@ var _ = ginkgo.Describe("KubernetesOtelCollector Validation Tests", func() {
 			// pods own their scheduling, not this CR.
 			input.Spec.Mode = modePtr(KubernetesOtelCollectorMode_sidecar)
 			input.Spec.Scheduling = &KubernetesOtelCollectorScheduling{
-				Tolerations: []*kubernetes.WorkloadToleration{
-					{Key: "dedicated", Operator: "Exists", Effect: "NoSchedule"},
+				Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{
+					{Key: "dedicated", Operator: strPtr("Exists"), Effect: strPtr("NoSchedule")},
 				},
 			}
 			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())

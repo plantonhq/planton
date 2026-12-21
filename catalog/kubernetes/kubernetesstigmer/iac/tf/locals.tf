@@ -180,8 +180,10 @@ locals {
           containerName = try(v.resource_field_ref.container_name, "") == "" ? null : v.resource_field_ref.container_name
           divisor       = try(v.resource_field_ref.divisor, "") == "" ? null : v.resource_field_ref.divisor
         } : rk => rv if rv != null }
+        # Kubernetes' own FileKeySelector, already in Kubernetes' keys.
+        fileKeyRef = try(v.file_key_ref, null)
       } : sk => sv if sv != null }
-      } : k => val if val != null } if try(v.value, null) != null || try(v.config_map_key_ref, null) != null || try(v.field_ref, null) != null || try(v.resource_field_ref, null) != null
+      } : k => val if val != null } if try(v.value, null) != null || try(v.config_map_key_ref, null) != null || try(v.field_ref, null) != null || try(v.resource_field_ref, null) != null || try(v.file_key_ref, null) != null
     ],
     [for s in try(b.env.secrets, []) : {
       name = s.name

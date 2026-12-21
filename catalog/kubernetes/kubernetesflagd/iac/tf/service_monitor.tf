@@ -17,5 +17,5 @@ resource "kubectl_manifest" "service_monitor" {
     }
   })
 
-  depends_on = [kubernetes_deployment_v1.flagd]
+  depends_on = [kubectl_manifest.this]
 }

@@ -8,6 +8,9 @@ spec:
   # PodDisruptionBudget carry the resource name itself; the sources Secret,
   # the FeatureFlag reader Role/RoleBinding and the ServiceMonitor carry a
   # fixed suffix. The reader pair is keyed by the namespace it grants in.
+  # Three kubectl_manifest resources (the Deployment, its size, the
+  # ServiceMonitor) share the composed-ID placeholders, so each declaration
+  # is scoped with tofu_resource_name.
   values:
     # -- the optional anchor namespace ----------------------------------
     - name: namespace_name
@@ -63,16 +66,45 @@ spec:
         The namespace a featureFlag source reads (the source's namespace,
         or the installation namespace when it names none).
     # -- the workload ------------------------------------------------------
-    - name: deployment_name
+    # kubectl_manifest.this is the Deployment exactly as Go rendered it,
+    # imported by the provider's composed ID apps/v1//Deployment//<name>//<namespace>.
+    - name: api_version
+      tofu_resource_name: this
+      derivations:
+        - literal: apps/v1
+      where_to_find: Always "apps/v1", the Deployment's group/version.
+    - name: kind
+      tofu_resource_name: this
+      derivations:
+        - literal: Deployment
+      where_to_find: Always "Deployment".
+    - name: name
+      tofu_resource_name: this
       derivations:
         - from_metadata_name: true
         - from_output: service
       where_to_find: The resource name -- `kubectl get deployments -n <namespace>`.
-    - name: deployment_namespace
+    # kubectl_manifest.replicas, present only while the HPA is off, is a second
+    # apply of the same Deployment that holds only spec.replicas, so it imports
+    # by the workload's own ID. Its yaml_body comes back as the whole live
+    # object and the first apply after import rewrites it to the replicas-only
+    # body (yaml_body is write-normalized).
+    - name: api_version
+      tofu_resource_name: replicas
       derivations:
-        - from_output: namespace
-        - from_spec_field: namespace.value
-      where_to_find: Same namespace as the installation.
+        - literal: apps/v1
+      where_to_find: Always "apps/v1", the Deployment's group/version.
+    - name: kind
+      tofu_resource_name: replicas
+      derivations:
+        - literal: Deployment
+      where_to_find: Always "Deployment".
+    - name: name
+      tofu_resource_name: replicas
+      derivations:
+        - from_metadata_name: true
+        - from_output: service
+      where_to_find: The resource name -- `kubectl get deployments -n <namespace>`.
     - name: service_name
       derivations:
         - from_output: service
@@ -107,19 +139,24 @@ spec:
       where_to_find: Same namespace as the installation.
     # -- the optional ServiceMonitor (kubectl_manifest) --------------------
     - name: api_version
+      tofu_resource_name: service_monitor
       derivations:
         - literal: monitoring.coreos.com/v1
       where_to_find: Always "monitoring.coreos.com/v1" -- the ServiceMonitor group/version.
     - name: kind
+      tofu_resource_name: service_monitor
       derivations:
         - literal: ServiceMonitor
       where_to_find: Always "ServiceMonitor".
     - name: name
+      tofu_resource_name: service_monitor
       derivations:
         - from_metadata_name_suffix: "-metrics"
       where_to_find: >-
         Only imported when metrics.service_monitor_enabled is true; always
         "<resource-name>-metrics" -- `kubectl get servicemonitors -n <namespace>`.
+    # Shared by every kubectl_manifest here (the Deployment, its size and the
+    # ServiceMonitor): all live in the installation namespace.
     - name: namespace
       derivations:
         - from_output: namespace

@@ -218,6 +218,19 @@ var migratedKinds = []string{
 	// A chart kind whose values are Kubernetes' own types: generator-owned,
 	// so those types stay `any` and arrive in Kubernetes' spelling.
 	"KubernetesPerconaMongoOperator",
+	// The workload-object kinds: generator-owned, so the rendered object
+	// (workload_object) is declared from the registry and Kubernetes' own
+	// types stay `any`.
+	"KubernetesDeployment",
+	"KubernetesStatefulSet",
+	"KubernetesDaemonSet",
+	"KubernetesJob",
+	"KubernetesCronJob",
+	"KubernetesFlagd",
+	// Chart kinds whose values are Kubernetes' own types.
+	"KubernetesGoFeatureFlag",
+	"KubernetesLangfuse",
+	"KubernetesOtelCollector",
 }
 
 // enrolledKinds returns every kind the guard owns: the individually enrolled

@@ -56,7 +56,7 @@ spec:
       ports:
         - name: http
           containerPort: 8080
-          networkProtocol: TCP
+          protocol: TCP
           appProtocol: http
           servicePort: 80
 ```
@@ -136,7 +136,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 **Hardened production service** — Passes the restricted Pod Security Standard: non-root with a pinned UID, read-only root filesystem, all capabilities dropped, runtime-default seccomp, no API token mount, and zone-spread replicas with composed identity. Start from the **Hardened Production Service** preset.
 
-**Agent Substrate client** — A service that creates and calls actors on a Kubernetes Agent Substrate in the same cluster: a ServiceAccount token for the API's audience, the API's trust bundle and a router client certificate projected by the kubelet and rotated on their own, and the endpoints read from the substrate's outputs. Deploys on the Pulumi engine. Start from the **Agent Substrate Client** preset.
+**Agent Substrate client** — A service that creates and calls actors on a Kubernetes Agent Substrate in the same cluster: a ServiceAccount token for the API's audience, the API's trust bundle and a router client certificate projected by the kubelet and rotated on their own, and the endpoints read from the substrate's outputs. Start from the **Agent Substrate Client** preset.
 
 ## Works With
 

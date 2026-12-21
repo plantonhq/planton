@@ -89,6 +89,7 @@ variable "spec" {
           }))
 
           # Reference to a pod-level field (metadata.name, status.podIP, etc.).
+          file_key_ref = optional(any)
           field_ref = optional(object({
             # Version of the schema. Defaults to "v1".
             api_version = optional(string, "")
@@ -213,6 +214,7 @@ variable "spec" {
           }))
 
           # Reference to a pod-level field (metadata.name, status.podIP, etc.).
+          file_key_ref = optional(any)
           field_ref = optional(object({
             # Version of the schema. Defaults to "v1".
             api_version = optional(string, "")

@@ -159,7 +159,8 @@ module "kubernetes_job" {
 
 - `kubernetes_namespace_v1` (conditional)
 - `kubernetes_secret_v1` (conditional -- env secrets and image pull)
-- `kubernetes_job_v1`
+- `kubectl_manifest.this` (the Job, rendered in Go and applied verbatim)
+- `kubectl_manifest.env_external_secret` (conditional -- secrets delivered through external-secrets)
 
 ## Notes
 
@@ -168,6 +169,6 @@ module "kubernetes_job" {
 - Set `active_deadline_seconds` to prevent runaway jobs
 - Use `backoff_limit` to control retry behavior
 
-## Volume sources this engine cannot write
+## How the workload is applied
 
-The `clusterTrustBundle` and `podCertificate` volume-mount sources are refused at plan time on this engine: the hashicorp/kubernetes provider models neither projection. The plan names the mounts and asks for the Pulumi engine (`planton.dev/provisioner: pulumi`), which writes both. Every other volume source is written identically by both engines.
+The Job arrives whole in the `workload_object` variable, rendered by the same Go renderer the Pulumi module uses (`pkg/kubernetes/workload`), in Kubernetes' own JSON. The module applies it verbatim with `kubectl_manifest` and server-side apply, so every PodSpec and Container field the spec carries, every volume source included, is written identically by both engines. A Job's pod template cannot change once created, so any change to the rendered Job replaces it (`force_new`).

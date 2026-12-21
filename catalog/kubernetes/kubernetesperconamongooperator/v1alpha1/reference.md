@@ -1139,6 +1139,8 @@ spec.os.name is windows.
 The seccomp options to use by the containers in this pod. Note that this
 field cannot be set when spec.os.name is windows.
 
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
+
 ### spec.podSecurityContext.seccompProfile.type
 
 `string`
@@ -1406,6 +1408,8 @@ provided at both the pod & container level, the container options override
 the pod options. Note that this field cannot be set when spec.os.name is
 windows.
 
+- rule: localhostProfile is required when type is Localhost, and must be unset for any other type
+
 ### spec.securityContext.seccompProfile.type
 
 `string`
@@ -1577,7 +1581,7 @@ the most preferred.
 `weight` associated with matching the corresponding nodeSelectorTerm, in
 the range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference
 
@@ -1851,7 +1855,7 @@ highest sum are the most preferred.
 weight associated with matching the corresponding podAffinityTerm, in the
 range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
 
@@ -2209,7 +2213,7 @@ podAffinityTerm; the node(s) with the highest sum are the most preferred.
 weight associated with matching the corresponding podAffinityTerm, in the
 range 1-100.
 
-- rule: {"required":true}
+- rule: {"required":true,"int32":{"lte":100,"gte":1}}
 
 ### spec.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[].podAffinityTerm
 
@@ -2391,7 +2395,7 @@ backup deletion stuck.
 
 `ip` address of the host file entry.
 
-- rule: {"string":{"minLen":"1"}}
+- rule: {"string":{"minLen":"1","ip":true}}
 
 ### spec.hostAliases[].hostnames
 

@@ -1,0 +1,320 @@
+# Provider-parity manifest: this kind's recorded judgment against the upstream
+# definitions its module installs (checked by `planton provider-parity
+# --provider kubernetes --check` and the lint.provider-parity CI lane; format
+# documented in pkg/providerparity).
+#
+# KubernetesCronJob applies one batch/v1 CronJob, rendered by
+# pkg/kubernetes/workload, so it is measured against Kubernetes' published
+# batch/v1 CronJobSpec at the release catalog/kubernetes/
+# shared-types-parity.yaml names. Every CronJobSpec field the kind offers
+# sits at Kubernetes' own key; spec.job_template is the JobSpec of the job
+# template, its JobSpec fields at Kubernetes' own keys. The Secrets the
+# module creates beside it are not workload objects and are not measured
+# here.
+#
+# The pod is "envelope and exact" (catalog/kubernetes/workload_pod.proto,
+# workload_container.proto). Every pod and container field that is not
+# envelope IS Kubernetes' own PodSpec or Container field at Kubernetes' key,
+# so it matches with nothing written here, and every field typed with the
+# exact core/v1 library (affinity, tolerations, the security contexts,
+# probes, resources, pod.volumes, ...) is delegated to that type, which is
+# measured once against Kubernetes' API (catalog/kubernetes/
+# shared-types-parity.yaml). What is written here is the envelope and the
+# kind's own curated settings:
+#
+# - mappings: where the renderer (pkg/kubernetes/workload) puts a spec field
+#   under another path. The pod is the template's spec; its labels and
+#   annotations are the template's metadata; the service account reference
+#   is serviceAccountName; the app container and the sidecars are both the
+#   containers list (fan-in), init containers the initContainers list; an
+#   image's repo, tag and digest are the one image reference; env's
+#   variables and secrets are env entries and env_from is envFrom; a volume
+#   mount's source becomes one of the pod's volumes, so those mappings reach
+#   into template.spec.volumes, which pod.volumes delegates whole.
+# - moduleOwned: what the renderer writes on every object by itself. The
+#   selector is the workload's selector labels, fixed at creation because
+#   Kubernetes never lets a selector change; the template's metadata other
+#   than labels and annotations is the pod's identity, which the controller
+#   gives each pod it creates.
+# - exclusions: only surface Kubernetes itself retires, refuses in a
+#   template, or reports read-only, each with what Kubernetes' API
+#   description says.
+# - specExclusions: spec fields that build other objects or Planton
+#   behavior and have no counterpart in this object.
+
+resources:
+  api:batch/v1/CronJob:
+    mappings:
+      - spec: spec.job_template.container.app
+        arg: jobTemplate.spec.template.spec.containers
+      - spec: spec.job_template.container.sidecars
+        arg: jobTemplate.spec.template.spec.containers
+      - spec: spec.job_template.pod
+        arg: jobTemplate.spec.template.spec
+      - spec: spec.job_template.pod.labels
+        arg: jobTemplate.spec.template.metadata.labels
+      - spec: spec.job_template.pod.annotations
+        arg: jobTemplate.spec.template.metadata.annotations
+      - spec: spec.job_template.pod.service_account
+        arg: jobTemplate.spec.template.spec.serviceAccountName
+      - spec: spec.job_template.pod.image_pull_secrets
+        arg: jobTemplate.spec.template.spec.imagePullSecrets.name
+      - spec: spec.job_template.container.app.image.repo
+        arg: jobTemplate.spec.template.spec.containers.image
+      - spec: spec.job_template.container.app.image.tag
+        arg: jobTemplate.spec.template.spec.containers.image
+      - spec: spec.job_template.container.app.image.digest
+        arg: jobTemplate.spec.template.spec.containers.image
+      - spec: spec.job_template.container.app.env.variables.name
+        arg: jobTemplate.spec.template.spec.containers.env.name
+      - spec: spec.job_template.container.app.env.secrets.name
+        arg: jobTemplate.spec.template.spec.containers.env.name
+      - spec: spec.job_template.container.app.env.variables.value
+        arg: jobTemplate.spec.template.spec.containers.env.value
+      - spec: spec.job_template.container.app.env.variables.config_map_key_ref
+        arg: jobTemplate.spec.template.spec.containers.env.valueFrom.configMapKeyRef
+      - spec: spec.job_template.container.app.env.variables.field_ref
+        arg: jobTemplate.spec.template.spec.containers.env.valueFrom.fieldRef
+      - spec: spec.job_template.container.app.env.variables.resource_field_ref
+        arg: jobTemplate.spec.template.spec.containers.env.valueFrom.resourceFieldRef
+      - spec: spec.job_template.container.app.env.variables.file_key_ref
+        arg: jobTemplate.spec.template.spec.containers.env.valueFrom.fileKeyRef
+      - spec: spec.job_template.container.app.env.secrets.secret_ref
+        arg: jobTemplate.spec.template.spec.containers.env.valueFrom.secretKeyRef
+      - spec: spec.job_template.container.app.env.env_from
+        arg: jobTemplate.spec.template.spec.containers.envFrom
+      - spec: spec.job_template.container.app.volume_mounts.config_map
+        arg: jobTemplate.spec.template.spec.volumes.configMap
+      - spec: spec.job_template.container.app.volume_mounts.config_map
+        arg: jobTemplate.spec.template.spec.volumes.configMap.items
+      - spec: spec.job_template.container.app.volume_mounts.secret
+        arg: jobTemplate.spec.template.spec.volumes.secret
+      - spec: spec.job_template.container.app.volume_mounts.secret.name
+        arg: jobTemplate.spec.template.spec.volumes.secret.secretName
+      - spec: spec.job_template.container.app.volume_mounts.secret
+        arg: jobTemplate.spec.template.spec.volumes.secret.items
+      - spec: spec.job_template.container.app.volume_mounts.host_path
+        arg: jobTemplate.spec.template.spec.volumes.hostPath
+      - spec: spec.job_template.container.app.volume_mounts.empty_dir
+        arg: jobTemplate.spec.template.spec.volumes.emptyDir
+      - spec: spec.job_template.container.app.volume_mounts.pvc
+        arg: jobTemplate.spec.template.spec.volumes.persistentVolumeClaim
+      - spec: spec.job_template.container.app.volume_mounts.service_account_token
+        arg: jobTemplate.spec.template.spec.volumes.projected.sources.serviceAccountToken
+      - spec: spec.job_template.container.app.volume_mounts.cluster_trust_bundle
+        arg: jobTemplate.spec.template.spec.volumes.projected.sources.clusterTrustBundle
+      - spec: spec.job_template.container.app.volume_mounts.pod_certificate
+        arg: jobTemplate.spec.template.spec.volumes.projected.sources.podCertificate
+      - spec: spec.job_template.container.sidecars.image.repo
+        arg: jobTemplate.spec.template.spec.containers.image
+      - spec: spec.job_template.container.sidecars.image.tag
+        arg: jobTemplate.spec.template.spec.containers.image
+      - spec: spec.job_template.container.sidecars.image.digest
+        arg: jobTemplate.spec.template.spec.containers.image
+      - spec: spec.job_template.container.sidecars.env.variables.name
+        arg: jobTemplate.spec.template.spec.containers.env.name
+      - spec: spec.job_template.container.sidecars.env.secrets.name
+        arg: jobTemplate.spec.template.spec.containers.env.name
+      - spec: spec.job_template.container.sidecars.env.variables.value
+        arg: jobTemplate.spec.template.spec.containers.env.value
+      - spec: spec.job_template.container.sidecars.env.variables.config_map_key_ref
+        arg: jobTemplate.spec.template.spec.containers.env.valueFrom.configMapKeyRef
+      - spec: spec.job_template.container.sidecars.env.variables.field_ref
+        arg: jobTemplate.spec.template.spec.containers.env.valueFrom.fieldRef
+      - spec: spec.job_template.container.sidecars.env.variables.resource_field_ref
+        arg: jobTemplate.spec.template.spec.containers.env.valueFrom.resourceFieldRef
+      - spec: spec.job_template.container.sidecars.env.variables.file_key_ref
+        arg: jobTemplate.spec.template.spec.containers.env.valueFrom.fileKeyRef
+      - spec: spec.job_template.container.sidecars.env.secrets.secret_ref
+        arg: jobTemplate.spec.template.spec.containers.env.valueFrom.secretKeyRef
+      - spec: spec.job_template.container.sidecars.env.env_from
+        arg: jobTemplate.spec.template.spec.containers.envFrom
+      - spec: spec.job_template.container.sidecars.volume_mounts.config_map
+        arg: jobTemplate.spec.template.spec.volumes.configMap
+      - spec: spec.job_template.container.sidecars.volume_mounts.config_map
+        arg: jobTemplate.spec.template.spec.volumes.configMap.items
+      - spec: spec.job_template.container.sidecars.volume_mounts.secret
+        arg: jobTemplate.spec.template.spec.volumes.secret
+      - spec: spec.job_template.container.sidecars.volume_mounts.secret.name
+        arg: jobTemplate.spec.template.spec.volumes.secret.secretName
+      - spec: spec.job_template.container.sidecars.volume_mounts.secret
+        arg: jobTemplate.spec.template.spec.volumes.secret.items
+      - spec: spec.job_template.container.sidecars.volume_mounts.host_path
+        arg: jobTemplate.spec.template.spec.volumes.hostPath
+      - spec: spec.job_template.container.sidecars.volume_mounts.empty_dir
+        arg: jobTemplate.spec.template.spec.volumes.emptyDir
+      - spec: spec.job_template.container.sidecars.volume_mounts.pvc
+        arg: jobTemplate.spec.template.spec.volumes.persistentVolumeClaim
+      - spec: spec.job_template.container.sidecars.volume_mounts.service_account_token
+        arg: jobTemplate.spec.template.spec.volumes.projected.sources.serviceAccountToken
+      - spec: spec.job_template.container.sidecars.volume_mounts.cluster_trust_bundle
+        arg: jobTemplate.spec.template.spec.volumes.projected.sources.clusterTrustBundle
+      - spec: spec.job_template.container.sidecars.volume_mounts.pod_certificate
+        arg: jobTemplate.spec.template.spec.volumes.projected.sources.podCertificate
+      - spec: spec.job_template.pod.init_containers.image.repo
+        arg: jobTemplate.spec.template.spec.initContainers.image
+      - spec: spec.job_template.pod.init_containers.image.tag
+        arg: jobTemplate.spec.template.spec.initContainers.image
+      - spec: spec.job_template.pod.init_containers.image.digest
+        arg: jobTemplate.spec.template.spec.initContainers.image
+      - spec: spec.job_template.pod.init_containers.env.variables.name
+        arg: jobTemplate.spec.template.spec.initContainers.env.name
+      - spec: spec.job_template.pod.init_containers.env.secrets.name
+        arg: jobTemplate.spec.template.spec.initContainers.env.name
+      - spec: spec.job_template.pod.init_containers.env.variables.value
+        arg: jobTemplate.spec.template.spec.initContainers.env.value
+      - spec: spec.job_template.pod.init_containers.env.variables.config_map_key_ref
+        arg: jobTemplate.spec.template.spec.initContainers.env.valueFrom.configMapKeyRef
+      - spec: spec.job_template.pod.init_containers.env.variables.field_ref
+        arg: jobTemplate.spec.template.spec.initContainers.env.valueFrom.fieldRef
+      - spec: spec.job_template.pod.init_containers.env.variables.resource_field_ref
+        arg: jobTemplate.spec.template.spec.initContainers.env.valueFrom.resourceFieldRef
+      - spec: spec.job_template.pod.init_containers.env.variables.file_key_ref
+        arg: jobTemplate.spec.template.spec.initContainers.env.valueFrom.fileKeyRef
+      - spec: spec.job_template.pod.init_containers.env.secrets.secret_ref
+        arg: jobTemplate.spec.template.spec.initContainers.env.valueFrom.secretKeyRef
+      - spec: spec.job_template.pod.init_containers.env.env_from
+        arg: jobTemplate.spec.template.spec.initContainers.envFrom
+      - spec: spec.job_template.pod.init_containers.volume_mounts.config_map
+        arg: jobTemplate.spec.template.spec.volumes.configMap
+      - spec: spec.job_template.pod.init_containers.volume_mounts.config_map
+        arg: jobTemplate.spec.template.spec.volumes.configMap.items
+      - spec: spec.job_template.pod.init_containers.volume_mounts.secret
+        arg: jobTemplate.spec.template.spec.volumes.secret
+      - spec: spec.job_template.pod.init_containers.volume_mounts.secret.name
+        arg: jobTemplate.spec.template.spec.volumes.secret.secretName
+      - spec: spec.job_template.pod.init_containers.volume_mounts.secret
+        arg: jobTemplate.spec.template.spec.volumes.secret.items
+      - spec: spec.job_template.pod.init_containers.volume_mounts.host_path
+        arg: jobTemplate.spec.template.spec.volumes.hostPath
+      - spec: spec.job_template.pod.init_containers.volume_mounts.empty_dir
+        arg: jobTemplate.spec.template.spec.volumes.emptyDir
+      - spec: spec.job_template.pod.init_containers.volume_mounts.pvc
+        arg: jobTemplate.spec.template.spec.volumes.persistentVolumeClaim
+      - spec: spec.job_template.pod.init_containers.volume_mounts.service_account_token
+        arg: jobTemplate.spec.template.spec.volumes.projected.sources.serviceAccountToken
+      - spec: spec.job_template.pod.init_containers.volume_mounts.cluster_trust_bundle
+        arg: jobTemplate.spec.template.spec.volumes.projected.sources.clusterTrustBundle
+      - spec: spec.job_template.pod.init_containers.volume_mounts.pod_certificate
+        arg: jobTemplate.spec.template.spec.volumes.projected.sources.podCertificate
+      - spec: spec.job_template
+        arg: jobTemplate.spec
+      - spec: spec.job_template.restart_policy
+        arg: jobTemplate.spec.template.spec.restartPolicy
+      - spec: spec.job_template.labels
+        arg: jobTemplate.metadata.labels
+      - spec: spec.job_template.annotations
+        arg: jobTemplate.metadata.annotations
+    moduleOwned:
+      - arg: jobTemplate.spec.selector
+        reason: "left unset on every object: the Job controller generates a selector unique to each Job (its controller-uid), which no two Jobs can collide on"
+      - arg: jobTemplate.spec.manualSelector
+        reason: "left unset on every object, so the Job controller generates the Job's selector itself; a hand-written selector risks matching another Job's pods"
+      - arg: jobTemplate.metadata.name
+        reason: "the CronJob controller names each run's Job from the CronJob's name and the scheduled time; a template carries no name of its own"
+      - arg: jobTemplate.metadata.generateName
+        reason: "the CronJob controller names each run's Job from the CronJob's name and the scheduled time; a template carries no name prefix of its own"
+      - arg: jobTemplate.metadata.namespace
+        reason: "each Job is created in the workload's namespace (spec.namespace, the object's metadata.namespace); a template carries none"
+      - arg: jobTemplate.metadata.ownerReferences
+        reason: "the CronJob controller sets each Job's owner itself"
+      - arg: jobTemplate.metadata.finalizers
+        reason: "a Job's finalizers are written by the controllers that act on it, never by its template"
+      - arg: jobTemplate.metadata.managedFields
+        reason: written by the API server for every apply; never set by a client
+      - arg: jobTemplate.metadata.creationTimestamp
+        reason: written by the API server; read-only
+      - arg: jobTemplate.metadata.deletionTimestamp
+        reason: written by the API server; read-only
+      - arg: jobTemplate.metadata.deletionGracePeriodSeconds
+        reason: written by the API server; read-only
+      - arg: jobTemplate.metadata.generation
+        reason: written by the API server; read-only
+      - arg: jobTemplate.metadata.resourceVersion
+        reason: written by the API server; read-only
+      - arg: jobTemplate.metadata.selfLink
+        reason: written by the API server; read-only
+      - arg: jobTemplate.metadata.uid
+        reason: written by the API server; read-only
+      - arg: jobTemplate.spec.template.metadata.name
+        reason: the controller names each pod it creates; a template carries no name of its own
+      - arg: jobTemplate.spec.template.metadata.generateName
+        reason: the controller names each pod it creates; a template carries no name prefix of its own
+      - arg: jobTemplate.spec.template.metadata.namespace
+        reason: "each pod is created in the workload's namespace (spec.namespace, the object's metadata.namespace); a template carries none"
+      - arg: jobTemplate.spec.template.metadata.ownerReferences
+        reason: "the controller sets each pod's owner itself"
+      - arg: jobTemplate.spec.template.metadata.finalizers
+        reason: "a pod's finalizers are written by the controllers that act on it, never by its template"
+      - arg: jobTemplate.spec.template.metadata.managedFields
+        reason: written by the API server for every apply; never set by a client
+      - arg: jobTemplate.spec.template.metadata.creationTimestamp
+        reason: written by the API server; read-only
+      - arg: jobTemplate.spec.template.metadata.deletionTimestamp
+        reason: written by the API server; read-only
+      - arg: jobTemplate.spec.template.metadata.deletionGracePeriodSeconds
+        reason: written by the API server; read-only
+      - arg: jobTemplate.spec.template.metadata.generation
+        reason: written by the API server; read-only
+      - arg: jobTemplate.spec.template.metadata.resourceVersion
+        reason: written by the API server; read-only
+      - arg: jobTemplate.spec.template.metadata.selfLink
+        reason: written by the API server; read-only
+      - arg: jobTemplate.spec.template.metadata.uid
+        reason: written by the API server; read-only
+    exclusions:
+      - arg: jobTemplate.spec.template.spec.serviceAccount
+        reason: "deprecated upstream: \"DeprecatedServiceAccount is a deprecated alias for ServiceAccountName. Deprecated: Use serviceAccountName instead.\" spec.pod.service_account reaches serviceAccountName"
+      - arg: jobTemplate.spec.template.spec.ephemeralContainers
+        reason: "refused in a pod template: Kubernetes' API says ephemeral containers \"may be run in an existing pod to perform user-initiated actions such as debugging. This list cannot be specified when creating a pod\", and are added only through the running pod's ephemeralcontainers subresource"
+specExclusions:
+  - field: spec.namespace
+    reason: "the object's metadata.namespace, outside the object's spec measured here"
+  - field: spec.create_namespace
+    reason: the module creates the namespace itself, a separate object
+  - field: spec.job_template.pod.image_registries
+    reason: registry logins the module writes into the <workload>-image-pull docker-registry Secret it creates; the pod names that Secret in imagePullSecrets
+  - field: spec.job_template.pod.secret_delivery
+    reason: "how env.secrets reach the pod: the Secret the module writes, or the ExternalSecret it creates; the containers read either through the secretKeyRef the renderer writes"
+  - field: spec.job_template.container.app.ports.app_protocol
+    reason: "the Service port's appProtocol: the module writes it on the Service it creates, never on the container"
+  - field: spec.job_template.container.app.ports.service_port
+    reason: "the Service's port for this container port: the module writes it on the Service it creates, never on the container"
+  - field: spec.job_template.container.app.env.variables.value_from
+    reason: a Planton reference the platform resolves to a value before any module runs; the resolved value reaches env.value
+  - field: spec.job_template.container.app.env.secrets.value_from
+    reason: "a Planton reference the platform resolves to a value before any module runs; the resolved value is written into the workload's env Secret (<workload>-env-secrets) that the module creates; the container reads it through a secretKeyRef the renderer writes"
+  - field: spec.job_template.container.app.env.secrets.value
+    reason: "written into the workload's env Secret (<workload>-env-secrets) that the module creates; the container reads it through a secretKeyRef the renderer writes"
+  - field: spec.job_template.container.app.env.secrets.remote_ref
+    reason: "where the External Secrets Operator reads the value (pod.secret_delivery.external_secret): written into the ExternalSecret the module creates, which syncs it into <workload>-env-external; the container reads it through a secretKeyRef the renderer writes"
+  - field: spec.job_template.container.app.env.secrets.secret_ref.namespace
+    reason: "a container reads a Secret only from its own pod's namespace: Kubernetes' secretKeyRef has no namespace, and the renderer never writes one"
+  - field: spec.job_template.container.sidecars.ports.app_protocol
+    reason: "the Service port's appProtocol: the module writes it on the Service it creates, never on the container"
+  - field: spec.job_template.container.sidecars.ports.service_port
+    reason: "the Service's port for this container port: the module writes it on the Service it creates, never on the container"
+  - field: spec.job_template.container.sidecars.env.variables.value_from
+    reason: a Planton reference the platform resolves to a value before any module runs; the resolved value reaches env.value
+  - field: spec.job_template.container.sidecars.env.secrets.value_from
+    reason: "a Planton reference the platform resolves to a value before any module runs; the resolved value is written into the workload's env Secret (<workload>-env-secrets) that the module creates; the container reads it through a secretKeyRef the renderer writes"
+  - field: spec.job_template.container.sidecars.env.secrets.value
+    reason: "written into the workload's env Secret (<workload>-env-secrets) that the module creates; the container reads it through a secretKeyRef the renderer writes"
+  - field: spec.job_template.container.sidecars.env.secrets.remote_ref
+    reason: "where the External Secrets Operator reads the value (pod.secret_delivery.external_secret): written into the ExternalSecret the module creates, which syncs it into <workload>-env-external; the container reads it through a secretKeyRef the renderer writes"
+  - field: spec.job_template.container.sidecars.env.secrets.secret_ref.namespace
+    reason: "a container reads a Secret only from its own pod's namespace: Kubernetes' secretKeyRef has no namespace, and the renderer never writes one"
+  - field: spec.job_template.pod.init_containers.ports.app_protocol
+    reason: "the Service port's appProtocol: the module writes it on the Service it creates, never on the container"
+  - field: spec.job_template.pod.init_containers.ports.service_port
+    reason: "the Service's port for this container port: the module writes it on the Service it creates, never on the container"
+  - field: spec.job_template.pod.init_containers.env.variables.value_from
+    reason: a Planton reference the platform resolves to a value before any module runs; the resolved value reaches env.value
+  - field: spec.job_template.pod.init_containers.env.secrets.value_from
+    reason: "a Planton reference the platform resolves to a value before any module runs; the resolved value is written into the workload's env Secret (<workload>-env-secrets) that the module creates; the container reads it through a secretKeyRef the renderer writes"
+  - field: spec.job_template.pod.init_containers.env.secrets.value
+    reason: "written into the workload's env Secret (<workload>-env-secrets) that the module creates; the container reads it through a secretKeyRef the renderer writes"
+  - field: spec.job_template.pod.init_containers.env.secrets.remote_ref
+    reason: "where the External Secrets Operator reads the value (pod.secret_delivery.external_secret): written into the ExternalSecret the module creates, which syncs it into <workload>-env-external; the container reads it through a secretKeyRef the renderer writes"
+  - field: spec.job_template.pod.init_containers.env.secrets.secret_ref.namespace
+    reason: "a container reads a Secret only from its own pod's namespace: Kubernetes' secretKeyRef has no namespace, and the renderer never writes one"

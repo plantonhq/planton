@@ -35,7 +35,7 @@ spec:
           - delete
         cluster_scoped: false
         provenance: derived
-        notes: Covers kubernetes_cron_job_v1.this (Terraform) and cron_job.go (Pulumi) -- the batch/v1 CronJob itself, created unconditionally. The Jobs and pods of each scheduled run are created by the cluster's CronJob controller, never by the runner, so no jobs or pods verbs are needed.
+        notes: Covers kubectl_manifest.this (Terraform cron_job.tf) and cron_job.go (Pulumi) -- the batch/v1 CronJob itself, rendered in Go and created unconditionally. On OpenTofu, server-side apply sends the object as one patch (create included), so patch is the verb that writes it; get reads it back after every apply and on refresh. The Jobs and pods of each scheduled run are created by the cluster's CronJob controller, never by the runner, so no jobs or pods verbs are needed.
       - api_groups:
           - ""
         resources:
@@ -95,4 +95,4 @@ spec:
         provenance: derived
         condition:
           spec_field_set: job_template.pod.secret_delivery.external_secret
-        notes: Covers kubectl_manifest.env_external_secret (Terraform) and the env ExternalSecret in the shared workloadpod helper (Pulumi) -- one namespaced ExternalSecret (external-secrets.io/v1) naming where each secret lives, rendered only when the workload's secrets reach the pod through external-secrets. The <workload>-env-external Secret it fills is written by the External Secrets Operator, never by the runner. list and watch serve the Pulumi provider's waits -- pulumi-kubernetes v4.33.0 watches a deleted object's kind until it is gone (provider/pkg/await/await.go:984-1006, condition/deleted.go:69-96), and without them a destroy hangs.
+        notes: Covers kubectl_manifest.env_external_secret (Terraform) and the env ExternalSecret in the shared workloadsecret helper (Pulumi) -- one namespaced ExternalSecret (external-secrets.io/v1) naming where each secret lives, rendered only when the workload's secrets reach the pod through external-secrets. The <workload>-env-external Secret it fills is written by the External Secrets Operator, never by the runner. list and watch serve the Pulumi provider's waits -- pulumi-kubernetes v4.33.0 watches a deleted object's kind until it is gone (provider/pkg/await/await.go:984-1006, condition/deleted.go:69-96), and without them a destroy hangs.

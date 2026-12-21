@@ -27,7 +27,7 @@ spec:
           servicePort: 9093
       readinessProbe:
         tcpSocket:
-          portNumber: 9092
+          port: "9092"
         periodSeconds: 5
       volumeMounts:
         - name: data
@@ -35,11 +35,12 @@ spec:
           pvc:
             claimName: data
   pod:
-    scheduling:
+    affinity:
       podAntiAffinity:
-        required:
-          - matchLabels:
-              app: my-quorum-cluster
+        requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchLabels:
+                app: my-quorum-cluster
             topologyKey: kubernetes.io/hostname
     terminationGracePeriodSeconds: 120
   availability:
@@ -52,7 +53,11 @@ spec:
     whenDeleted: Retain
     whenScaled: Retain
   volumeClaimTemplates:
-    - name: data
-      size: 20Gi
-      accessModes:
-        - ReadWriteOnce
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 20Gi

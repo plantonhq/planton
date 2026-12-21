@@ -41,39 +41,19 @@ func (v *WorkloadVerifier) VerifyAbsent(ctx context.Context, kubeconfig string) 
 	return KubectlResourceAbsent(ctx, kubeconfig, v.Kind, v.Name, v.Namespace)
 }
 
-// failureEngineUnsupportedVolumeSource is a workload refused at plan because
-// its volume mounts carry a source the OpenTofu engine cannot write (the
-// clusterTrustBundle and podCertificate projections): the refusal names the
-// engine to use, and nothing reaches the cluster.
-const failureEngineUnsupportedVolumeSource = "engine-unsupported-volume-source"
-
 // failureRolloutNeverReady is a first deploy whose pods never become ready
 // (the app reads a key of a Secret that does not exist): the create fails on
 // the rollout and leaves the Deployment behind, so the lane's destroy that
 // follows proves a workload whose first rollout failed can still be removed.
 const failureRolloutNeverReady = "rollout-never-ready"
 
-// VerifyExpectedDeployFailure pins the one designed workload refusal: the
-// plan explains itself (the unsupported sources and the engine that writes
-// them) and the workload was never created.
+// VerifyExpectedDeployFailure pins the one designed workload failure: a first
+// rollout that never becomes ready.
 func (v *WorkloadVerifier) VerifyExpectedDeployFailure(ctx context.Context, kubeconfig, expectation string, deployErr error) error {
-	if expectation == failureRolloutNeverReady {
-		return v.verifyRolloutNeverReady(ctx, kubeconfig, deployErr)
-	}
-	if expectation != failureEngineUnsupportedVolumeSource {
+	if expectation != failureRolloutNeverReady {
 		return errors.Errorf("workload verifier pins no deploy failure %q", expectation)
 	}
-	if deployErr == nil {
-		return errors.New("expected the plan to refuse the workload's volume sources, but the deploy succeeded")
-	}
-	// OpenTofu wraps its error text across lines; compare it as one line.
-	text := strings.Join(strings.Fields(deployErr.Error()), " ")
-	for _, want := range []string{"not supported on the OpenTofu engine", "planton.dev/provisioner to pulumi"} {
-		if !strings.Contains(text, want) {
-			return errors.Errorf("the refusal does not say %q -- got: %s", want, text)
-		}
-	}
-	return v.VerifyAbsent(ctx, kubeconfig)
+	return v.verifyRolloutNeverReady(ctx, kubeconfig, deployErr)
 }
 
 // verifyRolloutNeverReady pins the failed first rollout: the deploy failed on

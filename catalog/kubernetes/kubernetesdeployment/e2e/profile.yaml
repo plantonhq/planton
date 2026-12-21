@@ -6,12 +6,12 @@ spec:
   tier: 1
   # Proven live 2026-10-23, every scenario on both engines (kind v1.37): the
   # image-pull Secret built from pod.image_registries materialized and the
-  # pod became Ready; the substrate-client scenario (Pulumi; pod-certificates
+  # pod became Ready; and the substrate-client scenario (Pulumi; pod-certificates
   # profile, a real KubernetesAgentSubstrate as prerequisite) rolled out only
   # once the projected token, the ClusterTrustBundle referenced from the
-  # substrate's outputs, and the router pod certificate were all mounted; and
-  # the OpenTofu engine refused those two projections at plan, naming the
-  # mount and the engine that writes them. The replica-ownership lanes
+  # substrate's outputs, and the router pod certificate were all mounted. Not
+  # yet proven live: the projected-sources lane, and the substrate-client lane
+  # on OpenTofu (both engines now apply the same rendered pod). The replica-ownership lanes
   # (behavioral-hpa-keeps-size, behavioral-hpa-enable-keeps-size,
   # behavioral-external-scaler-keeps-size) proven live 2026-11-19 on both
   # engines with minimal, with-replicas and with-hpa: a size the inline HPA or
@@ -21,10 +21,10 @@ spec:
   # the module declared one ExternalSecret and wrote no value, the External
   # Secrets Operator synced both entries (one a property of a JSON entry) from
   # the SecretStore fixture into the env-external Secret, and the pod became
-  # Ready on it. The tofu-first-rollout-fails-then-destroys lane proven live
-  # 2026-12-05 on OpenTofu: at hashicorp/kubernetes 2.38.0 the destroy after a
-  # failed first rollout refused with "Unexpected Identity Change" and left the
-  # Deployment running; at 3.6.0 it destroys it and nothing is left.
+  # Ready on it. The tofu-first-rollout-fails-then-destroys lane proves that a
+  # failed first rollout can still be destroyed on OpenTofu: the module waits
+  # for the rollout on its own resource, so the failed wait leaves the
+  # Deployment recorded in state and the destroy that follows removes it.
   status: green
   validated_provisioners:
     - pulumi

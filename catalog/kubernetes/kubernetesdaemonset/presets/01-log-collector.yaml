@@ -36,8 +36,7 @@ spec:
           emptyDir:
             sizeLimit: 256Mi
   pod:
-    scheduling:
-      tolerations:
-        - key: node-role.kubernetes.io/control-plane
-          operator: Exists
-          effect: NoSchedule
+    tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule

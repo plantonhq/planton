@@ -103,6 +103,28 @@ func TestCoreV1Api_Rules(t *testing.T) {
 		"a secret key selector names its secret": {func(p *KubernetesCoreV1ApiPodSpec) {
 			p.Containers[0].Env[0].ValueFrom.SecretKeyRef.Name = nil
 		}, "required"},
+		"a Localhost seccomp profile names its path": {func(p *KubernetesCoreV1ApiPodSpec) {
+			p.SecurityContext = &KubernetesCoreV1ApiPodSecurityContext{SeccompProfile: &KubernetesCoreV1ApiSeccompProfile{Type: "Localhost"}}
+		}, "seccomp_profile.localhost_profile"},
+		"only a Localhost seccomp profile takes a path": {func(p *KubernetesCoreV1ApiPodSpec) {
+			p.SecurityContext = &KubernetesCoreV1ApiPodSecurityContext{SeccompProfile: &KubernetesCoreV1ApiSeccompProfile{Type: "RuntimeDefault", LocalhostProfile: corePtr("profiles/audit.json")}}
+		}, "seccomp_profile.localhost_profile"},
+		"a preferred pod affinity weight is 1 to 100": {func(p *KubernetesCoreV1ApiPodSpec) {
+			p.Affinity = &KubernetesCoreV1ApiAffinity{PodAntiAffinity: &KubernetesCoreV1ApiPodAntiAffinity{
+				PreferredDuringSchedulingIgnoredDuringExecution: []*KubernetesCoreV1ApiWeightedPodAffinityTerm{{
+					Weight:          corePtr(int32(0)),
+					PodAffinityTerm: &KubernetesCoreV1ApiPodAffinityTerm{TopologyKey: "kubernetes.io/hostname"},
+				}},
+			}}
+		}, "int32.gte_lte"},
+		"a topology spread skew is positive": {func(p *KubernetesCoreV1ApiPodSpec) {
+			p.TopologySpreadConstraints = []*KubernetesCoreV1ApiTopologySpreadConstraint{{
+				MaxSkew: corePtr(int32(0)), TopologyKey: "topology.kubernetes.io/zone", WhenUnsatisfiable: "ScheduleAnyway",
+			}}
+		}, "int32.gt"},
+		"a host alias needs an IP address": {func(p *KubernetesCoreV1ApiPodSpec) {
+			p.HostAliases = []*KubernetesCoreV1ApiHostAlias{{Ip: "db.internal", Hostnames: []string{"db"}}}
+		}, "string.ip"},
 		"a toleration with Exists takes no value": {func(p *KubernetesCoreV1ApiPodSpec) {
 			p.Tolerations[0].Operator = corePtr("Exists")
 		}, "toleration.exists_takes_no_value"},

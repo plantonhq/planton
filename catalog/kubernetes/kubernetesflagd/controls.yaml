@@ -69,7 +69,7 @@ spec:
       field_path: scheduling
       evidence:
         type: spec_default
-        reference: "Unset places replicas wherever the scheduler finds room. scheduling.topology_spread_constraints spreads them across zones (an empty match_labels spreads flagd's own pods), and replicas or hpa with pdb keep evaluation serving through node and zone loss -- flagd is stateless, so any replica serves every flag."
+        reference: "Unset places replicas wherever the scheduler finds room. scheduling.topology_spread_constraints spreads them across zones (its labelSelector names flagd's own pod labels, app.kubernetes.io/name: flagd and app.kubernetes.io/instance: <name>), and replicas or hpa with pdb keep evaluation serving through node and zone loss -- flagd is stateless, so any replica serves every flag."
       notes: "The Autoscaled Zone Spread preset renders this shape."
     - control_id: deletion-protection
       status: not_applicable

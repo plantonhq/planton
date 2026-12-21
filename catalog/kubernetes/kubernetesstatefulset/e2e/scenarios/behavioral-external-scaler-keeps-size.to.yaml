@@ -26,7 +26,7 @@ spec:
       ports:
         - name: http
           container_port: 80
-          network_protocol: TCP
+          protocol: TCP
           app_protocol: http
           service_port: 80
       env:

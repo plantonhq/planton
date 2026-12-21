@@ -162,10 +162,10 @@ type KubernetesGoFeatureFlagSpec struct {
 	CommonLabels map[string]string `protobuf:"bytes,23,rep,name=common_labels,json=commonLabels,proto3" json:"common_labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Pod-level security context.
-	PodSecurityContext *kubernetes.WorkloadPodSecurityContext `protobuf:"bytes,24,opt,name=pod_security_context,json=podSecurityContext,proto3" json:"pod_security_context,omitempty"`
+	PodSecurityContext *kubernetes.KubernetesCoreV1ApiPodSecurityContext `protobuf:"bytes,24,opt,name=pod_security_context,json=podSecurityContext,proto3" json:"pod_security_context,omitempty"`
 	// *
 	// Container-level security context for the relay container.
-	ContainerSecurityContext *kubernetes.WorkloadContainerSecurityContext `protobuf:"bytes,25,opt,name=container_security_context,json=containerSecurityContext,proto3" json:"container_security_context,omitempty"`
+	ContainerSecurityContext *kubernetes.KubernetesCoreV1ApiSecurityContext `protobuf:"bytes,25,opt,name=container_security_context,json=containerSecurityContext,proto3" json:"container_security_context,omitempty"`
 	// *
 	// Extra plain environment variables for the relay container - e.g.
 	// AWS_REGION for the S3, SQS and Kinesis integrations, which read the
@@ -391,14 +391,14 @@ func (x *KubernetesGoFeatureFlagSpec) GetCommonLabels() map[string]string {
 	return nil
 }
 
-func (x *KubernetesGoFeatureFlagSpec) GetPodSecurityContext() *kubernetes.WorkloadPodSecurityContext {
+func (x *KubernetesGoFeatureFlagSpec) GetPodSecurityContext() *kubernetes.KubernetesCoreV1ApiPodSecurityContext {
 	if x != nil {
 		return x.PodSecurityContext
 	}
 	return nil
 }
 
-func (x *KubernetesGoFeatureFlagSpec) GetContainerSecurityContext() *kubernetes.WorkloadContainerSecurityContext {
+func (x *KubernetesGoFeatureFlagSpec) GetContainerSecurityContext() *kubernetes.KubernetesCoreV1ApiSecurityContext {
 	if x != nil {
 		return x.ContainerSecurityContext
 	}
@@ -4208,18 +4208,15 @@ type KubernetesGoFeatureFlagScheduling struct {
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations for tainted nodes.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,2,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
-	// Node affinity: hard requirements and weighted preferences.
-	NodeAffinity *kubernetes.WorkloadNodeAffinity `protobuf:"bytes,3,opt,name=node_affinity,json=nodeAffinity,proto3" json:"node_affinity,omitempty"`
-	// *
-	// Pod affinity toward pods already running elsewhere.
-	PodAffinity *kubernetes.WorkloadPodAffinity `protobuf:"bytes,4,opt,name=pod_affinity,json=podAffinity,proto3" json:"pod_affinity,omitempty"`
-	// *
-	// Pod anti-affinity - spread replicas across nodes or zones.
-	PodAntiAffinity *kubernetes.WorkloadPodAffinity `protobuf:"bytes,5,opt,name=pod_anti_affinity,json=podAntiAffinity,proto3" json:"pod_anti_affinity,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Affinity, as Kubernetes writes it: node affinity (hard requirements and
+	// weighted preferences), pod affinity toward pods already running
+	// elsewhere, and pod anti-affinity to spread replicas across nodes or
+	// zones.
+	Affinity      *kubernetes.KubernetesCoreV1ApiAffinity `protobuf:"bytes,3,opt,name=affinity,proto3" json:"affinity,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *KubernetesGoFeatureFlagScheduling) Reset() {
@@ -4259,30 +4256,16 @@ func (x *KubernetesGoFeatureFlagScheduling) GetNodeSelector() map[string]string 
 	return nil
 }
 
-func (x *KubernetesGoFeatureFlagScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesGoFeatureFlagScheduling) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
 	return nil
 }
 
-func (x *KubernetesGoFeatureFlagScheduling) GetNodeAffinity() *kubernetes.WorkloadNodeAffinity {
+func (x *KubernetesGoFeatureFlagScheduling) GetAffinity() *kubernetes.KubernetesCoreV1ApiAffinity {
 	if x != nil {
-		return x.NodeAffinity
-	}
-	return nil
-}
-
-func (x *KubernetesGoFeatureFlagScheduling) GetPodAffinity() *kubernetes.WorkloadPodAffinity {
-	if x != nil {
-		return x.PodAffinity
-	}
-	return nil
-}
-
-func (x *KubernetesGoFeatureFlagScheduling) GetPodAntiAffinity() *kubernetes.WorkloadPodAffinity {
-	if x != nil {
-		return x.PodAntiAffinity
+		return x.Affinity
 	}
 	return nil
 }
@@ -4354,7 +4337,7 @@ var File_catalog_kubernetes_kubernetesgofeatureflag_v1alpha1_spec_proto protoref
 
 const file_catalog_kubernetes_kubernetesgofeatureflag_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	">catalog/kubernetes/kubernetesgofeatureflag/v1alpha1/spec.proto\x127dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a catalog/kubernetes/options.proto\x1a+catalog/kubernetes/workload_container.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xb8\x1e\n" +
+	">catalog/kubernetes/kubernetesgofeatureflag/v1alpha1/spec.proto\x127dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a catalog/kubernetes/options.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xc5\x1e\n" +
 	"\x1bKubernetesGoFeatureFlagSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
@@ -4388,9 +4371,9 @@ const file_catalog_kubernetes_kubernetesgofeatureflag_v1alpha1_spec_proto_rawDes
 	"!spec.pod_annotations.no_templates\x12@Pod annotation values may not contain Helm template syntax ({{).\x1a$this.all(k, !this[k].contains('{{'))R\x0epodAnnotations\x12\x82\x01\n" +
 	"\n" +
 	"pod_labels\x18\x16 \x03(\v2c.dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.PodLabelsEntryR\tpodLabels\x12\x8b\x01\n" +
-	"\rcommon_labels\x18\x17 \x03(\v2f.dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.CommonLabelsEntryR\fcommonLabels\x12d\n" +
-	"\x14pod_security_context\x18\x18 \x01(\v22.dev.planton.kubernetes.WorkloadPodSecurityContextR\x12podSecurityContext\x12v\n" +
-	"\x1acontainer_security_context\x18\x19 \x01(\v28.dev.planton.kubernetes.WorkloadContainerSecurityContextR\x18containerSecurityContext\x12\x7f\n" +
+	"\rcommon_labels\x18\x17 \x03(\v2f.dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.CommonLabelsEntryR\fcommonLabels\x12o\n" +
+	"\x14pod_security_context\x18\x18 \x01(\v2=.dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContextR\x12podSecurityContext\x12x\n" +
+	"\x1acontainer_security_context\x18\x19 \x01(\v2:.dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContextR\x18containerSecurityContext\x12\x7f\n" +
 	"\textra_env\x18\x1a \x03(\v2b.dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.ExtraEnvEntryR\bextraEnv\x12\x9f\x01\n" +
 	"\x15extra_env_from_secret\x18\x1b \x03(\v2l.dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.ExtraEnvFromSecretEntryR\x12extraEnvFromSecret\x12\x1f\n" +
 	"\vhelm_values\x18\x1c \x01(\tR\n" +
@@ -4776,13 +4759,11 @@ const file_catalog_kubernetes_kubernetesgofeatureflag_v1alpha1_spec_proto_rawDes
 	"\x16service_monitor_labels\x18\x02 \x03(\v2q.dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagMetrics.ServiceMonitorLabelsEntryR\x14serviceMonitorLabels\x1aG\n" +
 	"\x19ServiceMonitorLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xc2\x04\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xa2\x03\n" +
 	"!KubernetesGoFeatureFlagScheduling\x12\x91\x01\n" +
-	"\rnode_selector\x18\x01 \x03(\v2l.dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12Q\n" +
-	"\rnode_affinity\x18\x03 \x01(\v2,.dev.planton.kubernetes.WorkloadNodeAffinityR\fnodeAffinity\x12N\n" +
-	"\fpod_affinity\x18\x04 \x01(\v2+.dev.planton.kubernetes.WorkloadPodAffinityR\vpodAffinity\x12W\n" +
-	"\x11pod_anti_affinity\x18\x05 \x01(\v2+.dev.planton.kubernetes.WorkloadPodAffinityR\x0fpodAntiAffinity\x1a?\n" +
+	"\rnode_selector\x18\x01 \x03(\v2l.dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagScheduling.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\x02 \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12O\n" +
+	"\baffinity\x18\x03 \x01(\v23.dev.planton.kubernetes.KubernetesCoreV1ApiAffinityR\baffinity\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xa0\x02\n" +
@@ -4873,13 +4854,12 @@ var file_catalog_kubernetes_kubernetesgofeatureflag_v1alpha1_spec_proto_goTypes 
 	nil,                                   // 62: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagServiceAccount.AnnotationsEntry
 	(*v1.StringValueOrRef)(nil),           // 63: dev.planton.shared.foreignkey.v1.StringValueOrRef
 	(*kubernetes.ContainerResources)(nil), // 64: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadPodSecurityContext)(nil),       // 65: dev.planton.kubernetes.WorkloadPodSecurityContext
-	(*kubernetes.WorkloadContainerSecurityContext)(nil), // 66: dev.planton.kubernetes.WorkloadContainerSecurityContext
-	(*structpb.Struct)(nil),                             // 67: google.protobuf.Struct
-	(*kubernetes.WorkloadToleration)(nil),               // 68: dev.planton.kubernetes.WorkloadToleration
-	(*kubernetes.WorkloadNodeAffinity)(nil),             // 69: dev.planton.kubernetes.WorkloadNodeAffinity
-	(*kubernetes.WorkloadPodAffinity)(nil),              // 70: dev.planton.kubernetes.WorkloadPodAffinity
-	(*kubernetes.KubernetesSecretKey)(nil),              // 71: dev.planton.kubernetes.KubernetesSecretKey
+	(*kubernetes.KubernetesCoreV1ApiPodSecurityContext)(nil), // 65: dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
+	(*kubernetes.KubernetesCoreV1ApiSecurityContext)(nil),    // 66: dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
+	(*structpb.Struct)(nil),                                  // 67: google.protobuf.Struct
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),         // 68: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	(*kubernetes.KubernetesCoreV1ApiAffinity)(nil),           // 69: dev.planton.kubernetes.KubernetesCoreV1ApiAffinity
+	(*kubernetes.KubernetesSecretKey)(nil),                   // 70: dev.planton.kubernetes.KubernetesSecretKey
 }
 var file_catalog_kubernetes_kubernetesgofeatureflag_v1alpha1_spec_proto_depIdxs = []int32{
 	63, // 0: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
@@ -4902,8 +4882,8 @@ var file_catalog_kubernetes_kubernetesgofeatureflag_v1alpha1_spec_proto_depIdxs 
 	45, // 17: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.pod_annotations:type_name -> dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.PodAnnotationsEntry
 	46, // 18: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.pod_labels:type_name -> dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.PodLabelsEntry
 	47, // 19: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.common_labels:type_name -> dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.CommonLabelsEntry
-	65, // 20: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.pod_security_context:type_name -> dev.planton.kubernetes.WorkloadPodSecurityContext
-	66, // 21: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.container_security_context:type_name -> dev.planton.kubernetes.WorkloadContainerSecurityContext
+	65, // 20: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.pod_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
+	66, // 21: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.container_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
 	48, // 22: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.extra_env:type_name -> dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.ExtraEnvEntry
 	49, // 23: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.extra_env_from_secret:type_name -> dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.ExtraEnvFromSecretEntry
 	8,  // 24: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagFlagSets.items:type_name -> dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagFlagSet
@@ -4959,17 +4939,15 @@ var file_catalog_kubernetes_kubernetesgofeatureflag_v1alpha1_spec_proto_depIdxs 
 	39, // 74: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagTelemetry.jaeger_sampler:type_name -> dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagJaegerSampler
 	60, // 75: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagMetrics.service_monitor_labels:type_name -> dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagMetrics.ServiceMonitorLabelsEntry
 	61, // 76: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagScheduling.NodeSelectorEntry
-	68, // 77: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
-	69, // 78: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagScheduling.node_affinity:type_name -> dev.planton.kubernetes.WorkloadNodeAffinity
-	70, // 79: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagScheduling.pod_affinity:type_name -> dev.planton.kubernetes.WorkloadPodAffinity
-	70, // 80: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagScheduling.pod_anti_affinity:type_name -> dev.planton.kubernetes.WorkloadPodAffinity
-	62, // 81: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagServiceAccount.annotations:type_name -> dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagServiceAccount.AnnotationsEntry
-	71, // 82: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.ExtraEnvFromSecretEntry.value:type_name -> dev.planton.kubernetes.KubernetesSecretKey
-	83, // [83:83] is the sub-list for method output_type
-	83, // [83:83] is the sub-list for method input_type
-	83, // [83:83] is the sub-list for extension type_name
-	83, // [83:83] is the sub-list for extension extendee
-	0,  // [0:83] is the sub-list for field type_name
+	68, // 77: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagScheduling.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	69, // 78: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagScheduling.affinity:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiAffinity
+	62, // 79: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagServiceAccount.annotations:type_name -> dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagServiceAccount.AnnotationsEntry
+	70, // 80: dev.planton.kubernetes.kubernetesgofeatureflag.v1alpha1.KubernetesGoFeatureFlagSpec.ExtraEnvFromSecretEntry.value:type_name -> dev.planton.kubernetes.KubernetesSecretKey
+	81, // [81:81] is the sub-list for method output_type
+	81, // [81:81] is the sub-list for method input_type
+	81, // [81:81] is the sub-list for extension type_name
+	81, // [81:81] is the sub-list for extension extendee
+	0,  // [0:81] is the sub-list for field type_name
 }
 
 func init() { file_catalog_kubernetes_kubernetesgofeatureflag_v1alpha1_spec_proto_init() }

@@ -29,8 +29,10 @@ func TestFor(t *testing.T) {
 			if got.LiveSizeKept != c.wantKept {
 				t.Fatalf("LiveSizeKept = %t, want %t", got.LiveSizeKept, c.wantKept)
 			}
-			if (got.Replicas() == nil) != (c.wantCount == nil) {
-				t.Fatalf("Replicas() declared = %t, want %t", got.Replicas() != nil, c.wantCount != nil)
+			spec := map[string]any{}
+			got.SetOn(spec)
+			if replicas, set := spec["replicas"]; set != (c.wantCount != nil) || (set && replicas != *c.wantCount) {
+				t.Fatalf("SetOn wrote replicas = %v (set %t), want %v", replicas, set, deref(c.wantCount))
 			}
 			if (len(got.Options()) > 0) != c.wantKept {
 				t.Fatalf("Options() ignore the live count = %t, want %t", len(got.Options()) > 0, c.wantKept)

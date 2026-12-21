@@ -14,7 +14,7 @@ This preset passes the Kubernetes restricted Pod Security Standard: non-root wit
 - **`readOnlyRootFilesystem` + EmptyDir /tmp** — the container cannot modify its own image; the size-limited EmptyDir covers legitimate scratch writes
 - **`drop: ["ALL"]` capabilities + `RuntimeDefault` seccomp** — the restricted-profile baseline; add back only what the app demonstrably needs (e.g. `NET_BIND_SERVICE` to bind below 1024)
 - **`automountServiceAccountToken: false`** — app pods that never call the Kubernetes API should not carry credentials for it
-- **Zone topology spread + 3 replicas + PDB `minAvailable: "2"`** — a zone outage or a drain can never take the service below two serving pods
+- **Zone topology spread + 3 replicas + PDB `minAvailable: "2"`** — a zone outage or a drain can never take the service below two serving pods; the spread's `app: my-hardened-service` label is the workload's own selector label (keep it in sync with `metadata.name`)
 - **ServiceAccount by reference** — the identity (with any workload-identity binding) deploys with the chart and flows in as a reference
 
 ## Placeholders to Replace

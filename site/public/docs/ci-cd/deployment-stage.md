@@ -85,7 +85,7 @@ spec:
       ports:
         - name: rest-api
           appProtocol: http
-          networkProtocol: TCP
+          protocol: TCP
           servicePort: 80
           containerPort: 8080
           isIngressPort: true
