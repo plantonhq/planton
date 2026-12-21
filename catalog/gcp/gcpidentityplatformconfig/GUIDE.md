@@ -24,6 +24,22 @@ applies your spec as an update. The failure mode without it is loud and
 immediate; the fix is one field. Fresh, never-initialized projects leave
 it unset.
 
+## A refused first deploy can leave the project half set up
+
+If the first deploy is refused for a missing permission, Google may
+already have reserved the project's Identity Platform. The next deploy
+then fails with `PROJECT_EXISTS`, while reading the settings still
+answers `CONFIGURATION_NOT_FOUND`. In that state `adoptExisting: true`
+has nothing to import yet.
+
+Grant the missing permission (`firebase.projects.update` is the easy one
+to miss) and deploy again with `adoptExisting` unset. If Google still
+answers `PROJECT_EXISTS`, wait and try once more: measured live on
+2026-12-22, a retry ten minutes after the refusal failed and one about 40
+minutes later succeeded. Once the settings can be read, for example
+because someone finished the setup in the console, set
+`adoptExisting: true`.
+
 ## The tenant gate lives here
 
 `multiTenant.allowTenants: true` is the prerequisite for every
