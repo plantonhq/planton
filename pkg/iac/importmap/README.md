@@ -368,6 +368,10 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `azuremanagedredisgeoreplication` | **offline-validated only**: its live lane is deferred, for the reason in its `e2e/profile.yaml` | — |
 | `azureredislinkedserver` | **offline-validated only**: its live lane is deferred, for the reason in its `e2e/profile.yaml` | — |
 | `azureservicebusdisasterrecoveryconfig` | **offline-validated only**: its live lane is deferred, for the reason in its `e2e/profile.yaml` | — |
+| `gcpiamcustomrole` | 2026-12-22, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpfirewallrule` | 2026-12-22, `deny-egress-logged`, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpworkloadidentitypoolprovider` | 2026-12-22, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpbillingbudget` | 2026-12-22, `last-period-forecast`, `minimal` (asks for `budget_name`) | provider-only settings (config-only, see the catalog rows) |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

@@ -19,14 +19,14 @@ spec:
           - compute.firewalls.update
           - compute.firewalls.delete
           - compute.globalOperations.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_compute_firewall -- create, read/refresh, in-place updates (allow/deny sets, ranges, tags, priority, disabled, log_config are mutable; resource_manager_tags changes REPLACE the rule), destroy, and polling the global operation every mutation returns. Unlike the other load-balancing modules, this one declares no google_project_service, so no serviceusage permissions are needed.
       - purpose: AuthorizeNetworkPolicyChange
         permissions:
           - compute.networks.updatePolicy
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: A service-side check, not a module API call -- GCP's firewalls.insert reference documents that authorization requires compute.networks.updatePolicy on the referenced network, so firewall mutations are a two-key operation (the compute.firewalls permission on the project plus policy-change on the network the rule attaches to). Grant it on the network's project, which differs from the rule's project in Shared VPC setups.

@@ -1,0 +1,28 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpfirewallrule
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageFirewallRule
+              reach: target
+            - key: AuthorizeNetworkPolicyChange
+              reach: target
+          granted_permissions:
+            - compute.firewalls.create
+            - compute.firewalls.delete
+            - compute.firewalls.get
+            - compute.firewalls.update
+            - compute.globalOperations.get
+            - compute.networks.updatePolicy
+          import:
+            recipe_digest: 7a83a495c70f5d00b6dea3b2e8839c97ad5c113a2a60112a6bb38ea54d6b4449
+            result: round_tripped
+          module_digest: 954e90aea2323aaee1a90f6676459958c72508c1238a4ed79ff42edaf4640628
+          proven_on: "2026-12-21"
+          scenarios:
+            - deny-egress-logged
+            - minimal
+          source: e2e-prove run on 2026-12-21T22:34:15Z
