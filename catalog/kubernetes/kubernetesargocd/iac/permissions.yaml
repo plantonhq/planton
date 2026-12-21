@@ -80,9 +80,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: true
         provenance: derived
-        notes: The chart grants the application controller and server cluster-wide access by default -- Argo CD manages Applications across every namespace of its home cluster by design; the runner creates and owns those grants through the release.
+        notes: The chart grants the application controller and server cluster-wide access by default -- Argo CD manages Applications across every namespace of its home cluster by design; the runner creates and owns those grants through the release. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
         resources:
@@ -94,9 +96,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: false
         provenance: derived
-        notes: Namespaced RBAC the chart renders in the install namespace (per-component housekeeping -- e.g. the server and notifications controllers' access to their ConfigMaps and Secrets).
+        notes: Namespaced RBAC the chart renders in the install namespace (per-component housekeeping -- e.g. the server and notifications controllers' access to their ConfigMaps and Secrets). escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - apiextensions.k8s.io
         resources:

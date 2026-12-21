@@ -64,9 +64,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: true
         provenance: derived
-        notes: The chart's ClusterRoles and ClusterRoleBindings -- the controller's cluster-wide ESO-resource and Secret management (writing Secrets IS its function, so this grant is broad by design) and the cert-controller's webhook-configuration patching. Not rendered for the controller when scoped_rbac narrows it to a namespace Role.
+        notes: The chart's ClusterRoles and ClusterRoleBindings -- the controller's cluster-wide ESO-resource and Secret management (writing Secrets IS its function, so this grant is broad by design) and the cert-controller's webhook-configuration patching. Not rendered for the controller when scoped_rbac narrows it to a namespace Role. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
         resources:
@@ -78,9 +80,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: false
         provenance: derived
-        notes: Namespaced RBAC the chart renders -- leader-election access in the installation namespace, plus the namespace-scoped Role/RoleBinding pair that replaces the controller's ClusterRole when scoped_namespace and scoped_rbac take the fully-scoped multi-tenant posture.
+        notes: Namespaced RBAC the chart renders -- leader-election access in the installation namespace, plus the namespace-scoped Role/RoleBinding pair that replaces the controller's ClusterRole when scoped_namespace and scoped_rbac take the fully-scoped multi-tenant posture. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - admissionregistration.k8s.io
         resources:

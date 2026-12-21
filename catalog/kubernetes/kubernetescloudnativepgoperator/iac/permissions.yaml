@@ -65,9 +65,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: true
         provenance: derived
-        notes: The chart's default RBAC posture (watch.cluster_wide true) grants the operator cluster-wide rights to reconcile Cluster resources and their children (StatefulSets, Services, Secrets, ConfigMaps, PVCs, Jobs) in every namespace -- an operator chart's RBAC is among the widest in the catalog. Rendered by helm_release.cloudnative_pg.
+        notes: The chart's default RBAC posture (watch.cluster_wide true) grants the operator cluster-wide rights to reconcile Cluster resources and their children (StatefulSets, Services, Secrets, ConfigMaps, PVCs, Jobs) in every namespace -- an operator chart's RBAC is among the widest in the catalog. Rendered by helm_release.cloudnative_pg. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
         resources:
@@ -79,9 +81,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: false
         provenance: derived
-        notes: Namespaced RBAC the chart renders -- the operator's leader-election Role in its own namespace and the namespace-fenced watch posture (watch.cluster_wide false).
+        notes: Namespaced RBAC the chart renders -- the operator's leader-election Role in its own namespace and the namespace-fenced watch posture (watch.cluster_wide false). escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - apiextensions.k8s.io
         resources:

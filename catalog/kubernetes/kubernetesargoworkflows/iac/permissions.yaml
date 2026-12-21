@@ -26,6 +26,20 @@ spec:
       - api_groups:
           - ""
         resources:
+          - secrets
+        verbs:
+          - get
+          - list
+          - create
+          - update
+          - patch
+          - delete
+        cluster_scoped: false
+        provenance: derived
+        notes: Helm's release record -- helm_release.argo_workflows stores each revision as a Secret (sh.helm.release.v1.*) in the installation namespace, and lists them before every install, upgrade and uninstall. Found by a live run as the list Helm makes first.
+      - api_groups:
+          - ""
+        resources:
           - serviceaccounts
           - configmaps
           - services

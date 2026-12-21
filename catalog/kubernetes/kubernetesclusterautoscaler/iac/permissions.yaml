@@ -13,6 +13,21 @@ spec:
       - api_groups:
           - ""
         resources:
+          - configmaps
+        verbs:
+          - get
+          - create
+          - update
+          - patch
+          - delete
+        cluster_scoped: false
+        provenance: derived
+        condition:
+          spec_field_set: kwok
+        notes: The chart's kwok-provider-config ConfigMap in the installation namespace, rendered only for the kwok cloud provider (spec.kwok), which the pod reads as KWOK_PROVIDER_CONFIGMAP. Found by a live run as exactly this manifest, which the API server refused the get Helm makes before it installs.
+      - api_groups:
+          - ""
+        resources:
           - namespaces
         verbs:
           - get

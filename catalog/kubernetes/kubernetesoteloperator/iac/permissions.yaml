@@ -13,6 +13,20 @@ spec:
       - api_groups:
           - ""
         resources:
+          - secrets
+        verbs:
+          - get
+          - list
+          - create
+          - update
+          - patch
+          - delete
+        cluster_scoped: false
+        provenance: derived
+        notes: Helm's release record -- helm_release.otel_operator stores each revision as a Secret (sh.helm.release.v1.*) in the release namespace, and Helm lists them before every install, upgrade and uninstall. A live run found this gap in another Helm kind's manifest, as the first list Helm makes.
+      - api_groups:
+          - ""
+        resources:
           - namespaces
         verbs:
           - get

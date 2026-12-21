@@ -66,9 +66,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: true
         provenance: derived
-        notes: The chart's ClusterRoles and ClusterRoleBindings for the agent and operator. These are BROAD by design -- the agent watches pods, nodes, endpoints, and services cluster-wide and the operator manages Cilium's own CRDs (which the operator registers at RUNTIME under its own ClusterRole; the runner never applies CRDs itself). The runner must be able to grant everything these roles contain.
+        notes: The chart's ClusterRoles and ClusterRoleBindings for the agent and operator. These are BROAD by design -- the agent watches pods, nodes, endpoints, and services cluster-wide and the operator manages Cilium's own CRDs (which the operator registers at RUNTIME under its own ClusterRole; the runner never applies CRDs itself). The runner must be able to grant everything these roles contain. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
         resources:
@@ -80,9 +82,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: false
         provenance: derived
-        notes: Namespaced RBAC the chart renders in the installation namespace (the agent and operator config-access Roles).
+        notes: Namespaced RBAC the chart renders in the installation namespace (the agent and operator config-access Roles). escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - monitoring.coreos.com
         resources:

@@ -13,6 +13,21 @@ spec:
       - api_groups:
           - ""
         resources:
+          - secrets
+        verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+        cluster_scoped: false
+        provenance: derived
+        notes: Helm's release record -- helm_release.base, helm_release.cni, helm_release.istiod, helm_release.ztunnel store each revision as a Secret (sh.helm.release.v1.*) in the release namespace, and Helm lists them before every install, upgrade and uninstall. watch serves the Pulumi module's wait on destroying the Secret its yaml ConfigFile applies (module/main.go:55). A live run found this gap in another Helm kind's manifest, as the first list Helm makes.
+      - api_groups:
+          - ""
+        resources:
           - namespaces
         verbs:
           - get

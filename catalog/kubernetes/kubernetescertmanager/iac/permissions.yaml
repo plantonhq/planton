@@ -79,9 +79,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: true
         provenance: derived
-        notes: The chart's per-function ClusterRoles and ClusterRoleBindings -- the controller's certificate/issuer/challenge management across all namespaces, the cainjector's webhook-configuration and CRD patching, and the webhook's subjectaccessreview access. The chart's cluster RBAC surface is broad by design; the runner must be able to grant everything the chart's roles contain.
+        notes: The chart's per-function ClusterRoles and ClusterRoleBindings -- the controller's certificate/issuer/challenge management across all namespaces, the cainjector's webhook-configuration and CRD patching, and the webhook's subjectaccessreview access. The chart's cluster RBAC surface is broad by design, and Kubernetes lets a principal create roles granting more than it holds only with escalate on the role kinds and bind on the binding's role -- the verbs a permission-granting installer is declared with.
       - api_groups:
           - rbac.authorization.k8s.io
         resources:
@@ -93,9 +95,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: false
         provenance: derived
-        notes: Namespaced RBAC the chart renders -- the webhook's dynamic-serving Role in the installation namespace and the leader-election Roles in the leader-election namespace (spec.leader_election_namespace, chart default kube-system -- the runner touches THAT namespace, not just the installation one).
+        notes: Namespaced RBAC the chart renders -- the webhook's dynamic-serving Role in the installation namespace and the leader-election Roles in the leader-election namespace (spec.leader_election_namespace, chart default kube-system -- the runner touches THAT namespace, not just the installation one). escalate and bind for the same reason as the cluster-scoped pair, since the Roles grant leases and secrets the installer does not hold itself.
       - api_groups:
           - admissionregistration.k8s.io
         resources:

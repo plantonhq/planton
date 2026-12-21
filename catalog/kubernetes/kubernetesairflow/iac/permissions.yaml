@@ -112,9 +112,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: false
         provenance: derived
-        notes: Covers the chart's namespaced RBAC templates (pod-launcher and log-reader Roles and RoleBindings at the chart's default rbac.create) rendered through helm_release.airflow. Kubernetes escalation prevention requires the runner to already hold the permissions those Roles grant (see the pods rule) or the escalate verb.
+        notes: Covers the chart's namespaced RBAC templates (pod-launcher and log-reader Roles and RoleBindings at the chart's default rbac.create) rendered through helm_release.airflow. Kubernetes escalation prevention requires the runner to already hold the permissions those Roles grant (see the pods rule) or the escalate verb. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - keda.sh
         resources:
