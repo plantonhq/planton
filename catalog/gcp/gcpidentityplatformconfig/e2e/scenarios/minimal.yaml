@@ -18,6 +18,7 @@ metadata:
     e2e-catalog-kind: gcpidentityplatformconfig
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: minimal.to.yaml # the in-place update: email-link sign-in allowed beside passwords
   tags:
     - planton-e2e
 spec:

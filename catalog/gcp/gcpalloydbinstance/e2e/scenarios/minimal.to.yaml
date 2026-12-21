@@ -1,0 +1,34 @@
+# The second act of minimal.yaml: the same object with a display name and a
+# label, changed in place. Not a scenario of its own (the second-act
+# annotation keeps discovery from running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpAlloydbInstance
+metadata:
+  name: planton-oss-e2e-gcpadbins-minimal
+  id: planton-oss-e2e-gcpadbins-minimal
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpalloydbinstance
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  cluster:
+    valueFrom:
+      kind: GcpAlloydbCluster
+      name: planton-oss-e2e-gcpadb-prereq
+      fieldPath: status.outputs.cluster_id
+  instanceId: rp-${E2E_RUN_ID}
+  cpuCount: 2
+  displayName: Planton E2E read pool, updated
+  labels:
+    act: updated
+  # availability_type stays empty: read-pool availability is derived from
+  # nodeCount (1 = ZONAL) and the API does not store a sent value.
+  readPoolConfig:
+    nodeCount: 1

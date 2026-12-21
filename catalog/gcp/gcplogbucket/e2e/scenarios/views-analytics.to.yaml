@@ -1,0 +1,37 @@
+# The second act of views-analytics.yaml: the same object with new
+# descriptions on the bucket and its view, changed in place. Not a scenario of
+# its own (the second-act annotation keeps discovery from running it as a
+# lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpLogBucket
+metadata:
+  name: planton-oss-e2e-gcplogbk-analytics
+  id: planton-oss-e2e-gcplogbk-analytics
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcplogbucket
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: views-analytics.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  bucketId: e2e-logbk-an-${E2E_RUN_ID}
+  retentionDays: 30
+  description: E2E analytics bucket, updated in place; dies with the run.
+  enableAnalytics: true
+  # View filters speak a RESTRICTED grammar — only log source, resource
+  # type, apphub fields, user-defined labels, or LOG_ID() restrictions;
+  # severity is NOT a legal view dimension (the API rejects it at create,
+  # live-verified — general log filters accept it, views do not).
+  logViews:
+    - viewId: run-stderr
+      filter: resource.type="cloud_run_revision" AND LOG_ID("run.googleapis.com/stderr")
+      description: E2E view, updated in place
+  linkedBigqueryDataset:
+    linkId: e2e_logbk_link
+    description: E2E linked dataset
+  deletionPolicy: DELETE

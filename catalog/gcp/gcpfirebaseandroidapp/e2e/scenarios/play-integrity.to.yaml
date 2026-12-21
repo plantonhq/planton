@@ -1,0 +1,39 @@
+# The second act of play-integrity.yaml: the same object with a new display
+# name, a longer App Check token and a renamed debug token, changed in place.
+# Not a scenario of its own (the second-act annotation keeps discovery from
+# running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpFirebaseAndroidApp
+metadata:
+  name: planton-oss-e2e-gcpfband-playintegrity
+  id: planton-oss-e2e-gcpfband-playintegrity
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpfirebaseandroidapp
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: play-integrity.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  projectId:
+    valueFrom:
+      kind: GcpFirebaseProject
+      name: planton-oss-e2e-gcpfbprj-prereq
+      fieldPath: status.outputs.project_id
+  displayName: planton e2e android updated ${E2E_RUN_ID}
+  packageName: ai.planton.e2e.p${E2E_RUN_ID_UNDERSCORE}
+  sha1Hashes:
+    - da39a3ee5e6b4b0d3255bfef95601890afd80709
+  sha256Hashes:
+    - e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  appCheck:
+    playIntegrity:
+      tokenTtl: 3600s
+    debugTokens:
+      - displayName: planton-e2e-emulator-updated
+        token: 3b6c0e2a-8f4d-4c1b-9a7e-2d5f8b1c4e6a
+  deletionPolicy: DELETE

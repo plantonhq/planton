@@ -16,6 +16,7 @@ metadata:
     e2e-catalog-kind: gcppubsubsubscription
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: basic-pull.to.yaml # the in-place update: a second label and a longer ack deadline
   tags:
     - planton-e2e
 spec:

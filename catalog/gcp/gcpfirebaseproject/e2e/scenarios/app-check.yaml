@@ -22,6 +22,7 @@ metadata:
     e2e-catalog-kind: gcpfirebaseproject
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: app-check.to.yaml # the in-place update: App Check enforced for Firebase Storage
   tags:
     - planton-e2e
 spec:

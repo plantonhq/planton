@@ -16,6 +16,7 @@ metadata:
     e2e-catalog-kind: gcpcloudtasksqueue
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: http-target-oidc.to.yaml # the in-place update: a slower dispatch rate and more attempts
   tags:
     - planton-e2e
 spec:

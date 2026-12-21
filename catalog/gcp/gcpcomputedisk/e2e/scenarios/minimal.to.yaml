@@ -1,0 +1,26 @@
+# The second act of minimal.yaml: the same object with a larger size and a
+# second label, changed in place. Not a scenario of its own (the second-act
+# annotation keeps discovery from running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpComputeDisk
+metadata:
+  name: planton-oss-e2e-gcpdisk-minimal
+  id: planton-oss-e2e-gcpdisk-minimal
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpcomputedisk
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  zone: us-central1-a
+  type: pd-balanced
+  sizeGb: 60
+  labels:
+    e2e-suite: gcp
+    act: updated

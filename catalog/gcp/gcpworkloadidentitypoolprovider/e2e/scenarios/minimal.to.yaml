@@ -1,0 +1,37 @@
+# The second act of minimal.yaml: the same object with a new description,
+# changed in place. Not a scenario of its own (the second-act annotation keeps
+# discovery from running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpWorkloadIdentityPoolProvider
+metadata:
+  name: planton-oss-e2e-gcpwipp-smoke
+  id: planton-oss-e2e-gcpwipp-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpworkloadidentitypoolprovider
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  workloadIdentityPoolId:
+    valueFrom:
+      kind: GcpWorkloadIdentityPool
+      name: planton-oss-e2e-gcpwip-prereq
+      fieldPath: status.outputs.workload_identity_pool_id
+  workloadIdentityPoolProviderId: e2e-smoke-${E2E_RUN_ID}
+  displayName: Planton E2E Smoke Provider
+  description: Ephemeral provider updated by the Planton E2E harness; safe to delete
+  attributeMapping:
+    google.subject: assertion.sub
+    attribute.repository: assertion.repository
+  attributeCondition: assertion.repository_owner == "plantonhq"
+  oidc:
+    issuerUri: https://token.actions.githubusercontent.com
+  # Explicit DELETE keeps the destroy real and proves the no-op-diff
+  # behavior of the new arm.
+  deletionPolicy: DELETE

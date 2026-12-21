@@ -16,6 +16,7 @@ metadata:
     e2e-catalog-kind: gcpbackendbucket
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: minimal.to.yaml # the in-place update: a longer default TTL
   tags:
     - planton-e2e
 spec:

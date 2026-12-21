@@ -16,6 +16,7 @@ metadata:
     e2e-catalog-kind: gcpfirestoredatabase
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: minimal.to.yaml # the in-place update: point-in-time recovery turned on
   tags:
     - planton-e2e
 spec:

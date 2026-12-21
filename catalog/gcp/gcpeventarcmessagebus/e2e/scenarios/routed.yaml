@@ -14,6 +14,7 @@ metadata:
     e2e-catalog-kind: gcpeventarcmessagebus
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: routed.to.yaml # the in-place update: new display names on the bus, its pipeline and its enrollment
     planton.dev/e2e-prerequisites: "GcpPubSubTopic"
   tags:
     - planton-e2e

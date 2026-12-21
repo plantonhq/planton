@@ -1,0 +1,36 @@
+# The second act of managed-dns-auth.yaml: the same object with a new
+# description and a second label, changed in place. Not a scenario of its own
+# (the second-act annotation keeps discovery from running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpCertManagerCert
+metadata:
+  name: planton-oss-e2e-cert-managed
+  id: planton-oss-e2e-cert-managed
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpcertmanagercert
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: managed-dns-auth.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  certName: planton-oss-e2e-cert-${E2E_RUN_ID}
+  description: Ephemeral managed certificate for Planton OSS E2E, updated in place
+  managed:
+    domains:
+      - e2e-${E2E_RUN_ID}.example.com
+    dnsAuthorizations:
+      - valueFrom:
+          kind: GcpCertManagerDnsAuthorization
+          name: planton-oss-e2e-cmda-cert-prereq
+          fieldPath: status.outputs.authorization_id
+  labels:
+    e2e-suite: gcp
+    act: updated
+  # Explicit DELETE (the provider default) proves the deletion_policy
+  # round-trip: create accepts it and re-plans stay diff-free.
+  deletionPolicy: DELETE

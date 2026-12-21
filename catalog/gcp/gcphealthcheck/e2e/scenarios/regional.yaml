@@ -14,6 +14,7 @@ metadata:
     e2e-catalog-kind: gcphealthcheck
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: regional.to.yaml # the in-place update: a new port
   tags:
     - planton-e2e
 spec:

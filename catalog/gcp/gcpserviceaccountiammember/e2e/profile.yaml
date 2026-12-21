@@ -10,6 +10,9 @@ spec:
   # proving both reference paths — then runs deploy → getIamPolicy verify →
   # destroy → verify the (role, member) pair is gone. Control-plane only;
   # seconds per phase. The additive grant never touches other bindings.
+  #
+  # No second act: every field of the grant replaces it, so nothing updates
+  # in place and it proves by deploy and destroy.
   tier: 1
   status: green
   validated_provisioners:

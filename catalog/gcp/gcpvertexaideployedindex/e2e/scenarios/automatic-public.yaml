@@ -19,6 +19,7 @@ metadata:
     e2e-catalog-kind: gcpvertexaideployedindex
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: automatic-public.to.yaml # the in-place update: a higher replica ceiling
   tags:
     - planton-e2e
 spec:

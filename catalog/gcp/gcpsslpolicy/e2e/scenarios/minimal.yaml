@@ -16,6 +16,7 @@ metadata:
     e2e-catalog-kind: gcpsslpolicy
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: minimal.to.yaml # the in-place update: a lower minimum TLS version
   tags:
     - planton-e2e
 spec:

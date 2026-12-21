@@ -1,0 +1,38 @@
+# The second act of minimal.yaml: the same object with a longer cooldown and a
+# higher worker ceiling, changed in place. Not a scenario of its own (the
+# second-act annotation keeps discovery from running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpDataprocAutoscalingPolicy
+metadata:
+  name: planton-oss-e2e-gcpdpasp-smoke
+  id: planton-oss-e2e-gcpdpasp-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpdataprocautoscalingpolicy
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  policyId: e2e-dpasp-${E2E_RUN_ID}
+  location: us-central1
+  workerConfig:
+    maxInstances: 12
+    minInstances: 2
+    weight: 1
+  secondaryWorkerConfig:
+    maxInstances: 20
+    weight: 3
+  basicAlgorithm:
+    cooldownPeriod: 240s
+    yarnConfig:
+      gracefulDecommissionTimeout: 3600s
+      scaleUpFactor: 0.5
+      scaleDownFactor: 1.0
+  # Explicit DELETE must be a no-op against the provider default on
+  # re-plan.
+  deletionPolicy: DELETE

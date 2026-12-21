@@ -1,0 +1,38 @@
+# The second act of partitioned-native.yaml: the same object with a
+# description, changed in place. Not a scenario of its own (the second-act
+# annotation keeps discovery from running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpBigQueryTable
+metadata:
+  name: planton-oss-e2e-gcpbqtbl-partitioned
+  id: planton-oss-e2e-gcpbqtbl-partitioned
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpbigquerytable
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: partitioned-native.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  datasetId:
+    valueFrom:
+      kind: GcpBigQueryDataset
+      name: planton-oss-e2e-gcpbqds-prereq
+      fieldPath: status.outputs.dataset_id
+  tableId: e2e_bqtbl_native
+  description: Updated in place by the Planton E2E harness
+  schema: '[{"name":"event_time","type":"TIMESTAMP","mode":"REQUIRED"},{"name":"customer_id","type":"INT64"},{"name":"event_type","type":"STRING"}]'
+  timePartitioning:
+    type: DAY
+    field: event_time
+  clustering:
+    - customer_id
+    - event_type
+  requirePartitionFilter: true
+  deletionProtection: false
+  # Destroy really destroys in E2E: the live lanes prove the full lifecycle.
+  deletionPolicy: DELETE

@@ -1,0 +1,34 @@
+# The second act of a-record.yaml: the same object with a longer TTL, changed
+# in place. Not a scenario of its own (the second-act annotation keeps
+# discovery from running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpDnsRecord
+metadata:
+  name: planton-oss-e2e-drec-a
+  id: planton-oss-e2e-drec-a
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpdnsrecord
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: a-record.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  managedZone:
+    valueFrom:
+      kind: GcpDnsZone
+      name: planton-oss-e2e-zone-drec-prereq
+      fieldPath: status.outputs.zone_name
+  type: A
+  name:
+    value: app.e2e-${E2E_RUN_ID}.example.com.
+  values:
+    - value: "203.0.113.10"
+  ttlSeconds: 600
+
+  # Ephemeral test fixture: fully delete on destroy.
+  deletionPolicy: DELETE

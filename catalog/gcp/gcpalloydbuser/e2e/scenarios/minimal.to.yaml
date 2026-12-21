@@ -1,0 +1,31 @@
+# The second act of minimal.yaml: the same object with a rotated password,
+# changed in place. Not a scenario of its own (the second-act annotation keeps
+# discovery from running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpAlloydbUser
+metadata:
+  name: planton-oss-e2e-gcpadbusr-minimal
+  id: planton-oss-e2e-gcpadbusr-minimal
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpalloydbuser
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  cluster:
+    valueFrom:
+      kind: GcpAlloydbCluster
+      name: planton-oss-e2e-gcpadb-prereq
+      fieldPath: status.outputs.cluster_id
+  userId: app-user
+  password: E2eTestPassword456!
+  databaseRoles:
+    - alloydbsuperuser
+  # Explicit provider default: proves the DELETE round-trip on re-plan.
+  deletionPolicy: DELETE

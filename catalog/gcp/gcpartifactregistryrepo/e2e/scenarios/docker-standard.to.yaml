@@ -1,0 +1,48 @@
+# The second act of docker-standard.yaml: the same object with a new
+# description and a second label, changed in place. Not a scenario of its own
+# (the second-act annotation keeps discovery from running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpArtifactRegistryRepo
+metadata:
+  name: planton-oss-e2e-gcpart-std
+  id: planton-oss-e2e-gcpart-std
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpartifactregistryrepo
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: docker-standard.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  repositoryId: e2e-ar-std-${E2E_RUN_ID}
+  location: us-central1
+  format: DOCKER
+  description: e2e standard docker repository, updated in place
+  dockerConfig:
+    immutableTags: true
+  cleanupPolicies:
+    - id: delete-old-untagged
+      action: DELETE
+      condition:
+        olderThan: "2592000s"
+        tagState: UNTAGGED
+    - id: keep-last-5
+      action: KEEP
+      mostRecentVersions:
+        keepCount: 5
+  iamMembers:
+    - role: roles/artifactregistry.reader
+      member:
+        valueFrom:
+          kind: GcpServiceAccount
+          name: planton-oss-e2e-gsa-prereq
+          fieldPath: status.outputs.member
+  labels:
+    e2e-suite: gcp
+    act: updated
+  # Destroy really destroys in E2E: the live lanes prove the full lifecycle.
+  deletionPolicy: DELETE

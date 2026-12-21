@@ -1,0 +1,28 @@
+# The second act of minimal.yaml: the same object with point-in-time recovery
+# turned on, changed in place. Not a scenario of its own (the second-act
+# annotation keeps discovery from running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpFirestoreDatabase
+metadata:
+  name: planton-oss-e2e-gcpfsdb-smoke
+  id: planton-oss-e2e-gcpfsdb-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpfirestoredatabase
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  databaseName: e2e-fsdb-smoke-${E2E_RUN_ID}
+  locationId: nam5
+  type: FIRESTORE_NATIVE
+  pointInTimeRecoveryEnablement: POINT_IN_TIME_RECOVERY_ENABLED
+  deleteProtectionState: DELETE_PROTECTION_DISABLED
+  # Explicit DELETE (also the spec default): proves the modeled field
+  # round-trips with no diff against the module's safe-teardown contract.
+  deletionPolicy: DELETE

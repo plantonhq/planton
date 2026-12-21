@@ -14,6 +14,7 @@ metadata:
     e2e-catalog-kind: gcpcloudsqldatabase
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: minimal.to.yaml # the in-place update: a new collation (MySQL changes one in place; Postgres refuses)
   tags:
     - planton-e2e
 spec:
@@ -23,4 +24,6 @@ spec:
       name: planton-oss-e2e-gcpsql-prereq
       fieldPath: status.outputs.instance_name
   databaseName: e2e_app
+  charset: utf8mb4
+  collation: utf8mb4_0900_ai_ci
   deletionPolicy: DELETE

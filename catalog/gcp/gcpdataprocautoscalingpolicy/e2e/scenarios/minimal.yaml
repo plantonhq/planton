@@ -14,6 +14,7 @@ metadata:
     e2e-catalog-kind: gcpdataprocautoscalingpolicy
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: minimal.to.yaml # the in-place update: a longer cooldown and a higher worker ceiling
   tags:
     - planton-e2e
 spec:

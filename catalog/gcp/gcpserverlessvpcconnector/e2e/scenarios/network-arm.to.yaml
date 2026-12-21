@@ -1,0 +1,38 @@
+# The second act of network-arm.yaml: the same object with a higher instance
+# ceiling, changed in place. Not a scenario of its own (the second-act
+# annotation keeps discovery from running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpServerlessVpcConnector
+metadata:
+  name: planton-oss-e2e-gcpvpcconn-network
+  id: planton-oss-e2e-gcpvpcconn-network
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpserverlessvpcconnector
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: network-arm.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  # us-east1 deliberately: the connector fleet's shared-core zonal pools in
+  # us-central1 stock out recurrently (ZONE_RESOURCE_POOL_EXHAUSTED, observed
+  # live 2026-08-11 for both supported machine classes); this chain is
+  # self-contained, so its region tracks capacity reliability.
+  region: us-east1
+  connectorName: e2e-conn-${E2E_RUN_ID}
+  network:
+    valueFrom:
+      kind: GcpVpcNetwork
+      name: planton-oss-e2e-gcpvpcnetwork-prereq
+      fieldPath: status.outputs.network_name
+  ipCidrRange: 10.8.0.0/28
+  machineType: e2-micro
+  minInstances: 2
+  maxInstances: 4
+  # Explicit DELETE keeps the destroy real and proves the no-op-diff
+  # behavior of the new arm.
+  deletionPolicy: DELETE

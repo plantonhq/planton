@@ -80,7 +80,7 @@ excluded with a recorded reason -- and every spec field must reach provider
 surface. **Accounted** means both directions hold with zero unexplained
 gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind runs on.
 
-**169 of 186 kinds are at total accounting; 180 proven live.**
+**169 of 186 kinds are at total accounting; 179 proven live.**
 
 | Kind | Provider args | Matched | Mapped | Excluded | Open gaps | Accounted | Proven |
 |---|---|---|---|---|---|---|---|
@@ -119,7 +119,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | GcpCloudFunction | 75 | 43 | 17 | 15 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpCloudIdentityGroup | 15 | 6 | 8 | 1 | 0 | ✅ | — |
 | GcpCloudRun | 153 | 27 | 102 | 18 | 6 | ❌ | ✅ pulumi, terraform |
-| GcpCloudRunDomainMapping | 10 | 1 | 9 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| GcpCloudRunDomainMapping | 10 | 1 | 9 | 0 | 0 | ✅ | — |
 | GcpCloudRunJob | 84 | 10 | 63 | 9 | 2 | ❌ | ✅ pulumi, terraform |
 | GcpCloudRunWorkerPool | 97 | 16 | 68 | 13 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpCloudSchedulerJob | 32 | 29 | 3 | 0 | 0 | ✅ | ✅ pulumi, terraform |

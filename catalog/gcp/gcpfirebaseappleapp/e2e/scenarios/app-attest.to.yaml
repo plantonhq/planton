@@ -1,0 +1,37 @@
+# The second act of app-attest.yaml: the same object with a new display name,
+# a longer App Check token and a renamed debug token, changed in place. Not a
+# scenario of its own (the second-act annotation keeps discovery from running
+# it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpFirebaseAppleApp
+metadata:
+  name: planton-oss-e2e-gcpfbios-appattest
+  id: planton-oss-e2e-gcpfbios-appattest
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpfirebaseappleapp
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: app-attest.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  projectId:
+    valueFrom:
+      kind: GcpFirebaseProject
+      name: planton-oss-e2e-gcpfbprj-prereq
+      fieldPath: status.outputs.project_id
+  displayName: planton e2e ios updated ${E2E_RUN_ID}
+  bundleId: ai.planton.e2e.p${E2E_RUN_ID}
+  appStoreId: "1234567890"
+  teamId: PLANTONE2E
+  appCheck:
+    appAttest:
+      tokenTtl: 3600s
+    debugTokens:
+      - displayName: planton-e2e-simulator-updated
+        token: 7d2e9f1b-4a6c-4e8d-b0f3-1c5a7e9b2d4f
+  deletionPolicy: DELETE

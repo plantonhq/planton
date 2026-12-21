@@ -21,6 +21,7 @@ metadata:
     e2e-catalog-kind: gcpfirebaseandroidapp
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: play-integrity.to.yaml # the in-place update: a new display name, a longer App Check token and a renamed debug token
   tags:
     - planton-e2e
 spec:

@@ -1,0 +1,30 @@
+# The second act of minimal.yaml: the same object with a second label, changed
+# in place. Not a scenario of its own (the second-act annotation keeps
+# discovery from running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpGlobalAddress
+metadata:
+  name: planton-oss-e2e-gcpgip-smoke
+  id: planton-oss-e2e-gcpgip-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpglobaladdress
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  description: Ephemeral global address created by the Planton E2E harness; safe to delete
+  addressName: planton-oss-e2e-gcpgip-smoke
+  addressType: EXTERNAL
+  ipVersion: IPV4
+  labels:
+    team: platform
+    act: updated
+
+  # Ephemeral test fixture: fully delete on destroy.
+  deletionPolicy: DELETE

@@ -4,6 +4,9 @@ metadata:
   name: gcpgkeworkloadidentitybinding
 spec:
   # IAM grant on a chained GcpServiceAccount (~30s).
+  #
+  # No second act: every field of the grant replaces it, so nothing updates
+  # in place and it proves by deploy and destroy.
   tier: 1
   status: green
   validated_provisioners:

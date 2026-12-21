@@ -1,0 +1,46 @@
+# The second act of minimal.yaml: the same object with Private Google Access
+# turned off and denser flow-log sampling, changed in place. Not a scenario of
+# its own (the second-act annotation keeps discovery from running it as a
+# lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpSubnetwork
+metadata:
+  name: planton-oss-e2e-gcpsnw-smoke
+  id: planton-oss-e2e-gcpsnw-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpsubnetwork
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  vpcSelfLink:
+    valueFrom:
+      kind: GcpVpcNetwork
+      name: planton-oss-e2e-gcpvpcnetwork-prereq
+      fieldPath: status.outputs.network_self_link
+  subnetworkName: planton-oss-e2e-subnet
+  region: us-central1
+  ipCidrRange: 10.210.0.0/24
+  description: Ephemeral subnet created by the Planton E2E harness; safe to delete
+  privateIpGoogleAccess: false
+  # Formerly beta-only, GA on the 7.x provider line — armed here so the GA
+  # surface is live-proven. True on a fresh subnet is a no-op permission
+  # (no static routes exist to overlap), so behavior is unchanged.
+  allowSubnetCidrRoutesOverlap: true
+  secondaryIpRanges:
+    - rangeName: pods
+      ipCidrRange: 10.211.0.0/24
+    - rangeName: services
+      ipCidrRange: 10.212.0.0/24
+  logConfig:
+    aggregationInterval: INTERVAL_5_MIN
+    flowSampling: 0.2
+    metadata: EXCLUDE_ALL_METADATA
+  # Explicit provider default: proves the DELETE round-trip on re-plan.
+  deletionPolicy: DELETE

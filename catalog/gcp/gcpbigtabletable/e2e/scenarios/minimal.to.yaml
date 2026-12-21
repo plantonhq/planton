@@ -1,0 +1,35 @@
+# The second act of minimal.yaml: the same object with a third column family,
+# changed in place. Not a scenario of its own (the second-act annotation keeps
+# discovery from running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpBigtableTable
+metadata:
+  name: planton-oss-e2e-gcpbttbl-smoke
+  id: planton-oss-e2e-gcpbttbl-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpbigtabletable
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  tableName: e2e-events
+  instance:
+    valueFrom:
+      kind: GcpBigtableInstance
+      name: planton-oss-e2e-gcpbt-prereq
+      fieldPath: status.outputs.instance_name
+  columnFamilies:
+    - family: measurements
+      gcPolicy:
+        maxAge: 720h
+    - family: counters
+      type: intsum
+    - family: added-later
+  deletionProtection: UNPROTECTED
+  deletionPolicy: DELETE

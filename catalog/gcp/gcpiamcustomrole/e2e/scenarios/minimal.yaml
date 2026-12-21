@@ -14,6 +14,7 @@ metadata:
     e2e-catalog-kind: gcpiamcustomrole
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: minimal.to.yaml # the in-place update: a third permission and a new title
   tags:
     - planton-e2e
 spec:

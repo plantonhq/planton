@@ -19,6 +19,7 @@ metadata:
     e2e-catalog-kind: gcpfirebasewebapp
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: debug-token.to.yaml # the in-place update: a new display name and a renamed debug token
   tags:
     - planton-e2e
 spec:

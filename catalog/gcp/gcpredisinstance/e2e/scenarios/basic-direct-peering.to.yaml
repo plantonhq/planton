@@ -1,0 +1,40 @@
+# The second act of basic-direct-peering.yaml: the same object with a second
+# label, changed in place. Not a scenario of its own (the second-act
+# annotation keeps discovery from running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpRedisInstance
+metadata:
+  name: planton-oss-e2e-gcpred-basic
+  id: planton-oss-e2e-gcpred-basic
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpredisinstance
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: basic-direct-peering.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  instanceName: planton-oss-e2e-red-basic-${E2E_RUN_ID}
+  region: us-central1
+  tier: BASIC
+  memorySizeGb: 1
+  redisVersion: REDIS_7_2
+  authorizedNetwork:
+    valueFrom:
+      kind: GcpVpcNetwork
+      name: planton-oss-e2e-gcpvpc-prereq
+      fieldPath: status.outputs.network_self_link
+  labels:
+    team: platform-e2e
+    act: updated
+  maintenanceWindow:
+    day: SUNDAY
+    hour: 3
+    minute: 30
+    description: e2e window pinned to the minute
+  deletionProtection: false
+  deletionPolicy: DELETE

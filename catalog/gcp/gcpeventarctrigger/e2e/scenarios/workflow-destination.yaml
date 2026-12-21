@@ -19,6 +19,7 @@ metadata:
     e2e-catalog-kind: gcpeventarctrigger
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: workflow-destination.to.yaml # the in-place update: a second label
     planton.dev/e2e-prerequisites: "GcpWorkflow, GcpServiceAccount"
   tags:
     - planton-e2e

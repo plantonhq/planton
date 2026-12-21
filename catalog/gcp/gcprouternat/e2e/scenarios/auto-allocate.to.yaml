@@ -1,0 +1,43 @@
+# The second act of auto-allocate.yaml: the same object with a longer BGP
+# keepalive on the router and more ports on the NAT, changed in place. Not a
+# scenario of its own (the second-act annotation keeps discovery from running
+# it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpRouterNat
+metadata:
+  name: planton-oss-e2e-gcprnat-auto
+  id: planton-oss-e2e-gcprnat-auto
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcprouternat
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: auto-allocate.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  routerName: planton-oss-e2e-router-auto
+  natName: planton-oss-e2e-nat-auto
+  region: us-central1
+  vpcSelfLink:
+    valueFrom:
+      kind: GcpVpcNetwork
+      name: planton-oss-e2e-gcpvpcnetwork-prereq
+      fieldPath: status.outputs.network_self_link
+  routerDescription: planton e2e egress router (auto allocation)
+  routerBgp:
+    asn: 64514
+    advertiseMode: CUSTOM
+    advertisedGroups:
+      - ALL_SUBNETS
+    advertisedIpRanges:
+      - range: 10.240.0.0/24
+        description: e2e custom advertisement
+    keepaliveInterval: 40
+  minPortsPerVm: 256
+  tcpEstablishedIdleTimeoutSec: 1200
+  logFilter: ALL
+  deletionPolicy: DELETE

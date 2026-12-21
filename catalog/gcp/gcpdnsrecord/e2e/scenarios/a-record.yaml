@@ -11,6 +11,7 @@ metadata:
     e2e-catalog-kind: gcpdnsrecord
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: a-record.to.yaml # the in-place update: a longer TTL
   tags:
     - planton-e2e
 spec:

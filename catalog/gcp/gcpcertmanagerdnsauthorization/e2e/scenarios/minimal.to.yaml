@@ -1,0 +1,29 @@
+# The second act of minimal.yaml: the same object with a new description and a
+# second label, changed in place. Not a scenario of its own (the second-act
+# annotation keeps discovery from running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpCertManagerDnsAuthorization
+metadata:
+  name: planton-oss-e2e-cmda-minimal
+  id: planton-oss-e2e-cmda-minimal
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpcertmanagerdnsauthorization
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  authorizationName: planton-oss-e2e-cmda-${E2E_RUN_ID}
+  domain: e2e-${E2E_RUN_ID}.example.com
+  description: Ephemeral DNS authorization for Planton OSS E2E, updated in place
+  labels:
+    e2e-suite: gcp
+    act: updated
+  # Explicit DELETE (the provider default) proves the deletion_policy
+  # round-trip: create accepts it and re-plans stay diff-free.
+  deletionPolicy: DELETE

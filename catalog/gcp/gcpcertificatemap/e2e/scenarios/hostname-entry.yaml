@@ -17,6 +17,7 @@ metadata:
     e2e-catalog-kind: gcpcertificatemap
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: hostname-entry.to.yaml # the in-place update: new descriptions on the map and on its entry
   tags:
     - planton-e2e
 spec:

@@ -17,6 +17,7 @@ metadata:
     e2e-catalog-kind: gcpsubnetwork
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: minimal.to.yaml # the in-place update: Private Google Access turned off and denser flow-log sampling
   tags:
     - planton-e2e
 spec:

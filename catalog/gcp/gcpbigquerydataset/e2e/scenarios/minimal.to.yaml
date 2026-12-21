@@ -1,0 +1,26 @@
+# The second act of minimal.yaml: the same object with a friendly name and a
+# description, changed in place. Not a scenario of its own (the second-act
+# annotation keeps discovery from running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpBigQueryDataset
+metadata:
+  name: planton-oss-e2e-gcpbqds-smoke
+  id: planton-oss-e2e-gcpbqds-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpbigquerydataset
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  datasetId: e2e_bqds_smoke
+  location: US
+  friendlyName: Planton E2E dataset
+  description: Updated in place by the Planton E2E harness
+  # Destroy really destroys in E2E: the live lanes prove the full lifecycle.
+  deletionPolicy: DELETE

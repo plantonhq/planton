@@ -13,6 +13,7 @@ metadata:
     e2e-catalog-kind: gcpalloydbcluster
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: minimal.to.yaml # the in-place update: a second cluster label and a display name on the primary instance
   tags:
     - planton-e2e
 spec:

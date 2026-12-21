@@ -35,9 +35,12 @@ spec:
   #   - force_override: needs a pre-existing conflicting mapping to
   #     override — a two-mapping choreography. Unblock: a dedicated
   #     scenario if adopter demand appears.
+  #
+  # Deferred because a proof runs as an account holding only listed
+  # permissions, and this kind can't run that way. The live runs above used
+  # the project's owner.
   tier: 1
-  status: green
-  validated_provisioners:
-    - pulumi
-    - terraform
+  status: deferred
+  deferred_reason: "Google checks run.domainmappings.* permissions that it leaves out of its published permission list, and the deploying account must itself be a verified owner of the domain, so a per-lane identity holding only listed permissions cannot create a mapping; it deployed and was destroyed live as a project owner on both engines"
+  validated_provisioners: []
   timeout_minutes: 30

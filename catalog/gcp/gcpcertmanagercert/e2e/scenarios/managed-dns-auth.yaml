@@ -12,6 +12,7 @@ metadata:
     e2e-catalog-kind: gcpcertmanagercert
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: managed-dns-auth.to.yaml # the in-place update: a new description and a second label
   tags:
     - planton-e2e
 spec:

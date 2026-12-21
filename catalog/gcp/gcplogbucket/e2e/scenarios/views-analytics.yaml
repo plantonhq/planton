@@ -16,6 +16,7 @@ metadata:
     e2e-catalog-kind: gcplogbucket
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: views-analytics.to.yaml # the in-place update: new descriptions on the bucket and its view
   tags:
     - planton-e2e
 spec:

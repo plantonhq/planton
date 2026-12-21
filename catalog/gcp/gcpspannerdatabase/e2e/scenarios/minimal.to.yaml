@@ -1,0 +1,32 @@
+# The second act of minimal.yaml: the same object with a longer version
+# retention and a second table, changed in place. Not a scenario of its own
+# (the second-act annotation keeps discovery from running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpSpannerDatabase
+metadata:
+  name: planton-oss-e2e-gcpspdb-smoke
+  id: planton-oss-e2e-gcpspdb-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpspannerdatabase
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  instance:
+    valueFrom:
+      kind: GcpSpannerInstance
+      name: planton-oss-e2e-gcpspn-prereq
+      fieldPath: status.outputs.instance_name
+  databaseName: e2e_app
+  versionRetentionPeriod: "48h"
+  ddl:
+    - CREATE TABLE e2e_orders (order_id STRING(36) NOT NULL, created_at TIMESTAMP NOT NULL) PRIMARY KEY (order_id)
+    - CREATE TABLE e2e_customers (customer_id STRING(36) NOT NULL) PRIMARY KEY (customer_id)
+  deletionProtection: false
+  deletionPolicy: DELETE

@@ -16,6 +16,9 @@ spec:
   # free objects (the key prerequisite's versions are destroy-scheduled at
   # teardown). ONE scenario by design — a second would re-create the
   # just-"destroyed" (state-only) ring and 409.
+  #
+  # No second act: every field of the grant replaces it, so nothing updates
+  # in place and it proves by deploy and destroy.
   tier: 1
   status: green
   validated_provisioners:

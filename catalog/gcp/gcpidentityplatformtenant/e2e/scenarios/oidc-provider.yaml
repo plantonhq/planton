@@ -17,6 +17,7 @@ metadata:
     e2e-catalog-kind: gcpidentityplatformtenant
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: oidc-provider.to.yaml # the in-place update: users allowed to delete themselves and a renamed identity provider
   tags:
     - planton-e2e
 spec:

@@ -1,0 +1,40 @@
+# The second act of automatic-public.yaml: the same object with a higher
+# replica ceiling, changed in place. Not a scenario of its own (the second-act
+# annotation keeps discovery from running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpVertexAiDeployedIndex
+metadata:
+  name: planton-oss-e2e-gcpvdidx-auto
+  id: planton-oss-e2e-gcpvdidx-auto
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpvertexaideployedindex
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: automatic-public.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  location: us-central1
+  deployedIndexId: planton_oss_e2e_${E2E_RUN_ID_UNDERSCORE}
+  index:
+    valueFrom:
+      kind: GcpVertexAiIndex
+      name: planton-oss-e2e-gcpvaidx-prereq
+      fieldPath: status.outputs.index_id
+  indexEndpoint:
+    valueFrom:
+      kind: GcpVertexAiIndexEndpoint
+      name: planton-oss-e2e-gcpvaiep-prereq
+      fieldPath: status.outputs.index_endpoint_id
+  displayName: planton-oss-e2e-vdidx-auto-${E2E_RUN_ID}
+  automaticResources:
+    minReplicaCount: 1
+    maxReplicaCount: 2
+  # Explicit DELETE proves the client-side lever round-trips — on this
+  # resource DELETE means undeploy (the provider defaults it
+  # server-side; every scenario arms it).
+  deletionPolicy: DELETE

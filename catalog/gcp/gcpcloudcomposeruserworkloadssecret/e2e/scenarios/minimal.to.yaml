@@ -1,0 +1,32 @@
+# The second act of minimal.yaml: the same object with a rotated throwaway
+# connection string, changed in place. Not a scenario of its own (the second-
+# act annotation keeps discovery from running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpCloudComposerUserWorkloadsSecret
+metadata:
+  name: planton-oss-e2e-gcpcuws-smoke
+  id: planton-oss-e2e-gcpcuws-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpcloudcomposeruserworkloadssecret
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  region: us-central1
+  environment:
+    valueFrom:
+      kind: GcpCloudComposerEnvironment
+      name: planton-oss-e2e-gcpcce-prereq
+      fieldPath: status.outputs.environment_name
+  secretName: e2e-airflow-connection
+  data:
+    # base64 of "postgresql://e2e-user:e2e-throwaway@10.0.0.5:5432/e2e" —
+    # throwaway material that authenticates to nothing.
+    airflow-conn-uri: cG9zdGdyZXNxbDovL2UyZS11c2VyOmUyZS1yb3RhdGVkQDEwLjAuMC41OjU0MzIvZTJl
+  deletionPolicy: DELETE

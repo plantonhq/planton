@@ -1,0 +1,44 @@
+# The second act of routed.yaml: the same object with new display names on the
+# bus, its pipeline and its enrollment, changed in place. Not a scenario of
+# its own (the second-act annotation keeps discovery from running it as a
+# lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpEventarcMessageBus
+metadata:
+  name: planton-oss-e2e-gcpevbus-routed
+  id: planton-oss-e2e-gcpevbus-routed
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpeventarcmessagebus
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: routed.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+    planton.dev/e2e-prerequisites: "GcpPubSubTopic"
+  tags:
+    - planton-e2e
+spec:
+  location: us-central1
+  logSeverity: INFO
+  displayName: E2E routed bus updated
+  pipelines:
+    - pipelineId: deliver-to-topic
+      displayName: E2E pipeline updated
+      destination:
+        topic:
+          valueFrom:
+            kind: GcpPubSubTopic
+            name: planton-oss-e2e-gcptopic-prereq
+            fieldPath: status.outputs.topic_id
+      retryPolicy:
+        maxAttempts: 5
+        minRetryDelay: 5s
+        maxRetryDelay: 60s
+  enrollments:
+    - enrollmentId: route-everything
+      displayName: E2E enrollment updated
+      celMatch: "true"
+      pipeline: deliver-to-topic
+  deletionPolicy: DELETE

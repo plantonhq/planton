@@ -5,6 +5,9 @@ metadata:
 spec:
   # Composed scenario: deploys the GcpCloudSql prerequisite (which itself
   # pulls the service networking chain) then creates a database on it.
+  #
+  # The prerequisite instance runs MySQL: the second act changes the
+  # database's collation, which MySQL takes in place and Postgres does not.
   tier: 1
   # Live-proven 2026-08-13 on both engines at the total-accounting spec:
   # minimal scenario (database on the public prerequisite instance +

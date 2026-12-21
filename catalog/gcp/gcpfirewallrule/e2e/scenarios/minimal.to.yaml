@@ -1,0 +1,42 @@
+# The second act of minimal.yaml: the same object with a new priority and
+# description, changed in place. Not a scenario of its own (the second-act
+# annotation keeps discovery from running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpFirewallRule
+metadata:
+  name: planton-oss-e2e-gcpfwr-smoke
+  id: planton-oss-e2e-gcpfwr-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpfirewallrule
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+    planton.dev/e2e-prerequisites: "GcpVpcNetwork"
+  tags:
+    - planton-e2e
+spec:
+  network:
+    valueFrom:
+      kind: GcpVpcNetwork
+      name: planton-oss-e2e-gcpvpcnetwork-prereq
+      fieldPath: status.outputs.network_self_link
+  ruleName: planton-oss-e2e-fwr-allow-web
+  direction: INGRESS
+  action: ALLOW
+  rules:
+    - protocol: tcp
+      ports:
+        - "80"
+        - "443"
+  priority: 1100
+  description: Ephemeral allow-ingress rule updated by the Planton E2E harness; safe to delete
+  sourceRanges:
+    - "0.0.0.0/0"
+  targetTags:
+    - web-server
+  # Explicit provider default: proves the DELETE round-trip on re-plan.
+  deletionPolicy: DELETE

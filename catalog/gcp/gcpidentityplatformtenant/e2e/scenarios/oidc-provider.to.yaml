@@ -1,0 +1,33 @@
+# The second act of oidc-provider.yaml: the same object with users allowed to
+# delete themselves and a renamed identity provider, changed in place. Not a
+# scenario of its own (the second-act annotation keeps discovery from running
+# it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpIdentityPlatformTenant
+metadata:
+  name: planton-oss-e2e-gcpidtenant-oidc
+  id: planton-oss-e2e-gcpidtenant-oidc
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpidentityplatformtenant
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: oidc-provider.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  displayName: e2e-oidc
+  allowPasswordSignup: true
+  clientPermissions:
+    disabledUserSignup: false
+    disabledUserDeletion: false
+  oauthIdpConfigs:
+    - name: oidc.e2e-provider
+      displayName: E2E OIDC Provider Updated
+      issuer: https://accounts.example.com
+      clientId: e2e-oidc-client
+      clientSecret: e2e-placeholder-secret
+  deletionPolicy: DELETE

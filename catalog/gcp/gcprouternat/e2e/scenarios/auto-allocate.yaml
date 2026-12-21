@@ -19,6 +19,7 @@ metadata:
     e2e-catalog-kind: gcprouternat
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: auto-allocate.to.yaml # the in-place update: a longer BGP keepalive on the router and more ports on the NAT
   tags:
     - planton-e2e
 spec:

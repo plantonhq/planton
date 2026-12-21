@@ -18,6 +18,7 @@ metadata:
     e2e-catalog-kind: gcpmonitoringalertpolicy
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: minimal.to.yaml # the in-place update: a longer auto-close
   tags:
     - planton-e2e
 spec:

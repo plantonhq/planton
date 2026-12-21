@@ -13,6 +13,7 @@ metadata:
     e2e-catalog-kind: gcpbigtableinstance
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: autoscaling.to.yaml # the in-place update: a new display name and a higher autoscaling CPU target
   tags:
     - planton-e2e
 spec:

@@ -1,0 +1,31 @@
+# The second act of minimal.yaml: the same object with a changed value,
+# changed in place. Not a scenario of its own (the second-act annotation keeps
+# discovery from running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpCloudComposerUserWorkloadsConfigMap
+metadata:
+  name: planton-oss-e2e-gcpcuwcm-smoke
+  id: planton-oss-e2e-gcpcuwcm-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpcloudcomposeruserworkloadsconfigmap
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  region: us-central1
+  environment:
+    valueFrom:
+      kind: GcpCloudComposerEnvironment
+      name: planton-oss-e2e-gcpcce-prereq
+      fieldPath: status.outputs.environment_name
+  configMapName: e2e-dag-configuration
+  data:
+    batch-window-hours: "12"
+    feature-lineage-enabled: "true"
+  deletionPolicy: DELETE

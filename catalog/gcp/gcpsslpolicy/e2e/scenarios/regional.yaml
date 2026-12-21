@@ -14,6 +14,7 @@ metadata:
     e2e-catalog-kind: gcpsslpolicy
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: regional.to.yaml # the in-place update: a looser profile
   tags:
     - planton-e2e
 spec:

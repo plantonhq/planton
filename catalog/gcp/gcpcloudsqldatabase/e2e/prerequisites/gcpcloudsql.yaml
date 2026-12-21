@@ -1,8 +1,10 @@
 # Consumer-scoped GcpCloudSql install profile for the database chain. The
-# smallest Postgres tier, no network block (proxy-only public path) — fast
+# smallest MySQL tier, no network block (proxy-only public path) — fast
 # enough for a prerequisite while the registry still installs the service
 # networking chain first. metadata.name stays fixed for FK resolution;
 # instanceName carries ${E2E_RUN_ID} because deleted names are reserved.
+# MySQL, because it changes a database's collation in place and Postgres does
+# not, and the scenario's second act updates it.
 apiVersion: gcp.planton.dev/v1alpha1
 kind: GcpCloudSql
 metadata:
@@ -20,8 +22,8 @@ metadata:
 spec:
   instanceName: planton-oss-e2e-sql-prereq-${E2E_RUN_ID}
   region: us-central1
-  databaseEngine: POSTGRESQL
-  databaseVersion: POSTGRES_15
+  databaseEngine: MYSQL
+  databaseVersion: MYSQL_8_0
   tier: db-f1-micro
   deletionProtection: false
   deletionProtectionEnabled: false

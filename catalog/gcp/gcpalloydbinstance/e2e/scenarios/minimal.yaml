@@ -12,6 +12,7 @@ metadata:
     e2e-catalog-kind: gcpalloydbinstance
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: minimal.to.yaml # the in-place update: a display name and a label
   tags:
     - planton-e2e
 spec:

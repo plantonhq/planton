@@ -1,0 +1,28 @@
+# The second act of minimal.yaml: the same object with a new request path,
+# changed in place. Not a scenario of its own (the second-act annotation keeps
+# discovery from running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpHealthCheck
+metadata:
+  name: planton-oss-e2e-gcphc-smoke
+  id: planton-oss-e2e-gcphc-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcphealthcheck
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  description: Ephemeral health check created by the Planton E2E harness; safe to delete
+  http:
+    portSpecification: USE_SERVING_PORT
+    requestPath: /readyz
+  enableLogging: false
+  # Explicit provider default on the GLOBAL resource: proves the DELETE
+  # round-trip on re-plan.
+  deletionPolicy: DELETE

@@ -17,6 +17,7 @@ metadata:
     e2e-catalog-kind: gcpapikey
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: minimal.to.yaml # the in-place update: a new display name
   tags:
     - planton-e2e
 spec:

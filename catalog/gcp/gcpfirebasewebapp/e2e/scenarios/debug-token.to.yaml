@@ -1,0 +1,31 @@
+# The second act of debug-token.yaml: the same object with a new display name
+# and a renamed debug token, changed in place. Not a scenario of its own (the
+# second-act annotation keeps discovery from running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpFirebaseWebApp
+metadata:
+  name: planton-oss-e2e-gcpfbweb-debugtoken
+  id: planton-oss-e2e-gcpfbweb-debugtoken
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpfirebasewebapp
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: debug-token.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  projectId:
+    valueFrom:
+      kind: GcpFirebaseProject
+      name: planton-oss-e2e-gcpfbprj-prereq
+      fieldPath: status.outputs.project_id
+  displayName: planton e2e web updated ${E2E_RUN_ID}
+  appCheck:
+    debugTokens:
+      - displayName: planton-e2e-localhost-updated
+        token: 9a1c3e5b-7d2f-4b8a-a6c4-0e2d4f6b8a1c
+  deletionPolicy: DELETE

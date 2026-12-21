@@ -1,0 +1,44 @@
+# The second act of basic.yaml: the same object with a second label, changed
+# in place. Not a scenario of its own (the second-act annotation keeps
+# discovery from running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpFilestoreInstance
+metadata:
+  name: planton-oss-e2e-gcpnfs-basic
+  id: planton-oss-e2e-gcpnfs-basic
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpfilestoreinstance
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: basic.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  instanceName: e2e-nfs-${E2E_RUN_ID}
+  location: us-central1-a
+  tier: BASIC_HDD
+  fileShare:
+    name: vol1
+    capacityGb: 1024
+    nfsExportOptions:
+      - ipRanges:
+          - 10.0.0.0/8
+        accessMode: READ_WRITE
+        squashMode: NO_ROOT_SQUASH
+  networkConfig:
+    network:
+      valueFrom:
+        kind: GcpVpcNetwork
+        name: planton-oss-e2e-gcpvpcnetwork-prereq
+        fieldPath: status.outputs.network_name
+    connectMode: DIRECT_PEERING
+  # Explicit DELETE proves the client-side lever round-trips (the
+  # provider defaults it server-side; every scenario arms it).
+  deletionPolicy: DELETE
+  labels:
+    e2e-suite: gcp
+    act: updated

@@ -1,0 +1,28 @@
+# The second act of minimal.yaml: the same object with a longer retention and
+# a second label, changed in place. Not a scenario of its own (the second-act
+# annotation keeps discovery from running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpPubSubTopic
+metadata:
+  name: planton-oss-e2e-gcppst-smoke
+  id: planton-oss-e2e-gcppst-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcppubsubtopic
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  topicName: e2e-pst-${E2E_RUN_ID}
+  messageRetentionDuration: "7200s"
+  labels:
+    team: platform-e2e
+    act: updated
+  # Explicit DELETE so the ephemeral run's destroy is a live no-op-diff
+  # proof of the new deletion_policy wiring.
+  deletionPolicy: DELETE
