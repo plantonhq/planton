@@ -1,0 +1,16 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azuremanagedredisgeoreplication
+spec:
+  # The replication group has no ID of its own: it imports by the ID of
+  # the Managed Redis instance that manages it, which the spec already
+  # holds.
+  values:
+    - name: managed_redis_id
+      derivations:
+        - from_spec_field: managed_redis_id.value
+      where_to_find: >-
+        Portal -> Azure Managed Redis -> the instance -> Overview -> JSON
+        View -> Resource ID, or `az redisenterprise show -g <rg>
+        --cluster-name <name> --query id`.

@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurediskencryptionset
+spec:
+  # The disk encryption set's identity is its full ARM resource ID.
+  values:
+    - name: disk_encryption_set_id
+      derivations:
+        - from_output: disk_encryption_set_id
+      where_to_find: >-
+        Portal -> Disk Encryption Sets -> the set -> Overview -> JSON View
+        -> Resource ID, or `az disk-encryption-set show -g <rg> -n <name>
+        --query id`.

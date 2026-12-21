@@ -800,3 +800,625 @@ spec:
       # connection-string mode), zip_deploy_file (never returned), and
       # app_service_logs (update-only, never read) -- re-supply them in
       # the manifest.
+
+    # --- Kinds imported by their own resource ID, and their children ---
+    - terraform_type: azurerm_kubernetes_cluster
+      pulumi_type: azure:containerservice/kubernetesCluster:KubernetesCluster
+      id_format: "{cluster_id}"
+      # The rotation pool name only tells the provider what to call a
+      # temporary pool; Azure never stores it. Azure never returns the
+      # Windows administrator password, so an imported resource configured
+      # with one plans one in-place update that re-sends the configured
+      # value.
+      config_only_attributes: [default_node_pool.temporary_name_for_rotation]
+      write_normalized_attributes: [windows_profile.admin_password]
+    - terraform_type: azurerm_kubernetes_cluster_node_pool
+      pulumi_type: azure:containerservice/kubernetesClusterNodePool:KubernetesClusterNodePool
+      id_format: "{node_pool_id}"
+      # The rotation pool name only tells the provider what to call a
+      # temporary pool; Azure never stores it.
+      config_only_attributes: [temporary_name_for_rotation]
+    - terraform_type: azurerm_application_gateway
+      pulumi_type: azure:network/applicationGateway:ApplicationGateway
+      id_format: "{application_gateway_id}"
+      # Azure never returns a listener certificate's file or password, so
+      # an imported resource configured with one plans one in-place update
+      # that re-sends the configured value.
+      write_normalized_attributes: [ssl_certificate.data, ssl_certificate.password]
+    - terraform_type: azurerm_application_insights
+      pulumi_type: azure:appinsights/insights:Insights
+      id_format: "{application_insights_id}"
+    - terraform_type: azurerm_application_insights_standard_web_test
+      pulumi_type: azure:appinsights/standardWebTest:StandardWebTest
+      id_format: "{web_test_id}"
+    - terraform_type: azurerm_application_security_group
+      pulumi_type: azure:network/applicationSecurityGroup:ApplicationSecurityGroup
+      id_format: "{application_security_group_id}"
+    - terraform_type: azurerm_container_app
+      pulumi_type: azure:containerapp/app:App
+      id_format: "{container_app_id}"
+    - terraform_type: azurerm_container_app_custom_domain
+      pulumi_type: azure:containerapp/customDomain:CustomDomain
+      id_format: "{custom_domain_id}"
+    - terraform_type: azurerm_container_app_environment
+      pulumi_type: azure:containerapp/environment:Environment
+      id_format: "{environment_id}"
+      # Azure never returns the Dapr Application Insights connection
+      # string, and the provider replaces the environment when it changes.
+      # No tolerance covers a replace: an adopted environment configured
+      # with one would be rebuilt.
+    - terraform_type: azurerm_container_app_environment_custom_domain
+      pulumi_type: azure:containerapp/environmentCustomDomain:EnvironmentCustomDomain
+      id_format: "{environment_id}"
+      # Imported by the environment's own ID: an environment has at most
+      # one custom DNS suffix. Azure never returns the certificate file or
+      # its password, so an imported resource configured with one plans
+      # one in-place update that re-sends the configured value.
+      write_normalized_attributes: [certificate_blob_base64, certificate_password]
+    - terraform_type: azurerm_container_app_environment_certificate
+      pulumi_type: azure:containerapp/environmentCertificate:EnvironmentCertificate
+      id_format: "{certificate_id}"
+      # Azure never returns an uploaded certificate's file or password,
+      # and the provider replaces the certificate when either changes. No
+      # tolerance covers a replace; certificates referenced from a key
+      # vault are unaffected.
+    - terraform_type: azurerm_container_app_environment_dapr_component
+      pulumi_type: azure:containerapp/environmentDaprComponent:EnvironmentDaprComponent
+      id_format: "{dapr_component_id}"
+    - terraform_type: azurerm_container_app_environment_managed_certificate
+      pulumi_type: azure:containerapp/environmentManagedCertificate:EnvironmentManagedCertificate
+      id_format: "{certificate_id}"
+    - terraform_type: azurerm_container_app_environment_storage
+      pulumi_type: azure:containerapp/environmentStorage:EnvironmentStorage
+      id_format: "{storage_id}"
+      # Azure never returns the storage account key, so an imported
+      # resource configured with one plans one in-place update that
+      # re-sends the configured value.
+      write_normalized_attributes: [access_key]
+    - terraform_type: azurerm_container_app_job
+      pulumi_type: azure:containerapp/job:Job
+      id_format: "{job_id}"
+    - terraform_type: azurerm_container_registry
+      pulumi_type: azure:containerservice/registry:Registry
+      id_format: "{container_registry_id}"
+    - terraform_type: azurerm_cosmosdb_account
+      pulumi_type: azure:cosmosdb/account:Account
+      id_format: "{cosmosdb_account_id}"
+    - terraform_type: azurerm_cosmosdb_mongo_collection
+      pulumi_type: azure:cosmosdb/mongoCollection:MongoCollection
+      id_format: "{mongo_collection_id}"
+    - terraform_type: azurerm_cosmosdb_mongo_database
+      pulumi_type: azure:cosmosdb/mongoDatabase:MongoDatabase
+      id_format: "{mongo_database_id}"
+    - terraform_type: azurerm_cosmosdb_sql_container
+      pulumi_type: azure:cosmosdb/sqlContainer:SqlContainer
+      id_format: "{sql_container_id}"
+    - terraform_type: azurerm_cosmosdb_sql_database
+      pulumi_type: azure:cosmosdb/sqlDatabase:SqlDatabase
+      id_format: "{sql_database_id}"
+    - terraform_type: azurerm_cosmosdb_sql_role_assignment
+      pulumi_type: azure:cosmosdb/sqlRoleAssignment:SqlRoleAssignment
+      id_format: "{role_assignment_id}"
+    - terraform_type: azurerm_cosmosdb_sql_role_definition
+      pulumi_type: azure:cosmosdb/sqlRoleDefinition:SqlRoleDefinition
+      id_format: "{role_definition_id}"
+    - terraform_type: azurerm_disk_encryption_set
+      pulumi_type: azure:compute/diskEncryptionSet:DiskEncryptionSet
+      id_format: "{disk_encryption_set_id}"
+    - terraform_type: azurerm_dns_a_record
+      pulumi_type: azure:dns/aRecord:ARecord
+      id_format: "{record_id}"
+    - terraform_type: azurerm_dns_aaaa_record
+      pulumi_type: azure:dns/aaaaRecord:AaaaRecord
+      id_format: "{record_id}"
+    - terraform_type: azurerm_dns_cname_record
+      pulumi_type: azure:dns/cNameRecord:CNameRecord
+      id_format: "{record_id}"
+    - terraform_type: azurerm_dns_mx_record
+      pulumi_type: azure:dns/mxRecord:MxRecord
+      id_format: "{record_id}"
+    - terraform_type: azurerm_dns_srv_record
+      pulumi_type: azure:dns/srvRecord:SrvRecord
+      id_format: "{record_id}"
+    - terraform_type: azurerm_dns_caa_record
+      pulumi_type: azure:dns/caaRecord:CaaRecord
+      id_format: "{record_id}"
+    - terraform_type: azurerm_dns_txt_record
+      pulumi_type: azure:dns/txtRecord:TxtRecord
+      id_format: "{record_id}"
+    - terraform_type: azurerm_dns_ns_record
+      pulumi_type: azure:dns/nsRecord:NsRecord
+      id_format: "{record_id}"
+    - terraform_type: azurerm_dns_ptr_record
+      pulumi_type: azure:dns/ptrRecord:PtrRecord
+      id_format: "{record_id}"
+    - terraform_type: azurerm_dns_zone
+      pulumi_type: azure:dns/zone:Zone
+      id_format: "{zone_id}"
+    - terraform_type: azurerm_eventhub
+      pulumi_type: azure:eventhub/eventHub:EventHub
+      id_format: "{event_hub_id}"
+    - terraform_type: azurerm_eventhub_namespace_authorization_rule
+      pulumi_type: azure:eventhub/eventHubNamespaceAuthorizationRule:EventHubNamespaceAuthorizationRule
+      id_format: "{authorization_rule_id}"
+    - terraform_type: azurerm_eventhub_authorization_rule
+      pulumi_type: azure:eventhub/authorizationRule:AuthorizationRule
+      id_format: "{authorization_rule_id}"
+    - terraform_type: azurerm_eventhub_cluster
+      pulumi_type: azure:eventhub/cluster:Cluster
+      id_format: "{cluster_id}"
+    - terraform_type: azurerm_eventhub_consumer_group
+      pulumi_type: azure:eventhub/consumerGroup:ConsumerGroup
+      id_format: "{consumer_group_id}"
+    - terraform_type: azurerm_eventhub_namespace_disaster_recovery_config
+      pulumi_type: azure:eventhub/eventhubNamespaceDisasterRecoveryConfig:EventhubNamespaceDisasterRecoveryConfig
+      id_format: "{disaster_recovery_config_id}"
+    - terraform_type: azurerm_eventhub_namespace
+      pulumi_type: azure:eventhub/eventHubNamespace:EventHubNamespace
+      id_format: "{namespace_id}"
+    - terraform_type: azurerm_eventhub_namespace_customer_managed_key
+      pulumi_type: azure:eventhub/namespaceCustomerManagedKey:NamespaceCustomerManagedKey
+      id_format: "{eventhub_namespace_id}"
+      # The key configuration has no ID of its own; it is imported by its
+      # namespace's ID.
+    - terraform_type: azurerm_eventhub_namespace_schema_group
+      pulumi_type: azure:eventhub/namespaceSchemaGroup:NamespaceSchemaGroup
+      id_format: "{schema_group_id}"
+    - terraform_type: azurerm_federated_identity_credential
+      pulumi_type: azure:armmsi/federatedIdentityCredential:FederatedIdentityCredential
+      id_format: "{federated_identity_credential_id}"
+    - terraform_type: azurerm_firewall
+      pulumi_type: azure:network/firewall:Firewall
+      id_format: "{firewall_id}"
+    - terraform_type: azurerm_firewall_policy
+      pulumi_type: azure:network/firewallPolicy:FirewallPolicy
+      id_format: "{firewall_policy_id}"
+    - terraform_type: azurerm_firewall_policy_rule_collection_group
+      pulumi_type: azure:network/firewallPolicyRuleCollectionGroup:FirewallPolicyRuleCollectionGroup
+      id_format: "{rule_collection_group_id}"
+    - terraform_type: azurerm_cdn_frontdoor_custom_domain
+      pulumi_type: azure:cdn/frontdoorCustomDomain:FrontdoorCustomDomain
+      id_format: "{custom_domain_id}"
+    - terraform_type: azurerm_cdn_frontdoor_endpoint
+      pulumi_type: azure:cdn/frontdoorEndpoint:FrontdoorEndpoint
+      id_format: "{endpoint_id}"
+    - terraform_type: azurerm_cdn_frontdoor_firewall_policy
+      pulumi_type: azure:cdn/frontdoorFirewallPolicy:FrontdoorFirewallPolicy
+      id_format: "{firewall_policy_id}"
+    - terraform_type: azurerm_cdn_frontdoor_origin
+      pulumi_type: azure:cdn/frontdoorOrigin:FrontdoorOrigin
+      id_format: "{origin_id}"
+    - terraform_type: azurerm_cdn_frontdoor_origin_group
+      pulumi_type: azure:cdn/frontdoorOriginGroup:FrontdoorOriginGroup
+      id_format: "{origin_group_id}"
+    - terraform_type: azurerm_cdn_frontdoor_profile
+      pulumi_type: azure:cdn/frontdoorProfile:FrontdoorProfile
+      id_format: "{profile_id}"
+    - terraform_type: azurerm_cdn_frontdoor_route
+      pulumi_type: azure:cdn/frontdoorRoute:FrontdoorRoute
+      id_format: "{route_id}"
+    - terraform_type: azurerm_cdn_frontdoor_rule_set
+      pulumi_type: azure:cdn/frontdoorRuleSet:FrontdoorRuleSet
+      id_format: "{rule_set_id}"
+    - terraform_type: azurerm_cdn_frontdoor_rule
+      pulumi_type: azure:cdn/frontdoorRule:FrontdoorRule
+      id_format: "{rule_set_id}/rules/{rule_name}"
+      # The module creates one per spec entry; the address's instance key
+      # supplies the name.
+    - terraform_type: azurerm_cdn_frontdoor_secret
+      pulumi_type: azure:cdn/frontdoorSecret:FrontdoorSecret
+      id_format: "{secret_id}"
+    - terraform_type: azurerm_cdn_frontdoor_security_policy
+      pulumi_type: azure:cdn/frontdoorSecurityPolicy:FrontdoorSecurityPolicy
+      id_format: "{security_policy_id}"
+    - terraform_type: azurerm_linux_function_app
+      pulumi_type: azure:appservice/linuxFunctionApp:LinuxFunctionApp
+      id_format: "{function_app_id}"
+    - terraform_type: azurerm_ip_group
+      pulumi_type: azure:network/iPGroup:IPGroup
+      id_format: "{ip_group_id}"
+    - terraform_type: azurerm_key_vault
+      pulumi_type: azure:keyvault/keyVault:KeyVault
+      id_format: "{key_vault_id}"
+    - terraform_type: azurerm_key_vault_certificate
+      pulumi_type: azure:keyvault/certificate:Certificate
+      id_format: "{certificate_id}"
+      # The import ID is the versioned data-plane URL, not the ARM
+      # resource ID.
+    - terraform_type: azurerm_key_vault_key
+      pulumi_type: azure:keyvault/key:Key
+      id_format: "{key_id}"
+      # The import ID is the versioned data-plane URL, not the ARM
+      # resource ID.
+    - terraform_type: azurerm_linux_web_app
+      pulumi_type: azure:appservice/linuxWebApp:LinuxWebApp
+      id_format: "{web_app_id}"
+    - terraform_type: azurerm_lb
+      pulumi_type: azure:lb/loadBalancer:LoadBalancer
+      id_format: "{load_balancer_id}"
+    - terraform_type: azurerm_lb_backend_address_pool
+      pulumi_type: azure:lb/backendAddressPool:BackendAddressPool
+      id_format: "{load_balancer_id}/backendAddressPools/{backend_pool_name}"
+      # The module creates one per spec entry; the address's instance key
+      # supplies the name.
+    - terraform_type: azurerm_lb_backend_address_pool_address
+      pulumi_type: azure:lb/backendAddressPoolAddress:BackendAddressPoolAddress
+      id_format: "{load_balancer_id}/backendAddressPools/{address_pool_name}/addresses/{pool_address_name}"
+    - terraform_type: azurerm_lb_probe
+      pulumi_type: azure:lb/probe:Probe
+      id_format: "{load_balancer_id}/probes/{probe_name}"
+      # The module creates one per spec entry; the address's instance key
+      # supplies the name.
+    - terraform_type: azurerm_lb_rule
+      pulumi_type: azure:lb/rule:Rule
+      id_format: "{load_balancer_id}/loadBalancingRules/{rule_name}"
+      # The module creates one per spec entry; the address's instance key
+      # supplies the name.
+    - terraform_type: azurerm_lb_nat_rule
+      pulumi_type: azure:lb/natRule:NatRule
+      id_format: "{load_balancer_id}/inboundNatRules/{nat_rule_name}"
+      # The module creates one per spec entry; the address's instance key
+      # supplies the name.
+    - terraform_type: azurerm_lb_outbound_rule
+      pulumi_type: azure:lb/outboundRule:OutboundRule
+      id_format: "{load_balancer_id}/outboundRules/{outbound_rule_name}"
+      # The module creates one per spec entry; the address's instance key
+      # supplies the name.
+    - terraform_type: azurerm_log_analytics_workspace
+      pulumi_type: azure:operationalinsights/analyticsWorkspace:AnalyticsWorkspace
+      id_format: "{workspace_id}"
+    - terraform_type: azurerm_managed_disk
+      pulumi_type: azure:compute/managedDisk:ManagedDisk
+      id_format: "{disk_id}"
+    - terraform_type: azurerm_managed_redis
+      pulumi_type: azure:managedredis/managedRedis:ManagedRedis
+      id_format: "{managed_redis_id}"
+    - terraform_type: azurerm_managed_redis_access_policy_assignment
+      pulumi_type: azure:managedredis/accessPolicyAssignment:AccessPolicyAssignment
+      id_format: "{access_policy_assignment_id}"
+    - terraform_type: azurerm_managed_redis_geo_replication
+      pulumi_type: azure:managedredis/geoReplication:GeoReplication
+      id_format: "{managed_redis_id}"
+      # The replication group has no ID of its own; it is imported by the
+      # ID of the instance that manages it.
+    - terraform_type: azurerm_monitor_action_group
+      pulumi_type: azure:monitoring/actionGroup:ActionGroup
+      id_format: "{action_group_id}"
+    - terraform_type: azurerm_monitor_activity_log_alert
+      pulumi_type: azure:monitoring/activityLogAlert:ActivityLogAlert
+      id_format: "{activity_log_alert_id}"
+    - terraform_type: azurerm_monitor_diagnostic_setting
+      pulumi_type: azure:monitoring/diagnosticSetting:DiagnosticSetting
+      id_format: "{target_resource_id}|{diagnostic_setting_name}"
+      # A provider-specific ID: the monitored resource's ID and the
+      # setting's name.
+    - terraform_type: azurerm_monitor_metric_alert
+      pulumi_type: azure:monitoring/metricAlert:MetricAlert
+      id_format: "{metric_alert_id}"
+    - terraform_type: azurerm_monitor_scheduled_query_rules_alert_v2
+      pulumi_type: azure:monitoring/scheduledQueryRulesAlertV2:ScheduledQueryRulesAlertV2
+      id_format: "{scheduled_query_alert_id}"
+    - terraform_type: azurerm_mssql_database
+      pulumi_type: azure:mssql/database:Database
+      id_format: "{database_id}"
+    - terraform_type: azurerm_mssql_elasticpool
+      pulumi_type: azure:mssql/elasticPool:ElasticPool
+      id_format: "{elastic_pool_id}"
+    - terraform_type: azurerm_mssql_failover_group
+      pulumi_type: azure:mssql/failoverGroup:FailoverGroup
+      id_format: "{failover_group_id}"
+    - terraform_type: azurerm_mssql_server
+      pulumi_type: azure:mssql/server:Server
+      id_format: "{server_id}"
+      # Azure never returns the administrator password, so an imported
+      # resource configured with one plans one in-place update that
+      # re-sends the configured value.
+      write_normalized_attributes: [administrator_login_password]
+    - terraform_type: azurerm_mssql_firewall_rule
+      pulumi_type: azure:mssql/firewallRule:FirewallRule
+      id_format: "{server_id}/firewallRules/{firewall_rule_name}"
+      # The module creates one per spec entry; the address's instance key
+      # supplies the name.
+    - terraform_type: azurerm_mssql_virtual_network_rule
+      pulumi_type: azure:mssql/virtualNetworkRule:VirtualNetworkRule
+      id_format: "{server_id}/virtualNetworkRules/{virtual_network_rule_name}"
+      # The module creates one per spec entry; the address's instance key
+      # supplies the name.
+    - terraform_type: azurerm_mssql_outbound_firewall_rule
+      pulumi_type: azure:mssql/outboundFirewallRule:OutboundFirewallRule
+      id_format: "{server_id}/outboundFirewallRules/{outbound_fqdn}"
+    - terraform_type: azurerm_mssql_server_extended_auditing_policy
+      pulumi_type: azure:mssql/serverExtendedAuditingPolicy:ServerExtendedAuditingPolicy
+      id_format: "{server_id}/extendedAuditingSettings/default"
+      # Azure never returns the storage account key, so an imported
+      # resource configured with one plans one in-place update that
+      # re-sends the configured value.
+      write_normalized_attributes: [storage_account_access_key]
+    - terraform_type: azurerm_mssql_server_security_alert_policy
+      pulumi_type: azure:mssql/serverSecurityAlertPolicy:ServerSecurityAlertPolicy
+      id_format: "{server_id}/securityAlertPolicies/Default"
+      # Azure never returns the storage account key, so an imported
+      # resource configured with one plans one in-place update that
+      # re-sends the configured value.
+      write_normalized_attributes: [storage_account_access_key]
+    - terraform_type: azurerm_mysql_flexible_server
+      pulumi_type: azure:mysql/flexibleServer:FlexibleServer
+      id_format: "{server_id}"
+      # Azure never returns the administrator password, so an imported
+      # resource configured with one plans one in-place update that
+      # re-sends the configured value. create_mode is not returned either,
+      # and the provider replaces the server when it changes, so an
+      # adopted server must leave create_mode unset.
+      write_normalized_attributes: [administrator_password]
+    - terraform_type: azurerm_mysql_flexible_database
+      pulumi_type: azure:mysql/flexibleDatabase:FlexibleDatabase
+      id_format: "{server_id}/databases/{database_name}"
+      # The module creates one per spec entry; the address's instance key
+      # supplies the name.
+    - terraform_type: azurerm_mysql_flexible_server_firewall_rule
+      pulumi_type: azure:mysql/flexibleServerFirewallRule:FlexibleServerFirewallRule
+      id_format: "{server_id}/firewallRules/{firewall_rule_name}"
+      # The module creates one per spec entry; the address's instance key
+      # supplies the name.
+    - terraform_type: azurerm_mysql_flexible_server_configuration
+      pulumi_type: azure:mysql/flexibleServerConfiguration:FlexibleServerConfiguration
+      id_format: "{server_id}/configurations/{server_parameter_name}"
+    - terraform_type: azurerm_mysql_flexible_server_active_directory_administrator
+      pulumi_type: azure:mysql/flexibleServerActiveDirectoryAdministratory:FlexibleServerActiveDirectoryAdministratory
+      id_format: "{server_id}/administrators/ActiveDirectory"
+    - terraform_type: azurerm_nat_gateway
+      pulumi_type: azure:network/natGateway:NatGateway
+      id_format: "{nat_gateway_id}"
+    - terraform_type: azurerm_nat_gateway_public_ip_association
+      pulumi_type: azure:network/natGatewayPublicIpAssociation:NatGatewayPublicIpAssociation
+      id_format: "{nat_gateway_id}|{public_ip_id}"
+    - terraform_type: azurerm_nat_gateway_public_ip_prefix_association
+      pulumi_type: azure:network/natGatewayPublicIpPrefixAssociation:NatGatewayPublicIpPrefixAssociation
+      id_format: "{nat_gateway_id}|{public_ip_prefix_id}"
+    - terraform_type: azurerm_network_interface
+      pulumi_type: azure:network/networkInterface:NetworkInterface
+      id_format: "{network_interface_id}"
+    - terraform_type: azurerm_network_interface_security_group_association
+      pulumi_type: azure:network/networkInterfaceSecurityGroupAssociation:NetworkInterfaceSecurityGroupAssociation
+      id_format: "{network_interface_id}|{network_security_group_id}"
+    - terraform_type: azurerm_network_interface_application_security_group_association
+      pulumi_type: azure:network/networkInterfaceApplicationSecurityGroupAssociation:NetworkInterfaceApplicationSecurityGroupAssociation
+      id_format: "{network_interface_id}|{application_security_group_id}"
+    - terraform_type: azurerm_network_interface_backend_address_pool_association
+      pulumi_type: azure:network/networkInterfaceBackendAddressPoolAssociation:NetworkInterfaceBackendAddressPoolAssociation
+      id_format: "{network_interface_id}/ipConfigurations/{ip_configuration_name}|{load_balancer_backend_address_pool_id}"
+    - terraform_type: azurerm_network_interface_nat_rule_association
+      pulumi_type: azure:network/networkInterfaceNatRuleAssociation:NetworkInterfaceNatRuleAssociation
+      id_format: "{network_interface_id}/ipConfigurations/{ip_configuration_name}|{inbound_nat_rule_id}"
+    - terraform_type: azurerm_network_interface_application_gateway_backend_address_pool_association
+      pulumi_type: azure:network/networkInterfaceApplicationGatewayBackendAddressPoolAssociation:NetworkInterfaceApplicationGatewayBackendAddressPoolAssociation
+      id_format: "{network_interface_id}/ipConfigurations/{ip_configuration_name}|{application_gateway_backend_address_pool_id}"
+    - terraform_type: azurerm_network_security_group
+      pulumi_type: azure:network/networkSecurityGroup:NetworkSecurityGroup
+      id_format: "{network_security_group_id}"
+    - terraform_type: azurerm_network_security_rule
+      pulumi_type: azure:network/networkSecurityRule:NetworkSecurityRule
+      id_format: "{network_security_group_id}/securityRules/{security_rule_name}"
+      # The module creates one per spec entry; the address's instance key
+      # supplies the name.
+    - terraform_type: azurerm_postgresql_flexible_server
+      pulumi_type: azure:postgresql/flexibleServer:FlexibleServer
+      id_format: "{server_id}"
+      # Azure never returns the administrator password, so an imported
+      # resource configured with one plans one in-place update that
+      # re-sends the configured value. create_mode exists only at creation
+      # and is never read back.
+      config_only_attributes: [create_mode]
+      write_normalized_attributes: [administrator_password]
+    - terraform_type: azurerm_postgresql_flexible_server_database
+      pulumi_type: azure:postgresql/flexibleServerDatabase:FlexibleServerDatabase
+      id_format: "{server_id}/databases/{database_name}"
+      # The module creates one per spec entry; the address's instance key
+      # supplies the name.
+    - terraform_type: azurerm_postgresql_flexible_server_firewall_rule
+      pulumi_type: azure:postgresql/flexibleServerFirewallRule:FlexibleServerFirewallRule
+      id_format: "{server_id}/firewallRules/{firewall_rule_name}"
+      # The module creates one per spec entry; the address's instance key
+      # supplies the name.
+    - terraform_type: azurerm_postgresql_flexible_server_configuration
+      pulumi_type: azure:postgresql/flexibleServerConfiguration:FlexibleServerConfiguration
+      id_format: "{server_id}/configurations/{server_parameter_name}"
+    - terraform_type: azurerm_postgresql_flexible_server_active_directory_administrator
+      pulumi_type: azure:postgresql/flexibleServerActiveDirectoryAdministrator:FlexibleServerActiveDirectoryAdministrator
+      id_format: "{server_id}/administrators/{administrator_object_id}"
+    - terraform_type: azurerm_private_dns_zone
+      pulumi_type: azure:privatedns/zone:Zone
+      id_format: "{zone_id}"
+    - terraform_type: azurerm_private_dns_zone_virtual_network_link
+      pulumi_type: azure:privatedns/zoneVirtualNetworkLink:ZoneVirtualNetworkLink
+      id_format: "{link_id}"
+    - terraform_type: azurerm_private_endpoint
+      pulumi_type: azure:privatelink/endpoint:Endpoint
+      id_format: "{private_endpoint_id}"
+    - terraform_type: azurerm_private_endpoint_application_security_group_association
+      pulumi_type: azure:privatelink/applicationSecurityGroupAssociation:ApplicationSecurityGroupAssociation
+      id_format: "{private_endpoint_id}|{application_security_group_id}"
+    - terraform_type: azurerm_public_ip
+      pulumi_type: azure:network/publicIp:PublicIp
+      id_format: "{public_ip_id}"
+    - terraform_type: azurerm_public_ip_prefix
+      pulumi_type: azure:network/publicIpPrefix:PublicIpPrefix
+      id_format: "{public_ip_prefix_id}"
+    - terraform_type: azurerm_redis_cache
+      pulumi_type: azure:redis/cache:Cache
+      id_format: "{redis_cache_id}"
+      # Azure never returns the persistence storage connection strings, so
+      # an imported resource configured with one plans one in-place update
+      # that re-sends the configured value.
+      write_normalized_attributes:
+        - redis_configuration.aof_storage_connection_string_0
+        - redis_configuration.aof_storage_connection_string_1
+        - redis_configuration.rdb_storage_connection_string
+    - terraform_type: azurerm_redis_firewall_rule
+      pulumi_type: azure:redis/firewallRule:FirewallRule
+      id_format: "{redis_cache_id}/firewallRules/{firewall_rule_name}"
+      # The module creates one per spec entry; the address's instance key
+      # supplies the name.
+    - terraform_type: azurerm_redis_cache_access_policy
+      pulumi_type: azure:redis/cacheAccessPolicy:CacheAccessPolicy
+      id_format: "{access_policy_id}"
+    - terraform_type: azurerm_redis_cache_access_policy_assignment
+      pulumi_type: azure:redis/cacheAccessPolicyAssignment:CacheAccessPolicyAssignment
+      id_format: "{access_policy_assignment_id}"
+    - terraform_type: azurerm_redis_linked_server
+      pulumi_type: azure:redis/linkedServer:LinkedServer
+      id_format: "{linked_server_id}"
+    - terraform_type: azurerm_resource_group
+      pulumi_type: azure:core/resourceGroup:ResourceGroup
+      id_format: "{resource_group_id}"
+    - terraform_type: azurerm_role_assignment
+      pulumi_type: azure:authorization/assignment:Assignment
+      id_format: "{role_assignment_id}"
+      # The directory check is a flag for the create call; Azure never
+      # stores it.
+      config_only_attributes: [skip_service_principal_aad_check]
+    - terraform_type: azurerm_role_definition
+      pulumi_type: azure:authorization/roleDefinition:RoleDefinition
+      id_format: "{role_definition_id}|{scope}"
+      # The provider needs the scope the role was created at beside its
+      # ID.
+    - terraform_type: azurerm_route_table
+      pulumi_type: azure:network/routeTable:RouteTable
+      id_format: "{route_table_id}"
+    - terraform_type: azurerm_servicebus_namespace_authorization_rule
+      pulumi_type: azure:servicebus/namespaceAuthorizationRule:NamespaceAuthorizationRule
+      id_format: "{authorization_rule_id}"
+    - terraform_type: azurerm_servicebus_queue_authorization_rule
+      pulumi_type: azure:servicebus/queueAuthorizationRule:QueueAuthorizationRule
+      id_format: "{authorization_rule_id}"
+    - terraform_type: azurerm_servicebus_topic_authorization_rule
+      pulumi_type: azure:servicebus/topicAuthorizationRule:TopicAuthorizationRule
+      id_format: "{authorization_rule_id}"
+    - terraform_type: azurerm_servicebus_namespace_disaster_recovery_config
+      pulumi_type: azure:servicebus/namespaceDisasterRecoveryConfig:NamespaceDisasterRecoveryConfig
+      id_format: "{disaster_recovery_config_id}"
+      # The authorization rule only selects which connection strings the
+      # provider exposes; it is never read back.
+      config_only_attributes: [alias_authorization_rule_id]
+    - terraform_type: azurerm_servicebus_namespace
+      pulumi_type: azure:servicebus/namespace:Namespace
+      id_format: "{namespace_id}"
+    - terraform_type: azurerm_servicebus_queue
+      pulumi_type: azure:servicebus/queue:Queue
+      id_format: "{queue_id}"
+    - terraform_type: azurerm_servicebus_subscription
+      pulumi_type: azure:servicebus/subscription:Subscription
+      id_format: "{subscription_id}"
+    - terraform_type: azurerm_servicebus_subscription_rule
+      pulumi_type: azure:servicebus/subscriptionRule:SubscriptionRule
+      id_format: "{subscription_id}/rules/{rule_name}"
+      # The module creates one per spec entry; the address's instance key
+      # supplies the name.
+    - terraform_type: azurerm_servicebus_topic
+      pulumi_type: azure:servicebus/topic:Topic
+      id_format: "{topic_id}"
+    - terraform_type: azurerm_service_plan
+      pulumi_type: azure:appservice/servicePlan:ServicePlan
+      id_format: "{service_plan_id}"
+    - terraform_type: azurerm_storage_account
+      pulumi_type: azure:storage/account:Account
+      id_format: "{storage_account_id}"
+    - terraform_type: azurerm_storage_management_policy
+      pulumi_type: azure:storage/managementPolicy:ManagementPolicy
+      id_format: "{storage_account_id}/managementPolicies/default"
+    - terraform_type: azurerm_storage_account_static_website
+      pulumi_type: azure:storage/accountStaticWebsite:AccountStaticWebsite
+      id_format: "{storage_account_id}"
+      # A setting of the account, imported by the account's ID.
+    - terraform_type: azurerm_storage_container
+      pulumi_type: azure:storage/container:Container
+      id_format: "{container_id}"
+    - terraform_type: azurerm_storage_data_lake_gen2_filesystem
+      pulumi_type: azure:storage/dataLakeGen2Filesystem:DataLakeGen2Filesystem
+      id_format: "https://{storage_account_name}.dfs.core.windows.net/{filesystem_name}"
+      # The import ID is the data-plane URL, not the ARM container ID. The
+      # host is the public cloud's classic DNS name.
+    - terraform_type: azurerm_storage_encryption_scope
+      pulumi_type: azure:storage/encryptionScope:EncryptionScope
+      id_format: "{encryption_scope_id}"
+    - terraform_type: azurerm_storage_account_local_user
+      pulumi_type: azure:storage/localUser:LocalUser
+      id_format: "{local_user_id}"
+    - terraform_type: azurerm_storage_object_replication
+      pulumi_type: azure:storage/objectReplication:ObjectReplication
+      id_format: "{source_object_replication_id};{destination_object_replication_id}"
+      # One replication is two policies, one on each account; the import
+      # ID joins both.
+    - terraform_type: azurerm_storage_queue
+      pulumi_type: azure:storage/queue:Queue
+      id_format: "{queue_id}"
+    - terraform_type: azurerm_storage_share
+      pulumi_type: azure:storage/share:Share
+      id_format: "{share_id}"
+    - terraform_type: azurerm_storage_table
+      pulumi_type: azure:storage/table:Table
+      id_format: "{table_id}"
+    - terraform_type: azurerm_subnet
+      pulumi_type: azure:network/subnet:Subnet
+      id_format: "{subnet_id}"
+    - terraform_type: azurerm_subnet_route_table_association
+      pulumi_type: azure:network/subnetRouteTableAssociation:SubnetRouteTableAssociation
+      id_format: "{subnet_id}"
+      # An association is a property of the subnet, imported by the
+      # subnet's ID.
+    - terraform_type: azurerm_subnet_network_security_group_association
+      pulumi_type: azure:network/subnetNetworkSecurityGroupAssociation:SubnetNetworkSecurityGroupAssociation
+      id_format: "{subnet_id}"
+      # An association is a property of the subnet, imported by the
+      # subnet's ID.
+    - terraform_type: azurerm_subnet_nat_gateway_association
+      pulumi_type: azure:network/subnetNatGatewayAssociation:SubnetNatGatewayAssociation
+      id_format: "{subnet_id}"
+      # An association is a property of the subnet, imported by the
+      # subnet's ID.
+    - terraform_type: azurerm_user_assigned_identity
+      pulumi_type: azure:authorization/userAssignedIdentity:UserAssignedIdentity
+      id_format: "{identity_id}"
+    - terraform_type: azurerm_linux_virtual_machine
+      pulumi_type: azure:compute/linuxVirtualMachine:LinuxVirtualMachine
+      id_format: "{vm_id}"
+      # Azure never returns admin_password or custom_data, and the
+      # provider replaces the machine when either changes. No tolerance
+      # covers a replace: an adopted machine configured with one would be
+      # rebuilt.
+    - terraform_type: azurerm_windows_virtual_machine
+      pulumi_type: azure:compute/windowsVirtualMachine:WindowsVirtualMachine
+      id_format: "{vm_id}"
+      # Azure never returns admin_password or custom_data, and the
+      # provider replaces the machine when either changes. No tolerance
+      # covers a replace: an adopted machine configured with one would be
+      # rebuilt.
+    - terraform_type: azurerm_virtual_machine_data_disk_attachment
+      pulumi_type: azure:compute/dataDiskAttachment:DataDiskAttachment
+      id_format: "{vm_id}/dataDisks/{data_disk_name}"
+    - terraform_type: azurerm_linux_virtual_machine_scale_set
+      pulumi_type: azure:compute/linuxVirtualMachineScaleSet:LinuxVirtualMachineScaleSet
+      id_format: "{scale_set_id}"
+      # Azure never returns custom_data, so it is re-sent once in place.
+      # admin_password is not returned either, and the provider replaces
+      # the scale set when it changes, which no tolerance covers.
+      write_normalized_attributes: [custom_data]
+    - terraform_type: azurerm_windows_virtual_machine_scale_set
+      pulumi_type: azure:compute/windowsVirtualMachineScaleSet:WindowsVirtualMachineScaleSet
+      id_format: "{scale_set_id}"
+      # Azure never returns custom_data, so it is re-sent once in place.
+      # admin_password is not returned either, and the provider replaces
+      # the scale set when it changes, which no tolerance covers.
+      write_normalized_attributes: [custom_data]
+    - terraform_type: azurerm_orchestrated_virtual_machine_scale_set
+      pulumi_type: azure:compute/orchestratedVirtualMachineScaleSet:OrchestratedVirtualMachineScaleSet
+      id_format: "{scale_set_id}"
+    - terraform_type: azurerm_virtual_network
+      pulumi_type: azure:network/virtualNetwork:VirtualNetwork
+      id_format: "{virtual_network_id}"
+    - terraform_type: azurerm_virtual_network_peering
+      pulumi_type: azure:network/virtualNetworkPeering:VirtualNetworkPeering
+      id_format: "{peering_id}"
+    - terraform_type: azurerm_web_application_firewall_policy
+      pulumi_type: azure:waf/policy:Policy
+      id_format: "{policy_id}"

@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azuremanagedredisaccesspolicyassignment
+spec:
+  # The access policy assignment's identity is its full ARM resource ID.
+  values:
+    - name: access_policy_assignment_id
+      derivations:
+        - from_output: access_policy_assignment_id
+      where_to_find: >-
+        `az redisenterprise database access-policy-assignment list -g <rg>
+        --cluster-name <cluster> --database-name default --query "[].id"`.

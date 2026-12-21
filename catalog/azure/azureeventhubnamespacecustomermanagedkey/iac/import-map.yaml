@@ -1,0 +1,15 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azureeventhubnamespacecustomermanagedkey
+spec:
+  # The key configuration has no ID of its own: it imports by the
+  # namespace's full ARM resource ID, which the spec already holds.
+  values:
+    - name: eventhub_namespace_id
+      derivations:
+        - from_spec_field: eventhub_namespace_id.value
+      where_to_find: >-
+        Portal -> Event Hubs -> the namespace -> Overview -> JSON View ->
+        Resource ID, or `az eventhubs namespace show -g <rg> -n <name>
+        --query id`.

@@ -357,6 +357,17 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `stripepaymentlink` | 2026-10-01, both scenarios on OpenTofu | the line-item `terraform_data` tracker (not importable upstream, re-created by the reconcile-apply, the link untouched) |
 | `stripebillingportalconfiguration` | 2026-10-01, both scenarios on OpenTofu (`minimal` and `every-feature`) | nothing -- lossless; subscription updates are refused by validation, since Stripe requires switchable products whenever they are on, returns them only when a read expands them, and the pinned provider rejects its own create when they are set |
 | `stripepromotioncode` | 2026-10-01, both scenarios on OpenTofu, on a StripeCoupon prerequisite | nothing -- lossless; minimums in other currencies are refused by validation for the same reason |
+| `azurecontainerappcustomdomain` | **offline-validated only**: its live lane is deferred, for the reason in its `e2e/profile.yaml` | — |
+| `azurecontainerappenvironmentmanagedcertificate` | **offline-validated only**: its live lane is deferred, for the reason in its `e2e/profile.yaml` | — |
+| `azurediskencryptionset` | **offline-validated only**: its live lane is deferred, for the reason in its `e2e/profile.yaml` | — |
+| `azureeventhubcluster` | **offline-validated only**: its live lane is deferred, for the reason in its `e2e/profile.yaml` | — |
+| `azureeventhubnamespacecustomermanagedkey` | **offline-validated only**: its live lane is deferred, for the reason in its `e2e/profile.yaml` | — |
+| `azurefrontdoorsecret` | **offline-validated only**: its live lane is deferred, for the reason in its `e2e/profile.yaml` | — |
+| `azuremanagedredis` | **offline-validated only**: its live lane is deferred, for the reason in its `e2e/profile.yaml` | — |
+| `azuremanagedredisaccesspolicyassignment` | **offline-validated only**: its live lane is deferred, for the reason in its `e2e/profile.yaml` | — |
+| `azuremanagedredisgeoreplication` | **offline-validated only**: its live lane is deferred, for the reason in its `e2e/profile.yaml` | — |
+| `azureredislinkedserver` | **offline-validated only**: its live lane is deferred, for the reason in its `e2e/profile.yaml` | — |
+| `azureservicebusdisasterrecoveryconfig` | **offline-validated only**: its live lane is deferred, for the reason in its `e2e/profile.yaml` | — |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

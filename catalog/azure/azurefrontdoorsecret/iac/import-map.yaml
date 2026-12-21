@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurefrontdoorsecret
+spec:
+  # The secret's identity is its full ARM resource ID.
+  values:
+    - name: secret_id
+      derivations:
+        - from_output: secret_id
+      where_to_find: >-
+        `az afd secret show -g <rg> --profile-name <profile> --secret-name
+        <name> --query id`.

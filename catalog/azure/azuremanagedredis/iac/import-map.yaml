@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azuremanagedredis
+spec:
+  # The cluster's identity is its full ARM resource ID.
+  values:
+    - name: managed_redis_id
+      derivations:
+        - from_output: managed_redis_id
+      where_to_find: >-
+        Portal -> Azure Managed Redis -> the cluster -> Overview -> JSON
+        View -> Resource ID, or `az redisenterprise show -g <rg>
+        --cluster-name <name> --query id`.

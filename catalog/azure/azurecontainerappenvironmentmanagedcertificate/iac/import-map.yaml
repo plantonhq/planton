@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurecontainerappenvironmentmanagedcertificate
+spec:
+  # The managed certificate's identity is its full ARM resource ID.
+  values:
+    - name: certificate_id
+      derivations:
+        - from_output: certificate_id
+      where_to_find: >-
+        `az containerapp env certificate list -g <rg> -n <environment>
+        --managed-certificates-only --query "[].id"`.

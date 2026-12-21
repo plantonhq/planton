@@ -1,0 +1,16 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurecontainerappcustomdomain
+spec:
+  # The domain imports by the app's ARM resource ID with the domain name
+  # appended, whoever issued the certificate.
+  values:
+    - name: custom_domain_id
+      derivations:
+        - from_output: custom_domain_id
+      where_to_find: >-
+        The container app's resource ID followed by /customDomainName/ and
+        the domain name. `az containerapp show -g <rg> -n <app> --query
+        id` gives the app's ID, and `az containerapp hostname list -g <rg>
+        -n <app>` lists its domains.

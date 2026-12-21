@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azureeventhubcluster
+spec:
+  # The dedicated cluster's identity is its full ARM resource ID.
+  values:
+    - name: cluster_id
+      derivations:
+        - from_output: cluster_id
+      where_to_find: >-
+        Portal -> Event Hubs Clusters -> the cluster -> Overview -> JSON
+        View -> Resource ID, or `az eventhubs cluster show -g <rg> -n
+        <name> --query id`.

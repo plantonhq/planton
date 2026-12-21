@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azureredislinkedserver
+spec:
+  # The link's identity is its full ARM resource ID.
+  values:
+    - name: linked_server_id
+      derivations:
+        - from_output: linked_server_id
+      where_to_find: >-
+        `az redis server-link show -g <rg> -n <cache> --linked-server-name
+        <linked-cache> --query id`.
