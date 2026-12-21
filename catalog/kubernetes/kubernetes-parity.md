@@ -52,7 +52,7 @@ people need to run, and every kind the catalog admits is held to full depth.
 
 ## Measurement baseline
 
-**98 of 146 kinds measured; 26 at total accounting; 133 proven live.**
+**98 of 146 kinds measured; 36 at total accounting; 133 proven live.**
 
 Every upstream definition measured, at the exact release it was taken from:
 
@@ -60,11 +60,11 @@ Every upstream definition measured, at the exact release it was taken from:
 |---|---|---|---|
 | Release manifests | `https://github.com/kubernetes-sigs/agent-sandbox/releases/download/{{version}}/sandbox-with-extensions.yaml` | `v1.0.7` | 3 |
 | Release manifests | `https://github.com/kubernetes-sigs/agent-sandbox/releases/download/{{version}}/sandbox.yaml` | `v1.0.7` | 1 |
-| Release manifests | `https://github.com/kubernetes-sigs/gateway-api/releases/download/{{version}}/standard-install.yaml` | `v1.6.1` | 8 |
+| Release manifests | `https://github.com/kubernetes-sigs/gateway-api/releases/download/{{version}}/standard-install.yaml` | `v1.6.1` | 10 |
 | Release manifests | `https://raw.githubusercontent.com/agent-substrate/substrate/{{version}}/manifests/ate-install/generated/ate.dev_csidriverconfigs.yaml` | `v1.0.1` | 1 |
 | Release manifests | `https://raw.githubusercontent.com/agent-substrate/substrate/{{version}}/manifests/ate-install/generated/ate.dev_sandboxconfigs.yaml` | `v1.0.1` | 1 |
 | Release manifests | `https://raw.githubusercontent.com/agent-substrate/substrate/{{version}}/manifests/ate-install/generated/ate.dev_workerpools.yaml` | `v1.0.1` | 1 |
-| Release manifests | `https://raw.githubusercontent.com/istio/istio/{{version}}/manifests/charts/base/files/crd-all.gen.yaml` | `1.30.3` | 2 |
+| Release manifests | `https://raw.githubusercontent.com/istio/istio/{{version}}/manifests/charts/base/files/crd-all.gen.yaml` | `1.30.3` | 7 |
 | Kubernetes API | `https://raw.githubusercontent.com/kubernetes/kubernetes/{{version}}/api/openapi-spec/v3/api__v1_openapi.json` | `v1.37.1` | 39 |
 | Kubernetes API | `https://raw.githubusercontent.com/kubernetes/kubernetes/{{version}}/api/openapi-spec/v3/apis__apps__v1_openapi.json` | `v1.37.1` | 6 |
 | Kubernetes API | `https://raw.githubusercontent.com/kubernetes/kubernetes/{{version}}/api/openapi-spec/v3/apis__batch__v1_openapi.json` | `v1.37.1` | 5 |
@@ -109,7 +109,7 @@ Every upstream definition measured, at the exact release it was taken from:
 | Helm chart | `https://opensearch-project.github.io/opensearch-k8s-operator/opensearch-operator` | `2.8.0` | 1 |
 | Helm chart | `https://percona.github.io/percona-helm-charts/psmdb-operator` | `1.24.0` | 5 |
 | Helm chart | `https://percona.github.io/percona-helm-charts/pxc-operator` | `1.20.0` | 1 |
-| Helm chart | `https://prometheus-community.github.io/helm-charts/kube-prometheus-stack` | `91.8.2` | 3 |
+| Helm chart | `https://prometheus-community.github.io/helm-charts/kube-prometheus-stack` | `91.8.2` | 4 |
 | Helm chart | `https://qdrant.github.io/qdrant-helm/qdrant` | `1.18.2` | 1 |
 | Helm chart | `https://ray-project.github.io/kuberay-helm/kuberay-operator` | `1.6.2` | 1 |
 | Helm chart | `https://seaweedfs.github.io/seaweedfs/helm/seaweedfs` | `4.40.0` | 1 |
@@ -124,7 +124,7 @@ Every upstream definition measured, at the exact release it was taken from:
 | Helm chart | `oci://ghcr.io/deliveryhero/helm-charts/locust` | `0.35.0` | 1 |
 | Helm chart | `oci://ghcr.io/plantonhq/charts/planton-operator` | `0.30.2` | 1 |
 | Helm chart | `oci://ghcr.io/plantonhq/charts/planton-runner` | `0.14.0` | 1 |
-| Helm chart | `oci://public.ecr.aws/karpenter/karpenter-crd` | `1.14.0` | 1 |
+| Helm chart | `oci://public.ecr.aws/karpenter/karpenter-crd` | `1.14.0` | 3 |
 | Helm chart | `oci://public.ecr.aws/karpenter/karpenter` | `1.14.0` | 1 |
 | Served by the platform | `gke` | `1.36.4-gke.2046002` | 1 |
 
@@ -145,7 +145,7 @@ The Kubernetes API release is the newest one every stored custom resource that e
 | KubernetesAltinityOperator | `altinity-clickhouse-operator@0.27.2` | 186 | 5 | 0 | 0 | 0 | 2 | 179 | 18 | ❌ | ✅ pulumi, terraform |
 | KubernetesArgoWorkflows | `argo-workflows@1.0.23` | 295 | 12 | 0 | 0 | 0 | 2 | 281 | 43 | ❌ | ✅ pulumi, terraform |
 | KubernetesArgocd | `argo-cd@10.2.1` | 1136 | 15 | 0 | 0 | 0 | 7 | 1114 | 40 | ❌ | ✅ pulumi, terraform |
-| KubernetesAuthorizationPolicy | — | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ❌ | ✅ pulumi, terraform |
+| KubernetesAuthorizationPolicy | `crd-all.gen.yaml@1.30.3` | 36 | 32 | 0 | 0 | 4 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | KubernetesBackendTlsPolicy | `standard-install.yaml@v1.6.1` | 13 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | KubernetesCertManager | `cert-manager@v1.20.3` | 242 | 14 | 0 | 0 | 0 | 4 | 224 | 20 | ❌ | ✅ pulumi, terraform |
 | KubernetesCilium | `cilium@1.19.6` | 1157 | 16 | 0 | 0 | 0 | 1 | 1140 | 24 | ❌ | ✅ pulumi, terraform |
@@ -155,8 +155,8 @@ The Kubernetes API release is the newest one every stored custom resource that e
 | KubernetesCronJob | `apis__batch__v1_openapi.json@v1.37.1` | 940 | 7 | 0 | 0 | 0 | 0 | 933 | 605 | ❌ | partial: pulumi, terraform |
 | KubernetesDaemonSet | `apis__apps__v1_openapi.json@v1.37.1` | 884 | 3 | 0 | 0 | 0 | 0 | 881 | 590 | ❌ | partial: pulumi, terraform |
 | KubernetesDeployment | `apis__apps__v1_openapi.json@v1.37.1` | 887 | 0 | 0 | 0 | 0 | 0 | 887 | 604 | ❌ | ✅ pulumi, terraform |
-| KubernetesDestinationRule | — | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ❌ | ✅ pulumi, terraform |
-| KubernetesEnvoyFilter | — | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ❌ | ✅ pulumi, terraform |
+| KubernetesDestinationRule | `crd-all.gen.yaml@1.30.3` | 239 | 235 | 0 | 0 | 4 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| KubernetesEnvoyFilter | `crd-all.gen.yaml@1.30.3` | 40 | 39 | 0 | 0 | 1 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | KubernetesExternalDns | `external-dns@1.21.1` | 141 | 18 | 0 | 0 | 0 | 5 | 118 | 48 | ❌ | ✅ pulumi, terraform |
 | KubernetesExternalSecretsOperator | `external-secrets@2.8.0` | 330 | 6 | 0 | 0 | 0 | 4 | 320 | 22 | ❌ | ✅ pulumi, terraform |
 | KubernetesFlagd | `apis__apps__v1_openapi.json@v1.37.1` | 887 | 1 | 0 | 0 | 0 | 0 | 886 | 142 | ❌ | ✅ pulumi, terraform |
@@ -169,10 +169,10 @@ The Kubernetes API release is the newest one every stored custom resource that e
 | KubernetesGkeComputeClass | `gke@1.36.4-gke.2046002` | 314 | 314 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | partial: pulumi, tofu |
 | KubernetesGoFeatureFlag | `relay-proxy@1.56.0` | 40 | 9 | 0 | 0 | 0 | 3 | 28 | 336 | ❌ | ✅ pulumi, terraform |
 | KubernetesGrafana | `apis__batch__v1_openapi.json@v1.37.1`, `grafana@12.8.0` | 1293 | 4 | 0 | 0 | 0 | 1 | 1288 | 79 | ❌ | ✅ pulumi, terraform |
-| KubernetesGrpcRoute | — | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ❌ | ✅ pulumi, terraform |
+| KubernetesGrpcRoute | `standard-install.yaml@v1.6.1` | 64 | 64 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | KubernetesHarbor | `harbor@1.19.1` | 504 | 22 | 0 | 0 | 0 | 4 | 478 | 111 | ❌ | ✅ pulumi, terraform |
 | KubernetesHelmRelease | `release:helm_release` (external) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| KubernetesHttpRoute | — | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ❌ | ✅ pulumi, terraform |
+| KubernetesHttpRoute | `standard-install.yaml@v1.6.1` | 103 | 103 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | KubernetesIngressNginx | `ingress-nginx@4.15.1` | 345 | 1 | 0 | 0 | 0 | 1 | 343 | 55 | ❌ | ✅ pulumi, terraform |
 | KubernetesIstio | `base@1.30.3`, `cni@1.30.3`, `istiod@1.30.3`, `ztunnel@1.30.3` | 261 | 0 | 0 | 0 | 0 | 0 | 261 | 57 | ❌ | ✅ pulumi, terraform |
 | KubernetesJenkins | `jenkins@5.8.8` | 328 | 0 | 0 | 0 | 0 | 0 | 328 | 9 | ❌ | partial: pulumi |
@@ -181,8 +181,8 @@ The Kubernetes API release is the newest one every stored custom resource that e
 | KubernetesKafkaUi | `kafka-ui@1.6.4` | 73 | 1 | 0 | 0 | 0 | 2 | 70 | 30 | ❌ | ✅ pulumi, terraform |
 | KubernetesKarapace | `apis__apps__v1_openapi.json@v1.37.1`, `apis__apps__v1_openapi.json@v1.37.1` | 1774 | 2 | 0 | 0 | 0 | 0 | 1772 | 47 | ❌ | ✅ pulumi, terraform |
 | KubernetesKarpenter | `karpenter-crd@1.14.0`, `karpenter@1.14.0` | 86 | 0 | 0 | 0 | 0 | 1 | 85 | 37 | ❌ | partial: pulumi, tofu |
-| KubernetesKarpenterEc2NodeClass | — | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ❌ | partial: pulumi, tofu |
-| KubernetesKarpenterNodePool | — | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ❌ | partial: pulumi, tofu |
+| KubernetesKarpenterEc2NodeClass | `karpenter-crd@1.14.0` | 61 | 61 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | partial: pulumi, tofu |
+| KubernetesKarpenterNodePool | `karpenter-crd@1.14.0` | 28 | 28 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | partial: pulumi, tofu |
 | KubernetesKeda | `keda@2.20.1` | 302 | 6 | 0 | 0 | 0 | 1 | 295 | 33 | ❌ | ✅ pulumi, terraform |
 | KubernetesKubePrometheusStack | `kube-prometheus-stack@91.8.2` | 1414 | 3 | 0 | 0 | 0 | 0 | 1411 | 132 | ❌ | ✅ pulumi, terraform |
 | KubernetesKubeRayOperator | `kuberay-operator@1.6.2` | 60 | 3 | 0 | 0 | 0 | 2 | 55 | 9 | ❌ | ✅ pulumi, terraform |
@@ -209,10 +209,10 @@ The Kubernetes API release is the newest one every stored custom resource that e
 | KubernetesPlantonOperator | `planton-operator@0.30.2` | 24 | 9 | 0 | 0 | 0 | 5 | 10 | 9 | ❌ | ✅ pulumi, terraform |
 | KubernetesPlantonRunner | `planton-runner@0.14.0` | 38 | 5 | 0 | 0 | 0 | 5 | 28 | 10 | ❌ | ✅ pulumi, terraform |
 | KubernetesPodMonitor | `kube-prometheus-stack@91.8.2` | 128 | 128 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| KubernetesPrometheusRule | — | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ❌ | ✅ pulumi, terraform |
+| KubernetesPrometheusRule | `kube-prometheus-stack@91.8.2` | 13 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | KubernetesQdrant | `qdrant@1.18.2` | 107 | 2 | 0 | 0 | 0 | 1 | 104 | 26 | ❌ | ✅ pulumi, terraform |
 | KubernetesReferenceGrant | `standard-install.yaml@v1.6.1` | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| KubernetesRequestAuthentication | — | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ❌ | ✅ pulumi, terraform |
+| KubernetesRequestAuthentication | `crd-all.gen.yaml@1.30.3` | 24 | 19 | 0 | 0 | 5 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | KubernetesSeaweedFs | `seaweedfs@4.40.0` | 650 | 13 | 0 | 0 | 0 | 4 | 633 | 29 | ❌ | ✅ pulumi, terraform |
 | KubernetesServiceEntry | `crd-all.gen.yaml@1.30.3` | 18 | 18 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | KubernetesServiceMonitor | `kube-prometheus-stack@91.8.2` | 133 | 133 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
@@ -224,7 +224,7 @@ The Kubernetes API release is the newest one every stored custom resource that e
 | KubernetesStrimziKafkaOperator | `strimzi-kafka-operator@1.1.0` | 113 | 13 | 0 | 0 | 0 | 5 | 95 | 8 | ❌ | ✅ pulumi, terraform |
 | KubernetesSuperset | `superset@0.22.4` | 29 | 7 | 0 | 0 | 0 | 0 | 22 | 59 | ❌ | ✅ pulumi, terraform |
 | KubernetesTcpRoute | `standard-install.yaml@v1.6.1` | 13 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| KubernetesTelemetry | — | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ❌ | ✅ pulumi, terraform |
+| KubernetesTelemetry | `crd-all.gen.yaml@1.30.3` | 34 | 30 | 0 | 0 | 4 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | KubernetesTempo | `tempo@2.2.3` | 123 | 1 | 0 | 0 | 0 | 0 | 122 | 51 | ❌ | ✅ pulumi, terraform |
 | KubernetesTemporal | `temporal@1.6.0` | 260 | 0 | 0 | 0 | 0 | 0 | 260 | 122 | ❌ | ✅ pulumi, terraform |
 | KubernetesTlsRoute | `standard-install.yaml@v1.6.1` | 14 | 14 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
@@ -533,12 +533,6 @@ and 275 more — run `planton provider-parity --provider kubernetes --kind Kuber
 - unaccounted upstream setting `values:argo-cd: applicationSet.ingress.annotations`
 
 and 1105 more — run `planton provider-parity --provider kubernetes --kind KubernetesArgocd`
-
-</details>
-
-<details><summary>KubernetesAuthorizationPolicy — 1 gap</summary>
-
-- not measured: security.istio.io/AuthorizationPolicy's definition is not in the store -- once the spec mirrors it, add it with `make generate-kubernetes-schemas KIND=KubernetesAuthorizationPolicy` (for a definition a platform serves, capture it by hand into pkg/kubernetes/upstreamschemas/definitions)
 
 </details>
 
@@ -992,18 +986,6 @@ and 1421 more — run `planton provider-parity --provider kubernetes --kind Kube
 - unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchFields.key`
 
 and 1441 more — run `planton provider-parity --provider kubernetes --kind KubernetesDeployment`
-
-</details>
-
-<details><summary>KubernetesDestinationRule — 1 gap</summary>
-
-- not measured: networking.istio.io/DestinationRule's definition is not in the store -- once the spec mirrors it, add it with `make generate-kubernetes-schemas KIND=KubernetesDestinationRule` (for a definition a platform serves, capture it by hand into pkg/kubernetes/upstreamschemas/definitions)
-
-</details>
-
-<details><summary>KubernetesEnvoyFilter — 1 gap</summary>
-
-- not measured: networking.istio.io/EnvoyFilter's definition is not in the store -- once the spec mirrors it, add it with `make generate-kubernetes-schemas KIND=KubernetesEnvoyFilter` (for a definition a platform serves, capture it by hand into pkg/kubernetes/upstreamschemas/definitions)
 
 </details>
 
@@ -1500,12 +1482,6 @@ and 1318 more — run `planton provider-parity --provider kubernetes --kind Kube
 
 </details>
 
-<details><summary>KubernetesGrpcRoute — 1 gap</summary>
-
-- not measured: gateway.networking.k8s.io/GRPCRoute's definition is not in the store -- once the spec mirrors it, add it with `make generate-kubernetes-schemas KIND=KubernetesGrpcRoute` (for a definition a platform serves, capture it by hand into pkg/kubernetes/upstreamschemas/definitions)
-
-</details>
-
 <details><summary>KubernetesHarbor — 590 gaps</summary>
 
 - waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
@@ -1560,12 +1536,6 @@ and 1318 more — run `planton provider-parity --provider kubernetes --kind Kube
 - unaccounted upstream setting `values:harbor: core.startupProbe.timeoutSeconds`
 
 and 540 more — run `planton provider-parity --provider kubernetes --kind KubernetesHarbor`
-
-</details>
-
-<details><summary>KubernetesHttpRoute — 1 gap</summary>
-
-- not measured: gateway.networking.k8s.io/HTTPRoute's definition is not in the store -- once the spec mirrors it, add it with `make generate-kubernetes-schemas KIND=KubernetesHttpRoute` (for a definition a platform serves, capture it by hand into pkg/kubernetes/upstreamschemas/definitions)
 
 </details>
 
@@ -2022,18 +1992,6 @@ and 1769 more — run `planton provider-parity --provider kubernetes --kind Kube
 - unaccounted upstream setting `values:karpenter: serviceMonitor.additionalLabels`
 
 and 73 more — run `planton provider-parity --provider kubernetes --kind KubernetesKarpenter`
-
-</details>
-
-<details><summary>KubernetesKarpenterEc2NodeClass — 1 gap</summary>
-
-- not measured: karpenter.k8s.aws/EC2NodeClass's definition is not in the store -- once the spec mirrors it, add it with `make generate-kubernetes-schemas KIND=KubernetesKarpenterEc2NodeClass` (for a definition a platform serves, capture it by hand into pkg/kubernetes/upstreamschemas/definitions)
-
-</details>
-
-<details><summary>KubernetesKarpenterNodePool — 1 gap</summary>
-
-- not measured: karpenter.sh/NodePool's definition is not in the store -- once the spec mirrors it, add it with `make generate-kubernetes-schemas KIND=KubernetesKarpenterNodePool` (for a definition a platform serves, capture it by hand into pkg/kubernetes/upstreamschemas/definitions)
 
 </details>
 
@@ -3004,12 +2962,6 @@ and 113 more — run `planton provider-parity --provider kubernetes --kind Kuber
 
 </details>
 
-<details><summary>KubernetesPrometheusRule — 1 gap</summary>
-
-- not measured: monitoring.coreos.com/PrometheusRule's definition is not in the store -- once the spec mirrors it, add it with `make generate-kubernetes-schemas KIND=KubernetesPrometheusRule` (for a definition a platform serves, capture it by hand into pkg/kubernetes/upstreamschemas/definitions)
-
-</details>
-
 <details><summary>KubernetesQdrant — 131 gaps</summary>
 
 - waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
@@ -3064,12 +3016,6 @@ and 113 more — run `planton provider-parity --provider kubernetes --kind Kuber
 - unaccounted upstream setting `values:qdrant: metrics.serviceMonitor.scrapeInterval`
 
 and 81 more — run `planton provider-parity --provider kubernetes --kind KubernetesQdrant`
-
-</details>
-
-<details><summary>KubernetesRequestAuthentication — 1 gap</summary>
-
-- not measured: security.istio.io/RequestAuthentication's definition is not in the store -- once the spec mirrors it, add it with `make generate-kubernetes-schemas KIND=KubernetesRequestAuthentication` (for a definition a platform serves, capture it by hand into pkg/kubernetes/upstreamschemas/definitions)
 
 </details>
 
@@ -3468,12 +3414,6 @@ and 54 more — run `planton provider-parity --provider kubernetes --kind Kubern
 - spec field `spec.namespace` reaches no upstream setting
 
 and 31 more — run `planton provider-parity --provider kubernetes --kind KubernetesSuperset`
-
-</details>
-
-<details><summary>KubernetesTelemetry — 1 gap</summary>
-
-- not measured: telemetry.istio.io/Telemetry's definition is not in the store -- once the spec mirrors it, add it with `make generate-kubernetes-schemas KIND=KubernetesTelemetry` (for a definition a platform serves, capture it by hand into pkg/kubernetes/upstreamschemas/definitions)
 
 </details>
 
