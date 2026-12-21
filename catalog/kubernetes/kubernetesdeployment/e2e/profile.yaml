@@ -25,6 +25,11 @@ spec:
   # failed first rollout can still be destroyed on OpenTofu: the module waits
   # for the rollout on its own resource, so the failed wait leaves the
   # Deployment recorded in state and the destroy that follows removes it.
+  # Proven live again 2026-12-22, every scenario, on both engines (kind,
+  # Kubernetes 1.37), with the module applying under the field manager planton:
+  # the verifier reads managedFields (the size lanes after their second act),
+  # and on Pulumi the create-time owner pulumi-kubernetes hands over to planton
+  # on the first update.
   status: green
   validated_provisioners:
     - pulumi

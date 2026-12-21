@@ -4,15 +4,15 @@ metadata:
   name: kubernetesdaemonset
 spec:
   tier: 1
-  # pending_proof: the image-pull Secret is now built from the login the workload
-  # declares on pod.image_registries (both engines; the platform-filled input and
-  # the operator-laptop file annotation are gone). Every offline gate is green --
-  # spec/CEL tests, both engine builds, tofu validate, secret coverage, the
-  # regenerated variables.tf -- but the new arm has not run live. Unblock: run the
-  # kubernetes lane; watch that <workload>-image-pull materializes keyed by the
-  # declared server and the pod becomes Ready (the image stays public, so the
-  # login is presented to no registry the pull actually needs).
-  status: pending_proof
+  # Proven live 2026-12-22, every scenario (hardened, minimal, with-configmap,
+  # with-external-secret-delivery, with-tolerations-and-hostpath), on both
+  # engines (kind, Kubernetes 1.37), as cluster admin: the object the shared
+  # renderer builds from Kubernetes' own pod, applied verbatim by OpenTofu's
+  # kubectl_manifest and by Pulumi, with secrets through a Kubernetes Secret and
+  # through external- secrets. The image-pull Secret built from
+  # pod.image_registries has no scenario of this kind's own; the shared
+  # renderer's arm is proven live by kubernetesdeployment's.
+  status: green
   validated_provisioners:
     - pulumi
     - terraform

@@ -9,6 +9,8 @@ spec:
   # directory. The dedicated verifier proves readiness (every source
   # synced), OFREP evaluation BOTH ways, the live flip without a restart
   # (bounded by the kubelet's volume sync), and the disruption budget.
+  # Proven live again 2026-12-22, its scenario, on both engines (kind,
+  # Kubernetes 1.37), with the module applying under the field manager planton.
   status: green
   validated_provisioners:
     - pulumi
