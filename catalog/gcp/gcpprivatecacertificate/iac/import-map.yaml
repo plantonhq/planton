@@ -1,0 +1,16 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpprivatecacertificate
+spec:
+  # The pool may be given by name or by full path, so the certificate is asked
+  # for whole. Google never returns which authority was asked to sign, so a
+  # manifest that names one plans a replacement after an import.
+  values:
+    - name: certificate_name
+      derivations:
+        - from_output: name
+      where_to_find: >-
+        The certificate's full resource name,
+        projects/<project>/locations/<location>/caPools/<pool>/certificates/<certificate>,
+        from `gcloud privateca certificates list --issuer-pool <pool> --issuer-location <location>`.

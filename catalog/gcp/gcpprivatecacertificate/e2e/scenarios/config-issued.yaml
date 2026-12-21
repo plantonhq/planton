@@ -15,6 +15,10 @@ metadata:
     e2e-catalog-kind: gcpprivatecacertificate
   annotations:
     planton.dev/e2e: "true"
+    # A manifest that leaves the authority out imports without a replacement.
+    planton.dev/e2e-import-roundtrip-skip: >-
+      Google never returns which authority was asked to sign and a change to it
+      replaces the certificate, so this manifest plans a replacement
     planton.dev/e2e-identity: declared # the kind runs as exactly what its permissions manifest grants
     planton.dev/e2e-upgrade-manifest: config-issued.to.yaml # the in-place update: a label value
   tags:

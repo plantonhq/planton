@@ -1,0 +1,26 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpcloudcomposeruserworkloadsconfigmap
+spec:
+  # A ConfigMap is named inside its environment, and the manifest states all
+  # three parts.
+  values:
+    - name: region
+      derivations:
+        - from_spec_field: region
+      where_to_find: >-
+        The region the environment is in, for example us-central1
+        (`gcloud composer environments list --locations <region>`).
+    - name: environment
+      derivations:
+        - from_spec_field: environment.value
+      where_to_find: >-
+        Composer -> Environments (the environment's name).
+    - name: config_map_name
+      derivations:
+        - from_spec_field: config_map_name
+        - from_output: config_map_name
+      where_to_find: >-
+        `gcloud composer environments user-workloads-config-maps list
+        --environment <environment> --location <region>`.

@@ -1,0 +1,22 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcppscserviceattachment
+spec:
+  # The attachment's name defaults to the resource's name.
+  values:
+    - name: region
+      derivations:
+        - from_spec_field: region
+        - from_output: region
+      where_to_find: >-
+        The region the attachment is in, for example us-central1
+        (`gcloud compute service-attachments list`).
+    - name: attachment_name
+      derivations:
+        - from_spec_field: attachment_name
+        - from_metadata_name: true
+        - from_output: attachment_name
+      where_to_find: >-
+        Network Services -> Private Service Connect -> Published services, or
+        `gcloud compute service-attachments list`.

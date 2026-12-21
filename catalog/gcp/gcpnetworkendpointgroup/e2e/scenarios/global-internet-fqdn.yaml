@@ -14,6 +14,10 @@ metadata:
     e2e-catalog-kind: gcpnetworkendpointgroup
   annotations:
     planton.dev/e2e: "true"
+    # The zonal scenario proves the group and its endpoints.
+    planton.dev/e2e-import-roundtrip-skip: >-
+      a global endpoint is named by its own address, port or domain name, which
+      the manifest holds in a list no recipe can read
     planton.dev/e2e-identity: declared # the kind runs as exactly what its permissions manifest grants
     planton.dev/e2e-upgrade-manifest: global-internet-fqdn.to.yaml # the in-place update: the endpoint moves to another origin
   tags:

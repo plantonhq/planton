@@ -1,0 +1,36 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpnetworkendpointgroup
+spec:
+  # The group's name defaults to the resource's name. A zonal group's endpoints
+  # import by the group; a global endpoint imports by its own address, which
+  # only Google Cloud lists.
+  values:
+    - name: zone
+      derivations:
+        - from_spec_field: zone
+        - from_output: zone
+      where_to_find: >-
+        The zone the group is in, for example us-central1-a
+        (`gcloud compute network-endpoint-groups list`).
+    - name: neg_name
+      derivations:
+        - from_spec_field: neg_name
+        - from_metadata_name: true
+        - from_output: neg_name
+      where_to_find: >-
+        Compute Engine -> Network endpoint groups, or
+        `gcloud compute network-endpoint-groups list`.
+    - name: ip_address
+      where_to_find: >-
+        `gcloud compute network-endpoint-groups list-network-endpoints <group>
+        --global` (the endpoint's IP address; empty for a domain name).
+    - name: fqdn
+      where_to_find: >-
+        `gcloud compute network-endpoint-groups list-network-endpoints <group>
+        --global` (the endpoint's domain name; empty for an IP address).
+    - name: port
+      where_to_find: >-
+        `gcloud compute network-endpoint-groups list-network-endpoints <group>
+        --global` (the endpoint's port).

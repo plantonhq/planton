@@ -1,0 +1,21 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpdatastreamstream
+spec:
+  # The stream ID defaults to the resource's name.
+  values:
+    - name: location
+      derivations:
+        - from_spec_field: location
+      where_to_find: >-
+        The region the stream is in, for example us-central1
+        (`gcloud datastream streams list --location <region>`).
+    - name: stream_id
+      derivations:
+        - from_spec_field: stream_id
+        - from_metadata_name: true
+        - from_output: stream_id
+      where_to_find: >-
+        Datastream -> Streams (the stream's ID), or `gcloud datastream streams
+        list --location <region>`.

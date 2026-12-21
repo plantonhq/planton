@@ -21,6 +21,10 @@ metadata:
     e2e-catalog-kind: gcphavpnconnection
   annotations:
     planton.dev/e2e: "true"
+    # Rotating the secret should replace the tunnel, so nothing may hide it.
+    planton.dev/e2e-import-roundtrip-skip: >-
+      Google never returns a tunnel's shared secret and a change to it
+      replaces the tunnel, so every import plans a replacement
     planton.dev/e2e-exclusive: gcp-network-pairs # two networks per lane against the project five: never beside the other two-network kind
     planton.dev/e2e-identity: declared # the kind runs as exactly what its permissions manifest grants
     planton.dev/e2e-upgrade-manifest: md5-custom-advertisement.to.yaml # the in-place update: the first session advertised at a lower priority

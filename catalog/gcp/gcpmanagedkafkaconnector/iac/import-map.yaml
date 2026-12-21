@@ -1,0 +1,15 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpmanagedkafkaconnector
+spec:
+  # The cluster may be given by name or by full path, so the connector is asked
+  # for whole.
+  values:
+    - name: connector_name
+      derivations:
+        - from_output: name
+      where_to_find: >-
+        The connector's full resource name,
+        projects/<project>/locations/<location>/connectClusters/<cluster>/connectors/<connector>,
+        from `gcloud managed-kafka connectors list`.

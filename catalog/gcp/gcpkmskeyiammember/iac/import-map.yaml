@@ -1,0 +1,36 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpkmskeyiammember
+spec:
+  # The grant is identified by the key, the role, the member and, when it has
+  # one, the condition's title. The manifest states all four.
+  values:
+    - name: crypto_key_id
+      derivations:
+        - from_spec_field: crypto_key_id.value
+        - from_output: crypto_key_id
+      where_to_find: >-
+        The key's full resource name, projects/<project>/locations/<location>/
+        keyRings/<ring>/cryptoKeys/<key>, from `gcloud kms keys list --keyring
+        <ring> --location <location>`.
+    - name: role
+      derivations:
+        - from_spec_field: role.value
+        - from_output: role
+      where_to_find: >-
+        `gcloud kms keys get-iam-policy <key> --keyring <ring> --location
+        <location>` (role).
+    - name: member
+      derivations:
+        - from_spec_field: member.value
+        - from_output: member
+      where_to_find: >-
+        `gcloud kms keys get-iam-policy <key> --keyring <ring> --location
+        <location>` (members).
+    - name: condition_title
+      derivations:
+        - from_spec_field: condition.title
+      where_to_find: >-
+        `gcloud kms keys get-iam-policy <key> --keyring <ring> --location
+        <location>` (condition.title). Empty when the grant has no condition.

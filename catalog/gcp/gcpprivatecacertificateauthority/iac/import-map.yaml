@@ -1,0 +1,15 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpprivatecacertificateauthority
+spec:
+  # The pool may be given by name or by full path, so the authority is asked
+  # for whole.
+  values:
+    - name: certificate_authority_name
+      derivations:
+        - from_output: name
+      where_to_find: >-
+        The authority's full resource name,
+        projects/<project>/locations/<location>/caPools/<pool>/certificateAuthorities/<authority>,
+        from `gcloud privateca roots list` (or `subordinates list`).

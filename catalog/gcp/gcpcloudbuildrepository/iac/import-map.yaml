@@ -1,0 +1,23 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpcloudbuildrepository
+spec:
+  # The connection reference carries the project, the location and the
+  # connection, so the manifest already names the repository in full.
+  values:
+    - name: parent_connection
+      derivations:
+        - from_spec_field: parent_connection.value
+      where_to_find: >-
+        The connection's full resource name,
+        projects/<project>/locations/<location>/connections/<connection>, from
+        `gcloud builds connections list --region <location>`.
+    - name: repository_id
+      derivations:
+        - from_spec_field: repository_id
+        - from_metadata_name: true
+        - from_output: repository_id
+      where_to_find: >-
+        Cloud Build -> Repositories (the repository's name), or `gcloud builds
+        repositories list --connection <connection> --region <location>`.

@@ -1,0 +1,26 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcphierarchicalfirewallpolicy
+spec:
+  # Google assigns the policy's number. Its rules are keyed by priority and its
+  # associations by name, so only the policy itself is asked for.
+  values:
+    - name: firewall_policy
+      derivations:
+        - from_output: policy_id
+      where_to_find: >-
+        `gcloud compute firewall-policies list --organization <organization id>`
+        (NAME, a number).
+    - name: rule_priority
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        `gcloud compute firewall-policies describe <policy>` (each rule's
+        priority).
+    - name: association_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        `gcloud compute firewall-policies associations list --firewall-policy
+        <policy>` (each association's name).

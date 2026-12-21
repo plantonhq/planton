@@ -1,0 +1,16 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpiamdenypolicy
+spec:
+  # The attachment point is stored encoded (every / written %2F), so the
+  # policy is asked for whole.
+  values:
+    - name: deny_policy
+      derivations:
+        - from_output: policy_name
+      where_to_find: >-
+        `gcloud iam policies list --kind denypolicies --attachment-point
+        cloudresourcemanager.googleapis.com%2Fprojects%2F<project>` prints
+        policies/<attachment point>/denypolicies/<name>. Give
+        <attachment point>/<name>, keeping the %2F.

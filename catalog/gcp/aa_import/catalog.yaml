@@ -35,6 +35,15 @@ spec:
       pulumi_type: gcp:iam/workloadIdentityPoolProvider:WorkloadIdentityPoolProvider
       id_format: "{workload_identity_pool_id}/{workload_identity_pool_provider_id}"
       config_only_attributes: [deletion_policy]
+    - terraform_type: google_iam_deny_policy
+      pulumi_type: gcp:iam/denyPolicy:DenyPolicy
+      id_format: "{deny_policy}"
+      config_only_attributes: [deletion_policy]
+    # A grant's ID is its parts separated by spaces; the condition's title
+    # follows only when the grant has a condition.
+    - terraform_type: google_kms_crypto_key_iam_member
+      pulumi_type: gcp:kms/cryptoKeyIAMMember:CryptoKeyIAMMember
+      id_format: "{crypto_key_id} {role} {member}[ {condition_title}]"
 
     # --- Compute networking ---------------------------------------------------
     - terraform_type: google_compute_firewall
@@ -45,6 +54,64 @@ spec:
       # a rule with those tags in the manifest plans a replacement, which no
       # tolerance may hide.
       config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_firewall_policy
+      pulumi_type: gcp:compute/firewallPolicy:FirewallPolicy
+      id_format: "{firewall_policy}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_firewall_policy_rule
+      pulumi_type: gcp:compute/firewallPolicyRule:FirewallPolicyRule
+      id_format: "{firewall_policy}/{rule_priority}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_firewall_policy_association
+      pulumi_type: gcp:compute/firewallPolicyAssociation:FirewallPolicyAssociation
+      id_format: "{firewall_policy}/{association_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_shared_vpc_service_project
+      pulumi_type: gcp:compute/sharedVPCServiceProject:SharedVPCServiceProject
+      id_format: "{host_project_id}/{service_project_id}"
+      config_only_attributes: [deletion_policy]
+    # The last two tell the provider what to send or show; Google stores neither.
+    - terraform_type: google_compute_service_attachment
+      pulumi_type: gcp:compute/serviceAttachment:ServiceAttachment
+      id_format: "{region}/{attachment_name}"
+      config_only_attributes: [deletion_policy, show_nat_ips, send_propagated_connection_limit_if_zero]
+    - terraform_type: google_compute_network_endpoint_group
+      pulumi_type: gcp:compute/networkEndpointGroup:NetworkEndpointGroup
+      id_format: "{zone}/{neg_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_network_endpoints
+      pulumi_type: gcp:compute/networkEndpointList:NetworkEndpointList
+      id_format: "{zone}/{neg_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_global_network_endpoint_group
+      pulumi_type: gcp:compute/globalNetworkEndpointGroup:GlobalNetworkEndpointGroup
+      id_format: "{neg_name}"
+      config_only_attributes: [deletion_policy]
+    # An endpoint has an IP address or a domain name, and the other part stays
+    # empty.
+    - terraform_type: google_compute_global_network_endpoint
+      pulumi_type: gcp:compute/globalNetworkEndpoint:GlobalNetworkEndpoint
+      id_format: "{neg_name}/{ip_address?}/{fqdn?}/{port}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_external_vpn_gateway
+      pulumi_type: gcp:compute/externalVpnGateway:ExternalVpnGateway
+      id_format: "{external_gateway_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    # shared_secret is not listed: Google never returns it AND it replaces the
+    # tunnel, so adopting a tunnel plans a replacement, which no tolerance may
+    # hide.
+    - terraform_type: google_compute_vpn_tunnel
+      pulumi_type: gcp:compute/vPNTunnel:VPNTunnel
+      id_format: "{region}/{tunnel_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_compute_router_interface
+      pulumi_type: gcp:compute/routerInterface:RouterInterface
+      id_format: "{region}/{router}/{session_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_router_peer
+      pulumi_type: gcp:compute/routerPeer:RouterPeer
+      id_format: "{region}/{router}/{session_name}"
+      config_only_attributes: [deletion_policy]
 
     # --- Billing --------------------------------------------------------------
     # The budget id is assigned by Google. Its full resource name is the one
@@ -54,3 +121,117 @@ spec:
       pulumi_type: gcp:billing/budget:Budget
       id_format: "{budget_name}"
       config_only_attributes: [deletion_policy]
+
+    # --- Cloud Build -----------------------------------------------------------
+    # parent_connection is the connection's full resource name.
+    - terraform_type: google_cloudbuildv2_repository
+      pulumi_type: gcp:cloudbuildv2/repository:Repository
+      id_format: "{parent_connection}/repositories/{repository_id}"
+      config_only_attributes: [deletion_policy]
+
+    # --- Composer --------------------------------------------------------------
+    - terraform_type: google_composer_user_workloads_config_map
+      pulumi_type: gcp:composer/userWorkloadsConfigMap:UserWorkloadsConfigMap
+      id_format: "{region}/{environment}/{config_map_name}"
+      config_only_attributes: [deletion_policy]
+
+    # --- Cloud SQL -------------------------------------------------------------
+    - terraform_type: google_sql_database
+      pulumi_type: gcp:sql/database:Database
+      id_format: "{instance}/{database_name}"
+      config_only_attributes: [deletion_policy]
+
+    # --- Datastream ------------------------------------------------------------
+    # create_without_validation is not listed: the read never returns it AND it
+    # replaces the stream, so a manifest that sets it plans a replacement after
+    # an import, which no tolerance may hide.
+    - terraform_type: google_datastream_stream
+      pulumi_type: gcp:datastream/stream:Stream
+      id_format: "{location}/{stream_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+
+    # --- Resource hierarchy ----------------------------------------------------
+    # deletion_protection is the provider's own destroy guard; an import reads it
+    # back as true.
+    - terraform_type: google_folder
+      pulumi_type: gcp:organizations/folder:Folder
+      id_format: "{folder_name}"
+      config_only_attributes: [deletion_policy, deletion_protection]
+    # auto_create_network acts only at creation; an import reads it back as true.
+    - terraform_type: google_project
+      pulumi_type: gcp:organizations/project:Project
+      id_format: "{project_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels, auto_create_network]
+    # Every setting besides the two IDs says what a destroy does; Google stores
+    # none of them.
+    - terraform_type: google_project_service
+      pulumi_type: gcp:projects/service:Service
+      id_format: "{project_id}/{service}"
+      config_only_attributes: [deletion_policy, disable_on_destroy, disable_dependent_services, check_if_service_has_usage_on_destroy]
+    - terraform_type: google_tags_tag_key
+      pulumi_type: gcp:tags/tagKey:TagKey
+      id_format: "{tag_key_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_tags_tag_value
+      pulumi_type: gcp:tags/tagValue:TagValue
+      id_format: "{tag_value_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_tags_tag_binding
+      pulumi_type: gcp:tags/tagBinding:TagBinding
+      id_format: "{tag_binding_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_tags_location_tag_binding
+      pulumi_type: gcp:tags/locationTagBinding:LocationTagBinding
+      id_format: "{location}/{tag_binding_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_org_policy_policy
+      pulumi_type: gcp:orgpolicy/policy:Policy
+      id_format: "{policy_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_org_policy_custom_constraint
+      pulumi_type: gcp:orgpolicy/customConstraint:CustomConstraint
+      id_format: "organizations/{organization_id}/customConstraints/custom.{constraint_name}"
+      config_only_attributes: [deletion_policy]
+
+    # --- Managed Kafka ---------------------------------------------------------
+    - terraform_type: google_managed_kafka_topic
+      pulumi_type: gcp:managedkafka/topic:Topic
+      id_format: "{topic_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_managed_kafka_connector
+      pulumi_type: gcp:managedkafka/connector:Connector
+      id_format: "{connector_name}"
+      config_only_attributes: [deletion_policy]
+
+    # --- Certificate Authority Service -----------------------------------------
+    # certificate_authority is not listed: the read never returns it AND it
+    # replaces the certificate.
+    - terraform_type: google_privateca_certificate
+      pulumi_type: gcp:certificateauthority/certificate:Certificate
+      id_format: "{certificate_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    # The last three say what a destroy does; Google stores none of them.
+    - terraform_type: google_privateca_certificate_authority
+      pulumi_type: gcp:certificateauthority/authority:Authority
+      id_format: "{certificate_authority_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection, skip_grace_period, ignore_active_certificates_on_deletion]
+
+    # --- Memorystore -----------------------------------------------------------
+    - terraform_type: google_redis_cluster_user_created_connections
+      pulumi_type: gcp:redis/clusterUserCreatedConnections:ClusterUserCreatedConnections
+      id_format: "{region}/{cluster_name}"
+      config_only_attributes: [deletion_policy]
+
+    # --- Vertex AI -------------------------------------------------------------
+    # index_endpoint is the endpoint's full resource name.
+    - terraform_type: google_vertex_ai_index_endpoint_deployed_index
+      pulumi_type: gcp:vertex/aiIndexEndpointDeployedIndex:AiIndexEndpointDeployedIndex
+      id_format: "{index_endpoint}/deployedIndex/{deployed_index_id}"
+      config_only_attributes: [deletion_policy]
+
+    # --- Random (provider-local, nothing in Google Cloud) ---------------------
+    # Import takes the value itself. Modules that generate one ignore changes to
+    # the settings that shaped it.
+    - terraform_type: random_password
+      pulumi_type: random:index/randomPassword:RandomPassword
+      id_format: "{password_value}"

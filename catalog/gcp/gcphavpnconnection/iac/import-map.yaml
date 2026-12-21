@@ -1,0 +1,50 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcphavpnconnection
+spec:
+  # Every name comes from the manifest or the instance key. The tunnel's shared
+  # secret is never read back and replaces the tunnel when it changes, so
+  # adopting a connection plans one replacement per tunnel.
+  values:
+    - name: region
+      derivations:
+        - from_spec_field: region.value
+      where_to_find: >-
+        The region the tunnel is in, for example us-central1
+        (`gcloud compute vpn-tunnels list`).
+    - name: router
+      derivations:
+        - from_spec_field: router.value
+        - from_output: router_name
+      where_to_find: >-
+        Network Connectivity -> Cloud Routers (the router's name).
+    - name: external_gateway_name
+      derivations:
+        - from_spec_field: peer.external_gateway.name
+        - from_metadata_name: true
+      where_to_find: >-
+        Network Connectivity -> VPN -> Peer VPN gateways, or
+        `gcloud compute external-vpn-gateways list`.
+    - name: tunnel_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        Network Connectivity -> VPN -> Cloud VPN tunnels, or
+        `gcloud compute vpn-tunnels list`.
+    - name: session_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        Network Connectivity -> Cloud Routers -> <router> -> BGP sessions (the
+        session's name, which is the tunnel's name unless the manifest names it).
+    - name: password_value
+      tofu_resource_name: shared_secret
+      where_to_find: >-
+        The shared secret the tunnel uses today, from the peer gateway's own
+        configuration. Google Cloud never shows it again after creation.
+    - name: password_value
+      tofu_resource_name: md5_authentication_key
+      where_to_find: >-
+        The MD5 key the BGP session uses today, from the peer router's own
+        configuration. Google Cloud never shows it again after creation.

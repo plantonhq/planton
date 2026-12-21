@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcptagkey
+spec:
+  # Google assigns the key's number, so nothing in the manifest identifies an
+  # existing key.
+  values:
+    - name: tag_key_name
+      derivations:
+        - from_output: name
+      where_to_find: >-
+        IAM & Admin -> Tags (the key's ID, written tagKeys/<number>), or `gcloud
+        resource-manager tags keys list --parent projects/<project>`.

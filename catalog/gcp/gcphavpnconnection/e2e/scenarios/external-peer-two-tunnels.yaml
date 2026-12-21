@@ -21,6 +21,10 @@ metadata:
     e2e-catalog-kind: gcphavpnconnection
   annotations:
     planton.dev/e2e: "true"
+    # Rotating the secret should replace the tunnel, so nothing may hide it.
+    planton.dev/e2e-import-roundtrip-skip: >-
+      Google never returns a tunnel's shared secret and a change to it
+      replaces the tunnel, so every import plans a replacement
     planton.dev/e2e-identity: declared # the kind runs as exactly what its permissions manifest grants
     planton.dev/e2e-required-env: PLANTON_E2E_GCP_VPN_PEER_IP_0,PLANTON_E2E_GCP_VPN_PEER_IP_1
   tags:

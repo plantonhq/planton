@@ -1,0 +1,20 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcporgpolicycustomconstraint
+spec:
+  # Google writes custom. in front of the name the manifest gives.
+  values:
+    - name: organization_id
+      derivations:
+        - from_spec_field: organization_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the organization's ID), or
+        `gcloud organizations list`.
+    - name: constraint_name
+      derivations:
+        - from_spec_field: constraint_name
+        - from_metadata_name: true
+      where_to_find: >-
+        `gcloud org-policies list-custom-constraints --organization
+        <organization id>` (the name after custom.).

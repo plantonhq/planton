@@ -1,0 +1,19 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpcloudsqldatabase
+spec:
+  # A database is named inside its instance, and the manifest states both.
+  values:
+    - name: instance
+      derivations:
+        - from_spec_field: instance.value
+      where_to_find: >-
+        Cloud SQL -> Instances (the instance ID), or `gcloud sql instances list`.
+    - name: database_name
+      derivations:
+        - from_spec_field: database_name
+        - from_output: database_name
+      where_to_find: >-
+        Cloud SQL -> <instance> -> Databases, or `gcloud sql databases list
+        --instance <instance>`.

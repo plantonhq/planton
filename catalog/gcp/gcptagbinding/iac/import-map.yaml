@@ -1,0 +1,21 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcptagbinding
+spec:
+  # Google names a binding after the encoded resource it is on and the tag
+  # value, so it is asked for whole.
+  values:
+    - name: location
+      derivations:
+        - from_spec_field: location
+      where_to_find: >-
+        The region or zone of the tagged resource. Only a binding on a regional
+        or zonal resource has one.
+    - name: tag_binding_name
+      derivations:
+        - from_output: name
+      where_to_find: >-
+        `gcloud resource-manager tags bindings list --parent <the resource's
+        full name>` (name: tagBindings/<encoded resource>/tagValues/<id>); add
+        --location for a regional or zonal resource.

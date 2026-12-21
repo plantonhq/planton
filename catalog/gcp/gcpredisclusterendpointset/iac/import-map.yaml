@@ -1,0 +1,21 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpredisclusterendpointset
+spec:
+  # The connections belong to one cluster and import by it. The cluster may be
+  # given by name or by full path, so its name is asked for.
+  values:
+    - name: region
+      derivations:
+        - from_spec_field: region
+        - from_output: region
+      where_to_find: >-
+        The region the cluster is in, for example us-central1
+        (`gcloud redis clusters list --region <region>`).
+    - name: cluster_name
+      derivations:
+        - from_output: cluster_name
+      where_to_find: >-
+        Memorystore -> Redis Cluster (the cluster's name), or
+        `gcloud redis clusters list --region <region>`.

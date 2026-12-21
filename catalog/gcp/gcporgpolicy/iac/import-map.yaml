@@ -1,0 +1,15 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcporgpolicy
+spec:
+  # A policy hangs off a project, a folder or an organization, so it is asked
+  # for whole.
+  values:
+    - name: policy_name
+      derivations:
+        - from_output: name
+      where_to_find: >-
+        The policy's full name, for example
+        projects/<project>/policies/<constraint>, from `gcloud org-policies list
+        --project <project>` (or --folder, or --organization).

@@ -1,0 +1,15 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpmanagedkafkatopic
+spec:
+  # The cluster may be given by name or by full path, so the topic is asked for
+  # whole.
+  values:
+    - name: topic_name
+      derivations:
+        - from_output: name
+      where_to_find: >-
+        The topic's full resource name,
+        projects/<project>/locations/<location>/clusters/<cluster>/topics/<topic>,
+        from `gcloud managed-kafka topics list`.

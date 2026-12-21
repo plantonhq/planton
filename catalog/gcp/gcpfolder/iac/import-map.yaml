@@ -1,0 +1,15 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpfolder
+spec:
+  # Google assigns the folder's number, so nothing in the manifest identifies
+  # an existing folder.
+  values:
+    - name: folder_name
+      derivations:
+        - from_output: name
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the folder's ID, written
+        folders/<id>), or `gcloud resource-manager folders list --organization
+        <organization id>`.

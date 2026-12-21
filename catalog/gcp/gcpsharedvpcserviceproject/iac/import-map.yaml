@@ -1,0 +1,20 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpsharedvpcserviceproject
+spec:
+  # The attachment is identified by the two project IDs.
+  values:
+    - name: host_project_id
+      derivations:
+        - from_spec_field: host_project_id.value
+        - from_output: host_project_id
+      where_to_find: >-
+        VPC network -> Shared VPC (the host project's ID).
+    - name: service_project_id
+      derivations:
+        - from_spec_field: service_project_id.value
+        - from_output: service_project_id
+      where_to_find: >-
+        VPC network -> Shared VPC -> Attached projects, or
+        `gcloud compute shared-vpc associated-projects list <host project>`.

@@ -1,0 +1,23 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpvertexaideployedindex
+spec:
+  # A deployed index is named inside its endpoint, and the manifest states
+  # both.
+  values:
+    - name: index_endpoint
+      derivations:
+        - from_spec_field: index_endpoint.value
+        - from_output: index_endpoint
+      where_to_find: >-
+        The endpoint's full resource name, projects/<project>/locations/
+        <region>/indexEndpoints/<number>, from `gcloud ai index-endpoints list
+        --region <region>`.
+    - name: deployed_index_id
+      derivations:
+        - from_spec_field: deployed_index_id
+        - from_output: deployed_index_id
+      where_to_find: >-
+        Vertex AI -> Vector Search -> Index endpoints -> <endpoint> (the
+        deployed index's ID).

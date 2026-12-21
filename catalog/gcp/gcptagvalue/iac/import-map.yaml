@@ -1,0 +1,15 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcptagvalue
+spec:
+  # Google assigns the value's number, so nothing in the manifest identifies an
+  # existing value.
+  values:
+    - name: tag_value_name
+      derivations:
+        - from_output: name
+      where_to_find: >-
+        IAM & Admin -> Tags -> <key> (the value's ID, written
+        tagValues/<number>), or `gcloud resource-manager tags values list
+        --parent tagKeys/<number>`.
