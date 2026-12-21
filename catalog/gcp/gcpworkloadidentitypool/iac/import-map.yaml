@@ -1,0 +1,15 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpworkloadidentitypool
+spec:
+  # The pool is identified by its ID, which the manifest always states.
+  values:
+    - name: workload_identity_pool_id
+      derivations:
+        - from_spec_field: workload_identity_pool_id
+        - from_output: workload_identity_pool_id
+      where_to_find: >-
+        IAM & Admin -> Workload Identity Federation (the pool's ID), or
+        `gcloud iam workload-identity-pools list --location global`
+        (the last part of the name).

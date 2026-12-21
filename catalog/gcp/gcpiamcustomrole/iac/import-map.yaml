@@ -1,0 +1,15 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpiamcustomrole
+spec:
+  # The role is identified by its ID, which the manifest always states.
+  values:
+    - name: role_id
+      derivations:
+        - from_spec_field: role_id
+        - from_output: role_id
+      where_to_find: >-
+        IAM & Admin -> Roles (the role's ID, the last part of
+        projects/<project>/roles/<role id>), or
+        `gcloud iam roles list --project <project>`.

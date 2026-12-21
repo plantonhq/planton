@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpbillingbudget
+spec:
+  # Google assigns the budget's ID, and two budgets may share a display name,
+  # so nothing in the manifest identifies an existing budget.
+  values:
+    - name: budget_name
+      derivations:
+        - from_output: name
+      where_to_find: >-
+        `gcloud billing budgets list --billing-account <account id>` (the whole
+        name: billingAccounts/<account id>/budgets/<budget id>).

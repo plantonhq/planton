@@ -1,0 +1,56 @@
+apiVersion: iac.planton.dev/v1
+kind: ProviderImportCatalog
+metadata:
+  name: gcp
+spec:
+  # Import-ID formats per Google Cloud resource type, read from the importers
+  # of the terraform-provider-google release the modules pin. The FORMAT lives
+  # here (provider knowledge, shared by every kind); which concrete value fills
+  # each {placeholder} lives in the owning kind's import-map.yaml. Correctness
+  # is machine-proven by the E2E import round-trip, never by review alone.
+  #
+  # Rules that hold for every row:
+  #   - A format leaves the project out whenever the importer accepts that,
+  #     because the connection's project is then used and nobody is asked for
+  #     it. It never leaves out the region, zone or location: only a few
+  #     modules set a provider default for those.
+  #   - deletion_policy is the provider's own destroy guard (DELETE, PREVENT or
+  #     ABANDON). Google never stores it and an import reads back DELETE, so a
+  #     manifest that chose another value shows it as an update.
+  #   - labels reads back only the keys already in state, and terraform_labels
+  #     is what the configuration asked for, so both are empty after an import.
+  #     effective_labels holds every label Google reports and stays checked, so
+  #     a real label difference still fails the round trip.
+  resource_types:
+    # --- IAM -----------------------------------------------------------------
+    - terraform_type: google_project_iam_custom_role
+      pulumi_type: gcp:projects/iAMCustomRole:IAMCustomRole
+      id_format: "{role_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_iam_workload_identity_pool
+      pulumi_type: gcp:iam/workloadIdentityPool:WorkloadIdentityPool
+      id_format: "{workload_identity_pool_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_iam_workload_identity_pool_provider
+      pulumi_type: gcp:iam/workloadIdentityPoolProvider:WorkloadIdentityPoolProvider
+      id_format: "{workload_identity_pool_id}/{workload_identity_pool_provider_id}"
+      config_only_attributes: [deletion_policy]
+
+    # --- Compute networking ---------------------------------------------------
+    - terraform_type: google_compute_firewall
+      pulumi_type: gcp:compute/firewall:Firewall
+      id_format: "{firewall_name}"
+      # params (the Resource Manager tags bound at creation) is not listed: the
+      # read never returns it AND a change to it replaces the rule, so adopting
+      # a rule with those tags in the manifest plans a replacement, which no
+      # tolerance may hide.
+      config_only_attributes: [deletion_policy]
+
+    # --- Billing --------------------------------------------------------------
+    # The budget id is assigned by Google. Its full resource name is the one
+    # identifier `gcloud billing budgets list` prints, and it already holds the
+    # billing account, so it is asked for whole.
+    - terraform_type: google_billing_budget
+      pulumi_type: gcp:billing/budget:Budget
+      id_format: "{budget_name}"
+      config_only_attributes: [deletion_policy]

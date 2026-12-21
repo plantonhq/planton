@@ -1,0 +1,15 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpfirewallrule
+spec:
+  # Firewall rule names are unique in a project, and the manifest always
+  # states the name.
+  values:
+    - name: firewall_name
+      derivations:
+        - from_spec_field: rule_name
+        - from_output: firewall_name
+      where_to_find: >-
+        VPC network -> Firewall (the rule's name), or
+        `gcloud compute firewall-rules list`.
