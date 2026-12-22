@@ -1,0 +1,169 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesopenbao
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: apps/replicasets:list
+              reach: target
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:create,delete,get,list,patch,update
+              reach: target
+            - key: /configmaps,serviceaccounts,services:create,delete,get,list,patch,update
+              reach: target
+            - key: apps/deployments,statefulsets:create,delete,get,list,patch,update
+              reach: target
+            - key: rbac.authorization.k8s.io/clusterrolebindings,clusterroles,rolebindings,roles:bind,create,delete,escalate,get,list,patch,update
+              reach: target
+            - key: admissionregistration.k8s.io/mutatingwebhookconfigurations:create,delete,get,list,patch,update
+              reach: target
+            - key: policy/poddisruptionbudgets:create,delete,get,list,patch,update
+              reach: target
+            - key: networking.k8s.io/networkpolicies:create,delete,get,list,patch,update
+              reach: target
+            - key: monitoring.coreos.com/servicemonitors:create,delete,get,list,patch,update
+              reach: target
+            - key: batch/cronjobs,jobs:create,delete,get,list,patch,update
+              reach: target
+            - key: batch/cronjobs:watch
+              reach: target
+            - key: /configmaps,secrets,serviceaccounts:watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /configmaps:create
+            - /configmaps:delete
+            - /configmaps:get
+            - /configmaps:list
+            - /configmaps:patch
+            - /configmaps:update
+            - /configmaps:watch
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - /serviceaccounts:create
+            - /serviceaccounts:delete
+            - /serviceaccounts:get
+            - /serviceaccounts:list
+            - /serviceaccounts:patch
+            - /serviceaccounts:update
+            - /serviceaccounts:watch
+            - /services:create
+            - /services:delete
+            - /services:get
+            - /services:list
+            - /services:patch
+            - /services:update
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:create
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:delete
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:get
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:list
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:patch
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:update
+            - apps/deployments:create
+            - apps/deployments:delete
+            - apps/deployments:get
+            - apps/deployments:list
+            - apps/deployments:patch
+            - apps/deployments:update
+            - apps/replicasets:list
+            - apps/statefulsets:create
+            - apps/statefulsets:delete
+            - apps/statefulsets:get
+            - apps/statefulsets:list
+            - apps/statefulsets:patch
+            - apps/statefulsets:update
+            - batch/cronjobs:create
+            - batch/cronjobs:delete
+            - batch/cronjobs:get
+            - batch/cronjobs:list
+            - batch/cronjobs:patch
+            - batch/cronjobs:update
+            - batch/cronjobs:watch
+            - batch/jobs:create
+            - batch/jobs:delete
+            - batch/jobs:get
+            - batch/jobs:list
+            - batch/jobs:patch
+            - batch/jobs:update
+            - monitoring.coreos.com/servicemonitors:create
+            - monitoring.coreos.com/servicemonitors:delete
+            - monitoring.coreos.com/servicemonitors:get
+            - monitoring.coreos.com/servicemonitors:list
+            - monitoring.coreos.com/servicemonitors:patch
+            - monitoring.coreos.com/servicemonitors:update
+            - networking.k8s.io/networkpolicies:create
+            - networking.k8s.io/networkpolicies:delete
+            - networking.k8s.io/networkpolicies:get
+            - networking.k8s.io/networkpolicies:list
+            - networking.k8s.io/networkpolicies:patch
+            - networking.k8s.io/networkpolicies:update
+            - policy/poddisruptionbudgets:create
+            - policy/poddisruptionbudgets:delete
+            - policy/poddisruptionbudgets:get
+            - policy/poddisruptionbudgets:list
+            - policy/poddisruptionbudgets:patch
+            - policy/poddisruptionbudgets:update
+            - rbac.authorization.k8s.io/clusterrolebindings:bind
+            - rbac.authorization.k8s.io/clusterrolebindings:create
+            - rbac.authorization.k8s.io/clusterrolebindings:delete
+            - rbac.authorization.k8s.io/clusterrolebindings:escalate
+            - rbac.authorization.k8s.io/clusterrolebindings:get
+            - rbac.authorization.k8s.io/clusterrolebindings:list
+            - rbac.authorization.k8s.io/clusterrolebindings:patch
+            - rbac.authorization.k8s.io/clusterrolebindings:update
+            - rbac.authorization.k8s.io/clusterroles:bind
+            - rbac.authorization.k8s.io/clusterroles:create
+            - rbac.authorization.k8s.io/clusterroles:delete
+            - rbac.authorization.k8s.io/clusterroles:escalate
+            - rbac.authorization.k8s.io/clusterroles:get
+            - rbac.authorization.k8s.io/clusterroles:list
+            - rbac.authorization.k8s.io/clusterroles:patch
+            - rbac.authorization.k8s.io/clusterroles:update
+            - rbac.authorization.k8s.io/rolebindings:bind
+            - rbac.authorization.k8s.io/rolebindings:create
+            - rbac.authorization.k8s.io/rolebindings:delete
+            - rbac.authorization.k8s.io/rolebindings:escalate
+            - rbac.authorization.k8s.io/rolebindings:get
+            - rbac.authorization.k8s.io/rolebindings:list
+            - rbac.authorization.k8s.io/rolebindings:patch
+            - rbac.authorization.k8s.io/rolebindings:update
+            - rbac.authorization.k8s.io/roles:bind
+            - rbac.authorization.k8s.io/roles:create
+            - rbac.authorization.k8s.io/roles:delete
+            - rbac.authorization.k8s.io/roles:escalate
+            - rbac.authorization.k8s.io/roles:get
+            - rbac.authorization.k8s.io/roles:list
+            - rbac.authorization.k8s.io/roles:patch
+            - rbac.authorization.k8s.io/roles:update
+          import:
+            attributes_supplied:
+                - job_name
+            recipe_digest: efaaa10d91893e966e74504867c983cfea9c2d1948e6d1c245ecfc2ea422a049
+            result: round_tripped
+          module_digest: 19414cf32159d5bea1be004cdaeb2ac66864cea435c66d952ba949831079ed45
+          proven_on: "2026-12-22"
+          scenarios:
+            - behavioral-backup-restore
+            - behavioral-postgresql
+            - behavioral-raft
+            - dev-mode
+            - full-surface
+            - minimal
+            - with-backup
+          source: e2e-prove run on 2026-12-22T05:52:33Z

@@ -21,7 +21,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1 -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces.
       - api_groups:
           - ""
@@ -34,7 +34,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the ten kubernetes_secret_v1 resources -- application and superuser credentials, declarative role passwords, external-cluster passwords, and backup/recovery object-store credentials, regions, and endpoint CAs. All are namespace-scoped to the database's namespace.
       - api_groups:
           - postgresql.cnpg.io
@@ -48,7 +48,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the kubectl_manifest resources applying the CloudNativePG Cluster and its ScheduledBackups (postgresql.cnpg.io/v1) via server-side apply.
       - api_groups:
           - barmancloud.cnpg.io
@@ -61,7 +61,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the kubectl_manifest resources applying the Barman Cloud plugin's backup and recovery-source ObjectStores (barmancloud.cnpg.io/v1) via server-side apply -- created only when backup or recovery is configured.
       - api_groups:
           - postgresql.cnpg.io
@@ -76,7 +76,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         condition:
           spec_field_set: backup
         notes: Covers kubectl_manifest.series_start_backup (Terraform, local.series_start_backup_manifest) and the Backup in backup.go (Pulumi) -- the series-start base backup (postgresql.cnpg.io/v1 Backup), rendered only when spec.backup is set and replaced whenever the backup series changes. list and watch serve the Pulumi provider's delete wait -- pulumi-kubernetes v4.33.0 watches a deleted object's kind until it is gone (provider/pkg/await/await.go:984-1006, condition/deleted.go:69-96), and without them a replace or destroy hangs.
@@ -88,7 +88,7 @@ spec:
           - list
           - watch
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the ObjectStore in backup.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.
       - api_groups:
           - postgresql.cnpg.io
@@ -99,7 +99,7 @@ spec:
           - list
           - watch
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Cluster in cluster.go and the ScheduledBackup in backup.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.
       - api_groups:
           - ""
@@ -109,7 +109,7 @@ spec:
           - list
           - watch
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Secret in backup.go and the Secret in secrets.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing. Listing or watching Secrets returns their data, not only their names, so this grants read of every Secret in the namespace. Pulumi's delete wait cannot watch a deleted Secret without it.
       - api_groups:
           - ""
@@ -119,5 +119,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

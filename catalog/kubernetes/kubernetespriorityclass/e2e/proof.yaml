@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetespriorityclass
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: scheduling.k8s.io/priorityclasses:create,delete,get,patch,update
+              reach: target
+            - key: scheduling.k8s.io/priorityclasses:list,watch
+              reach: target
+          granted_permissions:
+            - scheduling.k8s.io/priorityclasses:create
+            - scheduling.k8s.io/priorityclasses:delete
+            - scheduling.k8s.io/priorityclasses:get
+            - scheduling.k8s.io/priorityclasses:list
+            - scheduling.k8s.io/priorityclasses:patch
+            - scheduling.k8s.io/priorityclasses:update
+            - scheduling.k8s.io/priorityclasses:watch
+          import:
+            reason: 'plan after blind re-import updates kubernetes_priority_class_v1.priority_class.metadata (changed: [metadata]) -- not a declared config-only/write-normalized attribute of kubernetes_priority_class_v1 nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-253083611/terraform.tfstate.pre-roundtrip'
+            recipe_digest: dee00a2fa93971efd16e2f46d59d8b5da329ec69eebf741d592aaaf69ee431e6
+            result: failed
+          module_digest: d9a38a786f720e6083330ab02de1e9ec252fca2cbfb6fa32538e8b041a09596a
+          proven_on: "2026-12-22"
+          scenarios:
+            - batch-tier
+            - minimal
+          source: e2e-prove run on 2026-12-22T05:52:33Z

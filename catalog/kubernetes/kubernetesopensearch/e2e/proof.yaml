@@ -1,0 +1,41 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesopensearch
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: opensearch.opster.io/opensearchclusters:create,delete,get,patch,update
+              reach: target
+            - key: opensearch.opster.io/opensearchclusters:list,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - opensearch.opster.io/opensearchclusters:create
+            - opensearch.opster.io/opensearchclusters:delete
+            - opensearch.opster.io/opensearchclusters:get
+            - opensearch.opster.io/opensearchclusters:list
+            - opensearch.opster.io/opensearchclusters:patch
+            - opensearch.opster.io/opensearchclusters:update
+            - opensearch.opster.io/opensearchclusters:watch
+          import:
+            recipe_digest: de0a1c246d14bc08d924c84deffe58e0aa37641694e1aecf9f348deb465e4771
+            result: round_tripped
+          module_digest: 774f7332a4d40ac7e066ba341e5c90f8e7237e5912130a6f0edddb82e2b624f0
+          proven_on: "2026-12-22"
+          scenarios:
+            - behavioral-durability
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-22T05:52:33Z

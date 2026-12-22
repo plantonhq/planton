@@ -17,7 +17,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.percona_mysql_operator installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - ""
@@ -31,7 +31,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's release record -- helm_release.percona_mysql_operator stores each revision as a Secret (sh.helm.release.v1.*) in the release namespace, and Helm lists them before every install, upgrade and uninstall. A live run found this gap in another Helm kind's manifest, as the first list Helm makes.
       - api_groups:
           - ""
@@ -44,7 +44,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.percona_mysql_operator -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces. Namespaces listed in watch.namespaces are never created by the module or the chart -- they must pre-exist.
       - api_groups:
           - ""
@@ -59,7 +59,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Chart-rendered objects applied by helm_release.percona_mysql_operator -- the operator ServiceAccount and the percona-xtradb-cluster-operator Service (the in-cluster target the CR-validation webhook points at).
       - api_groups:
           - apps
@@ -73,7 +73,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The operator Deployment (replicas from spec.replicas) applied by helm_release.percona_mysql_operator.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -89,7 +89,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart's watch-scoped RBAC in the default posture -- the operator watches its own namespace with a namespaced Role granting it the StatefulSets, Services, Secrets, ConfigMaps, and PVCs it provisions for every managed database. Rendered by helm_release.percona_mysql_operator. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -105,7 +105,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The widened watch posture -- when spec.watch.cluster_wide is true (or watch.namespaces fences a set) the chart grants cluster-scoped RBAC so the operator reconciles databases beyond its own namespace; an operator chart's RBAC is among the widest in the catalog. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - admissionregistration.k8s.io
@@ -118,7 +118,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_validating_webhook_configuration_v1.pxc_validation -- the operator's fixed-name CR-validation webhook (percona-xtradbcluster-webhook), MODULE-OWNED in the widened-watch arms so destroy removes it with the resource (upstream, nothing ever removes it, stranding a Fail-closed webhook after uninstall). Rendered only when watch.cluster_wide or watch.namespaces widens the watch; own-namespace installs render nothing. The operator manages the CA bundle -- the module ignores it.
       - api_groups:
           - apiextensions.k8s.io
@@ -128,7 +128,7 @@ spec:
           - get
           - create
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: "The PerconaXtraDBCluster CRD family ships in the chart's Helm-native crds/ directory: installed on FIRST install only, never upgraded or deleted by Helm -- hence no update/patch/delete. CRD schema updates across chart upgrades are a deliberate manual apply outside this module."
       - api_groups:
           - admissionregistration.k8s.io
@@ -138,7 +138,7 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the ValidatingWebhookConfiguration in webhook.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.
       - api_groups:
           - ""
@@ -148,5 +148,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

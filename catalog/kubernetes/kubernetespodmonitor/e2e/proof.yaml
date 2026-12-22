@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetespodmonitor
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: monitoring.coreos.com/podmonitors:create,delete,get,patch,update
+              reach: target
+            - key: monitoring.coreos.com/podmonitors:list,watch
+              reach: target
+          granted_permissions:
+            - monitoring.coreos.com/podmonitors:create
+            - monitoring.coreos.com/podmonitors:delete
+            - monitoring.coreos.com/podmonitors:get
+            - monitoring.coreos.com/podmonitors:list
+            - monitoring.coreos.com/podmonitors:patch
+            - monitoring.coreos.com/podmonitors:update
+            - monitoring.coreos.com/podmonitors:watch
+          import:
+            recipe_digest: 934c8aa93de63ae6f57cf7297d36731fd7c556e5810ac41063a09883899e20d9
+            result: round_tripped
+          module_digest: 5fe19bc53f42b8d2733c8371c0b584c2b1a100fc46447af33374c51c02b8e65b
+          proven_on: "2026-12-22"
+          scenarios:
+            - behavioral-scrape
+            - minimal
+          source: e2e-prove run on 2026-12-22T05:52:33Z

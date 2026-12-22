@@ -1,0 +1,41 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesraycluster
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: ray.io/rayclusters:create,delete,get,patch,update
+              reach: target
+            - key: ray.io/rayclusters:list,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - ray.io/rayclusters:create
+            - ray.io/rayclusters:delete
+            - ray.io/rayclusters:get
+            - ray.io/rayclusters:list
+            - ray.io/rayclusters:patch
+            - ray.io/rayclusters:update
+            - ray.io/rayclusters:watch
+          import:
+            recipe_digest: 117e428ddb77f02f3ef67de3376329da47e58a978e29353b1f9eff568ea267df
+            result: round_tripped
+          module_digest: c53bfd77b8cdf6d0f7e01d93df3717a37fe6d9d2a81bf673078e4a53f049ff86
+          proven_on: "2026-12-22"
+          scenarios:
+            - behavioral-state
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-22T05:52:33Z

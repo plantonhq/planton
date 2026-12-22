@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetespoddisruptionbudget
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: policy/poddisruptionbudgets:create,delete,get,patch,update
+              reach: target
+            - key: policy/poddisruptionbudgets:list,watch
+              reach: target
+          granted_permissions:
+            - policy/poddisruptionbudgets:create
+            - policy/poddisruptionbudgets:delete
+            - policy/poddisruptionbudgets:get
+            - policy/poddisruptionbudgets:list
+            - policy/poddisruptionbudgets:patch
+            - policy/poddisruptionbudgets:update
+            - policy/poddisruptionbudgets:watch
+          import:
+            recipe_digest: 1a8f2825b6b8fc3d249ca0c8a1053a3015709f85e112f99435572ad9eeb62dd5
+            result: round_tripped
+          module_digest: 6faed43b2166bca81ac90a79f68dc9bf705cc1efc114983bd354a26a499a9d74
+          proven_on: "2026-12-22"
+          scenarios:
+            - max-unavailable-percent
+            - min-available
+          source: e2e-prove run on 2026-12-22T05:52:33Z

@@ -1,0 +1,41 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesotelcollector
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: opentelemetry.io/opentelemetrycollectors:create,delete,get,patch,update
+              reach: target
+            - key: opentelemetry.io/opentelemetrycollectors:list,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - opentelemetry.io/opentelemetrycollectors:create
+            - opentelemetry.io/opentelemetrycollectors:delete
+            - opentelemetry.io/opentelemetrycollectors:get
+            - opentelemetry.io/opentelemetrycollectors:list
+            - opentelemetry.io/opentelemetrycollectors:patch
+            - opentelemetry.io/opentelemetrycollectors:update
+            - opentelemetry.io/opentelemetrycollectors:watch
+          import:
+            recipe_digest: c92f07236f7614d5fe40375c0375d37aeda36efbaa14855eb9180777ff4f81de
+            result: round_tripped
+          module_digest: edfe33bbbf041528b9bacb65e61429cfc06101d9b048852b94433a9aa3187a95
+          proven_on: "2026-12-22"
+          scenarios:
+            - behavioral-pipeline
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-22T05:52:33Z

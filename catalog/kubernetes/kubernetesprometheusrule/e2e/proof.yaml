@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesprometheusrule
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: monitoring.coreos.com/prometheusrules:create,delete,get,patch,update
+              reach: target
+            - key: monitoring.coreos.com/prometheusrules:list,watch
+              reach: target
+          granted_permissions:
+            - monitoring.coreos.com/prometheusrules:create
+            - monitoring.coreos.com/prometheusrules:delete
+            - monitoring.coreos.com/prometheusrules:get
+            - monitoring.coreos.com/prometheusrules:list
+            - monitoring.coreos.com/prometheusrules:patch
+            - monitoring.coreos.com/prometheusrules:update
+            - monitoring.coreos.com/prometheusrules:watch
+          import:
+            recipe_digest: 1fbe47e9750bac0c7b5b4d1d0ddeadd4b59cd2a6a2cd892c498baef1d7b5c539
+            result: round_tripped
+          module_digest: 4feb34ddedbc0d8b1381c5430fd5309e8b46207d5a598cfb269d739c50c16c68
+          proven_on: "2026-12-22"
+          scenarios:
+            - behavioral-evaluation
+            - behavioral-fence
+            - minimal
+          source: e2e-prove run on 2026-12-22T05:52:33Z

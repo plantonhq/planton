@@ -1,0 +1,39 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesrabbitmq
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: rabbitmq.com/rabbitmqclusters:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - rabbitmq.com/rabbitmqclusters:create
+            - rabbitmq.com/rabbitmqclusters:delete
+            - rabbitmq.com/rabbitmqclusters:get
+            - rabbitmq.com/rabbitmqclusters:list
+            - rabbitmq.com/rabbitmqclusters:patch
+            - rabbitmq.com/rabbitmqclusters:update
+            - rabbitmq.com/rabbitmqclusters:watch
+          import:
+            recipe_digest: bc0ca7a7e9a58a69f086f353b5f3ece6a143ae086230d4491ca7a60a447a47fc
+            result: round_tripped
+          module_digest: 6a278cca132c2c9df803fba64b50aa5fc9b87b72e346cbfc2a03af84043ce07a
+          proven_on: "2026-12-22"
+          scenarios:
+            - behavioral-durability
+            - minimal
+            - tuned-full
+          source: e2e-prove run on 2026-12-22T05:52:33Z

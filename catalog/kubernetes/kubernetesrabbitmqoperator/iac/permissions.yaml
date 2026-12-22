@@ -77,9 +77,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: true
         provenance: derived
-        notes: The manifest's cluster-wide RBAC -- the operator reconciles RabbitmqCluster resources and their children (StatefulSets, Services, Secrets, PVCs) in every namespace; the RBAC objects are fixed upstream regardless of watch_namespaces (the fence is the OPERATOR_SCOPE_NAMESPACE environment variable, not narrower RBAC).
+        notes: The manifest's cluster-wide RBAC -- the operator reconciles RabbitmqCluster resources and their children (StatefulSets, Services, Secrets, PVCs) in every namespace; the RBAC objects are fixed upstream regardless of watch_namespaces (the fence is the OPERATOR_SCOPE_NAMESPACE environment variable, not narrower RBAC). A live run was refused escalate and bind, so both are granted.
       - api_groups:
           - admissionregistration.k8s.io
         resources:

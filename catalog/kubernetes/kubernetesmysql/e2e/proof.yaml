@@ -1,0 +1,52 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesmysql
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:create,delete,get,patch,update
+              reach: target
+            - key: pxc.percona.com/perconaxtradbclusters:create,delete,get,patch,update
+              reach: target
+            - key: pxc.percona.com/perconaxtradbclusters:list,watch
+              reach: target
+            - key: /secrets:list,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - pxc.percona.com/perconaxtradbclusters:create
+            - pxc.percona.com/perconaxtradbclusters:delete
+            - pxc.percona.com/perconaxtradbclusters:get
+            - pxc.percona.com/perconaxtradbclusters:list
+            - pxc.percona.com/perconaxtradbclusters:patch
+            - pxc.percona.com/perconaxtradbclusters:update
+            - pxc.percona.com/perconaxtradbclusters:watch
+          import:
+            recipe_digest: 160f43859f257f097f0cf268ad04c77d03194b8692c84c98ca85314375e602f7
+            result: round_tripped
+          module_digest: 30f71f45baa1adeab219b9807cf323c445c103313ed2c614d5c403dc47c3a35e
+          proven_on: "2026-12-22"
+          scenarios:
+            - behavioral-durability
+            - minimal
+            - with-backup
+          source: e2e-prove run on 2026-12-22T05:52:33Z

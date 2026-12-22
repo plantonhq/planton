@@ -11,6 +11,19 @@ spec:
   kubernetes:
     rules:
       - api_groups:
+          - ""
+        resources:
+          - configmaps
+        verbs:
+          - get
+          - create
+          - update
+          - patch
+          - delete
+        cluster_scoped: false
+        provenance: derived
+        notes: The chart renders the operator's manager ConfigMap (<release>-manager-config), which Helm creates, updates and deletes with the release. A live run was refused get on it.
+      - api_groups:
           - apps
         resources:
           - replicasets

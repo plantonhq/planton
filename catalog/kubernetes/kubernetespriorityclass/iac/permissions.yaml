@@ -21,7 +21,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_priority_class_v1.priority_class -- the module's only resource, one cluster-scoped scheduling.k8s.io/v1 PriorityClass. delete is exercised on every value change too, since value is immutable and forces delete-then-create replacement.
       - api_groups:
           - scheduling.k8s.io
@@ -31,5 +31,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the PriorityClass in priorityclass.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

@@ -17,7 +17,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.qdrant installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - ""
@@ -30,7 +30,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.qdrant (Pulumi kubernetescorev1.NewNamespace) -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces.
       - api_groups:
           - ""
@@ -45,7 +45,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The modules create no Secret of their own, but the CHART generates the <name>-apikey Secret when api_key/read_only_api_key use the generate arm (and copies existing-Secret keys into it), and the Helm release stores its state in namespace-scoped release Secrets -- both applied through the release the runner owns.
       - api_groups:
           - ""
@@ -64,7 +64,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers helm_release.qdrant (Pulumi helmv3.NewRelease) -- the official Qdrant chart renders the client and headless Services, its config ConfigMap, a ServiceAccount, and per-pod PVCs through the StatefulSet's volumeClaimTemplates (data volume, plus the snapshots volume when spec.snapshots is declared). The release installs with wait, so the runner also reads pods to confirm readiness. The chart's full object surface is the chart's to evolve; these are the families the pinned chart (1.18.2) manages.
       - api_groups:
           - apps
@@ -79,7 +79,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the chart's workload -- one StatefulSet whose replica count is spec.replicas (pod 0 bootstraps Raft; further replicas join over the p2p port).
       - api_groups:
           - monitoring.coreos.com
@@ -92,7 +92,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the chart's ServiceMonitor -- rendered only when spec.service_monitor_enabled is true (requires the Prometheus Operator CRDs on the cluster).
       - api_groups:
           - ""
@@ -102,5 +102,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

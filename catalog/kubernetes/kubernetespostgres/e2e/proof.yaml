@@ -1,0 +1,80 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetespostgres
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:create,delete,get,patch,update
+              reach: target
+            - key: postgresql.cnpg.io/clusters,scheduledbackups:create,delete,get,patch,update
+              reach: target
+            - key: barmancloud.cnpg.io/objectstores:create,delete,get,patch,update
+              reach: target
+            - key: barmancloud.cnpg.io/objectstores:list,watch
+              reach: target
+            - key: postgresql.cnpg.io/clusters,scheduledbackups:list,watch
+              reach: target
+            - key: /secrets:list,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+            - key: postgresql.cnpg.io/backups:create,delete,get,list,patch,update,watch
+              reach: target
+          granted_permissions:
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - barmancloud.cnpg.io/objectstores:create
+            - barmancloud.cnpg.io/objectstores:delete
+            - barmancloud.cnpg.io/objectstores:get
+            - barmancloud.cnpg.io/objectstores:list
+            - barmancloud.cnpg.io/objectstores:patch
+            - barmancloud.cnpg.io/objectstores:update
+            - barmancloud.cnpg.io/objectstores:watch
+            - postgresql.cnpg.io/backups:create
+            - postgresql.cnpg.io/backups:delete
+            - postgresql.cnpg.io/backups:get
+            - postgresql.cnpg.io/backups:list
+            - postgresql.cnpg.io/backups:patch
+            - postgresql.cnpg.io/backups:update
+            - postgresql.cnpg.io/backups:watch
+            - postgresql.cnpg.io/clusters:create
+            - postgresql.cnpg.io/clusters:delete
+            - postgresql.cnpg.io/clusters:get
+            - postgresql.cnpg.io/clusters:list
+            - postgresql.cnpg.io/clusters:patch
+            - postgresql.cnpg.io/clusters:update
+            - postgresql.cnpg.io/clusters:watch
+            - postgresql.cnpg.io/scheduledbackups:create
+            - postgresql.cnpg.io/scheduledbackups:delete
+            - postgresql.cnpg.io/scheduledbackups:get
+            - postgresql.cnpg.io/scheduledbackups:list
+            - postgresql.cnpg.io/scheduledbackups:patch
+            - postgresql.cnpg.io/scheduledbackups:update
+            - postgresql.cnpg.io/scheduledbackups:watch
+          import:
+            reason: plan after blind re-import proposes [delete create] on kubectl_manifest.series_start_backup[0] -- the recipes imported the wrong resource or missed one; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-979054411/terraform.tfstate.pre-roundtrip
+            recipe_digest: 0e785e54533f9560914eafe91ca1f3c24340e3e968435276bc12b0e65b525f28
+            result: failed
+          module_digest: 8edee167a1071a2c4afd3e0c6d3356699278e82565d4d106345562b22c7ee43a
+          proven_on: "2026-12-22"
+          scenarios:
+            - behavioral-failover
+            - minimal
+            - with-backup
+          source: e2e-prove run on 2026-12-22T05:52:33Z

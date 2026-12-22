@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetespersistentvolumeclaim
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /persistentvolumeclaims:create,delete,get,patch,update
+              reach: target
+            - key: /persistentvolumeclaims:list,watch
+              reach: target
+          granted_permissions:
+            - /persistentvolumeclaims:create
+            - /persistentvolumeclaims:delete
+            - /persistentvolumeclaims:get
+            - /persistentvolumeclaims:list
+            - /persistentvolumeclaims:patch
+            - /persistentvolumeclaims:update
+            - /persistentvolumeclaims:watch
+          import:
+            recipe_digest: e7a7f476fab8083f53607bdb9138c5d0298350d1f13e7d4121d2b86b553823ac
+            result: round_tripped
+          module_digest: b2f268ee4adc055fe76ee8738d49c5b08ee2fa8375c3cf828ec15fe2b95ef260
+          proven_on: "2026-12-22"
+          scenarios:
+            - composed-storage-class
+            - minimal
+            - static-binding
+          source: e2e-prove run on 2026-12-22T05:52:33Z
