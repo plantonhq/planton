@@ -1,0 +1,25 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpvertexaideployedindex
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageDeployedIndex
+              reach: target
+            - key: UndeployIndex
+              reach: target
+          granted_permissions:
+            - aiplatform.indexEndpoints.deploy
+            - aiplatform.indexEndpoints.get
+            - aiplatform.indexEndpoints.undeploy
+            - aiplatform.indexEndpoints.update
+          import:
+            recipe_digest: 24750db842bfd5569c13df94875b7b20e4d8d0b647149a957e6f263cd750b9e1
+            result: round_tripped
+          module_digest: 3d684aba930caa542af198eaf1ca027584780fc823cd413845f5953db407aa08
+          proven_on: "2026-12-22"
+          scenarios:
+            - automatic-public
+          source: e2e-prove run on 2026-12-22T02:07:25Z

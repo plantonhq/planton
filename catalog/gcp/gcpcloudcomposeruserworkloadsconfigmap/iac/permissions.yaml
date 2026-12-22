@@ -18,7 +18,7 @@ spec:
           - composer.userworkloadsconfigmaps.get
           - composer.userworkloadsconfigmaps.update
           - composer.userworkloadsconfigmaps.delete
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_composer_user_workloads_config_map -- create, read/refresh, in-place data updates, and the removal at destroy (deletion_policy PREVENT and ABANDON are client-side and never call the API). Although Composer manages the ConfigMap as a Kubernetes object inside the environment's cluster, GCP defines a DEDICATED IAM permission family for it rather than authorizing through composer.environments.update -- verified against IAM's testable-permissions inventory, which lists these all-lowercase spellings (the API surface camelCases the resource as userWorkloadsConfigMaps; the permission strings do not). Contrast with GKE node pools, where no nodePools.* permissions exist and mutations authorize on the parent cluster. No serviceusage group -- the module deliberately enables no API (the Composer API is enabled by the environment this ConfigMap is delivered into).

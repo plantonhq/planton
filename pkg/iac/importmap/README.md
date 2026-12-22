@@ -409,6 +409,8 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `gcporgpolicycustomconstraint` | 2026-12-22, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpsharedvpcserviceproject` | 2026-12-22, `detach-on-destroy` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpproject` | 2026-12-22, `folder-by-reference`, `organization-by-literal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpvertexaideployedindex` | 2026-12-22, `automatic-public` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpcloudcomposeruserworkloadsconfigmap` | 2026-12-22, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

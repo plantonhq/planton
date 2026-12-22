@@ -1,0 +1,23 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpcloudcomposeruserworkloadsconfigmap
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageUserWorkloadsConfigMap
+              reach: target
+          granted_permissions:
+            - composer.userworkloadsconfigmaps.create
+            - composer.userworkloadsconfigmaps.delete
+            - composer.userworkloadsconfigmaps.get
+            - composer.userworkloadsconfigmaps.update
+          import:
+            recipe_digest: ec7dbc5280e6dd96713b13cb82523d47d26f8541aa2dfcc76dc5ddfaf13b4d55
+            result: round_tripped
+          module_digest: e4804a87ed28bdf65d8a289340d8a484a2a6b09b9a632acd3f3a7726282185a3
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T02:07:25Z
