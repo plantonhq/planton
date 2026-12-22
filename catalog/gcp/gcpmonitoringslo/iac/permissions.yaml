@@ -26,10 +26,11 @@ spec:
           - monitoring.slos.get
           - monitoring.slos.update
           - monitoring.slos.delete
+          - monitoring.timeSeries.list
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: Covers google_monitoring_slo -- create, read/refresh, in-place updates (goal, display name, SLI tuning), and destroy. All four verified present in IAM's testable-permissions inventory. Measuring an EXISTING service (service.service_id) needs no service-side permission -- the SLO API stores the parent service name without a separate read.
+        notes: Covers google_monitoring_slo -- create, read/refresh, in-place updates (goal, display name, SLI tuning), and destroy. All four verified present in IAM's testable-permissions inventory. Measuring an EXISTING service (service.service_id) needs no service-side permission -- the SLO API stores the parent service name without a separate read. Google refused the create of an SLO whose filters name metrics even though its log shows monitoring.slos.create granted, and names no other permission; monitoring.timeSeries.list, reading the metrics those filters select, is the one added for it.
       - purpose: ManageCustomMonitoringService
         permissions:
           - monitoring.services.create

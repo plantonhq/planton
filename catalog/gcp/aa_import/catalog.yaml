@@ -1031,7 +1031,7 @@ spec:
     - terraform_type: google_monitoring_notification_channel
       pulumi_type: gcp:monitoring/notificationChannel:NotificationChannel
       id_format: "{channel_name}"
-      config_only_attributes: [deletion_policy]
+      config_only_attributes: [deletion_policy, force_delete]
     - terraform_type: google_monitoring_service
       pulumi_type: gcp:monitoring/genericService:GenericService
       id_format: "{service_id}"

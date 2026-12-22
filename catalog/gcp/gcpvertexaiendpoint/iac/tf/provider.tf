@@ -20,4 +20,9 @@ provider "google" {
   # replacement. Credentials are injected by the runtime; the connection
   # never names a project.
   project = local.project_id
+  # An import knows the endpoint's location but not its region, and the
+  # provider builds the address it calls from the region
+  # (https://{region}-aiplatform.googleapis.com), so the region is the spec's
+  # location; with none set an import has nowhere to read from.
+  region = var.spec.location
 }

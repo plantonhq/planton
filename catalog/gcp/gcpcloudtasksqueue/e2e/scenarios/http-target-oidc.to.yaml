@@ -1,5 +1,7 @@
-# The second act of http-target-oidc.yaml: the same object with a slower
-# dispatch rate and more attempts, changed in place. Not a scenario of its own
+# The second act of http-target-oidc.yaml: the same object with fewer
+# concurrent dispatches and more attempts, changed in place. The dispatch rate
+# stays: Google recomputes max_burst_size from it, and the provider keeps the
+# old value in the output until the next refresh. Not a scenario of its own
 # (the second-act annotation keeps discovery from running it as a lane).
 apiVersion: gcp.planton.dev/v1alpha1
 kind: GcpCloudTasksQueue
@@ -39,8 +41,8 @@ spec:
       - key: Content-Type
         value: application/json
   rateLimits:
-    maxDispatchesPerSecond: 50
-    maxConcurrentDispatches: 50
+    maxDispatchesPerSecond: 100
+    maxConcurrentDispatches: 40
   retryConfig:
     maxAttempts: 5
     minBackoff: "5s"

@@ -53,7 +53,7 @@ This is the recommended pattern for microservices: configure auth and routing at
 - **`max_dispatches_per_second`** -- Maximum dispatch rate (tasks/second)
 - **`max_concurrent_dispatches`** -- Maximum concurrent task executions
 
-Note: `max_burst_size` is computed by GCP from `max_dispatches_per_second` and cannot be set directly.
+Note: `max_burst_size` is computed by GCP from `max_dispatches_per_second` and cannot be set directly. After a rate change, the `max_burst_size` output shows the old value until the next refresh.
 
 ### Retry Config
 

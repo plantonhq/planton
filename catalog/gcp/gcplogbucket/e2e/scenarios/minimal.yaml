@@ -16,6 +16,10 @@ metadata:
     e2e-catalog-kind: gcplogbucket
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-import-roundtrip-skip: >-
+      Google's provider imports a log bucket's project as projects/<id> while
+      the module sends the bare ID, and a change to it replaces the bucket, so
+      every import plans a replacement
   tags:
     - planton-e2e
 spec:

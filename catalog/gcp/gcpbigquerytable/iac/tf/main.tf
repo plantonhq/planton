@@ -24,8 +24,10 @@ resource "google_bigquery_table" "this" {
   max_staleness   = local.max_staleness
 
   # Up to four clustering columns in precedence order.
-  clustering               = local.clustering
-  require_partition_filter = var.spec.require_partition_filter
+  clustering = local.clustering
+  # Sent only when on: Google stores nothing for a table without the filter,
+  # so an explicit false would show as a change on an imported table.
+  require_partition_filter = var.spec.require_partition_filter ? true : null
 
   labels        = local.final_labels
   resource_tags = local.resource_tags
