@@ -1,16 +1,20 @@
 package main
 
 import (
+	"bufio"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
 
 	"sigs.k8s.io/yaml"
 
+	"github.com/plantonhq/planton/e2e/framework/discovery"
 	"github.com/plantonhq/planton/e2e/framework/runner"
 	permissionsv1 "github.com/plantonhq/planton/iac/catalogkindpermissions/v1"
 	"github.com/plantonhq/planton/pkg/catalogbundle"
@@ -43,9 +47,9 @@ func readResults(dir string) ([]runner.ProveResult, error) {
 	return results, nil
 }
 
-// verdict sorts one kind's lane results: proven when at least one scenario
-// proved and none failed; refused when a cloud refused a permission;
-// broken otherwise.
+// kindOutcome sorts one kind's lane results: proven when at least one
+// scenario proved, none failed and none was left unfinished; refused when a
+// cloud refused a permission; broken otherwise.
 type kindOutcome struct {
 	kind     string
 	proved   []runner.ProveResult
@@ -53,6 +57,8 @@ type kindOutcome struct {
 	// excluded is the first excluded scenario's reason, said when no
 	// scenario of the kind could prove it.
 	excluded string
+	// ran is every scenario that wrote a result, excluded ones included.
+	ran map[string]bool
 }
 
 func outcomes(results []runner.ProveResult) []*kindOutcome {
@@ -60,9 +66,10 @@ func outcomes(results []runner.ProveResult) []*kindOutcome {
 	for _, r := range results {
 		o := byKind[r.Kind]
 		if o == nil {
-			o = &kindOutcome{kind: r.Kind}
+			o = &kindOutcome{kind: r.Kind, ran: map[string]bool{}}
 			byKind[r.Kind] = o
 		}
+		o.ran[r.Scenario] = true
 		switch {
 		case r.Excluded != "":
 			if o.excluded == "" {
@@ -82,6 +89,130 @@ func outcomes(results []runner.ProveResult) []*kindOutcome {
 	return out
 }
 
+// owedScenario is a scenario a kind's OpenTofu lane runs in prove mode;
+// skip, when set, is why the lane leaves it out on purpose.
+type owedScenario struct {
+	name, skip string
+}
+
+// owedScenarios lists the kind's scenarios the way its lane discovers them,
+// marking the ones the lane skips by the runner's own rules: a scenario that
+// does not run on OpenTofu, or one whose required environment is unset.
+func owedScenarios(root, provider, kind string) ([]owedScenario, error) {
+	scenarios, err := discovery.DiscoverTestScenarios(root, provider, kind)
+	if err != nil {
+		return nil, err
+	}
+	var owed []owedScenario
+	for _, s := range scenarios {
+		o := owedScenario{name: s.Name}
+		if ok, err := runner.ScenarioSupportsEngine(s.ManifestPath, "terraform"); err == nil && !ok {
+			o.skip = "the scenario does not run on OpenTofu (per " + runner.ScenarioEnginesAnnotation + ")"
+		} else if missing, err := runner.ScenarioMissingRequiredEnv(s.ManifestPath); err == nil && len(missing) > 0 {
+			o.skip = "needs environment variables that are unset: " + strings.Join(missing, ", ") + " (per " + runner.ScenarioRequiredEnvAnnotation + ")"
+		}
+		owed = append(owed, o)
+	}
+	return owed, nil
+}
+
+// laneAccount is what go test's JSON stream says about each kind's scenario
+// subtests: which started, and which the lane skipped and why.
+type laneAccount struct {
+	started map[string]map[string]bool
+	skipped map[string]map[string]string
+}
+
+// readLaneAccount reads the run's lanes.jsonl; a missing file is an empty
+// account.
+func readLaneAccount(path string) laneAccount {
+	f, err := os.Open(path)
+	if err != nil {
+		return laneAccount{}
+	}
+	defer f.Close()
+	return parseLaneAccount(f)
+}
+
+var goFileLinePrefix = regexp.MustCompile(`^\S+\.go:\d+: `)
+
+func parseLaneAccount(stream io.Reader) laneAccount {
+	account := laneAccount{started: map[string]map[string]bool{}, skipped: map[string]map[string]string{}}
+	lastLine := map[string]string{}
+	scanner := bufio.NewScanner(stream)
+	scanner.Buffer(make([]byte, 1024*1024), 16*1024*1024)
+	for scanner.Scan() {
+		var event struct {
+			Action string
+			Test   string
+			Output string
+		}
+		if json.Unmarshal(scanner.Bytes(), &event) != nil {
+			continue
+		}
+		top, rest, ok := strings.Cut(event.Test, "/")
+		if !ok {
+			continue
+		}
+		kind := laneKind(top)
+		scenario, _, _ := strings.Cut(rest, "/")
+		key := kind + "/" + scenario
+		switch event.Action {
+		case "run":
+			if account.started[kind] == nil {
+				account.started[kind] = map[string]bool{}
+			}
+			account.started[kind][scenario] = true
+		case "output":
+			line := strings.TrimSpace(event.Output)
+			if line != "" && !strings.HasPrefix(line, "=== ") && !strings.HasPrefix(line, "--- ") {
+				lastLine[key] = goFileLinePrefix.ReplaceAllString(line, "")
+			}
+		case "skip":
+			if account.skipped[kind] == nil {
+				account.skipped[kind] = map[string]string{}
+			}
+			reason := lastLine[key]
+			if reason == "" {
+				reason = "the lane skipped it"
+			}
+			account.skipped[kind][scenario] = reason
+		}
+	}
+	return account
+}
+
+// laneKind is the kind folder a lane's test name spells in Go's case:
+// TestKubernetesCertManager_Terraform is kubernetescertmanager.
+func laneKind(test string) string {
+	name := strings.ToLower(strings.TrimPrefix(test, "Test"))
+	for _, suffix := range []string{"_terraform", "_tofu"} {
+		name = strings.TrimSuffix(name, suffix)
+	}
+	return name
+}
+
+// reconcile holds what the kind's lane owed against what it wrote. A scenario
+// with no result is unfinished unless the runner's own rules, or the lane
+// itself, skipped it; a skipped one is listed with its reason.
+func reconcile(o *kindOutcome, owed []owedScenario, lanes laneAccount) (unfinished []string, skips []skippedEntry) {
+	for _, s := range owed {
+		if o.ran[s.name] {
+			continue
+		}
+		reason := s.skip
+		if reason == "" {
+			reason = lanes.skipped[o.kind][s.name]
+		}
+		if reason != "" {
+			skips = append(skips, skippedEntry{Kind: o.kind, Scenario: s.name, Reason: reason})
+			continue
+		}
+		unfinished = append(unfinished, s.name)
+	}
+	return unfinished, skips
+}
+
 type queueEntry struct {
 	Kind       string `json:"kind"`
 	Scenario   string `json:"scenario"`
@@ -93,10 +224,12 @@ type queueEntry struct {
 
 // skippedEntry is a kind the run did not prove, and why: every kind of the
 // provider lands in exactly one of the proven list, refused.yaml, broken.yaml
-// or skipped.yaml.
+// or skipped.yaml. An entry naming a scenario is one scenario a lane skipped
+// on purpose; its kind is judged by the scenarios that ran.
 type skippedEntry struct {
-	Kind   string `json:"kind"`
-	Reason string `json:"reason"`
+	Kind     string `json:"kind"`
+	Scenario string `json:"scenario,omitempty"`
+	Reason   string `json:"reason"`
 }
 
 // runAccount is what a finished run hands the recorder.
@@ -122,7 +255,37 @@ func record(a runAccount) (string, error) {
 	for _, s := range skipped {
 		seen[s.Kind] = true
 	}
-	for _, o := range outcomes(a.results) {
+	lanes := readLaneAccount(filepath.Join(a.runDir, "lanes.jsonl"))
+	all := outcomes(a.results)
+	// A kind whose lane started a scenario but wrote no result at all is
+	// still held to what it owed.
+	for _, kind := range a.kinds {
+		if seen[kind] || len(lanes.started[kind]) == 0 || hasOutcome(all, kind) {
+			continue
+		}
+		all = append(all, &kindOutcome{kind: kind, ran: map[string]bool{}})
+	}
+	for _, o := range all {
+		owed, err := owedScenarios(a.root, a.provider, o.kind)
+		if err != nil {
+			seen[o.kind] = true
+			broken = append(broken, queueEntry{Kind: o.kind, Error: "its scenarios could not be listed, so the run cannot tell they all finished: " + err.Error()})
+			refused, broken = queueFailures(o, refused, broken)
+			continue
+		}
+		unfinished, skips := reconcile(o, owed, lanes)
+		skipped = append(skipped, skips...)
+		if len(unfinished) > 0 {
+			seen[o.kind] = true
+			for _, name := range unfinished {
+				broken = append(broken, queueEntry{Kind: o.kind, Scenario: name, Error: "scenario " + name + " did not finish (timeout or interrupted run)"})
+			}
+			refused, broken = queueFailures(o, refused, broken)
+			continue
+		}
+		if len(o.ran) == 0 {
+			continue
+		}
 		seen[o.kind] = true
 		if len(o.failures) == 0 && len(o.proved) == 0 {
 			skipped = append(skipped, skippedEntry{Kind: o.kind, Reason: "every scenario is excluded from proving: " + o.excluded})
@@ -139,22 +302,19 @@ func record(a runAccount) (string, error) {
 			}
 			continue
 		}
-		for _, f := range o.failures {
-			entry := queueEntry{Kind: f.Kind, Scenario: f.Scenario, Phase: f.FailedPhase, Permission: f.RefusedPermission, Refusal: f.RefusalKind, Error: f.Error}
-			if f.RefusalKind != "" {
-				entry.Error = ""
-				refused = append(refused, entry)
-			} else {
-				broken = append(broken, entry)
-			}
-		}
+		refused, broken = queueFailures(o, refused, broken)
 	}
 	for _, kind := range a.kinds {
 		if !seen[kind] {
 			skipped = append(skipped, skippedEntry{Kind: kind, Reason: "no OpenTofu lane wrote a result; lanes.jsonl says why (a missing module, a skipped scenario, or a test that never started)"})
 		}
 	}
-	sort.Slice(skipped, func(i, j int) bool { return skipped[i].Kind < skipped[j].Kind })
+	sort.SliceStable(skipped, func(i, j int) bool {
+		if skipped[i].Kind != skipped[j].Kind {
+			return skipped[i].Kind < skipped[j].Kind
+		}
+		return skipped[i].Scenario < skipped[j].Scenario
+	})
 	files := map[string]interface{}{"refused.yaml": refused, "broken.yaml": broken, "skipped.yaml": skipped}
 	for name, entries := range files {
 		body, err := yaml.Marshal(entries)
@@ -178,6 +338,30 @@ func record(a runAccount) (string, error) {
 	}
 	b.WriteString("proof records and permission flags are written, not committed: review the diff, then commit it.\n")
 	return b.String(), nil
+}
+
+// queueFailures adds the kind's failed scenarios to the refused or broken
+// queue.
+func queueFailures(o *kindOutcome, refused, broken []queueEntry) ([]queueEntry, []queueEntry) {
+	for _, f := range o.failures {
+		entry := queueEntry{Kind: f.Kind, Scenario: f.Scenario, Phase: f.FailedPhase, Permission: f.RefusedPermission, Refusal: f.RefusalKind, Error: f.Error}
+		if f.RefusalKind != "" {
+			entry.Error = ""
+			refused = append(refused, entry)
+		} else {
+			broken = append(broken, entry)
+		}
+	}
+	return refused, broken
+}
+
+func hasOutcome(list []*kindOutcome, kind string) bool {
+	for _, o := range list {
+		if o.kind == kind {
+			return true
+		}
+	}
+	return false
 }
 
 // pendingProof reports whether the kind's profile still awaits its first live

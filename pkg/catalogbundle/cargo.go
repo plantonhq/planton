@@ -1,8 +1,6 @@
 package catalogbundle
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"fmt"
 	"math/big"
 	"os"
@@ -398,30 +396,6 @@ func collectVerdictCargo(catalogDir, kindPath, key string, c *kindCargo, entries
 	}
 	c.importRecipeDigest = digest
 	return problems, nil
-}
-
-// ImportRecipeDigest names a kind's import recipe as it stands: its
-// import-map.yaml and its provider's import catalog, which holds the id
-// formats the map fills. Empty when the kind has no recipe. A proof records
-// the digest it round-tripped, so a later recipe change makes it stale.
-func ImportRecipeDigest(catalogDir, provider, kindDir string) (string, error) {
-	recipe, err := os.ReadFile(filepath.Join(catalogDir, provider, kindDir, "iac", "import-map.yaml"))
-	if os.IsNotExist(err) {
-		return "", nil
-	}
-	if err != nil {
-		return "", err
-	}
-	providerCatalog, _ := os.ReadFile(filepath.Join(catalogDir, provider, "aa_import", "catalog.yaml"))
-	return recipeDigest(recipe, providerCatalog), nil
-}
-
-func recipeDigest(importMap, providerCatalog []byte) string {
-	h := sha256.New()
-	h.Write(importMap)
-	h.Write([]byte{0})
-	h.Write(providerCatalog)
-	return hex.EncodeToString(h.Sum(nil))
 }
 
 // applyVerdicts projects a covered kind's verdicts onto its entry. It runs

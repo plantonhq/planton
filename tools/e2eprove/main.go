@@ -4,7 +4,11 @@
 // passed. For a kind whose every proving scenario passed it writes
 // e2e/proof.yaml and marks the groups the run held proven; it lists the kinds
 // a cloud refused (with the permission it named) and the kinds that broke for
-// any other reason. It never commits: review the diff, then commit it.
+// any other reason. A kind with a scenario that never finished is broken,
+// never proven. Before the lanes start it waits for one of the machine's
+// heavy-work slots (~/.cache/planton-heavy) and for enough free disk, and it
+// gives the slot back however it ends. It never commits: review the diff,
+// then commit it.
 //
 //	make e2e-prove provider=aws [kinds=awss3bucket,awsvpc]
 package main
@@ -13,8 +17,11 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
+	"syscall"
 	"time"
 
 	"github.com/plantonhq/planton/e2e/framework/runner"
@@ -28,6 +35,7 @@ func main() {
 	repo := flag.String("repo", ".", "the open-source checkout")
 	timeout := flag.String("timeout", "600m", "go test's timeout for the whole run; size a batch (--kinds) to fit under it")
 	tofuDir := flag.String("tofu", "", "a directory holding the tofu binary the lanes run, put first on their PATH (the release customers' runners pin)")
+	restamp := flag.Bool("restamp-import-digests", false, "rewrite every committed proof's import recipe digest from the files in the commit that wrote it, then exit")
 	flag.Parse()
 	// The tool is prove mode: the profile rule it applies to pick kinds is
 	// the one the lanes apply under it.
@@ -38,6 +46,12 @@ func main() {
 	root, err := filepath.Abs(*repo)
 	if err != nil {
 		fail(err)
+	}
+	if *restamp {
+		if err := restampImportDigests(root, *provider); err != nil {
+			fail(err)
+		}
+		return
 	}
 	state, err := readCheckout(root, *provider)
 	if err != nil {
@@ -68,6 +82,17 @@ func main() {
 	fmt.Printf("proving %d %s kinds (%d not run, listed at the end); lane results in %s\n", len(run), *provider, len(skipped), resultsDir)
 	var testErr error
 	if len(run) > 0 {
+		share, err := newMachineShare(root, fmt.Sprintf("e2eprove --provider %s --kinds %d kinds", *provider, len(run)))
+		if err != nil {
+			fail(err)
+		}
+		releaseOnSignal()
+		slot, err := share.take()
+		if err != nil {
+			fail(err)
+		}
+		held.Store(slot)
+		defer releaseSlot()
 		lanes := laneRun{root: root, provider: *provider, resultsDir: resultsDir, runDir: runDir, timeout: *timeout, tofuDir: *tofuDir}
 		if *kinds != "" {
 			lanes.kinds = run
@@ -131,7 +156,39 @@ func splitList(value string) []string {
 	return out
 }
 
+// held is the heavy-work slot this run holds; lanesProcess is the go test it
+// started. Both are read by the signal handler.
+var (
+	held         atomic.Pointer[heldSlot]
+	lanesProcess atomic.Pointer[os.Process]
+)
+
+func releaseSlot() {
+	held.Load().release()
+}
+
+// releaseOnSignal gives the slot back on Ctrl-C or SIGTERM, passing the
+// signal on to the lanes so no heavy work outlives its slot.
+func releaseOnSignal() {
+	signals := make(chan os.Signal, 1)
+	signal.Notify(signals, os.Interrupt, syscall.SIGTERM)
+	go func() {
+		sig := <-signals
+		if p := lanesProcess.Load(); p != nil {
+			_ = p.Signal(sig)
+		}
+		releaseSlot()
+		fmt.Fprintf(os.Stderr, "e2eprove: %v; stopped and gave back the heavy-work slot\n", sig)
+		code := 130
+		if sig == syscall.SIGTERM {
+			code = 143
+		}
+		os.Exit(code)
+	}()
+}
+
 func fail(err error) {
+	releaseSlot()
 	fmt.Fprintln(os.Stderr, "e2eprove:", err)
 	os.Exit(1)
 }

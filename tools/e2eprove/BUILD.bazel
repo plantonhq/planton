@@ -5,11 +5,14 @@ go_library(
     srcs = [
         "main.go",
         "record.go",
+        "restamp.go",
         "run.go",
+        "slot.go",
     ],
     importpath = "github.com/plantonhq/planton/tools/e2eprove",
     visibility = ["//visibility:private"],
     deps = [
+        "//e2e/framework/discovery",
         "//e2e/framework/runner",
         "//iac/catalogkindpermissions/v1:catalogkindpermissions",
         "//pkg/catalogbundle",
@@ -32,7 +35,14 @@ go_binary(
 
 go_test(
     name = "e2eprove_test",
-    srcs = ["record_test.go"],
+    srcs = [
+        "record_test.go",
+        "scenarios_test.go",
+        "slot_test.go",
+    ],
     embed = [":e2eprove_lib"],
-    deps = ["//e2e/framework/runner"],
+    deps = [
+        "//e2e/framework/runner",
+        "@io_k8s_sigs_yaml//:yaml",
+    ],
 )

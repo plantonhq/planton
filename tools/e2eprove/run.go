@@ -181,6 +181,8 @@ func runLanes(r laneRun) error {
 	if err := cmd.Start(); err != nil {
 		return err
 	}
+	lanesProcess.Store(cmd.Process)
+	defer lanesProcess.Store(nil)
 	printFinishedLanes(io.TeeReader(stdout, log))
 	return cmd.Wait()
 }
