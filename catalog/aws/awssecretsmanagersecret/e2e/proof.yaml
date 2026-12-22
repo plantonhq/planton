@@ -8,24 +8,47 @@ spec:
           granted:
             - key: ManageSecret
               reach: target
+            - key: ManageResourcePolicy
+              reach: target
+            - key: ManageSecretValue
+              reach: target
+            - key: ManageRotation
+              reach: target
+            - key: UseCustomerManagedKey
+              reach: target
           granted_permissions:
+            - kms:Decrypt
+            - kms:GenerateDataKey
+            - secretsmanager:CancelRotateSecret
             - secretsmanager:CreateSecret
+            - secretsmanager:DeleteResourcePolicy
             - secretsmanager:DeleteSecret
             - secretsmanager:DescribeSecret
+            - secretsmanager:GetResourcePolicy
+            - secretsmanager:GetSecretValue
+            - secretsmanager:PutResourcePolicy
+            - secretsmanager:PutSecretValue
             - secretsmanager:RemoveRegionsFromReplication
             - secretsmanager:ReplicateSecretToRegions
+            - secretsmanager:RotateSecret
             - secretsmanager:TagResource
             - secretsmanager:UntagResource
             - secretsmanager:UpdateSecret
+            - secretsmanager:UpdateSecretVersionStage
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            attributes_supplied:
+                - secret_arn
+                - version_id
+                - secret_arn
+                - version_id
+            recipe_digest: ee62f8a9e4519d546cadfc73970ba1432948b095b27d105bbc0cebb9973ec792
+            result: round_tripped
           module_digest: 188cf0611d7a6ec8ed72116fbf9d4200d8cca2986c2d100e1fc88b219f5b7363
-          proven_on: "2026-10-21"
+          proven_on: "2026-12-22"
           scenarios:
             - full-surface
             - minimal
-          source: backfill from commit 94ee047f0c
+          source: e2e-prove run on 2026-12-22T17:47:33Z
         - engine: pulumi
           granted:
             - key: ManageSecret

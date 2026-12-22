@@ -33,7 +33,7 @@ spec:
           - secretsmanager:DeleteResourcePolicy
         resources:
           - arn:aws:secretsmanager:*:*:secret:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_secretsmanager_secret_policy -- created only when spec.policy is set, rendered through the standalone policy resource for its typed block_public_policy guard. DeleteResourcePolicy fires when the policy is removed or the secret destroyed.
@@ -44,7 +44,7 @@ spec:
           - secretsmanager:UpdateSecretVersionStage
         resources:
           - arn:aws:secretsmanager:*:*:secret:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_secretsmanager_secret_version -- created only when a value arm (string_value or binary_value) is set. GetSecretValue is the provider's read side during refresh; UpdateSecretVersionStage manages staging labels, including detaching them at version teardown.
@@ -54,7 +54,7 @@ spec:
           - secretsmanager:CancelRotateSecret
         resources:
           - arn:aws:secretsmanager:*:*:secret:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_secretsmanager_secret_rotation -- created only when spec.rotation is set. CancelRotateSecret fires when the rotation block is removed. The rotation Lambda must grant Secrets Manager invoke permission itself (the spec documents this); the runner needs no Lambda actions.
@@ -64,7 +64,7 @@ spec:
           - kms:Decrypt
         resources:
           - arn:aws:kms:*:*:key/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Needed only when spec.kms_key_id (or a replica's kms_key_id) references a customer-managed key -- Secrets Manager authorizes the CALLING principal for these operations on that key when writing (PutSecretValue) and reading (GetSecretValue) values. The AWS-managed aws/secretsmanager key requires no caller-side KMS grant.

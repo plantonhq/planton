@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsroute53dnsrecord
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageRecordSet
+              reach: target
+            - key: ReadZoneAndRecords
+              reach: target
+            - key: WaitForChangeSync
+              reach: target
+          granted_permissions:
+            - route53:ChangeResourceRecordSets
+            - route53:GetChange
+            - route53:GetHostedZone
+            - route53:ListResourceRecordSets
+          import:
+            recipe_digest: 4e08598bcad3803abbda883bfbcfcd1a39af438c001ab94f73d4ea073d536675
+            result: round_tripped
+          module_digest: c66a2a3cf587fafd4c32e0e783f48bc872ef752dd686a6083a40d18f926623bf
+          proven_on: "2026-12-22"
+          scenarios:
+            - weighted-a-record
+          source: e2e-prove run on 2026-12-22T17:47:33Z

@@ -25,7 +25,7 @@ spec:
           - dynamodb:UntagResource
         resources:
           - arn:aws:dynamodb:*:*:table/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_dynamodb_table -- table lifecycle, GSIs (managed through UpdateTable), TTL, point-in-time recovery, table class, deletion protection, and replica updates (global tables are UpdateTable ReplicaUpdates; the wildcard region in the ARN covers replica-region table access).
@@ -35,7 +35,7 @@ spec:
           - kms:CreateGrant
         resources:
           - arn:aws:kms:*:*:key/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Required only when server_side_encryption.kms_key_arn (or a replica's kms_key_arn) selects a customer-managed key -- DynamoDB creates a grant against the key on the caller's behalf during aws_dynamodb_table create/update.
@@ -64,7 +64,7 @@ spec:
           - iam:CreateServiceLinkedRole
         resources:
           - arn:aws:iam::*:role/aws-service-role/dynamodb.application-autoscaling.amazonaws.com/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The first Application Auto Scaling target for DynamoDB in an account creates the service-linked role automatically; scoped to exactly that role path.
@@ -75,7 +75,7 @@ spec:
         resources:
           - arn:aws:dynamodb:*:*:table/*
           - arn:aws:dynamodb:*:*:table/*/index/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_dynamodb_contributor_insights at table level and per GSI.
@@ -88,7 +88,7 @@ spec:
         resources:
           - arn:aws:dynamodb:*:*:table/*
           - arn:aws:kinesis:*:*:stream/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_dynamodb_kinesis_streaming_destination -- created only when spec.kinesis_streaming_destination is set; DescribeStream validates the destination stream.
@@ -99,7 +99,7 @@ spec:
           - dynamodb:DeleteResourcePolicy
         resources:
           - arn:aws:dynamodb:*:*:table/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_dynamodb_resource_policy -- created only when spec.resource_policy is set.

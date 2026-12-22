@@ -15,7 +15,7 @@ spec:
           - route53:ChangeResourceRecordSets
         resources:
           - arn:aws:route53:::hostedzone/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The single write action behind aws_route53_record / route53.Record -- create, update, and delete are all ChangeResourceRecordSets batches against the owning zone. Route 53 ARNs carry no account or region segment. The grant can be narrowed beyond the zone ARN with the route53:ChangeResourceRecordSetsNormalizedRecordNames and ...RecordTypes condition keys -- per-record least privilege on a per-zone API.
@@ -25,7 +25,7 @@ spec:
           - route53:ListResourceRecordSets
         resources:
           - arn:aws:route53:::hostedzone/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Plan/refresh reads -- the providers resolve the zone (name normalization for the record's FQDN) with GetHostedZone and locate the managed record among the zone's sets with ListResourceRecordSets (records have no per-record read API). Both scope to the hosted-zone ARN.
@@ -34,7 +34,7 @@ spec:
           - route53:GetChange
         resources:
           - arn:aws:route53:::change/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: After every ChangeResourceRecordSets, the providers poll the returned change batch until Route 53 reports INSYNC (propagated to the authoritative fleet). GetChange authorizes on the CHANGE ARN -- a different resource type from the zone, and the change ID is minted per request, so the wildcard is the practical scope.

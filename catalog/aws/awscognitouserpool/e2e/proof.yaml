@@ -1,0 +1,53 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awscognitouserpool
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageUserPool
+              reach: target
+            - key: CreatePoolAndReadDomains
+              reach: target
+            - key: ManageHostedUiDomain
+              reach: target
+            - key: ManageUserGroups
+              reach: target
+            - key: ManageThreatProtectionAndLogs
+              reach: target
+            - key: PassSmsAndGroupRoles
+              reach: target
+          granted_permissions:
+            - cognito-idp:CreateGroup
+            - cognito-idp:CreateUserPool
+            - cognito-idp:CreateUserPoolDomain
+            - cognito-idp:DeleteGroup
+            - cognito-idp:DeleteUserPool
+            - cognito-idp:DeleteUserPoolDomain
+            - cognito-idp:DescribeRiskConfiguration
+            - cognito-idp:DescribeUserPool
+            - cognito-idp:DescribeUserPoolDomain
+            - cognito-idp:GetGroup
+            - cognito-idp:GetLogDeliveryConfiguration
+            - cognito-idp:GetUserPoolMfaConfig
+            - cognito-idp:ListTagsForResource
+            - cognito-idp:SetLogDeliveryConfiguration
+            - cognito-idp:SetRiskConfiguration
+            - cognito-idp:SetUserPoolMfaConfig
+            - cognito-idp:TagResource
+            - cognito-idp:UntagResource
+            - cognito-idp:UpdateGroup
+            - cognito-idp:UpdateUserPool
+            - cognito-idp:UpdateUserPoolDomain
+            - iam:PassRole
+          import:
+            attributes_supplied:
+                - user_pool_id
+            recipe_digest: 4344bd235da4bee2a7010a25dc7e55253bbf5bb83d58e70a99cdd73088e16921
+            result: round_tripped
+          module_digest: 7e60583b060869ccf77bd8dfeea8c2d92faa137ec3c57d4a9265c8cfd3f55104
+          proven_on: "2026-12-22"
+          scenarios:
+            - full-surface-pool
+          source: e2e-prove run on 2026-12-22T17:47:33Z

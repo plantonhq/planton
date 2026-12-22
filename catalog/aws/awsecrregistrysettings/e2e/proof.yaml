@@ -1,0 +1,60 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsecrregistrysettings
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageRegistrySingletons
+              reach: target
+            - key: ManagePullThroughCacheRules
+              reach: target
+            - key: ManageRepositoryCreationTemplates
+              reach: target
+            - key: StampTemplateSettingsOnRepositories
+              reach: target
+            - key: CreateEcrTemplateServiceLinkedRole
+              reach: target
+            - key: ManageAccountSettings
+              reach: target
+            - key: ManagePullTimeUpdateExclusions
+              reach: target
+            - key: PassCustomRolesToEcr
+              reach: target
+          granted_permissions:
+            - ecr:CreatePullThroughCacheRule
+            - ecr:CreateRepository
+            - ecr:CreateRepositoryCreationTemplate
+            - ecr:DeletePullThroughCacheRule
+            - ecr:DeleteRegistryPolicy
+            - ecr:DeleteRepositoryCreationTemplate
+            - ecr:DeregisterPullTimeUpdateExclusion
+            - ecr:DescribePullThroughCacheRules
+            - ecr:DescribeRegistry
+            - ecr:DescribeRepositoryCreationTemplates
+            - ecr:GetAccountSetting
+            - ecr:GetRegistryPolicy
+            - ecr:GetRegistryScanningConfiguration
+            - ecr:ListPullTimeUpdateExclusions
+            - ecr:PutAccountSetting
+            - ecr:PutLifecyclePolicy
+            - ecr:PutRegistryPolicy
+            - ecr:PutRegistryScanningConfiguration
+            - ecr:PutReplicationConfiguration
+            - ecr:RegisterPullTimeUpdateExclusion
+            - ecr:SetRepositoryPolicy
+            - ecr:UpdatePullThroughCacheRule
+            - ecr:UpdateRepositoryCreationTemplate
+            - iam:CreateServiceLinkedRole
+            - iam:PassRole
+          import:
+            attributes_supplied:
+                - registry_id
+            recipe_digest: 0732ff787380871af4bc16a8265dba41237808ccc5d93f5fc5c84b02d20b74a2
+            result: round_tripped
+          module_digest: bc1d27e492567c41210f3aa5679de3377c72a37e5681d5e0540821ba97c98db3
+          proven_on: "2026-12-22"
+          scenarios:
+            - registry-posture
+          source: e2e-prove run on 2026-12-22T17:47:33Z

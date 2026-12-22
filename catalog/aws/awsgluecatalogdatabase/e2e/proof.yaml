@@ -1,0 +1,26 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsgluecatalogdatabase
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageCatalogDatabase
+              reach: target
+          granted_permissions:
+            - glue:CreateDatabase
+            - glue:DeleteDatabase
+            - glue:GetDatabase
+            - glue:GetTags
+            - glue:TagResource
+            - glue:UntagResource
+            - glue:UpdateDatabase
+          import:
+            recipe_digest: a36e8bc7be9313d471dde348b9a49e8cd80f1ea4941f0c53652b16a3a803c3c6
+            result: round_tripped
+          module_digest: 8f027f7d22c2afb0f56b9a07ebc9a8f997164510d9fd68476717664318645d45
+          proven_on: "2026-12-22"
+          scenarios:
+            - full-surface
+          source: e2e-prove run on 2026-12-22T17:47:33Z

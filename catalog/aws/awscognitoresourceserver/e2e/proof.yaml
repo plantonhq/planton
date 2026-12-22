@@ -1,0 +1,23 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awscognitoresourceserver
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageResourceServer
+              reach: target
+          granted_permissions:
+            - cognito-idp:CreateResourceServer
+            - cognito-idp:DeleteResourceServer
+            - cognito-idp:DescribeResourceServer
+            - cognito-idp:UpdateResourceServer
+          import:
+            recipe_digest: 55c1a7c76f18d35e2387e7e6cebeb58b521200a5c1e0e142b70fea7cdf10f5d2
+            result: round_tripped
+          module_digest: b1fa9fc2b8227c83212779779f68489f8c5801edda356284cee870cdf1f97ce4
+          proven_on: "2026-12-22"
+          scenarios:
+            - api-scopes
+          source: e2e-prove run on 2026-12-22T17:47:33Z

@@ -6,7 +6,19 @@ spec:
     engines:
         - engine: tofu
           granted:
+            - key: ManageTable
+              reach: target
+            - key: UseCustomerManagedKey
+              reach: target
             - key: ManageAutoscaling
+              reach: target
+            - key: CreateAutoscalingServiceLinkedRole
+              reach: target
+            - key: ManageContributorInsights
+              reach: target
+            - key: ManageKinesisStreamingDestination
+              reach: target
+            - key: ManageResourcePolicy
               reach: target
           granted_permissions:
             - application-autoscaling:DeleteScalingPolicy
@@ -21,15 +33,40 @@ spec:
             - application-autoscaling:RegisterScalableTarget
             - application-autoscaling:TagResource
             - application-autoscaling:UntagResource
+            - dynamodb:CreateTable
+            - dynamodb:DeleteResourcePolicy
+            - dynamodb:DeleteTable
+            - dynamodb:DescribeContinuousBackups
+            - dynamodb:DescribeContributorInsights
+            - dynamodb:DescribeKinesisStreamingDestination
+            - dynamodb:DescribeTable
+            - dynamodb:DescribeTimeToLive
+            - dynamodb:DisableKinesisStreamingDestination
+            - dynamodb:EnableKinesisStreamingDestination
+            - dynamodb:GetResourcePolicy
+            - dynamodb:ListTagsOfResource
+            - dynamodb:PutResourcePolicy
+            - dynamodb:TagResource
+            - dynamodb:UntagResource
+            - dynamodb:UpdateContinuousBackups
+            - dynamodb:UpdateContributorInsights
+            - dynamodb:UpdateTable
+            - dynamodb:UpdateTimeToLive
+            - iam:CreateServiceLinkedRole
+            - kinesis:DescribeStream
+            - kms:CreateGrant
+            - kms:DescribeKey
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            attributes_supplied:
+                - table_arn
+            recipe_digest: 3b098cbc7074e6543ee1a1d20c3a28c7534129ae49ad7d4f1efbf71f152bafe2
+            result: round_tripped
           module_digest: 12e80d72f23cf444e742acdbb059d568408527cad7f8f887fe8704e3df7684ef
-          proven_on: "2026-12-07"
+          proven_on: "2026-12-22"
           scenarios:
             - on-demand-full-surface
             - provisioned-autoscaled
-          source: backfill from commit ef5759fb11
+          source: e2e-prove run on 2026-12-22T17:47:33Z
         - engine: pulumi
           granted:
             - key: ManageAutoscaling

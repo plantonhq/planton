@@ -21,7 +21,7 @@ spec:
           - ecr:DescribeRegistry
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Covers the three one-per-registry singletons: aws_ecr_registry_policy / ecr.RegistryPolicy (Put serves create and update, Delete serves destroy, Get every plan/refresh), aws_ecr_registry_scanning_configuration / ecr.RegistryScanningConfiguration (Put serves create, update, AND destroy -- destroy puts the empty BASIC default back, since AWS has no delete), and aws_ecr_replication_configuration / ecr.ReplicationConfiguration (same reset-not-delete shape; DescribeRegistry is its read on every refresh). Every registry-level ECR action is NON-SCOPABLE -- the service reference publishes only the repository resource type for ECR -- so the wildcard is the narrowest possible scope; an ARN-scoped grant would be a runtime DENY."
@@ -33,7 +33,7 @@ spec:
           - ecr:DescribePullThroughCacheRules
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Covers aws_ecr_pull_through_cache_rule / ecr.PullThroughCacheRule -- one per prefix-keyed entry; Update serves credential/custom-role changes, Describe runs on every plan/refresh, and prefix changes replace (Delete + Create). All four are NON-SCOPABLE per the service reference. The pull-TIME permissions AWS documents for cache use (ecr:BatchImportUpstreamImage, ecr:CreateRepository on the cached prefixes) belong to the principals PULLING through the cache -- subject-matter guidance for the registry policy or pullers' identity policies, never a grant the runner needs to manage the rules."
@@ -45,7 +45,7 @@ spec:
           - ecr:DescribeRepositoryCreationTemplates
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_ecr_repository_creation_template / ecr.RepositoryCreationTemplate -- one per prefix-keyed entry; in-place updates of every mutable argument, Describe on every plan/refresh, prefix changes replace. All four are NON-SCOPABLE per the service reference.
@@ -56,7 +56,7 @@ spec:
           - ecr:PutLifecyclePolicy
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Required by aws_ecr_repository_creation_template / ecr.RepositoryCreationTemplate's Create and Update, beside the template actions above: AWS's service authorization reference lists ecr:CreateRepository, ecr:SetRepositoryPolicy and ecr:PutLifecyclePolicy as dependent actions of CreateRepositoryCreationTemplate and UpdateRepositoryCreationTemplate, because a template stamps those settings onto every repository it later creates, and the principal writing the template must hold the powers it delegates. Met live on demo 2026-12-19: a grant of only this kind was refused CreateRepositoryCreationTemplate with 'not authorized to perform: ecr:CreateRepository on resource: *'. IAM evaluates them against no particular repository when the template is written, so the wildcard is the narrowest scope that works; the template's own prefix limits what ECR later creates."
@@ -65,7 +65,7 @@ spec:
           - iam:CreateServiceLinkedRole
         resources:
           - arn:aws:iam::*:role/aws-service-role/ecr.amazonaws.com/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "A repository creation template that names no custom_role_arn has ECR create the repositories it stamps as ECR's own service-linked role, AWSServiceRoleForECRTemplate, which the first such template in an account creates implicitly. Met live on demo 2026-12-19: CreateRepositoryCreationTemplate was refused 'not authorized to perform: iam:CreateServiceLinkedRole on resource: arn:aws:iam::<account>:role/aws-service-role/ecr.amazonaws.com/AWSServiceRoleForECRTemplate'. Required once per account, then dormant; scoped to exactly ECR's role path, as ECS's is in AwsEcsCluster."
@@ -75,7 +75,7 @@ spec:
           - ecr:GetAccountSetting
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_ecr_account_setting / ecr.AccountSetting -- one Put upsert per configured toggle (BASIC_SCAN_TYPE_VERSION, BLOB_MOUNTING, REGISTRY_POLICY_SCOPE), Get on every plan/refresh; the resource's delete is a provider no-op (values persist), so no delete action exists. Both actions are NON-SCOPABLE per the service reference.
@@ -86,7 +86,7 @@ spec:
           - ecr:ListPullTimeUpdateExclusions
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_ecr_pull_time_update_exclusion / ecr.PullTimeUpdateExclusion -- one immutable registration per principal ARN (a change re-registers), List on every plan/refresh. All three are NON-SCOPABLE per the service reference (a young API surface -- if AWS later publishes resource types for these actions, this is the statement to tighten).
@@ -95,7 +95,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: "Required only when a cache rule's custom_role_arn (cross-account ECR upstream pulls) or a creation template's custom_role_arn (the repository-creation role ECR assumes, mandatory when a template stamps KMS encryption or resource tags) is set: handing any AWS service a role to assume requires the configuring principal to hold iam:PassRole on that role -- IAM's platform-wide pass-role rule, enforced by the ECR APIs that accept the ARN. Tighten the resource to the specific role ARNs the manifests reference."

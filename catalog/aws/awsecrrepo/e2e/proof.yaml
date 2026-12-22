@@ -12,6 +12,8 @@ spec:
               reach: target
             - key: ManageRepositoryPolicy
               reach: target
+            - key: UseCustomerManagedKey
+              reach: target
           granted_permissions:
             - ecr:CreateRepository
             - ecr:DeleteLifecyclePolicy
@@ -27,14 +29,17 @@ spec:
             - ecr:SetRepositoryPolicy
             - ecr:TagResource
             - ecr:UntagResource
+            - kms:CreateGrant
+            - kms:DescribeKey
+            - kms:RetireGrant
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            recipe_digest: b83ddbba7272ba506a67ed6c4f121f7dd803a35d66c1014d2a5a34bbb89805d2
+            result: round_tripped
           module_digest: 471719e3a9c203f7b48ecb36223c89ba7a617f0b6444d3cdfe13cffa3416fc9c
-          proven_on: "2026-10-20"
+          proven_on: "2026-12-22"
           scenarios:
             - full-surface
-          source: backfill from commit b1b9911de9
+          source: e2e-prove run on 2026-12-22T17:47:33Z
         - engine: pulumi
           granted:
             - key: ManageRepository

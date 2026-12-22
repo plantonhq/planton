@@ -55,7 +55,7 @@ spec:
           - kms:DescribeKey
         resources:
           - arn:aws:kms:*:*:key/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Exercised only when encryption_type is KMS or KMS_DSSE. At creation ECR validates the key with DescribeKey and installs grants with CreateGrant so the service can encrypt and decrypt layers; at deletion it retires those grants -- and the RetireGrant call authorizes against the DELETING principal, so destroy fails without it. ECR's encryption documentation names exactly these three actions for the creating/deleting principal; even the AWS-managed aws/ecr key path (KMS with no kms_key_id) needs kms:RetireGrant at destroy. With the default AES256 this statement is never used.

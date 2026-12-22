@@ -1,0 +1,41 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awss3vectorbucket
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageVectorBucket
+              reach: target
+            - key: ManageBucketPolicy
+              reach: target
+            - key: ManageIndexes
+              reach: target
+            - key: EmptyBucketOnForceDestroy
+              reach: target
+          granted_permissions:
+            - s3vectors:CreateIndex
+            - s3vectors:CreateVectorBucket
+            - s3vectors:DeleteIndex
+            - s3vectors:DeleteVectorBucket
+            - s3vectors:DeleteVectorBucketPolicy
+            - s3vectors:GetIndex
+            - s3vectors:GetVectorBucket
+            - s3vectors:GetVectorBucketPolicy
+            - s3vectors:ListIndexes
+            - s3vectors:ListTagsForResource
+            - s3vectors:PutVectorBucketPolicy
+            - s3vectors:TagResource
+            - s3vectors:UntagResource
+          import:
+            attributes_supplied:
+                - index_arn
+                - vector_bucket_arn
+            recipe_digest: 449a57f2a1d4d2ade50ee1787f7999b3c9c9a7a969a8b4f59b1f7c639841ad36
+            result: round_tripped
+          module_digest: f79fe95427057fcbf7e58882f50e622016248446f88799bb4b908927fba9c75b
+          proven_on: "2026-12-22"
+          scenarios:
+            - kb-embeddings
+          source: e2e-prove run on 2026-12-22T17:47:33Z

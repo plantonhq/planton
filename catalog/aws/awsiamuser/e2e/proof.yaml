@@ -1,0 +1,62 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsiamuser
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageUser
+              reach: target
+            - key: ManageUserPolicyWiring
+              reach: target
+            - key: ManageAccessKeys
+              reach: target
+            - key: ListVirtualMfaDevices
+              reach: target
+            - key: ForceDestroyCredentialSweep
+              reach: target
+          granted_permissions:
+            - iam:AttachUserPolicy
+            - iam:CreateAccessKey
+            - iam:CreateUser
+            - iam:DeactivateMFADevice
+            - iam:DeleteAccessKey
+            - iam:DeleteLoginProfile
+            - iam:DeleteSSHPublicKey
+            - iam:DeleteServiceSpecificCredential
+            - iam:DeleteSigningCertificate
+            - iam:DeleteUser
+            - iam:DeleteUserPermissionsBoundary
+            - iam:DeleteUserPolicy
+            - iam:DeleteVirtualMFADevice
+            - iam:DetachUserPolicy
+            - iam:GetLoginProfile
+            - iam:GetUser
+            - iam:GetUserPolicy
+            - iam:ListAccessKeys
+            - iam:ListAttachedUserPolicies
+            - iam:ListGroupsForUser
+            - iam:ListMFADevices
+            - iam:ListSSHPublicKeys
+            - iam:ListServiceSpecificCredentials
+            - iam:ListSigningCertificates
+            - iam:ListUserPolicies
+            - iam:ListUserTags
+            - iam:ListVirtualMFADevices
+            - iam:PutUserPermissionsBoundary
+            - iam:PutUserPolicy
+            - iam:RemoveUserFromGroup
+            - iam:TagUser
+            - iam:UntagUser
+            - iam:UpdateAccessKey
+            - iam:UpdateUser
+          import:
+            reason: "\e[31m│\e[0m \e[0m\e[0m\n\e[31m╵\e[0m\e[0m\n}"
+            recipe_digest: bcfa2e8727887b933da33f27915200d1fdab717c5eb23c347df7eb114a90bb5b
+            result: failed
+          module_digest: d203843da1405f36a37d4c61dc502ce4d25bf0ef3b80585892a03d7295796bba
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T17:47:33Z

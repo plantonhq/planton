@@ -1,0 +1,32 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awss3directorybucket
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageDirectoryBucket
+              reach: target
+            - key: EmptyBucketOnForceDestroy
+              reach: target
+            - key: ListDirectoryBuckets
+              reach: target
+          granted_permissions:
+            - s3express:CreateBucket
+            - s3express:CreateSession
+            - s3express:DeleteBucket
+            - s3express:ListAllMyDirectoryBuckets
+            - s3express:ListTagsForResource
+            - s3express:TagResource
+            - s3express:UntagResource
+          import:
+            attributes_supplied:
+                - bucket_name
+            recipe_digest: 7e69afcea8acd615425f0d3c52f97284a99a6bcdfac2e2877b944e8b73633618
+            result: round_tripped
+          module_digest: 9ab620e061359d07cebebea7c963064c423472aa27aafa07ba156933c33292e7
+          proven_on: "2026-12-22"
+          scenarios:
+            - express-scratch
+          source: e2e-prove run on 2026-12-22T17:47:33Z
