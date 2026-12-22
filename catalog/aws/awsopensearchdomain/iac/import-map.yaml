@@ -1,0 +1,18 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsopensearchdomain
+spec:
+  values:
+    - name: domain_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: domain_name
+      where_to_find: >-
+        The domain name exactly as the service's console lists it.
+    - name: authorized_account_id
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The 12-digit AWS account id that was given access, as the
+        console's list of authorized accounts shows it.

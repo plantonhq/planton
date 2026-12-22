@@ -1,0 +1,12 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awslambdaeventsourcemapping
+spec:
+  values:
+    - name: event_source_mapping_uuid
+      derivations:
+        - from_output: uuid
+      where_to_find: >-
+        `aws lambda list-event-source-mappings --function-name
+        <function>` (UUID).

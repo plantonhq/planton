@@ -1,0 +1,12 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsec2instance
+spec:
+  values:
+    - name: instance_id
+      derivations:
+        - from_output: instance_id
+      where_to_find: >-
+        EC2 console -> Instances (i-...), or `aws ec2
+        describe-instances` (InstanceId).

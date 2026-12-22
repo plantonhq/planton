@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsbatchcomputeenvironment
+spec:
+  values:
+    - name: compute_environment_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: compute_environment_name
+      where_to_find: >-
+        Batch console -> Compute environments, or `aws batch
+        describe-compute-environments` (computeEnvironmentName).

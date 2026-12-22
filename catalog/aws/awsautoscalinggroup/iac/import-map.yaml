@@ -1,0 +1,32 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsautoscalinggroup
+spec:
+  values:
+    - name: autoscaling_group_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: autoscaling_group_name
+      where_to_find: >-
+        EC2 console -> Auto Scaling groups (the name), or `aws
+        autoscaling describe-auto-scaling-groups`
+        (AutoScalingGroupName).
+    - name: scaling_policy_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        EC2 console -> Auto Scaling groups -> <group> -> Automatic
+        scaling (the policy's name).
+    - name: scheduled_action_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The console's list of scheduled actions for the group or
+        cluster (the action's name).
+    - name: lifecycle_hook_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        EC2 console -> Auto Scaling groups -> <group> -> Instance
+        management -> Lifecycle hooks (the name).

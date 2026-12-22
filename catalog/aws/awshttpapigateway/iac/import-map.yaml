@@ -1,0 +1,32 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awshttpapigateway
+spec:
+  values:
+    - name: api_id
+      derivations:
+        - from_output: api_id
+      where_to_find: >-
+        API Gateway console -> APIs (the ID column), or `aws
+        apigatewayv2 get-apis` (ApiId).
+    - name: stage_name
+      derivations:
+        - from_output: stage_name
+        - literal: "$default"
+      where_to_find: >-
+        API Gateway console -> <API> -> Stages, or `aws apigatewayv2
+        get-stages --api-id <id>` (StageName).
+    - name: integration_id
+      where_to_find: >-
+        API Gateway console -> <API> -> Integrations (the integration
+        ID), or `aws apigatewayv2 get-integrations --api-id <id>`
+        (IntegrationId).
+    - name: route_id
+      where_to_find: >-
+        API Gateway console -> <API> -> Routes -> <route> (the ID), or
+        `aws apigatewayv2 get-routes --api-id <id>` (RouteId).
+    - name: authorizer_id
+      where_to_find: >-
+        API Gateway console -> <API> -> Authorization, or `aws
+        apigatewayv2 get-authorizers --api-id <id>` (AuthorizerId).

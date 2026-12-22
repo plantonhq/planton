@@ -1,0 +1,12 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsefsaccesspoint
+spec:
+  values:
+    - name: access_point_id
+      derivations:
+        - from_output: access_point_id
+      where_to_find: >-
+        EFS console -> Access points (fsap-...), or `aws efs
+        describe-access-points` (AccessPointId).

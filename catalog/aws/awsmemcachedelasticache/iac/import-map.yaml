@@ -1,0 +1,25 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsmemcachedelasticache
+spec:
+  values:
+    - name: cache_cluster_id
+      derivations:
+        - from_metadata_name: true
+        - from_output: cluster_id
+      where_to_find: >-
+        ElastiCache console -> Memcached caches (the name), or `aws
+        elasticache describe-cache-clusters` (CacheClusterId).
+    - name: cache_subnet_group_name
+      derivations:
+        - from_metadata_name: true
+      where_to_find: >-
+        ElastiCache console -> Subnet groups, or `aws elasticache
+        describe-cache-subnet-groups` (CacheSubnetGroupName).
+    - name: cache_parameter_group_name
+      derivations:
+        - from_metadata_name: true
+      where_to_find: >-
+        ElastiCache console -> Parameter groups, or `aws elasticache
+        describe-cache-parameter-groups` (CacheParameterGroupName).

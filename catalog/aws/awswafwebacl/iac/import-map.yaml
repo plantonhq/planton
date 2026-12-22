@@ -1,0 +1,31 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awswafwebacl
+spec:
+  values:
+    - name: web_acl_id
+      derivations:
+        - from_output: web_acl_id
+      where_to_find: >-
+        WAF console -> Web ACLs -> <web ACL> (the ID), or `aws wafv2
+        list-web-acls --scope <scope>` (Id).
+    - name: waf_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: web_acl_name
+      where_to_find: >-
+        WAF console (the name), as `aws wafv2 list-web-acls`,
+        `list-ip-sets` or `list-regex-pattern-sets` shows it.
+    - name: waf_scope
+      derivations:
+        - from_spec_field: scope
+      where_to_find: >-
+        REGIONAL, or CLOUDFRONT for one that protects CloudFront.
+    - name: web_acl_arn
+      derivations:
+        - from_output: web_acl_arn
+        - from_arn_part: arn
+      where_to_find: >-
+        WAF console -> Web ACLs -> <web ACL> (the ARN), or `aws wafv2
+        list-web-acls --scope <scope>` (ARN).

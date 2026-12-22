@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awssnssubscription
+spec:
+  values:
+    - name: subscription_arn
+      derivations:
+        - from_output: subscription_arn
+        - from_arn_part: arn
+      where_to_find: >-
+        SNS console -> Subscriptions -> <subscription> (the ARN), or
+        `aws sns list-subscriptions` (SubscriptionArn).

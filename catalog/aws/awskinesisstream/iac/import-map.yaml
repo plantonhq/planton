@@ -1,0 +1,19 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awskinesisstream
+spec:
+  values:
+    - name: stream_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: stream_name
+      where_to_find: >-
+        Kinesis console -> Data streams (the name), or `aws kinesis
+        list-streams`.
+    - name: resource_arn
+      derivations:
+        - from_output: stream_arn
+        - from_arn_part: arn
+      where_to_find: >-
+        The resource's console page (the ARN).

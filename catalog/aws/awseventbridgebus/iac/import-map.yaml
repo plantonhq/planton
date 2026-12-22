@@ -1,0 +1,19 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awseventbridgebus
+spec:
+  values:
+    - name: event_bus_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: bus_name
+      where_to_find: >-
+        EventBridge console -> Event buses (the name), or `aws events
+        list-event-buses` (Name). Leave it empty for the default bus.
+    - name: archive_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        EventBridge console -> Archives, or `aws events list-archives`
+        (ArchiveName).

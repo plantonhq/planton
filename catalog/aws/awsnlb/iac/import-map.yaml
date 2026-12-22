@@ -1,0 +1,37 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsnlb
+spec:
+  values:
+    - name: load_balancer_arn
+      derivations:
+        - from_output: load_balancer_arn
+        - from_arn_part: arn
+      where_to_find: >-
+        EC2 console -> Load Balancers -> <load balancer> (the ARN), or
+        `aws elbv2 describe-load-balancers` (LoadBalancerArn).
+    - name: hosted_zone_id
+      derivations:
+        - from_spec_field: dns.route53_zone_id.value
+      where_to_find: >-
+        Route 53 console -> Hosted zones (Hosted zone ID), or `aws
+        route53 list-hosted-zones` (the part of Id after
+        /hostedzone/).
+    - name: record_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        Route 53 console -> <hosted zone> -> Records (the record's
+        full name).
+    - name: record_type
+      derivations:
+        - literal: A
+      where_to_find: >-
+        Route 53 console -> <hosted zone> -> Records (the Type
+        column).
+    - name: set_identifier
+      where_to_find: >-
+        Route 53 console -> <hosted zone> -> Records (Record ID). Only
+        a record with a routing policy has one; leave it empty
+        otherwise.

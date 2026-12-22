@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsbatchschedulingpolicy
+spec:
+  values:
+    - name: scheduling_policy_arn
+      derivations:
+        - from_output: scheduling_policy_arn
+        - from_arn_part: arn
+      where_to_find: >-
+        Batch console -> Scheduling policies -> <policy> (the ARN), or
+        `aws batch list-scheduling-policies` (arn).

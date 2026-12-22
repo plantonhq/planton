@@ -1,0 +1,28 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awseksaccessentry
+spec:
+  values:
+    - name: eks_cluster_name
+      derivations:
+        - from_spec_field: cluster_name.value
+      where_to_find: >-
+        EKS console -> Clusters (the cluster name), or `aws eks
+        list-clusters`.
+    - name: principal_arn
+      derivations:
+        - from_spec_field: principal_arn.value
+        - from_output: principal_arn
+      where_to_find: >-
+        EKS console -> <cluster> -> Access -> IAM access entries (the
+        principal's ARN), or `aws eks list-access-entries
+        --cluster-name <cluster>`.
+    - name: access_policy_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        EKS console -> <cluster> -> Access -> <principal> -> Access
+        policies (the policy's name), or `aws eks
+        list-associated-access-policies --cluster-name <cluster>
+        --principal-arn <arn>` (the last part of policyArn).

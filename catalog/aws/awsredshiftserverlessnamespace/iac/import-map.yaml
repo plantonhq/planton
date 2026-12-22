@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsredshiftserverlessnamespace
+spec:
+  values:
+    - name: namespace_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: namespace_name
+      where_to_find: >-
+        Redshift Serverless console -> Namespaces, or `aws
+        redshift-serverless list-namespaces` (namespaceName).

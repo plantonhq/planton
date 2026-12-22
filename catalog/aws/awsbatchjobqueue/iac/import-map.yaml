@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsbatchjobqueue
+spec:
+  values:
+    - name: job_queue_arn
+      derivations:
+        - from_output: job_queue_arn
+        - from_arn_part: arn
+      where_to_find: >-
+        Batch console -> Job queues -> <queue> (the ARN), or `aws
+        batch describe-job-queues` (jobQueueArn).

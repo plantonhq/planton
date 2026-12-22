@@ -1,0 +1,40 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsneptunecluster
+spec:
+  values:
+    - name: db_cluster_identifier
+      derivations:
+        - from_metadata_name: true
+        - from_output: cluster_identifier
+      where_to_find: >-
+        The service's console, Clusters or Databases (the cluster
+        identifier).
+    - name: db_cluster_instance_identifier
+      where_to_find: >-
+        The service's console, <cluster> -> Instances (the instance
+        identifier).
+    - name: db_cluster_endpoint_identifier
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The console's <cluster> page, Endpoints (the custom endpoint's
+        name).
+    - name: db_cluster_parameter_group_name
+      derivations:
+        - from_metadata_name: true
+      where_to_find: >-
+        The service's console, Parameter groups (the cluster parameter
+        group's name).
+    - name: db_parameter_group_name
+      derivations:
+        - from_metadata_name_suffix: "-instance"
+      where_to_find: >-
+        The service's console, Parameter groups (the instance
+        parameter group's name).
+    - name: db_subnet_group_name
+      derivations:
+        - from_metadata_name: true
+      where_to_find: >-
+        The service's console, Subnet groups (the name).

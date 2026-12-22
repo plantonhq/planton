@@ -1,0 +1,30 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awseventbridgerule
+spec:
+  values:
+    - name: event_bus_name
+      derivations:
+        - from_spec_element:
+            path: "event_bus_name.value"
+            transform:
+              pattern:
+                pattern: "^(?:arn:[^/]*event-bus/)?(?P<bus>.+)$"
+                group: bus
+      where_to_find: >-
+        EventBridge console -> Event buses (the name), or `aws events
+        list-event-buses` (Name). Leave it empty for the default bus.
+    - name: rule_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: rule_name
+      where_to_find: >-
+        EventBridge console -> Rules (the name), or `aws events
+        list-rules --event-bus-name <bus>` (Name).
+    - name: target_id
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The target's id as the service's console lists it, on the
+        rule's or the target group's Targets tab.

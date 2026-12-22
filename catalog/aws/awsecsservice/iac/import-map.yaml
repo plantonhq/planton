@@ -1,0 +1,65 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsecsservice
+spec:
+  # The service is named after the Planton resource. Its scaling target and
+  # policies carry names this module fixes, except the scaling resource id,
+  # which joins the cluster's name to the service's.
+  values:
+    - name: ecs_cluster_name
+      derivations:
+        - from_spec_element:
+            path: "cluster_arn.value"
+            transform:
+              last_path_segment: true
+      where_to_find: >-
+        ECS console -> Clusters (the cluster name), or the last part
+        of an ARN from `aws ecs list-clusters`.
+    - name: ecs_service_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: service_name
+      where_to_find: >-
+        ECS console -> <cluster> -> Services (the service name), or
+        the last part of an ARN from `aws ecs list-services --cluster
+        <cluster>`.
+    - name: service_namespace
+      derivations:
+        - literal: ecs
+      where_to_find: >-
+        The Application Auto Scaling namespace, "ecs" for an ECS
+        service.
+    - name: scaling_resource_id
+      where_to_find: >-
+        "service/", the ECS cluster's name, "/" and the service's
+        name, e.g. "service/main/checkout" (`aws
+        application-autoscaling describe-scalable-targets
+        --service-namespace ecs` shows ResourceId).
+    - name: scalable_dimension
+      derivations:
+        - literal: "ecs:service:DesiredCount"
+      where_to_find: >-
+        `aws application-autoscaling describe-scalable-targets
+        --service-namespace ecs` (ScalableDimension).
+    - name: policy_name
+      tofu_resource_name: cpu
+      derivations:
+        - from_metadata_name_suffix: "-cpu-scaling"
+      where_to_find: >-
+        `aws application-autoscaling describe-scaling-policies
+        --service-namespace ecs` (PolicyName).
+    - name: policy_name
+      tofu_resource_name: memory
+      derivations:
+        - from_metadata_name_suffix: "-memory-scaling"
+      where_to_find: >-
+        `aws application-autoscaling describe-scaling-policies
+        --service-namespace ecs` (PolicyName).
+    - name: policy_name
+      tofu_resource_name: requests
+      derivations:
+        - from_metadata_name_suffix: "-requests-scaling"
+      where_to_find: >-
+        `aws application-autoscaling describe-scaling-policies
+        --service-namespace ecs` (PolicyName).

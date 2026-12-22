@@ -1,0 +1,42 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awscloudwatchloggroup
+spec:
+  values:
+    - name: log_group_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: log_group_name
+      where_to_find: >-
+        CloudWatch console -> Log groups (the name), or `aws logs
+        describe-log-groups` (logGroupName).
+    - name: log_group_arn
+      derivations:
+        - from_output: log_group_arn
+        - from_arn_part: arn
+      where_to_find: >-
+        CloudWatch console -> Log groups -> <log group> (the ARN), or
+        `aws logs describe-log-groups` (logGroupArn, without a
+        trailing ":*").
+    - name: metric_filter_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        CloudWatch console -> <log group> -> Metric filters, or `aws
+        logs describe-metric-filters --log-group-name <group>`
+        (filterName).
+    - name: subscription_filter_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        CloudWatch console -> <log group> -> Subscription filters, or
+        `aws logs describe-subscription-filters --log-group-name
+        <group>` (filterName).
+    - name: log_stream_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        CloudWatch console -> <log group> -> Log streams, or `aws logs
+        describe-log-streams --log-group-name <group>`
+        (logStreamName).

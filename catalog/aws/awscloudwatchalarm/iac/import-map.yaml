@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awscloudwatchalarm
+spec:
+  values:
+    - name: alarm_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: alarm_name
+      where_to_find: >-
+        CloudWatch console -> Alarms (the alarm name), or `aws
+        cloudwatch describe-alarms` (AlarmName).

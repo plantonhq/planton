@@ -1,0 +1,19 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awskinesisstreamconsumer
+spec:
+  values:
+    - name: consumer_arn
+      derivations:
+        - from_output: consumer_arn
+        - from_arn_part: arn
+      where_to_find: >-
+        `aws kinesis list-stream-consumers --stream-arn <stream arn>`
+        (ConsumerARN).
+    - name: resource_arn
+      derivations:
+        - from_output: consumer_arn
+        - from_arn_part: arn
+      where_to_find: >-
+        The resource's console page (the ARN).

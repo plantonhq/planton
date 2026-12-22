@@ -1,0 +1,12 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsathenaworkgroup
+spec:
+  values:
+    - name: workgroup_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: workgroup_name
+      where_to_find: >-
+        The service's console, Workgroups (the name).

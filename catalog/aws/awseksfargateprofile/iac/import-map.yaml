@@ -1,0 +1,19 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awseksfargateprofile
+spec:
+  values:
+    - name: eks_cluster_name
+      derivations:
+        - from_spec_field: cluster_name.value
+      where_to_find: >-
+        EKS console -> Clusters (the cluster name), or `aws eks
+        list-clusters`.
+    - name: fargate_profile_name
+      derivations:
+        - from_output: fargate_profile_name
+        - from_metadata_name: true
+      where_to_find: >-
+        EKS console -> <cluster> -> Compute -> Fargate profiles, or
+        `aws eks list-fargate-profiles --cluster-name <cluster>`.

@@ -2318,3 +2318,828 @@ spec:
         Comma-joined web ACL ARN and protected-resource ARN (here the
         GraphQL API's ARN) - `aws wafv2 list-web-acls --scope REGIONAL`
         for the ACL, the API's arn output for the resource.
+
+    # --- ACM -----------------------------------------------------------------
+    - terraform_type: aws_acm_certificate
+      pulumi_type: aws:acm/certificate:Certificate
+      id_format: "{certificate_arn}"
+      config_only_attributes: [private_key]
+    - terraform_type: aws_acm_certificate_validation
+      pulumi_type: aws:acm/certificateValidation:CertificateValidation
+      not_importable_upstream_reason: >-
+        no importer at v6.69.1; the resource only waits until ACM
+        reports the certificate issued, so creating it again on an
+        adopted certificate returns at once and changes nothing.
+
+    # --- API Gateway v2 ------------------------------------------------------
+    - terraform_type: aws_apigatewayv2_api
+      pulumi_type: aws:apigatewayv2/api:Api
+      id_format: "{api_id}"
+      config_only_attributes: [body, fail_on_warnings]
+    - terraform_type: aws_apigatewayv2_api_mapping
+      pulumi_type: aws:apigatewayv2/apiMapping:ApiMapping
+      id_format: "{api_mapping_id}/{domain_name}"
+      notes: >-
+        Mapping id first, then the domain name.
+    - terraform_type: aws_apigatewayv2_authorizer
+      pulumi_type: aws:apigatewayv2/authorizer:Authorizer
+      id_format: "{api_id}/{authorizer_id}"
+    - terraform_type: aws_apigatewayv2_domain_name
+      pulumi_type: aws:apigatewayv2/domainName:DomainName
+      id_format: "{domain_name}"
+    - terraform_type: aws_apigatewayv2_integration
+      pulumi_type: aws:apigatewayv2/integration:Integration
+      id_format: "{api_id}/{integration_id}"
+    - terraform_type: aws_apigatewayv2_route
+      pulumi_type: aws:apigatewayv2/route:Route
+      id_format: "{api_id}/{route_id}"
+    - terraform_type: aws_apigatewayv2_routing_rule
+      pulumi_type: aws:apigatewayv2/routingRule:RoutingRule
+      id_format: "{routing_rule_arn}"
+    - terraform_type: aws_apigatewayv2_stage
+      pulumi_type: aws:apigatewayv2/stage:Stage
+      id_format: "{api_id}/{stage_name}"
+      notes: >-
+        The default stage is named "$default".
+    - terraform_type: aws_apigatewayv2_vpc_link
+      pulumi_type: aws:apigatewayv2/vpcLink:VpcLink
+      id_format: "{vpc_link_id}"
+
+    # --- Athena --------------------------------------------------------------
+    - terraform_type: aws_athena_workgroup
+      pulumi_type: aws:athena/workgroup:Workgroup
+      id_format: "{workgroup_name}"
+      config_only_attributes: [force_destroy]
+
+    # --- Auto Scaling --------------------------------------------------------
+    - terraform_type: aws_autoscaling_group
+      pulumi_type: aws:autoscaling/group:Group
+      id_format: "{autoscaling_group_name}"
+      config_only_attributes: [force_delete, force_delete_warm_pool, ignore_failed_scaling_activities, wait_for_capacity_timeout, wait_for_elb_capacity, min_elb_capacity]
+    - terraform_type: aws_autoscaling_lifecycle_hook
+      pulumi_type: aws:autoscaling/lifecycleHook:LifecycleHook
+      id_format: "{autoscaling_group_name}/{lifecycle_hook_name}"
+    - terraform_type: aws_autoscaling_notification
+      pulumi_type: aws:autoscaling/notification:Notification
+      not_importable_upstream_reason: >-
+        no importer at v6.69.1; PutNotificationConfiguration is an
+        idempotent upsert per group and topic, so an adopter's first
+        apply takes ownership by putting the same configuration again.
+    - terraform_type: aws_autoscaling_policy
+      pulumi_type: aws:autoscaling/policy:Policy
+      id_format: "{autoscaling_group_name}/{scaling_policy_name}"
+    - terraform_type: aws_autoscaling_schedule
+      pulumi_type: aws:autoscaling/schedule:Schedule
+      id_format: "{autoscaling_group_name}/{scheduled_action_name}"
+
+    # --- Batch ---------------------------------------------------------------
+    - terraform_type: aws_batch_compute_environment
+      pulumi_type: aws:batch/computeEnvironment:ComputeEnvironment
+      id_format: "{compute_environment_name}"
+    - terraform_type: aws_batch_job_definition
+      pulumi_type: aws:batch/jobDefinition:JobDefinition
+      id_format: "{job_definition_arn}"
+      notes: >-
+        The ARN with its revision number.
+      config_only_attributes: [deregister_on_new_revision]
+    - terraform_type: aws_batch_job_queue
+      pulumi_type: aws:batch/jobQueue:JobQueue
+      id_format: "{job_queue_arn}"
+    - terraform_type: aws_batch_scheduling_policy
+      pulumi_type: aws:batch/schedulingPolicy:SchedulingPolicy
+      id_format: "{scheduling_policy_arn}"
+
+    # --- CloudFront ----------------------------------------------------------
+    - terraform_type: aws_cloudfront_continuous_deployment_policy
+      pulumi_type: aws:cloudfront/continuousDeploymentPolicy:ContinuousDeploymentPolicy
+      id_format: "{continuous_deployment_policy_id}"
+    - terraform_type: aws_cloudfront_distribution
+      pulumi_type: aws:cloudfront/distribution:Distribution
+      id_format: "{distribution_id}"
+      config_only_attributes: [retain_on_delete, wait_for_deployment]
+    - terraform_type: aws_cloudfront_monitoring_subscription
+      pulumi_type: aws:cloudfront/monitoringSubscription:MonitoringSubscription
+      id_format: "{distribution_id}"
+    - terraform_type: aws_cloudfront_origin_access_control
+      pulumi_type: aws:cloudfront/originAccessControl:OriginAccessControl
+      id_format: "{origin_access_control_id}"
+
+    # --- CloudWatch, EventBridge and CloudWatch Logs -------------------------
+    - terraform_type: aws_cloudwatch_composite_alarm
+      pulumi_type: aws:cloudwatch/compositeAlarm:CompositeAlarm
+      id_format: "{alarm_name}"
+    - terraform_type: aws_cloudwatch_metric_alarm
+      pulumi_type: aws:cloudwatch/metricAlarm:MetricAlarm
+      id_format: "{alarm_name}"
+    - terraform_type: aws_cloudwatch_event_archive
+      pulumi_type: aws:cloudwatch/eventArchive:EventArchive
+      id_format: "{archive_name}"
+    - terraform_type: aws_cloudwatch_event_bus
+      pulumi_type: aws:cloudwatch/eventBus:EventBus
+      id_format: "{event_bus_name}"
+    - terraform_type: aws_cloudwatch_event_bus_policy
+      pulumi_type: aws:cloudwatch/eventBusPolicy:EventBusPolicy
+      id_format: "{event_bus_name}"
+    - terraform_type: aws_cloudwatch_event_rule
+      pulumi_type: aws:cloudwatch/eventRule:EventRule
+      id_format: "[{event_bus_name}/]{rule_name}"
+      notes: >-
+        A rule on the default bus imports by its name alone.
+      config_only_attributes: [force_destroy]
+    - terraform_type: aws_cloudwatch_event_target
+      pulumi_type: aws:cloudwatch/eventTarget:EventTarget
+      id_format: "[{event_bus_name}/]{rule_name}/{target_id}"
+      notes: >-
+        A target on the default bus omits the bus name.
+      config_only_attributes: [force_destroy]
+    - terraform_type: aws_cloudwatch_log_group
+      pulumi_type: aws:cloudwatch/logGroup:LogGroup
+      id_format: "{log_group_name}"
+      config_only_attributes: [skip_destroy]
+    - terraform_type: aws_cloudwatch_log_data_protection_policy
+      pulumi_type: aws:cloudwatch/logDataProtectionPolicy:LogDataProtectionPolicy
+      id_format: "{log_group_name}"
+    - terraform_type: aws_cloudwatch_log_index_policy
+      pulumi_type: aws:cloudwatch/logIndexPolicy:LogIndexPolicy
+      id_format: "{log_group_name}"
+    - terraform_type: aws_cloudwatch_log_metric_filter
+      pulumi_type: aws:cloudwatch/logMetricFilter:LogMetricFilter
+      id_format: "{log_group_name}:{metric_filter_name}"
+    - terraform_type: aws_cloudwatch_log_stream
+      pulumi_type: aws:cloudwatch/logStream:LogStream
+      id_format: "{log_group_name}:{log_stream_name}"
+    - terraform_type: aws_cloudwatch_log_subscription_filter
+      pulumi_type: aws:cloudwatch/logSubscriptionFilter:LogSubscriptionFilter
+      id_format: "{log_group_name}|{subscription_filter_name}"
+      notes: >-
+        Log group and filter name separated by a pipe.
+    - terraform_type: aws_cloudwatch_log_transformer
+      pulumi_type: aws:cloudwatch/logTransformer:LogTransformer
+      id_format: "{log_group_arn}"
+
+    # --- CodeBuild and CodePipeline ------------------------------------------
+    - terraform_type: aws_codebuild_project
+      pulumi_type: aws:codebuild/project:Project
+      id_format: "{project_name}"
+    - terraform_type: aws_codebuild_resource_policy
+      pulumi_type: aws:codebuild/resourcePolicy:ResourcePolicy
+      id_format: "{resource_arn}"
+    - terraform_type: aws_codebuild_webhook
+      pulumi_type: aws:codebuild/webhook:Webhook
+      id_format: "{project_name}"
+    - terraform_type: aws_codepipeline
+      pulumi_type: aws:codepipeline/pipeline:Pipeline
+      id_format: "{pipeline_name}"
+
+    # --- Cognito -------------------------------------------------------------
+    - terraform_type: aws_cognito_identity_provider
+      pulumi_type: aws:cognito/identityProvider:IdentityProvider
+      id_format: "{user_pool_id}:{identity_provider_name}"
+    - terraform_type: aws_cognito_log_delivery_configuration
+      pulumi_type: aws:cognito/logDeliveryConfiguration:LogDeliveryConfiguration
+      id_format: "{user_pool_id}"
+    - terraform_type: aws_cognito_resource_server
+      pulumi_type: aws:cognito/resourceServer:ResourceServer
+      id_format: "{user_pool_id}|{resource_server_identifier}"
+      notes: >-
+        User pool id and resource server identifier separated by a
+        pipe.
+    - terraform_type: aws_cognito_risk_configuration
+      pulumi_type: aws:cognito/riskConfiguration:RiskConfiguration
+      id_format: "{user_pool_id}[:{client_id}]"
+      notes: >-
+        The client id is present only on a client's own risk
+        configuration.
+    - terraform_type: aws_cognito_user_group
+      pulumi_type: aws:cognito/userGroup:UserGroup
+      id_format: "{user_pool_id}/{user_group_name}"
+    - terraform_type: aws_cognito_user_pool
+      pulumi_type: aws:cognito/userPool:UserPool
+      id_format: "{user_pool_id}"
+    - terraform_type: aws_cognito_user_pool_client
+      pulumi_type: aws:cognito/userPoolClient:UserPoolClient
+      id_format: "{user_pool_id}/{client_id}"
+      config_only_attributes: [generate_secret]
+    - terraform_type: aws_cognito_user_pool_domain
+      pulumi_type: aws:cognito/userPoolDomain:UserPoolDomain
+      id_format: "{user_pool_domain}"
+
+    # --- RDS -----------------------------------------------------------------
+    - terraform_type: aws_db_instance
+      pulumi_type: aws:rds/instance:Instance
+      id_format: "{db_instance_identifier}"
+      config_only_attributes: [allow_major_version_upgrade, apply_immediately, delete_automated_backups, final_snapshot_identifier, password, skip_final_snapshot]
+    - terraform_type: aws_db_instance_role_association
+      pulumi_type: aws:rds/roleAssociation:RoleAssociation
+      id_format: "{db_instance_identifier},{role_arn}"
+    - terraform_type: aws_db_option_group
+      pulumi_type: aws:rds/optionGroup:OptionGroup
+      id_format: "{db_option_group_name}"
+      config_only_attributes: [skip_destroy]
+    - terraform_type: aws_db_parameter_group
+      pulumi_type: aws:rds/parameterGroup:ParameterGroup
+      id_format: "{db_parameter_group_name}"
+      config_only_attributes: [skip_destroy]
+    - terraform_type: aws_db_subnet_group
+      pulumi_type: aws:rds/subnetGroup:SubnetGroup
+      id_format: "{db_subnet_group_name}"
+    - terraform_type: aws_rds_cluster
+      pulumi_type: aws:rds/cluster:Cluster
+      id_format: "{db_cluster_identifier}"
+      config_only_attributes: [allow_major_version_upgrade, apply_immediately, delete_automated_backups, final_snapshot_identifier, master_password, skip_final_snapshot]
+    - terraform_type: aws_rds_cluster_activity_stream
+      pulumi_type: aws:rds/clusterActivityStream:ClusterActivityStream
+      id_format: "{db_cluster_arn}"
+    - terraform_type: aws_rds_cluster_endpoint
+      pulumi_type: aws:rds/clusterEndpoint:ClusterEndpoint
+      id_format: "{db_cluster_endpoint_identifier}"
+    - terraform_type: aws_rds_cluster_instance
+      pulumi_type: aws:rds/clusterInstance:ClusterInstance
+      id_format: "{db_cluster_instance_identifier}"
+      config_only_attributes: [apply_immediately, force_destroy]
+    - terraform_type: aws_rds_cluster_parameter_group
+      pulumi_type: aws:rds/clusterParameterGroup:ClusterParameterGroup
+      id_format: "{db_cluster_parameter_group_name}"
+    - terraform_type: aws_rds_cluster_role_association
+      pulumi_type: aws:rds/clusterRoleAssociation:ClusterRoleAssociation
+      id_format: "{db_cluster_identifier},{role_arn}"
+
+    # --- DocumentDB ----------------------------------------------------------
+    - terraform_type: aws_docdb_cluster
+      pulumi_type: aws:docdb/cluster:Cluster
+      id_format: "{db_cluster_identifier}"
+      config_only_attributes: [allow_major_version_upgrade, apply_immediately, final_snapshot_identifier, master_password, skip_final_snapshot]
+    - terraform_type: aws_docdb_cluster_instance
+      pulumi_type: aws:docdb/clusterInstance:ClusterInstance
+      id_format: "{db_cluster_instance_identifier}"
+      config_only_attributes: [apply_immediately]
+    - terraform_type: aws_docdb_cluster_parameter_group
+      pulumi_type: aws:docdb/clusterParameterGroup:ClusterParameterGroup
+      id_format: "{db_cluster_parameter_group_name}"
+    - terraform_type: aws_docdb_subnet_group
+      pulumi_type: aws:docdb/subnetGroup:SubnetGroup
+      id_format: "{db_subnet_group_name}"
+
+    # --- Neptune -------------------------------------------------------------
+    - terraform_type: aws_neptune_cluster
+      pulumi_type: aws:neptune/cluster:Cluster
+      id_format: "{db_cluster_identifier}"
+      config_only_attributes: [allow_major_version_upgrade, apply_immediately, final_snapshot_identifier, skip_final_snapshot]
+    - terraform_type: aws_neptune_cluster_endpoint
+      pulumi_type: aws:neptune/clusterEndpoint:ClusterEndpoint
+      id_format: "{db_cluster_identifier}:{db_cluster_endpoint_identifier}"
+    - terraform_type: aws_neptune_cluster_instance
+      pulumi_type: aws:neptune/clusterInstance:ClusterInstance
+      id_format: "{db_cluster_instance_identifier}"
+      config_only_attributes: [apply_immediately, skip_final_snapshot]
+    - terraform_type: aws_neptune_cluster_parameter_group
+      pulumi_type: aws:neptune/clusterParameterGroup:ClusterParameterGroup
+      id_format: "{db_cluster_parameter_group_name}"
+    - terraform_type: aws_neptune_parameter_group
+      pulumi_type: aws:neptune/parameterGroup:ParameterGroup
+      id_format: "{db_parameter_group_name}"
+    - terraform_type: aws_neptune_subnet_group
+      pulumi_type: aws:neptune/subnetGroup:SubnetGroup
+      id_format: "{db_subnet_group_name}"
+
+    # --- Client VPN and transit gateway --------------------------------------
+    - terraform_type: aws_ec2_client_vpn_authorization_rule
+      pulumi_type: aws:ec2clientvpn/authorizationRule:AuthorizationRule
+      id_format: "{client_vpn_endpoint_id},{target_network_cidr}[,{access_group_id}]"
+      notes: >-
+        The access group is present only on a rule that names one.
+    - terraform_type: aws_ec2_client_vpn_endpoint
+      pulumi_type: aws:ec2clientvpn/endpoint:Endpoint
+      id_format: "{client_vpn_endpoint_id}"
+    - terraform_type: aws_ec2_client_vpn_network_association
+      pulumi_type: aws:ec2clientvpn/networkAssociation:NetworkAssociation
+      id_format: "{client_vpn_endpoint_id},{client_vpn_association_id}"
+    - terraform_type: aws_ec2_client_vpn_route
+      pulumi_type: aws:ec2clientvpn/route:Route
+      id_format: "{client_vpn_endpoint_id},{target_subnet_id},{destination_cidr_block}"
+    - terraform_type: aws_ec2_transit_gateway
+      pulumi_type: aws:ec2transitgateway/transitGateway:TransitGateway
+      id_format: "{transit_gateway_id}"
+    - terraform_type: aws_ec2_transit_gateway_default_route_table_association
+      pulumi_type: aws:ec2transitgateway/defaultRouteTableAssociation:DefaultRouteTableAssociation
+      not_importable_upstream_reason: >-
+        no importer at v6.69.1; it sets the gateway's default
+        association route table, so applying it again on an adopted
+        gateway writes the value it already holds.
+    - terraform_type: aws_ec2_transit_gateway_default_route_table_propagation
+      pulumi_type: aws:ec2transitgateway/defaultRouteTablePropagation:DefaultRouteTablePropagation
+      not_importable_upstream_reason: >-
+        no importer at v6.69.1; it sets the gateway's default
+        propagation route table, so applying it again on an adopted
+        gateway writes the value it already holds.
+    - terraform_type: aws_ec2_transit_gateway_prefix_list_reference
+      pulumi_type: aws:ec2transitgateway/prefixListReference:PrefixListReference
+      id_format: "{transit_gateway_route_table_id}_{prefix_list_id}"
+    - terraform_type: aws_ec2_transit_gateway_route
+      pulumi_type: aws:ec2transitgateway/route:Route
+      id_format: "{transit_gateway_route_table_id}_{destination_cidr_block}"
+    - terraform_type: aws_ec2_transit_gateway_route_table
+      pulumi_type: aws:ec2transitgateway/routeTable:RouteTable
+      id_format: "{transit_gateway_route_table_id}"
+    - terraform_type: aws_ec2_transit_gateway_route_table_association
+      pulumi_type: aws:ec2transitgateway/routeTableAssociation:RouteTableAssociation
+      id_format: "{transit_gateway_route_table_id}_{transit_gateway_attachment_id}"
+      config_only_attributes: [replace_existing_association]
+    - terraform_type: aws_ec2_transit_gateway_route_table_propagation
+      pulumi_type: aws:ec2transitgateway/routeTablePropagation:RouteTablePropagation
+      id_format: "{transit_gateway_route_table_id}_{transit_gateway_attachment_id}"
+    - terraform_type: aws_ec2_transit_gateway_vpc_attachment
+      pulumi_type: aws:ec2transitgateway/vpcAttachment:VpcAttachment
+      id_format: "{transit_gateway_attachment_id}"
+
+    # --- EC2 and VPC ---------------------------------------------------------
+    - terraform_type: aws_instance
+      pulumi_type: aws:ec2/instance:Instance
+      id_format: "{instance_id}"
+      config_only_attributes: [force_destroy, user_data_replace_on_change]
+    - terraform_type: aws_launch_template
+      pulumi_type: aws:ec2/launchTemplate:LaunchTemplate
+      id_format: "{launch_template_id}"
+      config_only_attributes: [update_default_version]
+    - terraform_type: aws_egress_only_internet_gateway
+      pulumi_type: aws:ec2/egressOnlyInternetGateway:EgressOnlyInternetGateway
+      id_format: "{egress_only_internet_gateway_id}"
+    - terraform_type: aws_eip
+      pulumi_type: aws:ec2/eip:Eip
+      id_format: "{allocation_id}"
+    - terraform_type: aws_eip_domain_name
+      pulumi_type: aws:ec2/eipDomainName:EipDomainName
+      id_format: "{allocation_id}"
+    - terraform_type: aws_vpc_endpoint
+      pulumi_type: aws:ec2/vpcEndpoint:VpcEndpoint
+      id_format: "{vpc_endpoint_id}"
+      config_only_attributes: [auto_accept]
+
+    # --- ECS -----------------------------------------------------------------
+    - terraform_type: aws_ecs_capacity_provider
+      pulumi_type: aws:ecs/capacityProvider:CapacityProvider
+      id_format: "{capacity_provider_arn}"
+    - terraform_type: aws_ecs_cluster
+      pulumi_type: aws:ecs/cluster:Cluster
+      id_format: "{ecs_cluster_name}"
+    - terraform_type: aws_ecs_cluster_capacity_providers
+      pulumi_type: aws:ecs/clusterCapacityProviders:ClusterCapacityProviders
+      id_format: "{ecs_cluster_name}"
+    - terraform_type: aws_ecs_service
+      pulumi_type: aws:ecs/service:Service
+      id_format: "{ecs_cluster_name}/{ecs_service_name}"
+      config_only_attributes: [force_delete, force_new_deployment, sigint_rollback, wait_for_steady_state]
+    - terraform_type: aws_ecs_task_definition
+      pulumi_type: aws:ecs/taskDefinition:TaskDefinition
+      id_format: "{task_definition_arn}"
+      notes: >-
+        The ARN with its revision number.
+      config_only_attributes: [skip_destroy, track_latest]
+
+    # --- EFS -----------------------------------------------------------------
+    - terraform_type: aws_efs_access_point
+      pulumi_type: aws:efs/accessPoint:AccessPoint
+      id_format: "{access_point_id}"
+    - terraform_type: aws_efs_backup_policy
+      pulumi_type: aws:efs/backupPolicy:BackupPolicy
+      id_format: "{file_system_id}"
+    - terraform_type: aws_efs_file_system
+      pulumi_type: aws:efs/fileSystem:FileSystem
+      id_format: "{file_system_id}"
+    - terraform_type: aws_efs_file_system_policy
+      pulumi_type: aws:efs/fileSystemPolicy:FileSystemPolicy
+      id_format: "{file_system_id}"
+      config_only_attributes: [bypass_policy_lockout_safety_check]
+    - terraform_type: aws_efs_mount_target
+      pulumi_type: aws:efs/mountTarget:MountTarget
+      id_format: "{mount_target_id}"
+    - terraform_type: aws_efs_replication_configuration
+      pulumi_type: aws:efs/replicationConfiguration:ReplicationConfiguration
+      id_format: "{file_system_id}"
+      notes: >-
+        The source file system's id.
+
+    # --- EKS -----------------------------------------------------------------
+    - terraform_type: aws_eks_access_entry
+      pulumi_type: aws:eks/accessEntry:AccessEntry
+      id_format: "{eks_cluster_name}:{principal_arn}"
+    - terraform_type: aws_eks_access_policy_association
+      pulumi_type: aws:eks/accessPolicyAssociation:AccessPolicyAssociation
+      id_format: "{eks_cluster_name}#{principal_arn}#arn:aws:eks::aws:cluster-access-policy/{access_policy_name}"
+      notes: >-
+        EKS access policies are AWS's own, so the policy ARN differs
+        only in its name.
+    - terraform_type: aws_eks_addon
+      pulumi_type: aws:eks/addon:Addon
+      id_format: "{eks_cluster_name}:{addon_name}"
+      config_only_attributes: [preserve, resolve_conflicts_on_create, resolve_conflicts_on_update]
+    - terraform_type: aws_eks_cluster
+      pulumi_type: aws:eks/cluster:Cluster
+      id_format: "{eks_cluster_name}"
+      config_only_attributes: [bootstrap_self_managed_addons]
+    - terraform_type: aws_eks_fargate_profile
+      pulumi_type: aws:eks/fargateProfile:FargateProfile
+      id_format: "{eks_cluster_name}:{fargate_profile_name}"
+    - terraform_type: aws_eks_node_group
+      pulumi_type: aws:eks/nodeGroup:NodeGroup
+      id_format: "{eks_cluster_name}:{node_group_name}"
+      config_only_attributes: [force_update_version]
+
+    # --- ElastiCache ---------------------------------------------------------
+    - terraform_type: aws_elasticache_cluster
+      pulumi_type: aws:elasticache/cluster:Cluster
+      id_format: "{cache_cluster_id}"
+      config_only_attributes: [apply_immediately, final_snapshot_identifier]
+    - terraform_type: aws_elasticache_parameter_group
+      pulumi_type: aws:elasticache/parameterGroup:ParameterGroup
+      id_format: "{cache_parameter_group_name}"
+    - terraform_type: aws_elasticache_replication_group
+      pulumi_type: aws:elasticache/replicationGroup:ReplicationGroup
+      id_format: "{replication_group_id}"
+      config_only_attributes: [apply_immediately, auth_token, auth_token_update_strategy, final_snapshot_identifier]
+    - terraform_type: aws_elasticache_serverless_cache
+      pulumi_type: aws:elasticache/serverlessCache:ServerlessCache
+      id_format: "{serverless_cache_name}"
+    - terraform_type: aws_elasticache_subnet_group
+      pulumi_type: aws:elasticache/subnetGroup:SubnetGroup
+      id_format: "{cache_subnet_group_name}"
+    - terraform_type: aws_elasticache_user
+      pulumi_type: aws:elasticache/user:User
+      id_format: "{cache_user_id}"
+      config_only_attributes: [authentication_mode.passwords, no_password_required, passwords]
+    - terraform_type: aws_elasticache_user_group
+      pulumi_type: aws:elasticache/userGroup:UserGroup
+      id_format: "{cache_user_group_id}"
+
+    # --- MemoryDB ------------------------------------------------------------
+    - terraform_type: aws_memorydb_acl
+      pulumi_type: aws:memorydb/acl:Acl
+      id_format: "{acl_name}"
+    - terraform_type: aws_memorydb_cluster
+      pulumi_type: aws:memorydb/cluster:Cluster
+      id_format: "{memorydb_cluster_name}"
+      config_only_attributes: [final_snapshot_name]
+    - terraform_type: aws_memorydb_parameter_group
+      pulumi_type: aws:memorydb/parameterGroup:ParameterGroup
+      id_format: "{memorydb_parameter_group_name}"
+    - terraform_type: aws_memorydb_subnet_group
+      pulumi_type: aws:memorydb/subnetGroup:SubnetGroup
+      id_format: "{memorydb_subnet_group_name}"
+    - terraform_type: aws_memorydb_user
+      pulumi_type: aws:memorydb/user:User
+      id_format: "{memorydb_user_name}"
+      config_only_attributes: [authentication_mode.passwords]
+
+    # --- FSx -----------------------------------------------------------------
+    - terraform_type: aws_fsx_data_repository_association
+      pulumi_type: aws:fsx/dataRepositoryAssociation:DataRepositoryAssociation
+      id_format: "{association_id}"
+      config_only_attributes: [delete_data_in_filesystem]
+    - terraform_type: aws_fsx_lustre_file_system
+      pulumi_type: aws:fsx/lustreFileSystem:LustreFileSystem
+      id_format: "{file_system_id}"
+      config_only_attributes: [final_backup_tags, security_group_ids, skip_final_backup]
+    - terraform_type: aws_fsx_ontap_file_system
+      pulumi_type: aws:fsx/ontapFileSystem:OntapFileSystem
+      id_format: "{file_system_id}"
+      config_only_attributes: [fsx_admin_password, security_group_ids]
+    - terraform_type: aws_fsx_ontap_storage_virtual_machine
+      pulumi_type: aws:fsx/ontapStorageVirtualMachine:OntapStorageVirtualMachine
+      id_format: "{storage_virtual_machine_id}"
+      config_only_attributes: [svm_admin_password]
+    - terraform_type: aws_fsx_ontap_volume
+      pulumi_type: aws:fsx/ontapVolume:OntapVolume
+      id_format: "{volume_id}"
+      config_only_attributes: [bypass_snaplock_enterprise_retention, final_backup_tags, skip_final_backup]
+    - terraform_type: aws_fsx_openzfs_file_system
+      pulumi_type: aws:fsx/openZfsFileSystem:OpenZfsFileSystem
+      id_format: "{file_system_id}"
+      config_only_attributes: [delete_options, final_backup_tags, security_group_ids, skip_final_backup]
+    - terraform_type: aws_fsx_windows_file_system
+      pulumi_type: aws:fsx/windowsFileSystem:WindowsFileSystem
+      id_format: "{file_system_id}"
+      config_only_attributes: [final_backup_tags, security_group_ids, skip_final_backup]
+
+    # --- Global Accelerator --------------------------------------------------
+    - terraform_type: aws_globalaccelerator_accelerator
+      pulumi_type: aws:globalaccelerator/accelerator:Accelerator
+      id_format: "{accelerator_arn}"
+    - terraform_type: aws_globalaccelerator_endpoint_group
+      pulumi_type: aws:globalaccelerator/endpointGroup:EndpointGroup
+      id_format: "{endpoint_group_arn}"
+    - terraform_type: aws_globalaccelerator_listener
+      pulumi_type: aws:globalaccelerator/listener:Listener
+      id_format: "{accelerator_listener_arn}"
+
+    # --- Glue ----------------------------------------------------------------
+    - terraform_type: aws_glue_catalog_database
+      pulumi_type: aws:glue/catalogDatabase:CatalogDatabase
+      id_format: "{catalog_id}:{database_name}"
+      notes: >-
+        The catalog id is the AWS account id unless another account's
+        catalog is named.
+
+    # --- IAM -----------------------------------------------------------------
+    - terraform_type: aws_iam_access_key
+      pulumi_type: aws:iam/accessKey:AccessKey
+      id_format: "{access_key_id}"
+      notes: >-
+        AWS shows a key's secret only when the key is made, so an
+        imported key's secret is unknown.
+    - terraform_type: aws_iam_instance_profile
+      pulumi_type: aws:iam/instanceProfile:InstanceProfile
+      id_format: "{instance_profile_name}"
+    - terraform_type: aws_iam_openid_connect_provider
+      pulumi_type: aws:iam/openIdConnectProvider:OpenIdConnectProvider
+      id_format: "{oidc_provider_arn}"
+    - terraform_type: aws_iam_policy
+      pulumi_type: aws:iam/policy:Policy
+      id_format: "{policy_arn}"
+      config_only_attributes: [delay_after_policy_creation_in_ms]
+    - terraform_type: aws_iam_user
+      pulumi_type: aws:iam/user:User
+      id_format: "{user_name}"
+      config_only_attributes: [force_destroy]
+    - terraform_type: aws_iam_user_policy
+      pulumi_type: aws:iam/userPolicy:UserPolicy
+      id_format: "{user_name}:{inline_policy_name}"
+    - terraform_type: aws_iam_user_policy_attachment
+      pulumi_type: aws:iam/userPolicyAttachment:UserPolicyAttachment
+      id_format: "{user_name}/{managed_policy_arn}"
+
+    # --- Kinesis -------------------------------------------------------------
+    - terraform_type: aws_kinesis_firehose_delivery_stream
+      pulumi_type: aws:kinesis/firehoseDeliveryStream:FirehoseDeliveryStream
+      id_format: "{delivery_stream_arn}"
+    - terraform_type: aws_kinesis_resource_policy
+      pulumi_type: aws:kinesis/resourcePolicy:ResourcePolicy
+      id_format: "{resource_arn}"
+    - terraform_type: aws_kinesis_stream
+      pulumi_type: aws:kinesis/stream:Stream
+      id_format: "{stream_name}"
+      config_only_attributes: [enforce_consumer_deletion]
+    - terraform_type: aws_kinesis_stream_consumer
+      pulumi_type: aws:kinesis/streamConsumer:StreamConsumer
+      id_format: "{consumer_arn}"
+
+    # --- Lambda --------------------------------------------------------------
+    - terraform_type: aws_lambda_alias
+      pulumi_type: aws:lambda/alias:Alias
+      id_format: "{function_name}/{alias_name}"
+    - terraform_type: aws_lambda_event_source_mapping
+      pulumi_type: aws:lambda/eventSourceMapping:EventSourceMapping
+      id_format: "{event_source_mapping_uuid}"
+    - terraform_type: aws_lambda_function
+      pulumi_type: aws:lambda/function:Function
+      id_format: "{function_name}"
+      config_only_attributes: [filename, publish, publish_to, replace_security_groups_on_destroy, replacement_security_group_ids, s3_bucket, s3_key, s3_object_version, skip_destroy, source_code_hash]
+    - terraform_type: aws_lambda_function_event_invoke_config
+      pulumi_type: aws:lambda/functionEventInvokeConfig:FunctionEventInvokeConfig
+      id_format: "{function_name}[:{invoke_qualifier}]"
+      notes: >-
+        The qualifier is present only when the settings apply to one
+        version or alias.
+    - terraform_type: aws_lambda_function_recursion_config
+      pulumi_type: aws:lambda/functionRecursionConfig:FunctionRecursionConfig
+      id_format: "{function_name}"
+    - terraform_type: aws_lambda_function_scaling_config
+      pulumi_type: aws:lambda/functionScalingConfig:FunctionScalingConfig
+      id_format: "{function_name},{qualifier}"
+    - terraform_type: aws_lambda_function_url
+      pulumi_type: aws:lambda/functionUrl:FunctionUrl
+      id_format: "{function_name}[/{url_qualifier}]"
+      notes: >-
+        The qualifier is present only on an alias's own URL.
+    - terraform_type: aws_lambda_permission
+      pulumi_type: aws:lambda/permission:Permission
+      id_format: "{function_name}[:{permission_qualifier}]/{statement_id}"
+      notes: >-
+        The qualifier is present only on a statement attached to one
+        version or alias.
+    - terraform_type: aws_lambda_provisioned_concurrency_config
+      pulumi_type: aws:lambda/provisionedConcurrencyConfig:ProvisionedConcurrencyConfig
+      id_format: "{function_name},{alias_name}"
+      config_only_attributes: [skip_destroy]
+    - terraform_type: aws_lambda_runtime_management_config
+      pulumi_type: aws:lambda/runtimeManagementConfig:RuntimeManagementConfig
+      id_format: "{function_name},{runtime_qualifier}"
+
+    # --- Elastic Load Balancing ----------------------------------------------
+    - terraform_type: aws_lb
+      pulumi_type: aws:lb/loadBalancer:LoadBalancer
+      id_format: "{load_balancer_arn}"
+    - terraform_type: aws_lb_listener
+      pulumi_type: aws:lb/listener:Listener
+      id_format: "{listener_arn}"
+    - terraform_type: aws_lb_listener_certificate
+      pulumi_type: aws:lb/listenerCertificate:ListenerCertificate
+      id_format: "{listener_arn}_{certificate_arn}"
+      notes: >-
+        Listener ARN and certificate ARN joined by an underscore.
+    - terraform_type: aws_lb_listener_rule
+      pulumi_type: aws:lb/listenerRule:ListenerRule
+      id_format: "{listener_rule_arn}"
+    - terraform_type: aws_lb_target_group
+      pulumi_type: aws:lb/targetGroup:TargetGroup
+      id_format: "{target_group_arn}"
+      config_only_attributes: [lambda_multi_value_headers_enabled, proxy_protocol_v2]
+    - terraform_type: aws_lb_target_group_attachment
+      pulumi_type: aws:lb/targetGroupAttachment:TargetGroupAttachment
+      id_format: "{target_group_arn},{target_id}[,{target_port}]"
+      notes: >-
+        The port is present only when the target registers on its own
+        port.
+
+    # --- MSK and MWAA --------------------------------------------------------
+    - terraform_type: aws_msk_cluster
+      pulumi_type: aws:msk/cluster:Cluster
+      id_format: "{msk_cluster_arn}"
+    - terraform_type: aws_msk_cluster_policy
+      pulumi_type: aws:msk/clusterPolicy:ClusterPolicy
+      id_format: "{msk_cluster_arn}"
+    - terraform_type: aws_msk_configuration
+      pulumi_type: aws:msk/configuration:Configuration
+      id_format: "{msk_configuration_arn}"
+    - terraform_type: aws_msk_serverless_cluster
+      pulumi_type: aws:msk/serverlessCluster:ServerlessCluster
+      id_format: "{msk_cluster_arn}"
+    - terraform_type: aws_msk_single_scram_secret_association
+      pulumi_type: aws:msk/singleScramSecretAssociation:SingleScramSecretAssociation
+      id_format: "{msk_cluster_arn},{secret_arn}"
+    - terraform_type: aws_msk_topic
+      pulumi_type: aws:msk/topic:Topic
+      id_format: "{msk_cluster_arn},{topic_name}"
+    - terraform_type: aws_mwaa_environment
+      pulumi_type: aws:mwaa/environment:Environment
+      id_format: "{environment_name}"
+
+    # --- OpenSearch ----------------------------------------------------------
+    - terraform_type: aws_opensearch_authorize_vpc_endpoint_access
+      pulumi_type: aws:opensearch/authorizeVpcEndpointAccess:AuthorizeVpcEndpointAccess
+      id_format: "{domain_name},{authorized_account_id}"
+    - terraform_type: aws_opensearch_domain
+      pulumi_type: aws:opensearch/domain:Domain
+      id_format: "{domain_name}"
+    - terraform_type: aws_opensearch_domain_saml_options
+      pulumi_type: aws:opensearch/domainSamlOptions:DomainSamlOptions
+      id_format: "{domain_name}"
+      config_only_attributes: [saml_options.master_user_name, saml_options.master_backend_role]
+
+    # --- Redshift ------------------------------------------------------------
+    - terraform_type: aws_redshift_cluster
+      pulumi_type: aws:redshift/cluster:Cluster
+      id_format: "{redshift_cluster_identifier}"
+      config_only_attributes: [apply_immediately, final_snapshot_identifier, master_password, skip_final_snapshot]
+    - terraform_type: aws_redshift_endpoint_access
+      pulumi_type: aws:redshift/endpointAccess:EndpointAccess
+      id_format: "{endpoint_name}"
+    - terraform_type: aws_redshift_endpoint_authorization
+      pulumi_type: aws:redshift/endpointAuthorization:EndpointAuthorization
+      id_format: "{authorized_account_id}:{redshift_cluster_identifier}"
+      config_only_attributes: [force_delete]
+    - terraform_type: aws_redshift_logging
+      pulumi_type: aws:redshift/logging:Logging
+      id_format: "{redshift_cluster_identifier}"
+    - terraform_type: aws_redshift_parameter_group
+      pulumi_type: aws:redshift/parameterGroup:ParameterGroup
+      id_format: "{redshift_parameter_group_name}"
+    - terraform_type: aws_redshift_scheduled_action
+      pulumi_type: aws:redshift/scheduledAction:ScheduledAction
+      id_format: "{scheduled_action_name}"
+    - terraform_type: aws_redshift_snapshot_copy
+      pulumi_type: aws:redshift/snapshotCopy:SnapshotCopy
+      id_format: "{redshift_cluster_identifier}"
+    - terraform_type: aws_redshift_snapshot_schedule_association
+      pulumi_type: aws:redshift/snapshotScheduleAssociation:SnapshotScheduleAssociation
+      id_format: "{redshift_cluster_identifier}/{snapshot_schedule_identifier}"
+    - terraform_type: aws_redshift_subnet_group
+      pulumi_type: aws:redshift/subnetGroup:SubnetGroup
+      id_format: "{redshift_subnet_group_name}"
+    - terraform_type: aws_redshift_usage_limit
+      pulumi_type: aws:redshift/usageLimit:UsageLimit
+      id_format: "{usage_limit_id}"
+    - terraform_type: aws_redshiftserverless_custom_domain_association
+      pulumi_type: aws:redshiftserverless/customDomainAssociation:CustomDomainAssociation
+      id_format: "{workgroup_name},{custom_domain_name}"
+    - terraform_type: aws_redshiftserverless_endpoint_access
+      pulumi_type: aws:redshiftserverless/endpointAccess:EndpointAccess
+      id_format: "{endpoint_name}"
+    - terraform_type: aws_redshiftserverless_namespace
+      pulumi_type: aws:redshiftserverless/namespace:Namespace
+      id_format: "{namespace_name}"
+      config_only_attributes: [admin_user_password]
+    - terraform_type: aws_redshiftserverless_usage_limit
+      pulumi_type: aws:redshiftserverless/usageLimit:UsageLimit
+      id_format: "{usage_limit_id}"
+    - terraform_type: aws_redshiftserverless_workgroup
+      pulumi_type: aws:redshiftserverless/workgroup:Workgroup
+      id_format: "{workgroup_name}"
+
+    # --- Route 53 ------------------------------------------------------------
+    - terraform_type: aws_route53_health_check
+      pulumi_type: aws:route53/healthCheck:HealthCheck
+      id_format: "{health_check_id}"
+    - terraform_type: aws_route53_hosted_zone_dnssec
+      pulumi_type: aws:route53/hostedZoneDnsSec:HostedZoneDnsSec
+      id_format: "{hosted_zone_id}"
+    - terraform_type: aws_route53_key_signing_key
+      pulumi_type: aws:route53/keySigningKey:KeySigningKey
+      id_format: "{hosted_zone_id},{key_signing_key_name}"
+    - terraform_type: aws_route53_query_log
+      pulumi_type: aws:route53/queryLog:QueryLog
+      id_format: "{query_logging_config_id}"
+    - terraform_type: aws_route53_record
+      pulumi_type: aws:route53/record:Record
+      id_format: "{hosted_zone_id}_{record_name}_{record_type}[_{set_identifier}]"
+      notes: >-
+        The set identifier is present only on a record with a routing
+        policy.
+      config_only_attributes: [allow_overwrite]
+    - terraform_type: aws_route53_zone
+      pulumi_type: aws:route53/zone:Zone
+      id_format: "{hosted_zone_id}"
+      config_only_attributes: [force_destroy]
+
+    # --- S3 objects ----------------------------------------------------------
+    - terraform_type: aws_s3_object
+      pulumi_type: aws:s3/bucketObjectv2:BucketObjectv2
+      id_format: "{bucket}/{object_key}"
+      config_only_attributes: [content, content_base64, force_destroy, source, source_hash]
+    - terraform_type: aws_s3_object_copy
+      pulumi_type: aws:s3/objectCopy:ObjectCopy
+      not_importable_upstream_reason: >-
+        no importer at v6.69.1; CopyObject overwrites the same key, so
+        an adopter's first apply takes ownership by copying the same
+        source again.
+
+    # --- SageMaker Studio ----------------------------------------------------
+    - terraform_type: aws_sagemaker_domain
+      pulumi_type: aws:sagemaker/domain:Domain
+      id_format: "{sagemaker_domain_id}"
+      config_only_attributes: [retention_policy]
+    - terraform_type: aws_sagemaker_space
+      pulumi_type: aws:sagemaker/space:Space
+      id_format: "{space_arn}"
+    - terraform_type: aws_sagemaker_user_profile
+      pulumi_type: aws:sagemaker/userProfile:UserProfile
+      id_format: "{user_profile_arn}"
+
+    # --- SES -----------------------------------------------------------------
+    - terraform_type: aws_sesv2_configuration_set
+      pulumi_type: aws:sesv2/configurationSet:ConfigurationSet
+      id_format: "{configuration_set_name}"
+    - terraform_type: aws_sesv2_configuration_set_event_destination
+      pulumi_type: aws:sesv2/configurationSetEventDestination:ConfigurationSetEventDestination
+      id_format: "{configuration_set_name}|{event_destination_name}"
+      notes: >-
+        Configuration set and event destination separated by a pipe.
+    - terraform_type: aws_sesv2_email_identity
+      pulumi_type: aws:sesv2/emailIdentity:EmailIdentity
+      id_format: "{email_identity}"
+      config_only_attributes: [dkim_signing_attributes.domain_signing_private_key, dkim_signing_attributes.domain_signing_selector]
+    - terraform_type: aws_sesv2_email_identity_feedback_attributes
+      pulumi_type: aws:sesv2/emailIdentityFeedbackAttributes:EmailIdentityFeedbackAttributes
+      id_format: "{email_identity}"
+    - terraform_type: aws_sesv2_email_identity_mail_from_attributes
+      pulumi_type: aws:sesv2/emailIdentityMailFromAttributes:EmailIdentityMailFromAttributes
+      id_format: "{email_identity}"
+    - terraform_type: aws_sesv2_email_identity_policy
+      pulumi_type: aws:sesv2/emailIdentityPolicy:EmailIdentityPolicy
+      id_format: "{email_identity}|{identity_policy_name}"
+      notes: >-
+        Identity and policy name separated by a pipe.
+
+    # --- Step Functions and SNS ----------------------------------------------
+    - terraform_type: aws_sfn_alias
+      pulumi_type: aws:sfn/alias:Alias
+      id_format: "{state_machine_alias_arn}"
+    - terraform_type: aws_sfn_state_machine
+      pulumi_type: aws:sfn/stateMachine:StateMachine
+      id_format: "{state_machine_arn}"
+      config_only_attributes: [publish]
+    - terraform_type: aws_sns_topic_subscription
+      pulumi_type: aws:sns/topicSubscription:TopicSubscription
+      id_format: "{subscription_arn}"
+      config_only_attributes: [confirmation_timeout_in_minutes, endpoint_auto_confirms]
+
+    # --- WAF -----------------------------------------------------------------
+    - terraform_type: aws_wafv2_ip_set
+      pulumi_type: aws:wafv2/ipSet:IpSet
+      id_format: "{ip_set_id}/{waf_name}/{waf_scope}"
+    - terraform_type: aws_wafv2_regex_pattern_set
+      pulumi_type: aws:wafv2/regexPatternSet:RegexPatternSet
+      id_format: "{regex_pattern_set_id}/{waf_name}/{waf_scope}"
+    - terraform_type: aws_wafv2_web_acl
+      pulumi_type: aws:wafv2/webAcl:WebAcl
+      id_format: "{web_acl_id}/{waf_name}/{waf_scope}"
+    - terraform_type: aws_wafv2_web_acl_logging_configuration
+      pulumi_type: aws:wafv2/webAclLoggingConfiguration:WebAclLoggingConfiguration
+      id_format: "{web_acl_arn}"
+
+    # --- Waits a module makes for itself -------------------------------------
+    - terraform_type: time_sleep
+      pulumi_type: time:index/sleep:Sleep
+      not_importable_upstream_reason: >-
+        a wait the module makes for itself, with no AWS resource
+        behind it; an adopter's first apply creates it again and
+        touches nothing in AWS.

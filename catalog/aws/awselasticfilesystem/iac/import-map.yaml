@@ -1,0 +1,20 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awselasticfilesystem
+spec:
+  values:
+    - name: file_system_id
+      derivations:
+        - from_output: file_system_id
+      where_to_find: >-
+        The service's console, File systems (fs-...), or `aws efs
+        describe-file-systems` / `aws fsx describe-file-systems`
+        (FileSystemId).
+    - name: mount_target_id
+      derivations:
+        - from_output_keyed_by_address: mount_target_ids
+      where_to_find: >-
+        EFS console -> <file system> -> Network (fsmt-...), or `aws
+        efs describe-mount-targets --file-system-id <id>`
+        (MountTargetId).

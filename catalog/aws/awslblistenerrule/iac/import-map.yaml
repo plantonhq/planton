@@ -1,0 +1,12 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awslblistenerrule
+spec:
+  values:
+    - name: listener_rule_arn
+      derivations:
+        - from_output: rule_arn
+        - from_arn_part: arn
+      where_to_find: >-
+        `aws elbv2 describe-rules --listener-arn <arn>` (RuleArn).

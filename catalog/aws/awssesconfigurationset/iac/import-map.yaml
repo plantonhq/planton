@@ -1,0 +1,21 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awssesconfigurationset
+spec:
+  values:
+    - name: configuration_set_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: configuration_set_name
+      where_to_find: >-
+        SES console -> Configuration sets, or `aws sesv2
+        list-configuration-sets`.
+    - name: event_destination_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        SES console -> Configuration sets -> <set> -> Event
+        destinations, or `aws sesv2
+        get-configuration-set-event-destinations
+        --configuration-set-name <set>` (Name).

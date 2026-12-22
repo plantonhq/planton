@@ -1,0 +1,21 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsgluecatalogdatabase
+spec:
+  values:
+    - name: catalog_id
+      derivations:
+        - from_spec_field: catalog_id
+        - from_output: catalog_id
+        - from_arn_part: account_id
+      where_to_find: >-
+        The 12-digit AWS account id that owns the Data Catalog, or
+        `aws glue get-databases` (CatalogId).
+    - name: database_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: database_name
+      where_to_find: >-
+        Glue console -> Databases (the name), or `aws glue
+        get-databases` (Name).

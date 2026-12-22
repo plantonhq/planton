@@ -1,0 +1,12 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awshttpapivpclink
+spec:
+  values:
+    - name: vpc_link_id
+      derivations:
+        - from_output: vpc_link_id
+      where_to_find: >-
+        API Gateway console -> VPC links (the ID), or `aws
+        apigatewayv2 get-vpc-links` (VpcLinkId).

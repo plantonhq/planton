@@ -1,0 +1,24 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awssagemakerdomain
+spec:
+  values:
+    - name: sagemaker_domain_id
+      derivations:
+        - from_output: domain_id
+      where_to_find: >-
+        SageMaker console -> Domains (d-...), or `aws sagemaker
+        list-domains` (DomainId).
+    - name: space_arn
+      derivations:
+        - from_output_keyed_by_address: space_arns
+      where_to_find: >-
+        `aws sagemaker describe-space --domain-id <id> --space-name
+        <name>` (SpaceArn).
+    - name: user_profile_arn
+      derivations:
+        - from_output_keyed_by_address: user_profile_arns
+      where_to_find: >-
+        `aws sagemaker describe-user-profile --domain-id <id>
+        --user-profile-name <name>` (UserProfileArn).

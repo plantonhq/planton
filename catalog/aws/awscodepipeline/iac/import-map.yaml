@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awscodepipeline
+spec:
+  values:
+    - name: pipeline_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: pipeline_name
+      where_to_find: >-
+        CodePipeline console -> Pipelines, or `aws codepipeline
+        list-pipelines` (name).

@@ -1,0 +1,21 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awscognitoidentityprovider
+spec:
+  values:
+    - name: user_pool_id
+      derivations:
+        - from_spec_field: user_pool_id.value
+        - from_output: user_pool_id
+      where_to_find: >-
+        Cognito console -> User pools (User pool ID), or `aws
+        cognito-idp list-user-pools --max-results 60` (Id).
+    - name: identity_provider_name
+      derivations:
+        - from_spec_field: provider_name
+        - from_output: provider_name
+      where_to_find: >-
+        Cognito console -> <user pool> -> Social and external
+        providers, or `aws cognito-idp list-identity-providers
+        --user-pool-id <id>` (ProviderName).

@@ -1,0 +1,60 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsredshiftcluster
+spec:
+  # The module keys each satellite by the identity AWS gives it, so only a
+  # usage limit's generated id is read from AWS.
+  values:
+    - name: redshift_cluster_identifier
+      derivations:
+        - from_metadata_name: true
+        - from_output: cluster_identifier
+      where_to_find: >-
+        Redshift console -> Clusters (the cluster identifier), or `aws
+        redshift describe-clusters` (ClusterIdentifier).
+    - name: redshift_parameter_group_name
+      derivations:
+        - from_metadata_name: true
+      where_to_find: >-
+        Redshift console -> Workload management (the parameter group),
+        or `aws redshift describe-cluster-parameter-groups`
+        (ParameterGroupName).
+    - name: redshift_subnet_group_name
+      derivations:
+        - from_metadata_name: true
+      where_to_find: >-
+        Redshift console -> Subnet groups, or `aws redshift
+        describe-cluster-subnet-groups` (ClusterSubnetGroupName).
+    - name: endpoint_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        Redshift console -> <cluster or workgroup> -> Redshift-managed
+        VPC endpoints (the endpoint name).
+    - name: authorized_account_id
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The 12-digit AWS account id that was given access, as the
+        console's list of authorized accounts shows it.
+    - name: scheduled_action_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The console's list of scheduled actions for the group or
+        cluster (the action's name).
+    - name: snapshot_schedule_identifier
+      derivations:
+        - from_spec_field: snapshot_schedule_identifier
+      where_to_find: >-
+        Redshift console -> <cluster> -> Maintenance (the snapshot
+        schedule), or `aws redshift describe-snapshot-schedules`
+        (ScheduleIdentifier).
+    - name: usage_limit_id
+      derivations:
+        - from_output_keyed_by_address: usage_limit_ids
+      where_to_find: >-
+        `aws redshift describe-usage-limits` (UsageLimitId) for a
+        cluster, `aws redshift-serverless list-usage-limits`
+        (usageLimitId) for a workgroup.

@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awselasticacheusergroup
+spec:
+  values:
+    - name: cache_user_group_id
+      derivations:
+        - from_metadata_name: true
+        - from_output: user_group_id
+      where_to_find: >-
+        ElastiCache console -> User group management, or `aws
+        elasticache describe-user-groups` (UserGroupId).

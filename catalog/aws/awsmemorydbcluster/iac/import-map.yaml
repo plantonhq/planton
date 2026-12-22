@@ -1,0 +1,25 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsmemorydbcluster
+spec:
+  values:
+    - name: memorydb_cluster_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: cluster_name
+      where_to_find: >-
+        MemoryDB console -> Clusters (the name), or `aws memorydb
+        describe-clusters` (Name).
+    - name: memorydb_subnet_group_name
+      derivations:
+        - from_metadata_name: true
+      where_to_find: >-
+        MemoryDB console -> Subnet groups, or `aws memorydb
+        describe-subnet-groups` (Name).
+    - name: memorydb_parameter_group_name
+      derivations:
+        - from_metadata_name_suffix: "-params"
+      where_to_find: >-
+        MemoryDB console -> Parameter groups, or `aws memorydb
+        describe-parameter-groups` (Name).

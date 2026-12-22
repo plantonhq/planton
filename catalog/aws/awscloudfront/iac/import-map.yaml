@@ -1,0 +1,19 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awscloudfront
+spec:
+  values:
+    - name: distribution_id
+      derivations:
+        - from_output: distribution_id
+      where_to_find: >-
+        CloudFront console -> Distributions (the ID), or `aws
+        cloudfront list-distributions` (Id).
+    - name: origin_access_control_id
+      where_to_find: >-
+        CloudFront console -> Security -> Origin access (the ID), or
+        `aws cloudfront list-origin-access-controls` (Id).
+    - name: continuous_deployment_policy_id
+      where_to_find: >-
+        `aws cloudfront list-continuous-deployment-policies` (Id).

@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsiamoidcprovider
+spec:
+  values:
+    - name: oidc_provider_arn
+      derivations:
+        - from_output: provider_arn
+        - from_arn_part: arn
+      where_to_find: >-
+        IAM console -> Identity providers -> <provider> (the ARN), or
+        `aws iam list-open-id-connect-providers` (Arn).

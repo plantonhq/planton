@@ -1,0 +1,21 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awscognitoresourceserver
+spec:
+  values:
+    - name: user_pool_id
+      derivations:
+        - from_spec_field: user_pool_id.value
+        - from_output: user_pool_id
+      where_to_find: >-
+        Cognito console -> User pools (User pool ID), or `aws
+        cognito-idp list-user-pools --max-results 60` (Id).
+    - name: resource_server_identifier
+      derivations:
+        - from_spec_field: identifier
+        - from_output: resource_server_identifier
+      where_to_find: >-
+        Cognito console -> <user pool> -> Domain -> Resource servers
+        (the identifier), or `aws cognito-idp list-resource-servers
+        --user-pool-id <id> --max-results 50` (Identifier).

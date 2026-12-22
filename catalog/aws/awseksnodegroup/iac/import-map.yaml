@@ -1,0 +1,19 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awseksnodegroup
+spec:
+  values:
+    - name: eks_cluster_name
+      derivations:
+        - from_spec_field: cluster_name.value
+      where_to_find: >-
+        EKS console -> Clusters (the cluster name), or `aws eks
+        list-clusters`.
+    - name: node_group_name
+      derivations:
+        - from_output: nodegroup_name
+        - from_metadata_name: true
+      where_to_find: >-
+        EKS console -> <cluster> -> Compute -> Node groups, or `aws
+        eks list-nodegroups --cluster-name <cluster>`.

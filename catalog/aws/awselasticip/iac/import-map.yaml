@@ -1,0 +1,12 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awselasticip
+spec:
+  values:
+    - name: allocation_id
+      derivations:
+        - from_output: allocation_id
+      where_to_find: >-
+        EC2 console -> Elastic IPs (eipalloc-...), or `aws ec2
+        describe-addresses` (AllocationId).

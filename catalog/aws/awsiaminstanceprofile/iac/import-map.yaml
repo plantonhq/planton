@@ -1,0 +1,12 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsiaminstanceprofile
+spec:
+  values:
+    - name: instance_profile_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: instance_profile_name
+      where_to_find: >-
+        `aws iam list-instance-profiles` (InstanceProfileName).

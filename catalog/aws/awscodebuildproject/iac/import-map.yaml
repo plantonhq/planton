@@ -1,0 +1,19 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awscodebuildproject
+spec:
+  values:
+    - name: project_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: project_name
+      where_to_find: >-
+        CodeBuild console -> Build projects, or `aws codebuild
+        list-projects`.
+    - name: resource_arn
+      derivations:
+        - from_output: project_arn
+        - from_arn_part: arn
+      where_to_find: >-
+        The resource's console page (the ARN).

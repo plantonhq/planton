@@ -1,0 +1,26 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsglobalaccelerator
+spec:
+  values:
+    - name: accelerator_arn
+      derivations:
+        - from_output: accelerator_arn
+        - from_arn_part: arn
+      where_to_find: >-
+        Global Accelerator console -> Accelerators -> <accelerator>
+        (the ARN), or `aws globalaccelerator list-accelerators
+        --region us-west-2` (AcceleratorArn).
+    - name: accelerator_listener_arn
+      derivations:
+        - from_output_keyed_by_address: listener_arns
+      where_to_find: >-
+        `aws globalaccelerator list-listeners --region us-west-2
+        --accelerator-arn <arn>` (ListenerArn).
+    - name: endpoint_group_arn
+      derivations:
+        - from_output_keyed_by_address: endpoint_group_arns
+      where_to_find: >-
+        `aws globalaccelerator list-endpoint-groups --region us-west-2
+        --listener-arn <arn>` (EndpointGroupArn).

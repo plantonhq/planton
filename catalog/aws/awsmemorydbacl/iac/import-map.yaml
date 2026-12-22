@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsmemorydbacl
+spec:
+  values:
+    - name: acl_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: acl_name
+      where_to_find: >-
+        MemoryDB console -> Access control lists (the name), or `aws
+        memorydb describe-acls` (Name).

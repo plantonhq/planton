@@ -1,0 +1,21 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsecsexpressgatewayservice
+spec:
+  values:
+    - name: service_arn
+      derivations:
+        - from_output: service_arn
+        - from_arn_part: arn
+      where_to_find: >-
+        ECS console -> <cluster> -> Services -> <service> (the ARN),
+        or `aws ecs list-services --cluster <cluster>`.
+    - name: secret_arn
+      where_to_find: >-
+        Secrets Manager console -> Secrets -> <secret> (Secret ARN),
+        or `aws secretsmanager list-secrets` (ARN).
+    - name: version_id
+      where_to_find: >-
+        `aws secretsmanager list-secret-version-ids --secret-id
+        <secret>` (the VersionId holding AWSCURRENT).

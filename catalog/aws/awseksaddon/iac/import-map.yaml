@@ -1,0 +1,19 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awseksaddon
+spec:
+  values:
+    - name: eks_cluster_name
+      derivations:
+        - from_spec_field: cluster_name.value
+      where_to_find: >-
+        EKS console -> Clusters (the cluster name), or `aws eks
+        list-clusters`.
+    - name: addon_name
+      derivations:
+        - from_spec_field: addon_name
+        - from_output: addon_name
+      where_to_find: >-
+        EKS console -> <cluster> -> Add-ons, or `aws eks list-addons
+        --cluster-name <cluster>`.

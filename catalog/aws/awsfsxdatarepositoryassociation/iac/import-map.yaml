@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsfsxdatarepositoryassociation
+spec:
+  values:
+    - name: association_id
+      derivations:
+        - from_output: association_id
+      where_to_find: >-
+        FSx console -> <file system> -> Data repository
+        (fsap-/dra-...), or `aws fsx
+        describe-data-repository-associations` (AssociationId).

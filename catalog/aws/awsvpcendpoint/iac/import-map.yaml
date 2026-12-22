@@ -1,0 +1,12 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsvpcendpoint
+spec:
+  values:
+    - name: vpc_endpoint_id
+      derivations:
+        - from_output: vpc_endpoint_id
+      where_to_find: >-
+        VPC console -> Endpoints (vpce-...), or `aws ec2
+        describe-vpc-endpoints` (VpcEndpointId).

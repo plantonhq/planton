@@ -1,0 +1,20 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awssesemailidentity
+spec:
+  values:
+    - name: email_identity
+      derivations:
+        - from_spec_field: email_identity
+        - from_output: email_identity
+      where_to_find: >-
+        SES console -> Identities (the domain or email address), or
+        `aws sesv2 list-email-identities` (IdentityName).
+    - name: identity_policy_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        SES console -> Identities -> <identity> -> Authorization, or
+        `aws sesv2 get-email-identity-policies --email-identity
+        <identity>`.

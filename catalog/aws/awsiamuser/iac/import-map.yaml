@@ -1,0 +1,33 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsiamuser
+spec:
+  values:
+    - name: user_name
+      derivations:
+        - from_spec_field: user_name
+        - from_output: user_name
+      where_to_find: >-
+        IAM console -> Users (the user name), or `aws iam list-users`
+        (UserName).
+    - name: managed_policy_arn
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        IAM console -> <user or role> -> Permissions (each attached
+        policy's ARN).
+    - name: inline_policy_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        IAM console -> Users -> <user> -> Permissions (each inline
+        policy's name), or `aws iam list-user-policies --user-name
+        <user>`.
+    - name: access_key_id
+      derivations:
+        - from_output: access_key_id
+      where_to_find: >-
+        IAM console -> Users -> <user> -> Security credentials ->
+        Access keys, or `aws iam list-access-keys --user-name <user>`
+        (AccessKeyId).

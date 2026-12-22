@@ -1,0 +1,21 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsstepfunction
+spec:
+  values:
+    - name: state_machine_arn
+      derivations:
+        - from_output: state_machine_arn
+        - from_arn_part: arn
+      where_to_find: >-
+        Step Functions console -> State machines -> <state machine>
+        (the ARN), or `aws stepfunctions list-state-machines`
+        (stateMachineArn).
+    - name: state_machine_alias_arn
+      derivations:
+        - from_output_keyed_by_address: alias_arns
+      where_to_find: >-
+        Step Functions console -> <state machine> -> Aliases, or `aws
+        stepfunctions list-state-machine-aliases --state-machine-arn
+        <arn>` (stateMachineAliasArn).

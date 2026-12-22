@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsegressonlyinternetgateway
+spec:
+  values:
+    - name: egress_only_internet_gateway_id
+      derivations:
+        - from_output: egress_only_internet_gateway_id
+      where_to_find: >-
+        VPC console -> Egress-only internet gateways (eigw-...), or
+        `aws ec2 describe-egress-only-internet-gateways`
+        (EgressOnlyInternetGatewayId).

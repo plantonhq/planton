@@ -1,0 +1,12 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsfsxontapvolume
+spec:
+  values:
+    - name: volume_id
+      derivations:
+        - from_output: volume_id
+      where_to_find: >-
+        FSx console -> Volumes (fsvol-...), or `aws fsx
+        describe-volumes` (VolumeId).

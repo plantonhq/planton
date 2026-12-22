@@ -1,0 +1,12 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awstransitgateway
+spec:
+  values:
+    - name: transit_gateway_id
+      derivations:
+        - from_output: transit_gateway_id
+      where_to_find: >-
+        VPC console -> Transit gateways (tgw-...), or `aws ec2
+        describe-transit-gateways` (TransitGatewayId).

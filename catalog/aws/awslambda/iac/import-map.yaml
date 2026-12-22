@@ -1,0 +1,61 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awslambda
+spec:
+  # Every satellite rides on the function's name, plus the key the module
+  # gives the instance (an alias, a statement id, a qualifier).
+  values:
+    - name: function_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: function_name
+      where_to_find: >-
+        Lambda console -> Functions (the function name), or `aws
+        lambda list-functions` (FunctionName).
+    - name: alias_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        Lambda console -> <function> -> Aliases, or `aws lambda
+        list-aliases --function-name <function>` (Name).
+    - name: url_qualifier
+      derivations:
+        - from_spec_field: function_url.qualifier
+      where_to_find: >-
+        The alias the function URL belongs to. Leave it empty for the
+        function's own URL.
+    - name: statement_id
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        Lambda console -> <function> -> Configuration -> Permissions
+        (Statement ID), or `aws lambda get-policy --function-name
+        <function>` (Sid).
+    - name: permission_qualifier
+      derivations:
+        - from_spec_element:
+            path: "invoke_permissions[statement_id=$key].qualifier"
+      where_to_find: >-
+        The version or alias the permission statement is attached to.
+        Leave it empty for a statement on the function itself.
+    - name: invoke_qualifier
+      derivations:
+        - from_spec_field: async_invoke_config.qualifier
+      where_to_find: >-
+        The version or alias the asynchronous invocation settings
+        apply to. Leave it empty when they apply to the function
+        itself.
+    - name: runtime_qualifier
+      derivations:
+        - from_spec_field: runtime_management.qualifier
+        - literal: "$LATEST"
+      where_to_find: >-
+        The version the runtime management setting applies to, or
+        $LATEST for the unpublished function.
+    - name: qualifier
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The published version number, or $LATEST.PUBLISHED, that the
+        scaling settings apply to.

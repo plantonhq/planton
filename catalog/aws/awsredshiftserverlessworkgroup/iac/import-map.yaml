@@ -1,0 +1,31 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsredshiftserverlessworkgroup
+spec:
+  values:
+    - name: workgroup_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: workgroup_name
+      where_to_find: >-
+        The service's console, Workgroups (the name).
+    - name: custom_domain_name
+      derivations:
+        - from_spec_field: custom_domain.domain_name
+      where_to_find: >-
+        Redshift Serverless console -> <workgroup> -> Custom domain
+        name.
+    - name: endpoint_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        Redshift console -> <cluster or workgroup> -> Redshift-managed
+        VPC endpoints (the endpoint name).
+    - name: usage_limit_id
+      derivations:
+        - from_output_keyed_by_address: usage_limit_ids
+      where_to_find: >-
+        `aws redshift describe-usage-limits` (UsageLimitId) for a
+        cluster, `aws redshift-serverless list-usage-limits`
+        (usageLimitId) for a workgroup.

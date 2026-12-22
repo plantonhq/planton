@@ -1,0 +1,30 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awscognitouserpool
+spec:
+  values:
+    - name: user_pool_id
+      derivations:
+        - from_output: user_pool_id
+      where_to_find: >-
+        Cognito console -> User pools (User pool ID), or `aws
+        cognito-idp list-user-pools --max-results 60` (Id).
+    - name: user_pool_domain
+      derivations:
+        - from_spec_field: domain.domain
+        - from_output: user_pool_domain
+      where_to_find: >-
+        Cognito console -> <user pool> -> Domain. For a domain on
+        amazoncognito.com give only its first part.
+    - name: user_group_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        Cognito console -> <user pool> -> Groups, or `aws cognito-idp
+        list-groups --user-pool-id <id>` (GroupName).
+    - name: client_id
+      where_to_find: >-
+        Cognito console -> <user pool> -> App clients (Client ID), or
+        `aws cognito-idp list-user-pool-clients --user-pool-id <id>`
+        (ClientId).

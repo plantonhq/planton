@@ -1,0 +1,12 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsroute53healthcheck
+spec:
+  values:
+    - name: health_check_id
+      derivations:
+        - from_output: health_check_id
+      where_to_find: >-
+        Route 53 console -> Health checks (the ID), or `aws route53
+        list-health-checks` (Id).

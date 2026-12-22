@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awskinesisfirehose
+spec:
+  values:
+    - name: delivery_stream_arn
+      derivations:
+        - from_output: delivery_stream_arn
+        - from_arn_part: arn
+      where_to_find: >-
+        Firehose console -> <stream> (the ARN), or `aws firehose
+        describe-delivery-stream --delivery-stream-name <name>`
+        (DeliveryStreamARN).

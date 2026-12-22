@@ -1,0 +1,20 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awshttpapidomain
+spec:
+  values:
+    - name: domain_name
+      derivations:
+        - from_spec_field: domain_name
+        - from_output: domain_name
+      where_to_find: >-
+        The domain name exactly as the service's console lists it.
+    - name: api_mapping_id
+      where_to_find: >-
+        `aws apigatewayv2 get-api-mappings --domain-name <domain>`
+        (ApiMappingId).
+    - name: routing_rule_arn
+      where_to_find: >-
+        `aws apigatewayv2 list-routing-rules --domain-name <domain>`
+        (RoutingRuleArn).

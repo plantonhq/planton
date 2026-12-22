@@ -1,0 +1,31 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsmskcluster
+spec:
+  values:
+    - name: msk_cluster_arn
+      derivations:
+        - from_output: cluster_arn
+        - from_arn_part: arn
+      where_to_find: >-
+        MSK console -> Clusters -> <cluster> (the ARN), or `aws kafka
+        list-clusters-v2` (ClusterArn).
+    - name: msk_configuration_arn
+      derivations:
+        - from_output: configuration_arn
+      where_to_find: >-
+        MSK console -> Cluster configurations -> <configuration> (the
+        ARN), or `aws kafka list-configurations` (Arn).
+    - name: secret_arn
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        Secrets Manager console -> Secrets -> <secret> (Secret ARN),
+        or `aws secretsmanager list-secrets` (ARN).
+    - name: topic_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The Kafka topic's name, as the MSK console's Topics tab lists
+        it.

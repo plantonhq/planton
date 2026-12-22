@@ -1,0 +1,36 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsrdsinstance
+spec:
+  values:
+    - name: db_instance_identifier
+      derivations:
+        - from_metadata_name: true
+        - from_output: instance_identifier
+      where_to_find: >-
+        RDS console -> Databases (the DB identifier), or `aws rds
+        describe-db-instances` (DBInstanceIdentifier).
+    - name: db_option_group_name
+      derivations:
+        - from_metadata_name: true
+      where_to_find: >-
+        RDS console -> Option groups, or `aws rds
+        describe-option-groups` (OptionGroupName).
+    - name: db_parameter_group_name
+      derivations:
+        - from_metadata_name: true
+      where_to_find: >-
+        The service's console, Parameter groups (the instance
+        parameter group's name).
+    - name: db_subnet_group_name
+      derivations:
+        - from_metadata_name: true
+      where_to_find: >-
+        The service's console, Subnet groups (the name).
+    - name: role_arn
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        IAM console -> Roles -> <role> (the ARN), or the database's
+        Manage IAM roles list.

@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsbatchjobdefinition
+spec:
+  values:
+    - name: job_definition_arn
+      derivations:
+        - from_output: job_definition_arn
+        - from_arn_part: arn
+      where_to_find: >-
+        Batch console -> Job definitions -> <definition> (the ARN with
+        its revision), or `aws batch describe-job-definitions`
+        (jobDefinitionArn).

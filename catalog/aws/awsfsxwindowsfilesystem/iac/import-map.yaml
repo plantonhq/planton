@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsfsxwindowsfilesystem
+spec:
+  values:
+    - name: file_system_id
+      derivations:
+        - from_output: file_system_id
+      where_to_find: >-
+        The service's console, File systems (fs-...), or `aws efs
+        describe-file-systems` / `aws fsx describe-file-systems`
+        (FileSystemId).

@@ -1,0 +1,58 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsclientvpn
+spec:
+  # The endpoint and its associations carry ids AWS assigns. Rules and routes
+  # are keyed by the pair AWS itself uses, so the address supplies both
+  # halves; a rule for every group carries no group id.
+  values:
+    - name: client_vpn_endpoint_id
+      derivations:
+        - from_output: client_vpn_endpoint_id
+      where_to_find: >-
+        VPC console -> Client VPN endpoints (cvpn-endpoint-...), or
+        `aws ec2 describe-client-vpn-endpoints` (ClientVpnEndpointId).
+    - name: client_vpn_association_id
+      derivations:
+        - from_output_keyed_by_address: subnet_association_ids
+      where_to_find: >-
+        VPC console -> Client VPN endpoints -> <endpoint> -> Target
+        network associations (cvpn-assoc-...), or `aws ec2
+        describe-client-vpn-target-networks --client-vpn-endpoint-id
+        <id>` (AssociationId).
+    - name: target_network_cidr
+      derivations:
+        - from_address_key_pattern:
+            pattern: "^(?P<cidr>[^|]+)\\|"
+            group: cidr
+      where_to_find: >-
+        VPC console -> Client VPN endpoints -> <endpoint> ->
+        Authorization rules (Destination CIDR).
+    - name: access_group_id
+      derivations:
+        - from_spec_element:
+            path: "authorization_rules[access_group_id=$group].access_group_id"
+            key_pattern:
+              pattern: "\\|(?P<group>.+)$"
+              group: group
+      where_to_find: >-
+        VPC console -> Client VPN endpoints -> <endpoint> ->
+        Authorization rules (Group ID). Leave it empty for a rule that
+        admits every group.
+    - name: destination_cidr_block
+      derivations:
+        - from_address_key_pattern:
+            pattern: "^(?P<cidr>[^|]+)\\|"
+            group: cidr
+      where_to_find: >-
+        The route's destination network, as the console's Routes tab
+        shows it (for example 10.0.0.0/16).
+    - name: target_subnet_id
+      derivations:
+        - from_address_key_pattern:
+            pattern: "\\|(?P<subnet>.+)$"
+            group: subnet
+      where_to_find: >-
+        VPC console -> Client VPN endpoints -> <endpoint> -> Route
+        table (Target subnet).

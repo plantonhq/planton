@@ -1,0 +1,79 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsplantonrunner
+spec:
+  # The module names every piece after the runner. The token's secret carries
+  # the random suffix AWS adds, so its ARN is read from AWS.
+  values:
+    - name: secret_arn
+      derivations:
+        - from_output: token_secret_arn
+      where_to_find: >-
+        Secrets Manager console -> Secrets -> <secret> (Secret ARN),
+        or `aws secretsmanager list-secrets` (ARN).
+    - name: version_id
+      where_to_find: >-
+        `aws secretsmanager list-secret-version-ids --secret-id
+        <secret>` (the VersionId holding AWSCURRENT).
+    - name: role_name
+      tofu_resource_name: execution
+      derivations:
+        - from_metadata_name_suffix: "-exec"
+      where_to_find: >-
+        IAM console -> Roles (the role name), or `aws iam list-roles`
+        (RoleName). The name only -- not the path or ARN.
+    - name: role_name
+      tofu_resource_name: execution_managed
+      derivations:
+        - from_metadata_name_suffix: "-exec"
+      where_to_find: >-
+        IAM console -> Roles (the role name), or `aws iam list-roles`
+        (RoleName). The name only -- not the path or ARN.
+    - name: role_name
+      tofu_resource_name: runtime
+      derivations:
+        - from_metadata_name_suffix: "-runtime"
+      where_to_find: >-
+        IAM console -> Roles (the role name), or `aws iam list-roles`
+        (RoleName). The name only -- not the path or ARN.
+    - name: managed_policy_arn
+      derivations:
+        - literal: "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
+      where_to_find: >-
+        IAM console -> <user or role> -> Permissions (each attached
+        policy's ARN).
+    - name: log_group_name
+      derivations:
+        - from_metadata_name_prefix: "/ecs/"
+        - from_output: log_group_name
+      where_to_find: >-
+        CloudWatch console -> Log groups (the name), or `aws logs
+        describe-log-groups` (logGroupName).
+    - name: security_group_id
+      derivations:
+        - from_output: security_group_id
+      where_to_find: >-
+        EC2 console -> Security Groups (sg-...), or `aws ec2
+        describe-security-groups` (GroupId).
+    - name: ecs_cluster_name
+      derivations:
+        - from_metadata_name: true
+      where_to_find: >-
+        ECS console -> Clusters (the cluster name), or the last part
+        of an ARN from `aws ecs list-clusters`.
+    - name: task_definition_arn
+      derivations:
+        - from_output: task_definition_arn
+      where_to_find: >-
+        ECS console -> Task definitions -> <family> -> <revision> (the
+        ARN), or `aws ecs list-task-definitions --family-prefix
+        <family>`.
+    - name: ecs_service_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: service_name
+      where_to_find: >-
+        ECS console -> <cluster> -> Services (the service name), or
+        the last part of an ARN from `aws ecs list-services --cluster
+        <cluster>`.

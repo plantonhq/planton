@@ -1,0 +1,12 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awslaunchtemplate
+spec:
+  values:
+    - name: launch_template_id
+      derivations:
+        - from_output: launch_template_id
+      where_to_find: >-
+        EC2 console -> Launch templates (lt-...), or `aws ec2
+        describe-launch-templates` (LaunchTemplateId).

@@ -1,0 +1,21 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awslblistener
+spec:
+  values:
+    - name: listener_arn
+      derivations:
+        - from_output: listener_arn
+        - from_arn_part: arn
+      where_to_find: >-
+        EC2 console -> Load Balancers -> <load balancer> -> Listeners
+        -> <listener> (the ARN), or `aws elbv2 describe-listeners
+        --load-balancer-arn <arn>` (ListenerArn).
+    - name: certificate_arn
+      derivations:
+        - from_spec_element:
+            path: "additional_certificate_arns[$index].value"
+      where_to_find: >-
+        Certificate Manager console -> Certificates -> <certificate>
+        (the ARN), or `aws acm list-certificates` (CertificateArn).

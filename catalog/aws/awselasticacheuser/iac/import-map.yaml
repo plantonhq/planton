@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awselasticacheuser
+spec:
+  values:
+    - name: cache_user_id
+      derivations:
+        - from_metadata_name: true
+        - from_output: user_id
+      where_to_find: >-
+        ElastiCache console -> User management (the user ID), or `aws
+        elasticache describe-users` (UserId).

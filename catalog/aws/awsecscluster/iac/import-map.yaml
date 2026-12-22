@@ -1,0 +1,16 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsecscluster
+spec:
+  values:
+    - name: ecs_cluster_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: cluster_name
+      where_to_find: >-
+        ECS console -> Clusters (the cluster name), or the last part
+        of an ARN from `aws ecs list-clusters`.
+    - name: capacity_provider_arn
+      where_to_find: >-
+        `aws ecs describe-capacity-providers` (capacityProviderArn).

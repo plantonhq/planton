@@ -1,0 +1,19 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awss3objectset
+spec:
+  values:
+    - name: bucket
+      derivations:
+        - from_spec_field: bucket.value
+        - from_output: bucket_id
+      where_to_find: >-
+        S3 console -> Buckets (the bucket name), or `aws s3api
+        list-buckets` (Name).
+    - name: object_key
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        S3 console -> <bucket> -> Objects (the object's full key,
+        folders included).

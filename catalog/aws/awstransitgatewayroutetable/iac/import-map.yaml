@@ -1,0 +1,34 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awstransitgatewayroutetable
+spec:
+  # Each association, propagation, route and prefix list reference is keyed by
+  # the second half of its import ID.
+  values:
+    - name: transit_gateway_route_table_id
+      derivations:
+        - from_output: route_table_id
+      where_to_find: >-
+        VPC console -> Transit gateway route tables (tgw-rtb-...), or
+        `aws ec2 describe-transit-gateway-route-tables`
+        (TransitGatewayRouteTableId).
+    - name: transit_gateway_attachment_id
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        VPC console -> Transit gateway attachments (tgw-attach-...),
+        or `aws ec2 describe-transit-gateway-attachments`
+        (TransitGatewayAttachmentId).
+    - name: destination_cidr_block
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The route's destination network, as the console's Routes tab
+        shows it (for example 10.0.0.0/16).
+    - name: prefix_list_id
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        VPC console -> Managed prefix lists (pl-...), or the transit
+        gateway route table's Prefix list references tab.

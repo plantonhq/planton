@@ -1,0 +1,35 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awscertmanagercert
+spec:
+  values:
+    - name: certificate_arn
+      derivations:
+        - from_output: cert_arn
+        - from_arn_part: arn
+      where_to_find: >-
+        Certificate Manager console -> Certificates -> <certificate>
+        (the ARN), or `aws acm list-certificates` (CertificateArn).
+    - name: hosted_zone_id
+      derivations:
+        - from_spec_field: route53_hosted_zone_id.value
+      where_to_find: >-
+        Route 53 console -> Hosted zones (Hosted zone ID), or `aws
+        route53 list-hosted-zones` (the part of Id after
+        /hostedzone/).
+    - name: record_name
+      where_to_find: >-
+        Route 53 console -> <hosted zone> -> Records (the record's
+        full name).
+    - name: record_type
+      derivations:
+        - literal: CNAME
+      where_to_find: >-
+        Route 53 console -> <hosted zone> -> Records (the Type
+        column).
+    - name: set_identifier
+      where_to_find: >-
+        Route 53 console -> <hosted zone> -> Records (Record ID). Only
+        a record with a routing policy has one; leave it empty
+        otherwise.

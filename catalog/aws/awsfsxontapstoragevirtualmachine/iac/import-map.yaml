@@ -1,0 +1,12 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsfsxontapstoragevirtualmachine
+spec:
+  values:
+    - name: storage_virtual_machine_id
+      derivations:
+        - from_output: svm_id
+      where_to_find: >-
+        FSx console -> Storage virtual machines (svm-...), or `aws fsx
+        describe-storage-virtual-machines` (StorageVirtualMachineId).

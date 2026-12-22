@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsserverlesselasticache
+spec:
+  values:
+    - name: serverless_cache_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: name
+      where_to_find: >-
+        ElastiCache console -> serverless caches (the name), or `aws
+        elasticache describe-serverless-caches` (ServerlessCacheName).

@@ -1,0 +1,45 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsrdscluster
+spec:
+  values:
+    - name: db_cluster_identifier
+      derivations:
+        - from_metadata_name: true
+        - from_output: cluster_identifier
+      where_to_find: >-
+        The service's console, Clusters or Databases (the cluster
+        identifier).
+    - name: db_cluster_arn
+      derivations:
+        - from_output: arn
+        - from_arn_part: arn
+      where_to_find: >-
+        RDS console -> Databases -> <cluster> -> Configuration (the
+        ARN), or `aws rds describe-db-clusters` (DBClusterArn).
+    - name: db_cluster_instance_identifier
+      where_to_find: >-
+        The service's console, <cluster> -> Instances (the instance
+        identifier).
+    - name: db_cluster_endpoint_identifier
+      where_to_find: >-
+        The console's <cluster> page, Endpoints (the custom endpoint's
+        name).
+    - name: db_cluster_parameter_group_name
+      derivations:
+        - from_metadata_name: true
+      where_to_find: >-
+        The service's console, Parameter groups (the cluster parameter
+        group's name).
+    - name: db_subnet_group_name
+      derivations:
+        - from_metadata_name: true
+      where_to_find: >-
+        The service's console, Subnet groups (the name).
+    - name: role_arn
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        IAM console -> Roles -> <role> (the ARN), or the database's
+        Manage IAM roles list.

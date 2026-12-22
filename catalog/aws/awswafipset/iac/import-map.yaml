@@ -1,0 +1,24 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awswafipset
+spec:
+  values:
+    - name: ip_set_id
+      derivations:
+        - from_output: ip_set_id
+      where_to_find: >-
+        WAF console -> IP sets -> <set> (the ID), or `aws wafv2
+        list-ip-sets --scope <scope>` (Id).
+    - name: waf_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: ip_set_name
+      where_to_find: >-
+        WAF console (the name), as `aws wafv2 list-web-acls`,
+        `list-ip-sets` or `list-regex-pattern-sets` shows it.
+    - name: waf_scope
+      derivations:
+        - from_spec_field: scope
+      where_to_find: >-
+        REGIONAL, or CLOUDFRONT for one that protects CloudFront.

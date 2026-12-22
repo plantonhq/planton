@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsiampolicy
+spec:
+  values:
+    - name: policy_arn
+      derivations:
+        - from_output: policy_arn
+        - from_arn_part: arn
+      where_to_find: >-
+        IAM console -> Policies -> <policy> (the ARN), or `aws iam
+        list-policies --scope Local` (Arn).

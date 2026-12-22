@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awsmskserverlesscluster
+spec:
+  values:
+    - name: msk_cluster_arn
+      derivations:
+        - from_output: cluster_arn
+        - from_arn_part: arn
+      where_to_find: >-
+        MSK console -> Clusters -> <cluster> (the ARN), or `aws kafka
+        list-clusters-v2` (ClusterArn).

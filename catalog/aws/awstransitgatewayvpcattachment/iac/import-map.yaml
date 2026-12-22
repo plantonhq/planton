@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awstransitgatewayvpcattachment
+spec:
+  values:
+    - name: transit_gateway_attachment_id
+      derivations:
+        - from_output: attachment_id
+      where_to_find: >-
+        VPC console -> Transit gateway attachments (tgw-attach-...),
+        or `aws ec2 describe-transit-gateway-attachments`
+        (TransitGatewayAttachmentId).

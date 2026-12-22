@@ -1,0 +1,32 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: awslbtargetgroup
+spec:
+  values:
+    - name: target_group_arn
+      derivations:
+        - from_output: target_group_arn
+        - from_arn_part: arn
+      where_to_find: >-
+        EC2 console -> Target Groups -> <target group> (the ARN), or
+        `aws elbv2 describe-target-groups` (TargetGroupArn).
+    - name: target_id
+      derivations:
+        - from_spec_element:
+            path: "targets[$index].target_id.value"
+      where_to_find: >-
+        The target's id as the service's console lists it, on the
+        rule's or the target group's Targets tab.
+    - name: target_port
+      derivations:
+        - from_spec_element:
+            path: "targets[$index].port"
+            transform:
+              pattern:
+                pattern: "^(?P<port>[1-9][0-9]*)$"
+                group: port
+      where_to_find: >-
+        EC2 console -> Target Groups -> <target group> -> Targets (the
+        Port column). Leave it empty when the target uses the group's
+        own port.
