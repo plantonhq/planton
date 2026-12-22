@@ -15,7 +15,7 @@ spec:
           import:
             attributes_supplied:
                 - consumer_group_id
-            recipe_digest: db7c1677893e3dd94a2c8aa0f2e412750a8337ad16b23b5aaffa9e0a4ea11998
+            recipe_digest: 18c2ca1d1cb6a89c927fa2e8a2e8254bac767985cd456aa2f1e8991a6b4bc893
             result: round_tripped
           module_digest: 46fec0a42daf9d7311006aa91fa3c0dcb1863b518e2cd3ae0d4475cc5c52488d
           proven_on: "2026-12-22"

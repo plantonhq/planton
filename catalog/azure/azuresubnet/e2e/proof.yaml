@@ -25,7 +25,7 @@ spec:
           import:
             attributes_supplied:
                 - subnet_id
-            recipe_digest: 910a980cdd19382a15c981acccb1a5fbab8aa868d7cda6c509131d678661d778
+            recipe_digest: f1dfdc3c8ec36fd5edb144455860d363b306ec5901e2d95cb9291a6ab0db6b6b
             result: round_tripped
           module_digest: 63ae118f2d8d7a1ff99d848639adb14c797862bbcc98ceaf5281af5fd1226ba0
           proven_on: "2026-12-22"

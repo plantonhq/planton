@@ -23,7 +23,7 @@ spec:
                 - container_group_id
                 - container_group_id
             reason: write-only ForceNew secrets (secure env vars) plan a one-time replace after any import; recipes are proven by the secret-free scenarios
-            recipe_digest: 655672a2a015f71c322b0cb10232087d6d2d26f6a1945d6cee0341578eb30b52
+            recipe_digest: e455cd02a436e33c660e6c157eddc93374912796d0f366af7b82caa8b3d04425
             result: round_tripped
           module_digest: d027ee546507312a38c3f1975ba4ee9f9cb88aad72b322a8aa7c2de564758bdb
           proven_on: "2026-12-22"

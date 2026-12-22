@@ -23,7 +23,7 @@ spec:
             attributes_supplied:
                 - authorization_rule_id
                 - authorization_rule_id
-            recipe_digest: 51574b30b31e7e699f827338ac2a9ff99a69d71d6c34601ede508795965312b5
+            recipe_digest: cbad2eada2295a0a5b73efbc9579009100af6bd54356f6405435f6b3e107fa00
             result: round_tripped
           module_digest: 1210879aa9c8bc370809e1cf7decf19fda07e7540fea50db8182395631b31ffe
           proven_on: "2026-12-22"

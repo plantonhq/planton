@@ -19,7 +19,7 @@ spec:
           import:
             attributes_supplied:
                 - public_ip_prefix_id
-            recipe_digest: a9724979b0de8ef26d12e8d4d09fe3f3197acabf95e7a2b1596ac0d583368a6a
+            recipe_digest: 38b586b20f41b3432c83cecf50df663b1edb2606208bd38adfeb570f7ee7b8e5
             result: round_tripped
           module_digest: e5135207292bc236501dd50c495485f1ba5b37316b8f269147b7b4b2e4bb7efc
           proven_on: "2026-12-22"

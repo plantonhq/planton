@@ -22,7 +22,7 @@ spec:
           import:
             attributes_supplied:
                 - activity_log_alert_id
-            recipe_digest: 5308a0063fbdcc20f869d7c0a78837f0af7b7e7ce9e02c4d1c71a934424cb34c
+            recipe_digest: 17dce62b272fe100947654f11ab7d8af3a1c250877b2f1ee52fe80331d3bbbcb
             result: round_tripped
           module_digest: 0088da5406af0771c46c6aac510bb141b55152daf9ee08fd90686315739626ec
           proven_on: "2026-12-22"

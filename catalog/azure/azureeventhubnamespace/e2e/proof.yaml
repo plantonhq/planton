@@ -29,7 +29,7 @@ spec:
           import:
             attributes_supplied:
                 - namespace_id
-            recipe_digest: ff59b56d6247d2b10138f05b3f356ba64bb759f2e1214566766e125723839f45
+            recipe_digest: 7db02fcb25139b456c88501c2f72a4f08b168a28b5446d339a83a96f78873039
             result: round_tripped
           module_digest: e5517a6b6164f9a10d5d77f0faa9fa4876ed1ca7ebdb07ae79d88d01d4a89e7c
           proven_on: "2026-12-22"

@@ -18,7 +18,7 @@ spec:
           import:
             attributes_supplied:
                 - virtual_network_id
-            recipe_digest: 5a6b086c1e815d2a39aafe31bffce92fcb5b6d7c01a30303dea8e919d4191104
+            recipe_digest: e69d93c2edb6f0a76a4d07f330fccbebfb8e4f408b0b082e013dbb3bf7025e94
             result: round_tripped
           module_digest: 0d208cfc893ca6db281c0a47c7957c062b93ca2467dccf5036fce38639be9e9a
           proven_on: "2026-12-22"

@@ -22,7 +22,7 @@ spec:
           import:
             attributes_supplied:
                 - secret_id
-            recipe_digest: 64395fffc49882a077a2727d4fe19b887837029986011e82b307f683540dd2c3
+            recipe_digest: 19b04c4db9e6bc1e9cb2fd4d51b7c5d49087bf3fe64469496ab9c9e2b6e00dca
             result: round_tripped
           module_digest: 818ea087fc1b98c49ec6c942cddcd9a2d47c3e9c993a45b8bc13e1f1ed58deec
           proven_on: "2026-12-22"

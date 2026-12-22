@@ -18,7 +18,7 @@ spec:
           import:
             attributes_supplied:
                 - role_assignment_id
-            recipe_digest: 4d0773cacd199b63f8211f5847d339204b5f1f7a72ea82520e2c5508b3d7e1fb
+            recipe_digest: ffa343d6047fe5eca157a56f6866a9b10200c28821ff7f90d385e1fb8135d244
             result: round_tripped
           module_digest: 925aadbdf0e9275513b259c33ecb64694f4720c976c1cf5d2212e145d3586cf7
           proven_on: "2026-12-21"

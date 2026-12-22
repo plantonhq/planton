@@ -36,7 +36,7 @@ spec:
           import:
             attributes_supplied:
                 - load_balancer_id
-            recipe_digest: f1bf04dad6b320521c5fcb8917511274de7d1c83ba32ae182224776699e87b5b
+            recipe_digest: be5c5f65d1d2b6dc930118133b6423b39e0a4435c97005803cc99cbe1bfc5d29
             result: round_tripped
           module_digest: 28757de12ec8aa5e273e9831e2158bcf9c73cc5a4176c6a5ae5eff7f164760e2
           proven_on: "2026-12-22"

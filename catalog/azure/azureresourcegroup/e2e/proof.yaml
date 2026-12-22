@@ -15,7 +15,7 @@ spec:
           import:
             attributes_supplied:
                 - resource_group_id
-            recipe_digest: 2796c38ad91856997f80fccd3ea49f89185aa72ba79807781d992104f54073a3
+            recipe_digest: 5fc73241d53a69df860301000a5e7ef7c24ce8d1a9708b171836f5d6ae3ce691
             result: round_tripped
           module_digest: 7a22be65763d6ceb26cc5748d1523d530e2aba499a566588ec12a020b694ffa8
           proven_on: "2026-12-21"

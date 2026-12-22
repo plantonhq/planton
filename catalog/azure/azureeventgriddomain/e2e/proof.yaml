@@ -18,7 +18,7 @@ spec:
           import:
             attributes_supplied:
                 - domain_id
-            recipe_digest: dc216af9cf855041d5f82fbd20c25e1c4ca7c521aa859150a42eeb6e346fbefa
+            recipe_digest: f92618f30bc22acffd215aae35916a44d82c30434dcdd383d0bb04df4049644e
             result: round_tripped
           module_digest: 4d3ee08d916c0df7ddc9eff1635d9c559243f8c177e47b7026454fa309fa2fde
           proven_on: "2026-12-22"

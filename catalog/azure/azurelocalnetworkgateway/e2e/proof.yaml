@@ -15,7 +15,7 @@ spec:
           import:
             attributes_supplied:
                 - local_network_gateway_id
-            recipe_digest: f8e407e8799f9dbd4b6fcdbb8047d1604fd7f7d7350460140f3ef868b8b9c96e
+            recipe_digest: 57f2949eefa480b33f603db8a9c418cb6f41553b28fd27ca734dc525dc34fae5
             result: round_tripped
           module_digest: 2b35d62e21e903663deaac5f3a5d4bb96d236f636eda00c9ace1ced959e5feab
           proven_on: "2026-12-22"

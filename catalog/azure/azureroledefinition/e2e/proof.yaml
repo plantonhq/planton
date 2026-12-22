@@ -15,7 +15,7 @@ spec:
           import:
             attributes_supplied:
                 - role_definition_id
-            recipe_digest: 9b30f476e7cb94f25d8ca74d667d3fcf9b59f9a8d8984f7e1b6690293d03402e
+            recipe_digest: 5ce1962863eb54dcaf4cba286c0ef5f0e2db59f7a03673cbf791b38f462bb385
             result: round_tripped
           module_digest: e1652d41b1cc070b342b97ddf078c02da6c5267654e4940053125cd8f24d69eb
           proven_on: "2026-12-22"

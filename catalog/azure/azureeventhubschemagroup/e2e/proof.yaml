@@ -15,7 +15,7 @@ spec:
           import:
             attributes_supplied:
                 - schema_group_id
-            recipe_digest: 187d2c9ba190d50380075b8cc33d8d6041249b6e739d05f5e4730f5133f8bc63
+            recipe_digest: deedec93bb0bc5740d04f8b067b844fc61bf678e2f22fb2007b158815ce55908
             result: round_tripped
           module_digest: 661fa17b552db913830ca8fcdf205a8e333246880569ee5473b07898968b13d1
           proven_on: "2026-12-22"

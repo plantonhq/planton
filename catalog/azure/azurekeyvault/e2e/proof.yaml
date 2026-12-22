@@ -20,7 +20,7 @@ spec:
           import:
             attributes_supplied:
                 - key_vault_id
-            recipe_digest: 6bceb1c6a7cf1612cb10300b42a2a3e0ba7de0026041d6f914c26a151d68bfdb
+            recipe_digest: fae256100d622cc090d06cdb37e941a37a0477a5cad750543a215cbfb1430146
             result: round_tripped
           module_digest: 67c085c0091620c3aee5e366879cb14aac463bd7324ad6c55ecc2469263a2135
           proven_on: "2026-12-22"

@@ -22,7 +22,7 @@ spec:
           import:
             attributes_supplied:
                 - public_ip_id
-            recipe_digest: efab52e4b8e706d7399339b206796d7dd8e95aca306d9a64b1ffee900b25f1a9
+            recipe_digest: e2228b47ee9a08ceb60a51ea8a94342379b226e1fc05fde6a94997a24c7a41a2
             result: round_tripped
           module_digest: cf85702975115f203557a3fd74a7676622b1c31110866896cd6c7f30e4766059
           proven_on: "2026-12-22"

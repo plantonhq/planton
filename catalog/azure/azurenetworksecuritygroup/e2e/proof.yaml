@@ -20,7 +20,7 @@ spec:
           import:
             attributes_supplied:
                 - network_security_group_id
-            recipe_digest: b7e243980cce181cedf80e4b839beb046d62dda429aa4717000b64e6b7f46343
+            recipe_digest: 1f2aa4d92195c7eec8afe84cbf0534d79a73214f7f2f88ff3778fbdc5b605944
             result: round_tripped
           module_digest: d9f55683023c02b69dccc9e52f7f975779114ea4ae3be7be66f0537421a61683
           proven_on: "2026-12-22"

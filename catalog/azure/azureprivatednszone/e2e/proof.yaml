@@ -19,7 +19,7 @@ spec:
           import:
             attributes_supplied:
                 - zone_id
-            recipe_digest: 98c07b71b1444e3b06cb82e39fb627f08643d3a38e3a16914621082d9f4adba0
+            recipe_digest: d946cbf71a730ba4732f1c1146b83852fafcd7e94abfb8223e9ef49cc7e2cd9e
             result: round_tripped
           module_digest: ad5aa745f9308fb1c1786c1fd21df61c1c1e16b906fca9e0dc88b7955a3b495c
           proven_on: "2026-12-22"

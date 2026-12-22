@@ -18,7 +18,7 @@ spec:
           import:
             attributes_supplied:
                 - disk_id
-            recipe_digest: bfaeaaf39e055d5ed22c7837ebe7e4c815bc66f292aa5d0cd43e0291077ec44a
+            recipe_digest: 7eeaf871988aa38d86f0bf9a1fdc98f951b2d214cde0e7c8bd9d0ca4ed5a1871
             result: round_tripped
           module_digest: 1be1c1651e434f20594951336353849f21d968c57fdb5bbc2917ce4344eded75
           proven_on: "2026-12-22"

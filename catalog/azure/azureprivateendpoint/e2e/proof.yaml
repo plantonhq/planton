@@ -36,7 +36,7 @@ spec:
           import:
             attributes_supplied:
                 - private_endpoint_id
-            recipe_digest: 421c4ebebb218bbc1b23829aed0e3e1288dc524f00ca6026a69ad0b7f2d9a7f5
+            recipe_digest: bc41d95b4be13609b4db37005b5166c318697b57e172f2936c063ff479bd3ebd
             result: round_tripped
           module_digest: 7cb7c2775a4a4d3d0dcf818668f5a1968ec68fc035bf032392d1318b36ec5ab6
           proven_on: "2026-12-22"

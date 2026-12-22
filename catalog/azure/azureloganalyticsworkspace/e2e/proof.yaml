@@ -24,7 +24,7 @@ spec:
           import:
             attributes_supplied:
                 - workspace_id
-            recipe_digest: 6f9ced060fcd0373bcb6a257ddac50d49f1e6aa1782142ac6bc52d27339f4f65
+            recipe_digest: b5c3163212e0edbddcdc2f768cff7fc007aa2a3288aeeba396f2819101d3bb37
             result: round_tripped
           module_digest: 9b0671c80972801a97cc0b654ce58a688f52999c4d7bc978ff07f2b5d29a26d9
           proven_on: "2026-12-22"

@@ -47,7 +47,7 @@ spec:
                 - record_id
                 - record_id
                 - record_id
-            recipe_digest: 7916d6c75774dc88c4f5ce9451bcf045c2a86550880e728778ec3d8945f0f7e5
+            recipe_digest: 232e7d721a0ef91a7eb7a9c3099ef9afd5b172e78eff7714077ce3fdf4f9fe15
             result: round_tripped
           module_digest: efd349af2320f78f0b5bf175611dbc09b4a09896ddf8e7ccb9053f140be19ebc
           proven_on: "2026-12-22"

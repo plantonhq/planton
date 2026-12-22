@@ -15,7 +15,7 @@ spec:
           import:
             attributes_supplied:
                 - ip_group_id
-            recipe_digest: 2081a268cf144a590f742bb19ebeb47a5a1d5d04602385e79dc5df3f1f6b0efd
+            recipe_digest: 1a34ff7d3a375faee7bd36e9d194e15e9027956dff05c6b3d27045b2658ef9b2
             result: round_tripped
           module_digest: c1b0600d3d890e47b18a64285af6f04f99bb2775aa34113409295573039c7c4f
           proven_on: "2026-12-22"

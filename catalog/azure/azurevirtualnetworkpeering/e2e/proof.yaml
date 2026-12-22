@@ -18,7 +18,7 @@ spec:
           import:
             attributes_supplied:
                 - peering_id
-            recipe_digest: 128ff57b5af4e3641bdcd8448062064da6a5648224bb2ff6ec2b9f6fcc6423a1
+            recipe_digest: 9fbef29e32793dbb599bdc38a91f6a6a723d6dd7cf8d3df39fc77a3ef3856920
             result: round_tripped
           module_digest: e24b8253cec725dde826041d48245e1c0e0b6e9d8b8fca67e20941ef722db62b
           proven_on: "2026-12-22"

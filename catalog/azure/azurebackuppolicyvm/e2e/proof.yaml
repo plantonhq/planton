@@ -15,7 +15,7 @@ spec:
           import:
             attributes_supplied:
                 - backup_policy_id
-            recipe_digest: 63f8a83a7975f20953c5949767c61306fce8094db067e219ca57c2809338d156
+            recipe_digest: 63103fc801a22031281b7e8bc1714afccbe61b7fd3b324962f1b9759729f37b4
             result: round_tripped
           module_digest: d357ffb6b5ad68797a0ee20d3765abccec9121010193a7ee506fa2397d059a9a
           proven_on: "2026-12-22"

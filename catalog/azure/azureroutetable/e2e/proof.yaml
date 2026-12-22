@@ -15,7 +15,7 @@ spec:
           import:
             attributes_supplied:
                 - route_table_id
-            recipe_digest: 62f371d520603fe4ccc3654d55141bd6c4b426376d4849c9060853bff0c17947
+            recipe_digest: 3c76197700c0fd9f0d69edde0ecbe8d48227369939efd8c0c659dcc5bc5f599b
             result: round_tripped
           module_digest: 92e2bbeaa98501d650d1f54a6290bee99c1bc96f59059cb128f8fe634fbed005
           proven_on: "2026-12-22"

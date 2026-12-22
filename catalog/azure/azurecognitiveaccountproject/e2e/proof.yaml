@@ -15,7 +15,7 @@ spec:
           import:
             attributes_supplied:
                 - project_id
-            recipe_digest: 8e1fdb8eca12800fda6e89288fc74ef8e08ddb4080d7fbe5288314bf37a10c6b
+            recipe_digest: e6ebb72f2a519d4916d0842c19158414ab05158c7b98d1a2bde82117bac5307d
             result: round_tripped
           module_digest: 5271b975f02fbf1e650df686642b1597ac7f99ec899277477cf19b6282773bbb
           proven_on: "2026-12-22"
