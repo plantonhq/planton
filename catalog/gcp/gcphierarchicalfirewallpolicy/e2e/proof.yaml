@@ -24,14 +24,17 @@ spec:
             - compute.organizations.setFirewallPolicy
             - resourcemanager.folders.get
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: 13e1640f106a6c64c34847e29954e23628cf041db983cee8fd4158ac98ef9926
-          proven_on: "2026-11-23"
+            attributes_supplied:
+                - firewall_policy
+                - firewall_policy
+            recipe_digest: 4efa154fa8daff8f8b9c661a9d7792820b6a37711db739401a05d9a2bf5d3a43
+            result: round_tripped
+          module_digest: b31402d3fd26404058486ae08f70a709f2141a37074d0eda192d664deeb4cb88
+          proven_on: "2026-12-22"
           scenarios:
             - folder-parent-by-reference
             - threat-intel-geo
-          source: backfill from commit ac05213200
+          source: e2e-prove run on 2026-12-22T00:52:04Z
         - engine: pulumi
           granted:
             - key: ManageHierarchicalFirewallPolicy

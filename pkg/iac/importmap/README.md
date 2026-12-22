@@ -403,6 +403,12 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `azurevirtualnetwork` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azurevirtualnetworkpeering` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azurewebapplicationfirewallpolicy` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `gcpfolder` | 2026-12-22, `minimal`, `nested` (asks for `folder_name`) | provider-only settings (config-only, see the catalog rows) |
+| `gcphierarchicalfirewallpolicy` | 2026-12-22, `folder-parent-by-reference`, `threat-intel-geo` (asks for `firewall_policy`) | provider-only settings (config-only, see the catalog rows) |
+| `gcporgpolicy` | 2026-12-22, `list-values`, `managed-dry-run`, `minimal` (asks for `policy_name`) | provider-only settings (config-only, see the catalog rows) |
+| `gcporgpolicycustomconstraint` | 2026-12-22, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpsharedvpcserviceproject` | 2026-12-22, `detach-on-destroy` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpproject` | 2026-12-22, `folder-by-reference`, `organization-by-literal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

@@ -19,14 +19,13 @@ spec:
             - compute.projects.get
             - resourcemanager.projects.get
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            recipe_digest: 94470db89ec350d854245eac08ef398bacc0bf922e87289d38c86a59b42cb1cf
+            result: round_tripped
           module_digest: 357d28c7da75917f16961a2719464ba77f515857e99bc1910cabb4960992597a
-          proven_on: "2026-11-23"
+          proven_on: "2026-12-22"
           scenarios:
-            - abandon-on-destroy
             - detach-on-destroy
-          source: backfill from commit ac05213200
+          source: e2e-prove run on 2026-12-22T00:52:04Z
         - engine: pulumi
           granted:
             - key: ManageSharedVpcServiceProject

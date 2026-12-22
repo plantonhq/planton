@@ -18,15 +18,19 @@ spec:
             - orgpolicy.policy.get
             - resourcemanager.projects.get
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: 633362b9526101fdaf13cf9df885b3dd4a6ad676fc98cd89a5e41a792206c2eb
-          proven_on: "2026-11-23"
+            attributes_supplied:
+                - policy_name
+                - policy_name
+                - policy_name
+            recipe_digest: 72e0463a17888062f2c0a34011156803676a9b35bd28d635b98b6b814de80a14
+            result: round_tripped
+          module_digest: 705fec8494a80b19fde030387ece97ec1046a01847c34a02555962ad07b795d8
+          proven_on: "2026-12-22"
           scenarios:
             - list-values
             - managed-dry-run
             - minimal
-          source: backfill from commit ac05213200
+          source: e2e-prove run on 2026-12-22T00:52:04Z
         - engine: pulumi
           granted:
             - key: ManagePolicy

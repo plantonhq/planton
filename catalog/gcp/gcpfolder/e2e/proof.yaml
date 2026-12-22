@@ -15,14 +15,17 @@ spec:
             - resourcemanager.folders.move
             - resourcemanager.folders.update
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            attributes_supplied:
+                - folder_name
+                - folder_name
+            recipe_digest: 429f6df593031ac227fe19d6a9120bfda8862dfad847f9dddde2b92fe8f30bcc
+            result: round_tripped
           module_digest: e7109e4496fbd5472cd418021613cea9eb7ad85c6f8faa0d7b65d73f1bf576ea
-          proven_on: "2026-11-23"
+          proven_on: "2026-12-22"
           scenarios:
             - minimal
             - nested
-          source: backfill from commit ac05213200
+          source: e2e-prove run on 2026-12-22T00:52:04Z
         - engine: pulumi
           granted:
             - key: ManageFolder

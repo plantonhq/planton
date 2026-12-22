@@ -8,17 +8,35 @@ spec:
           granted:
             - key: CreateProject
               reach: organization
+            - key: ManageProject
+              reach: target
+            - key: MoveProjectParent
+              reach: target
+            - key: EnableApis
+              reach: target
+            - key: DeleteDefaultNetwork
+              reach: target
           granted_permissions:
+            - compute.globalOperations.get
+            - compute.networks.delete
+            - compute.networks.get
             - resourcemanager.projects.create
+            - resourcemanager.projects.delete
+            - resourcemanager.projects.get
+            - resourcemanager.projects.move
+            - resourcemanager.projects.update
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            recipe_digest: d0c8e5a79ed4649df322a81a5a206016d804d4c6a47797eeae818612bc07391b
+            result: round_tripped
           module_digest: d9771d9ff58a5a21d00008bf34b7f27b39ff9ed323eefca40313e94c678023d5
-          proven_on: "2026-11-23"
+          proven_on: "2026-12-22"
           scenarios:
             - folder-by-reference
             - organization-by-literal
-          source: backfill from commit ac05213200
+          source: e2e-prove run on 2026-12-22T00:52:04Z
         - engine: pulumi
           granted:
             - key: CreateProject
