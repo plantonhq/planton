@@ -31,7 +31,12 @@ spec:
   # s3-results-full-surface ~55s/60s incl. the S3 fixture chain; zero-orphan
   # sweep clean.
   tier: 1
-  status: green
+  status: deferred
+  deferred_reason: >-
+    A workgroup deploys, but its OpenTofu module leaves the
+    effective_engine_version output empty until a second deploy, so a plan
+    straight after the first one shows a change nobody made (measured live
+    on 2026-12-22). It runs again once the module is fixed.
   validated_provisioners:
     - pulumi
     - terraform
