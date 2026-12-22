@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
+	"time"
 
 	permissionsv1 "github.com/plantonhq/planton/iac/catalogkindpermissions/v1"
 	"github.com/plantonhq/planton/pkg/iac/permissions"
@@ -67,5 +68,21 @@ func TestOrganizationReachIsRefusedBeforeAnythingIsCreated(t *testing.T) {
 	}}}
 	if _, err := declaredPolicyDocuments(manifest, permissions.Groups(manifest)); err == nil {
 		t.Fatal("a statement reaching AWS Organizations must be refused")
+	}
+}
+
+// Several test processes may share the account, so a user is a leftover
+// only once it is older than any lane can run.
+func TestOnlyIdentitiesOlderThanAnyLiveLaneAreLeftovers(t *testing.T) {
+	now := time.Date(2026, 12, 22, 12, 0, 0, 0, time.UTC)
+	hourOld, oldest := now.Add(-time.Hour), now.Add(-13*time.Hour)
+	if leftover(&hourOld, now) {
+		t.Fatal("an hour-old identity may belong to a live lane")
+	}
+	if !leftover(&oldest, now) {
+		t.Fatal("a 13-hour-old identity outlived every lane")
+	}
+	if leftover(nil, now) {
+		t.Fatal("an unknown creation time is never a leftover")
 	}
 }

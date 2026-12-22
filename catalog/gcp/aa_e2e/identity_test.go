@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"cloud.google.com/go/auth"
 	"github.com/pkg/errors"
@@ -354,8 +355,17 @@ func TestPolicyMemberEdits(t *testing.T) {
 	if len(policy.Bindings) != 1 || len(policy.Bindings[0].Members) != 1 || policy.Bindings[0].Members[0] != "user:someone@example.com" {
 		t.Fatalf("policy after removal = %+v", policy.Bindings)
 	}
-	if !isLaneOrDeletedMember("deleted:serviceAccount:x@p.iam.gserviceaccount.com?uid=1") || isLaneOrDeletedMember("user:someone@example.com") {
+	// On a policy the harness owns, an account being deleted and any deleted
+	// principal go; a lane account not being deleted may be a live lane's.
+	owned := leftoverMember(map[string]bool{member: true}, false)
+	if !owned(member) || !owned("deleted:serviceAccount:x@p.iam.gserviceaccount.com?uid=1") ||
+		owned("serviceAccount:pe2e-live000000@p.iam.gserviceaccount.com") || owned("user:someone@example.com") {
 		t.Fatal("leftover member classification is wrong")
+	}
+	shared := leftoverMember(map[string]bool{member: true}, true)
+	if !shared(member) || !shared("deleted:serviceAccount:pe2e-gone000000@p.iam.gserviceaccount.com?uid=1") ||
+		shared("serviceAccount:pe2e-live000000@p.iam.gserviceaccount.com") || shared("deleted:serviceAccount:x@p.iam.gserviceaccount.com?uid=1") {
+		t.Fatal("shared policy leftover member classification is wrong")
 	}
 	// On a shared billing account only lane accounts go, deleted or not.
 	if !isLaneMember(member) || !isLaneMember("deleted:"+member+"?uid=1") ||
@@ -424,10 +434,10 @@ func TestReadinessReadsAFreshKeysRefusalsAsNotYet(t *testing.T) {
 
 // A refusal of a permission the lane's role holds is a grant still
 // propagating; a refusal of one it lacks, or an error naming none, is not.
-func TestHeldPermissionRefusedReadsGooglesTwoWordings(t *testing.T) {
+func TestHeldPermissionRefusedReadsGooglesWordings(t *testing.T) {
 	h := NewHarness()
 	tc := &provider.KindTestContext{}
-	h.laneGrants[tc] = map[string]bool{"discoveryengine.engines.create": true, "dialogflow.tools.get": true}
+	h.laneGrants[tc] = map[string]bool{"discoveryengine.engines.create": true, "dialogflow.tools.get": true, "firebasestorage.defaultBucket.create": true}
 	cases := []struct {
 		err        string
 		permission string
@@ -436,6 +446,7 @@ func TestHeldPermissionRefusedReadsGooglesTwoWordings(t *testing.T) {
 		{"googleapi: Error 403: Permission 'discoveryengine.engines.create' denied on resource '//discoveryengine.googleapis.com/projects/p/locations/global/collections/default_collection' (or it may not exist).", "discoveryengine.engines.create", true},
 		{"googleapi: Error 403: IAM permission 'dialogflow.tools.get' on 'projects/p/locations/global/agents/a/tools/t' denied.", "dialogflow.tools.get", true},
 		{"googleapi: Error 403: IAM permission 'dialogflow.agents.create' on 'projects/p/locations/global' denied.", "dialogflow.agents.create", false},
+		{"googleapi: Error 403: Permission 'firebasestorage.googleapis.com/defaultBucket.create' denied on resource '//cloudresourcemanager.googleapis.com/projects/acme-sandbox-123' (or it may not exist).", "firebasestorage.defaultBucket.create", true},
 		{"googleapi: Error 400: control.useCase can only have 1 value but 2 were found.", "", false},
 	}
 	for _, c := range cases {
@@ -446,5 +457,25 @@ func TestHeldPermissionRefusedReadsGooglesTwoWordings(t *testing.T) {
 	}
 	if _, held := h.HeldPermissionRefused(&provider.KindTestContext{}, errors.New(cases[0].err)); held {
 		t.Error("a lane with no recorded grant must not read a refusal as propagation")
+	}
+}
+
+// Several test processes may share the project, so a lane account is a
+// leftover only once the creation time its description carries is older
+// than any lane can run.
+func TestOnlyAccountsOlderThanAnyLiveLaneAreLeftovers(t *testing.T) {
+	now := time.Date(2026, 12, 22, 12, 0, 0, 0, time.UTC)
+	if leftoverAccount(laneAccountDescription("catalog/gcp/x/iac/permissions.yaml", now.Add(-time.Hour)), now) {
+		t.Fatal("an hour-old account may belong to a live lane")
+	}
+	if !leftoverAccount(laneAccountDescription("catalog/gcp/x/iac/permissions.yaml", now.Add(-13*time.Hour)), now) {
+		t.Fatal("a 13-hour-old account outlived every lane")
+	}
+	long := laneAccountDescription(strings.Repeat("x", 400), now.Add(-13*time.Hour))
+	if len(long) > 256 || !leftoverAccount(long, now) {
+		t.Fatal("the creation time must survive the description's length cap")
+	}
+	if leftoverAccount("", now) || leftoverAccount("A lane identity the catalog e2e harness created", now) || leftoverAccount("created soon; a lane identity", now) {
+		t.Fatal("an account with no readable creation time is never a leftover")
 	}
 }

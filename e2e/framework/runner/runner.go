@@ -84,7 +84,9 @@ func RunKindTest(ctx context.Context, tc *provider.KindTestContext, harness prov
 			result.Duration = time.Since(start)
 			return result
 		}
-		defer func() { prove.write(result.Passed) }()
+		// The identity's cleanup is deferred later, so it runs first: a lane
+		// whose cleanup failed the test is never recorded as passed.
+		defer func() { prove.write(result.Passed && (tc.T == nil || !tc.T.Failed())) }()
 	}
 
 	// Expand per-run unique-id tokens before anything parses the manifest, so

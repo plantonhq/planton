@@ -116,6 +116,7 @@ go_library(
         "pub_sub_subscription.go",
         "pub_sub_topic.go",
         "pubsub_topic_iam_member.go",
+        "quota_retry.go",
         "redis_cluster.go",
         "redis_cluster_endpoint_set.go",
         "redis_instance.go",
@@ -221,6 +222,10 @@ go_library(
 
 go_test(
     name = "verify_test",
-    srcs = ["selflink_test.go"],
+    srcs = [
+        "quota_retry_test.go",
+        "selflink_test.go",
+    ],
     embed = [":verify"],
+    deps = ["@org_golang_google_api//googleapi"],
 )

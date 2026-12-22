@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/pkg/errors"
 
@@ -56,7 +57,7 @@ func (h *Harness) ProvisionIdentity(ctx context.Context, tc *provider.KindTestCo
 		ClientID     string `json:"client_id"`
 		ClientSecret string `json:"client_secret"`
 	}
-	if err := h.client.send(http.MethodPost, "clients", map[string]interface{}{"name": name, "app_type": "non_interactive"}, &client); err != nil {
+	if err := h.client.send(http.MethodPost, "clients", map[string]interface{}{"name": name, "app_type": "non_interactive", "client_metadata": map[string]string{"created": time.Now().UTC().Format(time.RFC3339)}}, &client); err != nil {
 		return "", nil, errors.Wrap(err, "creating the lane's machine-to-machine application (the harness's application needs create:clients)")
 	}
 	remove := func() { _ = h.client.send(http.MethodDelete, "clients/"+client.ClientID, nil, nil) }
@@ -75,19 +76,34 @@ func (h *Harness) ProvisionIdentity(ctx context.Context, tc *provider.KindTestCo
 	return path, func() { os.RemoveAll(filepath.Dir(path)); remove() }, nil
 }
 
-// CleanLaneIdentities deletes every lane application a killed run left. One
-// test process runs per tenant, so any pe2e- application found at start is a
-// leftover.
+// laneClientMaxAge is how long a lane's application can legitimately live: a
+// prove run's whole go test timeout is 10 hours. Only older applications are
+// leftovers, since several test processes can share one tenant at once.
+const laneClientMaxAge = 12 * time.Hour
+
+// leftoverClient reports whether an application created at the given
+// RFC 3339 time (its client_metadata "created") is older than any live lane
+// could be. An unreadable time is never a leftover.
+func leftoverClient(created string, now time.Time) bool {
+	at, err := time.Parse(time.RFC3339, created)
+	return err == nil && now.Sub(at) > laneClientMaxAge
+}
+
+// CleanLaneIdentities deletes the lane applications killed runs left: those
+// older than laneClientMaxAge. A younger one may belong to a lane another
+// test process is running now.
 func (h *Harness) CleanLaneIdentities(_ context.Context) error {
 	var clients []struct {
-		ClientID string `json:"client_id"`
-		Name     string `json:"name"`
+		ClientID       string            `json:"client_id"`
+		Name           string            `json:"name"`
+		ClientMetadata map[string]string `json:"client_metadata"`
 	}
-	if err := h.client.send(http.MethodGet, "clients?fields=client_id,name&per_page=100", nil, &clients); err != nil {
+	if err := h.client.send(http.MethodGet, "clients?fields=client_id,name,client_metadata&per_page=100", nil, &clients); err != nil {
 		return errors.Wrap(err, "listing applications for lane leftovers")
 	}
+	now := time.Now()
 	for _, c := range clients {
-		if strings.HasPrefix(c.Name, laneClientPrefix) {
+		if strings.HasPrefix(c.Name, laneClientPrefix) && leftoverClient(c.ClientMetadata["created"], now) {
 			fmt.Printf("  [auth0] deleting lane application %s left by an earlier run\n", c.Name)
 			_ = h.client.send(http.MethodDelete, "clients/"+c.ClientID, nil, nil)
 		}

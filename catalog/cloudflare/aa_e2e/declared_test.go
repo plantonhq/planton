@@ -1,7 +1,9 @@
 package aa_e2e
 
 import (
+	"encoding/json"
 	"testing"
+	"time"
 
 	"github.com/plantonhq/planton/pkg/iac/actioninventory"
 	"github.com/plantonhq/planton/pkg/iac/permissions"
@@ -37,5 +39,24 @@ func TestAGroupTheInventoryLacksIsRefused(t *testing.T) {
 	groups := []permissions.Group{{Key: "X", Permissions: []string{"Made Up@" + scopeAccount}}}
 	if _, err := tokenPolicies(groups, inventory, "acct1"); err == nil {
 		t.Fatal("a group Cloudflare's inventory lacks must be refused before minting")
+	}
+}
+
+// Several test processes may share the account, so a token is a leftover
+// only once it was issued longer ago than any lane can run.
+func TestOnlyTokensOlderThanAnyLiveLaneAreLeftovers(t *testing.T) {
+	now := time.Date(2026, 12, 22, 12, 0, 0, 0, time.UTC)
+	var token laneToken
+	if err := json.Unmarshal([]byte(`{"id":"t1","name":"pe2e-x","issued_on":"2026-12-21T22:59:59.123456Z"}`), &token); err != nil {
+		t.Fatal(err)
+	}
+	if !leftover(token.IssuedOn, now) {
+		t.Fatal("a 13-hour-old token outlived every lane")
+	}
+	if leftover(now.Add(-time.Hour).Format(time.RFC3339), now) {
+		t.Fatal("an hour-old token may belong to a live lane")
+	}
+	if leftover("", now) || leftover("not a time", now) {
+		t.Fatal("an unreadable issue time is never a leftover")
 	}
 }

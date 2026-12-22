@@ -7,6 +7,7 @@ import (
 
 	"github.com/pkg/errors"
 	"google.golang.org/api/googleapi"
+	iamv2 "google.golang.org/api/iam/v2"
 )
 
 // iamDenyPolicyVerifier probes an IAM deny policy through the IAM v2 API.
@@ -28,12 +29,20 @@ func denyPolicyApiName(policyName string) (string, error) {
 	return fmt.Sprintf("policies/%s/denypolicies/%s", parent, name), nil
 }
 
+// getDenyPolicy reads the policy, waiting out the API's read quota (five
+// reads a minute per project), which lanes running together exhaust.
+func getDenyPolicy(ctx context.Context, svc *Services, apiName string) (*iamv2.GoogleIamV2Policy, error) {
+	return retryOnQuota(ctx, func() (*iamv2.GoogleIamV2Policy, error) {
+		return svc.IamV2.Policies.Get(apiName).Context(ctx).Do()
+	})
+}
+
 func (v *iamDenyPolicyVerifier) VerifyExists(ctx context.Context, svc *Services, outputs map[string]string) error {
 	apiName, err := denyPolicyApiName(outputs["policy_name"])
 	if err != nil {
 		return err
 	}
-	if _, err := svc.IamV2.Policies.Get(apiName).Context(ctx).Do(); err != nil {
+	if _, err := getDenyPolicy(ctx, svc, apiName); err != nil {
 		return errors.Wrapf(err, "deny policy %s not found after deploy", apiName)
 	}
 	return nil
@@ -44,7 +53,7 @@ func (v *iamDenyPolicyVerifier) VerifyAbsent(ctx context.Context, svc *Services,
 	if err != nil {
 		return err
 	}
-	_, err = svc.IamV2.Policies.Get(apiName).Context(ctx).Do()
+	_, err = getDenyPolicy(ctx, svc, apiName)
 	if err != nil {
 		var apiErr *googleapi.Error
 		if errors.As(err, &apiErr) && apiErr.Code == 404 {

@@ -1776,14 +1776,20 @@ func runSingleScenario(t *testing.T, kindDir, moduleDir, engine string, scenario
 	t.Helper()
 
 	tc := &provider.KindTestContext{
-		Kind:                   kindDir,
-		Provider:               "azure",
-		Engine:                 engine,
-		ModuleDir:              moduleDir,
-		ManifestPath:           scenario.ManifestPath,
-		RepoRoot:               repoRoot,
-		RunID:                  runID,
-		T:                      t,
+		Kind:         kindDir,
+		Provider:     "azure",
+		Engine:       engine,
+		ModuleDir:    moduleDir,
+		ManifestPath: scenario.ManifestPath,
+		RepoRoot:     repoRoot,
+		RunID:        runID,
+		T:            t,
+		// A prerequisite deploys on Pulumi whenever its kind has a Pulumi
+		// module, even for OpenTofu scenarios, so the backend URL must be set
+		// unconditionally. Leaving it empty makes the dependency stacks fall
+		// back to the machine's ambient `pulumi login` backend, which another
+		// run can switch mid-lane and so strand the prerequisites' destroy.
+		BackendURL:             pulumiBackendURL,
 		AssertApplyIdempotency: assertApplyIdempotency,
 	}
 
@@ -1791,7 +1797,6 @@ func runSingleScenario(t *testing.T, kindDir, moduleDir, engine string, scenario
 		// GenerateStackName enforces the length cap uniqueness-preservingly
 		// (blind truncation here would collide long kind names' scenarios).
 		tc.StackName = runner.GenerateStackName(kindDir+"-"+scenario.Name, runID)
-		tc.BackendURL = pulumiBackendURL
 	}
 
 	ctx := context.Background()
@@ -1808,7 +1813,9 @@ func runSingleScenario(t *testing.T, kindDir, moduleDir, engine string, scenario
 		}
 	}
 
-	if !result.Passed {
+	// t.Failed covers what fails the lane outside its phases, such as an
+	// identity cleanup that left objects behind.
+	if !result.Passed || t.Failed() {
 		t.Fatalf("scenario %s/%s [%s] failed (total: %s)", kindDir, scenario.Name, engine, result.Duration)
 	}
 

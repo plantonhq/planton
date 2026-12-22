@@ -235,11 +235,25 @@ func removeLaneUser(ctx context.Context, client *iam.Client, name string) {
 	_, _ = client.DeleteUser(ctx, &iam.DeleteUserInput{UserName: aws.String(name)})
 }
 
-// CleanLaneIdentities removes every lane user a killed run left. One test
-// process runs per account, so any pe2e- user found at start is a leftover.
+// laneIdentityMaxAge is how long a lane's identity can legitimately live: a
+// prove run's whole go test timeout is 10 hours. Only older identities are
+// leftovers, since several test processes (a prover, a compile check, a
+// second session) can share one account at once.
+const laneIdentityMaxAge = 12 * time.Hour
+
+// leftover reports whether an identity created at the given time is older
+// than any live lane could be. An unknown time is never a leftover.
+func leftover(created *time.Time, now time.Time) bool {
+	return created != nil && now.Sub(*created) > laneIdentityMaxAge
+}
+
+// CleanLaneIdentities removes the lane users killed runs left: those older
+// than laneIdentityMaxAge, by the user's CreateDate. A younger one may belong
+// to a lane another test process is running now.
 func (h *Harness) CleanLaneIdentities(ctx context.Context) error {
 	client := iam.NewFromConfig(h.cfg)
 	var names []string
+	now := time.Now()
 	paginator := iam.NewListUsersPaginator(client, &iam.ListUsersInput{})
 	for paginator.HasMorePages() {
 		page, err := paginator.NextPage(ctx)
@@ -247,7 +261,7 @@ func (h *Harness) CleanLaneIdentities(ctx context.Context) error {
 			return errors.Wrap(err, "listing IAM users for lane leftovers")
 		}
 		for _, u := range page.Users {
-			if strings.HasPrefix(aws.ToString(u.UserName), laneIdentityPrefix) {
+			if strings.HasPrefix(aws.ToString(u.UserName), laneIdentityPrefix) && leftover(u.CreateDate, now) {
 				names = append(names, aws.ToString(u.UserName))
 			}
 		}

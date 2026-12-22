@@ -10,7 +10,6 @@ import (
 	"math/rand"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -21,6 +20,7 @@ import (
 	"github.com/plantonhq/planton/e2e/framework/provider"
 	"github.com/plantonhq/planton/e2e/framework/runner"
 	permissionsv1 "github.com/plantonhq/planton/iac/catalogkindpermissions/v1"
+	"github.com/plantonhq/planton/pkg/failure"
 	"github.com/plantonhq/planton/pkg/iac/actioninventory"
 	"github.com/plantonhq/planton/pkg/iac/iacinput/iacinputproviderconfig"
 	"github.com/plantonhq/planton/pkg/iac/permissions"
@@ -165,7 +165,7 @@ func (h *Harness) ProvisionIdentity(ctx context.Context, tc *provider.KindTestCo
 		AccountId: accountID,
 		ServiceAccount: &iam.ServiceAccount{
 			DisplayName: truncate("e2e "+lane, 100),
-			Description: truncate("A lane identity the catalog e2e harness created; it holds exactly what "+permissions.Path("", "gcp", tc.Kind)+" grants, and is deleted after the lane", 256),
+			Description: laneAccountDescription(permissions.Path("", "gcp", tc.Kind), time.Now()),
 		},
 	}).Context(ctx).Do()
 	if err != nil {
@@ -261,11 +261,6 @@ func (h *Harness) ProvisionIdentity(ctx context.Context, tc *provider.KindTestCo
 	}, nil
 }
 
-// refusedPermission matches Google's two wordings of a refusal that names a
-// permission: "Permission 'p' denied on ..." and "IAM permission 'p' on '...'
-// denied".
-var refusedPermission = regexp.MustCompile(`[Pp]ermission '([A-Za-z0-9_.]+)'(?: on '[^']*')? denied`)
-
 // HeldPermissionRefused implements provider.GrantPropagationJudge: a deploy
 // refused for a permission the lane's identity was granted, on any scope, is
 // a grant still reaching the service's own permission cache (Discovery
@@ -274,13 +269,13 @@ var refusedPermission = regexp.MustCompile(`[Pp]ermission '([A-Za-z0-9_.]+)'(?: 
 // custom roles' and those the manifest lists for each predefined role it
 // names, so a refusal of anything else fails the lane at once.
 func (h *Harness) HeldPermissionRefused(tc *provider.KindTestContext, deployErr error) (string, bool) {
-	match := refusedPermission.FindStringSubmatch(deployErr.Error())
-	if match == nil {
+	refused := failure.GcpRefusedPermissions(deployErr.Error())
+	if len(refused) == 0 {
 		return "", false
 	}
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	return match[1], h.laneGrants[tc][match[1]]
+	return refused[0], h.laneGrants[tc][refused[0]]
 }
 
 // declaredGrantSet is what a lane's identity is granted, by where each part
@@ -908,25 +903,60 @@ func removeMembersWhere(policy *cloudresourcemanager.Policy, drop func(string) b
 	return changed
 }
 
+// laneIdentityMaxAge is how long a lane's identity can legitimately live: a
+// prove run's whole go test timeout is 10 hours. Only older identities are
+// leftovers, since several test processes (a prover, a compile check, a
+// second session) can share one project at once.
+const laneIdentityMaxAge = 12 * time.Hour
+
+// laneCreatedPrefix opens a lane account's description with the time the
+// account was created: Google's service account carries no creation time,
+// and CleanLaneIdentities needs one.
+const laneCreatedPrefix = "created "
+
+// laneAccountDescription is a lane account's description: its creation time
+// first, so the 256-character cap never cuts it, then what it holds.
+func laneAccountDescription(manifestPath string, created time.Time) string {
+	return truncate(laneCreatedPrefix+created.UTC().Format(time.RFC3339)+"; a lane identity of the catalog e2e harness; it holds exactly what "+manifestPath+" grants, and is deleted after the lane", 256)
+}
+
+// leftoverAccount reports whether a lane account, by the creation time its
+// description carries, is older than any live lane could be. An account with
+// no readable time is never a leftover.
+func leftoverAccount(description string, now time.Time) bool {
+	rest, ok := strings.CutPrefix(description, laneCreatedPrefix)
+	if !ok {
+		return false
+	}
+	stamp, _, _ := strings.Cut(rest, ";")
+	at, err := time.Parse(time.RFC3339, stamp)
+	return err == nil && now.Sub(at) > laneIdentityMaxAge
+}
+
 // CleanLaneIdentities removes what crashed lanes left: every lane service
-// account in the harness's project; in every test project a lane may be
-// granted in, and in the test organization when organizationEnv is set,
-// every policy binding that names one or a deleted member; and on the test
-// billing account, when billingAccountEnv is set, every binding that names a
-// lane account. The harness owns the test projects' and organization's
-// policies, so a deleted member there is a lane's; a billing account is
-// shared with whoever else it pays for, and their history stays. A killed
-// test process (exit 137, a go test timeout) skips the deferred cleanup a
-// lane registers, and the rule of one test process per provider account
-// means that when a process starts, every lane account already present is
-// such a leftover. Returns what it removed.
+// account in the harness's project older than laneIdentityMaxAge (a younger
+// one may belong to a lane another test process is running now); in every
+// test project a lane may be granted in, and in the test organization when
+// organizationEnv is set, every policy binding that names an account it
+// deletes or a deleted member; and on the test billing account, when
+// billingAccountEnv is set, every binding that names an account it deletes
+// or a deleted lane account. The harness owns the test projects' and
+// organization's policies, so a deleted member there is a lane's; a billing
+// account is shared with whoever else it pays for, and their history stays.
+// A live lane's account is never deleted, so a deleted member is never a
+// live lane's. A killed test process (exit 137, a go test timeout) skips the
+// deferred cleanup a lane registers, which is what this catches. Returns
+// what it removed.
 func (h *Harness) CleanLaneIdentities(ctx context.Context) ([]string, error) {
 	var removed []string
+	deleting := map[string]bool{}
+	now := time.Now()
 	err := h.services.Iam.Projects.ServiceAccounts.List("projects/"+h.services.Project).Pages(ctx, func(page *iam.ListServiceAccountsResponse) error {
 		for _, account := range page.Accounts {
-			if !strings.HasPrefix(account.Email, laneAccountPrefix) {
+			if !strings.HasPrefix(account.Email, laneAccountPrefix) || !leftoverAccount(account.Description, now) {
 				continue
 			}
+			deleting["serviceAccount:"+account.Email] = true
 			if _, err := h.services.Iam.Projects.ServiceAccounts.Delete(account.Name).Context(ctx).Do(); err != nil && !isStatus(err, 404) {
 				return errors.Wrapf(err, "deleting the leftover lane identity %s", account.Email)
 			}
@@ -943,13 +973,13 @@ func (h *Harness) CleanLaneIdentities(ctx context.Context) ([]string, error) {
 	}
 	var policies []leftoverBindings
 	for _, project := range h.testProjects() {
-		policies = append(policies, leftoverBindings{h.projectPolicy(project), isLaneOrDeletedMember})
+		policies = append(policies, leftoverBindings{h.projectPolicy(project), leftoverMember(deleting, false)})
 	}
 	if organization := strings.TrimPrefix(os.Getenv(organizationEnv), "organizations/"); organization != "" {
-		policies = append(policies, leftoverBindings{h.organizationPolicy("organizations/" + organization), isLaneOrDeletedMember})
+		policies = append(policies, leftoverBindings{h.organizationPolicy("organizations/" + organization), leftoverMember(deleting, false)})
 	}
 	if account := strings.TrimPrefix(os.Getenv(billingAccountEnv), "billingAccounts/"); account != "" {
-		policies = append(policies, leftoverBindings{h.billingAccountPolicy("billingAccounts/" + account), isLaneMember})
+		policies = append(policies, leftoverBindings{h.billingAccountPolicy("billingAccounts/" + account), leftoverMember(deleting, true)})
 	}
 	for _, leftover := range policies {
 		if err := h.updatePolicy(ctx, leftover.policy, func(policy *cloudresourcemanager.Policy) bool {
@@ -1011,11 +1041,20 @@ func (h *Harness) identityProjects(tc *provider.KindTestContext) ([]string, erro
 	return projects, nil
 }
 
-// isLaneOrDeletedMember names a policy member a lane left behind: a lane
-// account, or any deleted principal Google keeps listed until its binding is
-// removed.
-func isLaneOrDeletedMember(member string) bool {
-	return isLaneMember(member) || strings.HasPrefix(member, "deleted:")
+// leftoverMember names a policy member CleanLaneIdentities removes: an
+// account it is deleting, or a deleted principal. On a policy shared with
+// others (a billing account) a deleted principal may be anyone's, so there
+// only a deleted lane account goes. A live lane's account is in neither set.
+func leftoverMember(deleting map[string]bool, shared bool) func(string) bool {
+	return func(member string) bool {
+		if deleting[member] {
+			return true
+		}
+		if !strings.HasPrefix(member, "deleted:") {
+			return false
+		}
+		return !shared || isLaneMember(member)
+	}
 }
 
 // isLaneMember names a lane account, for a policy the harness shares with

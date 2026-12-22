@@ -17,6 +17,7 @@ go_library(
         "//e2e/framework/provider",
         "//e2e/framework/runner",
         "//iac/catalogkindpermissions/v1:catalogkindpermissions",
+        "//pkg/failure",
         "//pkg/iac/actioninventory",
         "//pkg/iac/iacinput/iacinputproviderconfig",
         "//pkg/iac/permissions",

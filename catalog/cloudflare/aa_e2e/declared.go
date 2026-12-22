@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/pkg/errors"
 
@@ -163,36 +164,58 @@ func (c *Client) deleteToken(ctx context.Context, id string) error {
 	return c.send(ctx, http.MethodDelete, fmt.Sprintf("accounts/%s/tokens/%s", c.accountID, id), nil, nil)
 }
 
-// listLaneTokens returns the ids of every lane token in the account.
-func (c *Client) listLaneTokens(ctx context.Context) ([]string, error) {
+// laneToken is a lane token as the account's token list shows it.
+type laneToken struct {
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	IssuedOn string `json:"issued_on"`
+}
+
+// listLaneTokens returns every lane token in the account.
+func (c *Client) listLaneTokens(ctx context.Context) ([]laneToken, error) {
 	var listed struct {
-		Result []struct {
-			ID   string `json:"id"`
-			Name string `json:"name"`
-		} `json:"result"`
+		Result []laneToken `json:"result"`
 	}
 	if err := c.send(ctx, http.MethodGet, fmt.Sprintf("accounts/%s/tokens?per_page=100", c.accountID), nil, &listed); err != nil {
 		return nil, err
 	}
-	var ids []string
+	var tokens []laneToken
 	for _, t := range listed.Result {
 		if strings.HasPrefix(t.Name, laneTokenPrefix) {
-			ids = append(ids, t.ID)
+			tokens = append(tokens, t)
 		}
 	}
-	return ids, nil
+	return tokens, nil
 }
 
-// CleanLaneIdentities revokes every lane token a killed run left. One test
-// process runs per account, so any pe2e- token found at start is a leftover.
+// laneIdentityMaxAge is how long a lane's token can legitimately live: a
+// prove run's whole go test timeout is 10 hours. Only older tokens are
+// leftovers, since several test processes (a prover, a compile check, a
+// second session) can share one account at once.
+const laneIdentityMaxAge = 12 * time.Hour
+
+// leftover reports whether a token issued at the given RFC 3339 time is
+// older than any live lane could be. An unreadable time is never a leftover.
+func leftover(issuedOn string, now time.Time) bool {
+	at, err := time.Parse(time.RFC3339, issuedOn)
+	return err == nil && now.Sub(at) > laneIdentityMaxAge
+}
+
+// CleanLaneIdentities revokes the lane tokens killed runs left: those issued
+// more than laneIdentityMaxAge ago. A younger one may belong to a lane
+// another test process is running now.
 func (h *Harness) CleanLaneIdentities(ctx context.Context) error {
-	ids, err := h.client.listLaneTokens(ctx)
+	tokens, err := h.client.listLaneTokens(ctx)
 	if err != nil {
 		return errors.Wrap(err, "listing account tokens for lane leftovers")
 	}
-	for _, id := range ids {
-		fmt.Printf("  [cloudflare] revoking lane token %s left by an earlier run\n", id)
-		_ = h.client.deleteToken(ctx, id)
+	now := time.Now()
+	for _, t := range tokens {
+		if !leftover(t.IssuedOn, now) {
+			continue
+		}
+		fmt.Printf("  [cloudflare] revoking lane token %s left by an earlier run\n", t.ID)
+		_ = h.client.deleteToken(ctx, t.ID)
 	}
 	return nil
 }

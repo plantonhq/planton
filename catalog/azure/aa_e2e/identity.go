@@ -60,18 +60,31 @@ func (h *Harness) ProvisionIdentity(ctx context.Context, tc *provider.KindTestCo
 	name := laneIdentityName(tc)
 	api := &azureAPI{cred: h.cred, http: &http.Client{Timeout: 60 * time.Second}}
 
-	var undo []func()
+	// Each step removes one object the lane created, newest first. A step
+	// that fails leaves that object behind, and the lane fails naming it.
+	type undoStep struct {
+		what string
+		run  func() error
+	}
+	var undo []undoStep
 	cleanup := func() {
+		var left []string
 		for i := len(undo) - 1; i >= 0; i-- {
-			undo[i]()
+			if err := undo[i].run(); err != nil && !isNotFound(err) {
+				left = append(left, fmt.Sprintf("%s: %v", undo[i].what, err))
+			}
 		}
+		reportLeftovers(tc, left)
 	}
 	app, err := api.createApplication(ctx, name)
 	if err != nil {
 		return "", nil, err
 	}
-	undo = append(undo, func() {
-		_ = api.send(context.Background(), graphEndpoint, http.MethodDelete, "/applications/"+app.ObjectID, nil, nil)
+	undo = append(undo, undoStep{
+		what: fmt.Sprintf("app registration %s (object %s) and its service principal", app.AppID, app.ObjectID),
+		run: func() error {
+			return api.send(context.Background(), graphEndpoint, http.MethodDelete, "/applications/"+app.ObjectID, nil, nil)
+		},
 	})
 	principalID, err := api.createServicePrincipal(ctx, app.AppID)
 	if err != nil {
@@ -89,13 +102,19 @@ func (h *Harness) ProvisionIdentity(ctx context.Context, tc *provider.KindTestCo
 		cleanup()
 		return "", nil, err
 	}
-	undo = append(undo, func() { _ = api.deleteRoleDefinition(context.Background(), scope, roleID) })
+	undo = append(undo, undoStep{
+		what: "role definition " + scope + "/providers/Microsoft.Authorization/roleDefinitions/" + roleID,
+		run:  func() error { return api.deleteRoleDefinition(context.Background(), scope, roleID) },
+	})
 	assignmentID := deterministicGUID(name + "/assignment")
 	if err := api.assignRole(ctx, scope, assignmentID, roleID, principalID); err != nil {
 		cleanup()
 		return "", nil, err
 	}
-	undo = append(undo, func() { _ = api.deleteRoleAssignment(context.Background(), scope, assignmentID) })
+	undo = append(undo, undoStep{
+		what: "role assignment " + scope + "/providers/Microsoft.Authorization/roleAssignments/" + assignmentID,
+		run:  func() error { return api.deleteRoleAssignment(context.Background(), scope, assignmentID) },
+	})
 
 	tenantID := os.Getenv("ARM_TENANT_ID")
 	if err := awaitServicePrincipal(ctx, tenantID, app.AppID, secret, h.subscriptionID); err != nil {
@@ -111,6 +130,27 @@ func (h *Harness) ProvisionIdentity(ctx context.Context, tc *provider.KindTestCo
 	}
 	h.grants.Record(tc, groups)
 	return path, func() { os.RemoveAll(filepath.Dir(path)); cleanup() }, nil
+}
+
+// isNotFound reports a delete refused because the object is already gone,
+// which leaves nothing behind.
+func isNotFound(err error) bool {
+	return strings.Contains(err.Error(), ": 404 ")
+}
+
+// reportLeftovers fails the lane when its identity cleanup left objects in
+// the tenant or subscription, naming each with its id. The cleanup runs
+// inside the lane's test, so Errorf marks the lane failed.
+func reportLeftovers(tc *provider.KindTestContext, left []string) {
+	if len(left) == 0 {
+		return
+	}
+	msg := "  [identity] the lane's identity was not fully removed; left behind:\n    - " + strings.Join(left, "\n    - ")
+	if tc.T == nil {
+		fmt.Fprintln(os.Stderr, msg)
+		return
+	}
+	tc.T.Errorf("%s", msg)
 }
 
 // HeldPermissionRefused implements provider.GrantPropagationJudge: a new role
@@ -207,8 +247,9 @@ type azureAPI struct {
 }
 
 type application struct {
-	ObjectID string `json:"id"`
-	AppID    string `json:"appId"`
+	ObjectID        string `json:"id"`
+	AppID           string `json:"appId"`
+	CreatedDateTime string `json:"createdDateTime"`
 }
 
 func (a *azureAPI) createApplication(ctx context.Context, name string) (*application, error) {
@@ -315,9 +356,23 @@ func (a *azureAPI) send(ctx context.Context, endpoint, method, path string, body
 	return nil
 }
 
-// CleanLaneIdentities removes every lane app and role a killed run left. One
-// test process runs per subscription, so any pe2e- app or role found at start
-// is a leftover.
+// laneIdentityMaxAge is how long a lane's identity can legitimately live: a
+// prove run's whole go test timeout is 10 hours. Only older identities are
+// leftovers, since several test processes (a prover, a compile check, a
+// second session) can share one subscription at once.
+const laneIdentityMaxAge = 12 * time.Hour
+
+// leftover reports whether an identity created at the given RFC 3339 time
+// is older than any live lane could be. An unreadable time is never a
+// leftover.
+func leftover(created string, now time.Time) bool {
+	at, err := time.Parse(time.RFC3339, created)
+	return err == nil && now.Sub(at) > laneIdentityMaxAge
+}
+
+// CleanLaneIdentities removes the lane apps and roles killed runs left:
+// those older than laneIdentityMaxAge. A younger one may belong to a lane
+// another test process is running now.
 func (h *Harness) CleanLaneIdentities(ctx context.Context) error {
 	api := &azureAPI{cred: h.cred, http: &http.Client{Timeout: 60 * time.Second}}
 	var apps struct {
@@ -327,7 +382,11 @@ func (h *Harness) CleanLaneIdentities(ctx context.Context) error {
 	if err := api.send(ctx, graphEndpoint, http.MethodGet, filter, nil, &apps); err != nil {
 		return errors.Wrap(err, "listing lane applications")
 	}
+	now := time.Now()
 	for _, app := range apps.Value {
+		if !leftover(app.CreatedDateTime, now) {
+			continue
+		}
 		fmt.Printf("  [azure] removing lane application %s left by an earlier run\n", app.AppID)
 		_ = api.send(ctx, graphEndpoint, http.MethodDelete, "/applications/"+app.ObjectID, nil, nil)
 	}
@@ -336,7 +395,8 @@ func (h *Harness) CleanLaneIdentities(ctx context.Context) error {
 		Value []struct {
 			Name       string `json:"name"`
 			Properties struct {
-				RoleName string `json:"roleName"`
+				RoleName  string `json:"roleName"`
+				CreatedOn string `json:"createdOn"`
 			} `json:"properties"`
 		} `json:"value"`
 	}
@@ -344,7 +404,7 @@ func (h *Harness) CleanLaneIdentities(ctx context.Context) error {
 		return errors.Wrap(err, "listing lane roles")
 	}
 	for _, role := range roles.Value {
-		if !strings.HasPrefix(role.Properties.RoleName, laneIdentityPrefix) {
+		if !strings.HasPrefix(role.Properties.RoleName, laneIdentityPrefix) || !leftover(role.Properties.CreatedOn, now) {
 			continue
 		}
 		fmt.Printf("  [azure] removing lane role %s left by an earlier run\n", role.Properties.RoleName)
