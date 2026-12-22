@@ -64,6 +64,5 @@ spec:
             result: not_attempted
           proven_on: "2026-11-23"
           scenarios:
-            - external-peer-two-tunnels
             - md5-custom-advertisement
           source: backfill from commit ac05213200

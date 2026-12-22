@@ -45,6 +45,5 @@ spec:
             result: not_attempted
           proven_on: "2026-11-23"
           scenarios:
-            - abandon-on-destroy
             - detach-on-destroy
           source: backfill from commit ac05213200

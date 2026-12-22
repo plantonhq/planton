@@ -33,7 +33,6 @@ spec:
           proven_on: "2026-11-23"
           scenarios:
             - basic-allowlist
-            - regional-network-standard
             - regional-waf
           source: backfill from commit ac05213200
         - engine: pulumi
@@ -64,6 +63,5 @@ spec:
           proven_on: "2026-11-23"
           scenarios:
             - basic-allowlist
-            - regional-network-standard
             - regional-waf
           source: backfill from commit ac05213200
