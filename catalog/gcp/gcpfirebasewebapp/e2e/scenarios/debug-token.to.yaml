@@ -1,6 +1,6 @@
-# The second act of debug-token.yaml: the same object with a new display name
-# and a renamed debug token, changed in place. Not a scenario of its own (the
-# second-act annotation keeps discovery from running it as a lane).
+# The second act of debug-token.yaml: the same object with a new display name,
+# changed in place. The debug token stays: it is keyed by its name, so a rename
+# replaces it. Not a scenario of its own (the second-act annotation keeps discovery from running it as a lane).
 apiVersion: gcp.planton.dev/v1alpha1
 kind: GcpFirebaseWebApp
 metadata:
@@ -26,6 +26,6 @@ spec:
   displayName: planton e2e web updated ${E2E_RUN_ID}
   appCheck:
     debugTokens:
-      - displayName: planton-e2e-localhost-updated
+      - displayName: planton-e2e-localhost
         token: 9a1c3e5b-7d2f-4b8a-a6c4-0e2d4f6b8a1c
   deletionPolicy: DELETE

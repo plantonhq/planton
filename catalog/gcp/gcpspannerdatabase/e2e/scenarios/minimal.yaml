@@ -15,6 +15,10 @@ metadata:
     e2e-catalog-kind: gcpspannerdatabase
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-import-roundtrip-skip: >-
+      Google never returns a database's DDL to the provider, so a deploy after
+      an import would run the manifest's ddl statements again on tables that
+      already exist; an adopted database's manifest leaves ddl empty
     planton.dev/e2e-upgrade-manifest: minimal.to.yaml # the in-place update: a longer version retention and a second table
   tags:
     - planton-e2e

@@ -31,3 +31,13 @@ spec:
         reach: target
         privilege: ordinary
         notes: Covers google_redis_instance -- create, read/refresh, in-place updates (size, replicas, persistence, maintenance), and destroy, plus polling the long-running operation every mutation returns.
+      - purpose: ManageAuth
+        permissions:
+          - redis.instances.updateAuth
+          - redis.instances.getAuthString
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: auth_enabled
+        notes: Google checks redis.instances.updateAuth when an instance is created with AUTH on (measured live), and the provider reads the generated AUTH string on every refresh for the auth_string output. Turning AUTH off on a live instance uses both one last time, so keep them until that deploy is done.

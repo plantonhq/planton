@@ -26,7 +26,8 @@ spec:
           - spanner.backupSchedules.delete
           - spanner.backupSchedules.get
           - spanner.backupSchedules.update
+          - spanner.databases.createBackup
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: Covers google_spanner_backup_schedule -- create with cadence, retention, backup type, and encryption; get for read/refresh; update for the mutable fields (cron, retention_duration, encryption_config); delete on destroy. The backups the schedule creates are made by Spanner's own service on the cadence, not by the runner -- no spanner.backups.* permission is exercised by the modules.
+        notes: Covers google_spanner_backup_schedule -- create with cadence, retention, backup type, and encryption; get for read/refresh; update for the mutable fields (cron, retention_duration, encryption_config); delete on destroy. The backups the schedule creates are made by Spanner's own service on the cadence, not by the runner -- no spanner.backups.* permission is exercised by the modules. Google does check spanner.databases.createBackup on the database when the schedule is created (measured live).

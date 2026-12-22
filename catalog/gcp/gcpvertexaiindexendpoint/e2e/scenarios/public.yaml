@@ -17,6 +17,10 @@ metadata:
     e2e-catalog-kind: gcpvertexaiindexendpoint
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-import-roundtrip-skip: >-
+      Google's provider never reads back public_endpoint_enabled and a change
+      to it replaces the endpoint, so every import of a public endpoint plans a
+      replacement
     planton.dev/e2e-upgrade-manifest: public.to.yaml # the in-place update: a second label
   tags:
     - planton-e2e

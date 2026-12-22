@@ -24,12 +24,13 @@ spec:
         permissions:
           - bigtable.instances.create
           - bigtable.instances.get
+          - bigtable.instances.list
           - bigtable.instances.update
           - bigtable.instances.delete
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: Covers the instance half of google_bigtable_instance -- create, read/refresh, in-place updates (display name, labels, edition upgrade), and destroy.
+        notes: Covers the instance half of google_bigtable_instance -- create, read/refresh, in-place updates (display name, labels, edition upgrade), and destroy. The provider finds an instance by listing them, so the first read needs bigtable.instances.list (measured live).
       - purpose: ManageClusters
         permissions:
           - bigtable.clusters.create

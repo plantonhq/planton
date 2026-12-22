@@ -1,7 +1,7 @@
-# The second act of play-integrity.yaml: the same object with a new display
-# name, a longer App Check token and a renamed debug token, changed in place.
-# Not a scenario of its own (the second-act annotation keeps discovery from
-# running it as a lane).
+# The second act of play-integrity.yaml: the same object with a new display name and a
+# longer App Check token, changed in place. The debug token stays: it is keyed
+# by its name, so a rename replaces it. Not a scenario of its own (the
+# second-act annotation keeps discovery from running it as a lane).
 apiVersion: gcp.planton.dev/v1alpha1
 kind: GcpFirebaseAndroidApp
 metadata:
@@ -34,6 +34,6 @@ spec:
     playIntegrity:
       tokenTtl: 3600s
     debugTokens:
-      - displayName: planton-e2e-emulator-updated
+      - displayName: planton-e2e-emulator
         token: 3b6c0e2a-8f4d-4c1b-9a7e-2d5f8b1c4e6a
   deletionPolicy: DELETE

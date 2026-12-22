@@ -35,8 +35,7 @@ spec:
         <network>`.
     - name: network
       derivations:
-        - from_spec_field: network.value
-        - from_output: network
+        - from_spec_element: {path: "network.value", transform: {pattern: {pattern: '(?:^|/)(?P<network>projects/[^/]+/global/networks/[^/]+)$', group: network}}}
       where_to_find: >-
         The network's full resource name,
         projects/<project>/global/networks/<network>, from `gcloud compute

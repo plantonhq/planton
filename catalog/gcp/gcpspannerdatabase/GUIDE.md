@@ -22,6 +22,11 @@ it to bootstrap the schema a fresh environment needs, then hand ongoing
 migrations to a migration tool (Liquibase, Flyway) — IaC diffs are the
 wrong review surface for schema evolution.
 
+When you adopt a database that already exists, leave `ddl` empty. Google
+does not hand the existing schema back, so a deploy would run every listed
+statement again and fail on tables that are already there. Statements you
+add later run as usual.
+
 ## Point-in-time recovery is a dial, not a default
 
 `versionRetentionPeriod` defaults to 1h; raising it (up to 7d) widens
