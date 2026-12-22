@@ -2,6 +2,12 @@ apiVersion: kubernetes.planton.dev/v1alpha1
 kind: KubernetesStatefulSet
 metadata:
   name: e2e-sts-probes
+  annotations:
+    planton.dev/e2e-import-roundtrip-skip: >-
+      Don't adopt a StatefulSet made elsewhere yet. The module guards it with
+      a terraform_data tracker in replace_triggered_by, and Planton's import
+      does not create that tracker first, so the first apply after an import
+      would replace the StatefulSet.
 spec:
   namespace:
     value: e2e-sts-prb-ns

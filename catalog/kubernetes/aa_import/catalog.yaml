@@ -197,9 +197,11 @@ spec:
       not_importable_upstream_reason: >-
         terraform_data is OpenTofu's built-in store, not a cluster object: a
         preflight holds no input and writes nothing to the cluster, it only
-        carries the module's plan-time refusals. Left out of the import, it is
-        created on the first apply after import, which changes nothing on the
-        cluster (the round trip's only re-create).
+        carries the module's plan-time refusals or replacement triggers. Left
+        out of the import, it is created after it, on its own and before any
+        plan of the rest, which changes nothing on the cluster. Planned
+        together with the rest, a tracker named in an object's
+        replace_triggered_by would replace that object.
 
     # --- TLS (provider-local key material — no cluster state) -----------------
     # A module that generates a certificate authority or a signing key (Agent
