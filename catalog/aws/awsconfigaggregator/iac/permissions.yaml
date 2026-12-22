@@ -56,8 +56,8 @@ spec:
           - config:ListTagsForResource
         resources:
           - arn:aws:config:*:*:config-aggregator/*
-          - arn:aws:config:*:*:aggregation-authorization/*/*
+          - arn:aws:config:*:*:aggregation-authorization/*
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: Both resources tag with the platform's standard tags; ListTagsForResource serves every plan/refresh read-back. All three actions scope to both ARN formats per the service reference.
+        notes: Both resources tag with the platform's standard tags; ListTagsForResource serves every plan/refresh read-back. AWS checks the tags of a new authorization against aggregation-authorization/* itself, before the aggregator account and region are filled in, so that scope ends at the one wildcard.

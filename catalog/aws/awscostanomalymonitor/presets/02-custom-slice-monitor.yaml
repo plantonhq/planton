@@ -16,6 +16,7 @@ spec:
     Dimensions: null
     Not: null
     Or: null
+    ProductAttributes: null
     Tags:
       Key: user:team
       MatchOptions:

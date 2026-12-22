@@ -28,6 +28,7 @@ spec:
     Dimensions: null
     Not: null
     Or: null
+    ProductAttributes: null
     Tags:
       Key: user:planton.ai/environment
       MatchOptions:

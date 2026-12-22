@@ -48,6 +48,7 @@ spec:
     Dimensions: null
     Not: null
     Or: null
+    ProductAttributes: null
     Tags:
       Key: user:team
       MatchOptions:
@@ -91,6 +92,7 @@ spec:
     Dimensions: null
     Not: null
     Or: null
+    ProductAttributes: null
     Tags:
       Key: user:team
       MatchOptions:
@@ -119,7 +121,7 @@ These are the most important decisions when configuring an anomaly monitor. Expl
 
 **The shape is a one-way door** — `monitorType`, `monitorDimension`, and `monitorSpecification` are all create-only; changing any of them replaces the monitor and restarts its learning. Only the display name updates in place.
 
-**Author CUSTOM expressions in canonical form** — the Expression document must carry every root member (`And`, `CostCategories`, `Dimensions`, `Not`, `Or`, `Tags`, unused ones explicitly `null`) and tag keys in Cost Explorer's prefixed spelling (`user:<key>` for your cost-allocation tags, `aws:<key>` for AWS-generated ones). A sparser or unprefixed document deploys fine — and then proposes a replacement on every subsequent plan, because the provider stores the re-marshaled form and CE echoes tag keys back prefixed.
+**Author CUSTOM expressions in canonical form** — the Expression document must carry every root member (`And`, `CostCategories`, `Dimensions`, `Not`, `Or`, `ProductAttributes`, `Tags`, unused ones explicitly `null`) and tag keys in Cost Explorer's prefixed spelling (`user:<key>` for your cost-allocation tags, `aws:<key>` for AWS-generated ones). A sparser or unprefixed document deploys fine — and then proposes a replacement on every subsequent plan, because the provider stores the re-marshaled form and CE echoes tag keys back prefixed.
 
 **Frequency pairs with the channel** — IMMEDIATE subscriptions deliver individual alerts and every subscriber must be SNS; DAILY and WEEKLY summaries deliver via email only. The spec validates the pairing at manifest time instead of letting AWS reject it mid-apply.
 

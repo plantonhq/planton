@@ -23,8 +23,8 @@ operating anomaly detection in production.
 - **Author CUSTOM expressions in their canonical stored form — the
   shape the upstream provider's own tests spell** (server-verified
   2026-08-25, both contracts). Every root member present (`And`,
-  `CostCategories`, `Dimensions`, `Not`, `Or`, `Tags`, unused ones
-  explicitly `null`), and tag keys prefixed — `user:<key>` for your
+  `CostCategories`, `Dimensions`, `Not`, `Or`, `ProductAttributes`,
+  `Tags`, unused ones explicitly `null`), and tag keys prefixed — `user:<key>` for your
   cost-allocation tags, `aws:<key>` for AWS-generated ones. A sparser
   or unprefixed document deploys fine and then proposes a replacement
   on every subsequent plan: the provider stores the re-marshaled SDK

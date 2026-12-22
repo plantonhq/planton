@@ -23,6 +23,7 @@ spec:
   suppression:
     reasons:
     - BOUNCE
+    - COMPLAINT
   vdm:
     enabled: true
     engagementMetrics: false

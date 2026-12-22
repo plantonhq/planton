@@ -22,8 +22,9 @@ spec:
   region: us-west-2
   suppression:
     reasons:
+      # Both reasons come in the second act: destroying the settings leaves the
+      # suppression reasons as they are, so the lane ends on AWS's own default.
       - BOUNCE
-      - COMPLAINT
   vdm:
     enabled: true
     engagementMetrics: true

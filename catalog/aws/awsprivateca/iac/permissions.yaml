@@ -32,6 +32,7 @@ spec:
         actions:
           - acm-pca:GetCertificateAuthorityCsr
           - acm-pca:IssueCertificate
+          - acm-pca:RevokeCertificate
           - acm-pca:GetCertificate
           - acm-pca:ImportCertificateAuthorityCertificate
           - acm-pca:GetCertificateAuthorityCertificate
@@ -40,7 +41,7 @@ spec:
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: The composed activation dance -- a ROOT CA self-signs (CSR from the CA, IssueCertificate with the root template against the SAME CA, GetCertificate, ImportCertificateAuthorityCertificate); a SUBORDINATE issues from the PARENT CA named in subordinate_activation, which is why the scope stays at certificate-authority/* rather than a single CA. The same actions serve issued_certificates entries (aws_acmpca_certificate for_each).
+        notes: Destroying the activation certificate revokes it (RevokeCertificate). The composed activation dance -- a ROOT CA self-signs (CSR from the CA, IssueCertificate with the root template against the SAME CA, GetCertificate, ImportCertificateAuthorityCertificate); a SUBORDINATE issues from the PARENT CA named in subordinate_activation, which is why the scope stays at certificate-authority/* rather than a single CA. The same actions serve issued_certificates entries (aws_acmpca_certificate for_each).
       - sid: AcmRenewalPermission
         actions:
           - acm-pca:CreatePermission

@@ -76,17 +76,35 @@ spec:
         reach: target
         privilege: ordinary
         notes: Covers aws_backup_vault_notifications (rendered only when standard.notifications is set). The SNS side needs no grant here -- the topic's own access policy must allow backup.amazonaws.com to publish, which lives on the AwsSnsTopic component.
-      - sid: DrainRecoveryPoints
+      - sid: ListRecoveryPointsToDrain
         actions:
           - backup:ListRecoveryPointsByBackupVault
-          - backup:DeleteRecoveryPoint
         resources:
           - arn:aws:backup:*:*:backup-vault:*
-          - arn:aws:*:*:*:*:*
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: "Needed only when standard.force_destroy is true: at destroy the provider lists the vault's recovery points and deletes each before deleting the vault. List scopes to the vault ARN; DeleteRecoveryPoint authorizes against the recovery-point ARN, whose service-reference format (arn:partition:vendor:region:*:resourceType:recoveryPointId) spans the source services (EC2 snapshots, RDS snapshots, ...) -- hence the broad second resource. Omit this statement entirely for vaults that keep force_destroy false."
+        condition:
+          spec_field_set: standard.force_destroy
+        notes: "Needed only when standard.force_destroy is true: at destroy the provider lists the vault's recovery points, then deletes each before deleting the vault."
+      - sid: DeleteRecoveryPointsToDrain
+        actions:
+          - backup:DeleteRecoveryPoint
+        resources:
+          - arn:aws:backup:*:*:recovery-point:*
+          - arn:aws:ec2:*::snapshot/*
+          - arn:aws:ec2:*::image/*
+          - arn:aws:rds:*:*:snapshot:*
+          - arn:aws:rds:*:*:cluster-snapshot:*
+          - arn:aws:dynamodb:*:*:table/*/backup/*
+          - arn:aws:fsx:*:*:backup/*
+          - arn:aws:redshift:*:*:snapshot:*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: standard.force_destroy
+        notes: "Needed only when standard.force_destroy is true. A recovery point's ARN belongs to the service it came from: an EBS snapshot or an EC2 image, an RDS, Aurora, Neptune or DocumentDB snapshot, a DynamoDB, FSx or Redshift backup, and AWS Backup's own recovery-point ARN for the rest (EFS, S3 and others). IAM refuses an ARN that leaves the service open ('Resource vendor must be fully qualified and cannot contain regexes'), so each is named. Keep only the types you back up."
       - sid: TagVault
         actions:
           - backup:TagResource

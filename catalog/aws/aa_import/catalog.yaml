@@ -2323,7 +2323,10 @@ spec:
     - terraform_type: aws_acm_certificate
       pulumi_type: aws:acm/certificate:Certificate
       id_format: "{certificate_arn}"
-      config_only_attributes: [private_key]
+      # An uploaded certificate's own text is never read back: the provider
+      # fills it from the manifest alone, and the first apply after an
+      # adoption uploads the same certificate again under the same ARN.
+      config_only_attributes: [certificate_body, certificate_chain, private_key]
     - terraform_type: aws_acm_certificate_validation
       pulumi_type: aws:acm/certificateValidation:CertificateValidation
       not_importable_upstream_reason: >-
@@ -2482,7 +2485,7 @@ spec:
     # --- CodeBuild and CodePipeline ------------------------------------------
     - terraform_type: aws_codebuild_project
       pulumi_type: aws:codebuild/project:Project
-      id_format: "{project_name}"
+      id_format: "{resource_arn}"
     - terraform_type: aws_codebuild_resource_policy
       pulumi_type: aws:codebuild/resourcePolicy:ResourcePolicy
       id_format: "{resource_arn}"

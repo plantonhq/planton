@@ -68,6 +68,30 @@ spec:
         reach: target
         privilege: ordinary
         notes: Covers aws_guardduty_ipset / aws_guardduty_threatintelset reads on every refresh plus in-place updates (name, location, format, activate) and destroy. Each action authorizes on its own list-type ARN format under the detector. GuardDuty itself must ALSO be able to read the list files at their S3 locations -- that read is the service's, granted bucket-policy-side on the referenced bucket, not a runner permission.
+      - sid: LetGuardDutyReadIpSets
+        actions:
+          - iam:PutRolePolicy
+          - iam:DeleteRolePolicy
+        resources:
+          - arn:aws:iam::*:role/aws-service-role/guardduty.amazonaws.com/AWSServiceRoleForAmazonGuardDuty
+        provenance: derived
+        reach: target
+        privilege: grants_access
+        condition:
+          spec_field_set: ip_sets
+        notes: "Needed only when ip_sets is set. GuardDuty lets its own service-linked role read the trusted IP list by writing an inline policy on that role with the caller's permissions, and takes the policy away when the list goes. Without it the create is refused: 'you do not have the required iam:PutRolePolicy permission'. Scoped to GuardDuty's own role alone."
+      - sid: LetGuardDutyReadThreatIntelSets
+        actions:
+          - iam:PutRolePolicy
+          - iam:DeleteRolePolicy
+        resources:
+          - arn:aws:iam::*:role/aws-service-role/guardduty.amazonaws.com/AWSServiceRoleForAmazonGuardDuty
+        provenance: derived
+        reach: target
+        privilege: grants_access
+        condition:
+          spec_field_set: threat_intel_sets
+        notes: "Needed only when threat_intel_sets is set. GuardDuty lets its own service-linked role read the threat list by writing an inline policy on that role with the caller's permissions, and takes the policy away when the list goes. Without it the create is refused: 'you do not have the required iam:PutRolePolicy permission'. Scoped to GuardDuty's own role alone."
       - sid: ManagePublishingDestination
         actions:
           - guardduty:DescribePublishingDestination

@@ -41,6 +41,11 @@ spec:
   regionSettings:
     resourceTypeOptInPreference:
       Aurora: true
+      BackupExternal-MSSQL_DATABASE: false
+      BackupExternal-NAS_FILESYSTEM: false
+      BackupExternal-ORACLEDB_DATABASE: false
+      BackupExternal-SERVER_FILESYSTEM: false
+      BackupExternal-VMWARE_VM: false
       CloudFormation: false
       DSQL: false
       DocumentDB: false
