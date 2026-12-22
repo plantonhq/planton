@@ -13,13 +13,15 @@ spec:
             - redis.clusters.update
             - redis.operations.get
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: ebb3c1e688093cd2725a43a452f78ce33f19b832129e5ae9ae90b3209c82dd44
-          proven_on: "2026-11-23"
+            attributes_supplied:
+                - cluster_name
+            recipe_digest: 77d583163acc02a8a1b048479ee8e9768c8f2858d5c342cd0d4f14c973c0e9ae
+            result: round_tripped
+          module_digest: b7f201db424f793fb45e253306638f9850b1771b5a5fd67bfc2be10e6a4d5882
+          proven_on: "2026-12-22"
           scenarios:
             - two-connections
-          source: backfill from commit ac05213200
+          source: e2e-prove run on 2026-12-22T00:22:18Z
         - engine: pulumi
           granted:
             - key: ManageClusterConnections

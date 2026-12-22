@@ -18,14 +18,17 @@ spec:
             - resourcemanager.tagValueBindings.create
             - resourcemanager.tagValueBindings.delete
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            attributes_supplied:
+                - tag_binding_name
+                - tag_binding_name
+            recipe_digest: 12cc03ce909813bec6608d40915a267caa869cfab52292ac05d6aa695d4bb87b
+            result: round_tripped
           module_digest: d4b6521de9a78547c614b9afe25947766a3bcefd9cd55d7249a90c3bcf3dd436
-          proven_on: "2026-11-18"
+          proven_on: "2026-12-22"
           scenarios:
             - minimal
             - project-by-id
-          source: backfill from commit bbe5ab0dba
+          source: e2e-prove run on 2026-12-22T00:22:18Z
         - engine: pulumi
           granted:
             - key: BindTagValue

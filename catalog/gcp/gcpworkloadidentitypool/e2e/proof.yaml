@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpworkloadidentitypool
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageWorkloadIdentityPool
+              reach: target
+          granted_permissions:
+            - iam.workloadIdentityPools.create
+            - iam.workloadIdentityPools.delete
+            - iam.workloadIdentityPools.get
+            - iam.workloadIdentityPools.getAttestationRules
+            - iam.workloadIdentityPools.update
+          import:
+            recipe_digest: 601273a1924d4f8b30f6a9d6c852dc7d58e67f1057db6fa612d41e9ee86dacaf
+            result: round_tripped
+          module_digest: b0f53a2707da85cacf5dcdf66a3205c570e2c7c0446b72ddb5d41eb7f3f2543a
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T00:22:18Z

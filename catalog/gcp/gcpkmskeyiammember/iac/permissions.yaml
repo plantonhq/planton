@@ -16,7 +16,7 @@ spec:
         permissions:
           - cloudkms.cryptoKeys.getIamPolicy
           - cloudkms.cryptoKeys.setIamPolicy
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Covers google_kms_crypto_key_iam_member (Pulumi kms.CryptoKeyIAMMember) -- the provider implements the additive grant as a read-modify-write of the key's IAM policy: getIamPolicy on create, every refresh, and destroy; setIamPolicy on create (merging the pair in) and destroy (subtracting exactly it). Both permissions authorize on the key itself and are satisfied by a grant on the key, its ring, or its project; roles/cloudkms.admin, the role the READMEs recommend, carries them. State the privilege honestly: setIamPolicy writes the key's WHOLE policy, so a runner holding it can grant any principal use of the key -- including itself -- which on a CMEK key is the power to read everything the key protects; scope the runner's grant to exactly the keys it manages. The modules create nothing else and make no other API calls (no service enablement, no client-config lookup)."

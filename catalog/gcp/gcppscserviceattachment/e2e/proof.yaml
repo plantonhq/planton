@@ -19,14 +19,14 @@ spec:
             - compute.subnetworks.get
             - compute.subnetworks.use
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            recipe_digest: 0ab135378a0d5fef6645735b7be20a39ee1b636f859dba47ee39260a8d3e6301
+            result: round_tripped
           module_digest: c7da764c3aecf3fa34291152d42de91f61a74123dfd98f80042ee67124aef4a0
-          proven_on: "2026-11-23"
+          proven_on: "2026-12-22"
           scenarios:
             - accept-automatic
             - accept-manual
-          source: backfill from commit ac05213200
+          source: e2e-prove run on 2026-12-22T00:22:18Z
         - engine: pulumi
           granted:
             - key: ManageServiceAttachment

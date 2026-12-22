@@ -14,13 +14,14 @@ spec:
             - privateca.certificates.get
             - privateca.certificates.update
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: fc19360c2556a847029a30e60af84891d54df86df8fbf50e585d880c9ad1e86c
-          proven_on: "2026-11-20"
+            reason: Google never returns which authority was asked to sign and a change to it replaces the certificate, so this manifest plans a replacement
+            recipe_digest: ef4f0fa2b8cbab778ed5bf35537b1cfbd9df97661aff9b8ff2da63e9ab70de8b
+            result: skipped
+          module_digest: e12bd0dad03ea2b24be677e1d818008132e7e7601306717ee4b5e41828941a4b
+          proven_on: "2026-12-22"
           scenarios:
             - config-issued
-          source: backfill from commit 1ec0b5de71
+          source: e2e-prove run on 2026-12-22T00:22:18Z
         - engine: pulumi
           granted:
             - key: IssueAndRevokeCertificate

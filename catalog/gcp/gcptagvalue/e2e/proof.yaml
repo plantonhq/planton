@@ -14,13 +14,15 @@ spec:
             - resourcemanager.tagValues.get
             - resourcemanager.tagValues.update
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            attributes_supplied:
+                - tag_value_name
+            recipe_digest: b5d97803b9208e32cafeb4e1f708710e180be90ec3c2cf02aab4abd405d3cdce
+            result: round_tripped
           module_digest: 69b815d5c3f8952039ea1a70eba592800be79f58ccb90127f6bacaa5e38fd107
-          proven_on: "2026-11-18"
+          proven_on: "2026-12-22"
           scenarios:
             - minimal
-          source: backfill from commit bbe5ab0dba
+          source: e2e-prove run on 2026-12-22T00:22:18Z
         - engine: pulumi
           granted:
             - key: ManageTagValue

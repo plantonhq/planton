@@ -17,7 +17,7 @@ spec:
           - iam.workloadIdentityPools.get
           - iam.workloadIdentityPools.getAttestationRules
           - iam.workloadIdentityPools.update
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_iam_workload_identity_pool (Pulumi iam.WorkloadIdentityPool) -- create, read/refresh, in-place updates (display_name, description, disabled, mode diffs the API rejects aside, and the inline certificate/trust configs), and destroy (the soft-delete). deletion_policy PREVENT and ABANDON are client-side stances that never call the API, and the modules never call undelete. The provider polls the long-running operations create and delete return under the same pool-scoped authorization. The provider also reads the pool's attestation rules on every read, whether or not the pool has any, so getAttestationRules is needed by every pool -- measured live 2026-12-22, when a pool without rules was refused it right after its creation. These five are part of roles/iam.workloadIdentityPoolAdmin, the role the READMEs recommend on the target project.

@@ -26,14 +26,15 @@ spec:
             - compute.subnetworks.get
             - compute.subnetworks.use
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            reason: a global endpoint is named by its own address, port or domain name, which the manifest holds in a list no recipe can read
+            recipe_digest: 23c883922488e81b26ac8a9b19c9405e21eab8b3452edd12fe4c682fc83bbcc5
+            result: round_tripped
           module_digest: 49fabf465530749d2cad0ea70a9f585b786d66784244c0b0bec76b63feb18aba
-          proven_on: "2026-11-23"
+          proven_on: "2026-12-22"
           scenarios:
             - global-internet-fqdn
             - zonal-vm-endpoint
-          source: backfill from commit ac05213200
+          source: e2e-prove run on 2026-12-22T00:22:18Z
         - engine: pulumi
           granted:
             - key: ManageZonalNetworkEndpointGroup

@@ -374,6 +374,14 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `gcpbillingbudget` | 2026-12-22, `last-period-forecast`, `minimal` (asks for `budget_name`) | provider-only settings (config-only, see the catalog rows) |
 | `azureresourcegroup` | 2026-12-21, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azureroleassignment` | 2026-12-21, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `gcpworkloadidentitypool` | 2026-12-22, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpkmskeyiammember` | 2026-12-22, `conditional-cmek-grant` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcptagkey` | 2026-12-22, `dynamic-values`, `minimal` (asks for `tag_key_name`) | provider-only settings (config-only, see the catalog rows) |
+| `gcptagvalue` | 2026-12-22, `minimal` (asks for `tag_value_name`) | provider-only settings (config-only, see the catalog rows) |
+| `gcptagbinding` | 2026-12-22, `minimal`, `project-by-id` (asks for `tag_binding_name`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpnetworkendpointgroup` | 2026-12-22, `global-internet-fqdn`, `zonal-vm-endpoint` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcppscserviceattachment` | 2026-12-22, `accept-automatic`, `accept-manual` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpredisclusterendpointset` | 2026-12-22, `two-connections` (asks for `cluster_name`) | provider-only settings (config-only, see the catalog rows) |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

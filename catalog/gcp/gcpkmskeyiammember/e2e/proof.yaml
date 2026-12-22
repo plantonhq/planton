@@ -1,0 +1,21 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpkmskeyiammember
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageCryptoKeyIamGrant
+              reach: target
+          granted_permissions:
+            - cloudkms.cryptoKeys.getIamPolicy
+            - cloudkms.cryptoKeys.setIamPolicy
+          import:
+            recipe_digest: c669c58fb3c47bb71d1993cc67158d1f41f97cac3ed41148a70651c3d7c982b2
+            result: round_tripped
+          module_digest: 51991c8ab7818962fd7c7385cded12492a26acf82e97d2aba26a1de597cdffde
+          proven_on: "2026-12-22"
+          scenarios:
+            - conditional-cmek-grant
+          source: e2e-prove run on 2026-12-22T00:22:18Z
