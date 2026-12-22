@@ -426,6 +426,7 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `azureloadbalancer` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azuremonitoractivitylogalert` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azuresubnet` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `gcpprivatecacertificateauthority` | 2026-12-22, `self-signed-root`, `subordinate-by-reference` (asks for `certificate_authority_name`) | provider-only settings (config-only, see the catalog rows) |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

@@ -20,15 +20,17 @@ spec:
             - privateca.certificates.create
             - privateca.operations.get
           import:
-            reason: 'plan after blind re-import updates google_privateca_certificate_authority.this.subordinate_config (changed: [deletion_protection ignore_active_certificates_on_deletion labels skip_grace_period subordinate_config terraform_labels]) -- not a declared config-only/write-normalized attribute of google_privateca_certificate_authority nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-120510108/terraform.tfstate.pre-roundtrip'
-            recipe_digest: 532c3ca3f08beaaf763bbb572007041d0265c283deaafd30772efacbadf20eae
-            result: failed
+            attributes_supplied:
+                - certificate_authority_name
+                - certificate_authority_name
+            recipe_digest: 538eaad17b67aaad0997704967fcffdfd6bbea374296a4dfc0db9ade206c0f99
+            result: round_tripped
           module_digest: f5e2c55032b8fed05d58c248243e6ef6cde614e6881eb73dbadd55a91fc6a078
           proven_on: "2026-12-22"
           scenarios:
             - self-signed-root
             - subordinate-by-reference
-          source: e2e-prove run on 2026-12-22T00:22:18Z
+          source: e2e-prove run on 2026-12-22T04:04:46Z
         - engine: pulumi
           granted:
             - key: ManageCertificateAuthority
