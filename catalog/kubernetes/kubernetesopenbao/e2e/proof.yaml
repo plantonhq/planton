@@ -154,7 +154,7 @@ spec:
           import:
             attributes_supplied:
                 - job_name
-            recipe_digest: efaaa10d91893e966e74504867c983cfea9c2d1948e6d1c245ecfc2ea422a049
+            recipe_digest: 8187bdd00dfbd483d2e44f8a04f2c859ddd5b5629f9833156342cffa6866cfa8
             result: round_tripped
           module_digest: 19414cf32159d5bea1be004cdaeb2ac66864cea435c66d952ba949831079ed45
           proven_on: "2026-12-22"

@@ -95,7 +95,7 @@ spec:
             - rbac.authorization.k8s.io/roles:patch
             - rbac.authorization.k8s.io/roles:update
           import:
-            recipe_digest: ff8c77084d1c233a6248cee8d43d2306119a971c82eb5787e75423f592548cf0
+            recipe_digest: 2345c7d9b8190f267450656d29b6dda73297b91a09a0b1409f7dfa58ca695806
             result: round_tripped
           module_digest: 2b77bf50d30bdc4d1bfb5ad15d0735fedee91c4e900bf9f6abdfff9f7fdbfd3f
           proven_on: "2026-12-22"

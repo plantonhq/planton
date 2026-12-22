@@ -19,7 +19,7 @@ spec:
             - networking.istio.io/envoyfilters:update
             - networking.istio.io/envoyfilters:watch
           import:
-            recipe_digest: 8d979e325d122a4c256b4bb70bfb7819ba6cef4b5b7c739fc8eb607fdd9095a1
+            recipe_digest: ba022c24d51c2c74d9e3f97b97552346da51967c8baccbc37c9821798cab4030
             result: round_tripped
           module_digest: de8e15c01257bf298bbde502cce0fba6c0c02f8475aab3ba91815014f39a5c35
           proven_on: "2026-12-21"

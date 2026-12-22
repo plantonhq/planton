@@ -19,7 +19,7 @@ spec:
             - external-secrets.io/externalsecrets:update
             - external-secrets.io/externalsecrets:watch
           import:
-            recipe_digest: 94be5d8eb6bfd05232f49edbad305c0e6dbfce49fac0347e50db95199cc652af
+            recipe_digest: 248f3d240f3bb2d4c2de81ab3b2f1728328456a3dbe71057c1643f204c48bda2
             result: round_tripped
           module_digest: 03de45d8c76a019ebf06463250593efb5a194c1137c9009270e7cf691b502cc1
           proven_on: "2026-12-21"

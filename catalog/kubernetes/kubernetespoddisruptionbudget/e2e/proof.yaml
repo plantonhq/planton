@@ -19,7 +19,7 @@ spec:
             - policy/poddisruptionbudgets:update
             - policy/poddisruptionbudgets:watch
           import:
-            recipe_digest: 1a8f2825b6b8fc3d249ca0c8a1053a3015709f85e112f99435572ad9eeb62dd5
+            recipe_digest: 7e8d8c186867aa7c63cb61f8e381ee6ae2c1e8f753d81bd970b9f6a6c2996d4f
             result: round_tripped
           module_digest: 6faed43b2166bca81ac90a79f68dc9bf705cc1efc114983bd354a26a499a9d74
           proven_on: "2026-12-22"

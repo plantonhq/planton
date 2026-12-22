@@ -41,7 +41,7 @@ spec:
             - kafka.strimzi.io/kafkamirrormaker2s:update
             - kafka.strimzi.io/kafkamirrormaker2s:watch
           import:
-            recipe_digest: 55d7220cb0ca2d3637972f0a17e495aae44226d0e7549142aa781fa45a9ed8fe
+            recipe_digest: 4222190ae61e8cc4df836f3cf4c2a2624feebb0b1d6ac831b3c37d8cc0ef76d4
             result: round_tripped
           module_digest: 4d6be495fb28a487cce4fb74b8e364910200c416edeaf9fc765c16eb3b4c089d
           proven_on: "2026-12-22"

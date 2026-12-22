@@ -141,7 +141,7 @@ spec:
                 - password_value
                 - bytes_value
                 - password_value
-            recipe_digest: 2969045372fbeddc43b7fa401dba76c1daa0d96c04e84994b000349a5de41444
+            recipe_digest: 80f137459e48826be1de6481eed102a136c54732c16730cf41530aace87194cd
             result: round_tripped
           module_digest: 21371eeae7c51769fd0af437b699581e01e0c6e41ac10224e327e8c8050b4572
           proven_on: "2026-12-21"

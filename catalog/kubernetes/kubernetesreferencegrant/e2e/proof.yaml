@@ -19,7 +19,7 @@ spec:
             - gateway.networking.k8s.io/referencegrants:update
             - gateway.networking.k8s.io/referencegrants:watch
           import:
-            recipe_digest: b1262f65423fe7517d16af5cd368c584dbd23e355793adfa58585f30946d2ee5
+            recipe_digest: 40ecb5abc6cde0004970e1786dfe40716ad5d57874c8e21b247756ebccd21c5e
             result: round_tripped
           module_digest: d9274b37f5f8d3667d231fa25542c548f933e69b0f1728f9ce265f415c893257
           proven_on: "2026-12-22"

@@ -216,7 +216,7 @@ spec:
             - scheduling.k8s.io/priorityclasses:watch
           import:
             reason: 'address kubectl_manifest.helm_crds["csidriverconfigs.ate.dev"]: values [namespace] need a Planton output: nobody adopting a resource made elsewhere could give them (add a where_to_find, or a derivation from the name or spec)'
-            recipe_digest: e683a678a1cba6bf78f5a12400220c61825aacf73cb94b51bb7270df9477de50
+            recipe_digest: 7fdd3a73e6446a55b28c8d65b31f73cf3a942559a88fefc1284783a5e633e62a
             result: failed
           module_digest: ec9569960985781b1609d2ae0fcd622fd6ab4cf5d18de212e0f63ec9a19d3be2
           proven_on: "2026-12-21"

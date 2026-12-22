@@ -19,7 +19,7 @@ spec:
             - extensions.agents.x-k8s.io/sandboxclaims:update
             - extensions.agents.x-k8s.io/sandboxclaims:watch
           import:
-            recipe_digest: 2fd04bb8ad7ddcc5983f5448bce1a2d78094c644baee65e6483b5ceb9e59a40c
+            recipe_digest: 1730ed03d13b08b96d0fe24f087506616283d6dc4dc593aae7be82b5187071b4
             result: round_tripped
           module_digest: e03ea7cb42c80e63b1210aa495bba9f38da3ceee0c277d4b9d7701548ae4ea96
           proven_on: "2026-12-21"

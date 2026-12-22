@@ -79,7 +79,7 @@ spec:
                 - password_value
                 - password_value
                 - password_value
-            recipe_digest: 0d0cc5f817d2888c290dc71ec47208b8b304833a424e9601eee175e080688802
+            recipe_digest: aeee2ea543f5b03e36f5a3f2b01b34d89c62ef9fc1b608a059ad5849a310c0c9
             result: round_tripped
           module_digest: 48c018418e4fd91be09dfaff5fee665bb1162dac7edb8bb5ab1c8814bf35b886
           proven_on: "2026-12-22"

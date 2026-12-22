@@ -69,7 +69,7 @@ spec:
             - postgresql.cnpg.io/scheduledbackups:watch
           import:
             reason: plan after blind re-import proposes [delete create] on kubectl_manifest.series_start_backup[0] -- the recipes imported the wrong resource or missed one; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-979054411/terraform.tfstate.pre-roundtrip
-            recipe_digest: 0e785e54533f9560914eafe91ca1f3c24340e3e968435276bc12b0e65b525f28
+            recipe_digest: 9ad5a68f585419b57543dcc9ff0ba84f08a4eb506db56b9d60b91bb7f092b56c
             result: failed
           module_digest: 8edee167a1071a2c4afd3e0c6d3356699278e82565d4d106345562b22c7ee43a
           proven_on: "2026-12-22"

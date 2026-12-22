@@ -41,7 +41,7 @@ spec:
             - pxc.percona.com/perconaxtradbclusters:update
             - pxc.percona.com/perconaxtradbclusters:watch
           import:
-            recipe_digest: 160f43859f257f097f0cf268ad04c77d03194b8692c84c98ca85314375e602f7
+            recipe_digest: 0cc8c3be71a827661f3e544408318fb957e7e8cce54356e56060eb5c55f6deec
             result: round_tripped
           module_digest: 30f71f45baa1adeab219b9807cf323c445c103313ed2c614d5c403dc47c3a35e
           proven_on: "2026-12-22"

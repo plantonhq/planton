@@ -23,7 +23,7 @@ spec:
             - /services:update
             - /services:watch
           import:
-            recipe_digest: a2f6f19d4999b89542784ac706735216e93316e331c824a6e90b0f0112ef6da7
+            recipe_digest: 8277f4e3825e00192c3bd4cda5070fe809ae27eff4a9c2d7f3b7844d6b3ad6b3
             result: round_tripped
           module_digest: d85ef004250b1411dda39bc67cb1d641c6743f3b64fe867e67a54162c5e887ed
           proven_on: "2026-12-22"

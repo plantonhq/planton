@@ -31,7 +31,7 @@ spec:
             - external-secrets.io/clustersecretstores:watch
           import:
             reason: 'address kubectl_manifest.cluster_secret_store: values [namespace] need a Planton output: nobody adopting a resource made elsewhere could give them (add a where_to_find, or a derivation from the name or spec)'
-            recipe_digest: d8b90ab20522456f8bb465f92839ccff6ad396ea59dc89995adaee9c5aca3626
+            recipe_digest: db20a2dadacce5d7475dce888a166e0bf52636d89d315a956f7313e969d9a81a
             result: failed
           module_digest: 8e79f3efaca4483ef8bac7811e44018d8a4c6a9bc1f8a9a0ae4219fe423b08c4
           proven_on: "2026-12-21"

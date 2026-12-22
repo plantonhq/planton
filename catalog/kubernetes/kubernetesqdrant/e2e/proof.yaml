@@ -84,7 +84,7 @@ spec:
             - monitoring.coreos.com/servicemonitors:patch
             - monitoring.coreos.com/servicemonitors:update
           import:
-            recipe_digest: c27f29819b7cb409309abe0643b8cc9e5ccca1b58e10dee48537145fe74e9f71
+            recipe_digest: 816778c10d28aa23f8ae5a17f7b7f01113b6df5c9ac08a2ae6a7950f2c1f9692
             result: round_tripped
           module_digest: 2f3091ae8a5c0f10f983d7284057ca707dd213313534d9ec45f10490cb35c972
           proven_on: "2026-12-22"

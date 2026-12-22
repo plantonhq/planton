@@ -19,7 +19,7 @@ spec:
             - security.istio.io/peerauthentications:update
             - security.istio.io/peerauthentications:watch
           import:
-            recipe_digest: 926dd81cf228e8a0935c4d8d8d9294c61bb3813a2041b0c789388d0e73d68a64
+            recipe_digest: 25198b141766ce5a47a699049da0d14a62beabc83279875abb3f773e437797e3
             result: round_tripped
           module_digest: c417a6e15db3107a62f0995dd388eb0173346e1481ebcec4ca1e03fb03d0dcad
           proven_on: "2026-12-22"

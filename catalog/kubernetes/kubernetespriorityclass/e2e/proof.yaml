@@ -20,7 +20,7 @@ spec:
             - scheduling.k8s.io/priorityclasses:watch
           import:
             reason: 'plan after blind re-import updates kubernetes_priority_class_v1.priority_class.metadata (changed: [metadata]) -- not a declared config-only/write-normalized attribute of kubernetes_priority_class_v1 nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-253083611/terraform.tfstate.pre-roundtrip'
-            recipe_digest: dee00a2fa93971efd16e2f46d59d8b5da329ec69eebf741d592aaaf69ee431e6
+            recipe_digest: 8144d4f1a3093d13daeda58d1b958d9311db1364031b2719621993937824b2b5
             result: failed
           module_digest: d9a38a786f720e6083330ab02de1e9ec252fca2cbfb6fa32538e8b041a09596a
           proven_on: "2026-12-22"

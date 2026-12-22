@@ -20,7 +20,7 @@ spec:
             - ate.dev/csidriverconfigs:watch
           import:
             reason: 'address kubectl_manifest.csi_driver_config: values [namespace] need a Planton output: nobody adopting a resource made elsewhere could give them (add a where_to_find, or a derivation from the name or spec)'
-            recipe_digest: d676cdbe494e597d3dc1a2434e1f17dc2d4204069fd361800b42ec9891933dcc
+            recipe_digest: 0b6b272d64fa351a3a2195e63cda1085e332b7957b37938319ce79b78f8491a8
             result: failed
           module_digest: b8a66d619434353d4b78542316e5f31223bba1b27c136c25569417405824283b
           proven_on: "2026-12-21"

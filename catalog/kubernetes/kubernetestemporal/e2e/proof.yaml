@@ -92,7 +92,7 @@ spec:
             - monitoring.coreos.com/servicemonitors:update
             - monitoring.coreos.com/servicemonitors:watch
           import:
-            recipe_digest: 39f4ce45f17a505374a38aab436309009d5da64b4d89c7dc4a1ef3d007aa88f2
+            recipe_digest: 3f85dded1eab70527ae6684994019b67bef21134157b20a4620254b36451f5d0
             result: round_tripped
           module_digest: 43d4f4731d1ed48233e5d4d0f4c05c48aeacacbe87c9a0afc1f740112a3ee3d6
           proven_on: "2026-12-22"

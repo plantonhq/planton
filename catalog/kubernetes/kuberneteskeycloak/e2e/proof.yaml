@@ -30,7 +30,7 @@ spec:
             - k8s.keycloak.org/keycloaks:update
             - k8s.keycloak.org/keycloaks:watch
           import:
-            recipe_digest: 348f4b1111c4612f1cce13fd6436646a6f42ca11d05162937d1e4ceb74da83a2
+            recipe_digest: 1754571cb3673a123f76c1f6e0b1fc93a15b6256e0cfc93394adf39457d6b666
             result: round_tripped
           module_digest: b15dc75eb6db29419ea644830358e8bce9bf5f26225f7660e7b780030f1660df
           proven_on: "2026-12-22"

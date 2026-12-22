@@ -39,7 +39,7 @@ spec:
             - apps/replicasets:list
           import:
             reason: 'address kubectl_manifest.helm_crds["alertproviders.flagger.app"]: values [namespace] need a Planton output: nobody adopting a resource made elsewhere could give them (add a where_to_find, or a derivation from the name or spec)'
-            recipe_digest: 6058707fb3f1c76c379523965c3639b5dd053f40a2a78d81d255518727c41790
+            recipe_digest: 958c02e511234a52029193fac08b4aac683f9bdabccb03a9eb53d15418a043fd
             result: failed
           module_digest: 41233c6a101f017f1be2b686fa22bf0314dec6060c7b8c21d6a4eaa719187df8
           proven_on: "2026-12-22"

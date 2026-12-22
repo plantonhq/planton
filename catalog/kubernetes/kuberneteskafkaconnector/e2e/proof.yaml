@@ -19,7 +19,7 @@ spec:
             - kafka.strimzi.io/kafkaconnectors:update
             - kafka.strimzi.io/kafkaconnectors:watch
           import:
-            recipe_digest: 618b40cda87febbf9e6ee6d87b4c491d903ee3ee7b4fb54e4d8d397cf677fb62
+            recipe_digest: e44ccc4c75a77f23a0fc11d1fe4583108c1a28015867d5dce8c02b79adcd2fc6
             result: round_tripped
           module_digest: e4f596101a97dbf74a27d62ee976d951b8343164203f9552e84ddb00fc7345be
           proven_on: "2026-12-22"

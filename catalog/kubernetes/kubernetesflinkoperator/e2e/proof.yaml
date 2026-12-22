@@ -125,7 +125,7 @@ spec:
             attributes_supplied:
                 - password_value
                 - password_value
-            recipe_digest: 4be477564bdda68589d591dbb73a7c8ddae73d3353a70155a03a115dae93f1cb
+            recipe_digest: d42bb600da05cc0e1e9c51b22d6ce9d9986c6bb9e3ea500892b8b6d0dd82df6a
             result: round_tripped
           module_digest: add1f34ae368d1536ca8c6877023e1bb52aeeefff95d217966056b5f7fb45276
           proven_on: "2026-12-21"

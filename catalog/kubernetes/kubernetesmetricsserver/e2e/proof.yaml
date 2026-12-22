@@ -122,7 +122,7 @@ spec:
             attributes_supplied:
                 - release_name
                 - release_name
-            recipe_digest: e6e218dc9b63e1a18e6d1001bf8d08965d02f2acedfe807be2966bfb63aa7f15
+            recipe_digest: 784090fcc98e9abf70b3d0207edb1c0016fe38a81aac4ac1c6ca518f603a5984
             result: round_tripped
           module_digest: f47794d815c12f8d73c280bab388eb2f9d2db3c59c5243ad251a6bc884bb7fbc
           proven_on: "2026-12-22"

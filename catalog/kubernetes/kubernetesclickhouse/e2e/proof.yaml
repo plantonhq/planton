@@ -54,7 +54,7 @@ spec:
           import:
             attributes_supplied:
                 - password_value
-            recipe_digest: ca7692517defe9a870730afd362935c746fa52ca38d66c34c533baa25e2ff8b9
+            recipe_digest: 7baad1f87e4bc98718fd5a53e46cc3480b1723e1d6d269a37a6ec9ed77e486d1
             result: round_tripped
           module_digest: ed6a7638e93ec218042a9777acaaaeda71e37b52bb30cb6fb364c139620624f9
           proven_on: "2026-12-21"

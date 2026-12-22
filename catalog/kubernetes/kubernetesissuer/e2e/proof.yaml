@@ -30,7 +30,7 @@ spec:
             - cert-manager.io/issuers:update
             - cert-manager.io/issuers:watch
           import:
-            recipe_digest: bd0ea5f0cf1fc20b0baf12833a3bd432d264b0a8d6d6a99f3a910b4ee4727db4
+            recipe_digest: d7b386236eb2369bf7284dd1bbeac45e0a9e575d7ae1267936578381909432d9
             result: round_tripped
           module_digest: 602ee8a5ddacb6bb04162d03fb30904d5355a495afa389a2561c75dc549f0d1d
           proven_on: "2026-12-22"

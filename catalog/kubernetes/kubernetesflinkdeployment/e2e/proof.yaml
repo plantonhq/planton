@@ -30,7 +30,7 @@ spec:
             - flink.apache.org/flinkdeployments:update
             - flink.apache.org/flinkdeployments:watch
           import:
-            recipe_digest: ff808d0e16ae79201fa633c6d3cd5b43ab26bc71c50cc9be2605439b85d77014
+            recipe_digest: fdd74d370c5052e9de2160eb0662a2f4760d27dcb842879c0bb36e881621b6e7
             result: round_tripped
           module_digest: dbaa86916ac1ee16d90dc27e91e3953db1a97ae92c3a8dc953a032750c5b598e
           proven_on: "2026-12-21"

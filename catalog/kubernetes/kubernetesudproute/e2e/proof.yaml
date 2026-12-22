@@ -19,7 +19,7 @@ spec:
             - gateway.networking.k8s.io/udproutes:update
             - gateway.networking.k8s.io/udproutes:watch
           import:
-            recipe_digest: d23db4f734ab433318daa590127ce605bdb3c930bc26d8c192685532df549fab
+            recipe_digest: d6b202deee36fd23affa5e76ba119e67b4b948a411822117c2ec0a85858ee50c
             result: round_tripped
           module_digest: 418fae6dfde3c51463a1efa6153e71cc4cbd85e12add3060540dd477b9c2f058
           proven_on: "2026-12-22"

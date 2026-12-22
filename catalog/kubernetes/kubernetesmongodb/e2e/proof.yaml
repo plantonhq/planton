@@ -23,7 +23,7 @@ spec:
             - psmdb.percona.com/perconaservermongodbs:update
             - psmdb.percona.com/perconaservermongodbs:watch
           import:
-            recipe_digest: 6188e3f7c317e3c1a5515fb388bb0c2b765a9028e25cb23177aaf911a4063648
+            recipe_digest: 5b557791098f68eda0535159ec753e43830f8f7504c7449948f2b0886f7281c6
             result: round_tripped
           module_digest: 492e3e34936ed63b5815fddb73a2092bdb55711ce6c429c90e1d4b3f13a6da34
           proven_on: "2026-12-22"

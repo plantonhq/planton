@@ -19,7 +19,7 @@ spec:
             - gateway.networking.k8s.io/listenersets:update
             - gateway.networking.k8s.io/listenersets:watch
           import:
-            recipe_digest: 5750b702454c0f7c181275fe34d868a6355de8e08e1db2e0a8cf8a6ac0a08963
+            recipe_digest: 937633eb26bc967480dd1c9ea3be01959520c48d5500ded1ad41cea7d7f7fefb
             result: round_tripped
           module_digest: a7a472fcf3c9c59acdddd0e6ab19f90410757cd3184865762378d8144eaefbd7
           proven_on: "2026-12-22"

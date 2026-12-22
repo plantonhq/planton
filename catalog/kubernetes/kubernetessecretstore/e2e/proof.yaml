@@ -30,7 +30,7 @@ spec:
             - external-secrets.io/secretstores:update
             - external-secrets.io/secretstores:watch
           import:
-            recipe_digest: 309c18c4c45c024986f869bde078211bb33aec6160702fe09b65675595da0c4a
+            recipe_digest: b06662efa6c387deceaf451f38618552bd8aab38df6e90b8f8979e180c1f7128
             result: round_tripped
           module_digest: 1c968348fe5cab55e61ee2e57704f44737ef33071b097f15a1eddf35ba892c19
           proven_on: "2026-12-22"

@@ -103,7 +103,7 @@ spec:
             attributes_supplied:
                 - password_value
                 - password_value
-            recipe_digest: b0cdbc40e960f63ddcc209714ded39e7aa6a3cc1bd53fae358253f0b671e0cea
+            recipe_digest: c59dde154b2aacae2244b82d197572b5e01baa5544f1d98688c06430144485e6
             result: round_tripped
           module_digest: 8daa644ed7d7af80b7c35aabe74ec862e8e3941b76db21a806084459dc19b471
           proven_on: "2026-12-22"

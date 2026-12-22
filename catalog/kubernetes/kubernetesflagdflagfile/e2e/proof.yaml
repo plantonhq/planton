@@ -17,7 +17,7 @@ spec:
             - /configmaps:update
             - /configmaps:watch
           import:
-            recipe_digest: d9395fd3b224de5be880eaafa32d19b0889a006f8ec94a087b700de87f16f239
+            recipe_digest: fac3fc1505bc514f0a42b1e6acbcf7b0115caacc8cdce587a58ec939e41d6c13
             result: round_tripped
           module_digest: 7ddc6e3a9e0d62fec1292d827638baa8a7ed698ffbf10767890557c19460c77b
           proven_on: "2026-12-21"

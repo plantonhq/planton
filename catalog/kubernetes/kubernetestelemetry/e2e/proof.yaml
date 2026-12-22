@@ -19,7 +19,7 @@ spec:
             - telemetry.istio.io/telemetries:update
             - telemetry.istio.io/telemetries:watch
           import:
-            recipe_digest: da8b076f5287a07e142222237d3b132fae7a9d321c7a07c309aae0bbd48d330f
+            recipe_digest: a8d56e064a01f0cc9984cf93ae7b30106eed58c37e5d2ae4fa8d4426f332cf55
             result: round_tripped
           module_digest: 00ab53c72e62deb509025330725e6c880a0049416fb34f1d1ab3a170d064c26e
           proven_on: "2026-12-22"

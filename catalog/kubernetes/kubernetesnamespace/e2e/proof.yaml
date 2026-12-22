@@ -51,7 +51,7 @@ spec:
             - networking.k8s.io/networkpolicies:watch
           import:
             reason: 'address kubernetes_resource_quota_v1.quota[0]: values [resource_quota_name] need a Planton output: nobody adopting a resource made elsewhere could give them (add a where_to_find, or a derivation from the name or spec)'
-            recipe_digest: 2baf36e8fa996daae62cb7ff21dae91d101ffcd01c16815458294c6cf88339a7
+            recipe_digest: cfc0559eee7ba602015c2f066eb3e3a49fcaca594a6e7aef8dce2f1ac1d9da28
             result: failed
           module_digest: 4ae0b2562b50fb99ffc6198a0c04f34c4504303c70fe40184ff935bba46319f2
           proven_on: "2026-12-22"

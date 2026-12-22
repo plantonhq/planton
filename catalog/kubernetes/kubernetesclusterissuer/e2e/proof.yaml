@@ -31,7 +31,7 @@ spec:
             - cert-manager.io/clusterissuers:watch
           import:
             reason: 'address kubectl_manifest.cluster_issuer: values [namespace] need a Planton output: nobody adopting a resource made elsewhere could give them (add a where_to_find, or a derivation from the name or spec)'
-            recipe_digest: 3f42d78ca13055e7a3d08ccd5a33f39850c58b419ee18946589073369471d1fb
+            recipe_digest: aded4de947e44530005305a5d7a1d1a6d1817f24b3d09a69cc62650522b6f5d0
             result: failed
           module_digest: 738e72d7cd1a9b68ea658f6140dbecea3bde24d548b304ab4976b9e1f3ff7c1e
           proven_on: "2026-12-21"

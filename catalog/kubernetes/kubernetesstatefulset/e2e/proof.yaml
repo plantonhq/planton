@@ -77,7 +77,7 @@ spec:
             - policy/poddisruptionbudgets:watch
           import:
             reason: 'address kubectl_manifest.rollout: values [api_version kind name] need a Planton output: nobody adopting a resource made elsewhere could give them (add a where_to_find, or a derivation from the name or spec)'
-            recipe_digest: 100a65c61295d4226e62468b15d17a468ca65754683b2ec1666a2e4be11d285a
+            recipe_digest: e01e99b3f9a62e04b15ba7d920aa99c720763f52ee3f8d8f11662dd04d6ed65c
             result: failed
           module_digest: 5eb8031c619c53749d77143961ad250546bb9f4a2d305f151f0e038ae2811dfd
           proven_on: "2026-12-22"

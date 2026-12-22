@@ -19,7 +19,7 @@ spec:
             - ate.dev/workerpools:update
             - ate.dev/workerpools:watch
           import:
-            recipe_digest: cb4e46fb2a0c828aaa264b1247156807bf49681dea49a8cb8770ec46b4f12d78
+            recipe_digest: d9a3da46ab992eebaf439ae74cd050ca5829b718354ffafe577f17375f93f038
             result: round_tripped
           module_digest: 7acc65da54ebb9d2254202eb04fd3b065c15efce3fba2ffef95025d8c0956714
           proven_on: "2026-12-21"

@@ -20,7 +20,7 @@ spec:
             - psmdb.percona.com/perconaservermongodbbackups:watch
           import:
             reason: plan after blind re-import proposes [delete create] on kubectl_manifest.percona_server_mongo_db_backup -- the recipes imported the wrong resource or missed one; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-665895973/terraform.tfstate.pre-roundtrip
-            recipe_digest: aaa41e671961e939a102f327a9dec1464d14eb2731f5d52940e1b12820963213
+            recipe_digest: a37087d9862fb6871881f2f2778366aedf71e1df20ecd04d7e45515e3285da99
             result: failed
           module_digest: 01a54fcd8ace4da014977cf70636434ef268a2a69c5547db4b7a761187655d4e
           proven_on: "2026-12-22"

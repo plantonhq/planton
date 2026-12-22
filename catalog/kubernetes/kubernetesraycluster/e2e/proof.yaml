@@ -30,7 +30,7 @@ spec:
             - ray.io/rayclusters:update
             - ray.io/rayclusters:watch
           import:
-            recipe_digest: 117e428ddb77f02f3ef67de3376329da47e58a978e29353b1f9eff568ea267df
+            recipe_digest: 25b98dce55feec55e031927895a4c47957ce8803f500974f6b82fe5dc5f20e95
             result: round_tripped
           module_digest: c53bfd77b8cdf6d0f7e01d93df3717a37fe6d9d2a81bf673078e4a53f049ff86
           proven_on: "2026-12-22"
