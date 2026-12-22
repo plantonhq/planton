@@ -1,0 +1,23 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: auth0client
+spec:
+  # The application imports by its Client ID. Each API grant imports by its own
+  # id: the module keys the grants by their position in spec.api_grants, which
+  # no Auth0 object carries, so a grant is matched to its entry by audience.
+  values:
+    - name: client_id
+      derivations:
+        - from_output: client_id
+      where_to_find: >-
+        Auth0 dashboard -> Applications -> Applications -> the application
+        (Client ID on its Settings tab), or `GET /api/v2/clients` on the
+        Management API (the client_id field of the entry whose name matches).
+    - name: client_grant_id
+      where_to_find: >-
+        `GET /api/v2/client-grants?client_id=<Client ID>` on the Management
+        API (the id field, cgr_..., of the entry whose audience is the one
+        this api_grants entry declares; the number in the resource's address
+        is the entry's position in api_grants, counted from 0). One import
+        per grant.

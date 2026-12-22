@@ -1,0 +1,16 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: auth0connection
+spec:
+  # The connection imports by the id Auth0 assigned it, and the set of
+  # applications it is enabled for, present only when the spec enables any,
+  # imports by the same id.
+  values:
+    - name: connection_id
+      derivations:
+        - from_output: id
+      where_to_find: >-
+        Auth0 dashboard -> Authentication -> Database, Social or Enterprise ->
+        the connection (its Connection ID, con_...), or `GET
+        /api/v2/connections?name=<name>` on the Management API (the id field).

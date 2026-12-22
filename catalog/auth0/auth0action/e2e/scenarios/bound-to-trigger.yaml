@@ -1,0 +1,20 @@
+# An action attached to the sign-in flow: the deployed action and its trigger
+# binding are created, imported and deleted together.
+apiVersion: auth0.planton.dev/v1alpha1
+kind: Auth0Action
+metadata:
+  name: e2e-bound-post-login
+  org: e2e-org
+  env: testing
+spec:
+  supported_trigger:
+    id: post-login
+    version: v3
+  code: |
+    exports.onExecutePostLogin = async (event, api) => {
+      api.idToken.setCustomClaim('https://e2e.planton.dev/bound', true);
+    };
+  runtime: node22
+  deploy: true
+  trigger_binding:
+    display_name: E2E Bound Post Login

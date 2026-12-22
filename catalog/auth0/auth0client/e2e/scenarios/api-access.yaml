@@ -1,0 +1,25 @@
+# A machine-to-machine application authorized to call an API: the application
+# and its grant are created, imported and deleted together.
+apiVersion: auth0.planton.dev/v1alpha1
+kind: Auth0Client
+metadata:
+  name: e2e-api-access
+  org: e2e-org
+  env: testing
+  annotations:
+    planton.dev/e2e-prerequisites: Auth0ResourceServer
+spec:
+  application_type: non_interactive
+  description: E2E application with access to one API
+  grant_types:
+    - client_credentials
+  oidc_conformant: true
+  is_first_party: true
+  api_grants:
+    - audience:
+        value_from:
+          kind: Auth0ResourceServer
+          name: e2e-api
+          field_path: status.outputs.identifier
+      scopes:
+        - read:items

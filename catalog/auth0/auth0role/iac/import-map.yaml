@@ -1,0 +1,15 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: auth0role
+spec:
+  # The role imports by the id Auth0 assigned it, and its permission set,
+  # present only when the spec declares any, imports by the same id.
+  values:
+    - name: role_id
+      derivations:
+        - from_output: id
+      where_to_find: >-
+        Auth0 dashboard -> User Management -> Roles -> the role (its Role ID,
+        rol_...), or `GET /api/v2/roles?name_filter=<name>` on the Management
+        API (the id field).

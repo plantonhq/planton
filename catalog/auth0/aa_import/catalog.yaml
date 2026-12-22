@@ -33,6 +33,9 @@ spec:
     - terraform_type: auth0_client_grant
       pulumi_type: auth0:index/clientGrant:ClientGrant
       id_format: "{client_grant_id}"
+    - terraform_type: auth0_client
+      pulumi_type: auth0:index/client:Client
+      id_format: "{client_id}"
     # The provider's read carries the document version over from prior state,
     # so a fresh import holds it unset.
     - terraform_type: auth0_client_cimd
@@ -44,6 +47,48 @@ spec:
     - terraform_type: auth0_custom_domain
       pulumi_type: auth0:index/customDomain:CustomDomain
       id_format: "{custom_domain_id}"
+
+    # A verification is its custom domain's: it imports by the domain's id.
+    - terraform_type: auth0_custom_domain_verification
+      pulumi_type: auth0:index/customDomainVerification:CustomDomainVerification
+      id_format: "{custom_domain_id}"
+
+    # --- Connections and roles ---------------------------------------------------
+    # The provider reads show_as_button back only for enterprise strategies, so
+    # a database or social connection imports without it and the first apply
+    # after import sends the declared value again.
+    - terraform_type: auth0_connection
+      pulumi_type: auth0:index/connection:Connection
+      id_format: "{connection_id}"
+      config_only_attributes: [show_as_button]
+    - terraform_type: auth0_connection_clients
+      pulumi_type: auth0:index/connectionClients:ConnectionClients
+      id_format: "{connection_id}"
+    - terraform_type: auth0_role
+      pulumi_type: auth0:index/role:Role
+      id_format: "{role_id}"
+    - terraform_type: auth0_role_permissions
+      pulumi_type: auth0:index/rolePermissions:RolePermissions
+      id_format: "{role_id}"
+
+    # --- Actions and events ------------------------------------------------------
+    # deploy is an instruction to the provider, never read back: the first
+    # apply after import deploys the action's imported code once more.
+    - terraform_type: auth0_action
+      pulumi_type: auth0:index/action:Action
+      id_format: "{action_id}"
+      config_only_attributes: [deploy]
+    - terraform_type: auth0_trigger_action
+      pulumi_type: auth0:index/triggerAction:TriggerAction
+      id_format: "{trigger}::{action_id}"
+    # Auth0 never returns a webhook's token or password, so an imported stream
+    # holds neither and the first apply after import sends the declared one.
+    - terraform_type: auth0_event_stream
+      pulumi_type: auth0:index/eventStream:EventStream
+      id_format: "{event_stream_id}"
+      config_only_attributes:
+        - webhook_configuration.webhook_authorization.token
+        - webhook_configuration.webhook_authorization.password
 
     # --- Branding and the sign-in experience ------------------------------------
     # The tenant's branding and prompt settings are one per tenant: the provider

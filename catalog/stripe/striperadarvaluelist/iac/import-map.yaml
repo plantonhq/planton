@@ -15,6 +15,6 @@ spec:
       derivations:
         - from_output_keyed_by_address: item_ids
       where_to_find: >-
-        The id of each item: the `item_ids` output keyed by the item's value, or `GET
+        The id of each item: `GET
         /v1/radar/value_list_items?value_list=<list id>` (the id of the entry whose value
         matches). One import per item.

@@ -1,0 +1,24 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: auth0action
+spec:
+  # The action imports by the id Auth0 assigned it. Its binding to a trigger,
+  # present only when the spec declares one, imports as the trigger and the
+  # action's id together; the trigger is the one the spec declares.
+  values:
+    - name: action_id
+      derivations:
+        - from_output: id
+      where_to_find: >-
+        Auth0 dashboard -> Actions -> Library -> the action (the id is the
+        last part of the page's address), or `GET
+        /api/v2/actions/actions?actionName=<name>` on the Management API (the
+        id field of the entry).
+    - name: trigger
+      derivations:
+        - from_spec_field: supported_trigger.id
+      where_to_find: >-
+        The trigger the action runs on (post-login,
+        credentials-exchange, ...) -- `GET /api/v2/actions/actions/{id}` on
+        the Management API (supported_triggers, the id field).

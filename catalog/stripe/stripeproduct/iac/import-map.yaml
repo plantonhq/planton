@@ -15,6 +15,5 @@ spec:
       derivations:
         - from_output_keyed_by_address: product_feature_ids
       where_to_find: >-
-        The id of each feature link: the `product_feature_ids` output keyed by the entitlement
-        feature's id (feat_...), or `GET /v1/products/<product id>/features` (the id of the entry
+        The id of each feature link: `GET /v1/products/<product id>/features` (the id of the entry
         whose entitlement_feature.id matches). One import per granted feature.

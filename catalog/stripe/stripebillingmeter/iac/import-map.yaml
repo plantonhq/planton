@@ -15,6 +15,6 @@ spec:
       derivations:
         - from_output_keyed_by_address: alert_ids
       where_to_find: >-
-        The id of each alert: the `alert_ids` output keyed by the alert's title, or `GET
+        The id of each alert: `GET
         /v1/billing/alerts?meter=<meter id>` (the id of the entry whose title matches). One
         import per alert.

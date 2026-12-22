@@ -1,0 +1,15 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: auth0customdomainverification
+spec:
+  # The verification is one per custom domain and imports by the domain's id,
+  # which the spec declares.
+  values:
+    - name: custom_domain_id
+      derivations:
+        - from_spec_field: custom_domain_id.value
+      where_to_find: >-
+        Auth0 dashboard -> Branding -> Custom Domains (the domain's id is in
+        its details), or `GET /api/v2/custom-domains` on the Management API
+        (the custom_domain_id field, cd_..., of the domain's entry).

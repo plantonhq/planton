@@ -1,0 +1,22 @@
+# A database connection one application may sign people in through: the
+# connection and the set of applications it is enabled for are created,
+# imported and deleted together.
+apiVersion: auth0.planton.dev/v1alpha1
+kind: Auth0Connection
+metadata:
+  name: e2e-database-enabled
+  org: e2e-org
+  env: testing
+  annotations:
+    planton.dev/e2e-prerequisites: Auth0Client
+spec:
+  strategy: auth0
+  display_name: E2E Enabled Database Connection
+  enabled_clients:
+    - value_from:
+        kind: Auth0Client
+        name: e2e-spa-minimal
+        field_path: status.outputs.client_id
+  database_options:
+    password_policy: good
+    brute_force_protection: true

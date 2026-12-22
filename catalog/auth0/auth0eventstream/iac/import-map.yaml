@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: auth0eventstream
+spec:
+  # The stream imports by the id Auth0 assigned it.
+  values:
+    - name: event_stream_id
+      derivations:
+        - from_output: id
+      where_to_find: >-
+        Auth0 dashboard -> Event Streams -> the stream (its id, est_...), or
+        `GET /api/v2/event-streams` on the Management API (the id field of the
+        entry whose name matches).

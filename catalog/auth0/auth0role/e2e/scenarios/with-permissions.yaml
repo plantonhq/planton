@@ -1,0 +1,16 @@
+# A role that carries a permission: the role and its authoritative permission
+# set are created, imported and deleted together.
+apiVersion: auth0.planton.dev/v1alpha1
+kind: Auth0Role
+metadata:
+  name: e2e-item-reader
+  org: e2e-org
+  env: testing
+  annotations:
+    planton.dev/e2e-prerequisites: Auth0ResourceServer
+spec:
+  name: E2E Item Reader
+  description: Reads items through the E2E API
+  permissions:
+    - name: read:items
+      resource_server_identifier: https://e2e-api.planton.dev/
