@@ -17,7 +17,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.cluster_autoscaler installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - ""
@@ -30,7 +30,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         condition:
           spec_field_set: kwok
         notes: The chart's kwok-provider-config ConfigMap in the installation namespace, rendered only for the kwok cloud provider (spec.kwok), which the pod reads as KWOK_PROVIDER_CONFIGMAP. Found by a live run as exactly this manifest, which the API server refused the get Helm makes before it installs.
@@ -45,7 +45,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.cluster_autoscaler -- created and owned only when spec.create_namespace is true (kube-system installs, the upstream convention, leave it false); get is needed for refresh either way. delete applies only to module-owned namespaces.
       - api_groups:
           - ""
@@ -61,7 +61,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Chart-rendered objects applied by helm_release.cluster_autoscaler -- the metrics ClusterIP Service, the autoscaler ServiceAccount (carrying the IRSA/workload-identity annotations the modules render), and the chart's credential Secret (templates/secret.yaml), which renders only when a static-credential arm is set (aws.access_keys, azure.identity.service_principal, or civo). Secrets also cover Helm's own release-state Secret.
       - api_groups:
           - apps
@@ -75,7 +75,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The autoscaler Deployment -- the single controller pod class this component runs.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -91,7 +91,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The chart's ClusterRole and ClusterRoleBinding for the autoscaler -- broad by function (nodes, pods, evictions, and the workload objects scale decisions read). Not rendered when cluster_api.namespace_scoped_rbac switches the chart to a namespaced Role (rbac.clusterScoped=false), the least-privilege Cluster API posture. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -107,7 +107,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Namespaced RBAC the chart renders in the installation namespace (leases and status access), plus the full namespaced Role/RoleBinding pair that replaces the ClusterRole when cluster_api.namespace_scoped_rbac is true. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - monitoring.coreos.com
@@ -121,7 +121,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Rendered only when spec.prometheus.service_monitor is true -- requires the Prometheus operator CRDs on the cluster (the release fails to install without them).
       - api_groups:
           - policy
@@ -135,7 +135,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart renders a PodDisruptionBudget for the autoscaler pod by default (its podDisruptionBudget value defaults to maxUnavailable 1); the typed spec does not touch it -- tuned or disabled only through helm_values, per the spec's escape-hatch doc.
       - api_groups:
           - ""
@@ -145,5 +145,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

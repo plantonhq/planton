@@ -17,7 +17,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.argocd installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - ""
@@ -30,7 +30,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.argocd -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces.
       - api_groups:
           - ""
@@ -47,7 +47,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Chart-rendered objects applied by helm_release.argocd -- per-component ServiceAccounts and Services (all ClusterIP), the argocd-cm/argocd-rbac-cm/argocd-cmd-params-cm configuration ConfigMaps the typed fields render into, the argocd-secret, the public-repository Secrets from spec.repositories, and the Redis auth Secret. The initial admin password Secret (argocd-initial-admin-secret) is created by ARGO CD at first start, not the runner; SSO client secrets and private-repo credentials are composed separately and only referenced.
       - api_groups:
           - batch
@@ -61,7 +61,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart's redis-secret-init hook Job (named in both modules' wait rationale) -- a Helm hook that generates the Redis auth Secret before the components start.
       - api_groups:
           - apps
@@ -76,7 +76,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart's workloads -- the application controller runs as a StatefulSet (the chart's shape), the server/repo-server/ApplicationSet/notifications/Dex/commit-server and bundled Redis as Deployments; the redis.ha arm adds the redis-ha subchart's StatefulSet and HAProxy Deployment.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -92,7 +92,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The chart grants the application controller and server cluster-wide access by default -- Argo CD manages Applications across every namespace of its home cluster by design; the runner creates and owns those grants through the release. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -108,7 +108,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Namespaced RBAC the chart renders in the install namespace (per-component housekeeping -- e.g. the server and notifications controllers' access to their ConfigMaps and Secrets). escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - apiextensions.k8s.io
@@ -122,7 +122,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The chart TEMPLATES the Application/AppProject/ApplicationSet CRDs (unlike crds/-directory charts they upgrade with the release when spec.crds.install is true, the default). With spec.crds.keep true (the default) they carry helm.sh/resource-policy keep and survive destroy -- the delete verb is exercised only when keep is deliberately disabled on throwaway clusters.
       - api_groups:
           - autoscaling
@@ -135,7 +135,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Rendered when spec.server.autoscaling.enabled or spec.repo_server.autoscaling.enabled is true -- the chart-managed HPAs that own those components' replica counts.
       - api_groups:
           - monitoring.coreos.com
@@ -148,7 +148,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Rendered only when spec.service_monitors_enabled is true -- one per component's /metrics (requires the Prometheus Operator CRDs on the cluster).
       - api_groups:
           - policy
@@ -163,7 +163,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: "NetworkPolicies render on EVERY install: the pinned chart (10.2.1) defaults global.networkPolicy.create to true and templates six component-scoped policies (application controller, server, repo server, notifications, Dex, Redis). PodDisruptionBudgets stay chart-default-off and render only through spec.helm_values; installs that never enable them simply never exercise the policy-group verbs."
       - api_groups:
           - ""
@@ -173,5 +173,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

@@ -17,7 +17,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.cilium installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - ""
@@ -30,7 +30,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.cilium -- created and owned only when spec.create_namespace is true (kube-system installs, the upstream convention, leave it false); get is needed for refresh either way. delete applies only to module-owned namespaces.
       - api_groups:
           - ""
@@ -47,7 +47,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Chart-rendered objects applied by helm_release.cilium -- the cilium-config ConfigMap (the agent's entire configuration), per-component ServiceAccounts, the hubble-peer Service plus hubble-relay/hubble-ui Services when spec.hubble.relay/ui enable them, and the Helm-generated Hubble TLS certificate Secrets. Secrets also cover Helm's own release-state Secret in the installation namespace.
       - api_groups:
           - apps
@@ -62,7 +62,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The cilium agent DaemonSet (one pod per node -- the dataplane itself), the cilium-operator Deployment, and the hubble-relay/hubble-ui Deployments rendered only when spec.hubble.relay / spec.hubble.ui are true.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -78,7 +78,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The chart's ClusterRoles and ClusterRoleBindings for the agent and operator. These are BROAD by design -- the agent watches pods, nodes, endpoints, and services cluster-wide and the operator manages Cilium's own CRDs (which the operator registers at RUNTIME under its own ClusterRole; the runner never applies CRDs itself). The runner must be able to grant everything these roles contain. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -94,7 +94,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Namespaced RBAC the chart renders in the installation namespace (the agent and operator config-access Roles). escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - monitoring.coreos.com
@@ -108,7 +108,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Rendered only when spec.prometheus.service_monitor or spec.hubble.metrics_service_monitor is true -- both require the Prometheus operator CRDs on the cluster (the release fails to install without them).
       - api_groups:
           - gateway.networking.k8s.io
@@ -121,7 +121,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The "cilium" GatewayClass, rendered only when spec.gateway_api is true (which requires kube_proxy_replacement and the Gateway API CRDs from KubernetesGatewayApiCrds). The chart's Gateway API arm also renders supporting objects in its own namespaces; the chart's full object surface under helm_values overrides is broader than any static list -- the rules here cover the typed spec's rendering.
       - api_groups:
           - ""
@@ -131,5 +131,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

@@ -215,11 +215,11 @@ spec:
             - scheduling.k8s.io/priorityclasses:list
             - scheduling.k8s.io/priorityclasses:watch
           import:
-            reason: 'address kubectl_manifest.helm_crds["csidriverconfigs.ate.dev"]: values [namespace] need a Planton output: nobody adopting a resource made elsewhere could give them (add a where_to_find, or a derivation from the name or spec)'
-            recipe_digest: 7fdd3a73e6446a55b28c8d65b31f73cf3a942559a88fefc1284783a5e633e62a
+            reason: "\e[31m│\e[0m \e[0mcheck the APIVersion and Kind fields are valid\n\e[31m╵\e[0m\e[0m\n}"
+            recipe_digest: fc6bc440e5306ffb6b9f7487ce797a4a206a9248240194bfe7258655235adbaf
             result: failed
-          module_digest: ec9569960985781b1609d2ae0fcd622fd6ab4cf5d18de212e0f63ec9a19d3be2
-          proven_on: "2026-12-21"
+          module_digest: d48b5459227a535440734ad82b34c3600ddf591e0d32df7ddd06b63b02538883
+          proven_on: "2026-12-22"
           scenarios:
             - agentgateway
             - credential-policy-change
@@ -227,4 +227,4 @@ spec:
             - full-surface
             - minimal
             - release-move
-          source: e2e-prove run on 2026-12-21T14:42:00Z
+          source: e2e-prove run on 2026-12-22T14:32:17Z

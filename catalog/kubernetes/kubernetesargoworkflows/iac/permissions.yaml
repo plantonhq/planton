@@ -17,7 +17,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.argo_workflows installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - ""
@@ -30,7 +30,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.argo_workflows -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces.
       - api_groups:
           - ""
@@ -44,7 +44,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's release record -- helm_release.argo_workflows stores each revision as a Secret (sh.helm.release.v1.*) in the installation namespace, and lists them before every install, upgrade and uninstall. Found by a live run as the list Helm makes first.
       - api_groups:
           - ""
@@ -60,7 +60,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Chart-rendered objects applied by helm_release.argo_workflows -- the controller and server ServiceAccounts, the RUNNER ServiceAccount (spec.workflow_service_account, planted into the install namespace AND every controller.workflow_namespaces entry), the workflow-controller ConfigMap the typed fields render into (artifact repository, archive, retention, parallelism), and the server's ClusterIP Service. Artifact-store and archive credentials are NEVER rendered -- the chart's secret selectors resolve them at runtime from existing Secrets.
       - api_groups:
           - apps
@@ -74,7 +74,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart's two workloads -- the workflow-controller and (unless spec.server.enabled is false) the Argo server Deployments.
       - api_groups:
           - batch
@@ -88,7 +88,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The full-schema CRD hook Job (spec.crds.full_schema true, the default) -- a Helm hook that downloads the full-schema CRDs from the chart's GitHub release (or spec.crds.base_url) and applies them, because they exceed inline-template limits. Both modules' wait budgets name it.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -104,7 +104,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The chart's controller and server cluster-scoped RBAC -- the controller WATCHES Workflow CRs cluster-wide regardless of workflow_namespaces (that list places runner RBAC, it does not scope the watch), so its access is cluster-scoped by upstream design. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -120,7 +120,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Namespaced RBAC the chart renders -- the RUNNER Role/RoleBinding planted into the install namespace and each controller.workflow_namespaces entry (workflow pods run with the runner's permissions, never the controller's), plus per-component housekeeping RBAC and the CRD hook Job's own identity. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - apiextensions.k8s.io
@@ -134,7 +134,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: With spec.crds.full_schema false the chart TEMPLATES minified CRDs, applied by the runner; on the default full-schema arm the hook Job applies them under its own chart-rendered identity, and the runner still needs get/list for release bookkeeping. With spec.crds.keep true (the default) the CRDs survive destroy -- the delete verb is exercised only when keep is deliberately disabled on throwaway clusters (removing them deletes every Workflow in the cluster).
       - api_groups:
           - monitoring.coreos.com
@@ -147,7 +147,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Rendered only when spec.service_monitor_enabled is true -- the controller's /metrics ServiceMonitor (requires the Prometheus Operator CRDs on the cluster). Chart features enabled only through spec.helm_values (SSO config, executor tuning, per-component extras) stay within the covered kinds above.
       - api_groups:
           - ""
@@ -157,5 +157,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.
