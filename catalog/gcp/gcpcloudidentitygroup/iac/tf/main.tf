@@ -1,6 +1,6 @@
 # The Google Group: the identity IAM bindings name. The group key, parent,
-# namespace, initial configuration, and labels are immutable; the display
-# name and description change in place.
+# namespace, and labels are immutable; the display name and description change
+# in place; the initial configuration matters only at creation.
 resource "google_cloud_identity_group" "this" {
   parent               = var.spec.customer_id
   display_name         = local.display_name
@@ -16,6 +16,17 @@ resource "google_cloud_identity_group" "this" {
   # What destroy does to the group: DELETE (default), PREVENT (refuse), or
   # ABANDON (drop from state, keep the group).
   deletion_policy = local.deletion_policy
+
+  # initial_group_config is ForceNew at the provider and the API never returns
+  # it, so without this block any later edit -- or an adoption (import) of an
+  # existing group -- plans as a destroy-and-recreate of the group every IAM
+  # binding names. It has no meaning after creation (it says who the group
+  # starts with), so ignoring it makes import-then-apply a no-op. Mirrored by
+  # IgnoreChanges in the Pulumi module; the spec field comment tells manifest
+  # authors the same.
+  lifecycle {
+    ignore_changes = [initial_group_config]
+  }
 }
 
 # One membership per member, keyed by email. A different member is a

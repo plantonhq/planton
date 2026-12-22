@@ -10,9 +10,10 @@ import (
 )
 
 // group builds the Google Group and one membership per member. The group
-// key, parent, namespace, initial configuration, and labels are immutable;
-// the display name, description, and each membership's roles change in
-// place. A different member is a different membership.
+// key, parent, namespace, and labels are immutable; the display name,
+// description, and each membership's roles change in place; the initial
+// configuration matters only at creation. A different member is a different
+// membership.
 func group(ctx *pulumi.Context, locals *Locals, gcpProvider *gcp.Provider) error {
 	spec := locals.GcpCloudIdentityGroup.Spec
 
@@ -37,7 +38,17 @@ func group(ctx *pulumi.Context, locals *Locals, gcpProvider *gcp.Provider) error
 		args.DeletionPolicy = pulumi.StringPtr(spec.DeletionPolicy)
 	}
 
-	created, err := cloudidentity.NewGroup(ctx, "group", args, pulumi.Provider(gcpProvider))
+	created, err := cloudidentity.NewGroup(ctx, "group", args, pulumi.Provider(gcpProvider),
+		// The initial configuration is ForceNew at the provider and the API
+		// never returns it, so without this option any later edit -- or an
+		// adoption (import) of an existing group -- plans as a
+		// destroy-and-recreate of the group every IAM binding names. It has no
+		// meaning after creation (it says who the group starts with), so
+		// ignoring it makes import-then-apply a no-op. Mirrors the Terraform
+		// module's lifecycle.ignore_changes; the spec field comment tells
+		// manifest authors the same.
+		pulumi.IgnoreChanges([]string{"initialGroupConfig"}),
+	)
 	if err != nil {
 		return errors.Wrap(err, "failed to create group")
 	}

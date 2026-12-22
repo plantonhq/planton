@@ -44,7 +44,8 @@ variable "spec" {
 
     # Who the group starts with: EMPTY (the default; the members below are
     # the whole membership), WITH_INITIAL_OWNER (the caller becomes an owner
-    # so the group is never orphaned). Immutable.
+    # so the group is never orphaned). Read only when the group is created: a
+    # later change does nothing, so add an owner through memberships instead.
     initial_group_config = optional(string)
 
     # The group's members. Each is one membership resource keyed by the

@@ -201,7 +201,8 @@ type GcpCloudIdentityGroupSpec struct {
 	Security bool `protobuf:"varint,5,opt,name=security,proto3" json:"security,omitempty"`
 	// Who the group starts with: EMPTY (the default; the members below are
 	// the whole membership), WITH_INITIAL_OWNER (the caller becomes an owner
-	// so the group is never orphaned). Immutable.
+	// so the group is never orphaned). Read only when the group is created: a
+	// later change does nothing, so add an owner through memberships instead.
 	InitialGroupConfig *string `protobuf:"bytes,6,opt,name=initial_group_config,json=initialGroupConfig,proto3,oneof" json:"initial_group_config,omitempty"`
 	// The group's members. Each is one membership resource keyed by the
 	// member's email; a member removed here is removed from the group, one

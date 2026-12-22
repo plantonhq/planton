@@ -32,7 +32,9 @@ The manifest's list is the managed membership: a member removed here is
 removed from the group; members added out of band (through the Admin
 console or `WITH_INITIAL_OWNER`) are not touched. `initialGroupConfig:
 WITH_INITIAL_OWNER` makes the deploying principal an owner so the group is
-never orphaned; `EMPTY` (the default) trusts the declared list.
+never orphaned; `EMPTY` (the default) trusts the declared list. It is read only
+when the group is created: changing it later does nothing, so add an owner to an
+existing group through `memberships`.
 
 ## The group lives under the customer
 

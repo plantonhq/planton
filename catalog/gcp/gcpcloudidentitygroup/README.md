@@ -68,7 +68,7 @@ planton apply -f cloud-identity-group.yaml
 | `displayName` | `string` | `metadata.name` | Name in the Admin console. |
 | `description` | `string` | — | Up to 4096 characters. |
 | `security` | `bool` | `false` | Make it a security group (adds the security label; cannot be undone). |
-| `initialGroupConfig` | `string` | `EMPTY` | `EMPTY` or `WITH_INITIAL_OWNER` (the caller becomes an owner). Immutable. |
+| `initialGroupConfig` | `string` | `EMPTY` | `EMPTY` or `WITH_INITIAL_OWNER` (the caller becomes an owner). Read only when the group is created: a later change does nothing. |
 | `groupNamespace` | `string` | — | `identitysources/{id}` for an identity-mapped group. Immutable. |
 | `memberships` | `[]object` | — | `member` (`GcpServiceAccount` reference or email), `memberNamespace`, `roles[] { name (MEMBER / MANAGER / OWNER), expireTime (MEMBER only) }`, `createIgnoreAlreadyExists`. |
 | `deletionPolicy` | `string` | `DELETE` | `DELETE`, `PREVENT`, or `ABANDON`; applies to the memberships too. |

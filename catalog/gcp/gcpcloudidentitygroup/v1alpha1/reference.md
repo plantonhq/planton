@@ -148,7 +148,8 @@ cannot be removed once added. Immutable in practice.
 
 Who the group starts with: EMPTY (the default; the members below are
 the whole membership), WITH_INITIAL_OWNER (the caller becomes an owner
-so the group is never orphaned). Immutable.
+so the group is never orphaned). Read only when the group is created: a
+later change does nothing, so add an owner through memberships instead.
 
 - default: `EMPTY`
 - rule: initial_group_config must be EMPTY or WITH_INITIAL_OWNER
