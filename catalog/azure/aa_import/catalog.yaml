@@ -215,15 +215,6 @@ spec:
     - terraform_type: azurerm_cognitive_deployment
       pulumi_type: azure:cognitive/deployment:Deployment
       id_format: "{deployment_id}"
-      # model.version is READ-AUGMENTED (live-proven): a version-unset
-      # config -- the track-the-service-default posture -- deploys
-      # whatever version ARM resolves, and the provider's read always
-      # writes that resolved version into state. A plan after import
-      # therefore proposes nulling model.version, a server-side no-op
-      # (the provider omits empty versions on write). Version-PINNED
-      # configs read back their pin and never consume this tolerance;
-      # drift on model.format/model.name still fails the oracle.
-      write_normalized_attributes: [model.version]
     - terraform_type: azurerm_cognitive_account_project
       pulumi_type: azure:cognitive/accountProject:AccountProject
       id_format: "{project_id}"

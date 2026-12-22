@@ -25,7 +25,14 @@ Applications pass the DEPLOYMENT name -- not the model name -- when calling the 
 
 ## Decide the version policy explicitly
 
-Unset `model.version` tracks Azure's current default and `versionUpgradeOption` defaults to upgrading when a new default ships -- right for staying current, wrong for reproducibility. For compliance-pinned workloads set BOTH: an explicit version and `NO_AUTO_UPGRADE`. Watch Azure's model retirement calendar either way: a retired version upgrades or stops regardless of preference.
+The version has one owner, Azure or your manifest.
+
+- **Leave `model.version` unset and Azure owns it.** The model's current default deploys, and by default Azure upgrades it within two weeks of a new default. Plans never propose a change to the version, and the `model_version` output says which one runs. Right for staying current, wrong for reproducibility. After Azure upgrades the model, a drift check reports the new version until your next deploy, because the model really did change.
+- **Set `model.version` and your manifest owns it.** Changing it upgrades the deployment in place. Then say what happens when Azure retires that version:
+  - `ONCE_CURRENT_VERSION_EXPIRED` keeps your version until it retires, then moves to the current default and keeps serving. The next plan shows the difference, which is your signal to choose a new version.
+  - `NO_AUTO_UPGRADE` never moves it. The deployment **stops working** on the retirement date, so watch Azure's retirement calendar.
+
+A pinned version with `ONCE_NEW_DEFAULT_VERSION_AVAILABLE`, or with the option left out (which means the same), is refused: Azure would move the version and every later plan would propose the old one. Removing a pin keeps the version that is running.
 
 ## The content-filter policy is a name-coupled contract
 

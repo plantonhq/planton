@@ -1,0 +1,32 @@
+# AzureCognitiveDeployment with a version the manifest owns: the version is
+# sent as written and a second plan is empty, with Azure told to upgrade only
+# when that version retires. The minimal scenario covers the version Azure owns.
+apiVersion: azure.planton.dev/v1alpha1
+kind: AzureCognitiveDeployment
+metadata:
+  name: planton-oss-e2e-azurecognitivedeployment-pinned
+  id: planton-oss-e2e-azurecognitivedeployment-pinned
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: azurecognitivedeployment
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  cognitiveAccountId:
+    valueFrom:
+      name: planton-oss-e2e-azure-fixture-cogacc
+  name: planton-oss-e2e-chat-pinned
+  model:
+    format: OpenAI
+    # Re-pin both together from the live catalog; the minimal scenario's
+    # comment has the command.
+    name: gpt-5.4-mini
+    version: "2026-03-17"
+  sku:
+    name: GlobalStandard
+    capacity: 10
+  versionUpgradeOption: ONCE_CURRENT_VERSION_EXPIRED

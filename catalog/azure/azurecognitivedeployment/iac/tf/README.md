@@ -8,6 +8,8 @@ Provisions a model deployment (`azurerm_cognitive_deployment`) on an Azure AI se
 
 - `azurerm_cognitive_deployment` -- one deployment; an ARM child of the referenced account
 
+When the spec sets no version, the module also reads the running deployment (`data.azapi_resource.running`) and plans with the version it finds, so a version Azure picked or upgraded never shows as a change.
+
 ## Variables
 
 The generated `variables.tf` mirrors the proto contract:
@@ -18,7 +20,7 @@ The generated `variables.tf` mirrors the proto contract:
 ## Outputs
 
 - `deployment_id`, `deployment_name`
-- `model_version` -- the version ARM resolved (useful when the spec tracks the default)
+- `model_version` -- the version Azure runs (useful when the spec sets none)
 
 ## Usage
 

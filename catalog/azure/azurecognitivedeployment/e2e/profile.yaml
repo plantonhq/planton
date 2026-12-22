@@ -13,9 +13,9 @@ spec:
   # models are closed to NEW deployments long before final retirement);
   # the scenario model was re-pinned from the live catalog and the
   # lesson lives on the spec's model.name field and in GUIDE.md. The
-  # round-trip consumed ONE declared tolerance: model.version is
-  # READ-AUGMENTED for version-unset configs (declared in the provider
-  # import catalog; drift on model format/name still fails). The
+  # round-trip declares no tolerance: with the version unset the module
+  # plans with the version Azure runs, so the plan after an import is
+  # empty. The pinned arm proves a version the spec owns. The
   # ProvisionedManaged arm is offline-proven only (reserved PTU capacity
   # bills continuously -- deliberately never deployed by a lane).
   tier: 1

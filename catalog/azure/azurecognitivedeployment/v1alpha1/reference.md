@@ -32,6 +32,12 @@ through the account; the provider's schema carries none).
 Model `version`, sku `capacity`, rai_policy_name,
 version_upgrade_option and dynamic throttling update in place.
 
+**The model version has one owner.** With `model.version` unset, Azure owns
+it: Azure picks the version, may upgrade it, and a plan never proposes a
+change to it. With `model.version` set, this spec owns it: changing it
+upgrades the deployment in place, and `version_upgrade_option` must not
+tell Azure to follow each new default.
+
 ## Example
 
 ```yaml
@@ -137,9 +143,13 @@ from the currently GenerallyAvailable catalog:
 
 `string`
 
-The model version, e.g. "2024-08-06". Leave unset to deploy the
-model's current default version (the value is read back from
-ARM). Updating the version upgrades the deployment in place.
+The model version, e.g. "2024-08-06". Leave unset to let Azure own it:
+the model's current default version deploys, Azure upgrades it as
+version_upgrade_option says, and the model_version output names the one
+running. Set it to own the version yourself: changing it upgrades the
+deployment in place, and version_upgrade_option must be
+ONCE_CURRENT_VERSION_EXPIRED or NO_AUTO_UPGRADE. Removing a set version
+keeps the one that is running.
 
 ### spec.sku
 
@@ -221,14 +231,15 @@ than defaulted here.
 
 What happens when Azure retires or supersedes the deployed model
 version. Unspecified applies the provider default,
-ONCE_NEW_DEFAULT_VERSION_AVAILABLE.
+ONCE_NEW_DEFAULT_VERSION_AVAILABLE. A pinned model.version needs one of
+the other two.
 
 Allowed values (use exactly as shown):
 
 - `azure_cognitive_deployment_version_upgrade_option_unspecified` -- Not specified: the provider applies "OnceNewDefaultVersionAvailable".
-- `ONCE_CURRENT_VERSION_EXPIRED` -- Upgrade when the deployed version expires (wire value "OnceCurrentVersionExpired").
+- `ONCE_CURRENT_VERSION_EXPIRED` -- Keep the deployed version until Azure retires it, then upgrade to the current default and keep serving (wire value "OnceCurrentVersionExpired").
 - `ONCE_NEW_DEFAULT_VERSION_AVAILABLE` -- Upgrade whenever a new default version ships (wire value "OnceNewDefaultVersionAvailable") -- the provider's default.
-- `NO_AUTO_UPGRADE` -- Never auto-upgrade; version changes are yours to make (wire value "NoAutoUpgrade"). The pinned-model compliance posture.
+- `NO_AUTO_UPGRADE` -- Never auto-upgrade; version changes are yours to make (wire value "NoAutoUpgrade"). The pinned-model compliance posture. The deployment stops working when its version retires.
 
 ### spec.dynamicThrottlingEnabled
 
@@ -236,6 +247,10 @@ Allowed values (use exactly as shown):
 
 Let the service raise the deployment's rate limits
 opportunistically (dynamic throttling).
+
+## Validation Rules
+
+- `spec.pinned_version_upgrade_option`: model.version pins the version, so version_upgrade_option must be ONCE_CURRENT_VERSION_EXPIRED (keep it until Azure retires it, then upgrade) or NO_AUTO_UPGRADE (never upgrade; the deployment stops working when the version retires). Leave model.version unset to let Azure upgrade to each new default
 
 ## Outputs
 

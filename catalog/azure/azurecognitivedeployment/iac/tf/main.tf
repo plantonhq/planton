@@ -1,3 +1,24 @@
+# The version has one owner. A version in the spec is the spec's: it is sent as
+# written, and changing it upgrades the deployment in place. Without one, Azure
+# picks and upgrades the version, and the azurerm provider would plan to clear
+# whatever version it reads back (its schema makes the field optional but not
+# computed). So the module first reads the version that is running and plans
+# with it, which leaves nothing to change. Delete the read once azurerm marks
+# the version computed (hashicorp/terraform-provider-azurerm#33537).
+data "azapi_resource" "running" {
+  count = var.spec.model.version == "" ? 1 : 0
+
+  # The API version azurerm itself uses for deployments.
+  type      = "Microsoft.CognitiveServices/accounts/deployments@2026-03-01"
+  parent_id = var.spec.cognitive_account_id
+  name      = var.spec.name
+
+  # Nothing is running yet on the first deploy, nor on a destroy after the
+  # account is gone.
+  ignore_not_found       = true
+  response_export_values = ["properties.model.version"]
+}
+
 # Create the model deployment on its Azure AI services account --
 # which actual model applications call through the account's endpoint
 # (the deployment's NAME is the model parameter they pass). The
@@ -18,12 +39,11 @@ resource "azurerm_cognitive_deployment" "main" {
   dynamic_throttling_enabled = var.spec.dynamic_throttling_enabled
 
   # Format and name are ForceNew -- a different model is a new
-  # deployment; version updates in place (omit it to track the
-  # model's current default version).
+  # deployment; version updates in place.
   model {
     format  = var.spec.model.format
     name    = var.spec.model.name
-    version = var.spec.model.version != "" ? var.spec.model.version : null
+    version = var.spec.model.version != "" ? var.spec.model.version : local.running_version
   }
 
   sku {

@@ -11,7 +11,7 @@ This preset deploys a current mini-class chat model (`gpt-5.4-mini`) on the Glob
 ## Key Configuration Choices
 
 - **GlobalStandard** -- per-token billing with Azure-wide routing; capacity is a rate limit in thousands of tokens-per-minute
-- **Version unset** -- tracks the model's current default version; pin `model.version` + `versionUpgradeOption: NO_AUTO_UPGRADE` for compliance workloads
+- **Version unset** -- Azure picks and upgrades the version; for compliance workloads set `model.version` with `versionUpgradeOption: NO_AUTO_UPGRADE`
 - **The deployment name is the API contract** -- applications pass "chat", not the model name; the model behind it can change freely
 - **Model names age** -- Azure rejects models whose catalog lifecycle is "Deprecating" for NEW deployments (`ServiceModelDeprecating`), well before their final retirement date. Check the current catalog with `az cognitiveservices model list -l <region> --query "[?model.lifecycleStatus=='GenerallyAvailable'].model.name"` and swap the model here freely; existing deployments keep running.
 

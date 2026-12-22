@@ -81,7 +81,7 @@ These are the most important decisions when configuring the deployment. Explore 
 
 **Capacity** — thousands of tokens-per-minute (pay-per-token) or PTUs (provisioned). Updates in place; this is the scale knob.
 
-**Version policy** — leave `model.version` unset to track Azure's default, or pin it with `versionUpgradeOption: NO_AUTO_UPGRADE` when compliance demands a frozen model.
+**Version policy** — leave `model.version` unset and Azure owns it, upgrading as `versionUpgradeOption` says. Set it and your manifest owns it; then `versionUpgradeOption` must be `ONCE_CURRENT_VERSION_EXPIRED` (keep it until Azure retires it, then upgrade) or `NO_AUTO_UPGRADE` (a frozen model, which stops working at retirement).
 
 ## Outputs and Dependencies
 
@@ -99,7 +99,7 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 |--------|-------------|----------------------|
 | `deployment_id` | ARM ID of the deployment | Operational tooling |
 | `deployment_name` | The deployment's name | The model parameter applications pass to the endpoint |
-| `model_version` | The deployed version ARM resolved | Version pinning and audits |
+| `model_version` | The version Azure runs | Version pinning and audits |
 
 ## Common Patterns
 

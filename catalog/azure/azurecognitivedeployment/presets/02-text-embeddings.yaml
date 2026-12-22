@@ -9,11 +9,14 @@ spec:
   model:
     format: OpenAI
     name: text-embedding-3-large
+    # Embedding outputs are deterministic per version -- pinned so stored
+    # vectors stay comparable. Change it deliberately, with a re-index.
+    version: "1"
   sku:
     name: Standard
     # Thousands of tokens per minute -- embedding pipelines batch well,
     # so a modest rate limit goes far.
     capacity: 120
-  # Embedding outputs are deterministic per version -- pin it so stored
-  # vectors stay comparable, and upgrade deliberately.
+  # Azure never moves the pinned version. The deployment stops working when
+  # that version retires, so plan the re-index before the date.
   versionUpgradeOption: NO_AUTO_UPGRADE

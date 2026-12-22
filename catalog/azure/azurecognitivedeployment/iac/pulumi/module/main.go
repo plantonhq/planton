@@ -21,14 +21,20 @@ func Resources(ctx *pulumi.Context, iacInput *azurecognitivedeploymentv1alpha1.A
 	spec := locals.AzureCognitiveDeployment.Spec
 
 	// The model being deployed. Format and name are ForceNew -- a
-	// different model is a new deployment; version updates in place
-	// (omitted to track the model's current default version).
+	// different model is a new deployment; version updates in place.
 	modelArgs := &cognitive.DeploymentModelArgs{
 		Format: pulumi.String(spec.Model.Format),
 		Name:   pulumi.String(spec.Model.Name),
 	}
+	resourceOptions := []pulumi.ResourceOption{pulumi.Provider(azureProvider)}
 	if spec.Model.Version != "" {
+		// The spec owns the version: changing it upgrades in place.
 		modelArgs.Version = pulumi.String(spec.Model.Version)
+	} else {
+		// Azure owns the version. The provider reads back the one that is
+		// running and, its schema being optional but not computed, would plan
+		// to clear it; ignoring it leaves nothing to change.
+		resourceOptions = append(resourceOptions, pulumi.IgnoreChanges([]string{"model.version"}))
 	}
 
 	// The throughput class and capacity. The pay-per-token SKUs carry
@@ -82,15 +88,14 @@ func Resources(ctx *pulumi.Context, iacInput *azurecognitivedeploymentv1alpha1.A
 	createdDeployment, err := cognitive.NewDeployment(ctx,
 		spec.Name,
 		deploymentArgs,
-		pulumi.Provider(azureProvider))
+		resourceOptions...)
 	if err != nil {
 		return errors.Wrapf(err, "failed to create cognitive deployment %s", spec.Name)
 	}
 
 	ctx.Export(OpDeploymentId, createdDeployment.ID())
 	ctx.Export(OpDeploymentName, createdDeployment.Name)
-	// Optional+Computed: ARM resolves the version when the spec left it
-	// unset -- export the resolved value.
+	// The version Azure runs, which it picked when the spec left it unset.
 	ctx.Export(OpModelVersion, createdDeployment.Model.Version())
 
 	return nil

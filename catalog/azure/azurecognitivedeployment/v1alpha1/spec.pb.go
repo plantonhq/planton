@@ -99,14 +99,16 @@ const (
 	// Not specified: the provider applies
 	// "OnceNewDefaultVersionAvailable".
 	AzureCognitiveDeploymentVersionUpgradeOption_azure_cognitive_deployment_version_upgrade_option_unspecified AzureCognitiveDeploymentVersionUpgradeOption = 0
-	// Upgrade when the deployed version expires (wire value
+	// Keep the deployed version until Azure retires it, then upgrade to the
+	// current default and keep serving (wire value
 	// "OnceCurrentVersionExpired").
 	AzureCognitiveDeploymentVersionUpgradeOption_ONCE_CURRENT_VERSION_EXPIRED AzureCognitiveDeploymentVersionUpgradeOption = 1
 	// Upgrade whenever a new default version ships (wire value
 	// "OnceNewDefaultVersionAvailable") -- the provider's default.
 	AzureCognitiveDeploymentVersionUpgradeOption_ONCE_NEW_DEFAULT_VERSION_AVAILABLE AzureCognitiveDeploymentVersionUpgradeOption = 2
 	// Never auto-upgrade; version changes are yours to make (wire
-	// value "NoAutoUpgrade"). The pinned-model compliance posture.
+	// value "NoAutoUpgrade"). The pinned-model compliance posture. The
+	// deployment stops working when its version retires.
 	AzureCognitiveDeploymentVersionUpgradeOption_NO_AUTO_UPGRADE AzureCognitiveDeploymentVersionUpgradeOption = 3
 )
 
@@ -176,6 +178,12 @@ func (AzureCognitiveDeploymentVersionUpgradeOption) EnumDescriptor() ([]byte, []
 // `format` and `name`, and the sku's `name`/`tier`/`size`/`family`.
 // Model `version`, sku `capacity`, rai_policy_name,
 // version_upgrade_option and dynamic throttling update in place.
+//
+// **The model version has one owner.** With `model.version` unset, Azure owns
+// it: Azure picks the version, may upgrade it, and a plan never proposes a
+// change to it. With `model.version` set, this spec owns it: changing it
+// upgrades the deployment in place, and `version_upgrade_option` must not
+// tell Azure to follow each new default.
 type AzureCognitiveDeploymentSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The Azure AI services account the model deploys onto, by ARM ID.
@@ -200,7 +208,8 @@ type AzureCognitiveDeploymentSpec struct {
 	RaiPolicyName string `protobuf:"bytes,5,opt,name=rai_policy_name,json=raiPolicyName,proto3" json:"rai_policy_name,omitempty"`
 	// What happens when Azure retires or supersedes the deployed model
 	// version. Unspecified applies the provider default,
-	// ONCE_NEW_DEFAULT_VERSION_AVAILABLE.
+	// ONCE_NEW_DEFAULT_VERSION_AVAILABLE. A pinned model.version needs one of
+	// the other two.
 	VersionUpgradeOption AzureCognitiveDeploymentVersionUpgradeOption `protobuf:"varint,6,opt,name=version_upgrade_option,json=versionUpgradeOption,proto3,enum=dev.planton.azure.azurecognitivedeployment.v1alpha1.AzureCognitiveDeploymentVersionUpgradeOption" json:"version_upgrade_option,omitempty"`
 	// Let the service raise the deployment's rate limits
 	// opportunistically (dynamic throttling).
@@ -307,9 +316,13 @@ type AzureCognitiveDeploymentModel struct {
 	//
 	//	--query "[?model.lifecycleStatus=='GenerallyAvailable'].model.name"`.
 	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	// The model version, e.g. "2024-08-06". Leave unset to deploy the
-	// model's current default version (the value is read back from
-	// ARM). Updating the version upgrades the deployment in place.
+	// The model version, e.g. "2024-08-06". Leave unset to let Azure own it:
+	// the model's current default version deploys, Azure upgrades it as
+	// version_upgrade_option says, and the model_version output names the one
+	// running. Set it to own the version yourself: changing it upgrades the
+	// deployment in place, and version_upgrade_option must be
+	// ONCE_CURRENT_VERSION_EXPIRED or NO_AUTO_UPGRADE. Removing a set version
+	// keeps the one that is running.
 	Version       string `protobuf:"bytes,3,opt,name=version,proto3" json:"version,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -463,7 +476,7 @@ var File_catalog_azure_azurecognitivedeployment_v1alpha1_spec_proto protoreflect
 
 const file_catalog_azure_azurecognitivedeployment_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	":catalog/azure/azurecognitivedeployment/v1alpha1/spec.proto\x123dev.planton.azure.azurecognitivedeployment.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xb7\x05\n" +
+	":catalog/azure/azurecognitivedeployment/v1alpha1/spec.proto\x123dev.planton.azure.azurecognitivedeployment.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xea\b\n" +
 	"\x1cAzureCognitiveDeploymentSpec\x12\x98\x01\n" +
 	"\x14cognitive_account_id\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB2\xbaH\x03\xc8\x01\x01\x88\xd4a\xf0\x10\x92\xd4a#status.outputs.cognitive_account_idR\x12cognitiveAccountId\x12\x1e\n" +
 	"\x04name\x18\x02 \x01(\tB\n" +
@@ -472,7 +485,8 @@ const file_catalog_azure_azurecognitivedeployment_v1alpha1_spec_proto_rawDesc = 
 	"\x03sku\x18\x04 \x01(\v2P.dev.planton.azure.azurecognitivedeployment.v1alpha1.AzureCognitiveDeploymentSkuB\x06\xbaH\x03\xc8\x01\x01R\x03sku\x12&\n" +
 	"\x0frai_policy_name\x18\x05 \x01(\tR\rraiPolicyName\x12\x97\x01\n" +
 	"\x16version_upgrade_option\x18\x06 \x01(\x0e2a.dev.planton.azure.azurecognitivedeployment.v1alpha1.AzureCognitiveDeploymentVersionUpgradeOptionR\x14versionUpgradeOption\x12<\n" +
-	"\x1adynamic_throttling_enabled\x18\a \x01(\bR\x18dynamicThrottlingEnabled\"}\n" +
+	"\x1adynamic_throttling_enabled\x18\a \x01(\bR\x18dynamicThrottlingEnabled:\xb0\x03\xbaH\xac\x03\x1a\xa9\x03\n" +
+	"\"spec.pinned_version_upgrade_option\x12\xab\x02model.version pins the version, so version_upgrade_option must be ONCE_CURRENT_VERSION_EXPIRED (keep it until Azure retires it, then upgrade) or NO_AUTO_UPGRADE (never upgrade; the deployment stops working when the version retires). Leave model.version unset to let Azure upgrade to each new default\x1aU!has(this.model) || this.model.version == '' || this.version_upgrade_option in [1, 3]\"}\n" +
 	"\x1dAzureCognitiveDeploymentModel\x12\"\n" +
 	"\x06format\x18\x01 \x01(\tB\n" +
 	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\x06format\x12\x1e\n" +

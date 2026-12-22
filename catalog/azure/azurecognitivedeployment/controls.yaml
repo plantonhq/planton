@@ -69,5 +69,5 @@ spec:
       field_path: version_upgrade_option
       evidence:
         type: spec_default
-        reference: Unspecified applies the provider default, OnceNewDefaultVersionAvailable -- Azure upgrades the deployed model version in place through the service's own channel as new default versions ship and old ones retire. NO_AUTO_UPGRADE opts out for pinned-version compliance, taking on the retirement calendar manually; ONCE_CURRENT_VERSION_EXPIRED upgrades only at expiry.
-      notes: The 02-text-embeddings preset pins NO_AUTO_UPGRADE deliberately -- embedding outputs are deterministic per version, and silent upgrades would strand stored vectors.
+        reference: Unspecified applies the provider default, OnceNewDefaultVersionAvailable -- Azure upgrades the deployed model version in place through the service's own channel as new default versions ship and old ones retire. NO_AUTO_UPGRADE opts out for pinned-version compliance, taking on the retirement calendar manually (the deployment stops working when its version retires); ONCE_CURRENT_VERSION_EXPIRED upgrades only at expiry. A pinned model.version requires one of those two.
+      notes: The 02-text-embeddings preset pins its version with NO_AUTO_UPGRADE deliberately -- embedding outputs are deterministic per version, and silent upgrades would strand stored vectors.

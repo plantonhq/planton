@@ -6,7 +6,7 @@ The **AzureCognitiveDeployment** component deploys a model onto an Azure AI serv
 
 - **Models as declarative infrastructure**: which model, which version, which throughput class -- reviewed and versioned like everything else.
 - **The scale knob in one field**: `sku.capacity` is thousands of tokens-per-minute on the pay-per-token SKUs (a rate limit, not idle cost) and PTUs on the provisioned SKUs; it updates in place.
-- **Version policy made explicit**: track Azure's default version, upgrade on expiry, or pin with `NO_AUTO_UPGRADE` for compliance.
+- **Version policy made explicit**: track Azure's default version, upgrade on expiry, or pin a version for compliance.
 - **Responsible AI per deployment**: select an account-level content-filter policy by name.
 
 ## Key Features

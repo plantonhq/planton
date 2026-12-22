@@ -61,9 +61,26 @@ var _ = ginkgo.Describe("AzureCognitiveDeploymentSpec Validation Tests", func() 
 			ginkgo.It("should accept a pinned model version with explicit capacity", func() {
 				input := validResource()
 				input.Spec.Model.Version = "2024-07-18"
+				input.Spec.VersionUpgradeOption = AzureCognitiveDeploymentVersionUpgradeOption_NO_AUTO_UPGRADE
 				input.Spec.Sku.Capacity = proto.Int32(50)
 				err := protovalidate.Validate(input)
 				gomega.Expect(err).To(gomega.BeNil())
+			})
+
+			ginkgo.It("should accept a pinned model version that Azure upgrades only when it retires", func() {
+				input := validResource()
+				input.Spec.Model.Version = "2024-07-18"
+				input.Spec.VersionUpgradeOption = AzureCognitiveDeploymentVersionUpgradeOption_ONCE_CURRENT_VERSION_EXPIRED
+				err := protovalidate.Validate(input)
+				gomega.Expect(err).To(gomega.BeNil())
+			})
+
+			ginkgo.It("should accept every upgrade option when Azure owns the version", func() {
+				for value := range AzureCognitiveDeploymentVersionUpgradeOption_name {
+					input := validResource()
+					input.Spec.VersionUpgradeOption = AzureCognitiveDeploymentVersionUpgradeOption(value)
+					gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+				}
 			})
 
 			ginkgo.It("should accept a provisioned-throughput deployment with tier and no-auto-upgrade", func() {
@@ -90,6 +107,19 @@ var _ = ginkgo.Describe("AzureCognitiveDeploymentSpec Validation Tests", func() 
 
 	ginkgo.Describe("When invalid input is passed", func() {
 		ginkgo.Context("azure_cognitive_deployment", func() {
+
+			ginkgo.It("should reject a pinned model version that Azure would move to each new default", func() {
+				for _, option := range []AzureCognitiveDeploymentVersionUpgradeOption{
+					AzureCognitiveDeploymentVersionUpgradeOption_azure_cognitive_deployment_version_upgrade_option_unspecified,
+					AzureCognitiveDeploymentVersionUpgradeOption_ONCE_NEW_DEFAULT_VERSION_AVAILABLE,
+				} {
+					input := validResource()
+					input.Spec.Model.Version = "2024-07-18"
+					input.Spec.VersionUpgradeOption = option
+					err := protovalidate.Validate(input)
+					gomega.Expect(err).To(gomega.MatchError(gomega.ContainSubstring("ONCE_CURRENT_VERSION_EXPIRED")))
+				}
+			})
 
 			ginkgo.It("should reject a missing cognitive account reference", func() {
 				input := validResource()
