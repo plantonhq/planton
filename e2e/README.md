@@ -1137,6 +1137,7 @@ Each harness's declared identity, and what its own identity needs:
 | Auth0 | a machine-to-machine application `pe2e-<hash>` granted the held scopes | create:clients, create:client_grants, delete:clients |
 | DigitalOcean, Stripe | a credential minted by hand once per kind, held in the vault item `planton.e2e.declared.<kind>` (field `credential`) | `op` signed in; neither provider mints scoped credentials through its API |
 | Kubernetes | a ServiceAccount bound to the held rules (above): a conditional rule only when the scenario sets its field | the kind cluster |
+| OpenFGA | the pre-shared key of the test process's own local server (`openfga/openfga` in Docker); OpenFGA's keys carry no scopes, so the key is exactly what every kind's manifest declares | Docker; nothing is minted, so nothing is left to remove |
 
 Every harness removes its `pe2e-` identities a killed run left, in `TestMain`.
 Kubernetes needs no audit reader in prove mode: the silent hang on a refused

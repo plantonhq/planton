@@ -30,7 +30,7 @@ import (
 )
 
 func main() {
-	provider := flag.String("provider", "", "the provider to prove (aws, gcp, azure, kubernetes, cloudflare, digitalocean, auth0, stripe)")
+	provider := flag.String("provider", "", "the provider to prove (aws, gcp, azure, kubernetes, cloudflare, digitalocean, auth0, stripe, openfga)")
 	kinds := flag.String("kinds", "", "comma-separated kind directories to prove (default: every kind of the provider)")
 	repo := flag.String("repo", ".", "the open-source checkout")
 	timeout := flag.String("timeout", "600m", "go test's timeout for the whole run; size a batch (--kinds) to fit under it")

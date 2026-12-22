@@ -1,0 +1,36 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "aa_e2e",
+    srcs = [
+        "client.go",
+        "harness.go",
+        "identity.go",
+        "manifest.go",
+        "server.go",
+    ],
+    importpath = "github.com/plantonhq/planton/catalog/openfga/aa_e2e",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//catalog/openfga/aa_e2e/verify",
+        "//e2e/framework/provider",
+        "//e2e/framework/runner",
+        "@com_github_pkg_errors//:errors",
+        "@io_k8s_sigs_yaml//:yaml",
+    ],
+)
+
+go_test(
+    name = "aa_e2e_test",
+    srcs = [
+        "harness_test.go",
+        "smoke_test.go",
+    ],
+    data = ["profile.yaml"],
+    embed = [":aa_e2e"],
+    deps = [
+        "//catalog/openfga/aa_e2e/verify",
+        "//e2e/framework/provider",
+        "//pkg/e2e/profile",
+    ],
+)

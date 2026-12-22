@@ -723,7 +723,8 @@ e2e-test-digitalocean-terraform:  ## Run DigitalOcean Terraform E2E tests only
 # (see the harness-setup note at the top of the E2E section for why runs must
 # never sweep ./e2e/...). Unknown prefixes fall back to the full sweep.
 # DigitalOcean is matched before Kubernetes: DigitalOceanKubernetesCluster
-# contains "Kubernetes", so prefix order is load-bearing.
+# contains "Kubernetes", so prefix order is load-bearing. OpenFga is matched
+# after Kubernetes for the same reason: KubernetesOpenFga is a Kubernetes kind.
 e2e_kind_pkg = $(if $(findstring DigitalOcean,$(kind)),./e2e/digitalocean/...,\
 $(if $(findstring Kubernetes,$(kind)),./e2e/,\
 $(if $(findstring Aws,$(kind)),./e2e/aws/...,\
@@ -731,7 +732,8 @@ $(if $(findstring Gcp,$(kind)),./e2e/gcp/...,\
 $(if $(findstring Azure,$(kind)),./e2e/azure/...,\
 $(if $(findstring Auth0,$(kind)),./e2e/auth0/...,\
 $(if $(findstring Cloudflare,$(kind)),./e2e/cloudflare/...,\
-$(if $(findstring Stripe,$(kind)),./e2e/stripe/...,./e2e/...))))))))
+$(if $(findstring Stripe,$(kind)),./e2e/stripe/...,\
+$(if $(findstring OpenFga,$(kind)),./e2e/openfga/...,./e2e/...)))))))))
 
 .PHONY: e2e-test-kind
 e2e-test-kind:  ## Single kind E2E test (usage: make e2e-test-kind kind=KubernetesNamespace)

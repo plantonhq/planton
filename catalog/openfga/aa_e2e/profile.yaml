@@ -1,0 +1,23 @@
+apiVersion: qa.planton.dev/v1
+kind: ProviderE2EProfile
+metadata:
+  name: openfga
+spec:
+  # OpenFGA is a server the customer runs. The harness starts one local
+  # server per test process in Docker (a pinned openfga/openfga release),
+  # authenticating every call with a pre-shared key made for that process,
+  # and exports FGA_API_URL and FGA_API_TOKEN for the lanes. Teardown removes
+  # the container with everything in it.
+  credential_approach: self_hosted
+  test_substrate: local_container
+  default_cost_class: free_local
+  default_schedule_lane: weekly
+  # OpenFGA kinds run on OpenTofu only; the server runs in Docker.
+  required_tools:
+    - docker
+    - tofu
+  github_environment: e2e-openfga
+  # Lanes share one local server and make a few calls each.
+  max_concurrent_tests: 3
+  # Every lane re-plans after apply and fails on any pending change.
+  assert_apply_idempotency: true
