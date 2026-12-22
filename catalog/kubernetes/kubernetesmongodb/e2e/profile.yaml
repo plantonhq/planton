@@ -10,10 +10,7 @@ spec:
   # behavioral-failover proves majority writes survive a primary loss;
   # sharded proves config servers, a shard and mongos reach ready;
   # with-backup takes a real PBM backup into the MinIO fixture.
-  # pending_proof: the spec became Percona's own resource and the module its
-  # projection with a readiness wait; the lanes are written and proven
-  # offline, and their first live run decides green.
-  status: pending_proof
+  status: green
   validated_provisioners:
     - pulumi
     - terraform

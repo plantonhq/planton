@@ -14,6 +14,8 @@ apiVersion: kubernetes.planton.dev/v1alpha1
 kind: KubernetesPerconaMongoOperator
 metadata:
   name: e2e-psmdb-op-tuned
+  annotations:
+    planton.dev/e2e-exclusive: percona-mongodb-crds
 spec:
   namespace:
     value: e2e-psmdb-op-tuned

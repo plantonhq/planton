@@ -21,8 +21,8 @@
 set -euo pipefail
 
 case "${E2E_SCENARIO:-}" in
-  *gke*) ns="e2e-mdb-gke"; cluster="e2e-mdb-gke-src" ;;
-  *) ns="e2e-mdb-restore"; cluster="e2e-mdb-restore-src" ;;
+  *gke*) ns="e2e-mdb-gke"; cluster="e2e-mdb-gke-src"; target="e2e-mdb-gke-dr" ;;
+  *) ns="e2e-mdb-restore"; cluster="e2e-mdb-restore-src"; target="e2e-mdb-restore-dr" ;;
 esac
 backup="${cluster}-seed-${E2E_RUN_ID}"
 
@@ -91,6 +91,25 @@ mongosh_on "${p}" "db.getSiblingDB('e2e').dr_markers.updateOne({_id: 'marker-b'}
 # for "latest".
 sleep 130
 echo "  [seed] marker B written and its oplog left to PITR archiving"
+
+# The target cluster was already running when the source took this backup, so
+# its backup agent has never read it from the shared storage, and the operator
+# refuses a restore whose backup the target does not know ("get backup meta:
+# not found"). The operator's own trigger makes the target read its storage
+# again: the percona.com/resync-pbm annotation, which it swaps for
+# percona.com/resync-in-progress and then removes once the resync is done.
+kubectl annotate psmdb "${target}" -n "${ns}" percona.com/resync-pbm=true --overwrite >/dev/null
+for i in $(seq 1 120); do
+  annotations="$(kubectl get psmdb "${target}" -n "${ns}" -o jsonpath='{.metadata.annotations}' 2>/dev/null || true)"
+  case "${annotations}" in
+    *percona.com/resync-pbm*|*percona.com/resync-in-progress*) sleep 5 ;;
+    *) break ;;
+  esac
+done
+case "${annotations}" in
+  *percona.com/resync-pbm*|*percona.com/resync-in-progress*) echo "  [seed] the target ${target} never finished reading its storage again" >&2; exit 1 ;;
+esac
+echo "  [seed] the target ${target} read its storage again and knows the backup"
 
 echo "MONGO_BACKUP_DESTINATION=${destination}" >> "${E2E_SETUP_OUTPUT}"
 echo "MONGO_SEED_BACKUP=${backup}" >> "${E2E_SETUP_OUTPUT}"

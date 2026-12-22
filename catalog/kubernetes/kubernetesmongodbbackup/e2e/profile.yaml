@@ -4,8 +4,11 @@ metadata:
   name: kubernetesmongodbbackup
 spec:
   tier: 3
-  # Written and proven offline; its first live run is pending.
-  status: pending_proof
+  # minimal takes a backup into the MinIO fixture and waits for it ready;
+  # delete-from-storage proves the delete finalizer removes the data, and that
+  # changing only the finalizer applies in place; gke-gcs-keyless runs on the
+  # real GKE lane.
+  status: green
   validated_provisioners:
     - pulumi
     - terraform

@@ -9,6 +9,7 @@ kind: KubernetesMongodb
 metadata:
   name: e2e-mdb-backup
   annotations:
+    planton.dev/e2e-exclusive: percona-mongodb-crds
     planton.dev/e2e-prerequisites: "catalog/kubernetes/kubernetesmongodb/e2e/fixture-minio.yaml,catalog/kubernetes/kubernetesmongodb/e2e/fixture-backup-namespace.yaml,catalog/kubernetes/kubernetesmongodb/e2e/fixture-minio-keys.yaml"
 spec:
   namespace:

@@ -18,6 +18,7 @@ kind: KubernetesPerconaMongoOperator
 metadata:
   name: e2e-psmdb-op-minimal
   annotations:
+    planton.dev/e2e-exclusive: percona-mongodb-crds
     planton.dev/e2e-reinstall: "true"
 spec:
   namespace:

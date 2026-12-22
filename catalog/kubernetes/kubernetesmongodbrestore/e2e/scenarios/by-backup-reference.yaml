@@ -9,6 +9,7 @@ kind: KubernetesMongodbRestore
 metadata:
   name: e2e-mdb-restore-by-ref
   annotations:
+    planton.dev/e2e-exclusive: percona-mongodb-crds
     planton.dev/e2e-prerequisites: "catalog/kubernetes/kubernetesmongodb/e2e/fixture-minio.yaml,catalog/kubernetes/kubernetesmongodbbackup/e2e/fixture-namespace.yaml,catalog/kubernetes/kubernetesmongodbbackup/e2e/fixture-minio-keys.yaml,catalog/kubernetes/kubernetesmongodbbackup/e2e/fixture-cluster.yaml,catalog/kubernetes/kubernetesmongodbrestore/e2e/fixture-backup.yaml"
     planton.dev/e2e-setup-script: "catalog/kubernetes/kubernetesmongodbrestore/e2e/scenarios/after-backup.setup.sh"
 spec:

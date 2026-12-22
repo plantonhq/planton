@@ -272,6 +272,13 @@ adopts it needs all three:
   - `gcp-network-pairs`: the kinds whose lanes hold two networks each,
     against the project's five.
 
+  A Kubernetes class:
+  - `percona-mongodb-crds`: the Percona MongoDB operator and the four kinds
+    that install it as a prerequisite. The operator's definitions are
+    cluster-wide, every one of these kinds installs or changes them, and the
+    operator's refusal scenarios prove no definition was written: run beside
+    one another, one kind's install reads as another's write.
+
   A kind takes its classes before its slot, so kinds queued behind a class
   never hold the slots the other kinds run in.
 

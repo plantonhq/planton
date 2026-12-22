@@ -11,16 +11,19 @@
 # identity, the verb, the permissions file, and that no CRD was stamped at
 # this version.
 #
-# 1.24.0, not 1.23.2: the minimal lane keeps this chart's CRDs at 1.23.2 on
-# the shared cluster by design, and "no CRD carries this lane's version"
-# must be an exact proof that this deploy wrote nothing.
+# The lane starts from a cluster holding none of the operator's definitions
+# (crds-apply-denied.setup.sh): other lanes keep them on purpose, at this
+# version too, and "no CRD carries this lane's version" must be an exact proof
+# that this deploy wrote nothing.
 apiVersion: kubernetes.planton.dev/v1alpha1
 kind: KubernetesPerconaMongoOperator
 metadata:
   name: e2e-psmdb-op-crd-denied
   annotations:
+    planton.dev/e2e-exclusive: percona-mongodb-crds
     planton.dev/e2e-identity: "declared-minus:apiextensions.k8s.io/customresourcedefinitions:create,update,patch,delete"
     planton.dev/e2e-expect-deploy-failure: crd-apply-denied
+    planton.dev/e2e-setup-script: "catalog/kubernetes/kubernetesperconamongooperator/e2e/scenarios/crds-apply-denied.setup.sh"
 spec:
   namespace:
     value: e2e-psmdb-op-crd-denied

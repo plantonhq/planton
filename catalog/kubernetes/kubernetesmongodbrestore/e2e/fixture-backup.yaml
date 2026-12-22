@@ -16,4 +16,9 @@ spec:
       name: e2e-mdb-backup-src
       fieldPath: status.outputs.cluster_name
   storageName: minio
-  type: logical
+  # Physical: the restore puts back the whole data directory, so a document
+  # written after the backup is gone afterwards whatever collection holds it.
+  # A logical restore puts back only the namespaces the backup holds, and the
+  # lane writes its after-backup marker into a collection that did not exist
+  # when the backup was taken.
+  type: physical

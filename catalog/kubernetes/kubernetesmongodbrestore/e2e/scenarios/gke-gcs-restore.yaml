@@ -9,6 +9,7 @@ kind: KubernetesMongodbRestore
 metadata:
   name: e2e-mdb-gke-gcs-restore
   annotations:
+    planton.dev/e2e-exclusive: percona-mongodb-crds
     planton.dev/e2e-cluster-profile: "gcp-gke"
     planton.dev/e2e-prerequisite-install-manifest: "KubernetesPerconaMongoOperator=catalog/kubernetes/kubernetesmongodbrestore/e2e/prerequisites/kubernetesperconamongooperator.gke.yaml"
     planton.dev/e2e-prerequisites: "catalog/kubernetes/kubernetesmongodbrestore/e2e/fixture-gke-namespace.yaml,catalog/kubernetes/kubernetesmongodbrestore/e2e/fixture-gke-backup-sa.yaml,catalog/kubernetes/kubernetesmongodbrestore/e2e/fixture-gke-src.yaml,catalog/kubernetes/kubernetesmongodbrestore/e2e/fixture-gke-dr.yaml"

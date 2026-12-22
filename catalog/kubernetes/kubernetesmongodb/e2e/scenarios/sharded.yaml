@@ -7,6 +7,7 @@ kind: KubernetesMongodb
 metadata:
   name: e2e-mdb-sharded
   annotations:
+    planton.dev/e2e-exclusive: percona-mongodb-crds
     planton.dev/e2e-prerequisites: "catalog/kubernetes/kubernetesmongodb/e2e/fixture-namespace-sharded.yaml"
 spec:
   namespace:

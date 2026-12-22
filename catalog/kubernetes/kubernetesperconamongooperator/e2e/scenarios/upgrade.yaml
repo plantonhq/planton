@@ -11,6 +11,7 @@ kind: KubernetesPerconaMongoOperator
 metadata:
   name: e2e-psmdb-op-upg
   annotations:
+    planton.dev/e2e-exclusive: percona-mongodb-crds
     planton.dev/e2e-upgrade-manifest: upgrade.to.yaml
 spec:
   namespace:

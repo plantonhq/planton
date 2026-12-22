@@ -9,6 +9,7 @@ kind: KubernetesPerconaMongoOperator
 metadata:
   name: e2e-psmdb-op-down
   annotations:
+    planton.dev/e2e-exclusive: percona-mongodb-crds
     planton.dev/e2e-upgrade-manifest: downgrade-refused.to.yaml
     planton.dev/e2e-expect-upgrade-failure: crd-schema-downgrade
 spec:

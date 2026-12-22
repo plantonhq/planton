@@ -287,9 +287,10 @@ func (l helmCRDLifecycle) verifyRefusal(ctx context.Context, kubeconfig, expecta
 			return errors.Errorf("the CRD-permission refusal must name the identity the deploy ran as; got: %s", firstLines(text, 12))
 		}
 		// Nothing of the module's reached the cluster: no CRD carries a stamp
-		// at the version this lane pins. A kept CRD from another lane may
-		// exist at ITS version, which is why a denied lane pins a version no
-		// other lane keeps (see the scenario).
+		// at the version this lane pins. Other lanes keep CRDs on purpose, so
+		// the lane removes the kept ones before it deploys (its setup script)
+		// and must not run beside a lane that writes them (its exclusive
+		// class): only then is a stamp at this version this deploy's own.
 		for _, crd := range l.CRDs {
 			out, err := exec.CommandContext(ctx, "kubectl", "--kubeconfig", kubeconfig, "get", "crd", crd, "-o",
 				fmt.Sprintf("jsonpath={.metadata.annotations.%s}", strings.ReplaceAll(crdSourceVersionAnnotation, ".", "\\."))).CombinedOutput()

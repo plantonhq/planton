@@ -7,6 +7,7 @@ kind: KubernetesMongodbClusterSync
 metadata:
   name: e2e-mdb-sync
   annotations:
+    planton.dev/e2e-exclusive: percona-mongodb-crds
     planton.dev/e2e-prerequisites: "catalog/kubernetes/kubernetesmongodbclustersync/e2e/fixture-namespace.yaml,catalog/kubernetes/kubernetesmongodbclustersync/e2e/fixture-source-user.yaml,catalog/kubernetes/kubernetesmongodbclustersync/e2e/fixture-source.yaml,catalog/kubernetes/kubernetesmongodbclustersync/e2e/fixture-target.yaml"
     planton.dev/e2e-setup-script: "catalog/kubernetes/kubernetesmongodbclustersync/e2e/scenarios/sync-seed.setup.sh"
 spec:

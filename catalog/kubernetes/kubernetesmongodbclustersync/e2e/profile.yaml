@@ -4,8 +4,9 @@ metadata:
   name: kubernetesmongodbclustersync
 spec:
   tier: 3
-  # Written and proven offline; its first live run is pending.
-  status: pending_proof
+  # behavioral-finalize syncs a catalog cluster into another, then pauses,
+  # resumes and finalizes the sync, and reads the copied data back.
+  status: green
   validated_provisioners:
     - pulumi
     - terraform

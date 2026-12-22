@@ -8,6 +8,7 @@ kind: KubernetesPerconaMongoOperator
 metadata:
   name: e2e-psmdb-op-unpub
   annotations:
+    planton.dev/e2e-exclusive: percona-mongodb-crds
     planton.dev/e2e-expect-deploy-failure: chart-version-not-published
 spec:
   namespace:
