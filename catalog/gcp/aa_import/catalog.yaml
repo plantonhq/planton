@@ -215,6 +215,10 @@ spec:
       pulumi_type: gcp:certificateauthority/authority:Authority
       id_format: "{certificate_authority_name}"
       config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection, skip_grace_period, ignore_active_certificates_on_deletion]
+      # The issuer reference is informational and Google never returns it, so
+      # the first apply records it again. The issuers' certificate chain is
+      # returned, and stays checked.
+      write_normalized_attributes: [subordinate_config.certificate_authority]
 
     # --- Memorystore -----------------------------------------------------------
     - terraform_type: google_redis_cluster_user_created_connections
