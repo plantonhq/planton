@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: digitaloceandatabasefirewall
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageDatabaseFirewall
+              reach: target
+            - key: IssueToken
+              reach: target
+          granted_permissions:
+            - actions:read
+            - database:read
+            - database:update
+            - regions:read
+            - sizes:read
+          import:
+            recipe_digest: ce8a4713d222e79ca3c0d351b05cdee86773e4b58acbc92f59f0c23d28ddcde9
+            result: round_tripped
+          module_digest: 286d4620bfcb592c705438794924bbd5f773b06f32d75d9ad4be8762460ab122
+          proven_on: "2026-12-22"
+          scenarios:
+            - full
+            - minimal
+          source: e2e-prove run on 2026-12-22T19:10:56Z

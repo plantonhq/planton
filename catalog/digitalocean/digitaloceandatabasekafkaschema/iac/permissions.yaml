@@ -16,12 +16,12 @@ spec:
           - database:read
           - database:create
           - database:delete
-        provenance: derived
+        provenance: proven
         notes: Covers digitalocean_database_kafka_schema_registry's create/read/delete paths (the resource has no update) -- read the subject via GET /v2/databases/{cluster}/schema-registry/{subject} (database:read), register the subject via POST /v2/databases/{cluster}/schema-registry, where DigitalOcean's own OpenAPI spec (databases_create_kafka_schema.yml) declares database:create -- not database:update -- on this endpoint (database:create), and delete the subject via DELETE /v2/databases/{cluster}/schema-registry/{subject}, where the OpenAPI spec (databases_delete_kafka_schema.yml) declares database:delete (database:delete). Scope names per https://docs.digitalocean.com/reference/api/scopes/, read 2026-08-22. A full-access token also works; it is never least-privilege.
       - purpose: IssueToken
         scopes:
           - actions:read
           - regions:read
           - sizes:read
-        provenance: derived
+        provenance: proven
         notes: DigitalOcean issues no token holding the scopes above without these. Its token form lists them as required and adds them before it generates the token (https://cloud.digitalocean.com/account/api/tokens/new, 2026-12-22).

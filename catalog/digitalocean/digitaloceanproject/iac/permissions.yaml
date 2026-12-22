@@ -17,7 +17,7 @@ spec:
           - project:create
           - project:update
           - project:delete
-        provenance: derived
+        provenance: proven
         notes: Covers digitalocean_project's create/read/update/delete/import paths -- read the project through GET /v2/projects/{id} (project:read), create the project via POST /v2/projects (project:create), update fields via PATCH /v2/projects/{id} (project:update), and delete the project via DELETE /v2/projects/{id} (project:delete). Scope names verified against https://docs.digitalocean.com/reference/api/scopes/, retrieved 2026-08-22. A full-access token also works; it is never least-privilege.
       - purpose: AssignResources
         scopes:
@@ -38,7 +38,7 @@ spec:
           - sizes:read
           - snapshot:read
           - tag:read
-        provenance: derived
+        provenance: proven
         condition:
           spec_field_set: resources
         notes: "(Re)assign member resources via POST /v2/projects/{id}/resources, on destroy too, when members move back to the default project. DigitalOcean also requires the read scope of every kind of resource assigned (droplet:read for a droplet, domain:read for a domain), and refuses with 403 otherwise (live, 2026-12-22). The list covers every kind a project can hold; a token for fewer kinds needs only their read scopes. The token form adds the read scopes these depend on."

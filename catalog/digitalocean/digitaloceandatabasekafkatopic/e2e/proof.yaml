@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: digitaloceandatabasekafkatopic
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageKafkaTopic
+              reach: target
+            - key: IssueToken
+              reach: target
+          granted_permissions:
+            - actions:read
+            - database:create
+            - database:delete
+            - database:read
+            - database:update
+            - regions:read
+            - sizes:read
+          import:
+            recipe_digest: ddf25b5157573e71320913398c2b59cde6f4d2ee87bb1241d361347193bff5ad
+            result: round_tripped
+          module_digest: 1aa3e1054443b069721912b8187c28726f98d433851b2ec0ac4ae1954d89ec04
+          proven_on: "2026-12-22"
+          scenarios:
+            - configured
+            - minimal
+          source: e2e-prove run on 2026-12-22T19:10:56Z

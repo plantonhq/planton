@@ -17,13 +17,13 @@ spec:
           - firewall:create
           - firewall:update
           - firewall:delete
-        provenance: derived
+        provenance: proven
         notes: Covers digitalocean_firewall's create/read/update/delete/import paths in both the Terraform and Pulumi modules -- read the firewall via GET /v2/firewalls/{id} on refresh/import and while the create waiter polls for succeeded status (firewall:read), create the firewall via POST /v2/firewalls with rules, tags, and droplet attachments all riding the create body (firewall:create), rule and attachment changes via PUT /v2/firewalls/{id} (firewall:update), and delete the firewall via DELETE /v2/firewalls/{id} (firewall:delete). Scope names per https://docs.digitalocean.com/reference/api/scopes/, read 2026-08-22. A full-access token also works; it is never least-privilege.
       - purpose: MaterializeTags
         scopes:
           - tag:create
           - tag:read
-        provenance: derived
+        provenance: proven
         notes: "Needed only when spec tags (or rule source/destination tags) name a tag the account has never used: DigitalOcean materializes tags implicitly on first reference."
       - purpose: AttachDroplets
         scopes:
@@ -34,7 +34,7 @@ spec:
           - sizes:read
           - snapshot:read
           - vpc:read
-        provenance: derived
+        provenance: proven
         condition:
           spec_field_set: droplet_ids
         notes: "DigitalOcean checks that the token may read each droplet the firewall is attached to: without droplet:read the create is refused with 403, 'additional permissions are needed droplet:read' (live, 2026-12-22). DigitalOcean's token form adds the other read scopes with it."

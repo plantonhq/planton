@@ -1,0 +1,41 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: digitaloceandatabasecluster
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageDatabaseCluster
+              reach: target
+            - key: ViewConnectionCredentials
+              reach: target
+            - key: ApplyTags
+              reach: target
+            - key: IssueToken
+              reach: target
+          granted_permissions:
+            - actions:read
+            - database:create
+            - database:delete
+            - database:read
+            - database:update
+            - database:view_credentials
+            - regions:read
+            - sizes:read
+            - tag:create
+            - tag:read
+          import:
+            attributes_supplied:
+                - cluster_id
+                - cluster_id
+                - cluster_id
+            recipe_digest: 7b367025f3e24619ad9e059ac06b3bc2cba925f960916f8f02726c9c548c0cef
+            result: round_tripped
+          module_digest: 030513d20e6324c641b56e66f7abd492066ab73e02e84219a78f63affcd74e82
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+            - mysql-full
+            - valkey
+          source: e2e-prove run on 2026-12-22T19:10:56Z

@@ -1,0 +1,40 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: digitaloceanfirewall
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageFirewall
+              reach: target
+            - key: MaterializeTags
+              reach: target
+            - key: AttachDroplets
+              reach: target
+          granted_permissions:
+            - actions:read
+            - droplet:read
+            - firewall:create
+            - firewall:delete
+            - firewall:read
+            - firewall:update
+            - image:read
+            - regions:read
+            - sizes:read
+            - snapshot:read
+            - tag:create
+            - tag:read
+            - vpc:read
+          import:
+            attributes_supplied:
+                - firewall_id
+                - firewall_id
+            recipe_digest: f51dd2b7c178c07aaa290f5afd8c93d32ecd7af4ddc39888dd0c162ef12ebe1a
+            result: round_tripped
+          module_digest: 3cc6e011f8ce8f9db298a110bab37bda685d916864009d583ea2ceeea040f41c
+          proven_on: "2026-12-22"
+          scenarios:
+            - full
+            - minimal
+          source: e2e-prove run on 2026-12-22T16:38:01Z

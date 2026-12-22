@@ -1,0 +1,36 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: digitaloceankubernetesnodepool
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageNodePool
+              reach: target
+            - key: MaterializeTags
+              reach: target
+            - key: IssueToken
+              reach: target
+          granted_permissions:
+            - actions:read
+            - kubernetes:create
+            - kubernetes:delete
+            - kubernetes:read
+            - kubernetes:update
+            - regions:read
+            - sizes:read
+            - tag:create
+            - tag:read
+          import:
+            attributes_supplied:
+                - node_pool_id
+                - node_pool_id
+            recipe_digest: 52c554c79dd043d647e9bfd39bfda1b3da2bd6d7fc5d9513d14eabcd818c7297
+            result: round_tripped
+          module_digest: 08a574b476884682e5940a3c8b2863ed87e76a565745d8985b1440d7f8c4f02a
+          proven_on: "2026-12-22"
+          scenarios:
+            - full
+            - minimal
+          source: e2e-prove run on 2026-12-22T16:38:01Z

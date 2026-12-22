@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: digitaloceandatabasedb
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageLogicalDatabase
+              reach: target
+            - key: IssueToken
+              reach: target
+          granted_permissions:
+            - actions:read
+            - database:create
+            - database:delete
+            - database:read
+            - regions:read
+            - sizes:read
+          import:
+            recipe_digest: 41dde33bd44f53caa082c5dcfcf1ca5e13f8fb530f24991bc963f933122401ea
+            result: round_tripped
+          module_digest: 83051eb141aa556255b9644dd2b5801348cf2ca3093c2a64b8fadd89b829affe
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T19:10:56Z

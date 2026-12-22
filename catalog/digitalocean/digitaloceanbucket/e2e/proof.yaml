@@ -1,0 +1,22 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: digitaloceanbucket
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageBucket
+              reach: target
+          granted_permissions:
+            - fullaccess
+          import:
+            reason: "\e[31m│\e[0m \e[0m\e[0m\n\e[31m╵\e[0m\e[0m\n}"
+            recipe_digest: a80c173d3bce9cea01205c4924ee8728d892d47673fcd8a68c78a93c550dec5f
+            result: failed
+          module_digest: a9522ba7c8da2f35b733e05982a7a4cb5c83abc8af9daf54a728ffedd67ebcec
+          proven_on: "2026-12-22"
+          scenarios:
+            - full
+            - minimal
+          source: e2e-prove run on 2026-12-22T16:38:01Z

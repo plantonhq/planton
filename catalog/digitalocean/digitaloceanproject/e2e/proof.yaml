@@ -1,0 +1,46 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: digitaloceanproject
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageProject
+              reach: target
+            - key: AssignResources
+              reach: target
+          granted_permissions:
+            - actions:read
+            - app:read
+            - block_storage:read
+            - database:read
+            - domain:read
+            - droplet:read
+            - image:read
+            - kubernetes:read
+            - load_balancer:read
+            - project:assign_resource
+            - project:create
+            - project:delete
+            - project:read
+            - project:update
+            - regions:read
+            - reserved_ip:read
+            - sizes:read
+            - snapshot:read
+            - spaces:read
+            - tag:read
+            - vpc:read
+          import:
+            attributes_supplied:
+                - project_id
+                - project_id
+            recipe_digest: f163fe83ee908edc857588fc684d5ee73735f5a4728eb37b0958d106806d3f48
+            result: round_tripped
+          module_digest: 82009bbcbd73bc6f80ba8349feec9b98a7711e16c8cc6d72c89e46471d1a3b8b
+          proven_on: "2026-12-22"
+          scenarios:
+            - full
+            - minimal
+          source: e2e-prove run on 2026-12-22T16:38:01Z

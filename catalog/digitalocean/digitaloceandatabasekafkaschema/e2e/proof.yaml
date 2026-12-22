@@ -1,0 +1,28 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: digitaloceandatabasekafkaschema
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageKafkaSchemaSubject
+              reach: target
+            - key: IssueToken
+              reach: target
+          granted_permissions:
+            - actions:read
+            - database:create
+            - database:delete
+            - database:read
+            - regions:read
+            - sizes:read
+          import:
+            reason: 'DigitalOcean''s provider cannot import a schema subject: its importer restores only the cluster and drops the subject name. Deploying the manifest over an existing subject registers the same definition again, which changes nothing.'
+            recipe_digest: 89195bd22a96e5ccb706a0f0467a6c4cbf65b1d10426724dd330c15130c0dd2d
+            result: skipped
+          module_digest: a7985a6ddb68a93143ef1571f1422e30fbe89eb309b18e749a7bed89e768b32a
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T19:10:56Z

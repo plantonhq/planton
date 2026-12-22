@@ -23,5 +23,5 @@ spec:
     spaces_grants:
       - purpose: ManageBucket
         permission: fullaccess
-        provenance: derived
+        provenance: proven
         notes: "Covers digitalocean_spaces_bucket and its CORS, policy, and logging satellites (the four spaces resources' create/read/update/delete paths in both the Terraform and Pulumi modules) -- S3 CreateBucket/HeadBucket/ListObjects/DeleteBucket calls against the regional Spaces endpoint; Get/Put ACL, versioning, and lifecycle calls carry the acl, versioning_enabled, and lifecycle_rules fields; Get/Put/Delete BucketCors, BucketPolicy, and BucketLogging calls serve the three satellite resources; when force_destroy is true, destroy first lists and deletes EVERY object and object version. Least-privilege key scoping: DigitalOcean scopes Spaces keys per bucket (read/readwrite/fullaccess grants) -- a key with fullaccess limited to this bucket (plus create rights for new buckets) is least-privilege; an unscoped (all-buckets) key also works and is never least-privilege. Grant vocabulary per the provider's Spaces-keys API reference (https://docs.digitalocean.com/reference/api/reference/spaces-keys/, read 2026-08-22)."
