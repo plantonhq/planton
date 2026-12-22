@@ -9,9 +9,9 @@ spec:
   # segment. The six bucket-scoped companions (cors, lifecycle, lock, event
   # notifications, custom and managed domains) ship no importer at v5.23.0
   # (see the provider catalog's notes rows) -- a blind round-trip re-asserts
-  # them from configuration using these same placeholders. account_id and
-  # jurisdiction are spec-relative; the bucket's identity IS its name (R2
-  # has no separate id), so bucket_name comes from the deploy's outputs.
+  # them from configuration using these same placeholders. The bucket's
+  # identity IS its name (R2 has no separate id), so every segment is the
+  # spec's own.
   values:
     - name: account_id
       derivations:
@@ -21,6 +21,7 @@ spec:
         right-hand API panel), or `GET /accounts` on the Cloudflare v4 API.
     - name: bucket_name
       derivations:
+        - from_spec_field: bucket_name
         - from_output: bucket_name
       where_to_find: >-
         Cloudflare dashboard -> R2 Object Storage (the bucket list), or

@@ -4,11 +4,11 @@ metadata:
   name: cloudflarednsrecord
 spec:
   # A DNS record's import identity is compound: the zone it lives in plus the
-  # record's own Cloudflare-assigned id. Both are discoverable from a prior
-  # deploy's outputs; neither is derivable from metadata.
+  # record's own Cloudflare-assigned id. The zone is the spec's own.
   values:
     - name: zone_id
       derivations:
+        - from_spec_field: zone_id.value
         - from_output: zone_id
       where_to_find: >-
         Cloudflare dashboard -> the zone's Overview page (Zone ID in the

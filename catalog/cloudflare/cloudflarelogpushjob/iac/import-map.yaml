@@ -10,12 +10,14 @@ spec:
         account_id) or "zones" for a zone-scoped job (the spec sets zone_id).
         Cloudflare's import id carries the scope discriminator.
     - name: scope_id
+      derivations:
+        # A job sets exactly one of the two.
+        - from_spec_field: account_id
+        - from_spec_field: zone_id.value
       where_to_find: >-
-        The account id or zone id matching the scope prefix above. Value-or-
-        reference fields cannot derive, so read it from the manifest: for an
-        account job the spec's account_id; for a zone job the referenced
-        zone's zone_id output (or Cloudflare dashboard -> the zone overview,
-        Zone ID in the right-hand panel).
+        The account id or zone id matching the scope prefix above:
+        Cloudflare dashboard -> the account's or the zone's Overview page
+        (Account ID and Zone ID in the right-hand API panel).
     - name: job_id
       derivations:
         - from_output: job_id

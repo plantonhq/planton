@@ -6,6 +6,7 @@ spec:
   values:
     - name: zone_id
       derivations:
+        - from_spec_field: zone_id.value
         - from_output: zone_id
       where_to_find: >-
         Cloudflare dashboard -> the zone's Overview page (Zone ID in the
@@ -13,6 +14,7 @@ spec:
         Cloudflare v4 API (the id field).
     - name: snippet_name
       derivations:
+        - from_spec_field: snippet_name
         - from_output: snippet_name
       where_to_find: >-
         Cloudflare dashboard -> Rules -> Snippets -> the snippet's name, or

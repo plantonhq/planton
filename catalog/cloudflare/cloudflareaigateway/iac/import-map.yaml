@@ -17,6 +17,7 @@ spec:
         id field).
     - name: gateway_id
       derivations:
+        - from_spec_field: gateway_id
         - from_output: gateway_id
       where_to_find: >-
         Cloudflare dashboard -> AI -> AI Gateway (the gateway's slug), or

@@ -37,6 +37,7 @@ spec:
         right-hand API panel), or `GET /accounts` on the Cloudflare v4 API.
     - name: script_name
       derivations:
+        - from_spec_field: worker_name
         - from_output: script_name
       where_to_find: >-
         Cloudflare dashboard -> Workers & Pages -> the Worker (the script
@@ -56,6 +57,12 @@ spec:
         `GET /zones/<zone_id>/workers/routes` (the id field).
     - name: zone_id
       derivations:
+        # Routes are keyed by their position in spec.routes.
+        - from_spec_element:
+            path: routes[$position].zone_id.value
+            key_pattern:
+              pattern: '^(?P<position>[0-9]+)$'
+              group: position
         - from_output_keyed_by_address: route_zone_ids
       where_to_find: >-
         Cloudflare dashboard -> the zone's Overview page (Zone ID in the

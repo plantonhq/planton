@@ -7,11 +7,12 @@ spec:
   # the load balancer's own Cloudflare-assigned id, joined as plain
   # "{zone_id}/{load_balancer_id}" -- the provider importer REJECTS a literal
   # "zones/" scope prefix with "invalid ID" (measured live; the prefix exists
-  # only in the API path). Both values are discoverable from a prior deploy's
-  # outputs; neither is derivable from metadata.
+  # only in the API path). The zone is the
+  # spec's own; Cloudflare assigns the load balancer's id.
   values:
     - name: zone_id
       derivations:
+        - from_spec_field: zone_id.value
         - from_output: zone_id
       where_to_find: >-
         Cloudflare dashboard -> the zone's Overview page (Zone ID in the

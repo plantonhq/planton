@@ -8,6 +8,7 @@ spec:
   values:
     - name: zone_id
       derivations:
+        - from_spec_field: zone_id.value
         - from_output: zone_id
       where_to_find: >-
         Cloudflare dashboard -> the zone's Overview page (Zone ID in the

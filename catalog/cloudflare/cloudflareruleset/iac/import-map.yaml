@@ -5,13 +5,12 @@ metadata:
 spec:
   # A ruleset's import identity is compound with a literal "zones/" scope
   # prefix recorded in the provider catalog's id_format: the zone it lives in
-  # plus the ruleset's own Cloudflare-assigned id. Both are discoverable from
-  # a prior deploy's outputs (the kind's zone_id output exists for
-  # zone-scoped rulesets; an account-scoped ruleset imports via the accounts/
-  # arm instead). Neither value is derivable from metadata.
+  # plus the ruleset's own Cloudflare-assigned id. The zone is the
+  # spec's own; Cloudflare assigns the ruleset's id.
   values:
     - name: zone_id
       derivations:
+        - from_spec_field: zone_id.value
         - from_output: zone_id
       where_to_find: >-
         Cloudflare dashboard -> the zone's Overview page (Zone ID in the

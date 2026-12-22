@@ -1,6 +1,6 @@
 # Import map: where each {placeholder} in this kind's import IDs comes
 # from (formats live in catalog/cloudflare/aa_import/catalog.yaml). Zone
-# settings are a zone singleton -- the zone id derives from the output;
+# settings are a zone singleton -- the zone id is the spec's own;
 # the setting id is per-managed-setting knowledge.
 apiVersion: iac.planton.dev/v1
 kind: CatalogKindImportMap
@@ -10,6 +10,7 @@ spec:
   values:
     - name: zone_id
       derivations:
+        - from_spec_field: zone_id.value
         - from_output: zone_id
       where_to_find: >-
         Cloudflare dashboard -> the zone's Overview page (Zone ID in the

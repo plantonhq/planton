@@ -6,6 +6,7 @@ spec:
   values:
     - name: zone_id
       derivations:
+        - from_spec_field: zone_id.value
         - from_output: zone_id
       where_to_find: >-
         Cloudflare dashboard -> the zone's Overview page (Zone ID in the
@@ -13,10 +14,11 @@ spec:
         Cloudflare v4 API (the id field).
     - name: waiting_room_id
       derivations:
+        - from_spec_field: waiting_room_id.value
         - from_output: waiting_room_id
       where_to_find: >-
-        The parent waiting room's id -- `status.outputs.waiting_room_id`
-        of the CloudflareWaitingRoom, or `GET /zones/<zone_id>/waiting_rooms`.
+        Cloudflare dashboard -> Traffic -> Waiting Rooms -> the room, or
+        `GET /zones/<zone_id>/waiting_rooms`.
     - name: event_id
       derivations:
         - from_output: event_id

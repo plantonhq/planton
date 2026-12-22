@@ -6,8 +6,9 @@ spec:
   # An Origin CA certificate imports as the bare certificate_id (the API
   # is unscoped: GET /certificates/{id}). csr never round-trips (write-only)
   # and requested_validity is not returned after creation. The generated-key
-  # path also declares hashicorp/tls helpers: the private key imports as
-  # the PEM from the stack's private_key output; the CSR has no importer.
+  # path also declares hashicorp/tls helpers, which ship no importer:
+  # adoption re-creates them and re-issues the certificate. A spec that
+  # supplies its own CSR has no helpers and keeps the certificate.
   values:
     - name: certificate_id
       derivations:
@@ -17,14 +18,3 @@ spec:
         certificate; the id is in the URL), or `GET /certificates` on the
         Cloudflare Origin CA API (the id field of the entry whose hostnames
         match).
-    - name: private_key_pem
-      derivations:
-        - from_output: private_key
-      where_to_find: >-
-        The prior deploy's `private_key` output (populated only when
-        the module generated the key). Recorded for reference only: the
-        tls helpers ship NO importer upstream ("Resource Import Not
-        Implemented", measured live 2026-08-28), so adoption re-creates
-        them and re-issues the certificate. Empty when the spec supplied a
-        CSR -- the helpers are absent (count = 0) on that arm. The PEM is
-        never shown in the dashboard.

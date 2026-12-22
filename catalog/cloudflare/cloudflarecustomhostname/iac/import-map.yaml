@@ -4,12 +4,12 @@ metadata:
   name: cloudflarecustomhostname
 spec:
   # A custom hostname's import identity is compound: the zone it was
-  # onboarded onto plus the hostname's own Cloudflare-assigned id. Both
-  # come from a prior deploy's outputs -- zone_id is a
-  # StringValueOrRef on the spec, not a scalar leaf.
+  # onboarded onto (the spec's own zone_id) plus the hostname's own
+  # Cloudflare-assigned id.
   values:
     - name: zone_id
       derivations:
+        - from_spec_field: zone_id.value
         - from_output: zone_id
       where_to_find: >-
         Cloudflare dashboard -> the zone's Overview page (Zone ID in the

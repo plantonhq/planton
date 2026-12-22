@@ -5,8 +5,8 @@ metadata:
 spec:
   # A destination address's import identity is compound: the owning account
   # plus the address's own Cloudflare-assigned id. The account is spec-relative
-  # (from_spec_field -- the harness already knows the account); the address id
-  # comes from a prior deploy's outputs.
+  # (from_spec_field -- the harness already knows the account); Cloudflare
+  # assigns the address id.
   values:
     - name: account_id
       derivations:

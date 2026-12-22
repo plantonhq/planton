@@ -4,13 +4,13 @@ metadata:
   name: cloudflarecertificatepack
 spec:
   # A certificate pack's import identity is compound: the zone it was ordered
-  # in plus the pack's own Cloudflare-assigned id. Both come from a prior
-  # deploy's outputs -- zone_id is a StringValueOrRef on the spec, not
-  # a scalar leaf. Import is supported but not recommended (replace the
+  # in plus the pack's own Cloudflare-assigned id. The zone is the
+  # spec's own. Import is supported but not recommended (replace the
   # certificate instead); most order fields do not round-trip.
   values:
     - name: zone_id
       derivations:
+        - from_spec_field: zone_id.value
         - from_output: zone_id
       where_to_find: >-
         Cloudflare dashboard -> the zone's Overview page (Zone ID in the

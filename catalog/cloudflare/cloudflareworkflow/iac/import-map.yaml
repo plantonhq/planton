@@ -13,6 +13,7 @@ spec:
         id field).
     - name: workflow_name
       derivations:
+        - from_spec_field: workflow_name
         - from_output: workflow_name
       where_to_find: >-
         Cloudflare dashboard -> Workers & Pages -> Workflows (the workflow's

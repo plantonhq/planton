@@ -707,7 +707,7 @@ spec:
         release ships a working Read AND the canonical pin bumps.
     - terraform_type: cloudflare_certificate_authorities_hostname_associations
       pulumi_type: cloudflare:index/certificateAuthoritiesHostnameAssociations:CertificateAuthoritiesHostnameAssociations
-      id_format: "{zone_id}/{mtls_certificate_id}"
+      id_format: "{zone_id}[/{mtls_certificate_id}]"
       notes: >-
         Dual format in the provider's hand-written ImportState: the bare
         "{zone_id}" imports the managed-CA association list (the docs

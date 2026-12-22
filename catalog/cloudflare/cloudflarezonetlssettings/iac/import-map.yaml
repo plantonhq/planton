@@ -12,12 +12,19 @@ spec:
   values:
     - name: zone_id
       derivations:
+        - from_spec_field: zone_id.value
         - from_output: zone_id
       where_to_find: >-
         Cloudflare dashboard -> the zone's Overview page (Zone ID in the
         right-hand API panel), or `GET /zones?name=<domain>` on the
         Cloudflare v4 API (the id field).
     - name: mtls_certificate_id
+      derivations:
+        # The module keys each list by its certificate's id, and the
+        # managed-CA list by the word "managed", which has no id.
+        - from_address_key_pattern:
+            pattern: '^(?P<id>[0-9a-fA-F-]{32,36})$'
+            group: id
       where_to_find: >-
         The mTLS certificate whose hostname-association list is being
         adopted -- the spec's ca_hostname_associations[].mtls_certificate_id
