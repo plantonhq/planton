@@ -15,21 +15,22 @@ spec:
           - Microsoft.Sql/servers/read
           - Microsoft.Sql/servers/write
           - Microsoft.Sql/servers/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_mssql_server -- create (polled to completion; the Entra administrator rides in the create payload), read/refresh, in-place updates, and destroy.
       - purpose: ManageConnectionPolicy
         actions:
           - Microsoft.Sql/servers/connectionPolicies/read
           - Microsoft.Sql/servers/connectionPolicies/write
-        provenance: derived
+          - Microsoft.Sql/locations/connectionPoliciesAzureAsyncOperation/read
+        provenance: proven
         privilege: ordinary
-        notes: The provider writes the connection policy sub-resource on EVERY create and update -- even when connection_policy is unset it writes Default -- and reads it on every refresh. No delete exists; the policy lives and dies with the server.
+        notes: The provider writes the connection policy sub-resource on EVERY create and update -- even when connection_policy is unset it writes Default -- and reads it on every refresh. The write is polled at the region, which is connectionPoliciesAzureAsyncOperation/read; without it the server is created while the deploy fails. No delete exists; the policy lives and dies with the server.
       - purpose: ManageVulnerabilityAssessment
         actions:
           - Microsoft.Sql/servers/sqlVulnerabilityAssessments/read
           - Microsoft.Sql/servers/sqlVulnerabilityAssessments/write
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: The provider unconditionally writes the express vulnerability-assessment setting on every create and update (Enabled or Disabled, tracking express_vulnerability_assessment_enabled) and reads it on every refresh -- the grant is needed even when the feature stays off.
       - purpose: ManageEntraAdministrator
@@ -40,13 +41,13 @@ spec:
           - Microsoft.Sql/servers/azureADOnlyAuthentications/read
           - Microsoft.Sql/servers/azureADOnlyAuthentications/write
           - Microsoft.Sql/servers/azureADOnlyAuthentications/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Exercised on updates to azuread_administrator -- the provider drives the administrators sub-API directly (create-or-update, existence read, delete on removal), and toggling azuread_authentication_only writes or deletes the azureADOnlyAuthentications sub-resource, polling it back with reads until ARM reflects the change.
       - purpose: ReadRestorableDroppedDatabases
         actions:
           - Microsoft.Sql/servers/restorableDroppedDatabases/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Every read/refresh lists the server's restorable dropped databases to populate the resource's restorable_dropped_database_ids attribute -- exercised on every plan even though this module surfaces no output from it.
       - purpose: ManageFirewallRules
@@ -54,7 +55,7 @@ spec:
           - Microsoft.Sql/servers/firewallRules/read
           - Microsoft.Sql/servers/firewallRules/write
           - Microsoft.Sql/servers/firewallRules/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers the azurerm_mssql_firewall_rule resources materialized from the spec's firewall_rules list -- one CRUD cycle per declared IPv4 allowlist rule. Only exercised when rules are declared.
       - purpose: ManageVirtualNetworkRules
@@ -62,7 +63,7 @@ spec:
           - Microsoft.Sql/servers/virtualNetworkRules/read
           - Microsoft.Sql/servers/virtualNetworkRules/write
           - Microsoft.Sql/servers/virtualNetworkRules/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers the azurerm_mssql_virtual_network_rule resources from virtual_network_rules -- create is polled to completion; the referenced subnet is passed by ID and never read, so no Microsoft.Network grant is needed. Only exercised when rules are declared.
       - purpose: ManageOutboundFirewallRules
@@ -70,20 +71,20 @@ spec:
           - Microsoft.Sql/servers/outboundFirewallRules/read
           - Microsoft.Sql/servers/outboundFirewallRules/write
           - Microsoft.Sql/servers/outboundFirewallRules/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers the azurerm_mssql_outbound_firewall_rule resources from outbound_firewall_rules -- one CRUD cycle per allowed outbound FQDN. Only exercised when outbound restriction is configured.
       - purpose: ManageExtendedAuditing
         actions:
           - Microsoft.Sql/servers/extendedAuditingSettings/read
           - Microsoft.Sql/servers/extendedAuditingSettings/write
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_mssql_server_extended_auditing_policy, created when the spec declares extended_auditing. ARM has no delete for auditing settings -- destroy writes the policy back to Disabled, so write covers teardown too.
       - purpose: ManageSecurityAlertPolicy
         actions:
           - Microsoft.Sql/servers/securityAlertPolicies/read
           - Microsoft.Sql/servers/securityAlertPolicies/write
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_mssql_server_security_alert_policy, created when the spec declares security_alert_policy. ARM has no delete here either -- destroy writes the policy back to Disabled and reads it to confirm.

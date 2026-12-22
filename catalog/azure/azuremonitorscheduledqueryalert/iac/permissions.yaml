@@ -21,9 +21,11 @@ spec:
       - purpose: ReadScopedWorkspace
         actions:
           - Microsoft.OperationalInsights/workspaces/read
+          - Microsoft.OperationalInsights/workspaces/query/read
+          - Microsoft.OperationalInsights/workspaces/query/Heartbeat/read
         provenance: derived
         privilege: ordinary
-        notes: The modules never call the workspace API -- the resolved scope ARM ID rides the rule payload -- but ARM validates the KQL query against the SCOPED workspace at create time (unless skip_query_validation), which reads the workspace on its own scope (service-side). Scopes in other resource groups need this read there. The Microsoft.OperationalInsights namespace is absent from the committed action-inventory snapshot; the action name is verified against Microsoft's Azure built-in roles reference (Log Analytics Reader carries Microsoft.OperationalInsights/workspaces/read).
+        notes: The modules never call the workspace API -- the resolved scope ARM ID rides the rule payload -- but ARM validates the KQL query against the SCOPED workspace at create time (unless skip_query_validation), which reads the workspace and runs the query as the principal, on the workspace's own scope (service-side). Log Analytics has one read action per table, workspaces/query/{table}/read -- this list carries Heartbeat, and a query over other tables needs theirs. Scopes in other resource groups need this read there. The Microsoft.OperationalInsights namespace is absent from the committed action-inventory snapshot; the action name is verified against Microsoft's Azure built-in roles reference (Log Analytics Reader carries Microsoft.OperationalInsights/workspaces/read).
       - purpose: AssignUserIdentity
         actions:
           - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action

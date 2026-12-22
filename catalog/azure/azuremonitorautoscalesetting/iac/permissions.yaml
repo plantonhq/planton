@@ -15,13 +15,14 @@ spec:
           - Microsoft.Insights/AutoscaleSettings/Read
           - Microsoft.Insights/AutoscaleSettings/Write
           - Microsoft.Insights/AutoscaleSettings/Delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_monitor_autoscale_setting -- create, read/refresh, in-place updates (profiles, rules, predictive, notification, tags), and destroy, held on the setting's resource group. The module passes target_resource_id and each rule's metric_resource_id as opaque ARM IDs and performs no direct reads of the target or metric sources; Azure validates the references (region match, one-setting-per-target) server-side at PUT (see ScaleTarget). ARM's inventory spells these operations with PascalCase verbs (Read/Write/Delete).
       - purpose: ScaleTarget
         actions:
+          - Microsoft.Web/serverfarms/Read
           - Microsoft.Web/serverfarms/Write
           - Microsoft.Compute/virtualMachineScaleSets/write
-        provenance: derived
+        provenance: proven
         privilege: ordinary
-        notes: Azure lets a principal create an autoscale setting only if it may change the TARGET itself, so ARM checks the target's own write action on the target's scope at PUT (service-side); read on the target is not enough. The action follows the target's type -- this list carries App Service plans and virtual machine scale sets, and any other target needs its own type's write action. Grant it on the one target rather than the whole resource group.
+        notes: Azure lets a principal create an autoscale setting only if it may change the TARGET itself, so ARM checks the target's own read and write actions on the target's scope at PUT (service-side). The action follows the target's type -- this list carries App Service plans and virtual machine scale sets, and any other target needs its own type's write action. Grant it on the one target rather than the whole resource group.

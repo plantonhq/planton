@@ -1,0 +1,20 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurestoragedatalakegen2filesystem
+spec:
+  # The provider imports a filesystem by its data-plane URL, built from
+  # the account's name and the filesystem's.
+  values:
+    - name: storage_account_name
+      derivations:
+        - from_output: storage_account_name
+      where_to_find: >-
+        The name of the storage account that holds the filesystem: Portal
+        -> Storage accounts.
+    - name: filesystem_name
+      derivations:
+        - from_spec_field: filesystem_name
+      where_to_find: >-
+        `az storage fs list --account-name <account> --auth-mode login`
+        lists the filesystems by name.

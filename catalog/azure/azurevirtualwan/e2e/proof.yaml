@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurevirtualwan
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageVirtualWan
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/virtualWans/delete
+            - Microsoft.Network/virtualWans/read
+            - Microsoft.Network/virtualWans/write
+          import:
+            attributes_supplied:
+                - virtual_wan_id
+            recipe_digest: 581bbb787533b0a013958fd7fd5424ce59100dba9583c6ec1a82a06c8d6f8a57
+            result: round_tripped
+          module_digest: 73c0d9d51061aa70d1c5f47c43ee77901992fbf273a3b8b246c50f2c5117261a
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T17:24:04Z

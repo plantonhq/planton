@@ -28,6 +28,12 @@ spec:
         provenance: derived
         privilege: ordinary
         notes: Read on the REFERENCED target (whichever of the three scopes target_resource_id addresses -- the spec rejects retired NSG targets) -- the flow-log payload carries the target's ARM ID and the service validates it against the caller's access; Microsoft's Traffic Analytics permission list additionally names the target reads explicitly. Grant the one matching the manifest's target scope.
+      - purpose: ChangeTargetResource
+        actions:
+          - Microsoft.Network/virtualNetworks/write
+        provenance: derived
+        privilege: ordinary
+        notes: ARM lets a principal log a network's traffic only if it may change that network, so it checks the target's own write action on the target's scope when the flow log is written (service-side); read alone is refused. This list carries the virtual network. A subnet or network interface target needs its own type's write action instead.
       - purpose: FetchStorageSas
         actions:
           - Microsoft.Storage/storageAccounts/read
@@ -47,6 +53,17 @@ spec:
           - Microsoft.Insights/DataCollectionEndpoints/Delete
           - Microsoft.OperationalInsights/workspaces/read
           - Microsoft.OperationalInsights/workspaces/sharedkeys/action
+          - Microsoft.Network/applicationGateways/read
+          - Microsoft.Network/connections/read
+          - Microsoft.Network/expressRouteCircuits/read
+          - Microsoft.Network/loadBalancers/read
+          - Microsoft.Network/localnetworkgateways/read
+          - Microsoft.Network/networkSecurityGroups/read
+          - Microsoft.Network/publicIPAddresses/read
+          - Microsoft.Network/routeTables/read
+          - Microsoft.Network/virtualNetworkGateways/read
+          - Microsoft.Compute/virtualMachines/read
+          - Microsoft.Compute/virtualMachineScaleSets/read
         provenance: derived
         privilege: ordinary
-        notes: "Exercised only when the traffic_analytics block is set -- Microsoft's Network Watcher RBAC documentation requires, on top of the flow-log actions: read and the shared-keys action on the referenced Log Analytics workspace, and read/write/delete on Azure Monitor data collection rules and endpoints, because Traffic Analytics creates and manages NWTA-prefixed DCR/DCE resources in the workspace's resource group (delete covers disabling Traffic Analytics and destroying the flow log). Raw-file manifests never need this group. Microsoft.OperationalInsights is absent from the committed action-inventory snapshot; both workspace action names were verified against Microsoft's live Network Watcher RBAC documentation on 2026-08-18."
+        notes: "Exercised only when the traffic_analytics block is set -- Microsoft's Network Watcher RBAC documentation requires, on top of the flow-log actions: read and the shared-keys action on the referenced Log Analytics workspace, and read/write/delete on Azure Monitor data collection rules and endpoints, because Traffic Analytics creates and manages NWTA-prefixed DCR/DCE resources in the workspace's resource group (delete covers disabling Traffic Analytics and destroying the flow log). The same page lists the read actions on network and compute resources here, together with the virtual network and network interface reads of ReadTargetResource. Without them Azure answers TAUserDoesNotHavePermissions and names no action. Raw-file manifests never need this group. Microsoft.OperationalInsights is absent from the committed action-inventory snapshot; both workspace action names were verified against Microsoft's live Network Watcher RBAC documentation on 2026-08-18."

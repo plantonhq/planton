@@ -10,11 +10,17 @@ metadata:
 spec:
   azure:
     groups:
+      - purpose: ReadParentAccount
+        actions:
+          - Microsoft.Storage/storageAccounts/read
+        provenance: proven
+        privilege: ordinary
+        notes: Azure refuses the container's own calls to a principal that cannot read the parent account, so this is held on the referenced account's scope.
       - purpose: ManageContainer
         actions:
           - Microsoft.Storage/storageAccounts/blobServices/containers/read
           - Microsoft.Storage/storageAccounts/blobServices/containers/write
           - Microsoft.Storage/storageAccounts/blobServices/containers/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
-        notes: "Covers azurerm_storage_container / storage.NewContainer -- both modules address the container by the parent account's ARM ID (the control-plane path; the account-name form is the provider's legacy data-plane path, removed in azurerm v5), so create, refresh, in-place metadata and access-type updates, and destroy all ride the account's blobServices/containers child endpoint. The account name in the outputs is parsed client-side from the resolved ARM ID -- neither module reads the account. The default_encryption_scope pairing (scope must live on the SAME account) is validated server-side by Azure at create time, not by a module call, so no encryptionScopes read is needed."
+        notes: "Covers azurerm_storage_container / storage.NewContainer -- both modules address the container by the parent account's ARM ID (the control-plane path; the account-name form is the provider's legacy data-plane path, removed in azurerm v5), so create, refresh, in-place metadata and access-type updates, and destroy all ride the account's blobServices/containers child endpoint. The account name in the outputs is parsed client-side from the resolved ARM ID. The default_encryption_scope pairing (scope must live on the SAME account) is validated server-side by Azure at create time, not by a module call, so no encryptionScopes read is needed."

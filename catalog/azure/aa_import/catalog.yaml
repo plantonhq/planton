@@ -1335,6 +1335,9 @@ spec:
     - terraform_type: azurerm_storage_account_local_user
       pulumi_type: azure:storage/localUser:LocalUser
       id_format: "{local_user_id}"
+      # Azure returns the SSH public keys only when the user is created, so an
+      # imported user plans to write the ones in the spec once.
+      config_only_attributes: [ssh_authorized_key]
     - terraform_type: azurerm_storage_object_replication
       pulumi_type: azure:storage/objectReplication:ObjectReplication
       id_format: "{source_object_replication_id};{destination_object_replication_id}"

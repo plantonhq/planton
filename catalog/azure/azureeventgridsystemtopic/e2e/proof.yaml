@@ -1,0 +1,28 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureeventgridsystemtopic
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageSystemTopic
+              reach: target
+            - key: ReadSource
+              reach: target
+          granted_permissions:
+            - Microsoft.EventGrid/eventSubscriptions/write
+            - Microsoft.EventGrid/systemTopics/delete
+            - Microsoft.EventGrid/systemTopics/read
+            - Microsoft.EventGrid/systemTopics/write
+            - Microsoft.Storage/storageAccounts/read
+          import:
+            attributes_supplied:
+                - system_topic_id
+            recipe_digest: 2f7161bad8e9caadf610bb60b41107816285b701f746132f184572d65fada917
+            result: round_tripped
+          module_digest: b786a6ce739b87464707e233c74af2d192af479420ff525bc33e2ee72cb84724
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T14:58:45Z

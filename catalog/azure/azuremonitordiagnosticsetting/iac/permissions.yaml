@@ -10,6 +10,12 @@ metadata:
 spec:
   azure:
     groups:
+      - purpose: UseLogAnalyticsDestination
+        actions:
+          - Microsoft.OperationalInsights/workspaces/sharedkeys/action
+        provenance: derived
+        privilege: ordinary
+        notes: Azure lets a principal send logs to a workspace only if it may use that workspace, so it checks this action on the DESTINATION workspace's scope when the setting is written (service-side). This list carries the workspace, the commonest destination. A storage account or event hub destination needs its own type's action there instead.
       - purpose: ManageDiagnosticSetting
         actions:
           - Microsoft.Insights/DiagnosticSettings/Read

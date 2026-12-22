@@ -1,0 +1,35 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azuremssqlserver
+spec:
+  # The server's identity is its full ARM resource ID; everything the
+  # module creates inside it is an ARM child under that ID, keyed by its
+  # name in the spec.
+  values:
+    - name: server_id
+      derivations:
+        - from_output: server_id
+      where_to_find: >-
+        Portal -> SQL servers -> the server -> Overview -> JSON View ->
+        Resource ID, or `az sql server show -g <rg> -n <name> --query id`.
+    - name: firewall_rule_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The rule's name in the spec's firewall_rules; `az sql server
+        firewall-rule list -g <rg> -s <name>` lists the ones that exist.
+    - name: virtual_network_rule_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The rule's name in the spec's virtual_network_rules; `az sql
+        server vnet-rule list -g <rg> -s <name>` lists the ones that
+        exist.
+    - name: outbound_fqdn
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The allowed host name in the spec's outbound_firewall_rules; `az
+        sql server outbound-firewall-rule list -g <rg> -s <name>` lists
+        the ones that exist.

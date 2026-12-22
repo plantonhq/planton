@@ -1,0 +1,34 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuretrafficmanagerendpoint
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageAzureEndpoints
+              reach: target
+            - key: ManageExternalEndpoints
+              reach: target
+            - key: ManageNestedEndpoints
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/trafficManagerProfiles/azureEndpoints/delete
+            - Microsoft.Network/trafficManagerProfiles/azureEndpoints/read
+            - Microsoft.Network/trafficManagerProfiles/azureEndpoints/write
+            - Microsoft.Network/trafficManagerProfiles/externalEndpoints/delete
+            - Microsoft.Network/trafficManagerProfiles/externalEndpoints/read
+            - Microsoft.Network/trafficManagerProfiles/externalEndpoints/write
+            - Microsoft.Network/trafficManagerProfiles/nestedEndpoints/delete
+            - Microsoft.Network/trafficManagerProfiles/nestedEndpoints/read
+            - Microsoft.Network/trafficManagerProfiles/nestedEndpoints/write
+          import:
+            attributes_supplied:
+                - endpoint_id
+            recipe_digest: f599004cffe42bf216be82d56ac126f946e2dc39041f5f63f58339879cc00ad7
+            result: round_tripped
+          module_digest: 60ab9d264a371ad9a4a8fb5304513737b406f4ad006764be9a55d21c9f1182eb
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T17:24:04Z

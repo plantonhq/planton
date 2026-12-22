@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azureservicebusnamespace
+spec:
+  # The namespace's identity is its full ARM resource ID.
+  values:
+    - name: namespace_id
+      derivations:
+        - from_output: namespace_id
+      where_to_find: >-
+        Portal -> Service Bus -> the namespace -> Overview -> JSON View ->
+        Resource ID, or `az servicebus namespace show -g <rg> -n <name>
+        --query id`.

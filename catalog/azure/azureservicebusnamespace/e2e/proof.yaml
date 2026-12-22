@@ -1,0 +1,38 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureservicebusnamespace
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageNamespace
+              reach: target
+            - key: ConfigureNetworkRuleSets
+              reach: target
+            - key: ReadRootSasCredentials
+              reach: target
+            - key: AttachUserAssignedIdentities
+              reach: target
+            - key: AdmitServiceEndpointSubnets
+              reach: target
+          granted_permissions:
+            - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+            - Microsoft.Network/virtualNetworks/subnets/joinViaServiceEndpoint/action
+            - Microsoft.ServiceBus/namespaces/Delete
+            - Microsoft.ServiceBus/namespaces/authorizationRules/listkeys/action
+            - Microsoft.ServiceBus/namespaces/authorizationRules/read
+            - Microsoft.ServiceBus/namespaces/networkrulesets/read
+            - Microsoft.ServiceBus/namespaces/networkrulesets/write
+            - Microsoft.ServiceBus/namespaces/read
+            - Microsoft.ServiceBus/namespaces/write
+          import:
+            attributes_supplied:
+                - namespace_id
+            recipe_digest: fa1007f623208effa43dd7d6d36928cf400cdf2ca250b0c7f5e8777358f40b47
+            result: round_tripped
+          module_digest: 865236b9e55f0885b0faddeb603d16580521cbf703e3d58966792dfca343e028
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T14:58:45Z

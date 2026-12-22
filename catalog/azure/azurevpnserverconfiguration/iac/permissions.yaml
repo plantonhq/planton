@@ -15,7 +15,7 @@ spec:
           - Microsoft.Network/vpnServerConfigurations/read
           - Microsoft.Network/vpnServerConfigurations/write
           - Microsoft.Network/vpnServerConfigurations/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_vpn_server_configuration -- create, read/refresh, in-place updates (everything except the ForceNew name/region/resource_group), and destroy. Held via Network Contributor, Contributor, or Owner on the resource group.
       - purpose: ManageConfigurationPolicyGroups
@@ -23,6 +23,6 @@ spec:
           - Microsoft.Network/vpnServerConfigurations/configurationPolicyGroups/read
           - Microsoft.Network/vpnServerConfigurations/configurationPolicyGroups/write
           - Microsoft.Network/vpnServerConfigurations/configurationPolicyGroups/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_vpn_server_configuration_policy_group, the composed ARM children created for each policy_groups entry -- needed only when the spec configures them. Included in the same roles that carry the parent configuration's permissions.

@@ -496,6 +496,21 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `gcpbigtabletable` | 2026-12-22, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpfilestoreinstance` | 2026-12-22, `basic` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpserverlessvpcconnector` | 2026-12-22, `network-arm`, `subnet-arm` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `azureeventgridsystemtopic` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuremonitorautoscalesetting` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuremssqlserver` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureservicebusnamespace` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureservicebusqueue` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureservicebussubscription` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureservicebustopic` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureserviceplan` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurestoragecontainer` | 2026-12-22, encryption-scope, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurestoragedatalakegen2filesystem` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurestorageobjectreplication` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuretrafficmanagerendpoint` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuretrafficmanagerprofile` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurevirtualwan` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurevpnserverconfiguration` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

@@ -1,0 +1,23 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurestoragedatalakegen2filesystem
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: FilesystemDataPlaneSharedKey
+              reach: target
+          granted_permissions:
+            - Microsoft.Storage/storageAccounts/listkeys/action
+            - Microsoft.Storage/storageAccounts/read
+          import:
+            attributes_supplied:
+                - storage_account_name
+            recipe_digest: 6c7760b11a28c1f96b5ca40c1e3637bce4b1e5bb2b9f6460e81f138de19db6ed
+            result: round_tripped
+          module_digest: 27eb0967fe7bdef2ae296dd88de1b4247a3bdb09d33d1c95a14c46b68c77e5b6
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T14:58:45Z

@@ -40,6 +40,14 @@ spec:
       permissions: r-x
     - type: OTHER
       permissions: "---"
+    # Azure completes a default list that names only some of user, group and
+    # other, so all three are declared; an import then reads back this list.
+    - scope: DEFAULT
+      type: USER
+      permissions: rwx
+    - scope: DEFAULT
+      type: GROUP
+      permissions: r-x
     - scope: DEFAULT
       type: OTHER
       permissions: "---"

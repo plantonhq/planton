@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azureserviceplan
+spec:
+  # The plan's identity is its full ARM resource ID.
+  values:
+    - name: service_plan_id
+      derivations:
+        - from_output: service_plan_id
+      where_to_find: >-
+        Portal -> App Service plans -> the plan -> Overview -> JSON View
+        -> Resource ID, or `az appservice plan show -g <rg> -n <name>
+        --query id`.

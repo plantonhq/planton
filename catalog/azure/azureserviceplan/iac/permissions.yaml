@@ -15,12 +15,12 @@ spec:
           - Microsoft.Web/serverfarms/Read
           - Microsoft.Web/serverfarms/Write
           - Microsoft.Web/serverfarms/Delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_service_plan (Terraform) and appservice.ServicePlan (Pulumi), the modules' single resource -- create, read/refresh, in-place updates (SKU, worker count, autoscale dials, tags), and destroy. Microsoft.Web operations use capitalized verbs (Read/Write/Delete) in the official operations list; Azure action matching is what the docs publish, so the official casing is carried verbatim.
       - purpose: JoinAppServiceEnvironment
         actions:
           - Microsoft.Web/hostingEnvironments/Join/Action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Required only when app_service_environment_id places the plan inside an App Service Environment -- creating a plan in an ASE is a SERVICE-side check that demands Join on the environment in the ENVIRONMENT's scope, which may live in another resource group.

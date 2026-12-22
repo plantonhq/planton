@@ -1,0 +1,67 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuremssqlserver
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageLogicalServer
+              reach: target
+            - key: ManageConnectionPolicy
+              reach: target
+            - key: ManageVulnerabilityAssessment
+              reach: target
+            - key: ManageEntraAdministrator
+              reach: target
+            - key: ReadRestorableDroppedDatabases
+              reach: target
+            - key: ManageFirewallRules
+              reach: target
+            - key: ManageVirtualNetworkRules
+              reach: target
+            - key: ManageOutboundFirewallRules
+              reach: target
+            - key: ManageExtendedAuditing
+              reach: target
+            - key: ManageSecurityAlertPolicy
+              reach: target
+          granted_permissions:
+            - Microsoft.Sql/locations/connectionPoliciesAzureAsyncOperation/read
+            - Microsoft.Sql/servers/administrators/delete
+            - Microsoft.Sql/servers/administrators/read
+            - Microsoft.Sql/servers/administrators/write
+            - Microsoft.Sql/servers/azureADOnlyAuthentications/delete
+            - Microsoft.Sql/servers/azureADOnlyAuthentications/read
+            - Microsoft.Sql/servers/azureADOnlyAuthentications/write
+            - Microsoft.Sql/servers/connectionPolicies/read
+            - Microsoft.Sql/servers/connectionPolicies/write
+            - Microsoft.Sql/servers/delete
+            - Microsoft.Sql/servers/extendedAuditingSettings/read
+            - Microsoft.Sql/servers/extendedAuditingSettings/write
+            - Microsoft.Sql/servers/firewallRules/delete
+            - Microsoft.Sql/servers/firewallRules/read
+            - Microsoft.Sql/servers/firewallRules/write
+            - Microsoft.Sql/servers/outboundFirewallRules/delete
+            - Microsoft.Sql/servers/outboundFirewallRules/read
+            - Microsoft.Sql/servers/outboundFirewallRules/write
+            - Microsoft.Sql/servers/read
+            - Microsoft.Sql/servers/restorableDroppedDatabases/read
+            - Microsoft.Sql/servers/securityAlertPolicies/read
+            - Microsoft.Sql/servers/securityAlertPolicies/write
+            - Microsoft.Sql/servers/sqlVulnerabilityAssessments/read
+            - Microsoft.Sql/servers/sqlVulnerabilityAssessments/write
+            - Microsoft.Sql/servers/virtualNetworkRules/delete
+            - Microsoft.Sql/servers/virtualNetworkRules/read
+            - Microsoft.Sql/servers/virtualNetworkRules/write
+            - Microsoft.Sql/servers/write
+          import:
+            attributes_supplied:
+                - server_id
+            recipe_digest: 408793e6dda1fd33c8334ac8ec79a2a3069ccde5bdaa974e4bcf532e4106ee05
+            result: round_tripped
+          module_digest: 709d577dbef58bf2ef7a49fd5298651facaefb1fe36e36d754b5a026ea94e82d
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T14:58:45Z

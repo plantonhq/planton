@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureserviceplan
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageServicePlan
+              reach: target
+            - key: JoinAppServiceEnvironment
+              reach: target
+          granted_permissions:
+            - Microsoft.Web/hostingEnvironments/Join/Action
+            - Microsoft.Web/serverfarms/Delete
+            - Microsoft.Web/serverfarms/Read
+            - Microsoft.Web/serverfarms/Write
+          import:
+            attributes_supplied:
+                - service_plan_id
+            recipe_digest: 4da568ca603e510a660f909c07d626f815f1f54597cd5ba8ff16f8f3c27b3ee1
+            result: round_tripped
+          module_digest: 601f035c053a16124460bb1ef75f4322f9f7616c74e793997e171c103b133c23
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T14:58:45Z

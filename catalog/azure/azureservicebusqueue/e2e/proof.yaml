@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureservicebusqueue
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageQueue
+              reach: target
+            - key: ReadParentNamespace
+              reach: target
+          granted_permissions:
+            - Microsoft.ServiceBus/namespaces/queues/Delete
+            - Microsoft.ServiceBus/namespaces/queues/read
+            - Microsoft.ServiceBus/namespaces/queues/write
+            - Microsoft.ServiceBus/namespaces/read
+          import:
+            attributes_supplied:
+                - queue_id
+            recipe_digest: f34c8635979ebb78034ead4610ac162ed8b2891655a43304c6788dd0f96de25b
+            result: round_tripped
+          module_digest: 5b2ce1efdfce748e5bcf3750b7297fb677b28877105959b23334d3b2449084c0
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T14:58:45Z

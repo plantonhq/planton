@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azureservicebustopic
+spec:
+  # The topic's identity is its full ARM resource ID.
+  values:
+    - name: topic_id
+      derivations:
+        - from_output: topic_id
+      where_to_find: >-
+        `az servicebus topic show -g <rg> --namespace-name <namespace> -n
+        <name> --query id`.

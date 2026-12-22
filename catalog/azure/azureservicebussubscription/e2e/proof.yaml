@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureservicebussubscription
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageSubscription
+              reach: target
+            - key: ManageSubscriptionRules
+              reach: target
+          granted_permissions:
+            - Microsoft.ServiceBus/namespaces/topics/subscriptions/Delete
+            - Microsoft.ServiceBus/namespaces/topics/subscriptions/read
+            - Microsoft.ServiceBus/namespaces/topics/subscriptions/rules/Delete
+            - Microsoft.ServiceBus/namespaces/topics/subscriptions/rules/read
+            - Microsoft.ServiceBus/namespaces/topics/subscriptions/rules/write
+            - Microsoft.ServiceBus/namespaces/topics/subscriptions/write
+          import:
+            attributes_supplied:
+                - subscription_id
+            recipe_digest: 461b499e5b5af4fd61217d469dc42fa36af1db38d69446ade08bbc8fe6e98263
+            result: round_tripped
+          module_digest: 142b5fa94cf8f651d01c9e372b255367fcfc3b05354f75d53b9add23e97087e4
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T14:58:45Z

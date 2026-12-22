@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurevpnserverconfiguration
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageVpnServerConfiguration
+              reach: target
+            - key: ManageConfigurationPolicyGroups
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/vpnServerConfigurations/configurationPolicyGroups/delete
+            - Microsoft.Network/vpnServerConfigurations/configurationPolicyGroups/read
+            - Microsoft.Network/vpnServerConfigurations/configurationPolicyGroups/write
+            - Microsoft.Network/vpnServerConfigurations/delete
+            - Microsoft.Network/vpnServerConfigurations/read
+            - Microsoft.Network/vpnServerConfigurations/write
+          import:
+            attributes_supplied:
+                - vpn_server_configuration_id
+            recipe_digest: ca5ad0e61afe7e5a6cac82294d703a7b31cc091fcbabae9184523e908f0da99a
+            result: round_tripped
+          module_digest: 80c677a34a7d35bfc8c561b6880dca8355528c32e310937b66de7df5f96e7ed9
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T17:24:04Z

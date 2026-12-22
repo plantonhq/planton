@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuremonitorautoscalesetting
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageAutoscaleSetting
+              reach: target
+            - key: ScaleTarget
+              reach: target
+          granted_permissions:
+            - Microsoft.Compute/virtualMachineScaleSets/write
+            - Microsoft.Insights/AutoscaleSettings/Delete
+            - Microsoft.Insights/AutoscaleSettings/Read
+            - Microsoft.Insights/AutoscaleSettings/Write
+            - Microsoft.Web/serverfarms/Read
+            - Microsoft.Web/serverfarms/Write
+          import:
+            attributes_supplied:
+                - autoscale_setting_id
+            recipe_digest: 8e3fc3c2352fb285182e95c1e90d1448ddfb4163f58956a91c0324fc66ff9430
+            result: round_tripped
+          module_digest: 70e21be87d100e63fdf62ef945f261fcf679f720fb7e4f94dbc9b0bf2ae6bbb2
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T14:58:45Z

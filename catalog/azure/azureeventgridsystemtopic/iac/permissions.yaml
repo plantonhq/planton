@@ -15,12 +15,13 @@ spec:
           - Microsoft.EventGrid/systemTopics/read
           - Microsoft.EventGrid/systemTopics/write
           - Microsoft.EventGrid/systemTopics/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: "Covers azurerm_eventgrid_system_topic / eventgrid.NewSystemTopic -- create with the create-only (source, topic_type) binding, refresh, in-place updates of identity and tags, and destroy. Typically held via EventGrid Contributor, Contributor, or Owner on the resource group. Migrated from the Pulumi module README's Required Permissions section. No listKeys grant exists or is needed -- a system topic has no access keys."
       - purpose: ReadSource
         actions:
           - Microsoft.Storage/storageAccounts/read
-        provenance: derived
+          - Microsoft.EventGrid/eventSubscriptions/write
+        provenance: proven
         privilege: ordinary
-        notes: "Event Grid confirms at create time that the principal can read the SOURCE resource. The action follows the source's type -- this list carries the storage account, the commonest source, and any other source needs its own type's read action (Microsoft.Resources/subscriptions/resourceGroups/read for a resource group). Without it Azure names no permission: it answers 500 'Unable to verify access to resource', and the deploy retries until it times out."
+        notes: "Event Grid confirms at create time that the principal has access to the SOURCE resource, on that resource's own scope -- reading it, and publishing its events (eventSubscriptions/write). The read action follows the source's type -- this list carries the storage account, the commonest source, and any other source needs its own type's read action (Microsoft.Resources/subscriptions/resourceGroups/read for a resource group). Without it Azure names no permission: it answers 500 'Unable to verify access to resource', and the deploy retries until it times out."

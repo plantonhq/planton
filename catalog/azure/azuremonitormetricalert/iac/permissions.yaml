@@ -21,9 +21,10 @@ spec:
       - purpose: ReadScopedMetricDefinitions
         actions:
           - Microsoft.Insights/MetricDefinitions/Read
+          - Microsoft.Storage/storageAccounts/read
         provenance: derived
         privilege: ordinary
-        notes: The modules never call the metrics API -- resolved scope ARM IDs ride the rule payload -- but ARM validates at create time that the named metric exists on every scoped resource (unless skip_metric_validation), which reads metric definitions on each SCOPE's own resource scope (service-side). Scopes in other resource groups need this read there.
+        notes: The modules never call the metrics API -- resolved scope ARM IDs ride the rule payload -- but ARM validates at create time that the named metric exists on every scoped resource (unless skip_metric_validation), which reads metric definitions on each SCOPE's own resource scope (service-side). ARM also checks that the principal can read each scoped resource itself -- this list carries the storage account, and any other scope needs its own type's read action. Scopes in other resource groups need this read there.
       - purpose: ReadReferencedActionGroups
         actions:
           - Microsoft.Insights/ActionGroups/Read

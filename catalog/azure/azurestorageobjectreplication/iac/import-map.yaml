@@ -1,0 +1,22 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurestorageobjectreplication
+spec:
+  # One replication is two policies, one on each storage account, with the
+  # same policy ID. The provider takes both resource IDs.
+  values:
+    - name: source_object_replication_id
+      derivations:
+        - from_output: source_object_replication_id
+      where_to_find: >-
+        The source account's resource ID followed by
+        /objectReplicationPolicies/ and the policy ID, which `az storage
+        account or-policy list -g <rg> -n <source-account>` shows.
+    - name: destination_object_replication_id
+      derivations:
+        - from_output: destination_object_replication_id
+      where_to_find: >-
+        The destination account's resource ID followed by
+        /objectReplicationPolicies/ and the policy ID, which `az storage
+        account or-policy list -g <rg> -n <destination-account>` shows.
