@@ -89,7 +89,7 @@ This kind has no foreign key dependencies — the probed target is an external e
 
 ### What This Kind Provides
 
-`status.outputs` carries `check_id`, the check's UUID — its API identity and its import id — and `alert_ids`, the composed rows' UUIDs keyed by `<row index>-<alert name>` (each row imports as `{check_id},{alert_id}`, and the map supplies the second half so adopting a whole check needs no lookup). No downstream Infra Component consumes an uptime check by reference, so there is no reference to wire.
+`status.outputs` carries `check_id`, the check's UUID — its API identity and its import id — and `alert_ids`, the composed rows' UUIDs keyed by `<row index>-<alert name>` (each row imports as `{check_id},{alert_id}`; for a check Planton did not create, `doctl monitoring uptime alert list <check-id>` lists the alert ids). No downstream Infra Component consumes an uptime check by reference, so there is no reference to wire.
 
 ## Common Patterns
 

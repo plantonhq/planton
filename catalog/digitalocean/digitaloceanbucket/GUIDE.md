@@ -38,7 +38,7 @@ When true, destroy deletes every object AND every object version before removing
 
 ## Importing an existing bucket
 
-Import uses the `<region>,<name>` composite (the `region` and `bucket_id` outputs). Expect `acl` and `forceDestroy` to stay at their configured values after import: the API never reports the canned ACL, and the importer hardcodes `forceDestroy` to false. Measured live: the first plan after a blind import shows exactly one in-place update on the bucket — `force_destroy` (false → your configured value) and the re-asserted `acl` — and applying it changes nothing on DigitalOcean's side. CORS, versioning, and lifecycle rules import cleanly with no diff. Policy JSON is normalized (whitespace, key order) on read — a formatting-only diff is suppressed by the provider.
+Import uses the `<region>,<name>` composite, both stated in the manifest. Expect `acl` and `forceDestroy` to stay at their configured values after import: the API never reports the canned ACL, and the importer hardcodes `forceDestroy` to false. Measured live: the first plan after a blind import shows exactly one in-place update on the bucket — `force_destroy` (false → your configured value) and the re-asserted `acl` — and applying it changes nothing on DigitalOcean's side. CORS, versioning, and lifecycle rules import cleanly with no diff. Policy JSON is normalized (whitespace, key order) on read — a formatting-only diff is suppressed by the provider.
 
 ## Get the region right — a wrong region looks like a missing bucket
 

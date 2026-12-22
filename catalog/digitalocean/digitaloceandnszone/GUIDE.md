@@ -40,7 +40,7 @@ The `ipAddress` field makes DigitalOcean create an apex A record at zone creatio
 
 ## Adopting an existing zone is safe, by design
 
-Import uses the domain name (the `zone_name` output) for the zone and `{domain},{record_id}` for each inline record — the `record_ids` output carries every id, keyed by `<record name>-<record index>-<value index>`. The API never reports `ipAddress` back, so a fresh import leaves it empty in state while the manifest still carries it; the provider's only answer to that difference would be to destroy and recreate the whole zone, every record and the domain's resolution with it. Both provisioners refuse that trade: after creation they ignore changes to `ipAddress`, so the first apply after import plans no replacement, and editing the value later is a no-op rather than an outage.
+Import uses the domain name, which the manifest already states, for the zone and `{domain},{record_id}` for each inline record. `doctl compute domain records list <domain>` lists the record ids; the control panel does not show them. The API never reports `ipAddress` back, so a fresh import leaves it empty in state while the manifest still carries it; the provider's only answer to that difference would be to destroy and recreate the whole zone, every record and the domain's resolution with it. Both provisioners refuse that trade: after creation they ignore changes to `ipAddress`, so the first apply after import plans no replacement, and editing the value later is a no-op rather than an outage.
 
 ## Destroying a zone destroys every record in it
 
