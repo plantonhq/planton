@@ -36,6 +36,8 @@ go_test(
     deps = [
         "//catalog/aws/awsecrrepo/v1alpha1",
         "//catalog/azure/azurenetworkinterface/v1alpha1",
+        "//catalog/digitalocean",
+        "//catalog/digitalocean/digitaloceanbucket/v1alpha1",
         "//iac/catalogkindimportmap/v1:catalogkindimportmap",
         "//pkg/catalogkindreflect",
         "//shared/foreignkey/v1:foreignkey",

@@ -198,7 +198,7 @@ func specElementValue(spec proto.Message, source *kindv1.FromSpecElement, rctx R
 			if isMessage {
 				return ""
 			}
-			return applyTransform(source.GetTransform(), fmt.Sprintf("%v", value.Interface()))
+			return applyTransform(source.GetTransform(), scalarString(field, value))
 		}
 		if !isMessage {
 			return ""
@@ -230,7 +230,7 @@ func selectElement(list protoreflect.List, field protoreflect.FieldDescriptor, s
 		if match == nil || match.IsList() || match.IsMap() {
 			return protoreflect.Value{}, false
 		}
-		if fmt.Sprintf("%v", element.Get(match).Interface()) == want {
+		if scalarString(match, element.Get(match)) == want {
 			return list.Get(i), true
 		}
 	}
@@ -436,4 +436,16 @@ func ResourceTypesIn(sources ...[]byte) []string {
 		}
 	}
 	return types
+}
+
+// scalarString renders a scalar field's value as a recipe value: an enum by
+// its value name (a region "nyc3", not its number), anything else as Go
+// prints it.
+func scalarString(field protoreflect.FieldDescriptor, value protoreflect.Value) string {
+	if field.Kind() == protoreflect.EnumKind {
+		if v := field.Enum().Values().ByNumber(value.Enum()); v != nil {
+			return string(v.Name())
+		}
+	}
+	return fmt.Sprintf("%v", value.Interface())
 }

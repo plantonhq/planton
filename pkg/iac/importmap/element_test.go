@@ -3,6 +3,9 @@ package importmap
 import (
 	"testing"
 
+	"github.com/plantonhq/planton/catalog/digitalocean"
+	bucketv1 "github.com/plantonhq/planton/catalog/digitalocean/digitaloceanbucket/v1alpha1"
+
 	nicv1 "github.com/plantonhq/planton/catalog/azure/azurenetworkinterface/v1alpha1"
 	kindv1 "github.com/plantonhq/planton/iac/catalogkindimportmap/v1"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
@@ -158,5 +161,15 @@ func TestParseIDInvertsRenderID(t *testing.T) {
 	}
 	if ParseID("{project}/{service}", "no-slash") != nil {
 		t.Error("a non-matching ID must yield nil")
+	}
+}
+
+func TestAnEnumRendersByItsName(t *testing.T) {
+	spec := &bucketv1.DigitalOceanBucketSpec{Region: digitalocean.DigitalOceanRegion_nyc3}
+	if got := specFieldValue(spec, "region"); got != "nyc3" {
+		t.Fatalf("from_spec_field got %q, want nyc3", got)
+	}
+	if got := specElementValue(spec, &kindv1.FromSpecElement{Path: "region"}, ResolveContext{}); got != "nyc3" {
+		t.Fatalf("from_spec_element got %q, want nyc3", got)
 	}
 }

@@ -1,7 +1,6 @@
 package importmap
 
 import (
-	"fmt"
 	"regexp"
 	"strings"
 
@@ -238,7 +237,7 @@ func specFieldValue(spec proto.Message, dotPath string) string {
 			if field.Kind() == protoreflect.MessageKind || field.Kind() == protoreflect.GroupKind {
 				return ""
 			}
-			return fmt.Sprintf("%v", value.Interface())
+			return scalarString(field, value)
 		}
 		if field.Kind() != protoreflect.MessageKind {
 			return ""

@@ -80,9 +80,8 @@ func importRoundTripEnabled(tc *provider.KindTestContext) bool {
 // the person would read them. A value nothing but a Planton output can give
 // fails the round-trip: that recipe cannot adopt. The attributes supplied
 // are returned, so the proof names what a person must give.
-func runImportRoundTrip(tc *provider.KindTestContext) ([]string, error) {
-	attributes, err := importRoundTrip(tc)
-	return attributes, err
+func runImportRoundTrip(tc *provider.KindTestContext) ([]string, int, error) {
+	return importRoundTrip(tc)
 }
 
 // restoreRoundTripState puts the deployed state back after a failed
@@ -97,17 +96,17 @@ func restoreRoundTripState(tc *provider.KindTestContext) error {
 	return os.Rename(asidePath, statePath)
 }
 
-func importRoundTrip(tc *provider.KindTestContext) ([]string, error) {
+func importRoundTrip(tc *provider.KindTestContext) ([]string, int, error) {
 	opts, ok := tc.TerraformOpts.(*tt.Options)
 	if !ok || opts == nil {
-		return nil, errors.New("terraform options not initialized (runValidate must run first)")
+		return nil, 0, errors.New("terraform options not initialized (runValidate must run first)")
 	}
 	workDir := tc.TerraformWorkDir
 
 	// 1. Addresses come from the REAL deployed state -- never authored.
 	stateList, err := tt.RunTerraformCommandE(tc.T, opts, "state", "list")
 	if err != nil {
-		return nil, errors.Wrap(err, "listing deployed state")
+		return nil, 0, errors.Wrap(err, "listing deployed state")
 	}
 	var addresses []string
 	for _, line := range strings.Split(stateList, "\n") {
@@ -116,14 +115,14 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, error) {
 		}
 	}
 	if len(addresses) == 0 {
-		return nil, errors.New("deployed state lists no resources")
+		return nil, 0, errors.New("deployed state lists no resources")
 	}
 
 	// 2. Set the deployed state aside -- the re-import starts blind.
 	statePath := filepath.Join(workDir, "terraform.tfstate")
 	asidePath := statePath + ".pre-roundtrip"
 	if err := os.Rename(statePath, asidePath); err != nil {
-		return nil, errors.Wrap(err, "setting deployed state aside")
+		return nil, 0, errors.Wrap(err, "setting deployed state aside")
 	}
 	// A stale backup would let tofu offer state recovery paths that mask a
 	// broken import; the round-trip must stand on imports alone.
@@ -132,11 +131,11 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, error) {
 	// 3. Resolve every import ID through the recipes -- no human values.
 	catalog, err := importmap.LoadProviderCatalog(tc.RepoRoot, tc.Provider)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	kindMap, err := importmap.LoadCatalogKindImportMap(tc.RepoRoot, tc.Provider, tc.Kind)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	// Both declared tolerance classes merge into one allowlist for the plan
 	// oracle: config-only attributes never exist cloud-side, write-normalized
@@ -192,7 +191,7 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, error) {
 
 	metadataName, spec, err := loadManifestMetadataAndSpec(tc.Kind, tc.ManifestPath)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 
 	// The round-trip has no user-pasted ARN, but the ACCOUNT-LEVEL ARN parts
@@ -211,7 +210,7 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, error) {
 	// in their cloud (each value's where_to_find says where).
 	deployedAttributes, err := stateAttributes(asidePath)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 
 	skippedNotImportable := 0
@@ -219,7 +218,7 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, error) {
 	for _, address := range addresses {
 		resourceType, logicalName, instanceKey, parsed := importmap.ParseTofuAddress(address)
 		if !parsed {
-			return nil, errors.Errorf("address %q is not mappable (module-nested?)", address)
+			return nil, 0, errors.Errorf("address %q is not mappable (module-nested?)", address)
 		}
 		// Types the upstream provider ships no importer for cannot enter the
 		// re-imported state. Their proof is the adopter's contract instead:
@@ -234,7 +233,7 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, error) {
 		}
 		idFormat, mapped := formats[resourceType]
 		if !mapped {
-			return nil, errors.Errorf("no id_format for %s (address %s) -- the conformance guard should have caught this", resourceType, address)
+			return nil, 0, errors.Errorf("no id_format for %s (address %s) -- the conformance guard should have caught this", resourceType, address)
 		}
 		addressIndex, hasAddressIndex := importmap.ParseTofuAddressIndex(address)
 		rctx := importmap.ResolveContext{
@@ -260,7 +259,7 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, error) {
 		if ProveMode() {
 			adoption, attributes, err := adoptionContext(kindMap, idFormat, names, rctx, deployedAttributes[address])
 			if err != nil {
-				return nil, errors.Wrapf(err, "address %s", address)
+				return nil, 0, errors.Wrapf(err, "address %s", address)
 			}
 			rctx = adoption
 			supplied = appendUnique(supplied, attributes...)
@@ -270,11 +269,11 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, error) {
 		// ("{name?}") segments are provider-documented as legitimately empty
 		// for some variants and render as "".
 		if missing := requiredUnresolved(idFormat, unresolved); len(missing) > 0 {
-			return nil, errors.Errorf("address %s: values %v not derivable from spec/metadata/outputs -- blind import impossible", address, missing)
+			return nil, 0, errors.Errorf("address %s: values %v not derivable from spec/metadata/outputs -- blind import impossible", address, missing)
 		}
 		importID, err := importmap.RenderID(idFormat, resolved)
 		if err != nil {
-			return nil, errors.Wrapf(err, "address %s", address)
+			return nil, 0, errors.Wrapf(err, "address %s", address)
 		}
 
 		// An ID carrying a cluster-Secret-derived value IS secret
@@ -296,7 +295,7 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, error) {
 		}
 		args = append(args, address, importID)
 		if _, err := tt.RunTerraformCommandE(tc.T, importOpts, args...); err != nil {
-			return nil, errors.Wrapf(err, "importing %s as %q", address, displayID)
+			return nil, 0, errors.Wrapf(err, "importing %s as %q", address, displayID)
 		}
 	}
 
@@ -316,7 +315,7 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, error) {
 	planOpts.PlanFilePath = filepath.Join(workDir, "roundtrip.tfplan")
 	planStruct, err := tt.InitAndPlanAndShowWithStructE(tc.T, &planOpts)
 	if err != nil {
-		return nil, errors.Wrap(err, "plan after re-import")
+		return nil, 0, errors.Wrap(err, "plan after re-import")
 	}
 	tolerated := 0
 	recreated := 0
@@ -335,7 +334,7 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, error) {
 			continue
 		}
 		if !rc.Change.Actions.Update() {
-			return nil, errors.Errorf(
+			return nil, 0, errors.Errorf(
 				"plan after blind re-import proposes %v on %s -- the recipes imported the wrong resource or missed one; deployed state kept at %s",
 				rc.Change.Actions, address, asidePath)
 		}
@@ -367,7 +366,7 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, error) {
 			if changeCoveredBySubPaths(rc.Change.Before, rc.Change.After, attribute, normalizedSubPaths[changeLogicalName]) {
 				continue
 			}
-			return nil, errors.Errorf(
+			return nil, 0, errors.Errorf(
 				"plan after blind re-import updates %s.%s (changed: %v) -- not a declared config-only/write-normalized attribute of %s nor an import-normalized sub-path of the kind map; deployed state kept at %s",
 				address, attribute, changed, rc.Type, asidePath)
 		}
@@ -391,10 +390,10 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, error) {
 	// attributes into state; the oracle above already guarantees the apply
 	// changes nothing real.
 	if _, err := tt.RunTerraformCommandE(tc.T, &planOpts, "apply", "-input=false", "-auto-approve", planOpts.PlanFilePath); err != nil {
-		return nil, errors.Wrap(err, "reconcile-apply after the re-import (import → apply → operate)")
+		return nil, 0, errors.Wrap(err, "reconcile-apply after the re-import (import → apply → operate)")
 	}
 
-	return supplied, nil
+	return supplied, len(addresses) - skippedNotImportable, nil
 }
 
 // accountLevelArnParts extracts the account_id and region from the first

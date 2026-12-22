@@ -372,8 +372,15 @@ func RunKindTest(ctx context.Context, tc *provider.KindTestContext, harness prov
 		// proof that the blind import fully owns the resources.
 		if importRoundTripEnabled(tc) {
 			phases = append(phases, lifecyclePhase{PhaseImportRT, func() error {
-				attributes, err := runImportRoundTrip(tc)
-				if err == nil {
+				attributes, imported, err := runImportRoundTrip(tc)
+				switch {
+				case err != nil:
+				case imported == 0:
+					// Every resource the kind deploys lacks an upstream
+					// importer, so adoption re-creates them: nothing was
+					// imported, and the recipe stays unproven.
+					prove.result.Import = ProveImportResult{Result: "skipped", Reason: "No resource this kind deploys can be imported upstream; adopting it re-creates them."}
+				default:
 					prove.result.Import = ProveImportResult{Result: "round_tripped", Attributes: attributes}
 				}
 				return err
