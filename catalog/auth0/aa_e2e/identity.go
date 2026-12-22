@@ -104,7 +104,7 @@ func (h *Harness) enableWhereHarnessIs(clientID string) error {
 				ClientID string `json:"client_id"`
 			} `json:"clients"`
 		}
-		if err := h.client.send(http.MethodGet, "connections/"+c.ID+"/clients?per_page=100", nil, &enabled); err != nil {
+		if err := h.client.send(http.MethodGet, "connections/"+c.ID+"/clients?take=100", nil, &enabled); err != nil {
 			return errors.Wrapf(err, "reading the applications enabled on connection %s", c.Name)
 		}
 		harnessEnabled := false
