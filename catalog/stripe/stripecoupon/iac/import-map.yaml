@@ -7,8 +7,8 @@ spec:
   # in the Dashboard or the API may carry an id the account chose. The module's tracker
   # (terraform_data) is never imported: Stripe does not return a coupon's products or its amounts in
   # other currencies to the provider's read, so the coupon ignores them after create and the
-  # tracker, created on the first apply after the import, carries them from then on. The imported
-  # coupon keeps its id.
+  # tracker carries them. A missing tracker replaces the coupon, so this recipe finds the coupon but
+  # the first apply after an import would delete it: don't adopt one.
   values:
     - name: coupon_id
       derivations:

@@ -5,7 +5,7 @@ OpenTofu module that declares one Stripe payment link. Stripe kinds run on OpenT
 ## What It Creates
 
 - `stripe_payment_link` -- the link, with `create_before_destroy`, so a replacement creates the new link (and its new address) before the old one is deactivated. Destroy deactivates it. `line_items[*].price_data` is never set.
-- `terraform_data.line_items` -- a tracker of each line item's price and quantity, in order. Stripe can't change a line item's price, and the provider never stores its quantity, so a change to either would otherwise fail or be dropped; a change to the tracker replaces the link. The tracker holds nothing in Stripe and is never imported.
+- `terraform_data.line_items` -- a tracker of each line item's price and quantity, in order. Stripe can't change a line item's price, and the provider never stores its quantity, so a change to either would otherwise fail or be dropped; a change to the tracker replaces the link. The tracker holds nothing in Stripe. A missing tracker replaces the link too, which is why a link made elsewhere can't be adopted.
 
 ## Prerequisites
 

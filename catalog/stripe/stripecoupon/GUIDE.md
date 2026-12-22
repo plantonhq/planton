@@ -44,15 +44,17 @@ Stripe never changes a coupon's discount, currency, duration, months, redemption
 
 A coupon's `name` and `metadata` change in place. Changing `currencyOptions` replaces it too: Stripe refuses a new amount for a currency the coupon already has.
 
-Stripe also never hands a coupon's products or its amounts in other currencies back to the provider's read. The module keeps both in a small tracker beside the coupon, so a change to either still replaces it, and an imported coupon keeps its id: the first apply after an import creates the tracker and leaves the coupon untouched.
+Stripe also never hands a coupon's products or its amounts in other currencies back to the provider's read. The module keeps both in a small tracker beside the coupon, so a change to either still replaces it.
 
 ## What Destroy Does
 
 Destroy deletes the coupon in Stripe. Stripe keeps the discount on every customer and subscription that already applied it; nobody new can redeem it (Stripe's API reference, "Delete a coupon"). Delete the promotion codes first, or together in one chart, so no code points at a deleted coupon.
 
-## Importing a Coupon Made in the Dashboard
+## A Coupon Made in the Dashboard Can't Be Adopted
 
-Import the coupon by its id. Coupons made in the Dashboard or the API may carry an id the account chose; a literal coupon id in a promotion code is accepted as it is. Every field marked as replacing must match the Dashboard's coupon exactly, or the first apply replaces it.
+Don't import one: the first apply after the import deletes it and creates a new coupon with a new id, even when every field matches. The module's tracker is missing after an import, and OpenTofu replaces the coupon for that alone.
+
+Leave the coupon where it is and give a StripePromotionCode its literal id, which may be one the account chose. Or declare a new coupon here and move your promotion codes to it; customers who already applied the old one keep their discount.
 
 ## Traps
 

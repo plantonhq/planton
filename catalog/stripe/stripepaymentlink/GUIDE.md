@@ -61,12 +61,15 @@ Validation can't see the price behind a reference, so three of Stripe's rules ar
 
 Destroy deactivates the link; Stripe never deletes one. Its address shows `inactiveMessage`, and payments already taken, with their customers and subscriptions, stay.
 
-## Importing a Link Made in the Dashboard
+## A Link Made in the Dashboard Can't Be Adopted
 
-Import the link by its id (`plink_...`). The first apply after the import creates the module's line-item tracker, which holds nothing in Stripe, and leaves the link untouched. Every field the provider replaces must match the Dashboard's link exactly, or that first apply replaces it.
+Don't import one: the first apply after the import replaces it, even when every field matches. The new link has a new address, and the old one shows `inactiveMessage`. The module's line-item tracker is missing after an import, and OpenTofu replaces the link for that alone.
+
+Leave the link where it is, or declare a new one here and share its address before you turn the old one off.
 
 ## Traps
 
+- **The key reads products too**: a restricted key with only Payment Links write can also list the account's products (measured live).
 - **An old address stops working**: anywhere the address is pasted rather than read by reference (an email, a printed QR code) shows `inactiveMessage` after a price change.
 - **Quantities are never read back**: the provider doesn't store them, so a quantity changed in the Dashboard is not detected.
 - **A link that cannot be read fails the plan**: the provider does not treat a missing link as gone. Recover with `tofu state rm stripe_payment_link.this` and an apply, which creates a new one with a new address.

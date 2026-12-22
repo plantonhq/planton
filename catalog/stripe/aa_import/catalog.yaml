@@ -108,9 +108,7 @@ spec:
     - terraform_type: terraform_data
       not_importable_upstream_reason: >-
         terraform_data is OpenTofu's built-in store, not a Stripe object: it
-        accepts an import id but never its input, so an imported tracker would
-        hold nothing and the first apply after import would replace the
-        imported object it guards (a payment link gets a new address, a coupon
-        a new id). Left out of the import, the tracker is created on that
-        first apply and the object is untouched (the round trip's only
-        re-create).
+        accepts an import id but never its input. Imported empty or left out,
+        the first apply after import replaces the object it guards (a payment
+        link gets a new address, a coupon a new id), so neither kind can be
+        adopted.

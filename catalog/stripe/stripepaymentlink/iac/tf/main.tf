@@ -24,9 +24,10 @@
 # inactive_message. The provider has no handling for a link it cannot read: the next refresh
 # fails, and the recovery is `tofu state rm` followed by an apply.
 
-# The tracker holds nothing in Stripe and is never imported: an imported tracker has no input, so
-# the first apply after an import would see the line items change and replace the imported link. Left
-# out of the import, it is simply created on that first apply, and the link is untouched.
+# The tracker holds nothing in Stripe and has no useful import: an imported tracker has no input, so
+# the first apply would see the line items change. OpenTofu also replaces the link when the tracker
+# is missing from state (measured live). Either way the first apply after an import replaces the
+# link, so a link made elsewhere can't be adopted.
 resource "terraform_data" "line_items" {
   input = local.line_items_tracked
 }
