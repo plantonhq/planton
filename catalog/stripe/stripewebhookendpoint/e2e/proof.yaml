@@ -9,14 +9,18 @@ spec:
             - key: ManageWebhookEndpoint
               reach: target
           granted_permissions:
-            - Webhook Endpoints:write
+            - Webhook Endpoints, Event Destinations:write
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: 97cd5c02a47d9151d76de2760e8e47c2fd90193791fc77789c4fbc11e55aacc5
-          proven_on: "2026-10-02"
+            attributes_supplied:
+                - webhook_endpoint_id
+                - webhook_endpoint_id
+                - webhook_endpoint_id
+            recipe_digest: ca02a3935df2432505f77d821acae0e39ec52a3e43f8dd1289df1517a941c91d
+            result: round_tripped
+          module_digest: e5dda652e40e3cb864f4b2c41e302ab8203b4512f06dd76c6f33adbadc7fa1d5
+          proven_on: "2026-12-22"
           scenarios:
             - api-version
             - deleted-outside-planton
             - minimal
-          source: backfill from commit a1b9d927e4
+          source: e2e-prove run on 2026-12-22T10:24:12Z

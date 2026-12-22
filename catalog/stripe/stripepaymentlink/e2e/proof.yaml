@@ -1,0 +1,22 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: stripepaymentlink
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManagePaymentLink
+              reach: target
+          granted_permissions:
+            - Payment Links:write
+          import:
+            reason: plan after blind re-import proposes [create delete] on stripe_payment_link.this -- the recipes imported the wrong resource or missed one; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-3117786312/terraform.tfstate.pre-roundtrip
+            recipe_digest: 6b7da8b1d26b1053fe17b51cf9baec42097a08e4e049369230887b3f7af805cd
+            result: failed
+          module_digest: e6be3165481feba0e3a246dd24dcef39d01cef41c998eebc5a6b7f53fdfeaf7b
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+            - trial-and-promo-codes
+          source: e2e-prove run on 2026-12-22T10:24:12Z

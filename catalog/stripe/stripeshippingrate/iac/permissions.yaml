@@ -17,5 +17,5 @@ spec:
         permissions:
           - resource: Shipping Rates
             access: write
-        provenance: derived
+        provenance: proven
         notes: The module (iac/tf/main.tf) manages stripe_shipping_rate. The provider creates it with POST /v1/shipping_rates, reads it with GET /v1/shipping_rates/{id}, updates it with POST /v1/shipping_rates/{id}, and deactivates it on destroy with POST /v1/shipping_rates/{id} (active=false) (terraform-provider-stripe internal/provider/resources/resource_stripe_shipping_rate.go); POST is Write, which includes the Read the refresh needs.

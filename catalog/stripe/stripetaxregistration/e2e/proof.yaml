@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: stripetaxregistration
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageTaxRegistration
+              reach: target
+          granted_permissions:
+            - Tax Settings, Registrations:write
+          import:
+            attributes_supplied:
+                - tax_registration_id
+                - tax_registration_id
+            recipe_digest: 3e73178dfdb5dccfb516867262bff957443fbcc0b7e894368ba87392e2fb0ea3
+            result: round_tripped
+          module_digest: 68678086ced1110593599c4b4bd910dd83de81951d31699be6b37564b1a4752d
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+            - us-state-elections
+          source: e2e-prove run on 2026-12-22T10:24:12Z

@@ -17,5 +17,5 @@ spec:
         permissions:
           - resource: Payment Links
             access: write
-        provenance: derived
+        provenance: proven
         notes: The module (iac/tf/main.tf) manages stripe_payment_link. The provider creates it with POST /v1/payment_links, reads it with GET /v1/payment_links/{id}, updates it with POST /v1/payment_links/{id}, and deactivates it on destroy with POST /v1/payment_links/{id} (active=false) (terraform-provider-stripe internal/provider/resources/resource_stripe_payment_link.go); POST is Write, which includes the Read the refresh needs. The prices and shipping rates it sells are only referenced, never read by the module; the line-item tracker (terraform_data) calls nothing.

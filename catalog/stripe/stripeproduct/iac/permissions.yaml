@@ -17,5 +17,5 @@ spec:
         permissions:
           - resource: Products
             access: write
-        provenance: derived
+        provenance: proven
         notes: The module (iac/tf/main.tf) manages stripe_product. The provider creates it with POST /v1/products, reads it with GET /v1/products/{id}, updates it with POST /v1/products/{id}, and archives it on destroy with POST /v1/products/{id} (active=false) (terraform-provider-stripe internal/provider/resources/resource_stripe_product.go); POST is Write, which includes the Read the refresh needs. Feature links (stripe_product_feature, one per features entry) are created with POST /v1/products/{product}/features, read with GET and deleted with DELETE /v1/products/{product}/features/{id} (resource_stripe_product_feature.go); the restricted-key form lists those endpoints under Products too, so granting features needs nothing more.

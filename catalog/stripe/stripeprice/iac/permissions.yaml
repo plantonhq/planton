@@ -17,5 +17,5 @@ spec:
         permissions:
           - resource: Prices
             access: write
-        provenance: derived
+        provenance: proven
         notes: The module (iac/tf/main.tf) manages stripe_price. The provider creates it with POST /v1/prices, reads it with GET /v1/prices/{id}?expand[]=tiers, updates it with POST /v1/prices/{id}, and archives it on destroy with POST /v1/prices/{id} (active=false) (terraform-provider-stripe internal/provider/resources/resource_stripe_price.go); POST is Write, which includes the Read the refresh needs. The product the price names is only referenced, never read by the module.

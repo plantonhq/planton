@@ -17,5 +17,5 @@ spec:
         permissions:
           - resource: Webhook Endpoints, Event Destinations
             access: write
-        provenance: derived
+        provenance: proven
         notes: The module (iac/tf/main.tf) manages stripe_v2_core_event_destination. The provider creates it with POST /v2/core/event_destinations (always including webhook_endpoint.signing_secret), reads it with GET /v2/core/event_destinations/{id}, updates it with POST /v2/core/event_destinations/{id}, and deletes it with DELETE /v2/core/event_destinations/{id} (terraform-provider-stripe internal/provider/resources/resource_stripe_v2_core_event_destination.go). The restricted-key form lists /v2/core/event_destinations and /v1/webhook_endpoints under one label.

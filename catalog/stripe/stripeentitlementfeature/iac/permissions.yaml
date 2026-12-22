@@ -17,5 +17,5 @@ spec:
         permissions:
           - resource: Features
             access: write
-        provenance: derived
+        provenance: proven
         notes: The module (iac/tf/main.tf) manages stripe_entitlements_feature. The provider creates it with POST /v1/entitlements/features, reads it with GET /v1/entitlements/features/{id}, updates it with POST /v1/entitlements/features/{id}, and archives it on destroy with POST /v1/entitlements/features/{id} (active=false) (terraform-provider-stripe internal/provider/resources/resource_stripe_entitlements_feature.go); POST is Write, which includes the Read the refresh needs. The restricted-key form lists /v1/entitlements/features under Features; its Entitlements row covers only customers' active entitlements and offers no Write.

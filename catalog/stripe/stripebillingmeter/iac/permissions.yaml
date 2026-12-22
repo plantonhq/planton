@@ -17,13 +17,13 @@ spec:
         permissions:
           - resource: Billing Meters
             access: write
-        provenance: derived
+        provenance: proven
         notes: The module (iac/tf/main.tf) manages stripe_billing_meter. The provider creates it with POST /v1/billing/meters, reads it with GET /v1/billing/meters/{id}, updates it with POST /v1/billing/meters/{id}, and deactivates it on destroy with POST /v1/billing/meters/{id}/deactivate (terraform-provider-stripe internal/provider/resources/resource_stripe_billing_meter.go); POST is Write, which includes the Read the refresh needs.
       - purpose: ManageBillingAlerts
         permissions:
           - resource: Billing Alerts
             access: write
-        provenance: derived
+        provenance: proven
         condition:
           spec_field_set: alerts
         notes: One stripe_billing_alert per alerts entry. The provider creates it with POST /v1/billing/alerts and reads it with GET /v1/billing/alerts/{id}; it has no update (every field replaces) and its delete makes no call (terraform-provider-stripe internal/provider/resources/resource_stripe_billing_alert.go). The restricted-key form lists /v1/billing/alerts under Billing Alerts.

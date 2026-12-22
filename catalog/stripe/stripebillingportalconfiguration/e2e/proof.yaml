@@ -9,13 +9,16 @@ spec:
             - key: ManagePortalConfiguration
               reach: target
           granted_permissions:
-            - Customer portal:write
+            - Customer Portal:write
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: 113578ca06a34289cb50c0b2fa59f5dd93d9e3b6ea7b672c31c342113607b0b0
-          proven_on: "2026-10-02"
+            attributes_supplied:
+                - billing_portal_configuration_id
+                - billing_portal_configuration_id
+            recipe_digest: 81e9fa598312177f238906b12554ea48ae8a6e08b8118c102322f5348f9c184b
+            result: round_tripped
+          module_digest: 4559e1e625a6fd2d363e32e4cb23224d56181c836433c9c1cc8c5ce1a7b25f19
+          proven_on: "2026-12-22"
           scenarios:
             - every-feature
             - minimal
-          source: backfill from commit a1b9d927e4
+          source: e2e-prove run on 2026-12-22T10:24:12Z

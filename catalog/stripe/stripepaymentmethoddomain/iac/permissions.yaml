@@ -17,5 +17,5 @@ spec:
         permissions:
           - resource: Payment Method Domains
             access: write
-        provenance: derived
+        provenance: proven
         notes: The module (iac/tf/main.tf) manages stripe_payment_method_domain. The provider creates it with POST /v1/payment_method_domains, reads it with GET /v1/payment_method_domains/{id}, and updates it with POST /v1/payment_method_domains/{id}; destroy makes no call (terraform-provider-stripe internal/provider/resources/resource_stripe_payment_method_domain.go). POST is Write, which includes the Read the refresh needs.

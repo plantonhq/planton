@@ -17,5 +17,5 @@ spec:
         permissions:
           - resource: Coupons
             access: write
-        provenance: derived
+        provenance: proven
         notes: The module (iac/tf/main.tf) manages stripe_coupon. The provider creates it with POST /v1/coupons, reads it with GET /v1/coupons/{id}, updates it with POST /v1/coupons/{id}, and deletes it on destroy with DELETE /v1/coupons/{id} (terraform-provider-stripe internal/provider/resources/resource_stripe_coupon.go); POST and DELETE are Write, which includes the Read the refresh needs. The products it applies to are only referenced, never read by the module.

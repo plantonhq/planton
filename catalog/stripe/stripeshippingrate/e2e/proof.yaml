@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: stripeshippingrate
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageShippingRate
+              reach: target
+          granted_permissions:
+            - Shipping Rates:write
+          import:
+            attributes_supplied:
+                - shipping_rate_id
+                - shipping_rate_id
+            recipe_digest: 11885130f2c18ec1f5199d9db0213ed754d1be4935e01c22fd57baec74d1ebac
+            result: round_tripped
+          module_digest: 8fc80c69d5d93afe79e545484e3755b7f635ca3bc5c97dea06b0dd2649152497
+          proven_on: "2026-12-22"
+          scenarios:
+            - express-in-currencies
+            - minimal
+          source: e2e-prove run on 2026-12-22T10:24:12Z

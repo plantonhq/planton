@@ -17,5 +17,5 @@ spec:
         permissions:
           - resource: Promotion Codes
             access: write
-        provenance: derived
+        provenance: proven
         notes: The module (iac/tf/main.tf) manages stripe_promotion_code. The provider creates it with POST /v1/promotion_codes, reads it with GET /v1/promotion_codes/{id}, updates it with POST /v1/promotion_codes/{id}, and deactivates it on destroy with POST /v1/promotion_codes/{id} (active=false) (terraform-provider-stripe internal/provider/resources/resource_stripe_promotion_code.go); POST is Write, which includes the Read the refresh needs. The coupon it redeems is only referenced, never read by the module.

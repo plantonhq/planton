@@ -1,0 +1,28 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: stripeprice
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManagePrice
+              reach: target
+          granted_permissions:
+            - Prices:write
+          import:
+            attributes_supplied:
+                - price_id
+                - price_id
+                - price_id
+                - price_id
+            recipe_digest: 9625cc1b4defedad557d7f34164d451d99dabe52e486b8ea4628128be833d1e0
+            result: round_tripped
+          module_digest: 7b4ba739b9133771f2f76e818f26a0c29255cdcb050b898ae0bf4df3dfd38ca4
+          proven_on: "2026-12-22"
+          scenarios:
+            - customer-chooses
+            - graduated-tiers
+            - metered-usage
+            - minimal
+          source: e2e-prove run on 2026-12-22T10:24:12Z
