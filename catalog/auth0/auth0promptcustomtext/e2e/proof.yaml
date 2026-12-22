@@ -1,0 +1,22 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: auth0promptcustomtext
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManagePromptCustomText
+              reach: target
+          granted_permissions:
+            - read:prompts
+            - update:prompts
+          import:
+            recipe_digest: 25a6805d1506a59f4156ad439332e898d8e809deba55817992068b660bb84b8f
+            result: round_tripped
+          module_digest: 99aeb1ebb69b59d309e16848dbe220b0d390e06c5cd0eec2e51324aa04fed80d
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+            - multi-screen
+          source: e2e-prove run on 2026-12-22T08:58:21Z

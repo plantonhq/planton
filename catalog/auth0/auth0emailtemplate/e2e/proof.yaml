@@ -1,0 +1,22 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: auth0emailtemplate
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageEmailTemplate
+              reach: target
+          granted_permissions:
+            - create:email_templates
+            - read:email_templates
+            - update:email_templates
+          import:
+            recipe_digest: f5ea444dfc02e0fc2f6ab7607b62cda64ac8616e399d98df28f4487b16c9ef3e
+            result: round_tripped
+          module_digest: b4b342323953a3865a1d25a798714ea39d03bc305539fae34d8bf1e2b76047a2
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T08:58:21Z

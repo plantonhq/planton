@@ -25,5 +25,5 @@ spec:
           - read:clients
           - update:clients
           - delete:clients
-        provenance: derived
+        provenance: proven
         notes: The modules (iac/tf/main.tf and iac/pulumi/module/client.go) manage auth0_client_cimd -- registered via POST /api/v2/clients/cimd/register, an upsert keyed by the document's URL that needs create:clients to create and update:clients to update an existing registration (both named by the endpoint's OpenAPI security entry and its description), then configured via PATCH /api/v2/clients/{id} (update:clients); every read fetches the client via GET /api/v2/clients/{id} (read:clients) and previews the document via POST /api/v2/clients/cimd/preview (read:clients); a change of external_client_id_version registers again (create:clients, update:clients); destroy is DELETE /api/v2/clients/{id} (delete:clients). Scopes as the Management API's OpenAPI document names them for each endpoint (read 2026-09-28).

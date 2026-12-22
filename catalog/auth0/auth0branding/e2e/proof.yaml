@@ -1,0 +1,28 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: auth0branding
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageBranding
+              reach: target
+            - key: CheckForCustomDomain
+              reach: target
+          granted_permissions:
+            - delete:branding
+            - read:branding
+            - read:custom_domains
+            - update:branding
+          import:
+            attributes_supplied:
+                - theme_id
+            recipe_digest: 7fe610f8aaead527f05bc826cb5730ebf13f41725390ba4eca71ba49dade4aee
+            result: round_tripped
+          module_digest: 8f7de89a383aed70bbd90faa376670016a01b2d152906046679508c0fd57f9eb
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+            - theme
+          source: e2e-prove run on 2026-12-22T08:58:20Z

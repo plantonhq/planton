@@ -1,0 +1,25 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: auth0customdomain
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageCustomDomain
+              reach: target
+          granted_permissions:
+            - create:custom_domains
+            - delete:custom_domains
+            - read:custom_domains
+            - update:custom_domains
+          import:
+            attributes_supplied:
+                - custom_domain_id
+            recipe_digest: 86420c903e41020cb4a40825a6d9ad27b9a086d4f3ce8840a209e9b3512bf542
+            result: round_tripped
+          module_digest: e107423d853a1980ea6c8e273fa32481402437991022b3a3c59b5e90d90f7fee
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T08:58:20Z

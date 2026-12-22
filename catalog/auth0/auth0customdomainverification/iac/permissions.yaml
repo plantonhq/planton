@@ -19,5 +19,5 @@ spec:
         scopes:
           - create:custom_domains
           - read:custom_domains
-        provenance: derived
+        provenance: proven
         notes: The modules (iac/tf/main.tf and iac/pulumi/module/verification.go) manage auth0_custom_domain_verification -- POST /api/v2/custom-domains/{id}/verify, which the Management API's OpenAPI document files under create:custom_domains, polled until the domain is ready -- and read the verified domain back through GET /api/v2/custom-domains/{id} (read:custom_domains) for the outputs. The resource has no update, and its delete is the provider's no-op (terraform-provider-auth0 internal/auth0/customdomain/resource_verification.go; read 2026-09-28), so no other scope is needed.

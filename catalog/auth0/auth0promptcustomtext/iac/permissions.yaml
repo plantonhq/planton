@@ -19,5 +19,5 @@ spec:
         scopes:
           - read:prompts
           - update:prompts
-        provenance: derived
+        provenance: proven
         notes: The modules (iac/tf/main.tf and iac/pulumi/module/prompt_custom_text.go) manage auth0_prompt_custom_text, the words of one prompt in one language -- read via GET /api/v2/prompts/{prompt}/custom-text/{language} (read:prompts) and written via PUT /api/v2/prompts/{prompt}/custom-text/{language} (update:prompts), the two scopes the Management API's OpenAPI document names for the custom-text endpoints. The resource's create is that PUT, and its delete is a PUT of an empty document (terraform-provider-auth0 internal/auth0/prompt/resource_custom_text.go, deletePromptCustomText), so no other scope is needed.

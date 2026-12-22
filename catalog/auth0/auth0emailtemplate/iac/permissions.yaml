@@ -20,5 +20,5 @@ spec:
           - read:email_templates
           - create:email_templates
           - update:email_templates
-        provenance: derived
+        provenance: proven
         notes: The modules (iac/tf/main.tf and iac/pulumi/module/email_template.go) manage auth0_email_template. The provider's create first reads GET /api/v2/email-templates/{templateName} (read:email_templates) and then either creates the template via POST /api/v2/email-templates (create:email_templates) or, when it already exists, takes it over via PATCH /api/v2/email-templates/{templateName} (update:email_templates); updates use the same PATCH, and destroy is that PATCH again with enabled false -- Auth0 has no delete for a template, so no delete scope exists or is needed (terraform-provider-auth0 internal/auth0/email/resource_template.go, createEmailTemplate and deleteEmailTemplate, and the scopes the Management API's OpenAPI document names for each operation).

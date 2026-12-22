@@ -19,5 +19,5 @@ spec:
         scopes:
           - read:prompts
           - update:prompts
-        provenance: derived
+        provenance: proven
         notes: The modules (iac/tf/main.tf and iac/pulumi/module/prompt.go) manage auth0_prompt, the login-flow settings of the tenant the credential belongs to -- read via GET /api/v2/prompts (read:prompts) and written via PATCH /api/v2/prompts (update:prompts), the two scopes the Management API's OpenAPI document names for the prompts-settings endpoints. There is no create and no delete -- the resource's create is a PATCH of the tenant's existing settings and its destroy is the provider's no-op (terraform-provider-auth0 internal/auth0/prompt/resource.go, deletePrompt returns nil) -- so no other scope is needed.
