@@ -1,0 +1,35 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurecontainerregistry
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageContainerRegistry
+              reach: target
+            - key: ReadAdminCredentials
+              reach: target
+            - key: AssignUserManagedIdentities
+              reach: target
+          granted_permissions:
+            - Microsoft.ContainerRegistry/registries/delete
+            - Microsoft.ContainerRegistry/registries/listCredentials/action
+            - Microsoft.ContainerRegistry/registries/operationStatuses/read
+            - Microsoft.ContainerRegistry/registries/read
+            - Microsoft.ContainerRegistry/registries/replications/delete
+            - Microsoft.ContainerRegistry/registries/replications/operationStatuses/read
+            - Microsoft.ContainerRegistry/registries/replications/read
+            - Microsoft.ContainerRegistry/registries/replications/write
+            - Microsoft.ContainerRegistry/registries/write
+            - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+          import:
+            attributes_supplied:
+                - container_registry_id
+            recipe_digest: 252c13d611afef74127915bef52f4692ba89c3a67e551ede8a4cf63c5b305792
+            result: round_tripped
+          module_digest: b81b430a49c52332a6953aab8b6e82b617157d27530b16874c325a3070b39705
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T00:36:24Z

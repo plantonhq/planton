@@ -20,13 +20,13 @@ spec:
           - Microsoft.ContainerRegistry/registries/replications/write
           - Microsoft.ContainerRegistry/registries/replications/delete
           - Microsoft.ContainerRegistry/registries/replications/operationStatuses/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_container_registry (tf main.tf) and containerservice.NewRegistry (pulumi module/main.go) -- create, refresh, in-place updates (SKU, network rules, policies, geo-replications, all properties of the one registry resource), and destroy. Geo-replications are inline blocks in the spec but child resources in Azure -- every read of the registry lists them, whether or not any is declared, and each one is created, polled and deleted through its own calls. Creating a registry is asynchronous, and both engines poll its operation status after the create call, so without operationStatuses/read the registry is created in Azure while the deploy fails with AuthorizationFailed and keeps no state of it. Casing copied from pkg/iac/actioninventory/azure.yaml (Microsoft.ContainerRegistry).
       - purpose: ReadAdminCredentials
         actions:
           - Microsoft.ContainerRegistry/registries/listCredentials/action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         condition:
           spec_field_set: admin_user_enabled
@@ -34,6 +34,6 @@ spec:
       - purpose: AssignUserManagedIdentities
         actions:
           - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
-        provenance: derived
+        provenance: proven
         privilege: uses_identity
         notes: Required only when identity carries USER_ASSIGNED / SYSTEM_AND_USER_ASSIGNED identities (CMK encryption's unwrap identity being the concrete case) -- ARM checks assign/action on every identity referenced in the registry payload, service-side. Separately, the referenced identity itself (not the deployer) must hold get/wrapKey/unwrapKey on the Key Vault key's vault before create -- a vault-side data-plane grant on the identity, not a deployer permission.

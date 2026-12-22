@@ -1,0 +1,34 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurecontainerinstance
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageContainerGroup
+              reach: target
+            - key: JoinDelegatedSubnet
+              reach: target
+            - key: AssignUserManagedIdentities
+              reach: target
+          granted_permissions:
+            - Microsoft.ContainerInstance/containerGroups/delete
+            - Microsoft.ContainerInstance/containerGroups/read
+            - Microsoft.ContainerInstance/containerGroups/write
+            - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+            - Microsoft.Network/virtualNetworks/subnets/join/action
+          import:
+            attributes_supplied:
+                - container_group_id
+                - container_group_id
+            reason: write-only ForceNew secrets (secure env vars) plan a one-time replace after any import; recipes are proven by the secret-free scenarios
+            recipe_digest: 655672a2a015f71c322b0cb10232087d6d2d26f6a1945d6cee0341578eb30b52
+            result: round_tripped
+          module_digest: d027ee546507312a38c3f1975ba4ee9f9cb88aad72b322a8aa7c2de564758bdb
+          proven_on: "2026-12-22"
+          scenarios:
+            - full-shape
+            - minimal
+            - private-subnet
+          source: e2e-prove run on 2026-12-22T03:20:34Z

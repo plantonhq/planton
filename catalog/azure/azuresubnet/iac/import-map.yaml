@@ -1,0 +1,15 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azuresubnet
+spec:
+  # The subnet's identity is its full ARM resource ID. Its route table,
+  # security group and NAT gateway associations are properties of the
+  # subnet and import by the same ID.
+  values:
+    - name: subnet_id
+      derivations:
+        - from_output: subnet_id
+      where_to_find: >-
+        `az network vnet subnet show -g <rg> --vnet-name <network> -n
+        <name> --query id`.

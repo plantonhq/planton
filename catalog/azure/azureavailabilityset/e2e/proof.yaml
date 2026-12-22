@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureavailabilityset
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageAvailabilitySet
+              reach: target
+          granted_permissions:
+            - Microsoft.Compute/availabilitySets/delete
+            - Microsoft.Compute/availabilitySets/read
+            - Microsoft.Compute/availabilitySets/write
+          import:
+            attributes_supplied:
+                - availability_set_id
+            recipe_digest: 019d8ec105c7e171d3d2178bc238dc338129a9f8a9f0f8a5436738a15d2a68b0
+            result: round_tripped
+          module_digest: 74636630d80d2e4d2f4fdfcb2f0f5e91ccf15d8cddace3c08d1f9eefab6540f3
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T03:20:34Z

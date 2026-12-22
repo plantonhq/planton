@@ -413,6 +413,19 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `gcpcloudcomposeruserworkloadsconfigmap` | 2026-12-22, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpmanagedkafkatopic` | 2026-12-22, `compacted-configs`, `minimal` (asks for `topic_name`) | provider-only settings (config-only, see the catalog rows) |
 | `gcpmanagedkafkaconnector` | 2026-12-22, `pubsub-sink` (asks for `connector_name`) | provider-only settings (config-only, see the catalog rows) |
+| `azureapplicationinsights` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureavailabilityset` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurebackuppolicyvm` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurecognitiveaccountproject` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurecomputegallery` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurecontainerinstance` | 2026-12-22, full-shape, minimal, private-subnet (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurecontainerregistry` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurednszone` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureeventgriddomain` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureeventgriddomaintopic` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureloadbalancer` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuremonitoractivitylogalert` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuresubnet` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

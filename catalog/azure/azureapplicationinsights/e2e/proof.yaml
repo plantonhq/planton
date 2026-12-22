@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureapplicationinsights
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageComponent
+              reach: target
+            - key: ManageDailyCap
+              reach: target
+            - key: LinkCrossSubscriptionWorkspace
+              reach: target
+          granted_permissions:
+            - Microsoft.Insights/Components/CurrentBillingFeatures/Read
+            - Microsoft.Insights/Components/CurrentBillingFeatures/Write
+            - Microsoft.Insights/Components/Delete
+            - Microsoft.Insights/Components/Read
+            - Microsoft.Insights/Components/Write
+            - Microsoft.OperationalInsights/workspaces/sharedKeys/action
+          import:
+            attributes_supplied:
+                - application_insights_id
+            recipe_digest: 9b57226ce9ab6235c496190d4f139bb094dd5603055b45becd75fccd5e3130f6
+            result: round_tripped
+          module_digest: 18a5e93bec41182df0794b2a29e9ccca73ad9638d7cd5e24c584c791958ff98d
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T03:20:34Z

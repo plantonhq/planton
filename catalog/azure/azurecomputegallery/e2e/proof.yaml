@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurecomputegallery
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageComputeGallery
+              reach: target
+          granted_permissions:
+            - Microsoft.Compute/galleries/delete
+            - Microsoft.Compute/galleries/read
+            - Microsoft.Compute/galleries/write
+          import:
+            attributes_supplied:
+                - gallery_id
+            recipe_digest: 2c1fa42a5b1af89b49fcec37dcc4d775b2beb2d685ee09e4bf2d1071455e5fbe
+            result: round_tripped
+          module_digest: 1a6f8b05bfbc0641d16b105998c0030496faea545cb302162a206b6cdb97ecf4
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T03:20:34Z

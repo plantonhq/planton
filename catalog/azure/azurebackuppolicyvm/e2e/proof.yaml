@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurebackuppolicyvm
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageBackupPolicy
+              reach: target
+          granted_permissions:
+            - Microsoft.RecoveryServices/Vaults/backupPolicies/delete
+            - Microsoft.RecoveryServices/Vaults/backupPolicies/read
+            - Microsoft.RecoveryServices/Vaults/backupPolicies/write
+          import:
+            attributes_supplied:
+                - backup_policy_id
+            recipe_digest: 63f8a83a7975f20953c5949767c61306fce8094db067e219ca57c2809338d156
+            result: round_tripped
+          module_digest: d357ffb6b5ad68797a0ee20d3765abccec9121010193a7ee506fa2397d059a9a
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T03:20:34Z

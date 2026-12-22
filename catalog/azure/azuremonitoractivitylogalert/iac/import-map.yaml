@@ -1,0 +1,12 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azuremonitoractivitylogalert
+spec:
+  # The alert rule's identity is its full ARM resource ID.
+  values:
+    - name: activity_log_alert_id
+      derivations:
+        - from_output: activity_log_alert_id
+      where_to_find: >-
+        `az monitor activity-log alert show -g <rg> -n <name> --query id`.

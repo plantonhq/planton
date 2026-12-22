@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azureapplicationinsights
+spec:
+  # The component's identity is its full ARM resource ID.
+  values:
+    - name: application_insights_id
+      derivations:
+        - from_output: application_insights_id
+      where_to_find: >-
+        Portal -> Application Insights -> the component -> Overview ->
+        JSON View -> Resource ID, or `az monitor app-insights component
+        show -g <rg> --app <name> --query id`.

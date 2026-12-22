@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureeventgriddomaintopic
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageDomainTopic
+              reach: target
+          granted_permissions:
+            - Microsoft.EventGrid/domains/topics/delete
+            - Microsoft.EventGrid/domains/topics/read
+            - Microsoft.EventGrid/domains/topics/write
+          import:
+            attributes_supplied:
+                - domain_topic_id
+            recipe_digest: 7fde0bf4bf1be0e2b52eaf361a4b5ade7b2485b5e44fcadf1bf589d01994918d
+            result: round_tripped
+          module_digest: 39bde807c6ad9c840037a318ec00bbc7195dbcd70781722ce25c5176472d532e
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T03:20:34Z

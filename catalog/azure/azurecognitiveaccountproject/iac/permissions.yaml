@@ -15,6 +15,6 @@ spec:
           - Microsoft.CognitiveServices/accounts/projects/read
           - Microsoft.CognitiveServices/accounts/projects/write
           - Microsoft.CognitiveServices/accounts/projects/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_cognitive_account_project -- create, read/refresh, in-place updates (identity, description, display_name, tags), and destroy. The project is an ARM child of the account named in cognitive_account_id, so the permissions must be held at (or above) that account's scope; Cognitive Services Contributor carries them. The module makes no other provider calls -- referenced user-assigned identity IDs are passed through and validated by ARM server-side.

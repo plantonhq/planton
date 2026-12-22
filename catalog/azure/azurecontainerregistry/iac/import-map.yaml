@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurecontainerregistry
+spec:
+  # The registry's identity is its full ARM resource ID.
+  values:
+    - name: container_registry_id
+      derivations:
+        - from_output: container_registry_id
+      where_to_find: >-
+        Portal -> Container registries -> the registry -> Overview -> JSON
+        View -> Resource ID, or `az acr show -n <name> --query id`.

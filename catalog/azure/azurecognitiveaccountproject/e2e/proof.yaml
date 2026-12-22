@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurecognitiveaccountproject
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageCognitiveAccountProject
+              reach: target
+          granted_permissions:
+            - Microsoft.CognitiveServices/accounts/projects/delete
+            - Microsoft.CognitiveServices/accounts/projects/read
+            - Microsoft.CognitiveServices/accounts/projects/write
+          import:
+            attributes_supplied:
+                - project_id
+            recipe_digest: 8e1fdb8eca12800fda6e89288fc74ef8e08ddb4080d7fbe5288314bf37a10c6b
+            result: round_tripped
+          module_digest: 5271b975f02fbf1e650df686642b1597ac7f99ec899277477cf19b6282773bbb
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T03:20:34Z

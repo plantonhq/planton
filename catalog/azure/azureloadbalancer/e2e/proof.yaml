@@ -1,0 +1,45 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureloadbalancer
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageLoadBalancer
+              reach: target
+            - key: ManageBackendPools
+              reach: target
+            - key: ManageInboundNatRules
+              reach: target
+            - key: JoinFrontendAddressSources
+              reach: target
+            - key: JoinBackendVirtualNetwork
+              reach: target
+            - key: JoinGatewayChainFrontends
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/loadBalancers/backendAddressPools/delete
+            - Microsoft.Network/loadBalancers/backendAddressPools/read
+            - Microsoft.Network/loadBalancers/backendAddressPools/write
+            - Microsoft.Network/loadBalancers/delete
+            - Microsoft.Network/loadBalancers/frontendIPConfigurations/join/action
+            - Microsoft.Network/loadBalancers/inboundNatRules/delete
+            - Microsoft.Network/loadBalancers/inboundNatRules/read
+            - Microsoft.Network/loadBalancers/inboundNatRules/write
+            - Microsoft.Network/loadBalancers/read
+            - Microsoft.Network/loadBalancers/write
+            - Microsoft.Network/publicIPAddresses/join/action
+            - Microsoft.Network/publicIPPrefixes/join/action
+            - Microsoft.Network/virtualNetworks/joinLoadBalancer/action
+            - Microsoft.Network/virtualNetworks/subnets/join/action
+          import:
+            attributes_supplied:
+                - load_balancer_id
+            recipe_digest: f1bf04dad6b320521c5fcb8917511274de7d1c83ba32ae182224776699e87b5b
+            result: round_tripped
+          module_digest: 28757de12ec8aa5e273e9831e2158bcf9c73cc5a4176c6a5ae5eff7f164760e2
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T03:20:34Z

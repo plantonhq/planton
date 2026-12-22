@@ -1,0 +1,34 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuresubnet
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageSubnet
+              reach: target
+            - key: AttachRouteTable
+              reach: target
+            - key: AttachNetworkSecurityGroup
+              reach: target
+            - key: AttachNatGateway
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/natGateways/join/action
+            - Microsoft.Network/networkSecurityGroups/join/action
+            - Microsoft.Network/routeTables/join/action
+            - Microsoft.Network/virtualNetworks/read
+            - Microsoft.Network/virtualNetworks/subnets/delete
+            - Microsoft.Network/virtualNetworks/subnets/read
+            - Microsoft.Network/virtualNetworks/subnets/write
+          import:
+            attributes_supplied:
+                - subnet_id
+            recipe_digest: 910a980cdd19382a15c981acccb1a5fbab8aa868d7cda6c509131d678661d778
+            result: round_tripped
+          module_digest: 63ae118f2d8d7a1ff99d848639adb14c797862bbcc98ceaf5281af5fd1226ba0
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T03:20:34Z

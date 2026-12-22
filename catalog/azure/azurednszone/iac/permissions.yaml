@@ -17,6 +17,6 @@ spec:
           - Microsoft.Network/dnszones/delete
           - Microsoft.Network/dnszones/SOA/read
           - Microsoft.Network/dnszones/SOA/write
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_dns_zone -- create, read/refresh, and destroy. The soa_record block is NOT written through the zone PUT -- the provider manages it as the zone's "@" SOA record set through the record-sets API, so SOA/write is exercised whenever soa_record is set (create and update), and SOA/read is exercised unconditionally on every read/refresh because the provider always Gets the SOA record set to populate state. Azure spells record-type operations with lowercase "dnszones" (verified against the live Microsoft.Network operation inventory). Held via DNS Zone Contributor, Network Contributor, or narrower custom roles.

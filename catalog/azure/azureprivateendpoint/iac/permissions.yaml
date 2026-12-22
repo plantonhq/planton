@@ -49,6 +49,8 @@ spec:
       - purpose: ApproveTargetConnection
         actions:
           - Microsoft.Sql/servers/privateEndpointConnectionsApproval/action
+          - Microsoft.Storage/storageAccounts/PrivateEndpointConnectionsApproval/action
+          - Microsoft.KeyVault/vaults/PrivateEndpointConnectionsApproval/action
         provenance: derived
         privilege: ordinary
-        notes: An auto-approved connection (is_manual_connection false, the default) is authorized on the TARGET resource's scope with the target namespace's privateEndpointConnectionsApproval action -- the action name follows the target type, so this list carries the one matching the catalog's SQL Server preset. Some namespaces (Microsoft.Storage, Microsoft.KeyVault) define no such enumerated action in Microsoft's providerOperations inventory; their approval check is satisfied only through wildcard grants on the target (e.g. Contributor). Manual connections (is_manual_connection true) skip this entirely deploy-side -- the target's owner approves the pending connection afterward.
+        notes: An auto-approved connection (is_manual_connection false, the default) is authorized on the TARGET resource's scope with the target namespace's privateEndpointConnectionsApproval action -- the action name follows the target type, so this list carries the three commonest targets (SQL Server, storage account, key vault). Any other target needs its own namespace's action of the same name. Manual connections (is_manual_connection true) skip this entirely deploy-side -- the target's owner approves the pending connection afterward.

@@ -1,0 +1,58 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azureloadbalancer
+spec:
+  # The load balancer's identity is its full ARM resource ID; pools,
+  # probes and rules are ARM children under it, each keyed by its name in
+  # the spec.
+  values:
+    - name: load_balancer_id
+      derivations:
+        - from_output: load_balancer_id
+      where_to_find: >-
+        Portal -> Load balancers -> the load balancer -> Overview -> JSON
+        View -> Resource ID, or `az network lb show -g <rg> -n <name>
+        --query id`.
+    - name: backend_pool_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The pool's name in the spec's backend_pools; `az network lb
+        address-pool list -g <rg> --lb-name <name>` lists the ones that
+        exist.
+    - name: address_pool_name
+      where_to_find: >-
+        The backend pool that holds the address; `az network lb
+        address-pool list -g <rg> --lb-name <name>` lists the pools.
+    - name: pool_address_name
+      where_to_find: >-
+        The address's name in its pool; `az network lb address-pool
+        address list -g <rg> --lb-name <name> --pool-name <pool>` lists
+        them.
+    - name: probe_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The probe's name in the spec's health_probes; `az network lb probe
+        list -g <rg> --lb-name <name>` lists the ones that exist.
+    - name: rule_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The rule's name in the spec's rules; `az network lb rule list -g
+        <rg> --lb-name <name>` lists the ones that exist.
+    - name: nat_rule_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The rule's name in the spec's nat_rules; `az network lb
+        inbound-nat-rule list -g <rg> --lb-name <name>` lists the ones
+        that exist.
+    - name: outbound_rule_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The rule's name in the spec's outbound_rules; `az network lb
+        outbound-rule list -g <rg> --lb-name <name>` lists the ones that
+        exist.
