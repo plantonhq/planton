@@ -37,12 +37,13 @@ spec:
           - eventarc.googleApiSources.get
           - eventarc.googleApiSources.update
           - eventarc.googleApiSources.delete
+          - eventarc.messageBuses.use
         provenance: derived
         reach: target
         privilege: ordinary
         condition:
           spec_field_set: google_api_sources
-        notes: Covers google_eventarc_google_api_source, created once per google_api_sources entry (the 02-audit-fan-out preset declares sources).
+        notes: Covers google_eventarc_google_api_source, created once per google_api_sources entry (the 02-audit-fan-out preset declares sources). A source names the bus it publishes to, so eventarc.messageBuses.use is expected here as it is for an enrollment; no live run has deployed a source.
       - purpose: ManagePipelines
         permissions:
           - eventarc.pipelines.create
@@ -61,9 +62,10 @@ spec:
           - eventarc.enrollments.get
           - eventarc.enrollments.update
           - eventarc.enrollments.delete
+          - eventarc.messageBuses.use
         provenance: derived
         reach: target
         privilege: ordinary
         condition:
           spec_field_set: enrollments
-        notes: Covers google_eventarc_enrollment, created once per enrollments entry and wired to the sibling bus and pipeline by resource reference.
+        notes: Covers google_eventarc_enrollment, created once per enrollments entry and wired to the sibling bus and pipeline by resource reference. Eventarc checks eventarc.messageBuses.use on the bus an enrollment subscribes to (measured live).
