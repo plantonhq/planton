@@ -1,0 +1,39 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpmonitoringslo
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: monitoring.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: service_name
+      derivations:
+        - from_output: service_name
+      where_to_find: >-
+        The service's full resource name, projects/<project
+        number>/services/<service>, from Monitoring -> SLOs.
+    - name: service_id
+      derivations:
+        - from_spec_field: service.custom_service.service_id
+        - from_spec_field: service.basic_service.service_id
+        - from_metadata_name: true
+      where_to_find: >-
+        The service's ID, from Monitoring -> SLOs.
+    - name: slo_name
+      derivations:
+        - from_output: slo_name
+      where_to_find: >-
+        The SLO's full resource name, projects/<project
+        number>/services/<service>/serviceLevelObjectives/<id>, from
+        Monitoring -> SLOs -> <service>.

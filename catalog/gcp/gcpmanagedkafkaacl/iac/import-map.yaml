@@ -1,0 +1,29 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpmanagedkafkaacl
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: location
+      derivations:
+        - from_spec_field: location
+      where_to_find: >-
+        The location the cluster is in, from Managed Kafka -> Clusters.
+    - name: cluster
+      derivations:
+        - from_spec_element: {path: "cluster.value", transform: {last_path_segment: true}}
+      where_to_find: >-
+        The cluster's name (its last part, not the full path), from Managed
+        Kafka -> Clusters.
+    - name: acl_id
+      derivations:
+        - from_spec_field: acl_id
+      where_to_find: >-
+        The ACL's ID, from Managed Kafka -> <cluster> -> ACLs.

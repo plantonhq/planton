@@ -1,0 +1,32 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpbigquerycapacitycommitment
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: bigqueryreservation.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: location
+      derivations:
+        - from_spec_field: location
+      where_to_find: >-
+        The location the commitment is in, from BigQuery -> Capacity
+        management -> Slot commitments.
+    - name: capacity_commitment_id
+      derivations:
+        - from_spec_field: capacity_commitment_id
+        - from_metadata_name: true
+      where_to_find: >-
+        The commitment's ID, from BigQuery -> Capacity management -> Slot
+        commitments.

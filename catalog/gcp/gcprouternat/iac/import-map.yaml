@@ -1,0 +1,41 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcprouternat
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: compute.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: region
+      derivations:
+        - from_spec_field: region
+      where_to_find: >-
+        The region the router is in, from `gcloud compute routers list`.
+    - name: router_name
+      derivations:
+        - from_spec_field: router_name
+      where_to_find: >-
+        The router's name, from `gcloud compute routers list`.
+    - name: router
+      derivations:
+        - from_spec_field: router_name
+      where_to_find: >-
+        The router the NAT gateway belongs to, as `gcloud compute routers nats
+        list` shows it.
+    - name: nat_gateway_name
+      derivations:
+        - from_spec_field: nat_name
+        - from_output: name
+      where_to_find: >-
+        The NAT gateway's name, from `gcloud compute routers nats list`.

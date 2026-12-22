@@ -1,0 +1,32 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpdataprocautoscalingpolicy
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: dataproc.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: location
+      derivations:
+        - from_spec_field: location
+      where_to_find: >-
+        The location the autoscaling policy is in, from `gcloud dataproc
+        autoscaling-policies list`.
+    - name: policy_id
+      derivations:
+        - from_spec_field: policy_id
+        - from_output: policy_id
+      where_to_find: >-
+        The autoscaling policy's ID, from `gcloud dataproc
+        autoscaling-policies list`.

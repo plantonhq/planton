@@ -1,0 +1,63 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpcloudcomposerenvironment
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      tofu_resource_name: composer_api
+      derivations:
+        - literal: composer.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: service
+      tofu_resource_name: secretmanager_api
+      derivations:
+        - literal: secretmanager.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: region
+      derivations:
+        - from_spec_field: region
+      where_to_find: >-
+        The region the environment is in, from `gcloud composer environments
+        list --locations <region>`.
+    - name: environment_name
+      derivations:
+        - from_spec_field: environment_name
+        - from_metadata_name: true
+        - from_output: environment_name
+      where_to_find: >-
+        The environment's name, from `gcloud composer environments list
+        --locations <region>`.
+    - name: secret_id
+      where_to_find: >-
+        The secret's name, from `gcloud secrets list`. Planton names it from
+        the kind, the region, the resource and the variable, joined by
+        underscores.
+    - name: secret_version_name
+      where_to_find: >-
+        The version's full resource name, projects/<project
+        number>/secrets/<secret>/versions/<number>, from `gcloud secrets
+        versions list <secret> --uri`.
+    - name: role
+      derivations:
+        - literal: roles/secretmanager.secretAccessor
+      where_to_find: >-
+        From `gcloud secrets get-iam-policy <secret>` (role).
+    - name: member
+      where_to_find: >-
+        The account the workload runs as, as serviceAccount:<email>, from
+        `gcloud secrets get-iam-policy <secret>` (members).
+    - name: condition_title
+      where_to_find: >-
+        The grant's condition title. Empty when the grant has no condition.

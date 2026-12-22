@@ -5,10 +5,14 @@ metadata:
 spec:
   values:
     - name: network_project_id
+      derivations:
+        - from_spec_element: {path: network.value, transform: {pattern: {pattern: '(?:^|/)projects/(?P<project>[^/]+)/global/networks/(?P<network>[^/]+)$', group: project}}}
       where_to_find: >-
         The project that owns the network, from VPC network -> VPC network
         peering.
     - name: network_name
+      derivations:
+        - from_spec_element: {path: network.value, transform: {pattern: {pattern: '(?:^|/)projects/(?P<project>[^/]+)/global/networks/(?P<network>[^/]+)$', group: network}}}
       where_to_find: >-
         The network's name (its last part, not the full path), from `gcloud
         compute networks peerings list`.

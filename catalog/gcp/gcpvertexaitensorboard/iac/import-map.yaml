@@ -1,0 +1,48 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpvertexaitensorboard
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: aiplatform.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: region
+      derivations:
+        - from_spec_field: location
+      where_to_find: >-
+        The region the tensorboard is in, from Vertex AI -> Experiments ->
+        TensorBoard instances.
+    - name: tensorboard_id
+      derivations:
+        - from_output: tensorboard_id
+      where_to_find: >-
+        The tensorboard's ID, from Vertex AI -> Experiments -> TensorBoard
+        instances.
+    - name: location
+      derivations:
+        - from_spec_field: location
+      where_to_find: >-
+        The region the tensorboard is in, from Vertex AI -> Experiments ->
+        TensorBoard instances.
+    - name: experiment_id
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The experiment's ID, from Vertex AI -> Experiments.
+    - name: experiment_and_run_id
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The experiment's ID and the run's ID, joined as <experiment>/<run>,
+        from Vertex AI -> Experiments.

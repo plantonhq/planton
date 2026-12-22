@@ -1,0 +1,40 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpvertexainotebook
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      tofu_resource_name: notebooks_api
+      derivations:
+        - literal: notebooks.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: service
+      tofu_resource_name: compute_api
+      derivations:
+        - literal: compute.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: location
+      derivations:
+        - from_spec_field: location
+      where_to_find: >-
+        The location the instance is in, from `gcloud workbench instances
+        list`.
+    - name: instance_name
+      derivations:
+        - from_spec_field: instance_name
+        - from_metadata_name: true
+        - from_output: instance_name
+      where_to_find: >-
+        The instance's name, from `gcloud workbench instances list`.

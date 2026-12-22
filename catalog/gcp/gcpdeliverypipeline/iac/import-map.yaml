@@ -1,0 +1,46 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpdeliverypipeline
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: clouddeploy.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: location
+      derivations:
+        - from_spec_field: location
+      where_to_find: >-
+        The location the delivery pipeline is in, from `gcloud deploy
+        delivery-pipelines list`.
+    - name: delivery_pipeline_name
+      derivations:
+        - from_spec_field: delivery_pipeline_id
+        - from_metadata_name: true
+        - from_output: delivery_pipeline_id
+      where_to_find: >-
+        The delivery pipeline's name, from `gcloud deploy delivery-pipelines
+        list`.
+    - name: delivery_pipeline
+      derivations:
+        - from_spec_field: delivery_pipeline_id
+        - from_metadata_name: true
+        - from_output: delivery_pipeline_id
+      where_to_find: >-
+        The delivery pipeline the automation belongs to, as `gcloud deploy
+        automations list` shows it.
+    - name: automation_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The automation's name, from `gcloud deploy automations list`.

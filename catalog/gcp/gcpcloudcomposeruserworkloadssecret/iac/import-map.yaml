@@ -1,0 +1,32 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpcloudcomposeruserworkloadssecret
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: region
+      derivations:
+        - from_spec_field: region
+      where_to_find: >-
+        The region the environment is in, from `gcloud composer environments
+        list --locations <region>`.
+    - name: environment
+      derivations:
+        - from_spec_field: environment.value
+      where_to_find: >-
+        The environment's name, from `gcloud composer environments list
+        --locations <region>`.
+    - name: secret_name
+      derivations:
+        - from_spec_field: secret_name
+        - from_output: secret_name
+      where_to_find: >-
+        The Secret's name inside the environment, from Composer ->
+        <environment> -> Environment configuration.

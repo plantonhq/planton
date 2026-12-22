@@ -1,0 +1,57 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpfirebaseproject
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      tofu_resource_name: firebase_api
+      derivations:
+        - literal: firebase.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: service
+      tofu_resource_name: fcm_api
+      derivations:
+        - literal: fcm.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: service
+      tofu_resource_name: firebasestorage_api
+      derivations:
+        - literal: firebasestorage.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: service
+      tofu_resource_name: firebaseappcheck_api
+      derivations:
+        - literal: firebaseappcheck.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: service_id
+      tofu_resource_name: this
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The service, such as firestore.googleapis.com, from Firebase console
+        -> App Check -> APIs.
+    - name: service_id
+      tofu_resource_name: this
+      where_to_find: >-
+        The service the policy is for, such as oauth2.googleapis.com, from
+        Firebase console -> App Check -> APIs.
+    - name: resource_policy_id
+      where_to_find: >-
+        The policy's ID, which Google assigns: the last part of its name in
+        the App Check API's resourcePolicies list.

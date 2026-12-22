@@ -1,0 +1,43 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpiamoauthclient
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: iam.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: location
+      derivations:
+        - from_spec_field: location
+      where_to_find: >-
+        The location the OAuth client is in, from `gcloud iam oauth-clients
+        list`.
+    - name: oauth_client_id
+      derivations:
+        - from_spec_field: oauth_client_id
+        - from_metadata_name: true
+      where_to_find: >-
+        The OAuth client's ID, from `gcloud iam oauth-clients list`.
+    - name: oauthclient
+      derivations:
+        - from_spec_field: oauth_client_id
+        - from_metadata_name: true
+      where_to_find: >-
+        The oauthclient the credential belongs to, as `gcloud iam
+        oauth-clients credentials list` shows it.
+    - name: oauth_client_credential_id
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The credential's ID, from `gcloud iam oauth-clients credentials list`.

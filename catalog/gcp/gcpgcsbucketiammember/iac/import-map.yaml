@@ -1,0 +1,27 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpgcsbucketiammember
+spec:
+  values:
+    - name: bucket
+      derivations:
+        - from_spec_field: bucket.value
+      where_to_find: >-
+        The bucket's name, from `gcloud storage buckets list`.
+    - name: role
+      derivations:
+        - from_spec_field: role.value
+      where_to_find: >-
+        From `gcloud storage buckets get-iam-policy gs://<bucket>` (role).
+    - name: member
+      derivations:
+        - from_spec_field: member.value
+      where_to_find: >-
+        From `gcloud storage buckets get-iam-policy gs://<bucket>` (members).
+    - name: condition_title
+      derivations:
+        - from_spec_field: condition.title
+      where_to_find: >-
+        From `gcloud storage buckets get-iam-policy gs://<bucket>`
+        (condition.title). Empty when the grant has no condition.

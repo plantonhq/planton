@@ -1,0 +1,31 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpcloudsqluser
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: instance
+      derivations:
+        - from_spec_field: instance.value
+        - from_output: instance_name
+      where_to_find: >-
+        The instance's name, from `gcloud sql instances list`.
+    - name: host
+      derivations:
+        - from_spec_field: host
+      where_to_find: >-
+        MySQL only: the host the user connects from, from `gcloud sql users
+        list --instance <instance>`. Empty on PostgreSQL and SQL Server.
+    - name: user_name
+      derivations:
+        - from_spec_field: user_name
+        - from_output: user_name
+      where_to_find: >-
+        The user's name, from `gcloud sql users list --instance <instance>`.

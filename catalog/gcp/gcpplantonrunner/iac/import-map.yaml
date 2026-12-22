@@ -1,0 +1,57 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpplantonrunner
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: run.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: email
+      derivations:
+        - from_output: service_account_email
+      where_to_find: >-
+        The service account's email, from `gcloud iam service-accounts list`.
+    - name: secret_id
+      derivations:
+        - from_metadata_name_suffix: "-token"
+      where_to_find: >-
+        The secret's name, from `gcloud secrets list`.
+    - name: secret_version_name
+      where_to_find: >-
+        The version's full resource name, projects/<project
+        number>/secrets/<secret>/versions/<number>, from `gcloud secrets
+        versions list <secret> --uri`.
+    - name: role
+      derivations:
+        - literal: roles/secretmanager.secretAccessor
+      where_to_find: >-
+        From `gcloud secrets get-iam-policy <secret>` (role).
+    - name: member
+      where_to_find: >-
+        The runner's service account, as serviceAccount:<email>, from `gcloud
+        secrets get-iam-policy <secret>` (members).
+    - name: condition_title
+      where_to_find: >-
+        The grant's condition title. Empty when the grant has no condition.
+    - name: location
+      derivations:
+        - from_spec_field: region
+      where_to_find: >-
+        The location the service is in, from `gcloud run services list`.
+    - name: service_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: service_short_name
+      where_to_find: >-
+        The service's name, from `gcloud run services list`.

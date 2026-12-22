@@ -1,0 +1,48 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcphavpngateway
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: compute.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: region
+      tofu_resource_name: this
+      derivations:
+        - from_spec_field: region
+        - from_output: region
+      where_to_find: >-
+        The region the VPN gateway is in, from `gcloud compute vpn-gateways
+        list`.
+    - name: region
+      tofu_resource_name: this
+      derivations:
+        - from_spec_field: region
+      where_to_find: >-
+        The region the router is in, from `gcloud compute routers list`.
+    - name: vpn_gateway_name
+      derivations:
+        - from_spec_field: gateway_name
+        - from_metadata_name: true
+        - from_output: gateway_name
+      where_to_find: >-
+        The VPN gateway's name, from `gcloud compute vpn-gateways list`.
+    - name: router_name
+      derivations:
+        - from_spec_field: router.name
+        - from_spec_field: gateway_name
+        - from_metadata_name: true
+        - from_output: router_name
+      where_to_find: >-
+        The router's name, from `gcloud compute routers list`.

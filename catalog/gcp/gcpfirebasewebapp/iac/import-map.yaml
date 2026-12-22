@@ -1,0 +1,29 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpfirebasewebapp
+spec:
+  values:
+    - name: app_id
+      derivations:
+        - from_output: app_id
+      where_to_find: >-
+        The app's ID, such as 1:1234567890:web:abc123, from Firebase console
+        -> Project settings -> Your apps.
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: firebaseappcheck.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: debug_token_id
+      where_to_find: >-
+        The token's ID, which Google assigns: the last part of its name in the
+        App Check API's debugTokens list.

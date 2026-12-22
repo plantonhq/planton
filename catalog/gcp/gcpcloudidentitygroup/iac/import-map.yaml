@@ -1,0 +1,17 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpcloudidentitygroup
+spec:
+  values:
+    - name: group_name
+      derivations:
+        - from_output: name
+      where_to_find: >-
+        The group's resource name, groups/<id>, from `gcloud identity groups
+        describe <group email>`.
+    - name: membership_name
+      where_to_find: >-
+        The membership's resource name, groups/<group id>/memberships/<id>,
+        from `gcloud identity groups memberships list --group-email <group
+        email>`.

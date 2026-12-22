@@ -1,0 +1,35 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpserviceaccount
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: email
+      derivations:
+        - from_output: email
+      where_to_find: >-
+        The service account's email, from `gcloud iam service-accounts list`.
+    - name: role
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        From `gcloud projects get-iam-policy <project>` (role).
+    - name: member
+      where_to_find: >-
+        The service account, as serviceAccount:<email>, from `gcloud iam
+        service-accounts list`.
+    - name: condition_title
+      where_to_find: >-
+        The grant's condition title. Empty when the grant has no condition.
+    - name: organization_id
+      derivations:
+        - from_spec_field: org_id
+      where_to_find: >-
+        The organization's number, from `gcloud organizations list`.

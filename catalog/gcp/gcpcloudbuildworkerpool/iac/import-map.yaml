@@ -1,0 +1,32 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpcloudbuildworkerpool
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: cloudbuild.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: location
+      derivations:
+        - from_spec_field: location
+      where_to_find: >-
+        The location the worker pool is in, from `gcloud builds worker-pools
+        list`.
+    - name: worker_pool_name
+      derivations:
+        - from_spec_field: worker_pool_id
+        - from_metadata_name: true
+        - from_output: worker_pool_id
+      where_to_find: >-
+        The worker pool's name, from `gcloud builds worker-pools list`.

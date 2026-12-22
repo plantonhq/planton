@@ -1,0 +1,54 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpvertexaifeatureonlinestore
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: aiplatform.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: region
+      tofu_resource_name: this
+      derivations:
+        - from_spec_field: location
+        - from_output: location
+      where_to_find: >-
+        The region the online store is in, from Vertex AI -> Feature Store ->
+        Online store.
+    - name: region
+      tofu_resource_name: this
+      derivations:
+        - from_spec_field: location
+      where_to_find: >-
+        The region the feature view is in, from Vertex AI -> Feature Store ->
+        Online store -> <store>.
+    - name: online_store_name
+      derivations:
+        - from_spec_field: feature_online_store_id
+        - from_output: feature_online_store_id
+      where_to_find: >-
+        The online store's name, from Vertex AI -> Feature Store -> Online
+        store.
+    - name: feature_online_store
+      derivations:
+        - from_spec_field: feature_online_store_id
+        - from_output: feature_online_store_id
+      where_to_find: >-
+        The feature online store the feature view belongs to, as Vertex AI ->
+        Feature Store -> Online store -> <store> shows it.
+    - name: feature_view_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The feature view's name, from Vertex AI -> Feature Store -> Online
+        store -> <store>.

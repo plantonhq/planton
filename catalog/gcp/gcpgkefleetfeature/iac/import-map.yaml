@@ -1,0 +1,41 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpgkefleetfeature
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      tofu_resource_name: gkehub_api
+      derivations:
+        - literal: gkehub.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: service
+      tofu_resource_name: feature_api
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: location
+      derivations:
+        - from_spec_field: location
+        - literal: global
+      where_to_find: >-
+        The feature's location, from `gcloud container fleet features list`.
+    - name: feature
+      derivations:
+        - from_spec_field: feature
+      where_to_find: >-
+        The feature's name, from `gcloud container fleet features list`.
+    - name: membership_id
+      derivations:
+        - from_address_key_pattern: {pattern: '^projects/[^/]+/locations/[^/]+/memberships/(?P<id>[^/]+)$', group: id}
+      where_to_find: >-
+        The membership's ID, from `gcloud container fleet memberships list`.

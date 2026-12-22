@@ -1,0 +1,31 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpcloudschedulerjob
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: cloudscheduler.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: region
+      derivations:
+        - from_spec_field: location
+      where_to_find: >-
+        The region the job is in, from `gcloud scheduler jobs list`.
+    - name: job_name
+      derivations:
+        - from_spec_field: job_name
+        - from_metadata_name: true
+        - from_output: job_name
+      where_to_find: >-
+        The job's name, from `gcloud scheduler jobs list`.

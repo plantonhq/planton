@@ -1,0 +1,66 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpvertexaisearchengine
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      tofu_resource_name: discoveryengine_api
+      derivations:
+        - literal: discoveryengine.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: service
+      tofu_resource_name: dialogflow_api
+      derivations:
+        - literal: dialogflow.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: location
+      derivations:
+        - from_spec_field: location
+      where_to_find: >-
+        The location the app is in, from AI Applications -> Apps.
+    - name: collection_id
+      derivations:
+        - from_spec_field: collection_id.value
+        - literal: default_collection
+      where_to_find: >-
+        The app's collection, default_collection unless it was made for a
+        connector.
+    - name: engine_id
+      derivations:
+        - from_spec_field: engine_id
+        - from_metadata_name: true
+      where_to_find: >-
+        The app's ID, from AI Applications -> Apps.
+    - name: control_id
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The control's ID, from AI Applications -> Apps -> <app> ->
+        Configurations -> Controls.
+    - name: serving_config_id
+      derivations:
+        - literal: default_search
+      where_to_find: >-
+        The serving config's ID, default_search or default_config.
+    - name: widget_config_id
+      derivations:
+        - literal: default_search_widget_config
+      where_to_find: >-
+        The widget's ID, default_search_widget_config.
+    - name: assistant_id
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The assistant's ID, from AI Applications -> Apps -> <app>.

@@ -1,0 +1,45 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpnetworkfirewallpolicy
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: compute.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: policy_name
+      derivations:
+        - from_spec_field: policy_name
+        - from_metadata_name: true
+        - from_output: policy_name
+      where_to_find: >-
+        The policy's name, from `gcloud compute network-firewall-policies
+        list`.
+    - name: priority
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The rule's priority, from `gcloud compute network-firewall-policies
+        describe <policy>`.
+    - name: association_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The association's name, from `gcloud compute network-firewall-policies
+        describe <policy>`.
+    - name: region
+      derivations:
+        - from_spec_field: region
+      where_to_find: >-
+        The region the policy is in, from `gcloud compute
+        network-firewall-policies list`.

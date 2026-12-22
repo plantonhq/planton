@@ -1,0 +1,32 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcptpuvm
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: tpu.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: zone
+      derivations:
+        - from_spec_field: zone
+        - from_output: zone
+      where_to_find: >-
+        The zone the TPU VM is in, from `gcloud compute tpus tpu-vm list`.
+    - name: tpu_vm_name
+      derivations:
+        - from_spec_field: node_id
+        - from_metadata_name: true
+        - from_output: node_id
+      where_to_find: >-
+        The TPU VM's name, from `gcloud compute tpus tpu-vm list`.

@@ -1,0 +1,94 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpcloudrun
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      tofu_resource_name: run_api
+      derivations:
+        - literal: run.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: service
+      tofu_resource_name: secretmanager_api
+      derivations:
+        - literal: secretmanager.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: location
+      tofu_resource_name: main
+      derivations:
+        - from_spec_field: region
+        - from_output: location
+      where_to_find: >-
+        The location the service is in, from `gcloud run services list`.
+    - name: location
+      tofu_resource_name: public_invoker
+      derivations:
+        - from_spec_field: region
+      where_to_find: >-
+        The region the service is in, from `gcloud run services list`.
+    - name: service_name
+      derivations:
+        - from_spec_field: service_name
+        - from_metadata_name: true
+        - from_output: service_name
+      where_to_find: >-
+        The service's name, from `gcloud run services list`.
+    - name: role
+      tofu_resource_name: public_invoker
+      derivations:
+        - literal: roles/run.invoker
+      where_to_find: >-
+        From `gcloud run services get-iam-policy <service>` (role).
+    - name: role
+      tofu_resource_name: env
+      derivations:
+        - literal: roles/secretmanager.secretAccessor
+      where_to_find: >-
+        From `gcloud secrets get-iam-policy <secret>` (role).
+    - name: role
+      tofu_resource_name: env_read
+      derivations:
+        - literal: roles/secretmanager.secretAccessor
+      where_to_find: >-
+        From `gcloud secrets get-iam-policy <secret>` (role).
+    - name: member
+      tofu_resource_name: public_invoker
+      derivations:
+        - literal: allUsers
+      where_to_find: >-
+        From `gcloud run services get-iam-policy <service>` (members).
+    - name: member
+      tofu_resource_name: env
+      where_to_find: >-
+        The account the workload runs as, as serviceAccount:<email>, from
+        `gcloud secrets get-iam-policy <secret>` (members).
+    - name: member
+      tofu_resource_name: env_read
+      where_to_find: >-
+        The account the workload runs as, as serviceAccount:<email>, from
+        `gcloud secrets get-iam-policy <secret>` (members).
+    - name: condition_title
+      where_to_find: >-
+        The grant's condition title. Empty when the grant has no condition.
+    - name: secret_id
+      where_to_find: >-
+        The secret's name, from `gcloud secrets list`. Planton names it from
+        the kind, the region, the resource and the variable, joined by
+        underscores.
+    - name: secret_version_name
+      where_to_find: >-
+        The version's full resource name, projects/<project
+        number>/secrets/<secret>/versions/<number>, from `gcloud secrets
+        versions list <secret> --uri`.

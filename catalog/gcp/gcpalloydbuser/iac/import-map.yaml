@@ -1,0 +1,32 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpalloydbuser
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: alloydb.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: cluster
+      derivations:
+        - from_spec_field: cluster.value
+        - from_output: cluster_id
+      where_to_find: >-
+        The cluster the user belongs to, as `gcloud alloydb users list` shows
+        it.
+    - name: user_id
+      derivations:
+        - from_spec_field: user_id
+        - from_output: user_id
+      where_to_find: >-
+        The user's ID, from `gcloud alloydb users list`.

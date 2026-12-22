@@ -1,0 +1,28 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpserviceaccountiammember
+spec:
+  values:
+    - name: service_account_name
+      derivations:
+        - from_spec_field: service_account_id.value
+      where_to_find: >-
+        The service account, as projects/<project>/serviceAccounts/<email>,
+        from `gcloud iam service-accounts list`.
+    - name: role
+      derivations:
+        - from_spec_field: role.value
+      where_to_find: >-
+        From `gcloud iam service-accounts get-iam-policy <email>` (role).
+    - name: member
+      derivations:
+        - from_spec_field: member.value
+      where_to_find: >-
+        From `gcloud iam service-accounts get-iam-policy <email>` (members).
+    - name: condition_title
+      derivations:
+        - from_spec_field: condition.title
+      where_to_find: >-
+        From `gcloud iam service-accounts get-iam-policy <email>`
+        (condition.title). Empty when the grant has no condition.

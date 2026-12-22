@@ -1,0 +1,61 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpartifactregistryrepo
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: artifactregistry.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: location
+      tofu_resource_name: this
+      derivations:
+        - from_spec_field: location
+        - from_output: location
+      where_to_find: >-
+        The location the repository is in, from `gcloud artifacts repositories
+        list`.
+    - name: location
+      tofu_resource_name: members
+      derivations:
+        - from_spec_field: location
+      where_to_find: >-
+        The location the repository is in, from `gcloud artifacts repositories
+        list`.
+    - name: repository_id
+      derivations:
+        - from_spec_field: repository_id
+        - from_metadata_name: true
+      where_to_find: >-
+        The repository's ID, from `gcloud artifacts repositories list`.
+    - name: repository
+      derivations:
+        - from_spec_field: repository_id
+        - from_metadata_name: true
+      where_to_find: >-
+        The repository's name, from `gcloud artifacts repositories list`.
+    - name: role
+      derivations:
+        - from_address_key_pattern: {pattern: '^(?P<role>(?:roles|projects/[^/]+/roles|organizations/[^/]+/roles)/[^/|]+)[/|](?P<member>.+)$', group: role}
+      where_to_find: >-
+        From `gcloud artifacts repositories get-iam-policy <repository>
+        --location <location>` (role).
+    - name: member
+      derivations:
+        - from_address_key_pattern: {pattern: '^(?P<role>(?:roles|projects/[^/]+/roles|organizations/[^/]+/roles)/[^/|]+)[/|](?P<member>.+)$', group: member}
+      where_to_find: >-
+        From `gcloud artifacts repositories get-iam-policy <repository>
+        --location <location>` (members).
+    - name: condition_title
+      where_to_find: >-
+        The grant's condition title. Empty when the grant has no condition.

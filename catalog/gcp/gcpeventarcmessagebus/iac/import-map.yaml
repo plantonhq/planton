@@ -1,0 +1,45 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpeventarcmessagebus
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: eventarc.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: location
+      derivations:
+        - from_spec_field: location
+      where_to_find: >-
+        The location the message bus is in, from Eventarc -> Message buses.
+    - name: message_bus_id
+      derivations:
+        - from_spec_field: message_bus_id
+        - from_metadata_name: true
+      where_to_find: >-
+        The message bus's ID, from Eventarc -> Message buses.
+    - name: google_api_source_id
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The Google API source's ID, from Eventarc -> Google API sources.
+    - name: pipeline_id
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The pipeline's ID, from Eventarc -> Pipelines.
+    - name: enrollment_id
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The enrollment's ID, from Eventarc -> Enrollments.

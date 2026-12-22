@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpsharedvpchost
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+        - from_output: host_project_id
+      where_to_find: >-
+        VPC network -> Shared VPC (the host project's ID).

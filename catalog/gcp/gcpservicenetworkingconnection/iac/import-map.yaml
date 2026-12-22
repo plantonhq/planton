@@ -1,0 +1,43 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpservicenetworkingconnection
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      tofu_resource_name: servicenetworking_api
+      derivations:
+        - literal: servicenetworking.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: service
+      tofu_resource_name: compute_api
+      derivations:
+        - literal: compute.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: service
+      tofu_resource_name: this
+      derivations:
+        - from_spec_field: service
+        - literal: servicenetworking.googleapis.com
+      where_to_find: >-
+        The peered service, from `gcloud services vpc-peerings list --network
+        <network>`.
+    - name: network
+      derivations:
+        - from_spec_field: network.value
+        - from_output: network
+      where_to_find: >-
+        The network's full resource name,
+        projects/<project>/global/networks/<network>, from `gcloud compute
+        networks list`.

@@ -1,0 +1,23 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpgkeworkloadidentitybinding
+spec:
+  values:
+    - name: service_account_name
+      where_to_find: >-
+        The service account, as projects/-/serviceAccounts/<email>, from
+        `gcloud iam service-accounts list`.
+    - name: role
+      derivations:
+        - literal: roles/iam.workloadIdentityUser
+      where_to_find: >-
+        From `gcloud iam service-accounts get-iam-policy <email>` (role).
+    - name: member
+      where_to_find: >-
+        The Kubernetes account, as
+        serviceAccount:<project>.svc.id.goog[<namespace>/<account>], from
+        `gcloud iam service-accounts get-iam-policy <email>` (members).
+    - name: condition_title
+      where_to_find: >-
+        The grant's condition title. Empty when the grant has no condition.

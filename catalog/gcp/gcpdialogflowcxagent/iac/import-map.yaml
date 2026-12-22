@@ -1,0 +1,56 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpdialogflowcxagent
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: dialogflow.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: location
+      derivations:
+        - from_spec_field: location
+      where_to_find: >-
+        The location the agent is in, from Conversational Agents.
+    - name: agent_id
+      derivations:
+        - from_output: agent_id
+      where_to_find: >-
+        The agent's ID, from Conversational Agents -> <agent> -> Settings.
+    - name: agent_name
+      derivations:
+        - from_output: name
+      where_to_find: >-
+        The agent's full resource name,
+        projects/<project>/locations/<location>/agents/<id>, from
+        Conversational Agents -> <agent> -> Settings.
+    - name: webhook_id
+      where_to_find: >-
+        The webhook's ID, which Google assigns: the last part of its name in
+        the agent's webhooks.
+    - name: tool_id
+      where_to_find: >-
+        The tool's ID, which Google assigns: the last part of its name in the
+        agent's tools.
+    - name: tool_version_name
+      where_to_find: >-
+        The version's full resource name, <agent>/tools/<tool
+        id>/versions/<id>.
+    - name: flow_version_name
+      where_to_find: >-
+        The version's full resource name, <agent>/flows/<flow
+        id>/versions/<id>.
+    - name: environment_id
+      where_to_find: >-
+        The environment's ID, which Google assigns: the last part of its name
+        in the agent's environments.

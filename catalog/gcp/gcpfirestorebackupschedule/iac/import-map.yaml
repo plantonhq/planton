@@ -1,0 +1,30 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpfirestorebackupschedule
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: firestore.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: database
+      derivations:
+        - from_spec_field: database.value
+      where_to_find: >-
+        The database's name, from `gcloud firestore databases list`.
+    - name: schedule_id
+      derivations:
+        - from_output: schedule_id
+      where_to_find: >-
+        The schedule's ID (the last part of its name), from `gcloud alpha
+        firestore backups schedules list --database <database>`.

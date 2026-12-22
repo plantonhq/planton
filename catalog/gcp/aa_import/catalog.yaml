@@ -246,3 +246,1064 @@ spec:
     - terraform_type: google_compute_network_peering_routes_config
       pulumi_type: gcp:compute/networkPeeringRoutesConfig:NetworkPeeringRoutesConfig
       id_format: "projects/{network_project_id}/global/networks/{network_name}/networkPeerings/{peering_name}"
+    - terraform_type: google_alloydb_cluster
+      pulumi_type: gcp:alloydb/cluster:Cluster
+      id_format: "{location}/{cluster_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection]
+    - terraform_type: google_alloydb_instance
+      pulumi_type: gcp:alloydb/instance:Instance
+      id_format: "{cluster}/instances/{instance_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_alloydb_user
+      pulumi_type: gcp:alloydb/user:User
+      id_format: "{cluster}/users/{user_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_apikeys_key
+      pulumi_type: gcp:projects/apiKey:ApiKey
+      id_format: "{key_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_artifact_registry_repository
+      pulumi_type: gcp:artifactregistry/repository:Repository
+      id_format: "{location}/{repository_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_artifact_registry_repository_iam_member
+      pulumi_type: gcp:artifactregistry/repositoryIamMember:RepositoryIamMember
+      id_format: "{location}/{repository} {role} {member}[ {condition_title}]"
+    - terraform_type: google_bigquery_capacity_commitment
+      pulumi_type: gcp:bigquery/capacityCommitment:CapacityCommitment
+      id_format: "{location}/{capacity_commitment_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_bigquery_connection
+      pulumi_type: gcp:bigquery/connection:Connection
+      id_format: "{location}/{connection_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_bigquery_dataset
+      pulumi_type: gcp:bigquery/dataset:Dataset
+      id_format: "{dataset_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_bigquery_reservation
+      pulumi_type: gcp:bigquery/reservation:Reservation
+      id_format: "{location}/{reservation_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_bigquery_reservation_assignment
+      pulumi_type: gcp:bigquery/reservationAssignment:ReservationAssignment
+      id_format: "{location}/{reservation_name}/{assignment_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_bigquery_reservation_group
+      pulumi_type: gcp:bigquery/reservationGroup:ReservationGroup
+      id_format: "{location}/{reservation_group_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_bigquery_table
+      pulumi_type: gcp:bigquery/table:Table
+      id_format: "{dataset_id}/{table_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection]
+    - terraform_type: google_bigtable_gc_policy
+      pulumi_type: gcp:bigtable/gCPolicy:GCPolicy
+      not_importable_upstream_reason: >-
+        Google's provider ships no importer for a garbage-collection policy
+        (8.7.0). The policy is a setting on the table's column family, so the
+        first apply sets the same policy again and changes nothing.
+    - terraform_type: google_bigtable_instance
+      pulumi_type: gcp:bigtable/instance:Instance
+      id_format: "{instance_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection]
+    - terraform_type: google_bigtable_table
+      pulumi_type: gcp:bigtable/table:Table
+      id_format: "{instance_name}/{table_name}"
+      config_only_attributes: [deletion_policy, deletion_protection]
+    - terraform_type: google_binary_authorization_attestor
+      pulumi_type: gcp:binaryauthorization/attestor:Attestor
+      id_format: "{attestor_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_binary_authorization_policy
+      pulumi_type: gcp:binaryauthorization/policy:Policy
+      id_format: "{project_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_certificate_manager_certificate
+      pulumi_type: gcp:certificatemanager/certificate:Certificate
+      id_format: "{location}/{certificate_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_certificate_manager_certificate_issuance_config
+      pulumi_type: gcp:certificatemanager/certificateIssuanceConfig:CertificateIssuanceConfig
+      id_format: "{location}/{issuance_config_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_certificate_manager_certificate_map
+      pulumi_type: gcp:certificatemanager/certificateMap:CertificateMap
+      id_format: "{certificate_map_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_certificate_manager_certificate_map_entry
+      pulumi_type: gcp:certificatemanager/certificateMapEntry:CertificateMapEntry
+      id_format: "{map}/{map_entry_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_certificate_manager_dns_authorization
+      pulumi_type: gcp:certificatemanager/dnsAuthorization:DnsAuthorization
+      id_format: "{location}/{dns_authorization_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_certificate_manager_trust_config
+      pulumi_type: gcp:certificatemanager/trustConfig:TrustConfig
+      id_format: "{location}/{trust_config_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_cloud_identity_group
+      pulumi_type: gcp:cloudidentity/group:Group
+      id_format: "{group_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_cloud_identity_group_membership
+      pulumi_type: gcp:cloudidentity/groupMembership:GroupMembership
+      id_format: "{membership_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_cloud_run_domain_mapping
+      pulumi_type: gcp:cloudrun/domainMapping:DomainMapping
+      id_format: "{location}/{domain_mapping_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_cloud_run_service_iam_member
+      pulumi_type: gcp:cloudrun/iamMember:IamMember
+      id_format: "{location}/{service_name} {role} {member}[ {condition_title}]"
+    - terraform_type: google_cloud_run_v2_job
+      pulumi_type: gcp:cloudrunv2/job:Job
+      id_format: "{location}/{job_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection]
+    - terraform_type: google_cloud_run_v2_service
+      pulumi_type: gcp:cloudrunv2/service:Service
+      id_format: "{location}/{service_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection]
+    - terraform_type: google_cloud_run_v2_service_iam_member
+      pulumi_type: gcp:cloudrunv2/serviceIamMember:ServiceIamMember
+      id_format: "{location}/{service_name} {role} {member}[ {condition_title}]"
+    - terraform_type: google_cloud_run_v2_worker_pool
+      pulumi_type: gcp:cloudrunv2/workerPool:WorkerPool
+      id_format: "{location}/{worker_pool_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection]
+    - terraform_type: google_cloud_scheduler_job
+      pulumi_type: gcp:cloudscheduler/job:Job
+      id_format: "{region}/{job_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_cloud_tasks_queue
+      pulumi_type: gcp:cloudtasks/queue:Queue
+      id_format: "{location}/{queue_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_cloudbuild_trigger
+      pulumi_type: gcp:cloudbuild/trigger:Trigger
+      id_format: "{trigger_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_cloudbuild_worker_pool
+      pulumi_type: gcp:cloudbuild/workerPool:WorkerPool
+      id_format: "{location}/{worker_pool_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_cloudbuildv2_connection
+      pulumi_type: gcp:cloudbuildv2/connection:Connection
+      id_format: "{location}/{connection_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_clouddeploy_automation
+      pulumi_type: gcp:clouddeploy/automation:Automation
+      id_format: "{location}/{delivery_pipeline}/{automation_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_clouddeploy_custom_target_type
+      pulumi_type: gcp:clouddeploy/customTargetType:CustomTargetType
+      id_format: "{location}/{custom_target_type_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_clouddeploy_delivery_pipeline
+      pulumi_type: gcp:clouddeploy/deliveryPipeline:DeliveryPipeline
+      id_format: "{location}/{delivery_pipeline_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_clouddeploy_deploy_policy
+      pulumi_type: gcp:clouddeploy/deployPolicy:DeployPolicy
+      id_format: "{location}/{deploy_policy_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_clouddeploy_target
+      pulumi_type: gcp:clouddeploy/target:Target
+      id_format: "{location}/{target_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_cloudfunctions2_function
+      pulumi_type: gcp:cloudfunctionsv2/function:Function
+      id_format: "{location}/{function_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_colab_runtime
+      pulumi_type: gcp:colab/runtime:Runtime
+      id_format: "{location}/{runtime_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_colab_runtime_template
+      pulumi_type: gcp:colab/runtimeTemplate:RuntimeTemplate
+      id_format: "{location}/{runtime_template_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_colab_schedule
+      pulumi_type: gcp:colab/schedule:Schedule
+      id_format: "{location}/{schedule_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_composer_environment
+      pulumi_type: gcp:composer/environment:Environment
+      id_format: "projects/{project_id}/locations/{region}/environments/{environment_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_composer_user_workloads_secret
+      pulumi_type: gcp:composer/userWorkloadsSecret:UserWorkloadsSecret
+      id_format: "projects/{project_id}/locations/{region}/environments/{environment}/userWorkloadsSecrets/{secret_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_address
+      pulumi_type: gcp:compute/address:Address
+      id_format: "{region}/{address_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_compute_autoscaler
+      pulumi_type: gcp:compute/autoscaler:Autoscaler
+      id_format: "projects/{project_id}/zones/{zone}/autoscalers/{autoscaler_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_backend_bucket
+      pulumi_type: gcp:compute/backendBucket:BackendBucket
+      id_format: "{backend_bucket_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_backend_bucket_signed_url_key
+      pulumi_type: gcp:compute/backendBucketSignedUrlKey:BackendBucketSignedUrlKey
+      not_importable_upstream_reason: >-
+        Google's provider ships no importer for a signed URL key (8.7.0), and
+        Google never returns the key's value. Adding a key whose name is taken
+        is refused, so give the manifest a new key name and retire the old
+        key.
+    - terraform_type: google_compute_backend_service
+      pulumi_type: gcp:compute/backendService:BackendService
+      id_format: "{backend_service_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_backend_service_signed_url_key
+      pulumi_type: gcp:compute/backendServiceSignedUrlKey:BackendServiceSignedUrlKey
+      not_importable_upstream_reason: >-
+        Google's provider ships no importer for a signed URL key (8.7.0), and
+        Google never returns the key's value. Adding a key whose name is taken
+        is refused, so give the manifest a new key name and retire the old
+        key.
+    - terraform_type: google_compute_disk
+      pulumi_type: gcp:compute/disk:Disk
+      id_format: "{zone}/{disk_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_compute_forwarding_rule
+      pulumi_type: gcp:compute/forwardingRule:ForwardingRule
+      id_format: "{region}/{forwarding_rule_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_compute_global_address
+      pulumi_type: gcp:compute/globalAddress:GlobalAddress
+      id_format: "{address_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_compute_global_forwarding_rule
+      pulumi_type: gcp:compute/globalForwardingRule:GlobalForwardingRule
+      id_format: "{forwarding_rule_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_compute_ha_vpn_gateway
+      pulumi_type: gcp:compute/haVpnGateway:HaVpnGateway
+      id_format: "{region}/{vpn_gateway_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_compute_health_check
+      pulumi_type: gcp:compute/healthCheck:HealthCheck
+      id_format: "{health_check_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_image
+      pulumi_type: gcp:compute/image:Image
+      id_format: "{image_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_compute_instance
+      pulumi_type: gcp:compute/instance:Instance
+      id_format: "projects/{project_id}/zones/{zone}/instances/{instance_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection]
+    - terraform_type: google_compute_instance_group_manager
+      pulumi_type: gcp:compute/instanceGroupManager:InstanceGroupManager
+      id_format: "projects/{project_id}/zones/{zone}/instanceGroupManagers/{mig_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_instance_template
+      pulumi_type: gcp:compute/instanceTemplate:InstanceTemplate
+      id_format: "{template_name}"
+      config_only_attributes: [labels, terraform_labels]
+    - terraform_type: google_compute_managed_ssl_certificate
+      pulumi_type: gcp:compute/managedSslCertificate:ManagedSslCertificate
+      id_format: "{certificate_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_compute_network
+      pulumi_type: gcp:compute/network:Network
+      id_format: "{network_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_network_edge_security_service
+      pulumi_type: gcp:compute/networkEdgeSecurityService:NetworkEdgeSecurityService
+      id_format: "{region}/{edge_security_service_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_network_firewall_policy
+      pulumi_type: gcp:compute/networkFirewallPolicy:NetworkFirewallPolicy
+      id_format: "{policy_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_network_firewall_policy_association
+      pulumi_type: gcp:compute/networkFirewallPolicyAssociation:NetworkFirewallPolicyAssociation
+      id_format: "{policy_name}/{association_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_compute_network_firewall_policy_rule
+      pulumi_type: gcp:compute/networkFirewallPolicyRule:NetworkFirewallPolicyRule
+      id_format: "{policy_name}/{priority}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_per_instance_config
+      pulumi_type: gcp:compute/perInstanceConfig:PerInstanceConfig
+      id_format: "{zone}/{mig_name}/{instance_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_region_autoscaler
+      pulumi_type: gcp:compute/regionAutoscaler:RegionAutoscaler
+      id_format: "projects/{project_id}/regions/{region}/autoscalers/{autoscaler_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_region_backend_service
+      pulumi_type: gcp:compute/regionBackendService:RegionBackendService
+      id_format: "{region}/{backend_service_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_region_health_check
+      pulumi_type: gcp:compute/regionHealthCheck:RegionHealthCheck
+      id_format: "{region}/{health_check_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_region_instance_group_manager
+      pulumi_type: gcp:compute/regionInstanceGroupManager:RegionInstanceGroupManager
+      id_format: "projects/{project_id}/regions/{region}/instanceGroupManagers/{mig_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_region_instance_template
+      pulumi_type: gcp:compute/regionInstanceTemplate:RegionInstanceTemplate
+      id_format: "{region}/{template_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_compute_region_network_endpoint_group
+      pulumi_type: gcp:compute/regionNetworkEndpointGroup:RegionNetworkEndpointGroup
+      id_format: "{region}/{network_endpoint_group_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_compute_region_network_firewall_policy
+      pulumi_type: gcp:compute/regionNetworkFirewallPolicy:RegionNetworkFirewallPolicy
+      id_format: "{region}/{policy_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_region_network_firewall_policy_association
+      pulumi_type: gcp:compute/regionNetworkFirewallPolicyAssociation:RegionNetworkFirewallPolicyAssociation
+      id_format: "projects/{project_id}/regions/{region}/firewallPolicies/{policy_name}/associations/{association_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_compute_region_network_firewall_policy_rule
+      pulumi_type: gcp:compute/regionNetworkFirewallPolicyRule:RegionNetworkFirewallPolicyRule
+      id_format: "{region}/{policy_name}/{priority}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_region_per_instance_config
+      pulumi_type: gcp:compute/regionPerInstanceConfig:RegionPerInstanceConfig
+      id_format: "{region}/{mig_name}/{instance_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_region_resize_request
+      pulumi_type: gcp:compute/regionResizeRequest:RegionResizeRequest
+      id_format: "{region}/{mig_name}/{resize_request_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_compute_region_security_policy
+      pulumi_type: gcp:compute/regionSecurityPolicy:RegionSecurityPolicy
+      id_format: "{region}/{security_policy_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_region_ssl_certificate
+      pulumi_type: gcp:compute/regionSslCertificate:RegionSslCertificate
+      id_format: "{region}/{certificate_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_compute_region_ssl_policy
+      pulumi_type: gcp:compute/regionSslPolicy:RegionSslPolicy
+      id_format: "{region}/{ssl_policy_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_region_target_http_proxy
+      pulumi_type: gcp:compute/regionTargetHttpProxy:RegionTargetHttpProxy
+      id_format: "{region}/{proxy_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_region_target_https_proxy
+      pulumi_type: gcp:compute/regionTargetHttpsProxy:RegionTargetHttpsProxy
+      id_format: "{region}/{proxy_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_region_url_map
+      pulumi_type: gcp:compute/regionUrlMap:RegionUrlMap
+      id_format: "{region}/{url_map_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_resize_request
+      pulumi_type: gcp:compute/resizeRequest:ResizeRequest
+      id_format: "{zone}/{mig_name}/{resize_request_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_compute_router
+      pulumi_type: gcp:compute/router:Router
+      id_format: "{region}/{router_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_router_nat
+      pulumi_type: gcp:compute/routerNat:RouterNat
+      id_format: "{region}/{router}/{nat_gateway_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_security_policy
+      pulumi_type: gcp:compute/securityPolicy:SecurityPolicy
+      id_format: "{security_policy_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_compute_shared_vpc_host_project
+      pulumi_type: gcp:compute/sharedVPCHostProject:SharedVPCHostProject
+      id_format: "{project_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_compute_ssl_certificate
+      pulumi_type: gcp:compute/sSLCertificate:SSLCertificate
+      id_format: "{certificate_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_compute_ssl_policy
+      pulumi_type: gcp:compute/sSLPolicy:SSLPolicy
+      id_format: "{ssl_policy_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_subnetwork
+      pulumi_type: gcp:compute/subnetwork:Subnetwork
+      id_format: "{region}/{subnetwork_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_target_http_proxy
+      pulumi_type: gcp:compute/targetHttpProxy:TargetHttpProxy
+      id_format: "{proxy_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_target_https_proxy
+      pulumi_type: gcp:compute/targetHttpsProxy:TargetHttpsProxy
+      id_format: "{proxy_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_url_map
+      pulumi_type: gcp:compute/uRLMap:URLMap
+      id_format: "{url_map_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_container_analysis_note
+      pulumi_type: gcp:containeranalysis/note:Note
+      id_format: "{note_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_container_analysis_note_iam_member
+      pulumi_type: gcp:containeranalysis/noteIamMember:NoteIamMember
+      id_format: "{note_name} {role} {member}[ {condition_title}]"
+    - terraform_type: google_container_cluster
+      pulumi_type: gcp:container/cluster:Cluster
+      id_format: "{location}/{cluster_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection]
+    - terraform_type: google_container_node_pool
+      pulumi_type: gcp:container/nodePool:NodePool
+      id_format: "{location}/{cluster}/{node_pool_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_dataproc_autoscaling_policy
+      pulumi_type: gcp:dataproc/autoscalingPolicy:AutoscalingPolicy
+      id_format: "{location}/{policy_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_dataproc_cluster
+      pulumi_type: gcp:dataproc/cluster:Cluster
+      not_importable_upstream_reason: >-
+        Google's provider ships no importer for a Dataproc cluster (8.7.0),
+        and creating one whose name is taken is refused. A cluster is replaced
+        rather than adopted: deploy a new one beside it and move the jobs.
+    - terraform_type: google_datastream_connection_profile
+      pulumi_type: gcp:datastream/connectionProfile:ConnectionProfile
+      id_format: "{location}/{connection_profile_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_datastream_private_connection
+      pulumi_type: gcp:datastream/privateConnection:PrivateConnection
+      id_format: "{location}/{private_connection_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_dialogflow_cx_agent
+      pulumi_type: gcp:diagflow/cxAgent:CxAgent
+      id_format: "{location}/{agent_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_dialogflow_cx_environment
+      pulumi_type: gcp:diagflow/cxEnvironment:CxEnvironment
+      id_format: "{agent_name}/environments/{environment_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_dialogflow_cx_generative_settings
+      pulumi_type: gcp:diagflow/cxGenerativeSettings:CxGenerativeSettings
+      id_format: "{agent_name}/generativeSettings"
+    - terraform_type: google_dialogflow_cx_security_settings
+      pulumi_type: gcp:diagflow/cxSecuritySettings:CxSecuritySettings
+      id_format: "{location}/{security_settings_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_dialogflow_cx_tool
+      pulumi_type: gcp:diagflow/cxTool:CxTool
+      id_format: "{agent_name}/tools/{tool_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_dialogflow_cx_tool_version
+      pulumi_type: gcp:diagflow/cxToolVersion:CxToolVersion
+      id_format: "{tool_version_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_dialogflow_cx_version
+      pulumi_type: gcp:diagflow/cxVersion:CxVersion
+      id_format: "{flow_version_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_dialogflow_cx_webhook
+      pulumi_type: gcp:diagflow/cxWebhook:CxWebhook
+      id_format: "{agent_name}/webhooks/{webhook_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_discovery_engine_assistant
+      pulumi_type: gcp:discoveryengine/assistant:Assistant
+      id_format: "{location}/{collection_id}/{engine_id}/{assistant_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_discovery_engine_chat_engine
+      pulumi_type: gcp:discoveryengine/chatEngine:ChatEngine
+      id_format: "{location}/{collection_id}/{engine_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_discovery_engine_control
+      pulumi_type: gcp:discoveryengine/control:Control
+      id_format: "{location}/{collection_id}/{engine_id}/{control_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_discovery_engine_data_connector
+      pulumi_type: gcp:discoveryengine/dataConnector:DataConnector
+      id_format: "{location}/{collection_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_discovery_engine_data_store
+      pulumi_type: gcp:discoveryengine/dataStore:DataStore
+      id_format: "{location}/{data_store_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_discovery_engine_recommendation_engine
+      pulumi_type: gcp:discoveryengine/recommendationEngine:RecommendationEngine
+      id_format: "{location}/{engine_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_discovery_engine_schema
+      pulumi_type: gcp:discoveryengine/schema:Schema
+      id_format: "{location}/{data_store_id}/{schema_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_discovery_engine_search_engine
+      pulumi_type: gcp:discoveryengine/searchEngine:SearchEngine
+      id_format: "{location}/{collection_id}/{engine_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_discovery_engine_serving_config
+      pulumi_type: gcp:discoveryengine/servingConfig:ServingConfig
+      id_format: "{location}/{collection_id}/{engine_id}/{serving_config_id}"
+    - terraform_type: google_discovery_engine_sitemap
+      pulumi_type: gcp:discoveryengine/sitemap:Sitemap
+      id_format: "{sitemap_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_discovery_engine_target_site
+      pulumi_type: gcp:discoveryengine/targetSite:TargetSite
+      id_format: "projects/{project_id}/locations/{location}/collections/default_collection/dataStores/{data_store_id}/siteSearchEngine/targetSites/{target_site_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_discovery_engine_widget_config
+      pulumi_type: gcp:discoveryengine/widgetConfig:WidgetConfig
+      id_format: "{location}/{collection_id}/{engine_id}/{widget_config_id}"
+    - terraform_type: google_dns_managed_zone
+      pulumi_type: gcp:dns/managedZone:ManagedZone
+      id_format: "{zone_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_dns_record_set
+      pulumi_type: gcp:dns/recordSet:RecordSet
+      id_format: "{managed_zone}/{record_set_name}/{type}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_document_ai_processor
+      pulumi_type: gcp:essentialcontacts/documentAiProcessor:DocumentAiProcessor
+      id_format: "{location}/{processor_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_document_ai_processor_default_version
+      pulumi_type: gcp:essentialcontacts/documentAiProcessorDefaultVersion:DocumentAiProcessorDefaultVersion
+      id_format: "{processor_name}"
+    - terraform_type: google_eventarc_channel
+      pulumi_type: gcp:eventarc/channel:Channel
+      id_format: "{location}/{channel_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_eventarc_enrollment
+      pulumi_type: gcp:eventarc/enrollment:Enrollment
+      id_format: "{location}/{enrollment_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_eventarc_google_api_source
+      pulumi_type: gcp:eventarc/googleApiSource:GoogleApiSource
+      id_format: "{location}/{google_api_source_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_eventarc_google_channel_config
+      pulumi_type: gcp:eventarc/googleChannelConfig:GoogleChannelConfig
+      id_format: "{location}"
+    - terraform_type: google_eventarc_message_bus
+      pulumi_type: gcp:eventarc/messageBus:MessageBus
+      id_format: "{location}/{message_bus_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_eventarc_pipeline
+      pulumi_type: gcp:eventarc/pipeline:Pipeline
+      id_format: "{location}/{pipeline_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_eventarc_trigger
+      pulumi_type: gcp:eventarc/trigger:Trigger
+      id_format: "{location}/{trigger_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_filestore_instance
+      pulumi_type: gcp:filestore/instance:Instance
+      id_format: "{location}/{instance_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_firebase_android_app
+      pulumi_type: gcp:firebase/androidApp:AndroidApp
+      id_format: "{app_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_firebase_app_check_app_attest_config
+      pulumi_type: gcp:firebase/appCheckAppAttestConfig:AppCheckAppAttestConfig
+      id_format: "{app_id}"
+    - terraform_type: google_firebase_app_check_debug_token
+      pulumi_type: gcp:firebase/appCheckDebugToken:AppCheckDebugToken
+      id_format: "{app_id}/{debug_token_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_firebase_app_check_device_check_config
+      pulumi_type: gcp:firebase/appCheckDeviceCheckConfig:AppCheckDeviceCheckConfig
+      id_format: "{app_id}"
+    - terraform_type: google_firebase_app_check_play_integrity_config
+      pulumi_type: gcp:firebase/appCheckPlayIntegrityConfig:AppCheckPlayIntegrityConfig
+      id_format: "{app_id}"
+    - terraform_type: google_firebase_app_check_recaptcha_enterprise_config
+      pulumi_type: gcp:firebase/appCheckRecaptchaEnterpriseConfig:AppCheckRecaptchaEnterpriseConfig
+      id_format: "{app_id}"
+    - terraform_type: google_firebase_app_check_recaptcha_v3_config
+      pulumi_type: gcp:firebase/appCheckRecaptchaV3Config:AppCheckRecaptchaV3Config
+      id_format: "{app_id}"
+    - terraform_type: google_firebase_app_check_resource_policy
+      pulumi_type: gcp:firebase/appCheckResourcePolicy:AppCheckResourcePolicy
+      id_format: "projects/{project_id}/services/{service_id}/resourcePolicies/{resource_policy_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_firebase_app_check_service_config
+      pulumi_type: gcp:firebase/appCheckServiceConfig:AppCheckServiceConfig
+      id_format: "projects/{project_id}/services/{service_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_firebase_apple_app
+      pulumi_type: gcp:firebase/appleApp:AppleApp
+      id_format: "{app_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_firebase_project
+      pulumi_type: gcp:firebase/project:Project
+      id_format: "projects/{project_id}"
+    - terraform_type: google_firebase_storage_default_bucket
+      pulumi_type: gcp:firebase/storageDefaultBucket:StorageDefaultBucket
+      id_format: "projects/{project_id}/defaultBucket"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_firebase_web_app
+      pulumi_type: gcp:firebase/webApp:WebApp
+      id_format: "{app_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_firestore_backup_schedule
+      pulumi_type: gcp:firestore/backupSchedule:BackupSchedule
+      id_format: "{database}/{schedule_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_firestore_database
+      pulumi_type: gcp:firestore/database:Database
+      id_format: "{database_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_firestore_index
+      pulumi_type: gcp:firestore/index:Index
+      id_format: "{index_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_gke_hub_feature
+      pulumi_type: gcp:gkehub/feature:Feature
+      id_format: "{location}/{feature}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_gke_hub_feature_membership
+      pulumi_type: gcp:gkehub/featureMembership:FeatureMembership
+      id_format: "{location}/{feature}/{membership_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_gke_hub_fleet
+      pulumi_type: gcp:gkehub/fleet:Fleet
+      id_format: "{project_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_gke_hub_membership
+      pulumi_type: gcp:gkehub/membership:Membership
+      id_format: "{location}/{membership_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_gke_hub_membership_binding
+      pulumi_type: gcp:gkehub/membershipBinding:MembershipBinding
+      id_format: "{location}/{membership_id}/{membership_binding_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_gke_hub_namespace
+      pulumi_type: gcp:gkehub/namespace:Namespace
+      id_format: "{scope_id}/{scope_namespace_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_gke_hub_scope
+      pulumi_type: gcp:gkehub/scope:Scope
+      id_format: "{scope_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_gke_hub_scope_rbac_role_binding
+      pulumi_type: gcp:gkehub/scopeRbacRoleBinding:ScopeRbacRoleBinding
+      id_format: "{scope_id}/{scope_rbac_role_binding_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_iam_oauth_client
+      pulumi_type: gcp:iam/oauthClient:OauthClient
+      id_format: "{location}/{oauth_client_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_iam_oauth_client_credential
+      pulumi_type: gcp:iam/oauthClientCredential:OauthClientCredential
+      id_format: "{location}/{oauthclient}/{oauth_client_credential_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_identity_platform_config
+      pulumi_type: gcp:identityplatform/config:Config
+      id_format: "projects/{project_id}/config"
+    - terraform_type: google_identity_platform_default_supported_idp_config
+      pulumi_type: gcp:identityplatform/defaultSupportedIdpConfig:DefaultSupportedIdpConfig
+      id_format: "{idp_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_identity_platform_inbound_saml_config
+      pulumi_type: gcp:identityplatform/inboundSamlConfig:InboundSamlConfig
+      id_format: "{saml_provider_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_identity_platform_oauth_idp_config
+      pulumi_type: gcp:identityplatform/oauthIdpConfig:OauthIdpConfig
+      id_format: "{oidc_provider_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_identity_platform_tenant
+      pulumi_type: gcp:identityplatform/tenant:Tenant
+      id_format: "{tenant_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_identity_platform_tenant_default_supported_idp_config
+      pulumi_type: gcp:identityplatform/tenantDefaultSupportedIdpConfig:TenantDefaultSupportedIdpConfig
+      id_format: "{tenant_id}/{idp_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_identity_platform_tenant_inbound_saml_config
+      pulumi_type: gcp:identityplatform/tenantInboundSamlConfig:TenantInboundSamlConfig
+      id_format: "{tenant_id}/{saml_provider_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_identity_platform_tenant_oauth_idp_config
+      pulumi_type: gcp:identityplatform/tenantOauthIdpConfig:TenantOauthIdpConfig
+      id_format: "{tenant_id}/{oidc_provider_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_kms_autokey_config
+      pulumi_type: gcp:kms/autokeyConfig:AutokeyConfig
+      id_format: "{autokey_config_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_kms_crypto_key
+      pulumi_type: gcp:kms/cryptoKey:CryptoKey
+      id_format: "{key_ring_id}/cryptoKeys/{key_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_kms_key_handle
+      pulumi_type: gcp:kms/keyHandle:KeyHandle
+      id_format: "{location}/{key_handle_name}"
+    - terraform_type: google_kms_key_ring
+      pulumi_type: gcp:kms/keyRing:KeyRing
+      id_format: "{location}/{key_ring_name}"
+    - terraform_type: google_kms_project_autokey_config
+      pulumi_type: gcp:kms/projectAutokeyConfig:ProjectAutokeyConfig
+      id_format: "{autokey_config_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_logging_billing_account_bucket_config
+      pulumi_type: gcp:logging/billingAccountBucketConfig:BillingAccountBucketConfig
+      id_format: "billingAccounts/{billing_account_id}/locations/{location}/buckets/{bucket_id}"
+    - terraform_type: google_logging_billing_account_sink
+      pulumi_type: gcp:logging/billingAccountSink:BillingAccountSink
+      id_format: "billingAccounts/{billing_account_id}/sinks/{sink_name}"
+    - terraform_type: google_logging_folder_bucket_config
+      pulumi_type: gcp:logging/folderBucketConfig:FolderBucketConfig
+      id_format: "folders/{folder_id}/locations/{location}/buckets/{bucket_id}"
+    - terraform_type: google_logging_folder_settings
+      pulumi_type: gcp:logging/folderSettings:FolderSettings
+      id_format: "{folder_id}"
+    - terraform_type: google_logging_folder_sink
+      pulumi_type: gcp:logging/folderSink:FolderSink
+      id_format: "folders/{folder_id}/sinks/{sink_name}"
+    - terraform_type: google_logging_linked_dataset
+      pulumi_type: gcp:logging/linkedDataset:LinkedDataset
+      id_format: "{bucket_name}/links/{link_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_logging_log_view
+      pulumi_type: gcp:logging/logView:LogView
+      id_format: "{bucket_name}/views/{view_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_logging_metric
+      pulumi_type: gcp:logging/metric:Metric
+      id_format: "{metric_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_logging_organization_bucket_config
+      pulumi_type: gcp:logging/organizationBucketConfig:OrganizationBucketConfig
+      id_format: "organizations/{organization_id}/locations/{location}/buckets/{bucket_id}"
+    - terraform_type: google_logging_organization_settings
+      pulumi_type: gcp:logging/organizationSettings:OrganizationSettings
+      id_format: "{organization_id}"
+    - terraform_type: google_logging_organization_sink
+      pulumi_type: gcp:logging/organizationSink:OrganizationSink
+      id_format: "organizations/{organization_id}/sinks/{sink_name}"
+    - terraform_type: google_logging_project_bucket_config
+      pulumi_type: gcp:logging/projectBucketConfig:ProjectBucketConfig
+      id_format: "projects/{project_id}/locations/{location}/buckets/{bucket_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_logging_project_sink
+      pulumi_type: gcp:logging/projectSink:ProjectSink
+      id_format: "projects/{project_id}/sinks/{sink_name}"
+    - terraform_type: google_managed_kafka_acl
+      pulumi_type: gcp:managedkafka/acl:Acl
+      id_format: "projects/{project_id}/locations/{location}/clusters/{cluster}/acls/{acl_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_managed_kafka_cluster
+      pulumi_type: gcp:managedkafka/cluster:Cluster
+      id_format: "{location}/{cluster_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_managed_kafka_connect_cluster
+      pulumi_type: gcp:managedkafka/connectCluster:ConnectCluster
+      id_format: "{location}/{connect_cluster_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_memorystore_instance
+      pulumi_type: gcp:memorystore/instance:Instance
+      id_format: "{location}/{instance_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_model_armor_floorsetting
+      pulumi_type: gcp:modelarmor/floorsetting:Floorsetting
+      id_format: "{floor_setting_name}"
+    - terraform_type: google_model_armor_template
+      pulumi_type: gcp:modelarmor/template:Template
+      id_format: "{location}/{template_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_monitoring_alert_policy
+      pulumi_type: gcp:monitoring/alertPolicy:AlertPolicy
+      id_format: "{policy_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_monitoring_custom_service
+      pulumi_type: gcp:monitoring/customService:CustomService
+      id_format: "{service_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_monitoring_dashboard
+      pulumi_type: gcp:monitoring/dashboard:Dashboard
+      id_format: "{dashboard_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_monitoring_notification_channel
+      pulumi_type: gcp:monitoring/notificationChannel:NotificationChannel
+      id_format: "{channel_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_monitoring_service
+      pulumi_type: gcp:monitoring/genericService:GenericService
+      id_format: "{service_id}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_monitoring_slo
+      pulumi_type: gcp:monitoring/slo:Slo
+      id_format: "{slo_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_monitoring_uptime_check_config
+      pulumi_type: gcp:monitoring/uptimeCheckConfig:UptimeCheckConfig
+      id_format: "{uptime_check_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_network_connectivity_service_connection_policy
+      pulumi_type: gcp:networkconnectivity/serviceConnectionPolicy:ServiceConnectionPolicy
+      id_format: "{location}/{service_connection_policy_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_organization_iam_member
+      pulumi_type: gcp:organizations/iAMMember:IAMMember
+      id_format: "{organization_id} {role} {member}[ {condition_title}]"
+    - terraform_type: google_privateca_ca_pool
+      pulumi_type: gcp:certificateauthority/caPool:CaPool
+      id_format: "{location}/{ca_pool_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_privateca_ca_pool_iam_member
+      pulumi_type: gcp:certificateauthority/caPoolIamMember:CaPoolIamMember
+      id_format: "{ca_pool} {role} {member}[ {condition_title}]"
+    - terraform_type: google_privateca_certificate_template
+      pulumi_type: gcp:certificateauthority/certificateTemplate:CertificateTemplate
+      id_format: "{location}/{certificate_template_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_project_iam_member
+      pulumi_type: gcp:projects/iAMMember:IAMMember
+      id_format: "{project_id} {role} {member}[ {condition_title}]"
+    - terraform_type: google_project_service_identity
+      not_importable_upstream_reason: >-
+        Google's provider ships no importer for a service identity (8.7.0).
+        The identity is Certificate Manager's own account, and asking for it
+        again returns the existing one, so the first apply changes nothing.
+    - terraform_type: google_pubsub_schema
+      pulumi_type: gcp:pubsub/schema:Schema
+      id_format: "{schema_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_pubsub_subscription
+      pulumi_type: gcp:pubsub/subscription:Subscription
+      id_format: "{subscription_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_pubsub_topic
+      pulumi_type: gcp:pubsub/topic:Topic
+      id_format: "{topic_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_pubsub_topic_iam_member
+      pulumi_type: gcp:pubsub/topicIAMMember:TopicIAMMember
+      id_format: "{topic} {role} {member}[ {condition_title}]"
+    - terraform_type: google_redis_cluster
+      pulumi_type: gcp:redis/cluster:Cluster
+      id_format: "{region}/{cluster_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_redis_instance
+      pulumi_type: gcp:redis/instance:Instance
+      id_format: "{region}/{instance_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection]
+    - terraform_type: google_scc_v2_folder_mute_config
+      pulumi_type: gcp:securitycenter/v2FolderMuteConfig:V2FolderMuteConfig
+      id_format: "{mute_config_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_scc_v2_folder_notification_config
+      pulumi_type: gcp:securitycenter/v2FolderNotificationConfig:V2FolderNotificationConfig
+      id_format: "{notification_config_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_scc_v2_folder_scc_big_query_export
+      pulumi_type: gcp:securitycenter/v2FolderSccBigQueryExport:V2FolderSccBigQueryExport
+      id_format: "{big_query_export_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_scc_v2_organization_mute_config
+      pulumi_type: gcp:securitycenter/v2OrganizationMuteConfig:V2OrganizationMuteConfig
+      id_format: "{mute_config_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_scc_v2_organization_notification_config
+      pulumi_type: gcp:securitycenter/v2OrganizationNotificationConfig:V2OrganizationNotificationConfig
+      id_format: "{notification_config_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_scc_v2_organization_scc_big_query_export
+      pulumi_type: gcp:securitycenter/v2OrganizationSccBigQueryExport:V2OrganizationSccBigQueryExport
+      id_format: "{big_query_export_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_scc_v2_project_mute_config
+      pulumi_type: gcp:securitycenter/v2ProjectMuteConfig:V2ProjectMuteConfig
+      id_format: "{mute_config_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_scc_v2_project_notification_config
+      pulumi_type: gcp:securitycenter/v2ProjectNotificationConfig:V2ProjectNotificationConfig
+      id_format: "{notification_config_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_scc_v2_project_scc_big_query_export
+      pulumi_type: gcp:securitycenter/v2ProjectSccBigQueryExport:V2ProjectSccBigQueryExport
+      id_format: "{big_query_export_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_secret_manager_regional_secret
+      pulumi_type: gcp:secretmanager/regionalSecret:RegionalSecret
+      id_format: "{location}/{secret_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection]
+    - terraform_type: google_secret_manager_regional_secret_iam_member
+      pulumi_type: gcp:secretmanager/regionalSecretIamMember:RegionalSecretIamMember
+      id_format: "{location}/{secret_id} {role} {member}[ {condition_title}]"
+    - terraform_type: google_secret_manager_regional_secret_version
+      pulumi_type: gcp:secretmanager/regionalSecretVersion:RegionalSecretVersion
+      id_format: "{secret_version_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_secret_manager_secret
+      pulumi_type: gcp:secretmanager/secret:Secret
+      id_format: "{secret_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection]
+    - terraform_type: google_secret_manager_secret_iam_member
+      pulumi_type: gcp:secretmanager/secretIamMember:SecretIamMember
+      id_format: "{secret_id} {role} {member}[ {condition_title}]"
+    - terraform_type: google_secret_manager_secret_version
+      pulumi_type: gcp:secretmanager/secretVersion:SecretVersion
+      id_format: "{secret_version_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_service_account
+      pulumi_type: gcp:serviceaccount/account:Account
+      id_format: "projects/{project_id}/serviceAccounts/{email}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_service_account_iam_member
+      pulumi_type: gcp:serviceaccount/iAMMember:IAMMember
+      id_format: "{service_account_name} {role} {member}[ {condition_title}]"
+    - terraform_type: google_service_account_key
+      pulumi_type: gcp:serviceaccount/key:Key
+      not_importable_upstream_reason: >-
+        Google's provider ships no importer for a service account key (8.7.0),
+        and Google never returns a private key again, so an apply would create
+        a second key beside the existing one.
+    - terraform_type: google_service_networking_connection
+      pulumi_type: gcp:servicenetworking/connection:Connection
+      id_format: "{network}:{service}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_spanner_backup_schedule
+      pulumi_type: gcp:spanner/backupSchedule:BackupSchedule
+      id_format: "{instance}/{database}/{backup_schedule_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_spanner_database
+      pulumi_type: gcp:spanner/database:Database
+      id_format: "{instance}/{database_name}"
+      config_only_attributes: [deletion_policy, deletion_protection]
+    - terraform_type: google_spanner_instance
+      pulumi_type: gcp:spanner/instance:Instance
+      id_format: "{instance_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_sql_database_instance
+      pulumi_type: gcp:sql/databaseInstance:DatabaseInstance
+      id_format: "{instance_name}"
+      config_only_attributes: [deletion_policy, deletion_protection]
+    - terraform_type: google_sql_user
+      pulumi_type: gcp:sql/user:User
+      id_format: "{project_id}/{instance}[/{host}]/{user_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_storage_bucket
+      pulumi_type: gcp:storage/bucket:Bucket
+      id_format: "{bucket}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_storage_bucket_iam_member
+      pulumi_type: gcp:storage/bucketIAMMember:BucketIAMMember
+      id_format: "b/{bucket} {role} {member}[ {condition_title}]"
+    - terraform_type: google_storage_folder
+      pulumi_type: gcp:storage/folder:Folder
+      id_format: "{bucket}/folders/{folder_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_storage_managed_folder
+      pulumi_type: gcp:storage/managedFolder:ManagedFolder
+      id_format: "{bucket}/managedFolders/{folder_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_storage_notification
+      pulumi_type: gcp:storage/notification:Notification
+      id_format: "{bucket}/notificationConfigs/{notification_id}"
+    - terraform_type: google_tpu_v2_queued_resource
+      pulumi_type: gcp:tpu/v2QueuedResource:V2QueuedResource
+      id_format: "{zone}/{queued_resource_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_tpu_v2_vm
+      pulumi_type: gcp:tpu/v2Vm:V2Vm
+      id_format: "{zone}/{tpu_vm_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_vector_search_collection
+      pulumi_type: gcp:vectorsearch/collection:Collection
+      id_format: "{location}/{collection_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_vector_search_index
+      pulumi_type: gcp:vectorsearch/index:Index
+      id_format: "{location}/{collection_id}/{index_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_vertex_ai_dataset
+      pulumi_type: gcp:vertex/aiDataset:AiDataset
+      not_importable_upstream_reason: >-
+        Google's provider ships no importer for a Vertex AI dataset (8.7.0),
+        and Google assigns the ID, so an apply would make a second, empty
+        dataset beside the existing one.
+    - terraform_type: google_vertex_ai_endpoint
+      pulumi_type: gcp:vertex/aiEndpoint:AiEndpoint
+      id_format: "{location}/{endpoint_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_vertex_ai_endpoint_with_model_garden_deployment
+      pulumi_type: gcp:vertex/aiEndpointWithModelGardenDeployment:AiEndpointWithModelGardenDeployment
+      not_importable_upstream_reason: >-
+        Google's provider ships no importer for a Model Garden deployment
+        (8.7.0), and Google assigns the endpoint's ID, so an apply would
+        deploy the model a second time.
+    - terraform_type: google_vertex_ai_feature_group
+      pulumi_type: gcp:vertex/aiFeatureGroup:AiFeatureGroup
+      id_format: "{region}/{feature_group_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_vertex_ai_feature_group_feature
+      pulumi_type: gcp:vertex/aiFeatureGroupFeature:AiFeatureGroupFeature
+      id_format: "{region}/{feature_group}/{feature_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_vertex_ai_feature_online_store
+      pulumi_type: gcp:vertex/aiFeatureOnlineStore:AiFeatureOnlineStore
+      id_format: "{region}/{online_store_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_vertex_ai_feature_online_store_featureview
+      pulumi_type: gcp:vertex/aiFeatureOnlineStoreFeatureview:AiFeatureOnlineStoreFeatureview
+      id_format: "{region}/{feature_online_store}/{feature_view_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_vertex_ai_index
+      pulumi_type: gcp:vertex/aiIndex:AiIndex
+      id_format: "{region}/{index_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_vertex_ai_index_endpoint
+      pulumi_type: gcp:vertex/aiIndexEndpoint:AiIndexEndpoint
+      id_format: "{region}/{index_endpoint_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_vertex_ai_persistent_resource
+      pulumi_type: gcp:vertex/aiPersistentResource:AiPersistentResource
+      id_format: "{location}/{persistent_resource_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_vertex_ai_rag_engine_config
+      pulumi_type: gcp:vertex/aiRagEngineConfig:AiRagEngineConfig
+      id_format: "{region}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_vertex_ai_reasoning_engine
+      pulumi_type: gcp:vertex/aiReasoningEngine:AiReasoningEngine
+      id_format: "{region}/{reasoning_engine_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_vertex_ai_tensorboard
+      pulumi_type: gcp:vertex/aiTensorboard:AiTensorboard
+      id_format: "{region}/{tensorboard_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_vertex_ai_tensorboard_experiment
+      pulumi_type: gcp:vertex/aiTensorboardExperiment:AiTensorboardExperiment
+      id_format: "{location}/{tensorboard_id}/{experiment_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_vertex_ai_tensorboard_run
+      pulumi_type: gcp:vertex/aiTensorboardRun:AiTensorboardRun
+      id_format: "{location}/{tensorboard_id}/{experiment_and_run_id}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_vpc_access_connector
+      pulumi_type: gcp:vpcaccess/connector:Connector
+      id_format: "{region}/{connector_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_workbench_instance
+      pulumi_type: gcp:workbench/instance:Instance
+      id_format: "{location}/{instance_name}"
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
+    - terraform_type: google_workflows_workflow
+      pulumi_type: gcp:workflows/workflow:Workflow
+      not_importable_upstream_reason: >-
+        Google's provider ships no importer for a workflow (8.7.0), and
+        creating one whose name is taken is refused. An existing workflow is
+        brought in by exporting its definition into the manifest, then
+        deleting it before the first apply.
+    - terraform_type: terraform_data
+      not_importable_upstream_reason: >-
+        terraform_data is OpenTofu's own store, not a Google Cloud resource:
+        it only carries the module's plan-time checks and replacement
+        triggers. Left out of the import, it is created on the first apply,
+        which changes nothing in Google Cloud.

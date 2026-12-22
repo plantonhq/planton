@@ -1,0 +1,26 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcppubsubtopiciammember
+spec:
+  values:
+    - name: topic
+      derivations:
+        - from_spec_field: topic.value
+      where_to_find: >-
+        The topic, as projects/<project>/topics/<topic>, from `gcloud pubsub
+        topics list`.
+    - name: role
+      derivations:
+        - from_spec_field: role.value
+      where_to_find: >-
+        From `gcloud pubsub topics get-iam-policy <topic>` (role).
+    - name: member
+      derivations:
+        - from_spec_field: member.value
+      where_to_find: >-
+        From `gcloud pubsub topics get-iam-policy <topic>` (members).
+    - name: condition_title
+      where_to_find: >-
+        From `gcloud pubsub topics get-iam-policy <topic>` (condition.title).
+        Empty when the grant has no condition.

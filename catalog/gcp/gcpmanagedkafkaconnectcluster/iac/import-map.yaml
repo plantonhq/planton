@@ -1,0 +1,34 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpmanagedkafkaconnectcluster
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: managedkafka.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: location
+      derivations:
+        - from_spec_field: location
+        - from_output: location
+      where_to_find: >-
+        The location the Connect cluster is in, from `gcloud managed-kafka
+        connect-clusters list`.
+    - name: connect_cluster_id
+      derivations:
+        - from_spec_field: connect_cluster_id
+        - from_metadata_name: true
+        - from_output: connect_cluster_id
+      where_to_find: >-
+        The Connect cluster's ID, from `gcloud managed-kafka connect-clusters
+        list`.

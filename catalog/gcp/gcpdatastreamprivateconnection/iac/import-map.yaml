@@ -1,0 +1,33 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpdatastreamprivateconnection
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: datastream.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: location
+      derivations:
+        - from_spec_field: location
+      where_to_find: >-
+        The location the private connection is in, from `gcloud datastream
+        private-connections list`.
+    - name: private_connection_id
+      derivations:
+        - from_spec_field: private_connection_id
+        - from_metadata_name: true
+        - from_output: private_connection_id
+      where_to_find: >-
+        The private connection's ID, from `gcloud datastream
+        private-connections list`.

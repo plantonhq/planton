@@ -1,0 +1,32 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpsubnetwork
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: compute.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: region
+      derivations:
+        - from_spec_field: region
+        - from_output: region
+      where_to_find: >-
+        The region the subnetwork is in, from `gcloud compute networks subnets
+        list`.
+    - name: subnetwork_name
+      derivations:
+        - from_spec_field: subnetwork_name
+        - from_output: subnetwork_name
+      where_to_find: >-
+        The subnetwork's name, from `gcloud compute networks subnets list`.

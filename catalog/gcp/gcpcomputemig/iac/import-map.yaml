@@ -1,0 +1,61 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpcomputemig
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: compute.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: template_name
+      where_to_find: >-
+        The name of the instance template the group uses now, from `gcloud
+        compute instance-groups managed describe <group>` (instanceTemplate,
+        its last part).
+    - name: region
+      derivations:
+        - from_spec_field: region
+      where_to_find: >-
+        The region the group is in, from `gcloud compute instance-groups
+        managed list`.
+    - name: zone
+      derivations:
+        - from_spec_field: zone
+      where_to_find: >-
+        The zone the group is in, from `gcloud compute instance-groups managed
+        list`.
+    - name: mig_name
+      derivations:
+        - from_spec_field: mig_name
+        - from_metadata_name: true
+        - from_output: mig_name
+      where_to_find: >-
+        The group's name, from `gcloud compute instance-groups managed list`.
+    - name: autoscaler_name
+      derivations:
+        - from_spec_field: autoscaler.autoscaler_name
+      where_to_find: >-
+        The autoscaler's name, from `gcloud compute instance-groups managed
+        describe <group>` (autoscaler.name).
+    - name: instance_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The instance's name, from `gcloud compute instance-groups managed
+        instance-configs list <group>`.
+    - name: resize_request_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The request's name, from `gcloud compute instance-groups managed
+        resize-requests list <group>`.

@@ -1,0 +1,45 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpbinaryauthorizationattestor
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: note_name
+      derivations:
+        - from_spec_field: note.note_name
+      where_to_find: >-
+        The note's name, from `gcloud container binauthz attestors describe
+        <attestor>` (userOwnedGrafeasNote.noteReference, its last part).
+    - name: attestor_name
+      derivations:
+        - from_spec_field: attestor_name
+        - from_metadata_name: true
+        - from_output: attestor_name
+      where_to_find: >-
+        The attestor's name, from `gcloud container binauthz attestors list`.
+    - name: role
+      derivations:
+        - literal: roles/containeranalysis.notes.occurrences.viewer
+      where_to_find: >-
+        The role the attestor's own account holds on the note.
+    - name: member
+      where_to_find: >-
+        The attestor's own account, as serviceAccount:<email>, from `gcloud
+        container binauthz attestors describe <attestor>`
+        (delegationServiceAccountEmail).
+    - name: condition_title
+      where_to_find: >-
+        The grant's condition title. Empty when the grant has no condition.

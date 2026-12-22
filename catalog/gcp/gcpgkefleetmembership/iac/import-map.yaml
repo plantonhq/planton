@@ -1,0 +1,33 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpgkefleetmembership
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: gkehub.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: location
+      derivations:
+        - from_spec_field: location
+        - from_output: location
+      where_to_find: >-
+        The location the membership is in, from `gcloud container fleet
+        memberships list`.
+    - name: membership_id
+      derivations:
+        - from_spec_field: membership_id
+        - from_metadata_name: true
+        - from_output: membership_id
+      where_to_find: >-
+        The membership's ID, from `gcloud container fleet memberships list`.

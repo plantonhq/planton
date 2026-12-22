@@ -1,0 +1,35 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpeventarctrigger
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: eventarc.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: location
+      derivations:
+        - from_spec_field: location
+      where_to_find: >-
+        The location the trigger is in, from `gcloud eventarc triggers list`.
+    - name: channel_name
+      derivations:
+        - from_spec_field: partner_channel.channel_name
+      where_to_find: >-
+        The channel's name, from `gcloud eventarc channels list`.
+    - name: trigger_name
+      derivations:
+        - from_spec_field: trigger_name
+        - from_metadata_name: true
+      where_to_find: >-
+        The trigger's name, from `gcloud eventarc triggers list`.

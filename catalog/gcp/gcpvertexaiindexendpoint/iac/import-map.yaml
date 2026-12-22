@@ -1,0 +1,31 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpvertexaiindexendpoint
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: aiplatform.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: region
+      derivations:
+        - from_spec_field: location
+      where_to_find: >-
+        The region the endpoint is in, from `gcloud ai index-endpoints list
+        --region <region>`.
+    - name: index_endpoint_name
+      derivations:
+        - from_output: index_endpoint_name
+      where_to_find: >-
+        The endpoint's ID, from `gcloud ai index-endpoints list --region
+        <region>`.

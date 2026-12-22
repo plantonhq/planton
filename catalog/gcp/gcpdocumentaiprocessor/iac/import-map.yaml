@@ -1,0 +1,36 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpdocumentaiprocessor
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: documentai.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: location
+      derivations:
+        - from_spec_field: location
+      where_to_find: >-
+        The location the processor is in, from Document AI -> My processors.
+    - name: processor_id
+      derivations:
+        - from_output: processor_id
+      where_to_find: >-
+        The processor's ID, from Document AI -> My processors.
+    - name: processor_name
+      derivations:
+        - from_output: name
+      where_to_find: >-
+        The processor's full resource name,
+        projects/<project>/locations/<location>/processors/<processor id>,
+        from Document AI -> My processors.

@@ -1,0 +1,63 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpvertexaisearchdatastore
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: discoveryengine.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: location
+      tofu_resource_name: this
+      derivations:
+        - from_spec_field: location
+        - from_output: location
+      where_to_find: >-
+        The location the data store is in, from AI Applications -> Data
+        stores.
+    - name: location
+      tofu_resource_name: this
+      derivations:
+        - from_spec_field: location
+      where_to_find: >-
+        The location the schema is in, from AI Applications -> Data stores ->
+        <data store> -> Schema.
+    - name: location
+      tofu_resource_name: this
+      derivations:
+        - from_spec_field: location
+      where_to_find: >-
+        The location the data store is in, from AI Applications -> Data
+        stores.
+    - name: data_store_id
+      derivations:
+        - from_spec_field: data_store_id
+        - from_metadata_name: true
+        - from_output: data_store_id
+      where_to_find: >-
+        The data store's ID, from AI Applications -> Data stores.
+    - name: schema_id
+      derivations:
+        - from_spec_field: schema.schema_id
+      where_to_find: >-
+        The schema's ID, from AI Applications -> Data stores -> <data store>
+        -> Schema.
+    - name: target_site_id
+      where_to_find: >-
+        The site's ID, which Google assigns, from AI Applications -> Data
+        stores -> <data store> -> Data.
+    - name: sitemap_name
+      where_to_find: >-
+        The sitemap's full resource name, <data
+        store>/siteSearchEngine/sitemaps/<id>, from AI Applications -> Data
+        stores -> <data store> -> Sitemaps.

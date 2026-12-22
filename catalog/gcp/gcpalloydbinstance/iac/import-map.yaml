@@ -1,0 +1,30 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpalloydbinstance
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: alloydb.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: cluster
+      derivations:
+        - from_spec_field: cluster.value
+      where_to_find: >-
+        The cluster the instance belongs to, as `gcloud alloydb instances
+        list` shows it.
+    - name: instance_id
+      derivations:
+        - from_spec_field: instance_id
+      where_to_find: >-
+        The instance's ID, from `gcloud alloydb instances list`.

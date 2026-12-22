@@ -1,0 +1,24 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpmodelarmorfloorsetting
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: modelarmor.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: floor_setting_name
+      derivations:
+        - from_output: name
+      where_to_find: >-
+        The setting's full resource name, <projects, folders or
+        organizations>/<id>/locations/global/floorSetting.

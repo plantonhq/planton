@@ -1,0 +1,31 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpkmskeyring
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: cloudkms.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: location
+      derivations:
+        - from_spec_field: location
+        - from_output: location
+      where_to_find: >-
+        The location the key ring is in, from `gcloud kms keyrings list`.
+    - name: key_ring_name
+      derivations:
+        - from_spec_field: key_ring_name
+        - from_output: key_ring_name
+      where_to_find: >-
+        The key ring's name, from `gcloud kms keyrings list`.

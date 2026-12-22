@@ -1,0 +1,48 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpgcsbucket
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: storage.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: bucket
+      derivations:
+        - from_spec_field: bucket_name
+        - from_output: bucket_name
+      where_to_find: >-
+        The bucket's name, from `gcloud storage buckets list`.
+    - name: role
+      derivations:
+        - from_address_key_pattern: {pattern: '^(?P<role>(?:roles|projects/[^/]+/roles|organizations/[^/]+/roles)/[^/|]+)[/|](?P<member>.+)$', group: role}
+      where_to_find: >-
+        From `gcloud storage buckets get-iam-policy gs://<bucket>` (role).
+    - name: member
+      derivations:
+        - from_address_key_pattern: {pattern: '^(?P<role>(?:roles|projects/[^/]+/roles|organizations/[^/]+/roles)/[^/|]+)[/|](?P<member>.+)$', group: member}
+      where_to_find: >-
+        From `gcloud storage buckets get-iam-policy gs://<bucket>` (members).
+    - name: condition_title
+      where_to_find: >-
+        The grant's condition title. Empty when the grant has no condition.
+    - name: folder_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The folder's path, ending in a slash, from `gcloud storage folders
+        list gs://<bucket>`.
+    - name: notification_id
+      where_to_find: >-
+        The notification's ID, which Google assigns, from `gcloud storage
+        buckets notifications list gs://<bucket>`.

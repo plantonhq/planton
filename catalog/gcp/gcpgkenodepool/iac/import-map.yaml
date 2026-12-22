@@ -1,0 +1,39 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpgkenodepool
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: container.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: location
+      derivations:
+        - from_spec_field: location.value
+      where_to_find: >-
+        The location the node pool is in, from `gcloud container node-pools
+        list`.
+    - name: cluster
+      derivations:
+        - from_spec_field: cluster_name.value
+      where_to_find: >-
+        The cluster the node pool belongs to, as `gcloud container node-pools
+        list` shows it.
+    - name: node_pool_name
+      derivations:
+        - from_spec_field: name_prefix
+        - from_spec_field: node_pool_name
+        - from_metadata_name: true
+        - from_output: node_pool_name
+      where_to_find: >-
+        The node pool's name, from `gcloud container node-pools list`.

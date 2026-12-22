@@ -1,0 +1,42 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpidentityplatformtenant
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: identitytoolkit.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: tenant_id
+      derivations:
+        - from_output: tenant_id
+      where_to_find: >-
+        The tenant's ID, from Identity Platform -> Tenants.
+    - name: idp_id
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The provider's ID, such as google.com, from Identity Platform ->
+        Tenants -> <tenant> -> Providers.
+    - name: oidc_provider_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The provider's ID, starting with oidc., from Identity Platform ->
+        Tenants -> <tenant> -> Providers.
+    - name: saml_provider_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The provider's ID, starting with saml., from Identity Platform ->
+        Tenants -> <tenant> -> Providers.

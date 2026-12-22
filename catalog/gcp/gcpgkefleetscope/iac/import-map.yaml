@@ -1,0 +1,55 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpgkefleetscope
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: gkehub.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: scope_id
+      derivations:
+        - from_spec_field: scope_id
+        - from_metadata_name: true
+        - from_output: scope_id
+      where_to_find: >-
+        The scope's ID, from `gcloud container fleet scopes list`.
+    - name: scope_namespace_id
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The fleet namespace's ID, from `gcloud container fleet scopes
+        namespaces list`.
+    - name: scope_rbac_role_binding_id
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The role binding's ID, from `gcloud container fleet scopes
+        rbacrolebindings list`.
+    - name: location
+      derivations:
+        - from_spec_element: {path: "membership_bindings[membership_binding_id=$key].membership.value", transform: {pattern: {pattern: '(?:^|/)projects/[^/]+/locations/(?P<location>[^/]+)/memberships/(?P<membership>[^/]+)$', group: location}}}
+      where_to_find: >-
+        The membership's location, from `gcloud container fleet memberships
+        list`.
+    - name: membership_id
+      derivations:
+        - from_spec_element: {path: "membership_bindings[membership_binding_id=$key].membership.value", transform: {pattern: {pattern: '(?:^|/)projects/[^/]+/locations/(?P<location>[^/]+)/memberships/(?P<membership>[^/]+)$', group: membership}}}
+      where_to_find: >-
+        The membership's ID, from `gcloud container fleet memberships list`.
+    - name: membership_binding_id
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The binding's ID, from `gcloud container fleet memberships bindings
+        list --membership <membership>`.

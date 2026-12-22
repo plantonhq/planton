@@ -1,0 +1,25 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpkmsautokeyconfig
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: cloudkms.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: autokey_config_name
+      derivations:
+        - from_output: name
+      where_to_find: >-
+        folders/<folder id>/autokeyConfig or projects/<project>/autokeyConfig,
+        for the folder or project shown under Security -> Key Management ->
+        Autokey.

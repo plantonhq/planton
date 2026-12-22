@@ -1,0 +1,47 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpbigqueryreservation
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: bigqueryreservation.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: location
+      tofu_resource_name: this
+      derivations:
+        - from_spec_field: location
+        - from_output: location
+      where_to_find: >-
+        The location the reservation is in, from BigQuery -> Capacity
+        management -> Slot reservations.
+    - name: location
+      tofu_resource_name: this
+      derivations:
+        - from_spec_field: location
+      where_to_find: >-
+        The location the reservation is in, from BigQuery -> Capacity
+        management -> Slot reservations.
+    - name: reservation_name
+      derivations:
+        - from_spec_field: reservation_name
+        - from_metadata_name: true
+        - from_output: reservation_name
+      where_to_find: >-
+        The reservation's name, from BigQuery -> Capacity management -> Slot
+        reservations.
+    - name: assignment_name
+      where_to_find: >-
+        The assignment's ID, which Google assigns: the last part of its name
+        in `bq ls --reservation_assignment --location=<location>
+        <project>:<location>.<reservation>`.

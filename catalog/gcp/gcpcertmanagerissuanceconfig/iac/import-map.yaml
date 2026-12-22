@@ -1,0 +1,53 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpcertmanagerissuanceconfig
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: certificatemanager.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: ca_pool
+      derivations:
+        - from_spec_field: ca_pool.value
+      where_to_find: >-
+        The CA pool, as
+        projects/<project>/locations/<location>/caPools/<pool>, from `gcloud
+        privateca pools list`.
+    - name: role
+      derivations:
+        - literal: roles/privateca.certificateRequester
+      where_to_find: >-
+        From `gcloud privateca pools get-iam-policy <pool> --location
+        <location>` (role).
+    - name: member
+      where_to_find: >-
+        Certificate Manager's own account, as serviceAccount:service-<project
+        number>@gcp-sa-certificatemanager.iam.gserviceaccount.com.
+    - name: condition_title
+      where_to_find: >-
+        The grant's condition title. Empty when the grant has no condition.
+    - name: location
+      derivations:
+        - from_spec_field: location
+      where_to_find: >-
+        The location the issuance config is in, from `gcloud
+        certificate-manager issuance-configs list`.
+    - name: issuance_config_name
+      derivations:
+        - from_spec_field: issuance_config_name
+        - from_metadata_name: true
+        - from_output: issuance_config_name
+      where_to_find: >-
+        The issuance config's name, from `gcloud certificate-manager
+        issuance-configs list`.

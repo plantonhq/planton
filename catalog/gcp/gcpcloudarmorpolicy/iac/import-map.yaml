@@ -1,0 +1,40 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpcloudarmorpolicy
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_spec_field: project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: compute.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: security_policy_name
+      derivations:
+        - from_spec_field: policy_name
+        - from_metadata_name: true
+      where_to_find: >-
+        The security policy's name, from `gcloud compute security-policies
+        list`.
+    - name: region
+      derivations:
+        - from_spec_field: region
+      where_to_find: >-
+        The region the security policy is in, from `gcloud compute
+        security-policies list`.
+    - name: edge_security_service_name
+      derivations:
+        - from_spec_field: network_edge_security_service.name
+        - from_spec_field: policy_name
+        - from_metadata_name: true
+      where_to_find: >-
+        The edge security service's name, from `gcloud compute
+        network-edge-security-services list`.

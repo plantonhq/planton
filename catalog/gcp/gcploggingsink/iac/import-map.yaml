@@ -1,0 +1,49 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcploggingsink
+spec:
+  values:
+    - name: project_id
+      derivations:
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: project_id
+      tofu_resource_name: this
+      derivations:
+        - from_spec_field: scope.project_id.value
+        - from_connection: project_id
+      where_to_find: >-
+        IAM & Admin -> Manage resources (the project's ID, not its number), or
+        `gcloud projects list`.
+    - name: service
+      derivations:
+        - literal: logging.googleapis.com
+      where_to_find: >-
+        APIs & Services -> Enabled APIs, or `gcloud services list --project
+        <project>`.
+    - name: sink_name
+      derivations:
+        - from_spec_field: sink_name
+        - from_metadata_name: true
+        - from_output: sink_name
+      where_to_find: >-
+        The sink's name, from `gcloud logging sinks list`.
+    - name: folder_id
+      derivations:
+        - from_spec_field: scope.folder_id.value
+      where_to_find: >-
+        The folder's number, from `gcloud resource-manager folders list
+        --organization <organization>`.
+    - name: organization_id
+      derivations:
+        - from_spec_field: scope.organization_id
+      where_to_find: >-
+        The organization's number, from `gcloud organizations list`.
+    - name: billing_account_id
+      derivations:
+        - from_spec_field: scope.billing_account
+      where_to_find: >-
+        The billing account's ID, from `gcloud billing accounts list`.
