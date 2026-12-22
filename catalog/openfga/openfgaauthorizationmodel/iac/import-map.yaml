@@ -1,0 +1,22 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: openfgaauthorizationmodel
+spec:
+  # A model imports by its store's id and its own. A model never changes: every
+  # edit is a new model with a new id, so import the one the declaration
+  # matches, usually the latest.
+  values:
+    - name: store_id
+      derivations:
+        - from_spec_field: store_id.value
+      where_to_find: >-
+        `fga store list` or `GET /stores` on the OpenFGA server (the id field
+        of the store's entry).
+    - name: id
+      derivations:
+        - from_output: id
+      where_to_find: >-
+        `fga model list --store-id <store-id>` or `GET
+        /stores/<store-id>/authorization-models` on the OpenFGA server (the id
+        field; the newest model comes first).

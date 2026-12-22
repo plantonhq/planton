@@ -1,0 +1,30 @@
+# A model written in the OpenFGA language, with groups and an inherited
+# relation.
+apiVersion: openfga.planton.dev/v1alpha1
+kind: OpenFgaAuthorizationModel
+metadata:
+  name: e2e-model
+  org: e2e-org
+  env: testing
+  annotations:
+    planton.dev/e2e-prerequisites: OpenFgaStore
+spec:
+  store_id:
+    value_from:
+      kind: OpenFgaStore
+      name: e2e-store
+      field_path: status.outputs.id
+  model_dsl: |
+    model
+      schema 1.1
+
+    type user
+
+    type group
+      relations
+        define member: [user]
+
+    type document
+      relations
+        define editor: [user, group#member]
+        define viewer: [user, group#member] or editor

@@ -1,0 +1,9 @@
+# A store, created and deleted on its own.
+apiVersion: openfga.planton.dev/v1alpha1
+kind: OpenFgaStore
+metadata:
+  name: e2e-store
+  org: e2e-org
+  env: testing
+spec:
+  name: e2e-store

@@ -1,0 +1,8 @@
+apiVersion: qa.planton.dev/v1
+kind: CatalogKindE2EProfile
+metadata:
+  name: openfgarelationshiptuple
+spec:
+  tier: 3
+  status: pending_proof
+  timeout_minutes: 5

@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: openfgastore
+spec:
+  # The store imports by the id the OpenFGA server assigned it.
+  values:
+    - name: store_id
+      derivations:
+        - from_output: id
+      where_to_find: >-
+        `fga store list` or `GET /stores` on the OpenFGA server (the id field
+        of the entry whose name matches).

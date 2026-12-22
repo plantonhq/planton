@@ -1,0 +1,37 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: openfgarelationshiptuple
+spec:
+  # A tuple has no id of its own: its store, user, relation and object name it,
+  # with the model between them when the declaration pins one.
+  values:
+    - name: store_id
+      derivations:
+        - from_spec_field: store_id.value
+      where_to_find: >-
+        `fga store list` or `GET /stores` on the OpenFGA server (the id field
+        of the store's entry).
+    - name: authorization_model_id
+      derivations:
+        - from_spec_field: authorization_model_id.value
+      where_to_find: >-
+        Only when the declaration sets authorization_model_id: that same model
+        id. Leave it out otherwise.
+    - name: user
+      derivations:
+        - from_output: user
+      where_to_find: >-
+        `fga tuple read --store-id <store-id>` or `POST /stores/<store-id>/read`
+        on the OpenFGA server (key.user, written type:id, or type:id#relation
+        for a group's members).
+    - name: relation
+      derivations:
+        - from_spec_field: relation
+      where_to_find: >-
+        The same tuple's key.relation.
+    - name: object
+      derivations:
+        - from_output: object
+      where_to_find: >-
+        The same tuple's key.object, written type:id.

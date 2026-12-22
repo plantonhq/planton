@@ -1,0 +1,20 @@
+apiVersion: iac.planton.dev/v1
+kind: ProviderImportCatalog
+metadata:
+  name: openfga
+spec:
+  # Import-ID formats per OpenFGA resource type, as the openfga/openfga
+  # provider (0.5.1) reads them. The FORMAT lives here (provider knowledge,
+  # shared by every kind); which concrete value fills each {placeholder} lives
+  # in the owning kind's import-map.yaml.
+  #
+  # OpenFGA kinds run on OpenTofu and Terraform only, so no Pulumi type is
+  # declared.
+  resource_types:
+    - terraform_type: openfga_store
+      id_format: "{store_id}"
+    - terraform_type: openfga_authorization_model
+      id_format: "{store_id}/{id}"
+    # The model segment is present only when the tuple pins a model.
+    - terraform_type: openfga_relationship_tuple
+      id_format: "{store_id}/[{authorization_model_id}/]{user}/{relation}/{object}"

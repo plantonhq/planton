@@ -1,0 +1,30 @@
+# A group's members given access, checked against one named model.
+apiVersion: openfga.planton.dev/v1alpha1
+kind: OpenFgaRelationshipTuple
+metadata:
+  name: e2e-group-tuple
+  org: e2e-org
+  env: testing
+  annotations:
+    planton.dev/e2e-prerequisites: OpenFgaAuthorizationModel
+spec:
+  store_id:
+    value_from:
+      kind: OpenFgaStore
+      name: e2e-store
+      field_path: status.outputs.id
+  authorization_model_id:
+    value_from:
+      kind: OpenFgaAuthorizationModel
+      name: e2e-model
+      field_path: status.outputs.id
+  user:
+    type: group
+    id:
+      value: finance
+    relation: member
+  relation: editor
+  object:
+    type: document
+    id:
+      value: budget
