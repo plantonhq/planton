@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awscloudwatchalarm
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageMetricAlarm
+              reach: target
+            - key: DescribeAlarms
+              reach: target
+            - key: TagAlarm
+              reach: target
+          granted_permissions:
+            - cloudwatch:DeleteAlarms
+            - cloudwatch:DescribeAlarms
+            - cloudwatch:ListTagsForResource
+            - cloudwatch:PutMetricAlarm
+            - cloudwatch:TagResource
+            - cloudwatch:UntagResource
+          import:
+            recipe_digest: 5011f3bc6c23a5c16fcc4b6729bcd19e92766a93c1c6e883e28841b8c4418b10
+            result: round_tripped
+          module_digest: 3c5e9c60d6fbf7f30affbba3079fd2832dc11722ca27a7f75efef9443ae37d16
+          proven_on: "2026-12-22"
+          scenarios:
+            - error-rate-metric-math
+          source: e2e-prove run on 2026-12-22T11:55:34Z

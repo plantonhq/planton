@@ -1,0 +1,36 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsssmparameter
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageParameter
+              reach: target
+            - key: DescribeParameterMetadata
+              reach: target
+            - key: TagParameter
+              reach: target
+            - key: UseCustomerManagedKey
+              reach: target
+          granted_permissions:
+            - kms:Decrypt
+            - kms:Encrypt
+            - kms:GenerateDataKey
+            - ssm:AddTagsToResource
+            - ssm:DeleteParameter
+            - ssm:DescribeParameters
+            - ssm:GetParameter
+            - ssm:ListTagsForResource
+            - ssm:PutParameter
+            - ssm:RemoveTagsFromResource
+          import:
+            recipe_digest: ea88a5368685c574910d4ff884ccf1f2e8e2c611389fe8ded9982dafec1396cd
+            result: round_tripped
+          module_digest: e45e12ab9a862fb4663cbb0f45cac79561e5792e8fbf57fee1c7c9c1b2bd242a
+          proven_on: "2026-12-22"
+          scenarios:
+            - plain-config
+            - secure-string
+          source: e2e-prove run on 2026-12-22T11:55:34Z

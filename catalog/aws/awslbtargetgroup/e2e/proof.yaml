@@ -1,0 +1,37 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awslbtargetgroup
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageTargetGroup
+              reach: target
+            - key: ManageTargetRegistrations
+              reach: target
+            - key: DescribeTargetGroups
+              reach: target
+          granted_permissions:
+            - elasticloadbalancing:AddTags
+            - elasticloadbalancing:CreateTargetGroup
+            - elasticloadbalancing:DeleteTargetGroup
+            - elasticloadbalancing:DeregisterTargets
+            - elasticloadbalancing:DescribeTags
+            - elasticloadbalancing:DescribeTargetGroupAttributes
+            - elasticloadbalancing:DescribeTargetGroups
+            - elasticloadbalancing:DescribeTargetHealth
+            - elasticloadbalancing:ModifyTargetGroup
+            - elasticloadbalancing:ModifyTargetGroupAttributes
+            - elasticloadbalancing:RegisterTargets
+            - elasticloadbalancing:RemoveTags
+          import:
+            attributes_supplied:
+                - target_group_arn
+            recipe_digest: 7be45ab23afb3882b054f7e474701be14417f6f7bc0f0ce144470ce1526412e4
+            result: round_tripped
+          module_digest: 8623b247425673c939c1bca9557fab9d28c1828811fb2ad2ca5c88d9d05d1118
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T11:55:34Z

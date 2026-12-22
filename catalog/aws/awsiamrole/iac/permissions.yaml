@@ -29,7 +29,7 @@ spec:
           - iam:DeleteRolePolicy
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: grants_access
         assigned_roles:
@@ -46,7 +46,7 @@ spec:
           - iam:AttachRolePolicy
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: grants_access
         condition:
@@ -66,7 +66,7 @@ spec:
           - iam:GetRolePolicy
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: grants_access
         condition:

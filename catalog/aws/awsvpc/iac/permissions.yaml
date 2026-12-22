@@ -54,7 +54,7 @@ spec:
           - ec2:DescribeVpcEncryptionControls
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_vpc_encryption_control -- created only when spec.encryption_control is set. Action names verified against the AWS Service Authorization Reference for EC2; the resource type carries no documented ARN scoping, so the wildcard is the narrowest expressible scope.

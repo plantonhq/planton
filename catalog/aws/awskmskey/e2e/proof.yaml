@@ -1,0 +1,50 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awskmskey
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: CreateKeyAndListAliases
+              reach: target
+            - key: ManageKey
+              reach: target
+            - key: ManageAliases
+              reach: target
+            - key: ManageGrants
+              reach: target
+          granted_permissions:
+            - kms:CreateAlias
+            - kms:CreateGrant
+            - kms:CreateKey
+            - kms:DeleteAlias
+            - kms:DescribeKey
+            - kms:DisableKey
+            - kms:DisableKeyRotation
+            - kms:EnableKey
+            - kms:EnableKeyRotation
+            - kms:GetKeyPolicy
+            - kms:GetKeyRotationStatus
+            - kms:ListAliases
+            - kms:ListGrants
+            - kms:ListResourceTags
+            - kms:PutKeyPolicy
+            - kms:RetireGrant
+            - kms:RevokeGrant
+            - kms:ScheduleKeyDeletion
+            - kms:TagResource
+            - kms:UntagResource
+            - kms:UpdateAlias
+            - kms:UpdateKeyDescription
+          import:
+            attributes_supplied:
+                - kms_key_id
+                - grant_id
+            recipe_digest: 96adbd1fcaa8c7d0850f9e0f4bff6e7221b833b5dd1cc596d52ac826fda2bee3
+            result: round_tripped
+          module_digest: 0cb840bd3ffad0ae2926e73163a3d7a068446e7b354ec0929b60155a5605fd5d
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T11:55:34Z

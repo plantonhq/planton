@@ -1,0 +1,38 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awssnstopic
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageTopic
+              reach: target
+            - key: ManageDataProtectionPolicy
+              reach: target
+            - key: PassDeliveryFeedbackRoles
+              reach: target
+            - key: UseCustomerManagedKey
+              reach: target
+          granted_permissions:
+            - iam:PassRole
+            - kms:DescribeKey
+            - sns:CreateTopic
+            - sns:DeleteTopic
+            - sns:GetDataProtectionPolicy
+            - sns:GetTopicAttributes
+            - sns:ListTagsForResource
+            - sns:PutDataProtectionPolicy
+            - sns:SetTopicAttributes
+            - sns:TagResource
+            - sns:UntagResource
+          import:
+            attributes_supplied:
+                - topic_arn
+            recipe_digest: e484d268d2beec7381dfe00a8cb5aba1c47ae3ce49abfb9975ebe20490bed317
+            result: round_tripped
+          module_digest: 18d5ddac58a9c2008526edd96807d96dc1399a8a1d7c6ac706b10b1346293d45
+          proven_on: "2026-12-22"
+          scenarios:
+            - standard-topic
+          source: e2e-prove run on 2026-12-22T11:55:34Z

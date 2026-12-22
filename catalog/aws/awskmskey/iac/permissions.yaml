@@ -16,7 +16,7 @@ spec:
           - kms:ListAliases
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Create side of aws_kms_key and the read side of aws_kms_alias. The service reference authorizes neither action against any resource type, so the wildcard is the narrowest possible scope.
@@ -37,7 +37,7 @@ spec:
           - kms:ListResourceTags
         resources:
           - arn:aws:kms:*:*:key/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_kms_key after creation -- reads during plan/refresh (DescribeKey, GetKeyPolicy, GetKeyRotationStatus, ListResourceTags), in-place updates (policy, description, enabled state, rotation and its period), tagging (CreateKey tags also authorize as kms:TagResource on the key), and teardown (ScheduleKeyDeletion honoring spec.deletion_window_days).
@@ -49,7 +49,7 @@ spec:
         resources:
           - arn:aws:kms:*:*:alias/*
           - arn:aws:kms:*:*:key/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_kms_alias -- one alias resource per spec.aliases entry. The service reference authorizes all three actions against BOTH the alias ARN and the target key ARN, so the statement carries both formats; granting only the alias format fails at the key-side authorization.
@@ -61,7 +61,7 @@ spec:
           - kms:RetireGrant
         resources:
           - arn:aws:kms:*:*:key/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_kms_grant -- one grant per spec.grants entry, keyed by list position. Teardown exercises RevokeGrant (retire_on_delete false, the default hard stop) or RetireGrant (retire_on_delete true, the graceful path), so both are reachable from the spec.

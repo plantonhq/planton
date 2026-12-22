@@ -20,7 +20,7 @@ spec:
           - elasticloadbalancing:RemoveTags
         resources:
           - arn:aws:elasticloadbalancing:*:*:targetgroup/*/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_lb_target_group -- creation with tags; health-check updates (ModifyTargetGroup); attribute updates such as deregistration delay, stickiness, slow start, routing algorithm, cross-zone, proxy protocol, and group health policy (ModifyTargetGroupAttributes); and deletion. The service reference authorizes every one of these actions on the targetgroup ARN format, including create -- unlike listeners and rules, a target group is created against its own ARN, so a single resource pattern covers the full lifecycle.
@@ -30,7 +30,7 @@ spec:
           - elasticloadbalancing:DeregisterTargets
         resources:
           - arn:aws:elasticloadbalancing:*:*:targetgroup/*/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_lb_target_group_attachment -- one registration per entry of spec.targets (static instance/IP/Lambda/ALB registrations; most architectures leave the list empty and let ECS or auto-scaling register dynamically). Both actions authorize on the targetgroup ARN format.
@@ -42,7 +42,7 @@ spec:
           - elasticloadbalancing:DescribeTags
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Read-side of aws_lb_target_group and aws_lb_target_group_attachment during plan/refresh (DescribeTargetHealth is how the provider reads back registrations). Elastic Load Balancing Describe APIs support no resource-level scoping (empty Resources lists in the service reference), so the wildcard is the narrowest possible scope.

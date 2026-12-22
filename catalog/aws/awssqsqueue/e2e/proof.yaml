@@ -1,0 +1,34 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awssqsqueue
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageQueue
+              reach: target
+            - key: UseCustomerManagedKey
+              reach: target
+          granted_permissions:
+            - kms:DescribeKey
+            - sqs:CreateQueue
+            - sqs:DeleteQueue
+            - sqs:GetQueueAttributes
+            - sqs:GetQueueUrl
+            - sqs:ListQueueTags
+            - sqs:SetQueueAttributes
+            - sqs:TagQueue
+            - sqs:UntagQueue
+          import:
+            attributes_supplied:
+                - queue_url
+                - queue_url
+            recipe_digest: 8aa034fd169ef835551d36cc3f4cf23694a48e9743f3995b2083a7fcce26792e
+            result: round_tripped
+          module_digest: a857f9411d4f7507af7ec843bcfd53d6cf7968d15d4e0ebc4b6e12c619d03bfa
+          proven_on: "2026-12-22"
+          scenarios:
+            - fifo-full-surface
+            - standard-opt-out
+          source: e2e-prove run on 2026-12-22T11:55:34Z

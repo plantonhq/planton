@@ -1,0 +1,71 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awscloudwatchloggroup
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageLogGroup
+              reach: target
+            - key: DescribeLogGroups
+              reach: target
+            - key: ManageTags
+              reach: target
+            - key: ManageMetricFilters
+              reach: target
+            - key: ManageSubscriptionFilters
+              reach: target
+            - key: ManageDataProtectionPolicy
+              reach: target
+            - key: ManageIndexPolicy
+              reach: target
+            - key: ManageLogStreams
+              reach: target
+            - key: DescribeLogStreams
+              reach: target
+            - key: ManageTransformer
+              reach: target
+            - key: PassDeliveryRoleToLogs
+              reach: target
+          granted_permissions:
+            - iam:PassRole
+            - logs:AssociateKmsKey
+            - logs:CreateLogGroup
+            - logs:CreateLogStream
+            - logs:DeleteDataProtectionPolicy
+            - logs:DeleteIndexPolicy
+            - logs:DeleteLogGroup
+            - logs:DeleteLogStream
+            - logs:DeleteMetricFilter
+            - logs:DeleteRetentionPolicy
+            - logs:DeleteSubscriptionFilter
+            - logs:DeleteTransformer
+            - logs:DescribeIndexPolicies
+            - logs:DescribeLogGroups
+            - logs:DescribeLogStreams
+            - logs:DescribeMetricFilters
+            - logs:DescribeSubscriptionFilters
+            - logs:DisassociateKmsKey
+            - logs:GetDataProtectionPolicy
+            - logs:GetTransformer
+            - logs:ListTagsForResource
+            - logs:PutDataProtectionPolicy
+            - logs:PutIndexPolicy
+            - logs:PutLogGroupDeletionProtection
+            - logs:PutMetricFilter
+            - logs:PutRetentionPolicy
+            - logs:PutSubscriptionFilter
+            - logs:PutTransformer
+            - logs:TagResource
+            - logs:UntagResource
+          import:
+            attributes_supplied:
+                - log_group_arn
+            recipe_digest: d3b6d5c310375c519a182f0cdab5fb21205a8178e2fc0e9362428fc2894d1a2b
+            result: round_tripped
+          module_digest: de1103ad11831e052609fca59369cd1410f5716136a3926d600eb9fdb37066de
+          proven_on: "2026-12-22"
+          scenarios:
+            - full-surface
+          source: e2e-prove run on 2026-12-22T11:55:34Z

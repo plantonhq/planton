@@ -17,7 +17,7 @@ spec:
         resources:
           - arn:aws:cloudwatch:*:*:alarm:*
           - arn:aws:cloudwatch:*:*:dataset/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_cloudwatch_metric_alarm -- creation, in-place updates (PutMetricAlarm is also the update call), and deletion. The service reference authorizes PutMetricAlarm against both the alarm and dataset ARN formats, so both are granted.
@@ -26,7 +26,7 @@ spec:
           - cloudwatch:DescribeAlarms
         resources:
           - arn:aws:cloudwatch:*:*:alarm:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Read-side of aws_cloudwatch_metric_alarm during plan/refresh. The service reference authorizes DescribeAlarms against the alarm ARN format.
@@ -37,7 +37,7 @@ spec:
           - cloudwatch:ListTagsForResource
         resources:
           - arn:aws:cloudwatch:*:*:alarm:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers the resource-identity tags both modules apply to the alarm. Scoped to the alarm ARN format -- the only CloudWatch resource kind this component tags.

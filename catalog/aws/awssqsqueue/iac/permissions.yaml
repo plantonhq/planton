@@ -22,7 +22,7 @@ spec:
           - sqs:ListQueueTags
         resources:
           - arn:aws:sqs:*:*:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The module is a single aws_sqs_queue resource -- the queue policy, redrive policy, and redrive-allow policy are inline attributes written through SetQueueAttributes, so no further actions exist to grant. The queue-name wildcard is the ARN's variable part.
@@ -31,7 +31,7 @@ spec:
           - kms:DescribeKey
         resources:
           - arn:aws:kms:*:*:key/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Required only when kms_key_id references a customer-managed key -- the provider validates the key on queue configuration. Message-path KMS calls are made by producers and consumers with their own identities, never by the runner. Scope to the actual key ARN in a hardened deployment.
