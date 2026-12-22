@@ -11,6 +11,15 @@ spec:
   kubernetes:
     rules:
       - api_groups:
+          - apps
+        resources:
+          - replicasets
+        verbs:
+          - list
+        cluster_scoped: false
+        provenance: proven
+        notes: Helm's readiness wait -- helm_release.percona_mongo_operator installs with wait on, and Helm finds the operator Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run under exactly this manifest was refused it.
+      - api_groups:
           - ""
         resources:
           - secrets
@@ -22,7 +31,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's release record -- helm_release.percona_mongo_operator stores each revision as a Secret (sh.helm.release.v1.*) in the release namespace, and Helm lists them before every install, upgrade and uninstall. A live run found this gap in another Helm kind's manifest, as the first list Helm makes.
       - api_groups:
           - ""
@@ -35,7 +44,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.percona_mongo_operator -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces. Namespaces listed in watch.namespaces are never created by the module or the chart -- they are KubernetesNamespace resources (or pre-exist).
       - api_groups:
           - ""
@@ -49,7 +58,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The operator ServiceAccount, rendered by helm_release.percona_mongo_operator (the chart derives every resource name from the release through its fullname helper).
       - api_groups:
           - apps
@@ -63,7 +72,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The operator Deployment (replicas from spec.replicas) applied by helm_release.percona_mongo_operator.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -79,7 +88,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart's watch-scoped RBAC in the default posture -- the operator watches its own namespace with a namespaced Role granting it the StatefulSets, Services, Secrets, ConfigMaps, PVCs, VolumeSnapshots, ServiceAccount tokens and pod resizes it uses for every managed database. Rendered by helm_release.percona_mongo_operator. escalate and bind -- the Role grants the operator rights the installer does not hold itself, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -95,7 +104,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         condition:
           spec_field_set: watch
         notes: The widened watch posture -- when spec.watch names namespaces or is cluster_wide, the chart swaps the namespaced Role for a ClusterRole and ClusterRoleBinding (templates/role.yaml and role-binding.yaml render them for watchNamespace OR watchAllNamespaces), so one operator reconciles databases across namespaces; an operator chart's RBAC is among the widest in the catalog. escalate and bind for the same reason as the namespaced pair.
@@ -110,7 +119,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         condition:
           spec_field_set: pod_disruption_budget.enabled
         notes: The operator's PodDisruptionBudget (templates/pdb.yaml), rendered by helm_release.percona_mongo_operator only when spec.pod_disruption_budget.enabled is true.
@@ -126,7 +135,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubectl_manifest.helm_crds (Terraform, the generated helm_crds.tf) and the Pulumi twin (keptcrds) -- the MODULE-OWNED psmdb.percona.com CRDs (PerconaServerMongoDB, its Backup, Restore and ClusterSync), derived from the pinned chart's crds/ directory at apply time and applied via server-side apply OUTSIDE the Helm release, re-applied in place on chart bumps. The get and list verbs also serve the by-name read every apply makes first (get in Pulumi, a field-selected list in Terraform) behind the ownership check (a CRD without this module's stamp is refused, its owner named) and the never-downgrade check; the Pulumi twin additionally asks a SelfSubjectAccessReview whether this identity may write CRDs before registering anything, an API open to every authenticated identity. Delete is exercised only when spec.crds.keep_on_uninstall is false; the default keep posture makes destroy a no-op so an operator uninstall never cascade-deletes a PerconaServerMongoDB. Skipped entirely when spec.crds.install is false.
       - api_groups:
           - apiextensions.k8s.io
@@ -135,7 +144,7 @@ spec:
         verbs:
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the CustomResourceDefinition applied by the keptcrds.Apply in main.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.
       - api_groups:
           - ""
@@ -145,5 +154,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

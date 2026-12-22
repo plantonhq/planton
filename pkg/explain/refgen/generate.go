@@ -89,6 +89,12 @@ type graphEdge struct {
 // Generation is always whole-catalog: a kind's Referenced By section and
 // every catalog-level file depend on every other kind's schema, so a scoped
 // run could never be trusted to leave the committed tree consistent.
+//
+// Other gates read the generated pages, so a change to what a page holds
+// (moving text between a kind's page and a shared type's page, say) can turn
+// them red: run go test ./pkg/priceprovenance/ (its baseline names the pages
+// that carry each baselined token) and the eval bank (./pkg/explain/refgen/,
+// whose checks name the page that answers) after regenerating.
 func Generate(repoRoot string) (*Summary, error) {
 	engine := explain.DefaultEngine()
 	summary := &Summary{Files: map[string]string{}}

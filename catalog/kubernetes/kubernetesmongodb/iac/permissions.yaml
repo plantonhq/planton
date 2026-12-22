@@ -21,7 +21,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers kubectl_manifest.mongodb (Terraform) and the apiextensions.CustomResource manifestcr.ApplyObject creates (Pulumi) -- each module's only resource, the PerconaServerMongoDB (psmdb.percona.com/v1) applied server-side. The member StatefulSets, Services, the system users Secret, mongos and the backup agents are created by the Percona operator reconciling it, under the operator's own RBAC. get also serves the readiness wait (Terraform's wait_for polls the object's status.state).
       - api_groups:
           - psmdb.percona.com
@@ -31,7 +31,7 @@ spec:
           - list
           - watch
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes reads while it waits and OpenTofu, polling the one object with get, never needs. The pulumi.com/waitFor readiness wait on the PerconaServerMongoDB and the delete wait both run on an informer of the object's kind (provider/pkg/await/await.go, condition/jsonpath.go, condition/deleted.go). An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.
       - api_groups:
           - ""
@@ -41,5 +41,5 @@ spec:
           - list
           - watch
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- while it waits on the PerconaServerMongoDB, the provider watches the object's events (await.go, watchers.go) for the Warning events a person watching the deploy sees, such as an operator refusal. That informer runs beside the wait, so without events the warnings go silent rather than the deploy hanging.

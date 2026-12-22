@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesmongodbbackup
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: psmdb.percona.com/perconaservermongodbbackups:create,delete,get,patch,update
+              reach: target
+            - key: psmdb.percona.com/perconaservermongodbbackups:list,watch
+              reach: target
+          granted_permissions:
+            - psmdb.percona.com/perconaservermongodbbackups:create
+            - psmdb.percona.com/perconaservermongodbbackups:delete
+            - psmdb.percona.com/perconaservermongodbbackups:get
+            - psmdb.percona.com/perconaservermongodbbackups:list
+            - psmdb.percona.com/perconaservermongodbbackups:patch
+            - psmdb.percona.com/perconaservermongodbbackups:update
+            - psmdb.percona.com/perconaservermongodbbackups:watch
+          import:
+            reason: plan after blind re-import proposes [delete create] on kubectl_manifest.percona_server_mongo_db_backup -- the recipes imported the wrong resource or missed one; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-665895973/terraform.tfstate.pre-roundtrip
+            recipe_digest: aaa41e671961e939a102f327a9dec1464d14eb2731f5d52940e1b12820963213
+            result: failed
+          module_digest: 01a54fcd8ace4da014977cf70636434ef268a2a69c5547db4b7a761187655d4e
+          proven_on: "2026-12-22"
+          scenarios:
+            - delete-from-storage
+            - delete-from-storage-destroy
+            - minimal
+          source: e2e-prove run on 2026-12-22T05:08:17Z

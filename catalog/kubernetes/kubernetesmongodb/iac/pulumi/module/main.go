@@ -68,6 +68,18 @@ func Object(target *kubernetesmongodbv1alpha1.KubernetesMongodb) (*manifestproje
 	if len(obj.Finalizers) == 0 {
 		obj.Finalizers = []string{DefaultFinalizer}
 	}
+	// The system users Secret is always named, `<name>-secrets` unless the
+	// manifest names one: the operator's own default is one fixed name per
+	// namespace that every cluster in it would share, and the outputs name
+	// this Secret (Connection).
+	secrets, _ := obj.Spec["secrets"].(map[string]interface{})
+	if secrets == nil {
+		secrets = map[string]interface{}{}
+		obj.Spec["secrets"] = secrets
+	}
+	if users, _ := secrets["users"].(string); users == "" {
+		secrets["users"] = Connection(target).UsersSecretName
+	}
 	if AwaitsReady(target.GetSpec()) {
 		if obj.Annotations == nil {
 			obj.Annotations = map[string]string{}

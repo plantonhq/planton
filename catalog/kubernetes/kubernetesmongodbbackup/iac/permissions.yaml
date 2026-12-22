@@ -21,7 +21,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers kubectl_manifest.percona_server_mongo_db_backup (Terraform) and the apiextensions.CustomResource manifestcr.ApplyObject creates (Pulumi) -- each module's one Kubernetes object, one PerconaServerMongoDBBackup (psmdb.percona.com/v1) named as the resource. A changed spec replaces it (delete, then create under the same name); a changed finalizer list is patched in place. Terraform's destroy polls the object with get until the operator has run its finalizers (wait = true). The operator takes the backup under its own RBAC.
       - api_groups:
           - psmdb.percona.com
@@ -31,5 +31,5 @@ spec:
           - list
           - watch
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes reads while it waits for a deleted object to be gone (an informer of the object's kind); OpenTofu, polling the one object with get, never needs them. An informer whose list is forbidden never syncs, so the destroy hangs with no error instead of failing.

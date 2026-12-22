@@ -1,0 +1,35 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesmongodb
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: psmdb.percona.com/perconaservermongodbs:create,delete,get,patch,update
+              reach: target
+            - key: psmdb.percona.com/perconaservermongodbs:list,watch
+              reach: target
+            - key: /events:list,watch
+              reach: target
+          granted_permissions:
+            - /events:list
+            - /events:watch
+            - psmdb.percona.com/perconaservermongodbs:create
+            - psmdb.percona.com/perconaservermongodbs:delete
+            - psmdb.percona.com/perconaservermongodbs:get
+            - psmdb.percona.com/perconaservermongodbs:list
+            - psmdb.percona.com/perconaservermongodbs:patch
+            - psmdb.percona.com/perconaservermongodbs:update
+            - psmdb.percona.com/perconaservermongodbs:watch
+          import:
+            recipe_digest: 6188e3f7c317e3c1a5515fb388bb0c2b765a9028e25cb23177aaf911a4063648
+            result: round_tripped
+          module_digest: 492e3e34936ed63b5815fddb73a2092bdb55711ce6c429c90e1d4b3f13a6da34
+          proven_on: "2026-12-22"
+          scenarios:
+            - behavioral-failover
+            - minimal
+            - sharded
+            - with-backup
+          source: e2e-prove run on 2026-12-22T05:08:17Z

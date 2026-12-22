@@ -20,8 +20,14 @@ locals {
   finalizers = length(try(var.spec.finalizers, [])) > 0 ? var.spec.finalizers : ["percona.com/delete-psmdb-pods-in-order"]
 
   # The CR spec is var.spec minus the envelope: the namespace and the
-  # finalizers map to the object's metadata instead.
-  manifest_spec = { for k, v in var.spec : k => v if !contains(["namespace", "finalizers"], k) }
+  # finalizers map to the object's metadata instead. The system users Secret
+  # is always named: `<name>-secrets` unless the manifest names one, because
+  # the operator's own default is one fixed name per namespace that every
+  # cluster in it would share (module.Object).
+  manifest_spec = merge(
+    { for k, v in var.spec : k => v if !contains(["namespace", "finalizers"], k) },
+    { secrets = merge(try({ for k, v in var.spec.secrets : k => v if v != null }, {}), { users = local.users_secret_name }) },
+  )
 
   # A paused cluster reports `paused` and an unmanaged one is configured
   # elsewhere: neither ever reports ready, so neither is waited on
