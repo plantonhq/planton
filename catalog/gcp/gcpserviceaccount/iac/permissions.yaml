@@ -18,7 +18,7 @@ spec:
           - iam.serviceAccounts.delete
           - iam.serviceAccounts.disable
           - iam.serviceAccounts.enable
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_service_account (Pulumi serviceaccount.Account) -- create, read/refresh, in-place updates (display_name, description), and destroy. disable and enable are needed because GCP flips the disabled flag via dedicated Enable/Disable API calls rather than the regular update mask (both modules document this), so any spec that toggles disabled exercises them. The create_ignore_already_exists adoption path reads the existing account under the same get. All six live inside roles/iam.serviceAccountAdmin, whose contents were verified live -- note that role does NOT include key permissions (next group).
@@ -27,7 +27,7 @@ spec:
           - iam.serviceAccountKeys.create
           - iam.serviceAccountKeys.get
           - iam.serviceAccountKeys.delete
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: grants_access
         condition:
@@ -37,7 +37,7 @@ spec:
         permissions:
           - resourcemanager.projects.getIamPolicy
           - resourcemanager.projects.setIamPolicy
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: grants_access
         condition:

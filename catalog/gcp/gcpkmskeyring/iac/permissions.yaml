@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling cloudkms.googleapis.com on the target project. disable_on_destroy is false in the module, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -24,7 +24,7 @@ spec:
         permissions:
           - cloudkms.keyRings.create
           - cloudkms.keyRings.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_kms_key_ring -- create and read/refresh are the resource's ENTIRE lifecycle. No update permission is needed because every spec field is ForceNew, and no delete permission is needed because Cloud KMS has no key-ring delete API -- on destroy the provider only removes the ring from state (cloudkms.keyRings.delete does appear in IAM's testable-permissions inventory, but no module code path can ever exercise it). Both listed permissions verified present in the inventory.

@@ -1,0 +1,38 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpsslpolicy
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableComputeApi
+              reach: target
+            - key: ManageGlobalSslPolicy
+              reach: target
+            - key: ManageRegionalSslPolicy
+              reach: target
+          granted_permissions:
+            - compute.globalOperations.get
+            - compute.regionOperations.get
+            - compute.regionSslPolicies.create
+            - compute.regionSslPolicies.delete
+            - compute.regionSslPolicies.get
+            - compute.regionSslPolicies.update
+            - compute.sslPolicies.create
+            - compute.sslPolicies.delete
+            - compute.sslPolicies.get
+            - compute.sslPolicies.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            recipe_digest: ff2abfbc293b5e5054cd7b80fecc4a50fda8e997650e501d4f71df4ccebecb3f
+            result: round_tripped
+          module_digest: d3dc24f0f34d1108cfdf396eee16db7c4f9e6b77ca5b1b062078ec912c6d3657
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+            - regional
+          source: e2e-prove run on 2026-12-22T08:23:14Z

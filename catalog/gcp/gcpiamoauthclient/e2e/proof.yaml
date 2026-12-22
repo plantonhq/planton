@@ -1,0 +1,37 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpiamoauthclient
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableIamApi
+              reach: target
+            - key: ManageOauthClient
+              reach: target
+            - key: ManageOauthClientCredentials
+              reach: target
+          granted_permissions:
+            - iam.oauthClientCredentials.create
+            - iam.oauthClientCredentials.delete
+            - iam.oauthClientCredentials.get
+            - iam.oauthClientCredentials.update
+            - iam.oauthClients.create
+            - iam.oauthClients.delete
+            - iam.oauthClients.get
+            - iam.oauthClients.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: "\e[31m│\e[0m \e[0mnew remote object for this resource.\n\e[31m╵\e[0m\e[0m\n}"
+            recipe_digest: b677c4dd76c41366af51ae09698b37e1ed395439cea461b8f865e63f1122711e
+            result: failed
+          module_digest: d284db60bbe5d7d4b2bae2ef3d2c13161c4b84e303ae84e99d71e4a6966bef08
+          proven_on: "2026-12-22"
+          scenarios:
+            - confidential-credential
+            - minimal
+          source: e2e-prove run on 2026-12-22T08:23:13Z

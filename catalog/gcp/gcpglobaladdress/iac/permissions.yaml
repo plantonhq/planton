@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling compute.googleapis.com on the target project. disable_on_destroy is false in the module, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -25,7 +25,7 @@ spec:
           - compute.globalAddresses.get
           - compute.globalAddresses.setLabels
           - compute.globalOperations.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_compute_global_address reads, label changes (labels are the reservation's one mutable surface -- everything else forces replacement), and polling the global operation every mutation returns.
@@ -33,7 +33,7 @@ spec:
         permissions:
           - compute.globalAddresses.create
           - compute.globalAddresses.delete
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Reserving and releasing an EXTERNAL global address (address_type unset or EXTERNAL -- the default).
@@ -42,7 +42,7 @@ spec:
           - compute.globalAddresses.createInternal
           - compute.globalAddresses.deleteInternal
           - compute.networks.use
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: INTERNAL reservations (VPC_PEERING ranges, PRIVATE_SERVICE_CONNECT endpoints) authorize under the dedicated *Internal permission variants, NOT the external create/delete (both pairs verified against IAM's testable-permissions inventory). An internal reservation names the VPC network it reserves in, and Google authorizes that reference as compute.networks.use on the network ("Required 'compute.networks.use' permission", observed on a live VPC_PEERING reservation).

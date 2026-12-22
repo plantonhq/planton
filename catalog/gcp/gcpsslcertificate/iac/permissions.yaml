@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling compute.googleapis.com on the target project. disable_on_destroy is false in the module, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -26,7 +26,7 @@ spec:
           - compute.sslCertificates.get
           - compute.sslCertificates.delete
           - compute.globalOperations.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_compute_ssl_certificate (created when spec.region is empty) -- create, read/refresh, destroy, and polling the global operation every mutation returns. GCP defines NO compute.sslCertificates.update permission (verified against IAM's testable-permissions inventory) -- every certificate argument is immutable, so any change authorizes as delete plus create, never as an update.
@@ -36,7 +36,7 @@ spec:
           - compute.regionSslCertificates.get
           - compute.regionSslCertificates.delete
           - compute.regionOperations.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_compute_region_ssl_certificate (created when spec.region is set). Regional certificates authorize against their own compute.regionSslCertificates family (verified in the testable-permissions inventory), not the global family -- and like the global family it has no update verb. Not needed for global certificates.

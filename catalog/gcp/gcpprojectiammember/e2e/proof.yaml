@@ -1,0 +1,21 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpprojectiammember
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageProjectIamGrant
+              reach: target
+          granted_permissions:
+            - resourcemanager.projects.getIamPolicy
+            - resourcemanager.projects.setIamPolicy
+          import:
+            recipe_digest: 7d0d2fd45c25b00f86f245b43606d4a5f372095e5d350325822781578e3950ee
+            result: round_tripped
+          module_digest: c8f6efe81dd4cb54f199e5ff8b5005c9cdf91b634eba32bd271785c6077203c8
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T08:23:14Z

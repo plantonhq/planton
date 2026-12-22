@@ -1,0 +1,21 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpserviceaccountiammember
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageServiceAccountIamGrant
+              reach: target
+          granted_permissions:
+            - iam.serviceAccounts.getIamPolicy
+            - iam.serviceAccounts.setIamPolicy
+          import:
+            recipe_digest: 8bb7544e576a2d1b2291b9f13e4264830ecf65de6a05af1152e1f71fbe2d24cc
+            result: round_tripped
+          module_digest: 16af43f378b586470c8d310217985def218c2af5b32ddd460a9eecf8d01c852e
+          proven_on: "2026-12-22"
+          scenarios:
+            - token-creator-self
+          source: e2e-prove run on 2026-12-22T08:23:14Z

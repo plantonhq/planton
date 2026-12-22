@@ -442,6 +442,17 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `azurekeyvaultsecret` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azureloganalyticsworkspace` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azureprivateendpoint` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `gcpaddress` | 2026-12-22, `internal-subnetwork`, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpglobaladdress` | 2026-12-22, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpapikey` | 2026-12-22, `minimal`, `restricted-android` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcphealthcheck` | 2026-12-22, `grpc-tls`, `minimal`, `regional` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpmanagedsslcertificate` | 2026-12-22, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpsslpolicy` | 2026-12-22, `minimal`, `regional` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpregionnetworkendpointgroup` | 2026-12-22, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpserviceaccount` | 2026-12-22, `minimal`, `user-managed-key` (asks for `email`, `member`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpserviceaccountiammember` | 2026-12-22, `token-creator-self` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpprojectiammember` | 2026-12-22, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpkmskeyring` | 2026-12-22, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

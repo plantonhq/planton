@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling compute.googleapis.com on the target project. disable_on_destroy is false in the module, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -26,7 +26,7 @@ spec:
           - compute.regionNetworkEndpointGroups.get
           - compute.regionNetworkEndpointGroups.delete
           - compute.regionOperations.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_compute_region_network_endpoint_group -- create, read/refresh, destroy, and polling the regional operation every mutation returns. Every field is immutable (ForceNew), so no update-shaped permission exists to grant; the attachNetworkEndpoints/detachNetworkEndpoints verbs in this family are for endpoint-managed NEG types the module never creates.

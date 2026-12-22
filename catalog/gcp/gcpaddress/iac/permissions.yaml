@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling compute.googleapis.com on the target project. disable_on_destroy is false in the module, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -25,7 +25,7 @@ spec:
           - compute.addresses.get
           - compute.addresses.setLabels
           - compute.regionOperations.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_compute_address reads, label changes (labels are the reservation's one mutable surface -- everything else forces replacement), and polling the region operation every mutation returns.
@@ -33,7 +33,7 @@ spec:
         permissions:
           - compute.addresses.create
           - compute.addresses.delete
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Reserving and releasing an EXTERNAL address (address_type unset or EXTERNAL -- the default).
@@ -42,7 +42,7 @@ spec:
           - compute.addresses.createInternal
           - compute.addresses.deleteInternal
           - compute.subnetworks.use
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: INTERNAL reservations authorize under the dedicated *Internal permission variants, NOT the external create/delete (both pairs verified against IAM's testable-permissions inventory). subnetworks.use covers GCE_ENDPOINT and DNS_RESOLVER placements that draw the address from a subnetwork (the 03-internal-gce-endpoint preset does).

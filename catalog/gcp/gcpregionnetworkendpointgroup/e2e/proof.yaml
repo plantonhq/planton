@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpregionnetworkendpointgroup
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableComputeApi
+              reach: target
+            - key: ManageRegionNetworkEndpointGroup
+              reach: target
+          granted_permissions:
+            - compute.regionNetworkEndpointGroups.create
+            - compute.regionNetworkEndpointGroups.delete
+            - compute.regionNetworkEndpointGroups.get
+            - compute.regionOperations.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            recipe_digest: 093d320d5b6f1b003fd8940bbfce38f490c124b76f6c75cb056471c1f6c307b9
+            result: round_tripped
+          module_digest: d7b46a46b6d843c739aa88884369c4d48df3b402c80144dbd548858f795c66b0
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T08:23:14Z

@@ -1,0 +1,37 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpglobaladdress
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableComputeApi
+              reach: target
+            - key: ManageGlobalAddress
+              reach: target
+            - key: ReserveExternalAddress
+              reach: target
+            - key: ReserveInternalAddress
+              reach: target
+          granted_permissions:
+            - compute.globalAddresses.create
+            - compute.globalAddresses.createInternal
+            - compute.globalAddresses.delete
+            - compute.globalAddresses.deleteInternal
+            - compute.globalAddresses.get
+            - compute.globalAddresses.setLabels
+            - compute.globalOperations.get
+            - compute.networks.use
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            recipe_digest: a0bddbdc13108fc940b523c29925cc6128d3c90d7aec811676d85067461b4b61
+            result: round_tripped
+          module_digest: d37ef38de41734ad2d0a75a05de3a163e12e294e7ed18de7ea2acddd5f61873a
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T08:23:13Z

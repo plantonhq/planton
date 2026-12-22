@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling iam.googleapis.com on the target project. The Terraform module sets disable_on_destroy false explicitly and the Pulumi module leaves it unset -- the provider documents that unset means the service is left enabled on destroy -- so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -26,7 +26,7 @@ spec:
           - iam.oauthClients.get
           - iam.oauthClients.update
           - iam.oauthClients.delete
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_iam_oauth_client (Pulumi iam.OauthClient) -- create, read/refresh, in-place updates (display name, description, disabled, grant types, scopes, redirect URIs; oauth_client_id, location, and client_type are ForceNew), and the soft delete on destroy. All grants are project-scoped; together with the credentials group below they are the contents of roles/iam.oauthClientAdmin, IAM's purpose-built role for this surface.
@@ -36,7 +36,7 @@ spec:
           - iam.oauthClientCredentials.get
           - iam.oauthClientCredentials.update
           - iam.oauthClientCredentials.delete
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:

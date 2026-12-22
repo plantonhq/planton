@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers the google_project_service resource that enables compute.googleapis.com on the target project before the health check is created (disable_on_destroy is false, so teardown never disables the API). The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -27,7 +27,7 @@ spec:
           - compute.healthChecks.update
           - compute.healthChecks.delete
           - compute.globalOperations.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_compute_health_check, created when spec.region is empty -- create, read/refresh, in-place updates (intervals, thresholds, probe request fields, logging, and description are mutable; only name, project, scope, and protocol force replacement), destroy, and polling the global operation every mutation returns.
@@ -38,7 +38,7 @@ spec:
           - compute.regionHealthChecks.update
           - compute.regionHealthChecks.delete
           - compute.regionOperations.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_compute_region_health_check, created when spec.region is set -- GCP authorizes regional health checks under their own compute.regionHealthChecks permission family, distinct from the global compute.healthChecks family, so a deployer scoped to only one family cannot manage the other scope. Mutations return region-scoped operations, hence regionOperations.get. The legacy compute.httpHealthChecks/httpsHealthChecks families are separate API surfaces the modules never touch.

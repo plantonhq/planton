@@ -14,7 +14,7 @@ spec:
         permissions:
           - resourcemanager.projects.getIamPolicy
           - resourcemanager.projects.setIamPolicy
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: grants_access
         assigned_roles:

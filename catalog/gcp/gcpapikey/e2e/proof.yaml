@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpapikey
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableApiKeysApi
+              reach: target
+            - key: ManageApiKey
+              reach: target
+          granted_permissions:
+            - apikeys.keys.create
+            - apikeys.keys.delete
+            - apikeys.keys.get
+            - apikeys.keys.getKeyString
+            - apikeys.keys.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            recipe_digest: f6ab86e35bd497e761e72e31f4ed08b64d51eecc31901d6f4b385dbf653b580d
+            result: round_tripped
+          module_digest: 224405757673aab9ae68569dc2c308b63ac44487ef0e0ed074514cb4dcd4ab97
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+            - restricted-android
+          source: e2e-prove run on 2026-12-22T08:23:13Z

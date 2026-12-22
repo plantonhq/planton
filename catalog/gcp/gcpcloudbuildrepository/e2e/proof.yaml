@@ -14,13 +14,14 @@ spec:
             - cloudbuild.repositories.delete
             - cloudbuild.repositories.get
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            reason: plan after blind re-import proposes [delete create] on google_cloudbuildv2_repository.this -- the recipes imported the wrong resource or missed one; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-3360258839/terraform.tfstate.pre-roundtrip
+            recipe_digest: 5c1848e947453d603513ccce841040073f2f8e7e7001f7e1ca40bb581b14397f
+            result: failed
           module_digest: a4031c0ed4a8d1a1eb1fd5c2c2585453730e65e684f4a8666863380538bb180f
-          proven_on: "2026-11-23"
+          proven_on: "2026-12-22"
           scenarios:
             - linked-repository
-          source: backfill from commit ac05213200
+          source: e2e-prove run on 2026-12-22T08:23:13Z
         - engine: pulumi
           granted:
             - key: ManageRepositoryLink

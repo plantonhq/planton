@@ -1,0 +1,39 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcphealthcheck
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableComputeApi
+              reach: target
+            - key: ManageGlobalHealthCheck
+              reach: target
+            - key: ManageRegionalHealthCheck
+              reach: target
+          granted_permissions:
+            - compute.globalOperations.get
+            - compute.healthChecks.create
+            - compute.healthChecks.delete
+            - compute.healthChecks.get
+            - compute.healthChecks.update
+            - compute.regionHealthChecks.create
+            - compute.regionHealthChecks.delete
+            - compute.regionHealthChecks.get
+            - compute.regionHealthChecks.update
+            - compute.regionOperations.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            recipe_digest: 814ddc590eb01349bde9c2cc71904f89512a0519c3a99b5b9998b7ef581eeb1f
+            result: round_tripped
+          module_digest: b8226a6a8159e7cd23fdc00ee9f6cfd22a278498a740006dff553bade5384a8d
+          proven_on: "2026-12-22"
+          scenarios:
+            - grpc-tls
+            - minimal
+            - regional
+          source: e2e-prove run on 2026-12-22T08:23:13Z

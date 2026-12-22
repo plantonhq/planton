@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpmanagedsslcertificate
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableComputeApi
+              reach: target
+            - key: ManageSslCertificate
+              reach: target
+          granted_permissions:
+            - compute.globalOperations.get
+            - compute.sslCertificates.create
+            - compute.sslCertificates.delete
+            - compute.sslCertificates.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            recipe_digest: 316e8a1d6281022ee654235dca2204972c8d411a91e6cef759a7f6df448ec819
+            result: round_tripped
+          module_digest: 5fa04ffdb6a85f9fce4b571f1793082d0e07576d501513418ed13595e67b6900
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T08:23:14Z
