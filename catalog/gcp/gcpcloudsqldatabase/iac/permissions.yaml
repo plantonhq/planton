@@ -18,7 +18,8 @@ spec:
           - cloudsql.databases.get
           - cloudsql.databases.update
           - cloudsql.databases.delete
+          - cloudsql.instances.get
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: Covers google_sql_database -- create, read/refresh, in-place charset/collation updates, and the drop at destroy (deletion_policy PREVENT and ABANDON are client-side and never call the API). The module deliberately enables no API (the parent instance's module already enabled sqladmin.googleapis.com), so no serviceusage permissions are needed; the provider polls the operations each mutation returns under the same database-scoped authorization.
+        notes: Covers google_sql_database -- create, read/refresh, in-place charset/collation updates, and the drop at destroy (deletion_policy PREVENT and ABANDON are client-side and never call the API). The module deliberately enables no API (the parent instance's module already enabled sqladmin.googleapis.com), so no serviceusage permissions are needed. The provider reads the parent instance on every refresh, the one after create included, under cloudsql.instances.get (Google answers the read with a bare 403 without it, measured 2026-12-22); the provider polls the operations each mutation returns under the same database-scoped authorization.
