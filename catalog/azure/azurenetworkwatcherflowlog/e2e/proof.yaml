@@ -1,0 +1,61 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurenetworkwatcherflowlog
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageFlowLog
+              reach: target
+            - key: ReadTargetResource
+              reach: target
+            - key: ChangeTargetResource
+              reach: target
+            - key: FetchStorageSas
+              reach: target
+            - key: WireTrafficAnalytics
+              reach: target
+          granted_permissions:
+            - Microsoft.Compute/virtualMachineScaleSets/read
+            - Microsoft.Compute/virtualMachines/read
+            - Microsoft.Insights/DataCollectionEndpoints/Delete
+            - Microsoft.Insights/DataCollectionEndpoints/Read
+            - Microsoft.Insights/DataCollectionEndpoints/Write
+            - Microsoft.Insights/DataCollectionRules/Delete
+            - Microsoft.Insights/DataCollectionRules/Read
+            - Microsoft.Insights/DataCollectionRules/Write
+            - Microsoft.Network/applicationGateways/read
+            - Microsoft.Network/connections/read
+            - Microsoft.Network/expressRouteCircuits/read
+            - Microsoft.Network/loadBalancers/read
+            - Microsoft.Network/localnetworkgateways/read
+            - Microsoft.Network/networkInterfaces/read
+            - Microsoft.Network/networkSecurityGroups/read
+            - Microsoft.Network/networkWatchers/configureFlowLog/action
+            - Microsoft.Network/networkWatchers/flowLogs/delete
+            - Microsoft.Network/networkWatchers/flowLogs/read
+            - Microsoft.Network/networkWatchers/flowLogs/write
+            - Microsoft.Network/networkWatchers/queryFlowLogStatus/action
+            - Microsoft.Network/publicIPAddresses/read
+            - Microsoft.Network/routeTables/read
+            - Microsoft.Network/virtualNetworkGateways/read
+            - Microsoft.Network/virtualNetworks/read
+            - Microsoft.Network/virtualNetworks/subnets/read
+            - Microsoft.Network/virtualNetworks/write
+            - Microsoft.OperationalInsights/workspaces/read
+            - Microsoft.OperationalInsights/workspaces/sharedkeys/action
+            - Microsoft.Storage/storageAccounts/listAccountSas/action
+            - Microsoft.Storage/storageAccounts/listServiceSas/action
+            - Microsoft.Storage/storageAccounts/listkeys/action
+            - Microsoft.Storage/storageAccounts/read
+          import:
+            attributes_supplied:
+                - flow_log_id
+            recipe_digest: 0acb45dbbe361d494974bdb6e792e8ca3c785f5bd5677feaf2db4a3e85744852
+            result: round_tripped
+          module_digest: 419dbd3ea40c99bf16591eb309957d5d4ccc03c17249ab501016eef90b7a32d4
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T20:28:13Z

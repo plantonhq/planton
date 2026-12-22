@@ -1,0 +1,37 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azuremysqlflexibleserver
+spec:
+  # The server's identity is its full ARM resource ID; everything the
+  # module creates inside it is an ARM child under that ID, keyed by its
+  # name in the spec.
+  values:
+    - name: server_id
+      derivations:
+        - from_output: server_id
+      where_to_find: >-
+        Portal -> Azure Database for MySQL flexible servers -> the server
+        -> Overview -> JSON View -> Resource ID, or `az mysql
+        flexible-server show -g <rg> -n <name> --query id`.
+    - name: database_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The database's name in the spec's databases; `az mysql
+        flexible-server db list -g <rg> -s <name>` lists the ones that
+        exist.
+    - name: firewall_rule_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The rule's name in the spec's firewall_rules; `az mysql
+        flexible-server firewall-rule list -g <rg> -n <name>` lists the
+        ones that exist.
+    - name: server_parameter_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The parameter's name in the spec's server_parameters; `az mysql
+        flexible-server parameter list -g <rg> -s <name>` lists the ones
+        that exist.

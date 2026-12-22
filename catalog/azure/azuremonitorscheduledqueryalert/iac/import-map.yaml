@@ -1,0 +1,12 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azuremonitorscheduledqueryalert
+spec:
+  # The alert rule's identity is its full ARM resource ID.
+  values:
+    - name: scheduled_query_alert_id
+      derivations:
+        - from_output: scheduled_query_alert_id
+      where_to_find: >-
+        `az monitor scheduled-query show -g <rg> -n <name> --query id`.

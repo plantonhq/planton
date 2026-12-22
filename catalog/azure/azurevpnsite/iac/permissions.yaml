@@ -13,7 +13,7 @@ spec:
       - purpose: ReadVirtualWan
         actions:
           - Microsoft.Network/virtualWans/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Azure checks that the principal can read the Virtual WAN the site joins, on that WAN's own scope, when the site is written (service-side).
       - purpose: ManageVpnSite
@@ -21,6 +21,6 @@ spec:
           - Microsoft.Network/vpnsites/read
           - Microsoft.Network/vpnsites/write
           - Microsoft.Network/vpnsites/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_vpn_site -- create, read/refresh, in-place updates (links, CIDRs, device metadata, O365 policy, tags; name/region/resource_group/virtual_wan_id are ForceNew), and destroy. Held via Network Contributor, Contributor, or Owner on the resource group. The Virtual WAN ID is passed through. (Azure's operation catalog publishes these names as "Microsoft.Network/vpnsites/*"; ARM operation matching is case-insensitive.)

@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azuremssqlelasticpool
+spec:
+  # The elastic pool's identity is its full ARM resource ID.
+  values:
+    - name: elastic_pool_id
+      derivations:
+        - from_output: elastic_pool_id
+      where_to_find: >-
+        Portal -> SQL elastic pools -> the pool -> Overview -> JSON View
+        -> Resource ID, or `az sql elastic-pool show -g <rg> -s <server>
+        -n <name> --query id`.

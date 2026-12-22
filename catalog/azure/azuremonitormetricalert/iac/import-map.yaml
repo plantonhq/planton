@@ -1,0 +1,12 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azuremonitormetricalert
+spec:
+  # The alert rule's identity is its full ARM resource ID.
+  values:
+    - name: metric_alert_id
+      derivations:
+        - from_output: metric_alert_id
+      where_to_find: >-
+        `az monitor metrics alert show -g <rg> -n <name> --query id`.

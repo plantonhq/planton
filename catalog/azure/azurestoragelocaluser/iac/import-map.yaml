@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurestoragelocaluser
+spec:
+  # The local user's identity is its full ARM resource ID.
+  values:
+    - name: local_user_id
+      derivations:
+        - from_output: local_user_id
+      where_to_find: >-
+        `az storage account local-user show -g <rg> --account-name
+        <account> -n <name> --query id`.

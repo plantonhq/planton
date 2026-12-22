@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurestoragequeue
+spec:
+  # The queue's identity is its full ARM resource ID.
+  values:
+    - name: queue_id
+      derivations:
+        - from_output: queue_id
+      where_to_find: >-
+        `az rest --method get --url
+        "<storage-account-id>/queueServices/default/queues/<name>?api-version=2023-05-01"
+        --query id`.

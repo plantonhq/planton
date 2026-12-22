@@ -1,0 +1,45 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuremysqlflexibleserver
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageServer
+              reach: target
+            - key: GrantEntraAdministrator
+              reach: target
+            - key: AssignUserManagedIdentities
+              reach: target
+            - key: JoinDelegatedSubnet
+              reach: target
+          granted_permissions:
+            - Microsoft.DBforMySQL/flexibleServers/administrators/delete
+            - Microsoft.DBforMySQL/flexibleServers/administrators/read
+            - Microsoft.DBforMySQL/flexibleServers/administrators/write
+            - Microsoft.DBforMySQL/flexibleServers/configurations/read
+            - Microsoft.DBforMySQL/flexibleServers/configurations/write
+            - Microsoft.DBforMySQL/flexibleServers/databases/delete
+            - Microsoft.DBforMySQL/flexibleServers/databases/read
+            - Microsoft.DBforMySQL/flexibleServers/databases/write
+            - Microsoft.DBforMySQL/flexibleServers/delete
+            - Microsoft.DBforMySQL/flexibleServers/firewallRules/delete
+            - Microsoft.DBforMySQL/flexibleServers/firewallRules/read
+            - Microsoft.DBforMySQL/flexibleServers/firewallRules/write
+            - Microsoft.DBforMySQL/flexibleServers/read
+            - Microsoft.DBforMySQL/flexibleServers/write
+            - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+            - Microsoft.Network/privateDnsZones/join/action
+            - Microsoft.Network/privateDnsZones/read
+            - Microsoft.Network/virtualNetworks/subnets/join/action
+          import:
+            attributes_supplied:
+                - server_id
+            recipe_digest: 38391c5a7a08b19066f529265e00fabcd4713af865e5f8be3e6febb039af4bb0
+            result: round_tripped
+          module_digest: 56d371d9627ea1467fa2d0d4e06a5a9d3caf0deced8efae321b6e46d548bf5c3
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T23:48:49Z

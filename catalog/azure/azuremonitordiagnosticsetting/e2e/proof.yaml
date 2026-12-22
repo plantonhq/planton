@@ -1,0 +1,25 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuremonitordiagnosticsetting
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: UseLogAnalyticsDestination
+              reach: target
+            - key: ManageDiagnosticSetting
+              reach: target
+          granted_permissions:
+            - Microsoft.Insights/DiagnosticSettings/Delete
+            - Microsoft.Insights/DiagnosticSettings/Read
+            - Microsoft.Insights/DiagnosticSettings/Write
+            - Microsoft.OperationalInsights/workspaces/sharedkeys/action
+          import:
+            recipe_digest: 63d5c0bfb3c0d5b2ad39f6c2c06dc7a9eeb51d74ea75aeb9e7ccbc334d6cf739
+            result: round_tripped
+          module_digest: 48f7c0a8353dfdc1c1bf8ee835b246aa0b150567543cc6849f7ba3492439aa38
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T20:28:13Z

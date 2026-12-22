@@ -8,7 +8,14 @@ spec:
           granted:
             - key: ManageServer
               reach: target
+            - key: GrantEntraAdministrators
+              reach: target
+            - key: JoinDelegatedSubnet
+              reach: target
           granted_permissions:
+            - Microsoft.DBforPostgreSQL/flexibleServers/administrators/delete
+            - Microsoft.DBforPostgreSQL/flexibleServers/administrators/read
+            - Microsoft.DBforPostgreSQL/flexibleServers/administrators/write
             - Microsoft.DBforPostgreSQL/flexibleServers/configurations/read
             - Microsoft.DBforPostgreSQL/flexibleServers/configurations/write
             - Microsoft.DBforPostgreSQL/flexibleServers/databases/delete
@@ -20,14 +27,19 @@ spec:
             - Microsoft.DBforPostgreSQL/flexibleServers/firewallRules/write
             - Microsoft.DBforPostgreSQL/flexibleServers/read
             - Microsoft.DBforPostgreSQL/flexibleServers/write
+            - Microsoft.Network/privateDnsZones/join/action
+            - Microsoft.Network/privateDnsZones/read
+            - Microsoft.Network/virtualNetworks/subnets/join/action
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            attributes_supplied:
+                - server_id
+            recipe_digest: 631f9f94a15737ee6058480fec78a303c782e7d356cec47cb9edb78127689df2
+            result: round_tripped
           module_digest: fae0e385b1c276d4b834fe9ecf4f9eef266691f7b79c4c542c198a02ffda2872
-          proven_on: "2026-10-23"
+          proven_on: "2026-12-22"
           scenarios:
             - minimal
-          source: backfill from commit d11d1f2fe6
+          source: e2e-prove run on 2026-12-22T23:48:49Z
         - engine: pulumi
           granted:
             - key: ManageServer

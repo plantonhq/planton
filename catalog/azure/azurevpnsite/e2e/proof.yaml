@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurevpnsite
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ReadVirtualWan
+              reach: target
+            - key: ManageVpnSite
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/virtualWans/read
+            - Microsoft.Network/vpnsites/delete
+            - Microsoft.Network/vpnsites/read
+            - Microsoft.Network/vpnsites/write
+          import:
+            attributes_supplied:
+                - vpn_site_id
+            recipe_digest: d645bca8ab1069f9d4bdd031da08eb9d12b64eec682268d3375f374d44362a04
+            result: round_tripped
+          module_digest: 52a10407f87833a373e39ba5063145b977b2441121d5b56a608c9021d02f5416
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T20:28:13Z

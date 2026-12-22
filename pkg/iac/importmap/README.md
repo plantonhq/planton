@@ -522,6 +522,20 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `gcpmonitoringnotificationchannel` | 2026-12-23, `disabled-with-metadata`, `minimal` (asks for `channel_name`) | provider-only settings (config-only, see the catalog rows) |
 | `gcpbigquerytable` | 2026-12-23, `literal-view`, `partitioned-native` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpalloydbinstance` | 2026-12-23, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `azureaifoundryproject` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurebackuppolicyfileshare` | 2026-12-22, hourly-vault-standard, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurefunctionapp` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuremonitordiagnosticsetting` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuremonitormetricalert` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuremonitorscheduledqueryalert` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuremssqlelasticpool` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuremysqlflexibleserver` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurenetworkwatcherflowlog` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurepostgresqlflexibleserver` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurestoragelocaluser` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurestoragequeue` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurestorageshare` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurevpnsite` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

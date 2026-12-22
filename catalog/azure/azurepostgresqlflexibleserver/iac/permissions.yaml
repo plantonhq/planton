@@ -31,7 +31,7 @@ spec:
           - Microsoft.DBforPostgreSQL/flexibleServers/administrators/read
           - Microsoft.DBforPostgreSQL/flexibleServers/administrators/write
           - Microsoft.DBforPostgreSQL/flexibleServers/administrators/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Required only when aad_administrators declares Entra admin principals -- azurerm_postgresql_flexible_server_active_directory_administrator manages them as their own resources.
       - purpose: JoinDelegatedSubnet
@@ -39,6 +39,6 @@ spec:
           - Microsoft.Network/virtualNetworks/subnets/join/action
           - Microsoft.Network/privateDnsZones/read
           - Microsoft.Network/privateDnsZones/join/action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Required only for VNet-injected servers (delegated_subnet_id + private_dns_zone_id) -- injecting the server demands join on the delegated subnet. The provider itself never calls the private DNS zone API (it only validates the ID's format client-side and carries it in the server payload); the zone permissions are a SERVICE-side need -- the flexible-server service validates the referenced zone and links it to the network during provisioning, which requires the deploying principal to hold read plus join on the zone in the ZONE's scope (the join action is what Azure checks when another resource references a private DNS zone).

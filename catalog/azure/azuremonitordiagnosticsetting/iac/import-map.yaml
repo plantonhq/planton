@@ -1,0 +1,21 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azuremonitordiagnosticsetting
+spec:
+  # A setting has no plain ARM import: the provider takes the monitored
+  # resource's ID and the setting's name, and the spec holds both.
+  values:
+    - name: target_resource_id
+      derivations:
+        - from_spec_field: target_resource_id.value
+        - from_output: target_resource_id
+      where_to_find: >-
+        The resource ID of the resource being monitored, shown on its
+        Overview page in the portal under JSON View.
+    - name: diagnostic_setting_name
+      derivations:
+        - from_spec_field: setting_name
+      where_to_find: >-
+        `az monitor diagnostic-settings list --resource
+        <target-resource-id>` lists the settings by name.

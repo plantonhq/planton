@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurestoragequeue
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ReadParentAccount
+              reach: target
+            - key: ManageQueue
+              reach: target
+          granted_permissions:
+            - Microsoft.Storage/storageAccounts/queueServices/queues/delete
+            - Microsoft.Storage/storageAccounts/queueServices/queues/read
+            - Microsoft.Storage/storageAccounts/queueServices/queues/write
+            - Microsoft.Storage/storageAccounts/read
+          import:
+            attributes_supplied:
+                - queue_id
+            recipe_digest: 1b03b5c25179f6b0dbf1c79e02f4818e81b19701aaff49c8bb43adcb810389ac
+            result: round_tripped
+          module_digest: 3d443dc38368416ed60e1571ebf1ee4b5d253d4159614403df8745995aecd010
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T20:28:13Z

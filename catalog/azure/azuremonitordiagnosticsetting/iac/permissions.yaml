@@ -13,7 +13,7 @@ spec:
       - purpose: UseLogAnalyticsDestination
         actions:
           - Microsoft.OperationalInsights/workspaces/sharedkeys/action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Azure lets a principal send logs to a workspace only if it may use that workspace, so it checks this action on the DESTINATION workspace's scope when the setting is written (service-side). This list carries the workspace, the commonest destination. A storage account or event hub destination needs its own type's action there instead.
       - purpose: ManageDiagnosticSetting
@@ -21,6 +21,6 @@ spec:
           - Microsoft.Insights/DiagnosticSettings/Read
           - Microsoft.Insights/DiagnosticSettings/Write
           - Microsoft.Insights/DiagnosticSettings/Delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_monitor_diagnostic_setting -- create, read/refresh, in-place updates (selections and destinations), and destroy. The setting is an extension resource living ON the target ({target_id}/providers/Microsoft.Insights/diagnosticSettings/{name}), so these must be held at the TARGET resource's scope -- and the provider polls the setting after create and delete until it is readable/gone (Azure's API is eventually consistent here), all through the same Read. The module passes every destination reference (log_analytics_workspace_id, storage_account_id, eventhub_authorization_rule_id, eventhub_name, partner_solution_id) as opaque values and performs no secondary reads or key listings; Azure validates the references server-side at PUT, so deployments conventionally also hold read on the referenced destinations. ARM's inventory spells these operations with PascalCase verbs (Read/Write/Delete). Monitoring Contributor carries all three.

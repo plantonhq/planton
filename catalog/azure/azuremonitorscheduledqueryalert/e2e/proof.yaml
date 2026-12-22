@@ -1,0 +1,35 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuremonitorscheduledqueryalert
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageScheduledQueryRule
+              reach: target
+            - key: ReadScopedWorkspace
+              reach: target
+            - key: AssignUserIdentity
+              reach: target
+            - key: ReadReferencedActionGroups
+              reach: target
+          granted_permissions:
+            - Microsoft.Insights/ActionGroups/Read
+            - Microsoft.Insights/ScheduledQueryRules/Delete
+            - Microsoft.Insights/ScheduledQueryRules/Read
+            - Microsoft.Insights/ScheduledQueryRules/Write
+            - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+            - Microsoft.OperationalInsights/workspaces/query/Heartbeat/read
+            - Microsoft.OperationalInsights/workspaces/query/read
+            - Microsoft.OperationalInsights/workspaces/read
+          import:
+            attributes_supplied:
+                - scheduled_query_alert_id
+            recipe_digest: c04c3c58a186638f7a24ad65d6fea15af0c42a87f4d64e87ab71a548ae305e08
+            result: round_tripped
+          module_digest: 243fe78a858d606d514b4d82791af41d36ee8a0dfea0f93c5b0fde8dbafa22ef
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T20:28:13Z

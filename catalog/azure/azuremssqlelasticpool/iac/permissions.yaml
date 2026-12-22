@@ -16,6 +16,6 @@ spec:
           - Microsoft.Sql/servers/elasticPools/read
           - Microsoft.Sql/servers/elasticPools/write
           - Microsoft.Sql/servers/elasticPools/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_mssql_elasticpool (the module's only resource) -- create, read/refresh, in-place resize and license changes, and destroy. servers/read is required because the provider resolves the parent server's properties from server_id during create and refresh before it can address the pool.

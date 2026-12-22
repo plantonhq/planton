@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurestorageshare
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ReadParentAccount
+              reach: target
+            - key: ManageShare
+              reach: target
+          granted_permissions:
+            - Microsoft.Storage/storageAccounts/fileServices/shares/delete
+            - Microsoft.Storage/storageAccounts/fileServices/shares/read
+            - Microsoft.Storage/storageAccounts/fileServices/shares/write
+            - Microsoft.Storage/storageAccounts/read
+          import:
+            attributes_supplied:
+                - share_id
+            recipe_digest: ca1487198e2f28b6c19a50f034df6102444a85ba1012f9adc899fc85183087bc
+            result: round_tripped
+          module_digest: 37b3ce2dccdf5681fe6f99a449fa6a55f179e4681f4a81d1cd1e055e9cd2c0ad
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T20:28:13Z

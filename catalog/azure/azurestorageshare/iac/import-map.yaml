@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurestorageshare
+spec:
+  # The file share's identity is its full ARM resource ID.
+  values:
+    - name: share_id
+      derivations:
+        - from_output: share_id
+      where_to_find: >-
+        `az storage share-rm show --storage-account <account> -n <name>
+        --query id`.

@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurefunctionapp
+spec:
+  # The function app's identity is its full ARM resource ID.
+  values:
+    - name: function_app_id
+      derivations:
+        - from_output: function_app_id
+      where_to_find: >-
+        Portal -> Function App -> the app -> Overview -> JSON View ->
+        Resource ID, or `az functionapp show -g <rg> -n <name> --query
+        id`.
