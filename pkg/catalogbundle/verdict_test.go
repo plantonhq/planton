@@ -138,13 +138,6 @@ func TestPulumiIsNamedWhenOnlyOpenTofuWasProven(t *testing.T) {
 	}
 }
 
-func TestAManifestWithNoGroupsHasNoPermissionVerdict(t *testing.T) {
-	perms, _ := computeVerdicts(verdictInputs{manifest: &permissionsv1.CatalogKindPermissions{}, engines: []string{engineTofu}})
-	if perms != nil {
-		t.Fatalf("got %v, want no verdict", perms)
-	}
-}
-
 func TestProvenStopsAtAStaleProof(t *testing.T) {
 	manifest := verdictManifest()
 	for _, g := range manifest.GetSpec().GetGcp().GetGroups() {
@@ -157,5 +150,29 @@ func TestProvenStopsAtAStaleProof(t *testing.T) {
 	current := map[string]CatalogEntryEngineVerdict{engineTofu: {State: VerdictVerified}}
 	if got := provenanceWithVerdict(manifest, current); got != "proven" {
 		t.Fatalf("a proven manifest with a current proof reads %q, want proven", got)
+	}
+}
+
+func TestAScopelessManifestStillGetsAVerdict(t *testing.T) {
+	scopeless := &permissionsv1.CatalogKindPermissions{Spec: &permissionsv1.CatalogKindPermissionsSpec{}}
+	perms, _ := computeVerdicts(verdictInputs{manifest: scopeless, engines: []string{engineTofu}, profile: greenProfile()})
+	if perms[engineTofu].State != VerdictNotVerified || perms[engineTofu].Reason == "" {
+		t.Fatalf("an unproven scopeless kind must say why: %+v", perms)
+	}
+	perms, _ = computeVerdicts(verdictInputs{manifest: scopeless, engines: []string{engineTofu}, proof: tofuProof("d1", nil, nil), terraformDigest: "d1"})
+	if perms[engineTofu].State != VerdictVerified {
+		t.Fatalf("a scopeless kind proven under its credential is verified: %+v", perms)
+	}
+	if perms, _ := computeVerdicts(verdictInputs{engines: []string{engineTofu}}); perms != nil {
+		t.Fatalf("a kind with no manifest gets no permission verdict: %+v", perms)
+	}
+}
+
+func TestADeferredKindsImportVerdictGivesItsReason(t *testing.T) {
+	deferred := &e2eprofilev1.CatalogKindE2EProfile{Spec: &e2eprofilev1.CatalogKindE2EProfileSpec{
+		Status: e2eprofilev1.CatalogKindE2EProfileSpec_deferred, DeferredReason: "needs a paid droplet pool"}}
+	_, imp := computeVerdicts(verdictInputs{profile: deferred, hasImportRecipe: true, importRecipeDigest: "r1"})
+	if imp.State != ImportRecipeUnproven || imp.Reason != "Not run live: needs a paid droplet pool" {
+		t.Fatalf("got %+v", imp)
 	}
 }

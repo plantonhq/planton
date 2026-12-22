@@ -96,12 +96,15 @@ type verdictInputs struct {
 }
 
 // computeVerdicts derives a kind's permission verdict per engine and its
-// import verdict. A manifest that lists no groups gets no permission verdict:
-// there is nothing to prove.
+// import verdict. A kind with no permissions manifest gets no permission
+// verdict.
 func computeVerdicts(in verdictInputs) (map[string]CatalogEntryEngineVerdict, *CatalogEntryImportVerdict) {
 	groups := permissions.Groups(in.manifest)
+	// A manifest with no groups is still a claim: its provider grants no
+	// finer permission than the credential itself (OpenFGA's pre-shared
+	// key), so a run under that credential proves it like any other.
 	var perms map[string]CatalogEntryEngineVerdict
-	if len(groups) > 0 {
+	if in.manifest != nil {
 		perms = map[string]CatalogEntryEngineVerdict{}
 		for _, engine := range in.engines {
 			perms[engine] = engineVerdict(in, groups, engine)
@@ -203,6 +206,9 @@ func importVerdict(in verdictInputs) *CatalogEntryImportVerdict {
 	result := proof.GetImport()
 	if result.GetResult() != proofv1.ImportResult_round_tripped {
 		reason := "No adoption round-trip has proven this recipe yet."
+		if deferred := in.profile.GetSpec().GetDeferredReason(); proof == nil && deferred != "" {
+			reason = "Not run live: " + deferred
+		}
 		if result.GetReason() != "" {
 			reason = result.GetReason()
 		}
