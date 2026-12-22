@@ -54,12 +54,20 @@ spec:
         reach: target
         privilege: grants_access
         notes: Covers aws_iam_access_key / iam.AccessKey -- the one key minted unless disable_access_keys is set, the in-place Active/Inactive status flip (UpdateAccessKey), the read-side (ListAccessKeys, which is also how the provider verifies status), and deletion. Access-key APIs authorize on the owning user's ARN.
+      - sid: ListVirtualMfaDevices
+        actions:
+          - iam:ListVirtualMFADevices
+        resources:
+          - "*"
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: The force_destroy delete path lists the account's virtual MFA devices to find the user's own before DeleteUser. The action is NON-SCOPABLE (the IAM service reference lists no resource types for it), so the wildcard is the narrowest possible scope -- an ARN-scoped grant here would be a runtime DENY.
       - sid: ForceDestroyCredentialSweep
         actions:
           - iam:GetLoginProfile
           - iam:DeleteLoginProfile
           - iam:ListMFADevices
-          - iam:ListVirtualMFADevices
           - iam:DeactivateMFADevice
           - iam:DeleteVirtualMFADevice
           - iam:ListSSHPublicKeys
@@ -77,4 +85,4 @@ spec:
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: The force_destroy delete path in both providers enumerates and removes credentials and memberships created OUTSIDE the resource -- console login profile, MFA devices, SSH public keys, signing certificates, service-specific credentials, and group memberships -- before DeleteUser can succeed. Most of these authorize on the user ARN, but ListVirtualMFADevices and DeleteVirtualMFADevice authorize on the mfa ARN and RemoveUserFromGroup authorizes on the GROUP ARN, so all three formats are required (an under-scoped grant would strand teardown exactly when force_destroy promises it succeeds).
+        notes: The force_destroy delete path in both providers enumerates and removes credentials and memberships created OUTSIDE the resource -- console login profile, MFA devices, SSH public keys, signing certificates, service-specific credentials, and group memberships -- before DeleteUser can succeed. Most of these authorize on the user ARN, but DeleteVirtualMFADevice authorizes on the mfa ARN and RemoveUserFromGroup authorizes on the GROUP ARN, so all three formats are required (an under-scoped grant would strand teardown exactly when force_destroy promises it succeeds).
