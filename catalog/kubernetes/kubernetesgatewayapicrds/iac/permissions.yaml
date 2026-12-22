@@ -22,7 +22,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The pinned upstream release manifest ships a ValidatingAdmissionPolicy and its binding beside the CRDs (the safe-upgrades guard), and kubectl_manifest.gateway_api_crds applies every document in it with server-side apply. A live run was refused patch on the binding.
       - api_groups:
           - admissionregistration.k8s.io
@@ -33,7 +33,7 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the policy and binding applied by the yaml ConfigFile in main.go waits on an informer of each deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.
       - api_groups:
           - apiextensions.k8s.io
@@ -46,7 +46,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers the kubectl_manifest.gateway_api_crds resources -- one per CRD document in the pinned upstream release manifest (fetched over HTTPS by the http data source, which needs no cluster permission), applied cluster-scoped via server-side apply with force_conflicts.
       - api_groups:
           - apiextensions.k8s.io
@@ -56,5 +56,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the CustomResourceDefinition applied by the yaml ConfigFile in main.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

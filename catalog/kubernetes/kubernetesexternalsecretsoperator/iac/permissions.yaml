@@ -17,7 +17,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.external_secrets installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - ""
@@ -30,7 +30,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.external_secrets -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces.
       - api_groups:
           - ""
@@ -46,7 +46,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Chart-rendered objects applied by helm_release.external_secrets -- the webhook and metrics ClusterIP Services and the controller/webhook/cert-controller ServiceAccounts (the controller SA carries the workload-identity annotations the modules render). Secrets cover Helm's own release-state Secret; the webhook's serving-certificate Secret is created and rotated at runtime by the cert-controller, not by the runner.
       - api_groups:
           - apps
@@ -60,7 +60,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart's three Deployments -- controller, webhook (rendered while webhook.enabled, the default), and cert-controller (rendered while cert_controller.enabled, the default; the chart skips it on its own when cert-manager integration takes over via helm_values).
       - api_groups:
           - rbac.authorization.k8s.io
@@ -76,7 +76,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The chart's ClusterRoles and ClusterRoleBindings -- the controller's cluster-wide ESO-resource and Secret management (writing Secrets IS its function, so this grant is broad by design) and the cert-controller's webhook-configuration patching. Not rendered for the controller when scoped_rbac narrows it to a namespace Role. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -92,7 +92,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Namespaced RBAC the chart renders -- leader-election access in the installation namespace, plus the namespace-scoped Role/RoleBinding pair that replaces the controller's ClusterRole when scoped_namespace and scoped_rbac take the fully-scoped multi-tenant posture. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - admissionregistration.k8s.io
@@ -105,7 +105,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The chart registers the ESO admission webhook cluster-wide (secretstore and externalsecret validation) while webhook.enabled, the default. The cert-controller patches the CA bundle into these configurations at runtime under its own RBAC.
       - api_groups:
           - apiextensions.k8s.io
@@ -118,7 +118,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The ESO CRDs (ExternalSecret, SecretStore, ClusterSecretStore, ...) -- installed with the release while crds.install is true, the default. The modules stamp helm.sh/resource-policy=keep while crds.keep_on_uninstall is true (the default), so delete is exercised only when keeping is explicitly disabled.
       - api_groups:
           - policy
@@ -132,7 +132,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The controller's PodDisruptionBudget (minAvailable 1) -- rendered only when spec.pod_disruption_budget is true.
       - api_groups:
           - monitoring.coreos.com
@@ -146,7 +146,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Rendered only when spec.prometheus.service_monitor is true -- requires the Prometheus operator CRDs on the cluster (the release fails to install without them).
       - api_groups:
           - ""
@@ -156,5 +156,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

@@ -17,7 +17,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.gha_runner_scale_set_controller installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - ""
@@ -31,7 +31,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's release record -- helm_release.gha_runner_scale_set_controller stores each revision as a Secret (sh.helm.release.v1.*) in the release namespace, and Helm lists them before every install, upgrade and uninstall. A live run found this gap in another Helm kind's manifest, as the first list Helm makes.
       - api_groups:
           - ""
@@ -44,7 +44,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.gha_runner_scale_set_controller -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces.
       - api_groups:
           - apiextensions.k8s.io
@@ -59,7 +59,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The chart ships the actions.github.com CRDs (AutoscalingRunnerSet, AutoscalingListener, EphemeralRunnerSet, EphemeralRunner) in its crds/ directory -- Helm installs them on first install through helm_release.gha_runner_scale_set_controller and never removes them on uninstall.
       - api_groups:
           - ""
@@ -74,7 +74,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the controller's ServiceAccount rendered by the release. Its name derives from the release fullname -- the modules re-pin fullnameOverride LAST so the exported service_account_name (the scale-set discovery handle) can never be moved by a helm_values override.
       - api_groups:
           - apps
@@ -89,7 +89,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the controller-manager Deployment (helm_release.gha_runner_scale_set_controller; the modules wait for it to become Ready so a manager that never starts fails the apply, not the first fleet install).
       - api_groups:
           - rbac.authorization.k8s.io
@@ -107,7 +107,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: "Covers the chart's cluster-scoped RBAC for the controller ServiceAccount -- by default the manager watches ALL namespaces and creates listener pods, mirror secrets, and runner resources wherever fleets are declared, so its ClusterRoles carry cluster-wide authority over pods, secrets, and the actions.github.com resources. Kubernetes escalation prevention means the runner must already hold every permission those ClusterRoles grant, or carry the escalate verb. A live run was refused clusterroles escalate, so escalate and bind are granted."
       - api_groups:
           - rbac.authorization.k8s.io
@@ -125,7 +125,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the chart's namespaced RBAC -- leader-election roles in the install namespace (rendered with the manager), and the single-namespace watch variant when flags.watch_single_namespace fences the controller. The same escalation-prevention caveat as the cluster-scoped rule applies. The helm_values overlay (spec.helm_values, merged last) can extend the chart's object surface beyond these rules generally; grants for such extensions ride the operator's review of the overlay, not this manifest. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - ""
@@ -135,5 +135,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

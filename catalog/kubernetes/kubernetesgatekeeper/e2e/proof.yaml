@@ -1,0 +1,134 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesgatekeeper
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: apps/replicasets:list
+              reach: target
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /resourcequotas,secrets,serviceaccounts,services:create,delete,get,list,patch,update
+              reach: target
+            - key: apps/deployments:create,delete,get,list,patch,update
+              reach: target
+            - key: batch/jobs:create,delete,get,list,patch,update
+              reach: target
+            - key: rbac.authorization.k8s.io/clusterrolebindings,clusterroles:bind,create,delete,escalate,get,patch,update
+              reach: target
+            - key: rbac.authorization.k8s.io/rolebindings,roles:bind,create,delete,escalate,get,patch,update
+              reach: target
+            - key: admissionregistration.k8s.io/mutatingwebhookconfigurations,validatingwebhookconfigurations:create,delete,get,patch,update
+              reach: target
+            - key: apiextensions.k8s.io/customresourcedefinitions:create,delete,get,patch,update
+              reach: target
+            - key: policy/poddisruptionbudgets:create,delete,get,list,patch,update
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /resourcequotas:create
+            - /resourcequotas:delete
+            - /resourcequotas:get
+            - /resourcequotas:list
+            - /resourcequotas:patch
+            - /resourcequotas:update
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /serviceaccounts:create
+            - /serviceaccounts:delete
+            - /serviceaccounts:get
+            - /serviceaccounts:list
+            - /serviceaccounts:patch
+            - /serviceaccounts:update
+            - /services:create
+            - /services:delete
+            - /services:get
+            - /services:list
+            - /services:patch
+            - /services:update
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:create
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:delete
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:get
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:patch
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:update
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:create
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:delete
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:get
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:patch
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:update
+            - apiextensions.k8s.io/customresourcedefinitions:create
+            - apiextensions.k8s.io/customresourcedefinitions:delete
+            - apiextensions.k8s.io/customresourcedefinitions:get
+            - apiextensions.k8s.io/customresourcedefinitions:patch
+            - apiextensions.k8s.io/customresourcedefinitions:update
+            - apps/deployments:create
+            - apps/deployments:delete
+            - apps/deployments:get
+            - apps/deployments:list
+            - apps/deployments:patch
+            - apps/deployments:update
+            - apps/replicasets:list
+            - batch/jobs:create
+            - batch/jobs:delete
+            - batch/jobs:get
+            - batch/jobs:list
+            - batch/jobs:patch
+            - batch/jobs:update
+            - policy/poddisruptionbudgets:create
+            - policy/poddisruptionbudgets:delete
+            - policy/poddisruptionbudgets:get
+            - policy/poddisruptionbudgets:list
+            - policy/poddisruptionbudgets:patch
+            - policy/poddisruptionbudgets:update
+            - rbac.authorization.k8s.io/clusterrolebindings:bind
+            - rbac.authorization.k8s.io/clusterrolebindings:create
+            - rbac.authorization.k8s.io/clusterrolebindings:delete
+            - rbac.authorization.k8s.io/clusterrolebindings:escalate
+            - rbac.authorization.k8s.io/clusterrolebindings:get
+            - rbac.authorization.k8s.io/clusterrolebindings:patch
+            - rbac.authorization.k8s.io/clusterrolebindings:update
+            - rbac.authorization.k8s.io/clusterroles:bind
+            - rbac.authorization.k8s.io/clusterroles:create
+            - rbac.authorization.k8s.io/clusterroles:delete
+            - rbac.authorization.k8s.io/clusterroles:escalate
+            - rbac.authorization.k8s.io/clusterroles:get
+            - rbac.authorization.k8s.io/clusterroles:patch
+            - rbac.authorization.k8s.io/clusterroles:update
+            - rbac.authorization.k8s.io/rolebindings:bind
+            - rbac.authorization.k8s.io/rolebindings:create
+            - rbac.authorization.k8s.io/rolebindings:delete
+            - rbac.authorization.k8s.io/rolebindings:escalate
+            - rbac.authorization.k8s.io/rolebindings:get
+            - rbac.authorization.k8s.io/rolebindings:patch
+            - rbac.authorization.k8s.io/rolebindings:update
+            - rbac.authorization.k8s.io/roles:bind
+            - rbac.authorization.k8s.io/roles:create
+            - rbac.authorization.k8s.io/roles:delete
+            - rbac.authorization.k8s.io/roles:escalate
+            - rbac.authorization.k8s.io/roles:get
+            - rbac.authorization.k8s.io/roles:patch
+            - rbac.authorization.k8s.io/roles:update
+          import:
+            recipe_digest: c078c7ee27cf3b230306c3f73a387a0aee41d0819c9f2e448614d4be2ddaf958
+            result: round_tripped
+          module_digest: e522ff962cfdfa72aa933db678c648f8f0deb856e167053d68d5075046f685ce
+          proven_on: "2026-12-22"
+          scenarios:
+            - behavioral-audit
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-22T17:09:10Z

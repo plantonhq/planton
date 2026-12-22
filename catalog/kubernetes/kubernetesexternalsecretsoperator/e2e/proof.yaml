@@ -1,0 +1,125 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesexternalsecretsoperator
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: apps/replicasets:list
+              reach: target
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /secrets,serviceaccounts,services:create,delete,get,list,patch,update
+              reach: target
+            - key: apps/deployments:create,delete,get,list,patch,update
+              reach: target
+            - key: rbac.authorization.k8s.io/clusterrolebindings,clusterroles:bind,create,delete,escalate,get,patch,update
+              reach: target
+            - key: rbac.authorization.k8s.io/rolebindings,roles:bind,create,delete,escalate,get,patch,update
+              reach: target
+            - key: admissionregistration.k8s.io/validatingwebhookconfigurations:create,delete,get,patch,update
+              reach: target
+            - key: apiextensions.k8s.io/customresourcedefinitions:create,delete,get,patch,update
+              reach: target
+            - key: policy/poddisruptionbudgets:create,delete,get,list,patch,update
+              reach: target
+            - key: monitoring.coreos.com/servicemonitors:create,delete,get,list,patch,update
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /serviceaccounts:create
+            - /serviceaccounts:delete
+            - /serviceaccounts:get
+            - /serviceaccounts:list
+            - /serviceaccounts:patch
+            - /serviceaccounts:update
+            - /services:create
+            - /services:delete
+            - /services:get
+            - /services:list
+            - /services:patch
+            - /services:update
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:create
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:delete
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:get
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:patch
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:update
+            - apiextensions.k8s.io/customresourcedefinitions:create
+            - apiextensions.k8s.io/customresourcedefinitions:delete
+            - apiextensions.k8s.io/customresourcedefinitions:get
+            - apiextensions.k8s.io/customresourcedefinitions:patch
+            - apiextensions.k8s.io/customresourcedefinitions:update
+            - apps/deployments:create
+            - apps/deployments:delete
+            - apps/deployments:get
+            - apps/deployments:list
+            - apps/deployments:patch
+            - apps/deployments:update
+            - apps/replicasets:list
+            - monitoring.coreos.com/servicemonitors:create
+            - monitoring.coreos.com/servicemonitors:delete
+            - monitoring.coreos.com/servicemonitors:get
+            - monitoring.coreos.com/servicemonitors:list
+            - monitoring.coreos.com/servicemonitors:patch
+            - monitoring.coreos.com/servicemonitors:update
+            - policy/poddisruptionbudgets:create
+            - policy/poddisruptionbudgets:delete
+            - policy/poddisruptionbudgets:get
+            - policy/poddisruptionbudgets:list
+            - policy/poddisruptionbudgets:patch
+            - policy/poddisruptionbudgets:update
+            - rbac.authorization.k8s.io/clusterrolebindings:bind
+            - rbac.authorization.k8s.io/clusterrolebindings:create
+            - rbac.authorization.k8s.io/clusterrolebindings:delete
+            - rbac.authorization.k8s.io/clusterrolebindings:escalate
+            - rbac.authorization.k8s.io/clusterrolebindings:get
+            - rbac.authorization.k8s.io/clusterrolebindings:patch
+            - rbac.authorization.k8s.io/clusterrolebindings:update
+            - rbac.authorization.k8s.io/clusterroles:bind
+            - rbac.authorization.k8s.io/clusterroles:create
+            - rbac.authorization.k8s.io/clusterroles:delete
+            - rbac.authorization.k8s.io/clusterroles:escalate
+            - rbac.authorization.k8s.io/clusterroles:get
+            - rbac.authorization.k8s.io/clusterroles:patch
+            - rbac.authorization.k8s.io/clusterroles:update
+            - rbac.authorization.k8s.io/rolebindings:bind
+            - rbac.authorization.k8s.io/rolebindings:create
+            - rbac.authorization.k8s.io/rolebindings:delete
+            - rbac.authorization.k8s.io/rolebindings:escalate
+            - rbac.authorization.k8s.io/rolebindings:get
+            - rbac.authorization.k8s.io/rolebindings:patch
+            - rbac.authorization.k8s.io/rolebindings:update
+            - rbac.authorization.k8s.io/roles:bind
+            - rbac.authorization.k8s.io/roles:create
+            - rbac.authorization.k8s.io/roles:delete
+            - rbac.authorization.k8s.io/roles:escalate
+            - rbac.authorization.k8s.io/roles:get
+            - rbac.authorization.k8s.io/roles:patch
+            - rbac.authorization.k8s.io/roles:update
+          import:
+            attributes_supplied:
+                - release_name
+                - release_name
+            recipe_digest: a278646d2a8ceacdba809ca48948a9bec19cece9b2a3dc2b378467869eaa9407
+            result: round_tripped
+          module_digest: 20cd8204a1acc103fb98739bfb6e451e518adacaf48787a2c3619695ba329898
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+            - tuned
+          source: e2e-prove run on 2026-12-22T17:09:10Z

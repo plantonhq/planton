@@ -82,9 +82,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: false
         provenance: derived
-        notes: "Covers the chart's namespaced RBAC: the kubernetes-container-mode Role and RoleBinding (pod operations for the container hook, rendered only in that mode) and the manager Role and RoleBinding granting the CONTROLLER's ServiceAccount reconcile authority in this namespace (pods, secrets, and the fleet's runner objects). Kubernetes escalation prevention requires the runner to already hold the permissions those Roles grant, or the escalate verb."
+        notes: "Covers the chart's namespaced RBAC: the kubernetes-container-mode Role and RoleBinding (pod operations for the container hook, rendered only in that mode) and the manager Role and RoleBinding granting the CONTROLLER's ServiceAccount reconcile authority in this namespace (pods, secrets, and the fleet's runner objects). Kubernetes escalation prevention requires the runner to already hold the permissions those Roles grant, or the escalate verb. A live run was refused roles escalate, so escalate and bind are granted."
       - api_groups:
           - actions.github.com
         resources:

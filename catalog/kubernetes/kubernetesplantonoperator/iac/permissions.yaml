@@ -34,7 +34,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1 -- the optional installation namespace (create_namespace), created before the release and deleted with the resource. list and watch serve the Pulumi provider's deletion await -- it watches the namespace until it is gone, and without them a destroy under this exact identity hangs until the provider's timeout.
       - api_groups:
           - apiextensions.k8s.io
@@ -48,7 +48,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers the PlantonPlatform and PlantonIdentityProvider definitions, which the chart renders as release resources while crds.install is true (the Planton default). With crds.keep_on_uninstall (default true) Helm keeps them on uninstall, so delete is exercised only when keeping is explicitly disabled.
       - api_groups:
           - ""
@@ -76,7 +76,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart's ServiceAccount for the operator pod (serviceaccount.yaml in the 0.8.0 template census; skipped when service_account.create is false).
       - api_groups:
           - apps
@@ -90,7 +90,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart's single manager Deployment (deployment.yaml in the 0.8.0 template census; replicas/leaderElection/resources/scheduling patched from the typed spec).
       - api_groups:
           - apps

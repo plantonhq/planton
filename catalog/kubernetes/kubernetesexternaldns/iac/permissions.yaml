@@ -17,7 +17,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.external_dns installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - apiextensions.k8s.io
@@ -27,7 +27,7 @@ spec:
           - get
           - create
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The chart's crds/ directory (DNSEndpoint, dnsendpoints.externaldns.k8s.io), which Helm creates on install and never updates or deletes. Found by a live run as exactly this manifest, which the API server refused the create.
       - api_groups:
           - ""
@@ -40,7 +40,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.external_dns -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces.
       - api_groups:
           - ""
@@ -53,7 +53,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: "Covers the module's four conditional credential Secrets, each rendered only when its arm declares static credentials: kubernetes_secret_v1.cloudflare_credentials (<name>-cloudflare-credentials, whenever the cloudflare arm is set), kubernetes_secret_v1.aws_credentials (when aws_route53.access_key_id is set), kubernetes_secret_v1.gcp_credentials (when google_cloud_dns.service_account_key_json is set), and kubernetes_secret_v1.azure_config (azure.json, whenever the azure_dns arm is set -- even keyless modes need the file). Keyless installs and the webhook/in-memory arms materialize nothing. Also covers Helm's own release-state Secret."
       - api_groups:
           - ""
@@ -68,7 +68,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Chart-rendered objects applied by helm_release.external_dns -- the metrics ClusterIP Service and the controller ServiceAccount (carrying the workload-identity annotations the modules render). The chart's fullname is pinned to the release name (metadata.name), so multiple instances coexist with deterministic object names.
       - api_groups:
           - apps
@@ -82,7 +82,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The ExternalDNS controller Deployment -- one pod, plus the webhook provider sidecar container inside it on the webhook arm.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -98,7 +98,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The chart's ClusterRole and ClusterRoleBinding granting the controller read access to the watched source types across the cluster -- not rendered when spec.namespaced is true (the chart then scopes to a Role). escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -114,7 +114,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The namespaced Role and RoleBinding that replace the ClusterRole when spec.namespaced is true -- the controller then watches only its own namespace. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - monitoring.coreos.com
@@ -128,7 +128,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Rendered only when spec.prometheus.service_monitor is true -- requires the Prometheus operator CRDs on the cluster (the release fails to install without them).
       - api_groups:
           - ""
@@ -138,7 +138,7 @@ spec:
           - list
           - watch
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Secret in secrets.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing. Listing or watching Secrets returns their data, not only their names, so this grants read of every Secret in the namespace. Pulumi's delete wait cannot watch a deleted Secret without it.
       - api_groups:
           - ""
@@ -148,5 +148,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

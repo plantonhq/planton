@@ -17,7 +17,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.gatekeeper installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - ""
@@ -30,7 +30,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.gatekeeper -- created and owned only when spec.create_namespace is true (declared with the Gatekeeper exemption label so day-2 applies never strip what the chart's labeling hook stamped); get is needed for refresh either way. delete applies only to module-owned namespaces.
       - api_groups:
           - ""
@@ -47,7 +47,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Chart-rendered objects applied by helm_release.gatekeeper -- the webhook ClusterIP Service, the gatekeeper ServiceAccounts (including the hook Jobs' service accounts), the gatekeeper-webhook-server-cert Secret shell (populated and rotated at runtime by the embedded cert-controller unless external_cert takes over), the ResourceQuota the chart renders so its system-cluster-critical pods may schedule in the namespace, and Helm's own release-state Secret.
       - api_groups:
           - apps
@@ -61,7 +61,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart's two Deployments -- the webhook controller-manager (spec.replicas, chart default 3) and the single-replica audit controller.
       - api_groups:
           - batch
@@ -75,7 +75,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart's lifecycle hook Jobs -- namespace labeling (hooks.label_namespace, default on), the webhook readiness probe (hooks.probe_webhook, default on), the pre-install/pre-upgrade CRD apply (hooks.upgrade_crds, default on), and the pre-delete webhook-configuration cleanup (hooks.delete_webhook_configurations_on_uninstall, default off).
       - api_groups:
           - rbac.authorization.k8s.io
@@ -91,7 +91,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The chart's manager ClusterRole and binding -- broad by the audit function's nature (reading audited kinds cluster-wide, managing Gatekeeper's own resource groups and webhook configurations) -- plus the hook Jobs' cluster RBAC. The runner must be able to grant everything these roles contain. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -107,7 +107,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Namespaced RBAC the chart renders in the installation namespace (manager and hook-job Roles and bindings). escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - admissionregistration.k8s.io
@@ -121,7 +121,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The chart OWNS both webhook configurations as release objects (rendered while validating_webhook.enabled / mutating_webhook.enabled, both chart defaults true) -- uninstall removes them with everything else, unlike engines that register webhooks at runtime.
       - api_groups:
           - apiextensions.k8s.io
@@ -134,7 +134,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The engine CRDs (constrainttemplates, configs, expansiontemplates, mutators, ...) ship in the chart's crds/ directory -- Helm installs them but never upgrades or deletes them; the hooks.upgrade_crds Job applies them at the chart's version on upgrades under its own hook RBAC. The per-template constraint CRDs are created at RUNTIME by Gatekeeper itself, never by the runner.
       - api_groups:
           - policy
@@ -148,7 +148,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart renders a PodDisruptionBudget for the controller-manager by default; the typed spec does not touch it -- tuned or disabled only through helm_values, per the spec's escape-hatch doc.
       - api_groups:
           - ""
@@ -158,5 +158,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

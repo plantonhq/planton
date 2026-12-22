@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesgatewayclass
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: gateway.networking.k8s.io/gatewayclasses:create,delete,get,patch,update
+              reach: target
+            - key: gateway.networking.k8s.io/gatewayclasses:list,watch
+              reach: target
+          granted_permissions:
+            - gateway.networking.k8s.io/gatewayclasses:create
+            - gateway.networking.k8s.io/gatewayclasses:delete
+            - gateway.networking.k8s.io/gatewayclasses:get
+            - gateway.networking.k8s.io/gatewayclasses:list
+            - gateway.networking.k8s.io/gatewayclasses:patch
+            - gateway.networking.k8s.io/gatewayclasses:update
+            - gateway.networking.k8s.io/gatewayclasses:watch
+          import:
+            recipe_digest: ca887c2fd181d3567bf4b7ef6e6d8de2f21e90b42d68d8459d1f4302f692f194
+            result: round_tripped
+          module_digest: b99e8b083b535ddd0b7bc91da0e0f145a2b957fd85a53b7044edcb46d6c27b61
+          proven_on: "2026-12-22"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-22T17:09:10Z

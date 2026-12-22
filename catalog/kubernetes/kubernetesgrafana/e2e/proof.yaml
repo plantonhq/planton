@@ -1,0 +1,139 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesgrafana
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: apps/replicasets:list
+              reach: target
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /configmaps,persistentvolumeclaims,serviceaccounts,services:create,delete,get,list,patch,update
+              reach: target
+            - key: /secrets:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: apps/deployments:create,delete,get,list,patch,update
+              reach: target
+            - key: rbac.authorization.k8s.io/clusterrolebindings,clusterroles:bind,create,delete,escalate,get,patch,update
+              reach: target
+            - key: rbac.authorization.k8s.io/rolebindings,roles:bind,create,delete,escalate,get,patch,update
+              reach: target
+            - key: batch/jobs:create,delete,get,list,patch,update
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+            - key: batch/jobs:watch
+              reach: target
+            - key: /events,pods:list,watch
+              reach: target
+            - key: /configmaps,serviceaccounts:watch
+              reach: target
+            - key: rbac.authorization.k8s.io/rolebindings,roles:list,watch
+              reach: target
+          granted_permissions:
+            - /configmaps:create
+            - /configmaps:delete
+            - /configmaps:get
+            - /configmaps:list
+            - /configmaps:patch
+            - /configmaps:update
+            - /configmaps:watch
+            - /events:list
+            - /events:watch
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /persistentvolumeclaims:create
+            - /persistentvolumeclaims:delete
+            - /persistentvolumeclaims:get
+            - /persistentvolumeclaims:list
+            - /persistentvolumeclaims:patch
+            - /persistentvolumeclaims:update
+            - /pods:list
+            - /pods:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - /serviceaccounts:create
+            - /serviceaccounts:delete
+            - /serviceaccounts:get
+            - /serviceaccounts:list
+            - /serviceaccounts:patch
+            - /serviceaccounts:update
+            - /serviceaccounts:watch
+            - /services:create
+            - /services:delete
+            - /services:get
+            - /services:list
+            - /services:patch
+            - /services:update
+            - apps/deployments:create
+            - apps/deployments:delete
+            - apps/deployments:get
+            - apps/deployments:list
+            - apps/deployments:patch
+            - apps/deployments:update
+            - apps/replicasets:list
+            - batch/jobs:create
+            - batch/jobs:delete
+            - batch/jobs:get
+            - batch/jobs:list
+            - batch/jobs:patch
+            - batch/jobs:update
+            - batch/jobs:watch
+            - rbac.authorization.k8s.io/clusterrolebindings:bind
+            - rbac.authorization.k8s.io/clusterrolebindings:create
+            - rbac.authorization.k8s.io/clusterrolebindings:delete
+            - rbac.authorization.k8s.io/clusterrolebindings:escalate
+            - rbac.authorization.k8s.io/clusterrolebindings:get
+            - rbac.authorization.k8s.io/clusterrolebindings:patch
+            - rbac.authorization.k8s.io/clusterrolebindings:update
+            - rbac.authorization.k8s.io/clusterroles:bind
+            - rbac.authorization.k8s.io/clusterroles:create
+            - rbac.authorization.k8s.io/clusterroles:delete
+            - rbac.authorization.k8s.io/clusterroles:escalate
+            - rbac.authorization.k8s.io/clusterroles:get
+            - rbac.authorization.k8s.io/clusterroles:patch
+            - rbac.authorization.k8s.io/clusterroles:update
+            - rbac.authorization.k8s.io/rolebindings:bind
+            - rbac.authorization.k8s.io/rolebindings:create
+            - rbac.authorization.k8s.io/rolebindings:delete
+            - rbac.authorization.k8s.io/rolebindings:escalate
+            - rbac.authorization.k8s.io/rolebindings:get
+            - rbac.authorization.k8s.io/rolebindings:list
+            - rbac.authorization.k8s.io/rolebindings:patch
+            - rbac.authorization.k8s.io/rolebindings:update
+            - rbac.authorization.k8s.io/rolebindings:watch
+            - rbac.authorization.k8s.io/roles:bind
+            - rbac.authorization.k8s.io/roles:create
+            - rbac.authorization.k8s.io/roles:delete
+            - rbac.authorization.k8s.io/roles:escalate
+            - rbac.authorization.k8s.io/roles:get
+            - rbac.authorization.k8s.io/roles:list
+            - rbac.authorization.k8s.io/roles:patch
+            - rbac.authorization.k8s.io/roles:update
+            - rbac.authorization.k8s.io/roles:watch
+          import:
+            reason: 'plan after blind re-import updates kubernetes_job_v1.agent_reader[0].spec (changed: [spec timeouts wait_for_completion]) -- not a declared config-only/write-normalized attribute of kubernetes_job_v1 nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-3790379736/terraform.tfstate.pre-roundtrip'
+            recipe_digest: 84e40b0d814accae45601a6dc6a4f5e19a0fe4cf21ca5bc92aa7031bfd7886b6
+            result: failed
+          module_digest: 18a2ec281fe7ed11b4216201ba265b628e8c3927c73d5051b714b86bc72d91d6
+          proven_on: "2026-12-22"
+          scenarios:
+            - behavioral-agent-reader
+            - behavioral-agent-reader-disabled
+            - behavioral-persistence
+            - behavioral-sso
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-22T17:09:10Z

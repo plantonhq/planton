@@ -1,0 +1,121 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesdeployment
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: apps/deployments:create,delete,get,patch,update,watch
+              reach: target
+            - key: /secrets:create,delete,get,patch,update
+              reach: target
+            - key: /services:create,delete,get,patch,update
+              reach: target
+            - key: autoscaling/horizontalpodautoscalers:create,delete,get,patch,update
+              reach: target
+            - key: policy/poddisruptionbudgets:create,delete,get,patch,update
+              reach: target
+            - key: apps/deployments,replicasets:list,watch
+              reach: target
+            - key: autoscaling/horizontalpodautoscalers:list,watch
+              reach: target
+            - key: policy/poddisruptionbudgets:list,watch
+              reach: target
+            - key: /endpoints,events,persistentvolumeclaims,pods,secrets,services:list,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+            - key: external-secrets.io/externalsecrets:create,delete,get,list,patch,update,watch
+              reach: target
+          granted_permissions:
+            - /endpoints:list
+            - /endpoints:watch
+            - /events:list
+            - /events:watch
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /persistentvolumeclaims:list
+            - /persistentvolumeclaims:watch
+            - /pods:list
+            - /pods:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - /services:create
+            - /services:delete
+            - /services:get
+            - /services:list
+            - /services:patch
+            - /services:update
+            - /services:watch
+            - apps/deployments:create
+            - apps/deployments:delete
+            - apps/deployments:get
+            - apps/deployments:list
+            - apps/deployments:patch
+            - apps/deployments:update
+            - apps/deployments:watch
+            - apps/replicasets:list
+            - apps/replicasets:watch
+            - autoscaling/horizontalpodautoscalers:create
+            - autoscaling/horizontalpodautoscalers:delete
+            - autoscaling/horizontalpodautoscalers:get
+            - autoscaling/horizontalpodautoscalers:list
+            - autoscaling/horizontalpodautoscalers:patch
+            - autoscaling/horizontalpodautoscalers:update
+            - autoscaling/horizontalpodautoscalers:watch
+            - external-secrets.io/externalsecrets:create
+            - external-secrets.io/externalsecrets:delete
+            - external-secrets.io/externalsecrets:get
+            - external-secrets.io/externalsecrets:list
+            - external-secrets.io/externalsecrets:patch
+            - external-secrets.io/externalsecrets:update
+            - external-secrets.io/externalsecrets:watch
+            - policy/poddisruptionbudgets:create
+            - policy/poddisruptionbudgets:delete
+            - policy/poddisruptionbudgets:get
+            - policy/poddisruptionbudgets:list
+            - policy/poddisruptionbudgets:patch
+            - policy/poddisruptionbudgets:update
+            - policy/poddisruptionbudgets:watch
+          import:
+            reason: plan after blind re-import proposes [delete create] on kubectl_manifest.rollout -- the recipes imported the wrong resource or missed one; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-152708288/terraform.tfstate.pre-roundtrip
+            recipe_digest: b0ef05c01f4756f9b85a01cae886d6ee7eb17b9f64de9ce7d6a05fda52397763
+            result: failed
+          module_digest: 88f9f50764cfed947b66ea812e14ae7d2eda250831583581487c4c9b0a4e9a2c
+          proven_on: "2026-12-22"
+          scenarios:
+            - behavioral-external-scaler-keeps-size
+            - behavioral-hpa-enable-keeps-size
+            - behavioral-hpa-keeps-size
+            - hardened-with-sidecar
+            - minimal
+            - multi-port
+            - no-create-namespace
+            - projected-sources
+            - with-command-args
+            - with-configmap
+            - with-env-vars
+            - with-external-secret-delivery
+            - with-hpa
+            - with-image-registries
+            - with-pdb
+            - with-probes
+            - with-projected-token
+            - with-replicas
+            - with-secrets
+            - with-strategy
+            - with-substrate-identity
+          source: e2e-prove run on 2026-12-22T17:09:09Z

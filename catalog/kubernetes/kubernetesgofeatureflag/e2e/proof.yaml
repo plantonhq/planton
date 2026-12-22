@@ -1,0 +1,126 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesgofeatureflag
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: apps/replicasets:list
+              reach: target
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:create,delete,get,list,patch,update
+              reach: target
+            - key: /configmaps,serviceaccounts,services:create,delete,get,list,patch,update
+              reach: target
+            - key: /configmaps:get
+              reach: target
+            - key: /events,pods:get,list,watch
+              reach: target
+            - key: apps/deployments:create,delete,get,list,patch,update
+              reach: target
+            - key: autoscaling/horizontalpodautoscalers:create,delete,get,list,patch,update
+              reach: target
+            - key: policy/poddisruptionbudgets:create,delete,get,list,patch,update
+              reach: target
+            - key: rbac.authorization.k8s.io/rolebindings,roles:create,delete,get,patch,update
+              reach: target
+            - key: monitoring.coreos.com/servicemonitors:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+            - key: rbac.authorization.k8s.io/rolebindings,roles:list,watch
+              reach: target
+            - key: monitoring.coreos.com/servicemonitors:list,watch
+              reach: target
+          granted_permissions:
+            - /configmaps:create
+            - /configmaps:delete
+            - /configmaps:get
+            - /configmaps:list
+            - /configmaps:patch
+            - /configmaps:update
+            - /events:get
+            - /events:list
+            - /events:watch
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /pods:get
+            - /pods:list
+            - /pods:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - /serviceaccounts:create
+            - /serviceaccounts:delete
+            - /serviceaccounts:get
+            - /serviceaccounts:list
+            - /serviceaccounts:patch
+            - /serviceaccounts:update
+            - /services:create
+            - /services:delete
+            - /services:get
+            - /services:list
+            - /services:patch
+            - /services:update
+            - apps/deployments:create
+            - apps/deployments:delete
+            - apps/deployments:get
+            - apps/deployments:list
+            - apps/deployments:patch
+            - apps/deployments:update
+            - apps/replicasets:list
+            - autoscaling/horizontalpodautoscalers:create
+            - autoscaling/horizontalpodautoscalers:delete
+            - autoscaling/horizontalpodautoscalers:get
+            - autoscaling/horizontalpodautoscalers:list
+            - autoscaling/horizontalpodautoscalers:patch
+            - autoscaling/horizontalpodautoscalers:update
+            - monitoring.coreos.com/servicemonitors:create
+            - monitoring.coreos.com/servicemonitors:delete
+            - monitoring.coreos.com/servicemonitors:get
+            - monitoring.coreos.com/servicemonitors:list
+            - monitoring.coreos.com/servicemonitors:patch
+            - monitoring.coreos.com/servicemonitors:update
+            - monitoring.coreos.com/servicemonitors:watch
+            - policy/poddisruptionbudgets:create
+            - policy/poddisruptionbudgets:delete
+            - policy/poddisruptionbudgets:get
+            - policy/poddisruptionbudgets:list
+            - policy/poddisruptionbudgets:patch
+            - policy/poddisruptionbudgets:update
+            - rbac.authorization.k8s.io/rolebindings:create
+            - rbac.authorization.k8s.io/rolebindings:delete
+            - rbac.authorization.k8s.io/rolebindings:get
+            - rbac.authorization.k8s.io/rolebindings:list
+            - rbac.authorization.k8s.io/rolebindings:patch
+            - rbac.authorization.k8s.io/rolebindings:update
+            - rbac.authorization.k8s.io/rolebindings:watch
+            - rbac.authorization.k8s.io/roles:create
+            - rbac.authorization.k8s.io/roles:delete
+            - rbac.authorization.k8s.io/roles:get
+            - rbac.authorization.k8s.io/roles:list
+            - rbac.authorization.k8s.io/roles:patch
+            - rbac.authorization.k8s.io/roles:update
+            - rbac.authorization.k8s.io/roles:watch
+          import:
+            recipe_digest: 69277631ec3ac71006163f96d03ae8cc80871fd8a639ab0c252af30d44c8fca4
+            result: round_tripped
+          module_digest: a633927afa1f90f79330b6b0e8b8f5c705b276b98ccaf3c9f7b7f0225fa8a759
+          proven_on: "2026-12-22"
+          scenarios:
+            - flagsets-mode
+            - minimal
+          source: e2e-prove run on 2026-12-22T17:09:10Z

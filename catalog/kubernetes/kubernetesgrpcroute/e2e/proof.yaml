@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesgrpcroute
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: gateway.networking.k8s.io/grpcroutes:create,delete,get,patch,update
+              reach: target
+            - key: gateway.networking.k8s.io/grpcroutes:list,watch
+              reach: target
+          granted_permissions:
+            - gateway.networking.k8s.io/grpcroutes:create
+            - gateway.networking.k8s.io/grpcroutes:delete
+            - gateway.networking.k8s.io/grpcroutes:get
+            - gateway.networking.k8s.io/grpcroutes:list
+            - gateway.networking.k8s.io/grpcroutes:patch
+            - gateway.networking.k8s.io/grpcroutes:update
+            - gateway.networking.k8s.io/grpcroutes:watch
+          import:
+            recipe_digest: a9b0bcf72ec0f2bd50800d36610f5610a5d7cb3e03c9e62007eb23ba56ce0d00
+            result: round_tripped
+          module_digest: ba6ab7d5e20e4ea52fb7416ac0e375601b5cfc4df79b6a3418f4d3aee82d7fb9
+          proven_on: "2026-12-22"
+          scenarios:
+            - composed-parent
+            - minimal
+          source: e2e-prove run on 2026-12-22T17:09:10Z

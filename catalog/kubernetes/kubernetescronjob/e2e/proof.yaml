@@ -1,0 +1,63 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetescronjob
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: batch/cronjobs:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:create,delete,get,patch,update
+              reach: target
+            - key: batch/cronjobs:list,watch
+              reach: target
+            - key: /secrets:list,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+            - key: external-secrets.io/externalsecrets:create,delete,get,list,patch,update,watch
+              reach: target
+          granted_permissions:
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - batch/cronjobs:create
+            - batch/cronjobs:delete
+            - batch/cronjobs:get
+            - batch/cronjobs:list
+            - batch/cronjobs:patch
+            - batch/cronjobs:update
+            - batch/cronjobs:watch
+            - external-secrets.io/externalsecrets:create
+            - external-secrets.io/externalsecrets:delete
+            - external-secrets.io/externalsecrets:get
+            - external-secrets.io/externalsecrets:list
+            - external-secrets.io/externalsecrets:patch
+            - external-secrets.io/externalsecrets:update
+            - external-secrets.io/externalsecrets:watch
+          import:
+            recipe_digest: e1df571fa4f755e313dfa1ced4309caf75327daecbb6ca326f48f93672f7c40b
+            result: round_tripped
+          module_digest: cb549e2a4e3970ef6d4272bf0b7b82564340d10db0e5222d2986e6b0c0e4ee36
+          proven_on: "2026-12-22"
+          scenarios:
+            - indexed-template
+            - minimal
+            - suspended
+            - with-external-secret-delivery
+            - with-timezone
+          source: e2e-prove run on 2026-12-22T17:09:09Z

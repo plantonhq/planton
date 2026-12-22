@@ -1,0 +1,68 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesdaemonset
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: apps/daemonsets:create,delete,get,patch,update,watch
+              reach: target
+            - key: /secrets:create,delete,get,patch,update
+              reach: target
+            - key: apps/daemonsets:list,watch
+              reach: target
+            - key: /events,pods,secrets:list,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+            - key: external-secrets.io/externalsecrets:create,delete,get,list,patch,update,watch
+              reach: target
+          granted_permissions:
+            - /events:list
+            - /events:watch
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /pods:list
+            - /pods:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - apps/daemonsets:create
+            - apps/daemonsets:delete
+            - apps/daemonsets:get
+            - apps/daemonsets:list
+            - apps/daemonsets:patch
+            - apps/daemonsets:update
+            - apps/daemonsets:watch
+            - external-secrets.io/externalsecrets:create
+            - external-secrets.io/externalsecrets:delete
+            - external-secrets.io/externalsecrets:get
+            - external-secrets.io/externalsecrets:list
+            - external-secrets.io/externalsecrets:patch
+            - external-secrets.io/externalsecrets:update
+            - external-secrets.io/externalsecrets:watch
+          import:
+            reason: plan after blind re-import proposes [delete create] on kubectl_manifest.rollout -- the recipes imported the wrong resource or missed one; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-567654283/terraform.tfstate.pre-roundtrip
+            recipe_digest: b6dc23e07e1059b3d15e7cc1dcaafe5607894bf0f629ed58d5622331c60549ae
+            result: failed
+          module_digest: 04960ab72e0471e5bbc73ed3a2751d67964fb78e261c35e9a0e0e0c9cb21e5ad
+          proven_on: "2026-12-22"
+          scenarios:
+            - hardened
+            - minimal
+            - with-configmap
+            - with-external-secret-delivery
+            - with-tolerations-and-hostpath
+          source: e2e-prove run on 2026-12-22T17:09:09Z

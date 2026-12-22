@@ -6,7 +6,15 @@ spec:
     engines:
         - engine: tofu
           granted:
+            - key: /namespaces:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: apiextensions.k8s.io/customresourcedefinitions:create,delete,get,list,patch,update
+              reach: target
             - key: /secrets:create,delete,get,list,patch,update
+              reach: target
+            - key: /serviceaccounts:create,delete,get,list,patch,update
+              reach: target
+            - key: apps/deployments:create,delete,get,list,patch,update
               reach: target
             - key: apps/replicasets:get,list,watch
               reach: target
@@ -17,6 +25,13 @@ spec:
             - key: rbac.authorization.k8s.io/rolebindings,roles:bind,create,delete,escalate,get,patch,update
               reach: target
           granted_permissions:
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
             - /pods:get
             - /pods:list
             - /pods:watch
@@ -26,6 +41,24 @@ spec:
             - /secrets:list
             - /secrets:patch
             - /secrets:update
+            - /serviceaccounts:create
+            - /serviceaccounts:delete
+            - /serviceaccounts:get
+            - /serviceaccounts:list
+            - /serviceaccounts:patch
+            - /serviceaccounts:update
+            - apiextensions.k8s.io/customresourcedefinitions:create
+            - apiextensions.k8s.io/customresourcedefinitions:delete
+            - apiextensions.k8s.io/customresourcedefinitions:get
+            - apiextensions.k8s.io/customresourcedefinitions:list
+            - apiextensions.k8s.io/customresourcedefinitions:patch
+            - apiextensions.k8s.io/customresourcedefinitions:update
+            - apps/deployments:create
+            - apps/deployments:delete
+            - apps/deployments:get
+            - apps/deployments:list
+            - apps/deployments:patch
+            - apps/deployments:update
             - apps/replicasets:get
             - apps/replicasets:list
             - apps/replicasets:watch
@@ -58,16 +91,19 @@ spec:
             - rbac.authorization.k8s.io/roles:patch
             - rbac.authorization.k8s.io/roles:update
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: a5d5a905b454b65e2555c5b707949836bf483f58709b02861bc3af6a2a833d2f
-          proven_on: "2026-09-04"
+            attributes_supplied:
+                - release_name
+                - release_name
+                - release_name
+            recipe_digest: 745306738a644c892c9c4e95ca94413619f748a6fb5cb6b5e6dfc579325876af
+            result: round_tripped
+          module_digest: 20f0e97cef08576a51fc359069a521420fe750ff20c95b25dbf7eda7ea295e6d
+          proven_on: "2026-12-22"
           scenarios:
             - full-surface
             - least-privilege
             - minimal
-            - version-not-published
-          source: backfill from commit 06393b6b06
+          source: e2e-prove run on 2026-12-22T17:09:10Z
         - engine: pulumi
           granted:
             - key: /secrets:create,delete,get,list,patch,update
