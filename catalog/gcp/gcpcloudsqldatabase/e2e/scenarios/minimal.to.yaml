@@ -15,7 +15,8 @@ metadata:
   annotations:
     planton.dev/e2e: "true"
     planton.dev/e2e-second-act: minimal.yaml
-    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+    planton.dev/e2e-expect-upgrade: in-place
+    planton.dev/e2e-upgrade-unaudited: Cloud SQL writes no Admin Activity entry for a database, not even its create, only for the instance (measured 2026-12-22 after an in-place collation update on OpenTofu)
   tags:
     - planton-e2e
 spec:
