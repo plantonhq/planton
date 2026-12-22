@@ -20,6 +20,7 @@ import (
 	kindv1 "github.com/plantonhq/planton/iac/catalogkindimportmap/v1"
 	"github.com/plantonhq/planton/pkg/catalogkindreflect"
 	"github.com/plantonhq/planton/pkg/iac/importmap"
+	"github.com/plantonhq/planton/pkg/iac/tofu/importdefaults"
 	"github.com/plantonhq/planton/pkg/protobufyaml"
 )
 
@@ -94,6 +95,28 @@ func restoreRoundTripState(tc *provider.KindTestContext) error {
 	}
 	_ = os.Remove(statePath)
 	return os.Rename(asidePath, statePath)
+}
+
+// recordImportDefaults fills the unsettled defaults into the re-imported
+// state. The lane's state is a local file no one else writes, so it is
+// rewritten in place.
+func recordImportDefaults(tc *provider.KindTestContext, statePath string, addresses []string) error {
+	document, err := os.ReadFile(statePath)
+	if os.IsNotExist(err) {
+		return nil // every address was one the provider can't import
+	}
+	if err != nil {
+		return errors.Wrap(err, "reading the re-imported state")
+	}
+	settled, recorded, err := importdefaults.Record(document, addresses)
+	if err != nil {
+		return errors.Wrap(err, "recording the import's defaults")
+	}
+	if len(recorded) == 0 {
+		return nil
+	}
+	lanef(tc.T, "  [import-rt] recorded the provider's default for %v", recorded)
+	return errors.Wrap(os.WriteFile(statePath, settled, 0o600), "writing the re-imported state")
 }
 
 func importRoundTrip(tc *provider.KindTestContext) ([]string, int, error) {
@@ -300,6 +323,12 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, int, error) {
 		if _, err := tt.RunTerraformCommandE(tc.T, importOpts, args...); err != nil {
 			return nil, 0, errors.Wrapf(err, "importing %s as %q", address, displayID)
 		}
+	}
+
+	// 3a. The defaults a provider can't settle after an import are recorded as
+	// part of it, exactly as the platform's import job does.
+	if err := recordImportDefaults(tc, statePath, addresses); err != nil {
+		return nil, 0, err
 	}
 
 	// 3b. OpenTofu's own trackers (terraform_data) hold no cloud object and

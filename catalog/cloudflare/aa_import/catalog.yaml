@@ -878,8 +878,10 @@ spec:
       pulumi_type: cloudflare:index/secretsStore:SecretsStore
       id_format: "{account_id}/{store_id}"
       # force is a Delete-only query parameter the provider never reads back
-      # (secrets_store/model.go at v5.30.0); its schema Default of false
-      # plans null -> false after any blind import.
+      # (secrets_store/model.go at v5.30.0). Its schema default of false
+      # would plan null -> false after an import, an update this provider
+      # can't make, so the import records the default itself
+      # (pkg/iac/tofu/importdefaults).
       config_only_attributes: [force]
       notes: >-
         Every argument is create-only (the provider's Update is an empty
