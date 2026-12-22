@@ -56,6 +56,12 @@ func TestCloudRefusalsNameThePermissionAndItsKind(t *testing.T) {
 			cloud:  "gcp", kind: RefusalUnnamed,
 		},
 		{
+			name:   "azure, a linked resource it could not verify access to",
+			output: "Error: creating System Topic: unexpected status 500 (500 Internal Server Error) with error: InternalServerError: Unable to verify access to resource /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.Storage/storageAccounts/acmelogs. Please try again in a few minutes.",
+			cloud:  "azure", kind: RefusalUnnamed,
+			resource: "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.Storage/storageAccounts/acmelogs",
+		},
+		{
 			name:   "azure, a missing action",
 			output: "AuthorizationFailed: The client 'abc' with object id 'abc' does not have authorization to perform action 'Microsoft.ContainerRegistry/registries/write' over scope '/subscriptions/s/resourceGroups/rg/providers/Microsoft.ContainerRegistry/registries/r' or the scope is invalid.",
 			cloud:  "azure", permission: "Microsoft.ContainerRegistry/registries/write", kind: RefusalPlain,

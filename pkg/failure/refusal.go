@@ -100,7 +100,11 @@ var (
 	// LinkedAuthorizationFailed: The client 'x' with object id 'y' has permission to perform action 'Microsoft.Compute/snapshots/write' on scope '...'; however, it does not have permission to perform action(s) 'Microsoft.Compute/disks/beginGetAccess/action' on the linked scope(s) '/subscriptions/.../disks/d' (respectively) or the linked scope(s) are invalid.
 	// Several actions and scopes come comma-separated, paired in order.
 	azureLinkedAuthorizationPattern = regexp.MustCompile(`does not have permission to perform action\(s\) '([^']+)' on the linked scope\(s\) '([^']+)'`)
-	azurePolicyPattern              = regexp.MustCompile(`RequestDisallowedByPolicy\W.{0,200}?(?:disallowed by policy|Policy identifiers?)`)
+	// Unable to verify access to resource /subscriptions/.../storageAccounts/x. Please try again in a few minutes.
+	// Event Grid (and others) answer a missing read on a linked resource with
+	// this 500, naming the resource but no permission.
+	azureUnverifiedAccessPattern = regexp.MustCompile(`Unable to verify access to resource '?(\S+?)'?\.?\s+Please try again`)
+	azurePolicyPattern           = regexp.MustCompile(`RequestDisallowedByPolicy\W.{0,200}?(?:disallowed by policy|Policy identifiers?)`)
 
 	// Authentication error (10000)
 	cloudflareAuthPattern = regexp.MustCompile(`Authentication error \(10000\)|10000 Authentication error|"code":\s?10000`)
@@ -207,6 +211,9 @@ func explainAzureRefusal(text string) *Failure {
 	if m := azureLinkedAuthorizationPattern.FindStringSubmatch(text); m != nil {
 		permission, scope := azureLinkedRefusal(m[1], m[2])
 		return CloudPermissionRefused(&CloudRefusal{Cloud: "azure", Permission: permission, Resource: scope, Kind: RefusalPlain}, "Azure", m[0])
+	}
+	if m := azureUnverifiedAccessPattern.FindStringSubmatch(text); m != nil {
+		return CloudPermissionRefused(&CloudRefusal{Cloud: "azure", Resource: m[1], Kind: RefusalUnnamed}, "Azure", m[0])
 	}
 	return nil
 }
