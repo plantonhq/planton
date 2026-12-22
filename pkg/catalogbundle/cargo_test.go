@@ -196,15 +196,17 @@ func TestFactSheetCargoRoundTrip(t *testing.T) {
 		exemplar.ControlSummary.NotApplicable; got == 0 {
 		t.Error("AwsAlb control summary counts nothing -- the profile examines every catalog control")
 	}
-	if exemplar.PermissionsProvenance != "derived" {
-		t.Errorf("AwsAlb permissions provenance = %q, want derived", exemplar.PermissionsProvenance)
+	// Proving a kind moves its provenance from derived to proven (or mixed),
+	// so the summary is checked for being there, never for one value.
+	if exemplar.PermissionsProvenance == "" {
+		t.Error("AwsAlb has no permissions provenance")
 	}
 
 	// The token-scoped providers' arms fold into the provenance summary
 	// like every IAM arm: a kind whose manifest declares only a
-	// cloudflare, digital_ocean, or auth0 section still summarizes as
-	// derived -- an empty summary here would mean the fold silently skips
-	// the section.
+	// cloudflare, digital_ocean, or auth0 section still summarizes (derived,
+	// proven or mixed, as its proofs stand) -- an empty summary here would
+	// mean the fold silently skips the section.
 	for _, tokenExemplar := range []string{"CloudflareDnsRecord", "DigitalOceanDatabaseUser", "Auth0Connection"} {
 		found := false
 		for _, entry := range bundle.CatalogEntries() {
@@ -212,8 +214,8 @@ func TestFactSheetCargoRoundTrip(t *testing.T) {
 				continue
 			}
 			found = true
-			if entry.PermissionsProvenance != "derived" {
-				t.Errorf("%s permissions provenance = %q, want derived (the token-provider arms must fold into the summary)", tokenExemplar, entry.PermissionsProvenance)
+			if entry.PermissionsProvenance == "" {
+				t.Errorf("%s has no permissions provenance (the token-provider arms must fold into the summary)", tokenExemplar)
 			}
 		}
 		if !found {
