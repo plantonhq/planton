@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurefirewallpolicyrulecollectiongroup
+spec:
+  # The rule collection group's identity is its full ARM resource ID.
+  values:
+    - name: rule_collection_group_id
+      derivations:
+        - from_output: rule_collection_group_id
+      where_to_find: >-
+        `az network firewall policy rule-collection-group show -g <rg>
+        --policy-name <policy> -n <name> --query id`.

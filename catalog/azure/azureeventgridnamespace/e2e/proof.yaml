@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureeventgridnamespace
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageNamespace
+              reach: target
+            - key: AttachUserAssignedIdentities
+              reach: target
+          granted_permissions:
+            - Microsoft.EventGrid/namespaces/delete
+            - Microsoft.EventGrid/namespaces/read
+            - Microsoft.EventGrid/namespaces/write
+            - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+          import:
+            attributes_supplied:
+                - namespace_id
+            recipe_digest: cf5ef37de2117adf43eb85c2325e50f052a5819cafce812727f5e475115d15a6
+            result: round_tripped
+          module_digest: e3fbb814b50f8dd05fd38b2738d78a1307dcf3a226c9ddb5dce7eb2c8959ea6b
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T07:26:30Z

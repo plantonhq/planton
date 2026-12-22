@@ -16,7 +16,7 @@ spec:
           - Microsoft.EventHub/namespaces/authorizationRules/write
           - Microsoft.EventHub/namespaces/authorizationRules/delete
           - Microsoft.EventHub/namespaces/authorizationRules/listkeys/action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_eventhub_namespace_authorization_rule, created when the spec sets namespace_id -- create, read/refresh, rights updates, and destroy; the provider calls listkeys on every read to surface the keys and connection strings as sensitive outputs. Only exercised for namespace-scoped rules.
       - purpose: ManageHubScopedRule
@@ -25,6 +25,6 @@ spec:
           - Microsoft.EventHub/namespaces/eventhubs/authorizationRules/write
           - Microsoft.EventHub/namespaces/eventhubs/authorizationRules/delete
           - Microsoft.EventHub/namespaces/eventhubs/authorizationRules/listkeys/action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_eventhub_authorization_rule, created when the spec sets event_hub_id -- the same CRUD-plus-listkeys shape at single-hub scope. Only exercised for hub-scoped rules; the spec's exactly-one-scope XOR means one manifest ever touches one of these two groups.

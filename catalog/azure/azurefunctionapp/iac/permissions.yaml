@@ -19,9 +19,11 @@ spec:
           - Microsoft.Web/sites/config/Write
           - Microsoft.Web/sites/config/delete
           - Microsoft.Web/sites/config/list/Action
+          - Microsoft.Web/sites/basicPublishingCredentialsPolicies/Read
+          - Microsoft.Web/sites/basicPublishingCredentialsPolicies/Write
         provenance: derived
         privilege: ordinary
-        notes: "Covers azurerm_linux_function_app / appservice.NewLinuxFunctionApp -- both modules create exactly one site resource, with site_config, app settings, connection strings, sticky settings, Easy Auth v2, backup schedule, storage mounts, and identity all riding the site and its config subresources (create, refresh, in-place update, destroy; config/delete clears a removed backup configuration). config/list/Action is the sensitive read: it fetches the publishing credentials both modules export as the site_credential outputs, plus app settings and auth settings on refresh. zip_deploy_file publishes through the SCM endpoint authenticated with those fetched credentials -- no additional ARM action. Typically held via Website Contributor, Contributor, or Owner on the resource group."
+        notes: "Covers azurerm_linux_function_app / appservice.NewLinuxFunctionApp -- both modules create exactly one site resource, with site_config, app settings, connection strings, sticky settings, Easy Auth v2, backup schedule, storage mounts, and identity all riding the site and its config subresources (create, refresh, in-place update, destroy; config/delete clears a removed backup configuration). basicPublishingCredentialsPolicies holds the two switches for basic-auth publishing (FTP and web deploy) -- the provider reads both on every refresh and writes them when either is turned off. config/list/Action is the sensitive read: it fetches the publishing credentials both modules export as the site_credential outputs, plus app settings and auth settings on refresh. zip_deploy_file publishes through the SCM endpoint authenticated with those fetched credentials -- no additional ARM action. Typically held via Website Contributor, Contributor, or Owner on the resource group."
       - purpose: JoinServicePlan
         actions:
           - Microsoft.Web/serverfarms/Read

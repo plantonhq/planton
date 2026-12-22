@@ -1,0 +1,26 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurefrontdoorfirewallpolicy
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageFrontDoorFirewallPolicy
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/frontDoorWebApplicationFirewallPolicies/delete
+            - Microsoft.Network/frontDoorWebApplicationFirewallPolicies/read
+            - Microsoft.Network/frontDoorWebApplicationFirewallPolicies/write
+          import:
+            attributes_supplied:
+                - firewall_policy_id
+                - firewall_policy_id
+            recipe_digest: 984ed3dcac859561faab1707ff8e7f0a3cb2211d432204c10216eeac7cf18e44
+            result: round_tripped
+          module_digest: 8f1920ade01e5a7a20ccf64cd9284fb6de546378f93aa2171a0b8eca8c3be2d8
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+            - premium-managed-rules
+          source: e2e-prove run on 2026-12-22T07:26:30Z

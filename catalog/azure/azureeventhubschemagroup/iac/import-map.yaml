@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azureeventhubschemagroup
+spec:
+  # The schema group's identity is its full ARM resource ID.
+  values:
+    - name: schema_group_id
+      derivations:
+        - from_output: schema_group_id
+      where_to_find: >-
+        `az eventhubs namespace schema-registry show -g <rg>
+        --namespace-name <namespace> -n <name> --query id`.

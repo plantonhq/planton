@@ -1,0 +1,38 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureeventhubnamespace
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageNamespace
+              reach: target
+            - key: ConfigureNetworkRuleSets
+              reach: target
+            - key: ReadRootSasCredentials
+              reach: target
+            - key: AttachUserAssignedIdentities
+              reach: target
+            - key: AdmitServiceEndpointSubnets
+              reach: target
+          granted_permissions:
+            - Microsoft.EventHub/namespaces/Delete
+            - Microsoft.EventHub/namespaces/authorizationRules/listkeys/action
+            - Microsoft.EventHub/namespaces/authorizationRules/read
+            - Microsoft.EventHub/namespaces/networkrulesets/read
+            - Microsoft.EventHub/namespaces/networkrulesets/write
+            - Microsoft.EventHub/namespaces/read
+            - Microsoft.EventHub/namespaces/write
+            - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+            - Microsoft.Network/virtualNetworks/subnets/joinViaServiceEndpoint/action
+          import:
+            attributes_supplied:
+                - namespace_id
+            recipe_digest: ff59b56d6247d2b10138f05b3f356ba64bb759f2e1214566766e125723839f45
+            result: round_tripped
+          module_digest: e5517a6b6164f9a10d5d77f0faa9fa4876ed1ca7ebdb07ae79d88d01d4a89e7c
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T07:26:30Z

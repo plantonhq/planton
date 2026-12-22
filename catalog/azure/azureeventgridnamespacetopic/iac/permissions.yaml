@@ -15,6 +15,6 @@ spec:
           - Microsoft.EventGrid/namespaces/topics/read
           - Microsoft.EventGrid/namespaces/topics/write
           - Microsoft.EventGrid/namespaces/topics/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_eventgrid_namespace_topic -- create under the namespace (namespace_id), read/refresh, the retention update (the topic's only in-place change), and destroy. Held via EventGrid Contributor or narrower custom roles.

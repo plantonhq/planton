@@ -1,0 +1,33 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureeventhubauthorizationrule
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageNamespaceScopedRule
+              reach: target
+            - key: ManageHubScopedRule
+              reach: target
+          granted_permissions:
+            - Microsoft.EventHub/namespaces/authorizationRules/delete
+            - Microsoft.EventHub/namespaces/authorizationRules/listkeys/action
+            - Microsoft.EventHub/namespaces/authorizationRules/read
+            - Microsoft.EventHub/namespaces/authorizationRules/write
+            - Microsoft.EventHub/namespaces/eventhubs/authorizationRules/delete
+            - Microsoft.EventHub/namespaces/eventhubs/authorizationRules/listkeys/action
+            - Microsoft.EventHub/namespaces/eventhubs/authorizationRules/read
+            - Microsoft.EventHub/namespaces/eventhubs/authorizationRules/write
+          import:
+            attributes_supplied:
+                - authorization_rule_id
+                - authorization_rule_id
+            recipe_digest: 51574b30b31e7e699f827338ac2a9ff99a69d71d6c34601ede508795965312b5
+            result: round_tripped
+          module_digest: 1210879aa9c8bc370809e1cf7decf19fda07e7540fea50db8182395631b31ffe
+          proven_on: "2026-12-22"
+          scenarios:
+            - hub-scope
+            - namespace-scope
+          source: e2e-prove run on 2026-12-22T07:26:30Z

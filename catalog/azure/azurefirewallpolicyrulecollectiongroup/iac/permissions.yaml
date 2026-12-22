@@ -15,12 +15,12 @@ spec:
           - Microsoft.Network/firewallPolicies/ruleCollectionGroups/read
           - Microsoft.Network/firewallPolicies/ruleCollectionGroups/write
           - Microsoft.Network/firewallPolicies/ruleCollectionGroups/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_firewall_policy_rule_collection_group -- create, read/refresh, in-place rule and priority updates, and destroy. The group is an ARM child of the policy named in firewall_policy_id, so the permissions must be held at (or above) that policy's resource group; Network Contributor, Contributor, and Owner all carry them. The provider serializes concurrent writes to the same parent policy with in-process named locks -- no extra API call, so no permission on the policy itself is needed.
       - purpose: JoinIpGroups
         actions:
           - Microsoft.Network/ipGroups/join/action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Needed only when a rule names an IP group as a source or destination. The modules pass the group's ID through and never call its API; ARM authorizes the reference with join/action on the GROUP's scope when the rules are written (service-side).

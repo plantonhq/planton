@@ -1,0 +1,16 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurednsrecord
+spec:
+  # The spec picks one of nine record types, each its own resource type.
+  # All nine import by the record set's full ARM resource ID, which
+  # carries the type.
+  values:
+    - name: record_id
+      derivations:
+        - from_output: record_id
+      where_to_find: >-
+        `az network dns record-set <type> show -g <rg> -z <zone> -n <name>
+        --query id`, where <type> is the record type in lower case, such
+        as a, cname or txt.

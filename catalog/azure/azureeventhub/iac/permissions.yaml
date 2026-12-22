@@ -24,3 +24,13 @@ spec:
         provenance: derived
         privilege: ordinary
         notes: Exercised only when a plan increases partition_count on an existing hub -- the provider's diff logic Gets the parent namespace to verify the SKU is Premium or the namespace sits on a dedicated cluster before allowing the change. Never called on create, plain refresh, or destroy.
+      - purpose: WriteCaptureDestination
+        actions:
+          - Microsoft.Storage/storageAccounts/blobServices/containers/write
+        data_actions:
+          - Microsoft.Storage/storageAccounts/blobServices/containers/blobs/write
+        provenance: derived
+        privilege: ordinary
+        condition:
+          spec_field_set: capture_description
+        notes: Needed only when capture is configured. Event Hubs checks that whoever turns capture on can write blobs to the destination account -- both actions, on that ACCOUNT's scope, and the second is a data action that Contributor does not carry (Storage Blob Data Contributor does).

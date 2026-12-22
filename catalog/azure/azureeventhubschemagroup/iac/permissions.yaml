@@ -15,6 +15,6 @@ spec:
           - Microsoft.EventHub/namespaces/schemagroups/read
           - Microsoft.EventHub/namespaces/schemagroups/write
           - Microsoft.EventHub/namespaces/schemagroups/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_eventhub_namespace_schema_group -- create under the namespace (namespace_id), read/refresh, and destroy; there are no in-place updates because every field is ForceNew. Azure's operation inventory spells the segment lowercase (schemagroups).

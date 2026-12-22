@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azureeventhubconsumergroup
+spec:
+  # The consumer group's identity is its full ARM resource ID.
+  values:
+    - name: consumer_group_id
+      derivations:
+        - from_output: consumer_group_id
+      where_to_find: >-
+        `az eventhubs eventhub consumer-group show -g <rg>
+        --namespace-name <namespace> --eventhub-name <hub> -n <name>
+        --query id`.

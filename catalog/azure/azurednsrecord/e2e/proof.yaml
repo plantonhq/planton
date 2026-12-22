@@ -1,0 +1,60 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurednsrecord
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageRecordSets
+              reach: target
+            - key: ReadAliasTargets
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/dnszones/A/delete
+            - Microsoft.Network/dnszones/A/read
+            - Microsoft.Network/dnszones/A/write
+            - Microsoft.Network/dnszones/AAAA/delete
+            - Microsoft.Network/dnszones/AAAA/read
+            - Microsoft.Network/dnszones/AAAA/write
+            - Microsoft.Network/dnszones/CAA/delete
+            - Microsoft.Network/dnszones/CAA/read
+            - Microsoft.Network/dnszones/CAA/write
+            - Microsoft.Network/dnszones/CNAME/delete
+            - Microsoft.Network/dnszones/CNAME/read
+            - Microsoft.Network/dnszones/CNAME/write
+            - Microsoft.Network/dnszones/MX/delete
+            - Microsoft.Network/dnszones/MX/read
+            - Microsoft.Network/dnszones/MX/write
+            - Microsoft.Network/dnszones/NS/delete
+            - Microsoft.Network/dnszones/NS/read
+            - Microsoft.Network/dnszones/NS/write
+            - Microsoft.Network/dnszones/PTR/delete
+            - Microsoft.Network/dnszones/PTR/read
+            - Microsoft.Network/dnszones/PTR/write
+            - Microsoft.Network/dnszones/SRV/delete
+            - Microsoft.Network/dnszones/SRV/read
+            - Microsoft.Network/dnszones/SRV/write
+            - Microsoft.Network/dnszones/TXT/delete
+            - Microsoft.Network/dnszones/TXT/read
+            - Microsoft.Network/dnszones/TXT/write
+            - Microsoft.Network/publicIPAddresses/read
+            - Microsoft.Network/trafficManagerProfiles/read
+          import:
+            attributes_supplied:
+                - record_id
+                - record_id
+                - record_id
+                - record_id
+                - record_id
+            recipe_digest: 7916d6c75774dc88c4f5ce9451bcf045c2a86550880e728778ec3d8945f0f7e5
+            result: round_tripped
+          module_digest: efd349af2320f78f0b5bf175611dbc09b4a09896ddf8e7ccb9053f140be19ebc
+          proven_on: "2026-12-22"
+          scenarios:
+            - alias-a
+            - cname-ref
+            - minimal
+            - srv
+            - txt-ref
+          source: e2e-prove run on 2026-12-22T04:50:06Z

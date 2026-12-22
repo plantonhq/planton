@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurekeyvaultsecret
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ReadVaultContext
+              reach: target
+            - key: ManageSecretDataPlane
+              reach: target
+          granted_permissions:
+            - Microsoft.KeyVault/vaults/read
+            - Microsoft.KeyVault/vaults/secrets/delete
+            - Microsoft.KeyVault/vaults/secrets/getSecret/action
+            - Microsoft.KeyVault/vaults/secrets/purge/action
+            - Microsoft.KeyVault/vaults/secrets/readMetadata/action
+            - Microsoft.KeyVault/vaults/secrets/recover/action
+            - Microsoft.KeyVault/vaults/secrets/setSecret/action
+            - Microsoft.KeyVault/vaults/secrets/update/action
+          import:
+            attributes_supplied:
+                - secret_id
+            recipe_digest: 64395fffc49882a077a2727d4fe19b887837029986011e82b307f683540dd2c3
+            result: round_tripped
+          module_digest: 818ea087fc1b98c49ec6c942cddcd9a2d47c3e9c993a45b8bc13e1f1ed58deec
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T07:26:30Z

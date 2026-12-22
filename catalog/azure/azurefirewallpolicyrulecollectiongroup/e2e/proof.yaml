@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurefirewallpolicyrulecollectiongroup
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageFirewallPolicyRuleCollectionGroup
+              reach: target
+            - key: JoinIpGroups
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/firewallPolicies/ruleCollectionGroups/delete
+            - Microsoft.Network/firewallPolicies/ruleCollectionGroups/read
+            - Microsoft.Network/firewallPolicies/ruleCollectionGroups/write
+            - Microsoft.Network/ipGroups/join/action
+          import:
+            attributes_supplied:
+                - rule_collection_group_id
+            recipe_digest: 392c5116fc06ba6119e7e9cb85c846d92781739f2a5b0536641ab0e669fe85ee
+            result: round_tripped
+          module_digest: 6845ad261b8a1bddc6a3d064071d77c6c60c36fd9730ca732998ae75eadef73b
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T04:50:06Z

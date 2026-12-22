@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureeventhubschemagroup
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageSchemaGroup
+              reach: target
+          granted_permissions:
+            - Microsoft.EventHub/namespaces/schemagroups/delete
+            - Microsoft.EventHub/namespaces/schemagroups/read
+            - Microsoft.EventHub/namespaces/schemagroups/write
+          import:
+            attributes_supplied:
+                - schema_group_id
+            recipe_digest: 187d2c9ba190d50380075b8cc33d8d6041249b6e739d05f5e4730f5133f8bc63
+            result: round_tripped
+          module_digest: 661fa17b552db913830ca8fcdf205a8e333246880569ee5473b07898968b13d1
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T07:26:30Z

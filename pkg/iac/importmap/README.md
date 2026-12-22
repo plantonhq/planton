@@ -428,6 +428,20 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `azuresubnet` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `gcpprivatecacertificateauthority` | 2026-12-22, `self-signed-root`, `subordinate-by-reference` (asks for `certificate_authority_name`) | provider-only settings (config-only, see the catalog rows) |
 | `gcpcloudsqldatabase` | 2026-12-22, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `azuredisksnapshot` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurednsrecord` | 2026-12-22, alias-a, cname-ref, minimal, srv, txt-ref (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureeventgridnamespace` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureeventgridnamespacetopic` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureeventgridtopic` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureeventhubauthorizationrule` | 2026-12-22, hub-scope, namespace-scope (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureeventhubconsumergroup` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureeventhubnamespace` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureeventhubschemagroup` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurefirewallpolicyrulecollectiongroup` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurefrontdoorfirewallpolicy` | 2026-12-22, minimal, premium-managed-rules (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurekeyvaultsecret` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureloganalyticsworkspace` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureprivateendpoint` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

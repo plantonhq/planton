@@ -39,13 +39,13 @@ spec:
           - Microsoft.Network/dnszones/PTR/read
           - Microsoft.Network/dnszones/PTR/write
           - Microsoft.Network/dnszones/PTR/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers the module's nine count-gated azurerm_dns_*_record resources -- exactly one materializes per deployment (the spec's exactly-one-payload rule), but the grant spans all nine record types so one profile serves any manifest. Azure spells public-zone record operations with lowercase "dnszones" (verified against the live Microsoft.Network operation inventory). Held via DNS Zone Contributor on the zone's resource group, or a narrower custom role.
       - purpose: ReadAliasTargets
         actions:
           - Microsoft.Network/publicIPAddresses/read
           - Microsoft.Network/trafficManagerProfiles/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Needed only for an alias record (target_resource_id). ARM authorizes the alias by reading the TARGET on its own scope when the record is written (service-side); the modules never read it. An alias to a CDN or Front Door endpoint needs that endpoint's read action instead, and an alias to another record in the zone is covered above.

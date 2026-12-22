@@ -15,6 +15,6 @@ spec:
           - Microsoft.EventHub/namespaces/eventHubs/consumergroups/read
           - Microsoft.EventHub/namespaces/eventHubs/consumergroups/write
           - Microsoft.EventHub/namespaces/eventHubs/consumergroups/Delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_eventhub_consumer_group -- create, read/refresh, user_metadata updates, and destroy, addressed by the resource group, namespace, and hub names the module parses from event_hub_id. Azure's operation inventory spells these with camel-case eventHubs and a capital-D Delete.

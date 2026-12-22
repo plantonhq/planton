@@ -1,0 +1,45 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureprivateendpoint
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManagePrivateEndpoint
+              reach: target
+            - key: ManageDnsZoneGroup
+              reach: target
+            - key: JoinSubnet
+              reach: target
+            - key: JoinPrivateDnsZones
+              reach: target
+            - key: JoinApplicationSecurityGroups
+              reach: target
+            - key: ApproveTargetConnection
+              reach: target
+          granted_permissions:
+            - Microsoft.KeyVault/vaults/PrivateEndpointConnectionsApproval/action
+            - Microsoft.Network/applicationSecurityGroups/joinIpConfiguration/action
+            - Microsoft.Network/privateDnsZones/join/action
+            - Microsoft.Network/privateEndpoints/delete
+            - Microsoft.Network/privateEndpoints/privateDnsZoneGroups/delete
+            - Microsoft.Network/privateEndpoints/privateDnsZoneGroups/read
+            - Microsoft.Network/privateEndpoints/privateDnsZoneGroups/write
+            - Microsoft.Network/privateEndpoints/read
+            - Microsoft.Network/privateEndpoints/write
+            - Microsoft.Network/virtualNetworks/read
+            - Microsoft.Network/virtualNetworks/subnets/join/action
+            - Microsoft.Network/virtualNetworks/subnets/read
+            - Microsoft.Sql/servers/privateEndpointConnectionsApproval/action
+            - Microsoft.Storage/storageAccounts/PrivateEndpointConnectionsApproval/action
+          import:
+            attributes_supplied:
+                - private_endpoint_id
+            recipe_digest: 421c4ebebb218bbc1b23829aed0e3e1288dc524f00ca6026a69ad0b7f2d9a7f5
+            result: round_tripped
+          module_digest: 7cb7c2775a4a4d3d0dcf818668f5a1968ec68fc035bf032392d1318b36ec5ab6
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T04:50:06Z

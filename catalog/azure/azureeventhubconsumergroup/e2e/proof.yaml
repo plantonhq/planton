@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureeventhubconsumergroup
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageConsumerGroup
+              reach: target
+          granted_permissions:
+            - Microsoft.EventHub/namespaces/eventHubs/consumergroups/Delete
+            - Microsoft.EventHub/namespaces/eventHubs/consumergroups/read
+            - Microsoft.EventHub/namespaces/eventHubs/consumergroups/write
+          import:
+            attributes_supplied:
+                - consumer_group_id
+            recipe_digest: db7c1677893e3dd94a2c8aa0f2e412750a8337ad16b23b5aaffa9e0a4ea11998
+            result: round_tripped
+          module_digest: 46fec0a42daf9d7311006aa91fa3c0dcb1863b518e2cd3ae0d4475cc5c52488d
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T07:26:30Z

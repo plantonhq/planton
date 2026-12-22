@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azureloganalyticsworkspace
+spec:
+  # The workspace's identity is its full ARM resource ID.
+  values:
+    - name: workspace_id
+      derivations:
+        - from_output: workspace_id
+      where_to_find: >-
+        Portal -> Log Analytics workspaces -> the workspace -> Overview ->
+        JSON View -> Resource ID, or `az monitor log-analytics workspace
+        show -g <rg> -n <name> --query id`.

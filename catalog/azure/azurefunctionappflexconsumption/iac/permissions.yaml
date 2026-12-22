@@ -17,9 +17,11 @@ spec:
           - Microsoft.Web/sites/Delete
           - Microsoft.Web/sites/config/Read
           - Microsoft.Web/sites/config/Write
+          - Microsoft.Web/sites/basicPublishingCredentialsPolicies/Read
+          - Microsoft.Web/sites/basicPublishingCredentialsPolicies/Write
         provenance: derived
         privilege: ordinary
-        notes: "Covers azurerm_function_app_flex_consumption / appservice.NewAppFlexConsumption (pulumi-azure is bridged from azurerm) -- create, refresh, in-place updates, and destroy of the site and its config sub-resources (siteConfig, appSettings, authSettingsV2 all write through sites/config). Action names verified against the committed inventory (Microsoft.Web, inventory casing sites/Read etc.)."
+        notes: "Covers azurerm_function_app_flex_consumption / appservice.NewAppFlexConsumption (pulumi-azure is bridged from azurerm) -- create, refresh, in-place updates, and destroy of the site and its config sub-resources (siteConfig, appSettings, authSettingsV2 all write through sites/config). basicPublishingCredentialsPolicies holds the basic-auth switch for web deploy -- the provider reads it on every refresh and writes it when it is turned off. Action names verified against the committed inventory (Microsoft.Web, inventory casing sites/Read etc.)."
       - purpose: ReadSensitiveSiteSettings
         actions:
           - Microsoft.Web/sites/config/list/Action
