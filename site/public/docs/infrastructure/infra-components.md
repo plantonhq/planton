@@ -142,11 +142,11 @@ planton infra component list-locks <infra-component-id>
 planton infra component remove-locks <infra-component-id>
 
 # Import an existing resource into IaC state (Pulumi)
-planton pulumi import <infra-component> --type <type> --name <name> --id <provider-id>
+planton pulumi state import <infra-component> --type <type> --name <name> --id <provider-id>
 
 # Import an existing resource into IaC state (Terraform / OpenTofu)
-planton terraform import <infra-component> --address <address> --id <provider-id>
-planton tofu import <infra-component> --address <address> --id <provider-id>
+planton terraform state import <infra-component> --address <address> --id <provider-id>
+planton tofu state import <infra-component> --address <address> --id <provider-id>
 ```
 
 `planton get <Kind> <name> -o yaml` prints the resource as you write it, in the same YAML as every manifest: camelCase keys, with its outputs under `status.outputs` (for example `status.outputs.vpcId`). You can edit that output and apply it again. `-o json` prints proto field names (`status.outputs.vpc_id`).

@@ -21,13 +21,14 @@ In each case, the infrastructure exists on the provider but Planton's IaC state 
 
 ## How Import Works
 
-Every import operation runs as an [Infra Job](/docs/infrastructure/infra-jobs) with three stages:
+Every import operation runs as an [Infra Job](/docs/infrastructure/infra-jobs) with four stages:
 
 1. **Initialize** — Set up the IaC module, download providers, and configure the state backend. This is the same initialization step that runs for every Infra Job.
 2. **Import** — Read the resource from the cloud provider using the identifiers you provide and write it into the IaC state file. Each resource is imported individually. If any import fails, the operation stops — no partial state corruption occurs.
 3. **Refresh** — Synchronize the state file with the resource's current configuration on the provider. This confirms that the imported state accurately reflects what exists in the cloud.
+4. **Preview** — Compare the imported resource with your configuration and show what a deploy would change. Nothing is applied.
 
-Import Infra Jobs do not include preview or apply steps. The operation writes to state only — it does not plan or execute infrastructure changes.
+An import never applies anything. It writes to state only, and the preview at the end is there for you to read before you deploy.
 
 ```mermaid
 sequenceDiagram
@@ -43,6 +44,7 @@ sequenceDiagram
     Runner->>Cloud: Read resource by ID
     Runner->>State: Write to state file
     Runner->>Cloud: Refresh (confirm state)
+    Runner->>Runner: Preview (nothing is applied)
     Runner-->>Platform: Progress events
     Platform-->>You: Import succeeded
 ```
@@ -67,11 +69,13 @@ Import requires different identifiers depending on which IaC provisioner manages
 
 ## Using the Web Console
 
-The import wizard guides you through a three-step process from the Infra Component detail page.
+The import wizard works out as much as it can and asks you only for the rest.
 
-1. **Introduction** — Explains what import does and which state backend will be written to. This transparency lets you verify the target before proceeding.
-2. **Resource Form** — Provide the provisioner-specific identifiers. For Pulumi, you enter the resource type, logical name, and provider ID. For Terraform and OpenTofu, you enter the resource address and provider ID.
-3. **Confirmation** — Review a command preview showing exactly what will be executed, along with a summary of the Infra Component and state backend context.
+1. **Introduction** — Explains what import does and which state backend will be written to, so you can check the target before you go on.
+2. **Discovery** — A read-only preview lists every resource your configuration defines that is not in the state yet. Planton then works out each provider ID from what you already wrote: the resource's name and its settings. If a value can't be worked out, the wizard asks for it and says where to find it. For AWS you can paste the resource's ARN instead.
+3. **Confirmation** — Shows the resources and the IDs they will be imported by, along with the Infra Component and state backend. **View Import Commands** shows the commands themselves.
+
+Discovery needs an import recipe: Planton's record of how a kind's resources are identified on their provider. If a kind has no recipe, the wizard shows a form for the resource address and provider ID, or, for Pulumi, the resource type, logical name and provider ID. The same form is there if discovery can't run.
 
 To start an import, open the Infra Component's **IaC** tab and click **Import** on the **Import Resources** row of its **State** section. An Infra Component that no job has run for yet also shows a **Not Deployed Yet** callout whose **Import Existing** opens the same wizard.
 
@@ -82,58 +86,66 @@ To start an import, open the Infra Component's **IaC** tab and click **Import** 
   Alt: Import wizard introduction step showing which state backend will be written to and explaining that import only updates state
 -->
 
-<!-- SCREENSHOT: Import wizard resource form step
+<!-- SCREENSHOT: Import wizard discovery step
   Page: /[org]/infra-component/[env]/[resourceKind]/[resourceName]/import
-  Action: Show the resource form step with provisioner-specific fields
-  Focus: The input fields for resource type, name, and provider ID
-  Alt: Import wizard resource form step with fields for entering the cloud provider resource identifiers
+  Action: Show the discovery step with every resource listed and its ID worked out
+  Focus: The discovered resources and the ID each one is imported by
+  Alt: Import wizard discovery step listing each resource and the provider ID it will be imported by
 -->
 
 ## Using the CLI
 
-Three provisioner-specific commands provide import from the terminal:
+Each provisioner has its own import command. One command imports one resource:
 
 ```bash
-# Pulumi: specify resource type, logical name, and provider ID
-planton pulumi import <infra-component> \
-  --type cloudflare:index/zone:Zone \
-  --name main \
-  --id <zone-id>
+# Pulumi: resource type, logical name and provider ID
+planton pulumi state import AwsS3Bucket my-data-bucket \
+  --type "aws:s3/bucket:Bucket" --name "data" --id "my-data-bucket"
 
-# Terraform: specify resource address and provider ID
-planton terraform import <infra-component> \
-  --address cloudflare_zone.main \
-  --id <zone-id>
+# Terraform: resource address and provider ID
+planton terraform state import AwsS3Bucket my-data-bucket \
+  --address "aws_s3_bucket.data" --id "my-data-bucket"
 
 # OpenTofu: same flags as Terraform
-planton tofu import <infra-component> \
-  --address cloudflare_zone.main \
-  --id <zone-id>
+planton tofu state import AwsS3Bucket my-data-bucket \
+  --address "aws_s3_bucket.data" --id "my-data-bucket"
 ```
 
-The `<infra-component>` argument accepts an Infra Component ID, a `kind/name` pair, or a path to a YAML manifest file — the same flexibility as other `planton` commands.
+Name the Infra Component by its kind and name, as above, or by its ID. To use a manifest file instead, pass it with `-f`.
 
-### Dry Run
+### Dry run
 
-All three import commands support `--dry-run`. This exercises the full resolution path — context, Infra Component lookup, provisioner detection — and prints the equivalent native CLI command that would be executed, without creating an Infra Job. Use dry run to verify your arguments before committing.
+Add `--dry-run` to print the equivalent native command without creating an Infra Job. Use it to check your arguments first:
 
 ```bash
-planton pulumi import <infra-component> \
-  --type cloudflare:index/zone:Zone \
-  --name main \
-  --id <zone-id> \
-  --dry-run
+planton tofu state import AwsS3Bucket my-data-bucket \
+  --address "aws_s3_bucket.data" --id "my-data-bucket" --dry-run
 ```
 
 ### Provisioner Mismatch Warning
 
-If you run a provisioner-specific command that does not match the Infra Component's actual provisioner — for example, `planton terraform import` on a Pulumi-provisioned resource — the CLI displays a warning. This is a warning, not an error. The platform determines the actual provisioner from the Infra Component's configuration, not the CLI command path.
+If you run a provisioner-specific command that does not match the Infra Component's actual provisioner — for example, `planton terraform state import` on a Pulumi-provisioned resource — the CLI displays a warning. This is a warning, not an error. The platform determines the actual provisioner from the Infra Component's configuration, not the CLI command path.
 
 ## After Import
 
-A successful import means the resource now exists in the IaC state file, but the Planton configuration (the resource spec) may not match the resource's actual settings on the provider. The next step is typically an **Update** operation, which reconciles the desired configuration with the imported state. The update preview shows any differences, letting you decide what to align before applying changes.
+A successful import means the resource is in the IaC state file. Your configuration may still differ from the resource's real settings. The preview at the end of the import shows each difference. Change your configuration to match the resource, or run an **Update** to change the resource.
+
+Read that preview before you update. If it says a resource will be **replaced**, stop: an update would delete the resource you imported and create a new one. The preview names the setting that causes it. Usually the configuration differs from the real resource and you can correct it. Sometimes the provider never returns a setting, such as a certificate's private key, and it can't be imported cleanly.
 
 Import is the bridge between "this resource exists on a provider" and "Planton manages this resource." The full [Infra Component lifecycle](/docs/infrastructure/infra-components) — updates, refreshes, flow control, and teardown — applies from this point forward.
+
+## Which kinds have a proven import
+
+Planton tests imports against real cloud accounts. A test deploys a kind and removes it from the state. It then imports it using only what a person can read in their cloud, and checks that the next plan changes nothing. `planton catalog get GcpFirewallRule` shows the result for a kind:
+
+| Result | What it means |
+|--------|---------------|
+| Verified | The import passed that test. |
+| Verified, but changed since | It passed, and the module or the recipe has changed after the test. |
+| Recipe not proven | A recipe exists, but no test has passed with it yet. When a reason is given, it says why. |
+| No recipe | You supply the identifiers yourself. |
+
+These tests run on OpenTofu. You can import a kind whatever its result; the preview shows what you get.
 
 ## Error Safety
 

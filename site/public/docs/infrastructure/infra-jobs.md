@@ -47,8 +47,9 @@ The resource then reads **In Sync**, **Drifted**, or **Couldn't Check**, and a d
 1. **Initialize** — Same module and state backend setup.
 2. **Import** — Read the resource from the cloud provider and write it to the IaC state file. The actual infrastructure is not modified.
 3. **Refresh** — Confirm the imported resource's state matches what exists on the provider.
+4. **Preview** — Show how the imported resource differs from your configuration.
 
-Import Infra Jobs do not include preview or apply steps. The import operation writes to state only. See [Importing Resources](/docs/infrastructure/importing-resources) for the full guide, including provisioner-specific identifiers and CLI commands.
+An import Infra Job never applies anything. It writes to state only. See [Importing Resources](/docs/infrastructure/importing-resources) for the full guide, including provisioner-specific identifiers and CLI commands.
 
 A resource's [flow control](/docs/infrastructure/flow-control) can make a job wait for approval before it begins, or pause between preview and apply until someone approves the plan; a protected environment adds that pause to every direct change made there.
 
