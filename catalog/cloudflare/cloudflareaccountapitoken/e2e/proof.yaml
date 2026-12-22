@@ -1,0 +1,25 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflareaccountapitoken
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageAccountTokens
+              reach: target
+            - key: ReadAccountTokens
+              reach: target
+          granted_permissions:
+            - Account API Tokens Read@com.cloudflare.api.account
+            - Account API Tokens Write@com.cloudflare.api.account
+          import:
+            reason: "\e[31m│\e[0m \e[0mInvalid value for \"str\" parameter: argument must not be null.\n\e[31m╵\e[0m\e[0m\n}"
+            recipe_digest: 1d97dd722e6b188997ad8c8fe04a284afd1b73e62bc30a5f66ca84fe55c7dfec
+            result: failed
+          module_digest: b66a00c057af07cbf13be6881ed9c046c3636a5b767a9942eb6f72aeeb9d2493
+          proven_on: "2026-12-22"
+          scenarios:
+            - condition-ttl
+            - minimal
+          source: e2e-prove run on 2026-12-22T16:34:37Z

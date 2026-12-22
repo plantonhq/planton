@@ -20,9 +20,10 @@ spec:
             - Workers Scripts Read@com.cloudflare.api.account
             - Workers Scripts Write@com.cloudflare.api.account
           import:
-            reason: 'plan after blind re-import updates cloudflare_workers_script.main.code_update_strategy (changed: [bindings bindings_inherit code_update_strategy compatibility_flags etag force handlers has_assets has_modules last_deployed_from modified_on tail_consumers]) -- not a declared config-only/write-normalized attribute of cloudflare_workers_script nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-1503007580/terraform.tfstate.pre-roundtrip'
-            recipe_digest: 18f6916845196b3a8ec83c4d7aee7a270a86913764a72144d2bab3fc754fd5cd
-            result: failed
+            attributes_supplied:
+                - domain_id
+            recipe_digest: 799ff082a9e6fb42e303cf5c103d84bb23d2176f6ffae45750628f7a1abf5431
+            result: round_tripped
           module_digest: d77bf0a703ae12474990e0a7602c11631cc9b9949b5c72353192c74e34cd25d0
           proven_on: "2026-12-22"
           scenarios:
@@ -33,4 +34,4 @@ spec:
             - observability-redaction
             - runtime-settings
             - worker-loader
-          source: e2e-prove run on 2026-12-22T11:43:32Z
+          source: e2e-prove run on 2026-12-22T16:34:06Z

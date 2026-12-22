@@ -23,10 +23,10 @@ spec:
       - purpose: ManageCacheSettings
         name: Zone Settings Write
         scope: com.cloudflare.api.account.zone
-        provenance: derived
+        provenance: proven
         notes: "Creates, updates and resets the zone's six cache settings: smart tiered cache, cache reserve, regional tiered cache and cache variants under /zones/{zone_id}/cache/, and Argo tiered caching and smart routing under /zones/{zone_id}/argo/. Covers the six conditional resources of the Terraform module and their matches in the Pulumi module; neither engine performs secondary lookups. Source: the accepted permissions of each endpoint, for example https://developers.cloudflare.com/api/resources/cache/subresources/smart_tiered_cache/methods/create/ (retrieved 2026-12-22)."
       - purpose: ReadCacheSettings
         name: Zone Settings Read
         scope: com.cloudflare.api.account.zone
-        provenance: derived
+        provenance: proven
         notes: "Reads the same settings to refresh or import them, on the same paths (source: the accepted permissions of each endpoint's read, retrieved 2026-12-22)."

@@ -24,10 +24,10 @@ spec:
       - purpose: ManageAccountTokens
         name: Account API Tokens Write
         scope: com.cloudflare.api.account
-        provenance: derived
+        provenance: proven
         notes: "Covers the Terraform module's single cloudflare_account_token resource and the Pulumi module's matching AccountToken resource (neither engine performs secondary lookups) -- create/update/delete the account-owned token via POST/PATCH/DELETE /accounts/{account_id}/tokens[/{token_id}]. Named verbatim by the create endpoint's Accepted Permissions (https://developers.cloudflare.com/api/resources/accounts/subresources/tokens/methods/create/, retrieved 2026-08-22)."
       - purpose: ReadAccountTokens
         name: Account API Tokens Read
         scope: com.cloudflare.api.account
-        provenance: derived
+        provenance: proven
         notes: "Read-side of the same resource -- refresh/import the token via GET /accounts/{account_id}/tokens/{token_id}. Verified present at account scope in Cloudflare's own permission-group inventory (retrieved 2026-08-22)."

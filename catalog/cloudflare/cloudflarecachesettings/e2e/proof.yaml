@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarecachesettings
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageCacheSettings
+              reach: target
+            - key: ReadCacheSettings
+              reach: target
+          granted_permissions:
+            - Zone Settings Read@com.cloudflare.api.account.zone
+            - Zone Settings Write@com.cloudflare.api.account.zone
+          import:
+            recipe_digest: a8b2ff2bab167c65e8b6e63f5d25e7835a062b625e86dd73a5f00534be2de869
+            result: round_tripped
+          module_digest: 182b4a6b916c7f4b70c7cda52b53ebad0833039d69555c8e78837c5211278e13
+          proven_on: "2026-12-22"
+          scenarios:
+            - free-tiered-cache
+            - revert-defaults
+          source: e2e-prove run on 2026-12-22T16:26:15Z
