@@ -114,7 +114,11 @@ func createUser(ctx *pulumi.Context, locals *Locals, provider *auth0.Provider) (
 		userArgs.Password = pulumi.ToSecret(pulumi.String(spec.Password)).(pulumi.StringOutput)
 	}
 
-	user, err := auth0.NewUser(ctx, locals.ResourceName, userArgs, pulumi.Provider(provider))
+	// The provider never reads the connection back, so an imported user always
+	// plans to set it, and Auth0 refuses an update that carries nothing else. A
+	// user can't move between connections, so the name matters only at creation.
+	user, err := auth0.NewUser(ctx, locals.ResourceName, userArgs,
+		pulumi.Provider(provider), pulumi.IgnoreChanges([]string{"connectionName"}))
 	if err != nil {
 		return nil, mintedPassword, false, errors.Wrapf(err, "failed to create Auth0 user %s", locals.ResourceName)
 	}

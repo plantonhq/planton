@@ -59,6 +59,13 @@ resource "auth0_user" "this" {
   app_metadata  = local.app_metadata_json
 
   custom_domain_header = var.spec.custom_domain_header != "" ? var.spec.custom_domain_header : null
+
+  # The provider never reads the connection back, so an imported user always
+  # plans to set it, and Auth0 refuses an update that carries nothing else. A
+  # user can't move between connections, so the name matters only at creation.
+  lifecycle {
+    ignore_changes = [connection_name]
+  }
 }
 
 # The authoritative role set. auth0_user_roles manages the complete list of

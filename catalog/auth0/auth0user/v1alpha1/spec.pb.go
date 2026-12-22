@@ -54,9 +54,9 @@ type Auth0UserSpec struct {
 	// Auth0 creates users only in connections it holds the credential for: a
 	// database connection (strategy auth0) or a passwordless connection (email
 	// or sms). Reference an Auth0Connection's status.outputs.name so the connection
-	// is created first and its name is never retyped. Immutable after creation: a
-	// user cannot be moved between connections, and the modules replace the user
-	// when this changes.
+	// is created first and its name is never retyped. Read at creation only: a
+	// user cannot be moved between connections, so the modules ignore a later
+	// change here. To use another connection, declare a new user.
 	//
 	// https://registry.terraform.io/providers/auth0/auth0/latest/docs/resources/user#connection_name
 	ConnectionName *v1.StringValueOrRef `protobuf:"bytes,1,opt,name=connection_name,json=connectionName,proto3" json:"connection_name,omitempty"`
@@ -137,7 +137,12 @@ type Auth0UserSpec struct {
 	// passwordless declares that the connection is a passwordless one (strategy
 	// email or sms), where users sign in with a one-time code and Auth0 refuses
 	// a password at creation. When set, the modules send no password and mint
-	// none. Leave it false for a database connection.
+	// none.
+	//
+	// Set it too when adopting a database user who already has a password: Auth0
+	// never returns a password, so without this the first apply after an import
+	// replaces theirs with a minted one. With it the person's password is left
+	// alone. Otherwise leave it false for a database connection.
 	Passwordless bool `protobuf:"varint,16,opt,name=passwordless,proto3" json:"passwordless,omitempty"`
 	// user_metadata is free-form profile data the user themselves may read and
 	// change through a profile screen: display preferences, a work address, a
@@ -447,7 +452,7 @@ var File_catalog_auth0_auth0user_v1alpha1_spec_proto protoreflect.FileDescriptor
 
 const file_catalog_auth0_auth0user_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"+catalog/auth0/auth0user/v1alpha1/spec.proto\x12$dev.planton.auth0.auth0user.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xa4\r\n" +
+	"+catalog/auth0/auth0user/v1alpha1/spec.proto\x12$dev.planton.auth0.auth0user.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xc2\r\n" +
 	"\rAuth0UserSpec\x12\x7f\n" +
 	"\x0fconnection_name\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\"\xbaH\x03\xc8\x01\x01\x88\xd4a\xc0>\x92\xd4a\x13status.outputs.nameR\x0econnectionName\x12 \n" +
 	"\x05email\x18\x02 \x01(\tB\n" +
@@ -473,10 +478,10 @@ const file_catalog_auth0_auth0user_v1alpha1_spec_proto_rawDesc = "" +
 	"\fapp_metadata\x18\x12 \x01(\v2\x17.google.protobuf.StructR\vappMetadata\x120\n" +
 	"\x14custom_domain_header\x18\x13 \x01(\tR\x12customDomainHeader\x12d\n" +
 	"\x05roles\x18\x14 \x03(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x1a\x88\xd4a\xc5>\x92\xd4a\x11status.outputs.idR\x05roles\x12[\n" +
-	"\vpermissions\x18\x15 \x03(\v29.dev.planton.auth0.auth0user.v1alpha1.Auth0UserPermissionR\vpermissions:\x8a\x05\xbaH\x86\x05\x1a\xfb\x01\n" +
+	"\vpermissions\x18\x15 \x03(\v29.dev.planton.auth0.auth0user.v1alpha1.Auth0UserPermissionR\vpermissions:\xa8\x05\xbaH\xa4\x05\x1a\xfb\x01\n" +
 	"\x13identifier_required\x12\x9f\x01A user needs at least one sign-in identifier: an email address, a username (on a connection that requires usernames), or a phone number (on an SMS connection).\x1aBthis.email != '' || this.username != '' || this.phone_number != ''\x1a\x96\x01\n" +
-	"$phone_verified_requires_phone_number\x12=phone_verified can only be set when phone_number is provided.\x1a/!this.phone_verified || this.phone_number != ''\x1a\xec\x01\n" +
-	"#password_and_passwordless_exclusive\x12\x97\x01A passwordless connection (email or SMS one-time codes) has no password to set -- remove the password, or clear passwordless for a database connection.\x1a+!(this.passwordless && this.password != '')B\x0f\n" +
+	"$phone_verified_requires_phone_number\x12=phone_verified can only be set when phone_number is provided.\x1a/!this.phone_verified || this.phone_number != ''\x1a\x8a\x02\n" +
+	"#password_and_passwordless_exclusive\x12\xb5\x01A passwordless connection (email or SMS one-time codes) has no password to set, and an adopted user keeps the one they have -- remove the password, or clear passwordless to set one.\x1a+!(this.passwordless && this.password != '')B\x0f\n" +
 	"\r_verify_email\"\xe6\x02\n" +
 	"\x13Auth0UserPermission\x12\x1a\n" +
 	"\x04name\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04name\x12\x9a\x01\n" +

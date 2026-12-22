@@ -71,6 +71,25 @@ spec:
       pulumi_type: auth0:index/rolePermissions:RolePermissions
       id_format: "{role_id}"
 
+    # --- Users --------------------------------------------------------------------
+    # Auth0 never returns a password, so a declared or generated one is sent
+    # again by the first apply after import.
+    - terraform_type: auth0_user
+      pulumi_type: auth0:index/user:User
+      id_format: "{user_id}"
+      config_only_attributes: [password]
+    - terraform_type: auth0_user_roles
+      pulumi_type: auth0:index/userRoles:UserRoles
+      id_format: "{user_id}"
+    - terraform_type: auth0_user_permissions
+      pulumi_type: auth0:index/userPermissions:UserPermissions
+      id_format: "{user_id}"
+    # The random provider keeps nothing in Auth0: import takes the password
+    # itself. The module ignores changes to the settings that shaped it.
+    - terraform_type: random_password
+      pulumi_type: random:index/randomPassword:RandomPassword
+      id_format: "{password_value}"
+
     # --- Actions and events ------------------------------------------------------
     # deploy is an instruction to the provider, never read back: the first
     # apply after import deploys the action's imported code once more.

@@ -42,8 +42,8 @@ spec:
       field_path: passwordless
       evidence:
         type: spec_default
-        reference: "Unset passwordless means a database connection with a password: declared as a managed-secret reference, or minted by the modules as 24 characters from three classes; passwordless true sends no password and the user signs in with a one-time code."
-      notes: "The user's sign-in method is the connection's: a database connection (password) or a passwordless connection (spec.passwordless, a one-time code by email or SMS, no password at all). On a database connection the password policy and brute-force protection are the connection's posture (the auth0connection kind's database_options); a minted password is 24 characters from three classes, above every built-in policy."
+        reference: "Unset passwordless means a database connection with a password: declared as a managed-secret reference, or minted by the modules as 24 characters from three classes; passwordless true sends no password: the user signs in with a one-time code or, when adopted from a database connection, keeps the password they had."
+      notes: "The user's sign-in method is the connection's: a database connection (password) or a passwordless connection (spec.passwordless, a one-time code by email or SMS, no password at all). spec.passwordless is also set on an adopted database user who keeps an existing password, so read the connection's strategy, not this field alone. On a database connection the password policy and brute-force protection are the connection's posture (the auth0connection kind's database_options); a minted password is 24 characters from three classes, above every built-in policy."
     - control_id: strong-user-auth
       status: configurable
       field_path: email_verified

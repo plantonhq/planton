@@ -141,9 +141,9 @@ connection_name is the connection the user belongs to, by name.
 Auth0 creates users only in connections it holds the credential for: a
 database connection (strategy auth0) or a passwordless connection (email
 or sms). Reference an Auth0Connection's status.outputs.name so the connection
-is created first and its name is never retyped. Immutable after creation: a
-user cannot be moved between connections, and the modules replace the user
-when this changes.
+is created first and its name is never retyped. Read at creation only: a
+user cannot be moved between connections, so the modules ignore a later
+change here. To use another connection, declare a new user.
 
 https://registry.terraform.io/providers/auth0/auth0/latest/docs/resources/user#connection_name
 
@@ -294,7 +294,12 @@ https://registry.terraform.io/providers/auth0/auth0/latest/docs/resources/user#p
 passwordless declares that the connection is a passwordless one (strategy
 email or sms), where users sign in with a one-time code and Auth0 refuses
 a password at creation. When set, the modules send no password and mint
-none. Leave it false for a database connection.
+none.
+
+Set it too when adopting a database user who already has a password: Auth0
+never returns a password, so without this the first apply after an import
+replaces theirs with a minted one. With it the person's password is left
+alone. Otherwise leave it false for a database connection.
 
 ### spec.userMetadata
 
@@ -406,7 +411,7 @@ is never retyped. Example: "https://api.example.com/".
 
 - `identifier_required`: A user needs at least one sign-in identifier: an email address, a username (on a connection that requires usernames), or a phone number (on an SMS connection).
 - `phone_verified_requires_phone_number`: phone_verified can only be set when phone_number is provided.
-- `password_and_passwordless_exclusive`: A passwordless connection (email or SMS one-time codes) has no password to set -- remove the password, or clear passwordless for a database connection.
+- `password_and_passwordless_exclusive`: A passwordless connection (email or SMS one-time codes) has no password to set, and an adopted user keeps the one they have -- remove the password, or clear passwordless to set one.
 
 ## Outputs
 

@@ -1,0 +1,25 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: auth0user
+spec:
+  # The user imports by their full id, connection prefix included, and their
+  # roles and direct permissions, present only when the spec declares any,
+  # import by the same id. The generated password is a resource of its own: it
+  # exists only when the spec declares neither a password nor passwordless.
+  values:
+    - name: user_id
+      derivations:
+        - from_output: user_id
+      where_to_find: >-
+        Auth0 dashboard -> User Management -> Users -> the user (user_id,
+        auth0|... for a database user), or `GET
+        /api/v2/users-by-email?email=<address>` on the Management API (the
+        user_id field).
+    - name: password_value
+      derivations:
+        - from_output: password
+      where_to_find: >-
+        The password the person signs in with today; Auth0 never shows it. If
+        you don't know it, set passwordless to true, which leaves their
+        password alone, and this resource is not part of the import.

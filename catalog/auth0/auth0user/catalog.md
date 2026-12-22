@@ -95,9 +95,9 @@ The InfraPipeline resolves the dependency graph, deploys the connection, role, a
 
 These are the most important decisions when configuring an Auth0 User. Explore the full field reference in the [API Explorer](#api-explorer) tab.
 
-**Which connection** — `connectionName` decides everything downstream: a database connection takes a password (declared or minted); a passwordless `email` or `sms` connection takes none and the user signs in with a one-time code. Reference the `Auth0Connection` so the connection is created first and its name is never retyped. The choice is immutable — a user cannot move between connections.
+**Which connection** — `connectionName` decides everything downstream: a database connection takes a password (declared or minted); a passwordless `email` or `sms` connection takes none and the user signs in with a one-time code. Reference the `Auth0Connection` so the connection is created first and its name is never retyped. The choice is made at creation — a user cannot move between connections, so a later change is ignored.
 
-**The password's three states** — Leave `password` empty on a database connection and the module mints one, reporting it in `status.outputs.password`; this is the recommended posture, because a credential nobody typed is a credential nobody has to protect twice. Declare it as a managed-secret reference to bring your own (it is never echoed back). Set `passwordless: true` for a connection that has none.
+**The password's three states** — Leave `password` empty on a database connection and the module mints one, reporting it in `status.outputs.password`; this is the recommended posture, because a credential nobody typed is a credential nobody has to protect twice. Declare it as a managed-secret reference to bring your own (it is never echoed back). Set `passwordless: true` for a connection that has none, and when you adopt a user who already has a password: it leaves theirs alone.
 
 **Vouching for the address** — `emailVerified: true` marks the address as confirmed, and `verifyEmail: false` stops Auth0 from sending a confirmation; together they are the posture for an identity you own. For a person who should confirm their own address, leave both unset and Auth0 asks them.
 
