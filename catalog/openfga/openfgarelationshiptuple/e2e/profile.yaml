@@ -6,7 +6,7 @@ spec:
   tier: 3
   status: deferred
   deferred_reason: >-
-    The kind can't be deployed yet: its OpenTofu module refuses the values
-    Planton gives it for its store, model, user and object ids ("object required, but have
-    string"), measured live on 2026-12-22.
+    The kind can't be deployed yet. It needs an authorization model first, and
+    that kind's OpenTofu module refuses the store id Planton gives it, measured
+    live on 2026-12-22. This kind's module declares its ids the same way.
   timeout_minutes: 5
