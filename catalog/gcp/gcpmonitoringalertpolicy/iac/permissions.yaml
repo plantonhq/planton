@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling monitoring.googleapis.com on the target project. disable_on_destroy is false in the module, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -26,7 +26,7 @@ spec:
           - monitoring.alertPolicies.get
           - monitoring.alertPolicies.update
           - monitoring.alertPolicies.delete
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_monitoring_alert_policy -- create, read/refresh, in-place updates (conditions, severity, enabled, channels, strategy, documentation, user labels), and destroy. All four verified present in IAM's testable-permissions inventory. Referencing notification channels in notification_channels needs no channel-side permission -- the API stores the resource names without a read.
@@ -36,7 +36,7 @@ spec:
           - logging.notificationRules.get
           - logging.notificationRules.update
           - logging.notificationRules.delete
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:

@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling eventarc.googleapis.com on the target project. disable_on_destroy is false in both modules, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -27,7 +27,7 @@ spec:
           - eventarc.messageBuses.update
           - eventarc.messageBuses.delete
           - eventarc.operations.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_eventarc_message_bus -- create, read/refresh, in-place updates (display name, labels, logging, CMEK), and destroy. Eventarc mutations return long-running operations the provider polls, authorized as eventarc.operations.get (shared by every group below). The committed action-inventory snapshot (pkg/iac/actioninventory/gcp.yaml) carries the eventarc service prefix and lists every eventarc.* permission in this manifest; the list was also verified live against Google's Eventarc access-control documentation (https://cloud.google.com/eventarc/standard/docs/access-control, whose role tables publish the full permission inventory for the Advanced resources too). The kind's READMEs previously recommended roles/eventarc.admin -- that role carries the full eventarc.* family including publish, IAM-policy, and channel permissions the deployer never exercises; this manifest is the least-privilege equivalent for what the modules actually do.
@@ -50,7 +50,7 @@ spec:
           - eventarc.pipelines.get
           - eventarc.pipelines.update
           - eventarc.pipelines.delete
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
@@ -63,7 +63,7 @@ spec:
           - eventarc.enrollments.update
           - eventarc.enrollments.delete
           - eventarc.messageBuses.use
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:

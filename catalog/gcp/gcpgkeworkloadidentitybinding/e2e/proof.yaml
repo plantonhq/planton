@@ -1,0 +1,22 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpgkeworkloadidentitybinding
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageServiceAccountIamGrant
+              reach: target
+          granted_permissions:
+            - iam.serviceAccounts.getIamPolicy
+            - iam.serviceAccounts.setIamPolicy
+          import:
+            reason: 'address google_service_account_iam_member.workload_identity_binding: values [service_account_name] have a where_to_find, but the lane could read them neither from an output nor from the deployed resource (its import ID did not match the id_format, and it has no attribute of that name)'
+            recipe_digest: e63729c27e233886cf66a41abb756afc09967af8f243de168fc8a41f977c1bea
+            result: failed
+          module_digest: 8818a0aec97d4a8731beb279fdc2bb1ae6240d7a0d3e4fbe3fff22e28150b590
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T18:30:16Z

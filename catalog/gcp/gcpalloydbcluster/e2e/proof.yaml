@@ -1,0 +1,37 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpalloydbcluster
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableAlloydbApi
+              reach: target
+            - key: ManageCluster
+              reach: target
+            - key: ManagePrimaryInstance
+              reach: target
+          granted_permissions:
+            - alloydb.clusters.create
+            - alloydb.clusters.delete
+            - alloydb.clusters.get
+            - alloydb.clusters.update
+            - alloydb.instances.create
+            - alloydb.instances.delete
+            - alloydb.instances.get
+            - alloydb.instances.update
+            - alloydb.operations.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: 'plan after blind re-import updates google_alloydb_cluster.cluster.skip_await_major_version_upgrade (changed: [deletion_protection labels skip_await_major_version_upgrade terraform_labels]) -- not a declared config-only/write-normalized attribute of google_alloydb_cluster nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-346252318/terraform.tfstate.pre-roundtrip'
+            recipe_digest: b70930234fff3f58cdcc8cb026f0bb9d264eeb9d1a3aa8592934445a2cd27189
+            result: failed
+          module_digest: 615d6a284e0d00dcb58db08f8f88581e53982ac9f01dced19fa37172904d988f
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T18:30:16Z

@@ -1,0 +1,37 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcprouternat
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableComputeApi
+              reach: target
+            - key: ManageRouterAndNat
+              reach: target
+            - key: UseStaticNatAddresses
+              reach: target
+          granted_permissions:
+            - compute.addresses.get
+            - compute.addresses.use
+            - compute.networks.get
+            - compute.networks.updatePolicy
+            - compute.regionOperations.get
+            - compute.routers.create
+            - compute.routers.delete
+            - compute.routers.get
+            - compute.routers.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            recipe_digest: ca20e02ccc720048193caccab82f01328bfd21e4c9b8a79e571066ad414ed319
+            result: round_tripped
+          module_digest: 14d10409b760f83b6650766f594b270bedbdf53dc2d89402cf6e0c1ffd60bdd3
+          proven_on: "2026-12-22"
+          scenarios:
+            - auto-allocate
+            - manual-static-ip
+          source: e2e-prove run on 2026-12-22T16:24:10Z

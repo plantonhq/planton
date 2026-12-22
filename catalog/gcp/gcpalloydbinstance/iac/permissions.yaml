@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling alloydb.googleapis.com on the target project. disable_on_destroy is false in the module, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -28,7 +28,7 @@ spec:
           - alloydb.instances.delete
           - alloydb.clusters.get
           - alloydb.operations.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_alloydb_instance on an existing cluster -- create, read/refresh, in-place updates (node_count, cpu_count, flags), and destroy. The provider reads the parent cluster the instance attaches to (alloydb.clusters.get) and polls the long-running operation every mutation returns (alloydb.operations.get -- a real dotted permission in IAM's testable-permissions inventory).

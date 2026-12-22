@@ -20,12 +20,14 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: 'plan after blind re-import updates google_monitoring_notification_channel.this.force_delete (changed: [force_delete]) -- not a declared config-only/write-normalized attribute of google_monitoring_notification_channel nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-1895282131/terraform.tfstate.pre-roundtrip'
-            recipe_digest: 3814d684b7f0aea0e90b03e638a1cb2f38f472dcd2dcd0ee2940161b7ab902d0
-            result: failed
+            attributes_supplied:
+                - channel_name
+                - channel_name
+            recipe_digest: c757edd701ed0af3bc519f5716c3325b1c7c07b08e5ea553a6c3d5f6dabdedbe
+            result: round_tripped
           module_digest: dfd8a09acef43fa1c2a92ed2fe8ccf85550d59981c618af8c300d6047940574a
           proven_on: "2026-12-22"
           scenarios:
             - disabled-with-metadata
             - minimal
-          source: e2e-prove run on 2026-12-22T10:18:06Z
+          source: e2e-prove run on 2026-12-22T16:24:10Z

@@ -23,12 +23,11 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: 'plan after blind re-import updates google_bigquery_table.this.require_partition_filter (changed: [deletion_protection labels require_partition_filter terraform_labels]) -- not a declared config-only/write-normalized attribute of google_bigquery_table nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-1793551843/terraform.tfstate.pre-roundtrip'
             recipe_digest: e35e3f55fdccb10f47dc68f5f8a310ee12cd3edacca10b1364544cf9b3dfaec8
-            result: failed
-          module_digest: b6845c6f15c1fadda2e9cb7c3c5f7e1cf456488ca52cbaad4763ff41daa61abb
+            result: round_tripped
+          module_digest: 4a24583fd48fa4e50eb9c6e6f186a5b485180f62111f10eab8400a57afa9f0af
           proven_on: "2026-12-22"
           scenarios:
             - literal-view
             - partitioned-native
-          source: e2e-prove run on 2026-12-22T10:18:05Z
+          source: e2e-prove run on 2026-12-22T16:24:09Z

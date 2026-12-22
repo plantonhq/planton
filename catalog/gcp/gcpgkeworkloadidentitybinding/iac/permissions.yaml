@@ -14,7 +14,7 @@ spec:
         permissions:
           - iam.serviceAccounts.getIamPolicy
           - iam.serviceAccounts.setIamPolicy
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: grants_access
         notes: "Covers google_service_account_iam_member (Pulumi serviceaccount.IAMMember) -- the provider implements the additive roles/iam.workloadIdentityUser grant as a read-modify-write of the service account's IAM policy: getIamPolicy on create, every refresh, and destroy; setIamPolicy on create and destroy. Both authorize on the target GSA itself -- the modules address it as projects/-/serviceAccounts/<email>, the IAM API's '-' wildcard resolving the GSA's own project from the email, so grant these on the GSA (or its project) wherever it lives, including cross-project setups. The READMEs previously recommended roles/iam.serviceAccountAdmin or 'the narrower iam.serviceAccounts.setIamPolicy'; the complete narrow set is this PAIR, because the provider must read the policy to merge and subtract additively. State the privilege honestly: setIamPolicy on a service account is impersonation-granting power -- a runner holding it can hand roles/iam.serviceAccountTokenCreator or actAs on that GSA to any principal, including itself. The client-config lookup both modules use to resolve a default pool project (data.google_client_config / Pulumi GetClientConfig) reads local provider configuration and makes no authorized API call."

@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling compute.googleapis.com on the target project. disable_on_destroy is false in the module, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -29,7 +29,7 @@ spec:
           - compute.networks.get
           - compute.networks.updatePolicy
           - compute.regionOperations.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_compute_router and google_compute_router_nat -- the NAT configuration is written and destroyed through router updates, the provider reads the router's network, Google checks compute.networks.updatePolicy on that network when the router is created (measured live), and every mutation returns a region operation the provider polls.
@@ -37,7 +37,7 @@ spec:
         permissions:
           - compute.addresses.use
           - compute.addresses.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:

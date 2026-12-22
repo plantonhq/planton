@@ -511,6 +511,17 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `azuretrafficmanagerprofile` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azurevirtualwan` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azurevpnserverconfiguration` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `gcprouternat` | 2026-12-23, `auto-allocate`, `manual-static-ip` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpdnsrecord` | 2026-12-23, `a-record` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpcertificatemap` | 2026-12-23, `hostname-entry`, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpcertmanagercert` | 2026-12-23, `managed-dns-auth` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpcertmanagerdnsauthorization` | 2026-12-23, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpiamoauthclient` | 2026-12-23, `confidential-credential`, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpmonitoringalertpolicy` | 2026-12-23, `log-match-rate-limited`, `minimal` (asks for `policy_name`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpeventarcmessagebus` | 2026-12-23, `minimal`, `routed` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpmonitoringnotificationchannel` | 2026-12-23, `disabled-with-metadata`, `minimal` (asks for `channel_name`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpbigquerytable` | 2026-12-23, `literal-view`, `partitioned-native` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpalloydbinstance` | 2026-12-23, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

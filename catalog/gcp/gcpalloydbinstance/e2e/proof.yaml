@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpalloydbinstance
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableAlloydbApi
+              reach: target
+            - key: ManageInstance
+              reach: target
+          granted_permissions:
+            - alloydb.clusters.get
+            - alloydb.instances.create
+            - alloydb.instances.delete
+            - alloydb.instances.get
+            - alloydb.instances.update
+            - alloydb.operations.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            recipe_digest: d973f78bccc9fe7953d8842a5261d9d8059f67211e96a072e814f8b3d0098fa1
+            result: round_tripped
+          module_digest: 5b01eb274eceeb60851e3d03475e3422cb5a239871ef089cc13d6ad153d226d7
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T18:30:16Z

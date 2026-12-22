@@ -1,0 +1,38 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpmonitoringslo
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableMonitoringApi
+              reach: target
+            - key: ManageSlo
+              reach: target
+            - key: ManageCustomMonitoringService
+              reach: target
+          granted_permissions:
+            - monitoring.services.create
+            - monitoring.services.delete
+            - monitoring.services.get
+            - monitoring.services.update
+            - monitoring.slos.create
+            - monitoring.slos.delete
+            - monitoring.slos.get
+            - monitoring.slos.update
+            - monitoring.timeSeries.list
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: plan after blind re-import proposes [delete create] on google_monitoring_slo.this -- the recipes imported the wrong resource or missed one; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-235308148/terraform.tfstate.pre-roundtrip
+            recipe_digest: e0cb0adc13394a5acc0f60a247fde704bd3bc1846fcaeeb2dfadba72e6613aad
+            result: failed
+          module_digest: ce368b1f4734d0c8a8a9a860f9d999d4867d20983857ea5f27223087978a7226
+          proven_on: "2026-12-22"
+          scenarios:
+            - calendar-distribution
+            - minimal
+          source: e2e-prove run on 2026-12-22T16:24:10Z

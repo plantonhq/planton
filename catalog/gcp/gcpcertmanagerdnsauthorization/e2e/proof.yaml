@@ -21,11 +21,10 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: "\e[31m│\e[0m \e[0m\e[0m\n\e[31m╵\e[0m\e[0m\n}"
-            recipe_digest: 4c95f4e1d4aa881f33fa94431c28d5cd67bf04994c74f80e1949ca8b7bcaea37
-            result: failed
+            recipe_digest: c38cd77a4b1ae2292594e2e6f51a24912da22e5b01176a2407878c0ee7ca6f2d
+            result: round_tripped
           module_digest: 75bdd8f60f81aaa43242b0fb8bf292835f733628750273b0e98fdf144b922f24
           proven_on: "2026-12-22"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-22T08:23:13Z
+          source: e2e-prove run on 2026-12-22T16:24:10Z

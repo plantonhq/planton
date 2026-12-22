@@ -1,0 +1,38 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpcertificatemap
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableCertificateManagerApi
+              reach: target
+            - key: ManageCertificateMap
+              reach: target
+            - key: ManageMapEntries
+              reach: target
+          granted_permissions:
+            - certificatemanager.certmapentries.create
+            - certificatemanager.certmapentries.delete
+            - certificatemanager.certmapentries.get
+            - certificatemanager.certmapentries.update
+            - certificatemanager.certmaps.create
+            - certificatemanager.certmaps.delete
+            - certificatemanager.certmaps.get
+            - certificatemanager.certmaps.update
+            - certificatemanager.certs.use
+            - certificatemanager.operations.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            recipe_digest: 1102477343e664765de34e0f6fdf3a8669813f5f151a639bf05bfc8c295d0401
+            result: round_tripped
+          module_digest: 35c032813c9f01b19ee19d479f833bba78afa820838a7fe32457e9251e9a4da9
+          proven_on: "2026-12-22"
+          scenarios:
+            - hostname-entry
+            - minimal
+          source: e2e-prove run on 2026-12-22T16:24:10Z

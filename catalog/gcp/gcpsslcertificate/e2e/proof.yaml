@@ -26,11 +26,11 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: plan after blind re-import proposes [delete create] on google_compute_ssl_certificate.this[0] -- the recipes imported the wrong resource or missed one; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-3983971011/terraform.tfstate.pre-roundtrip
+            reason: Google never returns a certificate's private key and a change to it replaces the certificate, so every import plans a replacement
             recipe_digest: df625e2e9db6a8f44da976cc50d2e6d134eddb1515bebf18e85d402be76e2de7
-            result: failed
+            result: skipped
           module_digest: c55147a918a5bac6ee864282c9b374733ccc0323e0e9ea0b3051d04833c19b19
           proven_on: "2026-12-22"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-22T08:23:14Z
+          source: e2e-prove run on 2026-12-22T16:24:10Z

@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpalloydbuser
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableAlloydbApi
+              reach: target
+            - key: ManageUser
+              reach: target
+          granted_permissions:
+            - alloydb.users.create
+            - alloydb.users.delete
+            - alloydb.users.get
+            - alloydb.users.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: 'plan after blind re-import updates google_alloydb_user.this.password (changed: [password]) -- not a declared config-only/write-normalized attribute of google_alloydb_user nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-4217498677/terraform.tfstate.pre-roundtrip'
+            recipe_digest: e6efb97df7692b074af509a79ea8a76dd4d4861ed44e66ee93e43183eb985367
+            result: failed
+          module_digest: 30d7ce5b97b413c42bef2b7d0305bc21f9adc9dfe7f73e956d3bf1c499b06aa5
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T18:30:16Z

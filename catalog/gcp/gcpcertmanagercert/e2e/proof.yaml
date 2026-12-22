@@ -1,0 +1,33 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpcertmanagercert
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableCertificateManagerApi
+              reach: target
+            - key: ManageCertificate
+              reach: target
+            - key: UseDnsAuthorizations
+              reach: target
+          granted_permissions:
+            - certificatemanager.certs.create
+            - certificatemanager.certs.delete
+            - certificatemanager.certs.get
+            - certificatemanager.certs.update
+            - certificatemanager.dnsauthorizations.use
+            - certificatemanager.operations.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            recipe_digest: a88c5d741904b265d031ac292dc64aacb5d7899c8f69998fc9b0105ec2c48e81
+            result: round_tripped
+          module_digest: 46c9039bd0609d536a2ba6ae091b3f0a310ff1203e1424aecd6a07b0669afa2e
+          proven_on: "2026-12-22"
+          scenarios:
+            - managed-dns-auth
+          source: e2e-prove run on 2026-12-22T16:24:10Z

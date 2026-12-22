@@ -26,12 +26,11 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: "\e[31m│\e[0m \e[0mnew remote object for this resource.\n\e[31m╵\e[0m\e[0m\n}"
-            recipe_digest: b677c4dd76c41366af51ae09698b37e1ed395439cea461b8f865e63f1122711e
-            result: failed
+            recipe_digest: 80d08358c3f80b243e377ec2dc2bd93177f2dafea887cf5914d5d6358645a824
+            result: round_tripped
           module_digest: d284db60bbe5d7d4b2bae2ef3d2c13161c4b84e303ae84e99d71e4a6966bef08
           proven_on: "2026-12-22"
           scenarios:
             - confidential-credential
             - minimal
-          source: e2e-prove run on 2026-12-22T08:23:13Z
+          source: e2e-prove run on 2026-12-22T16:24:10Z

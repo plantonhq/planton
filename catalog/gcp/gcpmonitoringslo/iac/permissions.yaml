@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling monitoring.googleapis.com on the target project. disable_on_destroy is false in the module, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -27,7 +27,7 @@ spec:
           - monitoring.slos.update
           - monitoring.slos.delete
           - monitoring.timeSeries.list
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_monitoring_slo -- create, read/refresh, in-place updates (goal, display name, SLI tuning), and destroy. All four verified present in IAM's testable-permissions inventory. Measuring an EXISTING service (service.service_id) needs no service-side permission -- the SLO API stores the parent service name without a separate read. Google refused the create of an SLO whose filters name metrics even though its log shows monitoring.slos.create granted, and names no other permission; monitoring.timeSeries.list, reading the metrics those filters select, is the one added for it.
@@ -37,7 +37,7 @@ spec:
           - monitoring.services.get
           - monitoring.services.update
           - monitoring.services.delete
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
