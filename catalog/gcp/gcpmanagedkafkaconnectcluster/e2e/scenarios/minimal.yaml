@@ -14,10 +14,6 @@ metadata:
     e2e-catalog-kind: gcpmanagedkafkaconnectcluster
   annotations:
     planton.dev/e2e: "true"
-    planton.dev/e2e-import-roundtrip-skip: >-
-      the module guards the object with a terraform_data tracker; Planton's
-      import does not create the tracker first yet, so a real adoption would
-      replace the object
     planton.dev/e2e-upgrade-manifest: minimal.to.yaml # the in-place update: one more user label
     planton.dev/e2e-identity: declared # the kind runs as exactly what its permissions manifest grants
   tags:

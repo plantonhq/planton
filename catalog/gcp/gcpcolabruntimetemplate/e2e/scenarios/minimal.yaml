@@ -15,10 +15,6 @@ metadata:
     e2e-catalog-kind: gcpcolabruntimetemplate
   annotations:
     planton.dev/e2e: "true"
-    planton.dev/e2e-import-roundtrip-skip: >-
-      the module guards the object with a terraform_data tracker; Planton's
-      import does not create the tracker first yet, so a real adoption would
-      replace the object
     planton.dev/e2e-prerequisites: "catalog/gcp/gcpcolabruntimetemplate/e2e/prerequisites/gcpvpcnetwork-gcpcolt.yaml,catalog/gcp/gcpcolabruntimetemplate/e2e/prerequisites/gcpsubnetwork-gcpcolt.yaml"
     planton.dev/e2e-upgrade-manifest: minimal.to.yaml # the in-place update: the display name
     planton.dev/e2e-identity: declared # the kind runs as exactly what its permissions manifest grants
