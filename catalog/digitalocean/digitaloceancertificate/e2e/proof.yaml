@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: digitaloceancertificate
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageCertificate
+              reach: target
+            - key: ValidateDomains
+              reach: target
+          granted_permissions:
+            - certificate:create
+            - certificate:delete
+            - certificate:read
+            - domain:read
+            - domain:update
+          import:
+            recipe_digest: 20451b0029031b8a925d20f83e1e4005fb77239352357b438b18b7243a7e8761
+            result: round_tripped
+          module_digest: 4c947232cad9b5d42086ed87fdb488a5b5ffe8e2400ade9cdca114e7c9c414b1
+          proven_on: "2026-12-22"
+          scenarios:
+            - lets-encrypt
+            - minimal
+          source: e2e-prove run on 2026-12-22T14:35:39Z

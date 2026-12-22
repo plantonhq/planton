@@ -16,18 +16,16 @@ spec:
   # leaves it empty, the config re-supplies it, and the only plan is a
   # replace -- which the oracle rightly refuses and which must never be
   # papered over (rotating certificate material is SUPPOSED to replace the
-  # certificate). The kind's import map therefore stays offline-validated
-  # until a PEM-free scenario proves it live; the GUIDE teaches adopters the
-  # one-time replacement on their first apply after import.
+  # certificate). `lets-encrypt` carries no PEM and proves the import map
+  # live; the GUIDE teaches adopters of a custom certificate the one-time
+  # replacement on their first apply after import.
   #
-  # ENVIRONMENTAL GATE (recorded deferral): `lets-encrypt` needs a domain
-  # delegated to the account's DigitalOcean DNS. The scenario declares
-  # e2e-required-env PLANTON_E2E_DIGITALOCEAN_DELEGATED_DOMAIN and skips
-  # honestly while it is unset (proven: both lanes report the skip with the
-  # variable named). Unblock condition: export that variable with a delegated
-  # apex and the arm runs unchanged, which also gives the import map its
-  # PEM-free live proof. Until then the branch's wiring is proven by the
-  # offline plan only.
+  # ENVIRONMENTAL GATE: `lets-encrypt` needs a domain delegated to the
+  # account's DigitalOcean DNS. The scenario declares e2e-required-env
+  # PLANTON_E2E_DIGITALOCEAN_DELEGATED_DOMAIN and skips with the reason while
+  # it is unset; set to a delegated zone, it proves issue, re-plan, import
+  # and delete on OpenTofu. It lists the zone's own name because
+  # DigitalOcean adds that name to every certificate it issues.
   # Pulumi re-proven 2026-09-18 at bridge v4.79.1 (embedding provider
   # v2.100.1) on `minimal`: DEPLOY 18 s, IDEMPOTENCY PASS, DESTROY 11 s;
   # `lets-encrypt` still skips honestly while the delegated-domain variable is
