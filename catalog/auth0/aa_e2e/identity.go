@@ -66,6 +66,15 @@ func (h *Harness) ProvisionIdentity(ctx context.Context, tc *provider.KindTestCo
 		remove()
 		return "", nil, errors.Wrap(err, "granting the lane's application its scopes (the harness's application needs create:client_grants)")
 	}
+	// Auth0 creates a user only through an application its connection is
+	// enabled for. The fixtures enable the harness's application, which they
+	// know, on the connections they make; the lane deploys as this new one,
+	// so it is enabled wherever the harness's is. A customer enables the
+	// application they deploy as on the connection the same way.
+	if err := h.enableWhereHarnessIs(client.ClientID); err != nil {
+		remove()
+		return "", nil, err
+	}
 	path, err := provider.WriteProviderConfig("auth0", map[string]interface{}{
 		"domain": h.client.domain, "clientId": client.ClientID, "clientSecret": client.ClientSecret,
 	})
@@ -74,6 +83,43 @@ func (h *Harness) ProvisionIdentity(ctx context.Context, tc *provider.KindTestCo
 		return "", nil, err
 	}
 	return path, func() { os.RemoveAll(filepath.Dir(path)); remove() }, nil
+}
+
+// enableWhereHarnessIs enables an application on every connection the
+// harness's own application is enabled for.
+func (h *Harness) enableWhereHarnessIs(clientID string) error {
+	if h.clientID == "" {
+		return nil
+	}
+	var connections []struct {
+		ID   string `json:"id"`
+		Name string `json:"name"`
+	}
+	if err := h.client.send(http.MethodGet, "connections?fields=id,name&per_page=100", nil, &connections); err != nil {
+		return errors.Wrap(err, "listing connections to enable the lane's application on (the harness's application needs read:connections)")
+	}
+	for _, c := range connections {
+		var enabled struct {
+			Clients []struct {
+				ClientID string `json:"client_id"`
+			} `json:"clients"`
+		}
+		if err := h.client.send(http.MethodGet, "connections/"+c.ID+"/clients?per_page=100", nil, &enabled); err != nil {
+			return errors.Wrapf(err, "reading the applications enabled on connection %s", c.Name)
+		}
+		harnessEnabled := false
+		for _, e := range enabled.Clients {
+			harnessEnabled = harnessEnabled || e.ClientID == h.clientID
+		}
+		if !harnessEnabled {
+			continue
+		}
+		body := []map[string]interface{}{{"client_id": clientID, "status": true}}
+		if err := h.client.send(http.MethodPatch, "connections/"+c.ID+"/clients", body, nil); err != nil {
+			return errors.Wrapf(err, "enabling the lane's application on connection %s (the harness's application needs update:connections)", c.Name)
+		}
+	}
+	return nil
 }
 
 // laneClientMaxAge is how long a lane's application can legitimately live: a

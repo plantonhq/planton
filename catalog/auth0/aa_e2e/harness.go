@@ -18,6 +18,9 @@ import (
 // credentials and Teardown is a no-op.
 type Harness struct {
 	client *ManagementClient
+	// clientID is the harness's own application: fixtures enable it on
+	// the connections they create.
+	clientID string
 
 	// mu guards deployedIDs which is written by VerifyDeployed
 	// and read by VerifyDestroyed.
@@ -49,6 +52,7 @@ func (h *Harness) Setup(ctx context.Context) error {
 	if err != nil {
 		return errors.Wrap(err, "failed to create Auth0 Management API client")
 	}
+	h.clientID = clientID
 
 	if err := client.VerifyConnectivity(); err != nil {
 		return errors.Wrap(err, "Auth0 Management API connectivity check failed")
