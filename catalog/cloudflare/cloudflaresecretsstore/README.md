@@ -68,7 +68,7 @@ Destroy is a real delete, and what it does with secrets depends on `force`:
 
 ## The one-store limit
 
-Cloudflare allows one store per account. If your account already has one (dashboard-created), adopt it by import instead of creating: the import identity is `{account_id}/{store_id}`.
+Cloudflare allows one store per account. If your account already has one (dashboard-created), adopt it by import instead of creating: the import identity is `{account_id}/{store_id}`. With OpenTofu, adopting a store does not work yet: the import succeeds, then the first apply fails with "inconsistent result after apply" on `force` ([#656](https://github.com/plantonhq/planton/issues/656)).
 
 ## Related Resources
 

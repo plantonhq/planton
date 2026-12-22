@@ -79,7 +79,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 **Account vault** — The account's single store under an unremarkable, stable name, created the first time any Worker binding or AI Gateway in the account needs a shared secret. Start from the **Account vault** preset.
 
-**Adopt the dashboard-created store** — When someone already clicked the store into existence, import it rather than fighting the singleton limit; from then on the manifest is the system of record and secrets are layered in as separate resources.
+**Adopt the dashboard-created store** — When someone already clicked the store into existence, import it rather than fighting the singleton limit; from then on the manifest is the system of record and secrets are layered in as separate resources. With OpenTofu, adopting a store does not work yet: the import succeeds, then the first apply fails with "inconsistent result after apply" on `force` ([#656](https://github.com/plantonhq/planton/issues/656)).
 
 **Store now, secrets on their own cadence** — Deploy the store as permanent shared infrastructure and let each team manage its own Cloudflare Secrets Store Secret resources against it — each secret rotates independently without ever touching the container.
 
