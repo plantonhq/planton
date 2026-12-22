@@ -17,5 +17,5 @@ spec:
           - domain:create
           - domain:update
           - domain:delete
-        provenance: derived
+        provenance: proven
         notes: Covers digitalocean_record's create/read/update/delete/import paths -- read the record via GET /v2/domains/{domain}/records/{id} on refresh/import (domain:read), create the record via POST /v2/domains/{domain}/records (domain:create), make in-place changes (name, value, ttl, priority, weight, port, flags, tag) via PUT /v2/domains/{domain}/records/{id}, while domain and type changes recreate instead (domain:update), and delete the record via DELETE /v2/domains/{domain}/records/{id} (domain:delete). Scope names per https://docs.digitalocean.com/reference/api/scopes/, read 2026-08-22; the domain scope family covers "domains and domain records". A full-access token also works; it is never least-privilege.

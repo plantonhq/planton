@@ -1,0 +1,26 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: digitaloceandnszone
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageDnsZone
+              reach: target
+          granted_permissions:
+            - domain:create
+            - domain:delete
+            - domain:read
+            - domain:update
+          import:
+            attributes_supplied:
+                - record_id
+            recipe_digest: 685e739f7dd6a81bb7474cee2e9e2f7eb361b081804d70260a9e820baa5759ff
+            result: round_tripped
+          module_digest: 3bec88465382ba907a5ebebf54448d350874281c5fd344d933084c53cc194612
+          proven_on: "2026-12-22"
+          scenarios:
+            - full
+            - minimal
+          source: e2e-prove run on 2026-12-22T10:54:49Z

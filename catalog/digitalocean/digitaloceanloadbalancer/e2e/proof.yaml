@@ -1,0 +1,40 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: digitaloceanloadbalancer
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageLoadBalancer
+              reach: target
+            - key: ResolveCertificates
+              reach: target
+            - key: IssueToken
+              reach: target
+          granted_permissions:
+            - actions:read
+            - certificate:read
+            - droplet:read
+            - image:read
+            - load_balancer:create
+            - load_balancer:delete
+            - load_balancer:read
+            - load_balancer:update
+            - regions:read
+            - sizes:read
+            - snapshot:read
+            - tag:read
+            - vpc:read
+          import:
+            attributes_supplied:
+                - load_balancer_id
+                - load_balancer_id
+            recipe_digest: 683eb95b1086da093b5f77d449843b6809711df04e0af25a5067bb2c0214148e
+            result: round_tripped
+          module_digest: 49adafef937cb168802752e3550b8211f8e0b180880a3320549eaf97a8884899
+          proven_on: "2026-12-22"
+          scenarios:
+            - full
+            - minimal
+          source: e2e-prove run on 2026-12-22T10:54:49Z

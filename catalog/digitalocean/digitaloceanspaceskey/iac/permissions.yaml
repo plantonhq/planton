@@ -21,7 +21,7 @@ spec:
           - spaces_key:create_credentials
           - spaces_key:update
           - spaces_key:delete
-        provenance: derived
+        provenance: proven
         notes: Covers digitalocean_spaces_key's create/read/update/delete paths (the resource has no importer) -- read the key via GET /v2/spaces/keys/{access_key} (spaces_key:read), create the key via POST /v2/spaces/keys where spaces_key:create_credentials is the scope that returns the secret_key in the create response, which is the only place the secret ever exists, rename / re-grant via PUT /v2/spaces/keys/{access_key} (spaces_key:update), and delete the key via DELETE /v2/spaces/keys/{access_key} (spaces_key:delete). Scope names per https://docs.digitalocean.com/reference/api/scopes/, read 2026-08-22. A full-access token also works; it is never least-privilege.
       - purpose: IssueToken
         scopes:
@@ -29,5 +29,5 @@ spec:
           - regions:read
           - sizes:read
           - spaces:read
-        provenance: derived
+        provenance: proven
         notes: DigitalOcean issues no token holding the scopes above without these. Its token form lists them as required and adds them before it generates the token (https://cloud.digitalocean.com/account/api/tokens/new, 2026-12-22).

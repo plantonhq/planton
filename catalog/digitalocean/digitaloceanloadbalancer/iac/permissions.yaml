@@ -21,12 +21,12 @@ spec:
           - load_balancer:read
           - load_balancer:update
           - load_balancer:delete
-        provenance: derived
+        provenance: proven
         notes: Covers digitalocean_loadbalancer's create/read/update/delete/import paths (waiters included) in both the Terraform and Pulumi modules -- create the balancer via POST /v2/load_balancers with type, region, size, forwarding rules, health check, firewall, backends, and network settings all riding the create body (load_balancer:create), read the balancer via GET /v2/load_balancers/{id} on refresh/import and while the create waiter polls for active status (load_balancer:read), in-place changes (rules, health check, sticky sessions, size_unit resizes, firewall, backend set) via PUT /v2/load_balancers/{id} (load_balancer:update), and destroy via DELETE /v2/load_balancers/{id} (load_balancer:delete). Scope names per https://docs.digitalocean.com/reference/api/scopes/, read 2026-08-22. A full-access token also works; it is never least-privilege.
       - purpose: ResolveCertificates
         scopes:
           - certificate:read
-        provenance: derived
+        provenance: proven
         notes: "Needed only when a forwarding rule or GLB domain carries a certificate name: the provider resolves the name against GET /v2/certificates to validate and build the request."
       - purpose: IssueToken
         scopes:
@@ -38,5 +38,5 @@ spec:
           - snapshot:read
           - tag:read
           - vpc:read
-        provenance: derived
+        provenance: proven
         notes: DigitalOcean issues no token holding the scopes above without these. Its token form lists them as required and adds them before it generates the token (https://cloud.digitalocean.com/account/api/tokens/new, 2026-12-22).

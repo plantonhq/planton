@@ -1,0 +1,28 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: digitaloceanuptimecheck
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageUptimeCheck
+              reach: target
+          granted_permissions:
+            - uptime:create
+            - uptime:delete
+            - uptime:read
+            - uptime:update
+          import:
+            attributes_supplied:
+                - check_id
+                - alert_id
+                - check_id
+            recipe_digest: 55c59a8ef2f85d0be365a06fc783b9184718176fcd984638634521716d8710f8
+            result: round_tripped
+          module_digest: 94fd317087b9eeb700519a22732f24ce2142bb985b97519c0cd08820eae1ef6a
+          proven_on: "2026-12-22"
+          scenarios:
+            - alerted
+            - minimal
+          source: e2e-prove run on 2026-12-22T10:54:50Z

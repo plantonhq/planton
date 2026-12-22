@@ -17,5 +17,5 @@ spec:
           - domain:create
           - domain:update
           - domain:delete
-        provenance: derived
+        provenance: proven
         notes: Covers digitalocean_domain's and digitalocean_record's create/read/update/delete/import paths -- read the zone via GET /v2/domains/{name} and each managed record via GET /v2/domains/{name}/records/{id} on refresh/import (domain:read), create the zone via POST /v2/domains, where ip_address rides the create body, and each record via POST /v2/domains/{name}/records (domain:create), make in-place record changes (values, ttl, per-type fields) via PUT /v2/domains/{name}/records/{id}, while the zone itself has no update path (domain_name changes recreate) (domain:update), and delete records via DELETE /v2/domains/{name}/records/{id} and the zone via DELETE /v2/domains/{name} (domain:delete). Scope names per https://docs.digitalocean.com/reference/api/scopes/, read 2026-08-22; the domain scope family covers "domains and domain records", which is exactly this module's whole surface -- one digitalocean_domain plus one digitalocean_record per record value. A full-access token also works; it is never least-privilege.

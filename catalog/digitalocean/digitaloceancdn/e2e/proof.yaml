@@ -1,0 +1,36 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: digitaloceancdn
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageCdnEndpoint
+              reach: target
+            - key: ResolveCertificate
+              reach: target
+            - key: IssueToken
+              reach: target
+          granted_permissions:
+            - actions:read
+            - cdn:create
+            - cdn:delete
+            - cdn:read
+            - cdn:update
+            - certificate:read
+            - regions:read
+            - sizes:read
+            - spaces:read
+          import:
+            attributes_supplied:
+                - cdn_id
+                - cdn_id
+            recipe_digest: 0794362a6c145112dda0756fc6dbbd91099d1e9f0dc7e6aa7ff355c4a5666b6e
+            result: round_tripped
+          module_digest: f92d0f8099c92f9b67d5fa82c8a8300ed7fc782e009be7e21fe55b94300209df
+          proven_on: "2026-12-22"
+          scenarios:
+            - configured
+            - minimal
+          source: e2e-prove run on 2026-12-22T10:54:49Z

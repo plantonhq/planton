@@ -22,12 +22,12 @@ spec:
           - app:create
           - app:update
           - app:delete
-        provenance: derived
+        provenance: proven
         notes: Covers digitalocean_app's create/read/update/delete/import paths in both the Terraform and Pulumi modules; both modules create ONE digitalocean_app, so the app scope family is the whole surface -- read the app via GET /v2/apps/{id} on refresh/import and while the create/update waiters poll deployment progress (app:read), create the app via POST /v2/apps where the function component, its git source, envs, alerts, log destinations, and the optional project_id all ride the create body (app:create), spec changes redeploy via PUT /v2/apps/{id} (app:update), and delete the app via DELETE /v2/apps/{id} (app:delete). Scope names per https://docs.digitalocean.com/reference/api/scopes/, read 2026-08-22. A full-access token also works; it is never least-privilege.
       - purpose: IssueToken
         scopes:
           - actions:read
           - regions:read
           - sizes:read
-        provenance: derived
+        provenance: proven
         notes: DigitalOcean issues no token holding the scopes above without these. Its token form lists them as required and adds them before it generates the token (https://cloud.digitalocean.com/account/api/tokens/new, 2026-12-22).

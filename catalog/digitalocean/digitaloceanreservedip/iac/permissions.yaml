@@ -17,12 +17,12 @@ spec:
           - reserved_ip:create
           - reserved_ip:update
           - reserved_ip:delete
-        provenance: derived
+        provenance: proven
         notes: Covers the digitalocean_reserved_ip / reserved_ipv6 / reserved_ipv6_assignment create/read/update/delete/import paths -- read the reservation via GET /v2/reserved_ips/{ip} or /v2/reserved_ipv6/{ip} (reserved_ip:read), reserve the address via POST /v2/reserved_ips or /v2/reserved_ipv6 (reserved_ip:create), assign/unassign via POST /v2/reserved_ips/{ip}/actions (v4 inline assignment) (reserved_ip:update), and release the address via DELETE (reserved_ip:delete). A full-access token also works; it is never least-privilege.
       - purpose: ReadTargetDroplet
         scopes:
           - droplet:read
-        provenance: derived
+        provenance: proven
         notes: The v4 assign path waits on the target droplet's pending actions before assigning.
       - purpose: IssueToken
         scopes:
@@ -32,5 +32,5 @@ spec:
           - regions:read
           - sizes:read
           - snapshot:read
-        provenance: derived
+        provenance: proven
         notes: DigitalOcean issues no token holding the scopes above without these. Its token form lists them as required and adds them before it generates the token (https://cloud.digitalocean.com/account/api/tokens/new, 2026-12-22).

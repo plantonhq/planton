@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: digitaloceanspaceskey
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageSpacesKey
+              reach: target
+            - key: IssueToken
+              reach: target
+          granted_permissions:
+            - actions:read
+            - regions:read
+            - sizes:read
+            - spaces:read
+            - spaces_key:create_credentials
+            - spaces_key:delete
+            - spaces_key:read
+            - spaces_key:update
+          import:
+            reason: digitalocean_spaces_key ships NO importer at the provider pin, and the secret_key exists only in the create response -- no import could ever restore it. The only reconcile after an adoption is a replace, which mints a SECOND key and orphans the first; the consequence is documented on the kind's GUIDE and the import catalog row.
+            recipe_digest: e432caf649d06ceb5985a87b2ea4a273f5de096705f62f774a4d9466f162c745
+            result: skipped
+          module_digest: ea3a4df9c8018f62c2b31a8282ca98a800c22b45c0aba60b3b9811c81c5550dc
+          proven_on: "2026-12-22"
+          scenarios:
+            - full-access
+            - per-bucket
+          source: e2e-prove run on 2026-12-22T10:54:50Z

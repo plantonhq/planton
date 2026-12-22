@@ -1,0 +1,40 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: digitaloceanreservedip
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageReservedIp
+              reach: target
+            - key: ReadTargetDroplet
+              reach: target
+            - key: IssueToken
+              reach: target
+          granted_permissions:
+            - actions:read
+            - droplet:read
+            - image:read
+            - project:read
+            - regions:read
+            - reserved_ip:create
+            - reserved_ip:delete
+            - reserved_ip:read
+            - reserved_ip:update
+            - sizes:read
+            - snapshot:read
+          import:
+            attributes_supplied:
+                - reserved_ip_address
+                - reserved_ip_address
+                - reserved_ip_address
+            recipe_digest: 11509d5ec98dc72f660d5ddc7cc995a2f2f630847a5273a333d30997a70637ad
+            result: round_tripped
+          module_digest: eefaf452a8489db9136607eb40ec68acab2e4bc98a08d76a9c40af5119e5b5f5
+          proven_on: "2026-12-22"
+          scenarios:
+            - assigned
+            - ipv6-assigned
+            - minimal
+          source: e2e-prove run on 2026-12-22T10:54:50Z

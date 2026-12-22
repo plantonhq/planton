@@ -17,12 +17,12 @@ spec:
           - cdn:create
           - cdn:update
           - cdn:delete
-        provenance: derived
+        provenance: proven
         notes: Covers digitalocean_cdn's create/read/update/delete/import paths -- read the endpoint via GET /v2/cdn/endpoints/{id} (cdn:read), create the endpoint via POST /v2/cdn/endpoints (cdn:create), update ttl / custom domain via PUT /v2/cdn/endpoints/{id} (cdn:update), and delete the endpoint via DELETE /v2/cdn/endpoints/{id} (cdn:delete). A full-access token also works; it is never least-privilege.
       - purpose: ResolveCertificate
         scopes:
           - certificate:read
-        provenance: derived
+        provenance: proven
         notes: Resolves the certificate NAME to its current UUID on create/update/read (FindCertificateByName lists, then gets) -- the certificate name<->id resolution the provider performs on every read.
       - purpose: IssueToken
         scopes:
@@ -30,5 +30,5 @@ spec:
           - regions:read
           - sizes:read
           - spaces:read
-        provenance: derived
+        provenance: proven
         notes: DigitalOcean issues no token holding the scopes above without these. Its token form lists them as required and adds them before it generates the token (https://cloud.digitalocean.com/account/api/tokens/new, 2026-12-22).

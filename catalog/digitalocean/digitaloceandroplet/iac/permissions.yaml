@@ -17,24 +17,24 @@ spec:
           - droplet:read
           - droplet:update
           - droplet:delete
-        provenance: derived
+        provenance: proven
         notes: Covers digitalocean_droplet's create/read/update/delete/import paths in both the Terraform and Pulumi modules, waiters included -- create the droplet via POST /v2/droplets, where image, size, ssh keys, backups, volume ids, and tags all ride the create body (droplet:create), read the droplet via GET /v2/droplets/{id} on refresh/import and while the create waiter polls for active status (droplet:read), make in-place changes (rename, resize, backup toggles/policy, tag set, volume set) via PUT /v2/droplets/{id} and POST /v2/droplets/{id}/actions (droplet:update), and destroy via DELETE /v2/droplets/{id}, where graceful_shutdown first issues a shutdown action, which also needs droplet:update (droplet:delete). Scope names per https://docs.digitalocean.com/reference/api/scopes/, read 2026-08-22. A full-access token also works; it is never least-privilege.
       - purpose: ApplyTags
         scopes:
           - tag:create
           - tag:read
-        provenance: derived
+        provenance: proven
         notes: Both modules always apply the Planton label tags (plus spec tags); assigning a tag name the account has never used materializes it.
       - purpose: ResolveSshKeys
         scopes:
           - ssh_key:read
-        provenance: derived
+        provenance: proven
         notes: "When ssh_keys are set: the provider resolves each ID/fingerprint against GET /v2/account/keys to build the create request."
       - purpose: AttachVolumes
         scopes:
           - block_storage_action:create
           - block_storage_action:read
-        provenance: derived
+        provenance: proven
         notes: "When volume_ids change after create: the provider attaches/detaches volumes via POST /v2/volumes/{id}/actions."
       - purpose: IssueToken
         scopes:
@@ -45,5 +45,5 @@ spec:
           - sizes:read
           - snapshot:read
           - vpc:read
-        provenance: derived
+        provenance: proven
         notes: DigitalOcean issues no token holding the scopes above without these. Its token form lists them as required and adds them before it generates the token (https://cloud.digitalocean.com/account/api/tokens/new, 2026-12-22).

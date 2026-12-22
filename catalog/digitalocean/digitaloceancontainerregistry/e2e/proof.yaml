@@ -1,0 +1,26 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: digitaloceancontainerregistry
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageRegistry
+              reach: target
+            - key: MintDockerCredentials
+              reach: target
+          granted_permissions:
+            - registry:create
+            - registry:delete
+            - registry:read
+            - registry:update
+          import:
+            recipe_digest: b73f42f2cd2db58c1ab1caa245dd1db5decfc51146569c03f0bdfa0100ca6f01
+            result: round_tripped
+          module_digest: e3455ad9a288b391a82e4e13496b83491e7a6baa37afb67c87140c4767f62136
+          proven_on: "2026-12-22"
+          scenarios:
+            - full
+            - minimal
+          source: e2e-prove run on 2026-12-22T10:54:49Z

@@ -23,12 +23,12 @@ spec:
           - app:read
           - app:update
           - app:delete
-        provenance: derived
+        provenance: proven
         notes: Covers digitalocean_app's create/read/update/delete/import paths, deployment waiters included, in both the Terraform and Pulumi modules -- create the app via POST /v2/apps, where the entire app spec (services, workers, jobs, static sites, functions, databases, domains, ingress, alerts, VPC egress) rides the create body (app:create), read it via GET /v2/apps/{id} on refresh/import and while the create waiter polls the deployment to an active phase (app:read), deploy every spec change through PUT /v2/apps/{id} (app:update), and destroy via DELETE /v2/apps/{id}, which also destroys in-app development databases (app:delete). Scope names per https://docs.digitalocean.com/reference/api/scopes/, read 2026-08-22. A full-access token also works; it is never least-privilege.
       - purpose: IssueToken
         scopes:
           - actions:read
           - regions:read
           - sizes:read
-        provenance: derived
+        provenance: proven
         notes: DigitalOcean issues no token holding the scopes above without these. Its token form lists them as required and adds them before it generates the token (https://cloud.digitalocean.com/account/api/tokens/new, 2026-12-22).

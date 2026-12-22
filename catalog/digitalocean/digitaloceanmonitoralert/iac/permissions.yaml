@@ -17,7 +17,7 @@ spec:
           - monitoring:create
           - monitoring:update
           - monitoring:delete
-        provenance: derived
+        provenance: proven
         notes: Covers digitalocean_monitor_alert's create/read/update/delete/import paths -- read the policy through GET /v2/monitoring/alerts/{uuid} (monitoring:read), create the policy via POST /v2/monitoring/alerts (monitoring:create), update the policy via PUT /v2/monitoring/alerts/{uuid} (monitoring:update), and delete the policy via DELETE /v2/monitoring/alerts/{uuid} (monitoring:delete). A full-access token also works; it is never least-privilege.
       - purpose: IssueToken
         scopes:
@@ -27,5 +27,5 @@ spec:
           - regions:read
           - sizes:read
           - snapshot:read
-        provenance: derived
+        provenance: proven
         notes: DigitalOcean issues no token holding the scopes above without these. Its token form lists them as required and adds them before it generates the token (https://cloud.digitalocean.com/account/api/tokens/new, 2026-12-22).
