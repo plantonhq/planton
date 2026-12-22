@@ -84,15 +84,23 @@ var (
 	awsUnauthorizedPattern  = regexp.MustCompile(`UnauthorizedOperation: You are not authorized to perform this operation`)
 
 	// Permission 'aiplatform.pipelineJobs.create' denied on resource ...
+	// Permission 'firebasestorage.googleapis.com/defaultBucket.create' denied on resource ...
 	// IAM permission 'iam.serviceAccounts.actAs' on 'projects/-/serviceAccounts/x' denied
 	// reason = IAM_PERMISSION_DENIED ... metadata = map[permission:cloudkms.cryptoKeyVersions.useToDecrypt]
-	gcpPermissionDeniedPattern   = regexp.MustCompile(`(?:IAM )?[Pp]ermission '([\w.]+)'(?: on '([^']+)')? denied`)
-	gcpIamPermissionDeniedMeta   = regexp.MustCompile(`IAM_PERMISSION_DENIED.{0,300}?permission:([\w.]+)`)
+	gcpPermissionDeniedPattern   = regexp.MustCompile(`(?:IAM )?[Pp]ermission '((?:[\w-]+\.googleapis\.com/)?[\w.]+)'(?: on '([^']+)')? denied`)
+	gcpIamPermissionDeniedMeta   = regexp.MustCompile(`IAM_PERMISSION_DENIED.{0,300}?permission:((?:[\w-]+\.googleapis\.com/)?[\w.]+)`)
 	gcpCallerNoPermissionPattern = regexp.MustCompile(`The caller does not have permission`)
+	// Some APIs name a permission by its service host; IAM grants
+	// firebasestorage.googleapis.com/defaultBucket.create as
+	// firebasestorage.defaultBucket.create.
+	gcpServiceHostPermission = regexp.MustCompile(`^([\w-]+)\.googleapis\.com/([\w.]+)$`)
 
 	// AuthorizationFailed: The client 'x' with object id 'y' does not have authorization to perform action 'Microsoft.Storage/storageAccounts/write' over scope '/subscriptions/...' or the scope is invalid.
 	azureAuthorizationPattern = regexp.MustCompile(`does not have authorization to perform action '([^']+)'(?: over scope '([^']+)')?`)
-	azurePolicyPattern        = regexp.MustCompile(`RequestDisallowedByPolicy\W.{0,200}?(?:disallowed by policy|Policy identifiers?)`)
+	// LinkedAuthorizationFailed: The client 'x' with object id 'y' has permission to perform action 'Microsoft.Compute/snapshots/write' on scope '...'; however, it does not have permission to perform action(s) 'Microsoft.Compute/disks/beginGetAccess/action' on the linked scope(s) '/subscriptions/.../disks/d' (respectively) or the linked scope(s) are invalid.
+	// Several actions and scopes come comma-separated, paired in order.
+	azureLinkedAuthorizationPattern = regexp.MustCompile(`does not have permission to perform action\(s\) '([^']+)' on the linked scope\(s\) '([^']+)'`)
+	azurePolicyPattern              = regexp.MustCompile(`RequestDisallowedByPolicy\W.{0,200}?(?:disallowed by policy|Policy identifiers?)`)
 
 	// Authentication error (10000)
 	cloudflareAuthPattern = regexp.MustCompile(`Authentication error \(10000\)|10000 Authentication error|"code":\s?10000`)
@@ -139,12 +147,49 @@ func explainAwsRefusal(text string) *Failure {
 	return nil
 }
 
-func explainGcpRefusal(text string) *Failure {
-	if m := gcpPermissionDeniedPattern.FindStringSubmatch(text); m != nil && !isCredentialExchange(m[1]) {
-		return CloudPermissionRefused(&CloudRefusal{Cloud: "gcp", Permission: m[1], Resource: m[2], Kind: RefusalPlain}, "Google Cloud", m[0])
+// GcpRefusedPermissions returns the IAM permissions Google's refusals in an
+// error or engine output name, in the order they appear and once each, in
+// the spelling IAM grants them (a service-host form is normalised). The
+// credential-exchange permissions are included; nil when none is named.
+func GcpRefusedPermissions(output string) []string {
+	var permissions []string
+	seen := map[string]bool{}
+	for _, r := range gcpRefusals(collapse(output)) {
+		if !seen[r.permission] {
+			seen[r.permission] = true
+			permissions = append(permissions, r.permission)
+		}
 	}
-	if m := gcpIamPermissionDeniedMeta.FindStringSubmatch(text); m != nil && !isCredentialExchange(m[1]) {
-		return CloudPermissionRefused(&CloudRefusal{Cloud: "gcp", Permission: m[1], Kind: RefusalPlain}, "Google Cloud", m[0])
+	return permissions
+}
+
+type gcpRefusal struct{ permission, resource, raw string }
+
+// gcpRefusals reads every refusal that names a permission: the quoted
+// wordings first, then the structured reason.
+func gcpRefusals(text string) []gcpRefusal {
+	var refusals []gcpRefusal
+	for _, m := range gcpPermissionDeniedPattern.FindAllStringSubmatch(text, -1) {
+		refusals = append(refusals, gcpRefusal{permission: gcpIamPermission(m[1]), resource: m[2], raw: m[0]})
+	}
+	for _, m := range gcpIamPermissionDeniedMeta.FindAllStringSubmatch(text, -1) {
+		refusals = append(refusals, gcpRefusal{permission: gcpIamPermission(m[1]), raw: m[0]})
+	}
+	return refusals
+}
+
+func gcpIamPermission(named string) string {
+	if m := gcpServiceHostPermission.FindStringSubmatch(named); m != nil {
+		return m[1] + "." + m[2]
+	}
+	return named
+}
+
+func explainGcpRefusal(text string) *Failure {
+	for _, r := range gcpRefusals(text) {
+		if !isCredentialExchange(r.permission) {
+			return CloudPermissionRefused(&CloudRefusal{Cloud: "gcp", Permission: r.permission, Resource: r.resource, Kind: RefusalPlain}, "Google Cloud", r.raw)
+		}
 	}
 	if raw := gcpCallerNoPermissionPattern.FindString(text); raw != "" {
 		return CloudPermissionRefused(&CloudRefusal{Cloud: "gcp", Kind: RefusalUnnamed}, "Google Cloud", raw)
@@ -159,7 +204,55 @@ func explainAzureRefusal(text string) *Failure {
 	if m := azureAuthorizationPattern.FindStringSubmatch(text); m != nil {
 		return CloudPermissionRefused(&CloudRefusal{Cloud: "azure", Permission: m[1], Resource: m[2], Kind: RefusalPlain}, "Azure", m[0])
 	}
+	if m := azureLinkedAuthorizationPattern.FindStringSubmatch(text); m != nil {
+		permission, scope := azureLinkedRefusal(m[1], m[2])
+		return CloudPermissionRefused(&CloudRefusal{Cloud: "azure", Permission: permission, Resource: scope, Kind: RefusalPlain}, "Azure", m[0])
+	}
 	return nil
+}
+
+// azureLinkedRefusal reads the first refused action of a linked-scope
+// refusal and the linked scope it pairs with. A bare action ('/read') is on
+// the linked scope itself, so the scope's resource type is put before it.
+func azureLinkedRefusal(actions, scopes string) (permission, scope string) {
+	action := strings.TrimSpace(strings.Split(actions, ",")[0])
+	scope = strings.TrimSpace(strings.Split(scopes, ",")[0])
+	if strings.HasPrefix(action, "/") {
+		if resourceType := azureScopeResourceType(scope); resourceType != "" {
+			action = resourceType + action
+		}
+	}
+	return action, scope
+}
+
+// azureScopeResourceType names the resource type of an Azure scope:
+// Microsoft.Resources/subscriptions/resourceGroups for a resource group,
+// Microsoft.Network/firewallPolicies/ruleCollectionGroups for a child
+// resource. The last provider segment wins, as an extension resource sits
+// under another resource's scope.
+func azureScopeResourceType(scope string) string {
+	parts := strings.Split(strings.Trim(scope, "/"), "/")
+	for i := len(parts) - 2; i >= 0; i-- {
+		if !strings.EqualFold(parts[i], "providers") {
+			continue
+		}
+		rest := parts[i+1:]
+		if len(rest) < 2 {
+			return ""
+		}
+		resourceType := rest[0]
+		for j := 1; j < len(rest); j += 2 {
+			resourceType += "/" + rest[j]
+		}
+		return resourceType
+	}
+	switch {
+	case len(parts) == 4 && strings.EqualFold(parts[0], "subscriptions") && strings.EqualFold(parts[2], "resourceGroups"):
+		return "Microsoft.Resources/subscriptions/resourceGroups"
+	case len(parts) == 2 && strings.EqualFold(parts[0], "subscriptions"):
+		return "Microsoft.Resources/subscriptions"
+	}
+	return ""
 }
 
 func explainCloudflareRefusal(text string) *Failure {

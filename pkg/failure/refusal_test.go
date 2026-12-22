@@ -1,6 +1,9 @@
 package failure
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // Each case is a refusal text the repository records from a real run (the
 // manifests' notes, the e2e README, the platform's provider-reason tests),
@@ -31,6 +34,11 @@ func TestCloudRefusalsNameThePermissionAndItsKind(t *testing.T) {
 			name:   "gcp, a named permission",
 			output: "Error: Error creating PipelineJob: googleapi: Error 403: Permission 'aiplatform.pipelineJobs.create' denied on resource '//aiplatform.googleapis.com/projects/p/locations/us-central1' (or it may not exist).",
 			cloud:  "gcp", permission: "aiplatform.pipelineJobs.create", kind: RefusalPlain,
+		},
+		{
+			name:   "gcp, a permission named by its service host",
+			output: "Error: Error creating DefaultBucket: googleapi: Error 403: Permission 'firebasestorage.googleapis.com/defaultBucket.create' denied on resource '//cloudresourcemanager.googleapis.com/projects/acme-sandbox-123' (or it may not exist).",
+			cloud:  "gcp", permission: "firebasestorage.defaultBucket.create", kind: RefusalPlain,
 		},
 		{
 			name:   "gcp, an IAM permission on a resource",
@@ -129,5 +137,135 @@ func TestARefusalExplanationIsNotRepeated(t *testing.T) {
 	}
 	if again := Explain(first[0].Error()); len(again) != 0 {
 		t.Fatalf("an output that already carries the explanation was explained again: %+v", again)
+	}
+}
+
+// A linked-scope refusal names the action refused on another resource the
+// request links to. The texts are real lane outputs with the accounts'
+// identifiers replaced.
+func TestAzureLinkedScopeRefusalsNameTheLinkedAction(t *testing.T) {
+	const (
+		sub = "/subscriptions/11111111-2222-3333-4444-555555555555"
+		rg  = sub + "/resourceGroups/rg-acme"
+	)
+	refusal := func(action, scope, refusedActions, linkedScopes string) string {
+		return "with error: LinkedAuthorizationFailed: The client '00000000-aaaa-bbbb-cccc-000000000001' with object id '00000000-aaaa-bbbb-cccc-000000000002' has permission to perform action '" + action + "' on scope '" + scope + "'; however, it does not have permission to perform action(s) '" + refusedActions + "' on the linked scope(s) '" + linkedScopes + "' (respectively) or the linked scope(s) are invalid."
+	}
+	cases := []struct {
+		name, output, permission, resource string
+	}{
+		{
+			name: "a bare read on the linked resource group",
+			output: "Error: creating or updating Monitor Activity Log Alert (Subscription: \"11111111-2222-3333-4444-555555555555\"\nResource Group Name: \"rg-acme\"\nActivity Log Alert Name: \"acme-alert\"): unexpected status 403 (403 Forbidden) " +
+				refusal("Microsoft.Insights/activityLogAlerts/write", rg+"/providers/Microsoft.Insights/activityLogAlerts/acme-alert", "/read", rg) +
+				"\n\n  with azurerm_monitor_activity_log_alert.main,\n  on main.tf line 6, in resource \"azurerm_monitor_activity_log_alert\" \"main\":",
+			permission: "Microsoft.Resources/subscriptions/resourceGroups/read", resource: rg,
+		},
+		{
+			name: "a disk's access for a snapshot",
+			output: "Error: creating Snapshot (Subscription: \"11111111-2222-3333-4444-555555555555\"\nResource Group Name: \"rg-acme\"\nSnapshot Name: \"acme-snap\"): performing CreateOrUpdate: unexpected status 403 (403 Forbidden) " +
+				refusal("Microsoft.Compute/snapshots/write", rg+"/providers/Microsoft.Compute/snapshots/acme-snap", "Microsoft.Compute/disks/beginGetAccess/action", rg+"/providers/Microsoft.Compute/disks/acme-disk"),
+			permission: "Microsoft.Compute/disks/beginGetAccess/action", resource: rg + "/providers/Microsoft.Compute/disks/acme-disk",
+		},
+		{
+			name: "a public IP for a DNS alias record",
+			output: "Error: creating/updating DNS A Record \"@\" (Zone \"acme.example.com\" / Resource Group \"rg-acme\"): unexpected status 403 (403 Forbidden) " +
+				refusal("Microsoft.Network/dnsZones/A/write", rg+"/providers/Microsoft.Network/dnsZones/acme.example.com/A/@", "Microsoft.Network/publicIPAddresses/read", rg+"/providers/Microsoft.Network/publicIPAddresses/acme-pip"),
+			permission: "Microsoft.Network/publicIPAddresses/read", resource: rg + "/providers/Microsoft.Network/publicIPAddresses/acme-pip",
+		},
+		{
+			name: "an IP group joined by a firewall rule collection group",
+			output: "Error: creating Rule Collection Group (Subscription: \"11111111-2222-3333-4444-555555555555\"\nResource Group Name: \"rg-acme\"\nFirewall Policy Name: \"acme-fwpolicy\"\nRule Collection Group Name: \"acme-rcg\"): performing CreateOrUpdate: unexpected status 403 (403 Forbidden) " +
+				refusal("Microsoft.Network/firewallPolicies/ruleCollectionGroups/write", rg+"/providers/Microsoft.Network/firewallPolicies/acme-fwpolicy/ruleCollectionGroups/acme-rcg", "Microsoft.Network/ipGroups/join/action", rg+"/providers/Microsoft.Network/ipGroups/acme-ipg"),
+			permission: "Microsoft.Network/ipGroups/join/action", resource: rg + "/providers/Microsoft.Network/ipGroups/acme-ipg",
+		},
+		{
+			name: "a storage account's approval for a private endpoint",
+			output: "Error: creating Private Endpoint (Subscription: \"11111111-2222-3333-4444-555555555555\"\nResource Group Name: \"rg-acme\"\nPrivate Endpoint Name: \"acme-pe\"): unexpected status 403 (403 Forbidden) " +
+				refusal("Microsoft.Network/privateEndpoints/write", rg+"/providers/Microsoft.Network/privateEndpoints/acme-pe", "Microsoft.Storage/storageAccounts/PrivateEndpointConnectionsApproval/action", rg+"/providers/Microsoft.Storage/storageAccounts/acmestorage"),
+			permission: "Microsoft.Storage/storageAccounts/PrivateEndpointConnectionsApproval/action", resource: rg + "/providers/Microsoft.Storage/storageAccounts/acmestorage",
+		},
+		{
+			// Azure's own capital W is kept.
+			name: "an app service plan scaled by an autoscale setting",
+			output: "Error: creating Autoscale Setting (Subscription: \"11111111-2222-3333-4444-555555555555\"\nResource Group Name: \"rg-acme\"\nAutoscale Setting Name: \"acme-autoscale\"): unexpected status 403 (403 Forbidden) " +
+				refusal("Microsoft.Insights/autoScaleSettings/write", rg+"/providers/Microsoft.Insights/autoScaleSettings/acme-autoscale", "Microsoft.Web/serverFarms/Write", rg+"/providers/Microsoft.Web/serverFarms/acme-plan"),
+			permission: "Microsoft.Web/serverFarms/Write", resource: rg + "/providers/Microsoft.Web/serverFarms/acme-plan",
+		},
+		{
+			name: "a workspace's shared keys for a data collection rule",
+			output: "Error: creating Data Collection Rule (Subscription: \"11111111-2222-3333-4444-555555555555\"\nResource Group Name: \"rg-acme\"\nData Collection Rule Name: \"acme-dcr\"): unexpected status 403 (403 Forbidden) " +
+				refusal("Microsoft.Insights/dataCollectionRules/write", rg+"/providers/Microsoft.Insights/dataCollectionRules/acme-dcr", "Microsoft.OperationalInsights/workspaces/sharedKeys/action", rg+"/providers/Microsoft.OperationalInsights/workspaces/acme-law"),
+			permission: "Microsoft.OperationalInsights/workspaces/sharedKeys/action", resource: rg + "/providers/Microsoft.OperationalInsights/workspaces/acme-law",
+		},
+		{
+			// Several actions pair with their scopes in order; the first is read.
+			name:       "several linked actions",
+			output:     refusal("Microsoft.Network/firewallPolicies/ruleCollectionGroups/write", rg+"/providers/Microsoft.Network/firewallPolicies/p/ruleCollectionGroups/g", "/read,Microsoft.Network/ipGroups/join/action", rg+"/providers/Microsoft.Network/firewallPolicies/p/ruleCollectionGroups/other,"+rg+"/providers/Microsoft.Network/ipGroups/ipg"),
+			permission: "Microsoft.Network/firewallPolicies/ruleCollectionGroups/read", resource: rg + "/providers/Microsoft.Network/firewallPolicies/p/ruleCollectionGroups/other",
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			failures := Explain(tc.output)
+			if len(failures) != 1 || failures[0].Refusal == nil {
+				t.Fatalf("got %d failures, want one cloud refusal: %+v", len(failures), failures)
+			}
+			r := failures[0].Refusal
+			if r.Cloud != "azure" || r.Permission != tc.permission || r.Kind != RefusalPlain || r.Resource != tc.resource {
+				t.Fatalf("got %+v, want azure permission %q kind plain resource %q", r, tc.permission, tc.resource)
+			}
+		})
+	}
+}
+
+func TestAzureScopeResourceType(t *testing.T) {
+	const rg = "/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-acme"
+	for scope, want := range map[string]string{
+		"/subscriptions/11111111-2222-3333-4444-555555555555": "Microsoft.Resources/subscriptions",
+		rg: "Microsoft.Resources/subscriptions/resourceGroups",
+		rg + "/providers/Microsoft.Network/ipGroups/ipg":                                                        "Microsoft.Network/ipGroups",
+		rg + "/providers/Microsoft.Network/firewallPolicies/p/ruleCollectionGroups/g":                           "Microsoft.Network/firewallPolicies/ruleCollectionGroups",
+		rg + "/providers/Microsoft.Network/dnsZones/acme.example.com/A/@":                                       "Microsoft.Network/dnsZones/A",
+		rg + "/providers/Microsoft.Storage/storageAccounts/s/providers/Microsoft.Insights/diagnosticSettings/d": "Microsoft.Insights/diagnosticSettings",
+		"/providers/Microsoft.Management/managementGroups/mg":                                                   "Microsoft.Management/managementGroups",
+		"not-a-scope": "",
+	} {
+		if got := azureScopeResourceType(scope); got != want {
+			t.Errorf("%s: got %q, want %q", scope, got, want)
+		}
+	}
+}
+
+// Failures of the same lanes that are not permission refusals.
+func TestAzureFailuresThatAreNotRefusals(t *testing.T) {
+	for _, output := range []string{
+		"Error: creating Rai Blocklist (Subscription: \"11111111-2222-3333-4444-555555555555\"\nResource Group Name: \"rg-acme\"\nAccount Name: \"acme-cogacc\"\nRai Blocklist Name: \"acme-blocked-terms\"): unexpected status 500 (500 Internal Server Error) with error: InternalServerError: Failed to create blocklist. Error countered when creating blocklist.",
+		"Error: terraform re-plan reported pending changes after apply (idempotency violation, exit code 2)",
+	} {
+		for _, f := range Explain(output) {
+			if f.Refusal != nil {
+				t.Fatalf("%q read as a refusal: %+v", output, f.Refusal)
+			}
+		}
+	}
+}
+
+func TestGcpRefusedPermissionsAreReadInIamSpelling(t *testing.T) {
+	cases := []struct {
+		output string
+		want   []string
+	}{
+		{"googleapi: Error 403: Permission 'firebasestorage.googleapis.com/defaultBucket.create' denied on resource '//cloudresourcemanager.googleapis.com/projects/acme-sandbox-123' (or it may not exist).", []string{"firebasestorage.defaultBucket.create"}},
+		{"googleapi: Error 403: IAM permission 'dialogflow.tools.get' on 'projects/p/locations/global/agents/a/tools/t' denied.", []string{"dialogflow.tools.get"}},
+		{"reason = IAM_PERMISSION_DENIED domain = cloudkms.googleapis.com metadata = map[permission:cloudkms.cryptoKeyVersions.useToDecrypt]", []string{"cloudkms.cryptoKeyVersions.useToDecrypt"}},
+		{"Permission 'a.b.create' denied on resource 'x'. Permission 'a.b.create' denied on resource 'y'. Permission 'iam.serviceAccounts.getAccessToken' denied on resource (or it may not exist).", []string{"a.b.create", "iam.serviceAccounts.getAccessToken"}},
+		{"googleapi: Error 403: The caller does not have permission, forbidden", nil},
+	}
+	for _, c := range cases {
+		got := GcpRefusedPermissions(c.output)
+		if strings.Join(got, ",") != strings.Join(c.want, ",") {
+			t.Errorf("%q: got %v, want %v", c.output, got, c.want)
+		}
 	}
 }
