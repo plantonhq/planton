@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: auth0role
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageRole
+              reach: target
+          granted_permissions:
+            - create:roles
+            - delete:roles
+            - read:roles
+            - update:roles
+          import:
+            attributes_supplied:
+                - role_id
+                - role_id
+            recipe_digest: a324fb4d294d46bfb7b7d7d0b29b37612eefff56b762c81400c019e93310965f
+            result: round_tripped
+          module_digest: 522380ffe21d6e73b475458ebdd641dd5ab62867e4bd4169906e0b77ef0fada4
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+            - with-permissions
+          source: e2e-prove run on 2026-12-22T08:23:45Z

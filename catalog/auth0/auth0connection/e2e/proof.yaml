@@ -1,0 +1,40 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: auth0connection
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageConnection
+              reach: target
+            - key: ReadConnectionOptions
+              reach: target
+            - key: WriteConnectionOptions
+              reach: target
+            - key: ResolveEnabledClients
+              reach: target
+          granted_permissions:
+            - create:connections
+            - delete:connections
+            - read:clients
+            - read:connections
+            - read:connections_options
+            - update:connections
+            - update:connections_options
+          import:
+            attributes_supplied:
+                - connection_id
+                - connection_id
+                - connection_id
+                - connection_id
+            recipe_digest: 85cab1e1d94ad103041b80fccef97b9eece1748cf5ac248fbbad606c507ab581
+            result: round_tripped
+          module_digest: 5808b789dcf8458be979aab1c9e393c11bd5f586f9834eed0af299971fa31587
+          proven_on: "2026-12-22"
+          scenarios:
+            - email-code-at-signup
+            - enabled-for-an-application
+            - minimal
+            - sign-in-with-apple
+          source: e2e-prove run on 2026-12-22T08:23:45Z

@@ -1,0 +1,25 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: auth0eventstream
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageEventStream
+              reach: target
+          granted_permissions:
+            - create:event_streams
+            - delete:event_streams
+            - read:event_streams
+            - update:event_streams
+          import:
+            attributes_supplied:
+                - event_stream_id
+            recipe_digest: 996149396c7d07d3d6da93617d626b99a542189cfd7ffba9ce3fc9a9bc5f4384
+            result: round_tripped
+          module_digest: f53eb89489eb4987eb186d2f3c4fd123660d4285e917776bf83c70d63a59329d
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T08:23:45Z

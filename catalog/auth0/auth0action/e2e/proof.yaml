@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: auth0action
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageAction
+              reach: target
+          granted_permissions:
+            - create:actions
+            - delete:actions
+            - read:actions
+            - update:actions
+          import:
+            attributes_supplied:
+                - action_id
+                - action_id
+            recipe_digest: 59d1b52e86a2ce21072565fd7086a9506658d3aeecb01a13021266186db24294
+            result: round_tripped
+          module_digest: 462766985996ea820515e693931f97726f6cc8a6a23bb2c84478c11184dc9877
+          proven_on: "2026-12-22"
+          scenarios:
+            - bound-to-trigger
+            - minimal
+          source: e2e-prove run on 2026-12-22T08:23:45Z

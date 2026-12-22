@@ -1,0 +1,37 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: auth0client
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageClient
+              reach: target
+            - key: ReadClientSecret
+              reach: target
+            - key: ManageApiGrants
+              reach: target
+          granted_permissions:
+            - create:client_grants
+            - create:clients
+            - delete:client_grants
+            - delete:clients
+            - read:client_grants
+            - read:client_keys
+            - read:clients
+            - update:client_grants
+            - update:clients
+          import:
+            attributes_supplied:
+                - client_id
+                - client_grant_id
+                - client_id
+            recipe_digest: cdac7b1fd0f6be72d0509fde56c2db3e60ff1a714a80a8de28df6352f4a5431f
+            result: round_tripped
+          module_digest: f1d7b87012c07699f460ce90c6f6c123616271ee9716193287bbef0bd6645346
+          proven_on: "2026-12-22"
+          scenarios:
+            - api-access
+            - minimal
+          source: e2e-prove run on 2026-12-22T08:23:45Z
