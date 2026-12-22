@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpbigtabletable
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableBigtableAdminApi
+              reach: target
+            - key: ManageTable
+              reach: target
+            - key: ManageGcPolicies
+              reach: target
+          granted_permissions:
+            - bigtable.tables.create
+            - bigtable.tables.delete
+            - bigtable.tables.get
+            - bigtable.tables.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            recipe_digest: 10d12e5c706fb69da4abec25f9941400fd27f715f3365e7e5d2292220a4b7106
+            result: round_tripped
+          module_digest: 87359a85706cf5ab9ed5b9556cb9146ba07090b83dabc682a6b8ec06ea9e00f8
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T14:11:38Z

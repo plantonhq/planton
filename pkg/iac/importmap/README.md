@@ -489,6 +489,12 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `azureprivatelinkservice` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azurestorageaccount` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azurestorageencryptionscope` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `gcpfirestoredatabase` | 2026-12-22, `enterprise`, `enterprise-realtime`, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpfirestoreindex` | 2026-12-22, `enterprise`, `minimal` (asks for `index_name`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpspannerinstance` | 2026-12-22, `autoscaling`, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpbigtabletable` | 2026-12-22, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpfilestoreinstance` | 2026-12-22, `basic` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpserverlessvpcconnector` | 2026-12-22, `network-arm`, `subnet-arm` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

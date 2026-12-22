@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling firestore.googleapis.com on the target project. disable_on_destroy is false in both modules, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -29,7 +29,7 @@ spec:
           - datastore.locations.get
           - datastore.locations.list
           - datastore.operations.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_firestore_database -- create with location, type, edition, PITR, and CMEK; getMetadata for read/refresh (Firestore's read-database permission is getMetadata, NOT datastore.databases.get, which authorizes transactions); update for the mutable fields (PITR, delete protection, concurrency, access modes); delete on destroy once delete_protection_state allows it. Google's Firestore IAM reference marks the locations permissions "Required to create a new database", and create/update return long-running operations the provider polls via datastore.operations.get. The committed action-inventory snapshot (pkg/iac/actioninventory/gcp.yaml) carries the datastore service prefix and lists every permission here; the list was also verified against Google's Firestore IAM reference (cloud.google.com/firestore/docs/security/iam) live.

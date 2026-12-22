@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpspannerinstance
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableSpannerApi
+              reach: target
+            - key: ManageInstance
+              reach: target
+          granted_permissions:
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+            - spanner.instanceOperations.get
+            - spanner.instances.create
+            - spanner.instances.delete
+            - spanner.instances.get
+            - spanner.instances.update
+          import:
+            recipe_digest: 7e29702b387ff33976ab06f463d6855a934bd2e5e44e1e577ea7bec1a5066bd2
+            result: round_tripped
+          module_digest: 0e4880c3c6494807703801079964879b15c0475a3b785e5eb64de05b1732dd92
+          proven_on: "2026-12-22"
+          scenarios:
+            - autoscaling
+            - minimal
+          source: e2e-prove run on 2026-12-22T14:11:39Z

@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling firestore.googleapis.com on the target project. disable_on_destroy is false in both modules, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -26,7 +26,7 @@ spec:
           - datastore.schemas.create
           - datastore.schemas.delete
           - datastore.schemas.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_firestore_index -- Google's Firestore IAM reference maps index create/get/delete to datastore.schemas.create/get/delete (Firestore's index permissions live under the schemas family). Every index property is immutable, so no update permission exists to need; changes replace the index. Index creation is a long-running background build the provider polls via datastore.operations.get unless skip_wait is set. The predefined roles/datastore.indexAdmin carries all of these. The committed action-inventory snapshot (pkg/iac/actioninventory/gcp.yaml) carries the datastore service prefix and lists every permission here; the list was also verified against Google's Firestore IAM reference (cloud.google.com/firestore/docs/security/iam) live.

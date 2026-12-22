@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling aiplatform.googleapis.com on the target project. disable_on_destroy is false in the module, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -26,7 +26,7 @@ spec:
           - aiplatform.indexEndpoints.get
           - aiplatform.indexEndpoints.update
           - aiplatform.indexEndpoints.delete
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_vertex_ai_index_endpoint -- create, read/refresh, in-place PATCHes (display name, description, labels; every connectivity choice is ForceNew), and destroy. GCP defines NO aiplatform.operations.get permission (verified against IAM's testable-permissions inventory, which carries only aiplatform.operations.list) -- polling the long-running operations each mutation returns needs no grant beyond these endpoint permissions, because no such permission exists to grant.

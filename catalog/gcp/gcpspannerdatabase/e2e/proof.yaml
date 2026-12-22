@@ -1,0 +1,33 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpspannerdatabase
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableSpannerApi
+              reach: target
+            - key: ManageDatabase
+              reach: target
+          granted_permissions:
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+            - spanner.databaseOperations.get
+            - spanner.databases.create
+            - spanner.databases.drop
+            - spanner.databases.get
+            - spanner.databases.getDdl
+            - spanner.databases.update
+            - spanner.databases.updateDdl
+          import:
+            reason: 'plan after blind re-import updates google_spanner_database.this.ddl (changed: [ddl deletion_protection]) -- not a declared config-only/write-normalized attribute of google_spanner_database nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-2463876330/terraform.tfstate.pre-roundtrip'
+            recipe_digest: 8d50b6791e9b0b6812cb00f69d9b8358ded623374b8bc7c33fd48a7497c555ba
+            result: failed
+          module_digest: de68cf2224117f5d0a3be16419adf9b1adb0e9dad2e52fe71753363a2f6c9d75
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T14:11:39Z

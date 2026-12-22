@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpserverlessvpcconnector
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableVpcAccessApi
+              reach: target
+            - key: ManageConnector
+              reach: target
+          granted_permissions:
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+            - vpcaccess.connectors.create
+            - vpcaccess.connectors.delete
+            - vpcaccess.connectors.get
+            - vpcaccess.connectors.update
+            - vpcaccess.operations.get
+          import:
+            recipe_digest: 129c4f6ffb534563eb3b3bfac17a77b1676692b242152c7b97afd1c57d326b68
+            result: round_tripped
+          module_digest: d82d497299b2192dee1a709e37e34826f14bab86c17253e4334d625b9da35165
+          proven_on: "2026-12-22"
+          scenarios:
+            - network-arm
+            - subnet-arm
+          source: e2e-prove run on 2026-12-22T14:11:39Z

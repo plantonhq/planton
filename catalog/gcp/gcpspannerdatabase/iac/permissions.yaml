@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling spanner.googleapis.com on the target project. disable_on_destroy is false in both modules, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -29,7 +29,7 @@ spec:
           - spanner.databases.getDdl
           - spanner.databases.update
           - spanner.databases.updateDdl
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_spanner_database -- create with initial DDL and CMEK; get plus getDdl for read/refresh (the provider reads both the database and its schema back); update for enable_drop_protection; updateDdl for appended DDL statements and for version_retention_period and default_time_zone (both are ALTER DATABASE SET OPTIONS statements under the hood); drop on destroy once the deletion guards allow it. Create and DDL mutations return long-running operations the provider polls via databaseOperations.get.

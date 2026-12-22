@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling spanner.googleapis.com on the target project. disable_on_destroy is false in the module, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -27,7 +27,7 @@ spec:
           - spanner.instances.update
           - spanner.instances.delete
           - spanner.instanceOperations.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Covers google_spanner_instance -- create, read/refresh, in-place updates (capacity, edition, autoscaling, default backup schedule), and destroy. Spanner separates operation polling into its own permission family: instance mutations return long-running operations the provider polls as spanner.instanceOperations.get (verified in IAM's testable-permissions inventory alongside the spanner.instances.* set), not under the instance's own get."

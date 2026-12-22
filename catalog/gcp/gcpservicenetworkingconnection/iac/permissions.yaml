@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers the module's two google_project_service resources enabling servicenetworking.googleapis.com (the producer-side control plane) and compute.googleapis.com (where the network and reserved ranges live). disable_on_destroy is false on both, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -26,14 +26,14 @@ spec:
           - servicenetworking.services.get
           - servicenetworking.services.deleteConnection
           - servicenetworking.operations.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_service_networking_connection. GCP defines NO servicenetworking.connections.* permission family -- connections are authorized through the SERVICE resource (verified against IAM's testable-permissions inventory and the provider source) -- so create and the reserved-range patch (including the update_on_creation_fail adoption path) authorize as servicenetworking.services.addPeering, the read that lists connections for the network as servicenetworking.services.get, and destroy as servicenetworking.services.deleteConnection. Every mutation returns a long-running operation the provider polls under servicenetworking.operations.get.
       - purpose: ResolveProjectNumber
         permissions:
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The Service Networking API addresses networks by project NUMBER, so the provider calls Cloud Resource Manager's projects.get on every create, read, update, and delete to translate the network's project ID (verified in the provider's RetrieveServiceNetworkingNetworkName) -- without it the resource fails before reaching the Service Networking API.
