@@ -62,6 +62,7 @@ spec:
       write_normalized_attributes:
         - main_module
         - bindings
+        - code_update_strategy
         - compatibility_flags
         - tail_consumers
         - etag

@@ -17,7 +17,7 @@ When you deploy this Infra Component, the IaC module provisions one zone-scoped 
 
 ### Planton Setup
 
-- **Cloudflare Provider Connection** — an active connection in the Connect module whose API token has Cache Settings edit access on the target zone; Argo Smart Routing additionally requires the Argo edit permission. Map it as the default for your environment, or specify it explicitly when creating the Infra Component.
+- **Cloudflare Provider Connection** — an active connection in the Connect module whose API token has Zone → Zone Settings → Edit on the target zone. The similarly named Cache Rules permission is for cache rules and is refused here. Map it as the default for your environment, or specify it explicitly when creating the Infra Component.
 - **Planton Runner** — required when using Runner-based credential delivery. Not needed for inline credential authentication.
 
 ### Cloudflare Account

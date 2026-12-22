@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarezerotrustdevicedefaultprofile
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageProfile
+              reach: target
+            - key: ReadProfile
+              reach: target
+            - key: ManageZoneCertificates
+              reach: target
+            - key: ReadZoneCertificates
+              reach: target
+          granted_permissions:
+            - SSL and Certificates Read@com.cloudflare.api.account.zone
+            - SSL and Certificates Write@com.cloudflare.api.account.zone
+            - Zero Trust Read@com.cloudflare.api.account
+            - Zero Trust Write@com.cloudflare.api.account
+          import:
+            recipe_digest: e9c7559ead3845d7e02de7431ca034dcfb979600224b748d39f1eea33a2aad09
+            result: round_tripped
+          module_digest: b732a219572ff2c6eea137065bd69b959ba2bd3ff13ae3e999769e62c95cd374
+          proven_on: "2026-12-22"
+          scenarios:
+            - fallback-domains
+            - safe-toggles
+          source: e2e-prove run on 2026-12-22T12:03:58Z

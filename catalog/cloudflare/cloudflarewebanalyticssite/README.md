@@ -2,7 +2,7 @@
 
 ## Overview
 
-`CloudflareWebAnalyticsSite` creates a Web Analytics (RUM) site: Cloudflare's privacy-first real-user monitoring for one website, measured by a small JavaScript beacon. No cookies, no cross-site tracking, free on every plan -- and it works whether or not the site proxies through Cloudflare. Include/exclude rules narrow what gets measured. A plain CRUD object -- real create, update, delete.
+`CloudflareWebAnalyticsSite` creates a Web Analytics (RUM) site: Cloudflare's privacy-first real-user monitoring for one website, measured by a small JavaScript beacon. No cookies, no cross-site tracking, free on every plan -- and it works whether or not the site proxies through Cloudflare. Include/exclude rules narrow what gets measured; they need a Pro zone or higher. A plain CRUD object -- real create, update, delete.
 
 ## Key Features
 

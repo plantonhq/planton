@@ -21,10 +21,10 @@ spec:
       - purpose: ManageSite
         name: Account Settings Write
         scope: com.cloudflare.api.account
-        provenance: derived
+        provenance: proven
         notes: Create/update/delete the site via POST/PUT/DELETE /accounts/{account_id}/rum/site_info[/{site_id}] (each method page names this group as its accepted permission). Covers the Terraform module's cloudflare_web_analytics_site and per-row cloudflare_web_analytics_rule resources and the Pulumi module's matching WebAnalyticsSite and WebAnalyticsRule resources; neither engine performs secondary lookups -- the provider deliberately never reads rules back after writing them. The general API token permissions reference (https://developers.cloudflare.com/fundamentals/api/reference/permissions/, retrieved 2026-08-22) lists NO Web Analytics group; the groups are verbatim from the "Accepted Permissions" sections of the Web Analytics site API endpoint docs (https://developers.cloudflare.com/api/resources/rum/subresources/site_info/, create/get/update/delete method pages, retrieved 2026-08-22).
       - purpose: ReadSite
         name: Account Settings Read
         scope: com.cloudflare.api.account
-        provenance: derived
+        provenance: proven
         notes: Refresh/import the site via GET /accounts/{account_id}/rum/site_info/{site_id} (the get method page names this group).

@@ -14,11 +14,12 @@ spec:
             - Secrets Store Read@com.cloudflare.api.account
             - Secrets Store Write@com.cloudflare.api.account
           import:
-            reason: 'reconcile-apply after the re-import (import → apply → operate): ''tofu [apply -input=false -auto-approve /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-2887251271/roundtrip.tfplan]'' unsuccessful after 3 retries'
+            attributes_supplied:
+                - store_id
             recipe_digest: d69e4604a27f956004714d786e2b42a195bbdf3a3bd781c19af7daf30559f8ad
-            result: failed
+            result: round_tripped
           module_digest: a99ce3f0ca18bb9893297ecffe1a38a19f3d94cc591834fa674734f93f16f123
           proven_on: "2026-12-22"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-22T09:41:05Z
+          source: e2e-prove run on 2026-12-22T14:16:22Z

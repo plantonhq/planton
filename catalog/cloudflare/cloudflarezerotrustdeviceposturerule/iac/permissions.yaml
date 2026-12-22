@@ -14,10 +14,10 @@ spec:
       - purpose: ManageRule
         name: Zero Trust Write
         scope: com.cloudflare.api.account
-        provenance: derived
+        provenance: proven
         notes: Create/update/delete the posture rule via POST/PUT/DELETE /accounts/{account_id}/devices/posture[/{rule_id}] (derived from the module's API surface). Covers the Terraform module's single cloudflare_zero_trust_device_posture_rule resource and the Pulumi module's matching ZeroTrustDevicePostureRule resource; neither engine performs secondary lookups. The create endpoint accepts this group and no other (https://developers.cloudflare.com/api/resources/zero_trust/subresources/devices/subresources/posture/methods/create/, retrieved 2026-12-22). The narrower group named Access Device Posture Write is refused here with 403 code 10000 (measured 2026-12-22).
       - purpose: ReadRule
         name: Zero Trust Read
         scope: com.cloudflare.api.account
-        provenance: derived
+        provenance: proven
         notes: Refresh/import the rule via GET /accounts/{account_id}/devices/posture/{rule_id} (derived from the module's API surface).

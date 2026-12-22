@@ -6,6 +6,10 @@ The judgment this guide protects you from: the API token needs a READ permission
 
 Web Analytics is one of the product families where Cloudflare splits read from write: Account Settings Write creates, updates, and deletes sites, but every read-back -- including the refresh Terraform performs on every plan and the read-after-create the modules perform -- answers 403 "Authentication error" without the separate Account Settings Read permission (measured live). The failure is nasty because the create SUCCEEDS first: the deploy breaks midway, leaving a site the same token can still delete but not see. Grant both permissions before the first deploy.
 
+## Rules need a paid zone
+
+The free plan allows no rules at all. Pro allows 5, Business 20 and Enterprise 100. A rule over the limit answers 409 `maxRulesError` (measured live), after the site itself has been created. On a free zone, leave `rules` out.
+
 ## Manage rules here or in the dashboard -- never both
 
 The provider's read for `cloudflare_web_analytics_rule` is an empty function: it makes the API call for nothing and never compares what came back. So rules are effectively write-only. A rule someone adds or edits in the Cloudflare dashboard is invisible to IaC -- no drift shows in any plan -- and it stays invisible until the next apply re-asserts your declared rows and quietly overwrites the difference. Pick one owner for the rule set. If it is this manifest, then dashboard edits are temporary by definition.

@@ -10,6 +10,8 @@
 # rulesets would churn for nothing; auto_install stays false so the shared
 # zone's edge behavior is untouched, and the site (with its ruleset and
 # rules) is created and REALLY deleted by the lane.
+# The zone also needs the Pro plan or higher: the free plan allows no rules,
+# and the create answers 409 code 10012 maxRulesError (measured 2026-12-22).
 apiVersion: cloudflare.planton.dev/v1alpha1
 kind: CloudflareWebAnalyticsSite
 metadata:

@@ -14,5 +14,5 @@ spec:
       - purpose: ManageWorkflow
         name: Workers Scripts Write
         scope: com.cloudflare.api.account
-        provenance: derived
+        provenance: proven
         notes: Register/modify the workflow via PUT /accounts/{account_id}/workflows/{workflow_name} (create is a name-as-upsert PUT), refresh/import it via GET on the same path (the get method also accepts Workers Tail Read, but Workers Scripts Write already covers it), and delete it via DELETE on the same path (each method page names this group as its accepted permission). Covers the Terraform module's single cloudflare_workflow resource and the Pulumi module's matching Workflow resource; neither engine performs secondary lookups or data-source reads -- the referenced Worker script must already be deployed and is never read by this module. The general API token permissions reference (https://developers.cloudflare.com/fundamentals/api/reference/permissions/, retrieved 2026-08-22) lists NO Workflows group; Workflows registration is governed by the Workers Scripts group, verbatim from the "Accepted Permissions" sections of the Workflows API endpoint docs (https://developers.cloudflare.com/api/resources/workflows/, update/get/delete method pages, retrieved 2026-08-22).

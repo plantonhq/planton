@@ -24,7 +24,14 @@ spec:
   # echoes the server default into an optional-not-computed attribute and
   # drifts forever (scenarios declare it; spec field teaches it). The
   # API-token 403 ambush never fired.
-  status: green
+  status: deferred
+  deferred_reason: >-
+    Entitlement-blocked: health checks need a zone on the Pro plan. A
+    free-plan zone answers 400 code 1002 "health checks disabled for zone"
+    (measured live 2026-08-27), and the test account's zones are on the free
+    plan. Both scenarios passed on a Pro zone on 2026-08-27, before runs held
+    only the declared permissions, so the permission list is not proven.
+    Unblock: a Pro zone in PLANTON_E2E_CLOUDFLARE_ZONE_ID.
   validated_provisioners:
     - pulumi
     - terraform

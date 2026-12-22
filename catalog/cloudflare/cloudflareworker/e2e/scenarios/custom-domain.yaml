@@ -36,3 +36,8 @@ spec:
         value: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ZONE_ID}
       enabled: true
       previewsEnabled: true
+    # Both switches left out: Cloudflare fills them in, so this row proves the
+    # second plan and the import stay clean when the spec doesn't name them.
+    - hostname: e2e-cfw-cd2-${E2E_RUN_ID}.${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ZONE_NAME}
+      zoneId:
+        value: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ZONE_ID}

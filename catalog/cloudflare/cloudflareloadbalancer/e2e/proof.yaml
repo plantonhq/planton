@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflareloadbalancer
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageLoadBalancer
+              reach: target
+            - key: ReadLoadBalancer
+              reach: target
+          granted_permissions:
+            - Load Balancers Read@com.cloudflare.api.account.zone
+            - Load Balancers Write@com.cloudflare.api.account.zone
+          import:
+            attributes_supplied:
+                - load_balancer_id
+                - load_balancer_id
+                - load_balancer_id
+                - load_balancer_id
+            recipe_digest: 405f1edccf36c6d753b5c2500cbc01d99aa6328503e3b5dc9a676f348ed25a07
+            result: round_tripped
+          module_digest: 56e22782d3c581ee442ce354979a76e5a7ce9d446ee68e2cbdd6dee0b1a98705
+          proven_on: "2026-12-22"
+          scenarios:
+            - fixed-response
+            - minimal
+            - random-steering
+            - rules-steering
+          source: e2e-prove run on 2026-12-22T11:27:05Z

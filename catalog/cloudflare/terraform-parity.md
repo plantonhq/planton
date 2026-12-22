@@ -67,7 +67,7 @@ excluded with a recorded reason -- and every spec field must reach provider
 surface. **Accounted** means both directions hold with zero unexplained
 gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind runs on.
 
-**66 of 66 kinds are at total accounting; 60 proven live.**
+**66 of 66 kinds are at total accounting; 56 proven live.**
 
 | Kind | Provider args | Matched | Mapped | Excluded | Open gaps | Accounted | Proven |
 |---|---|---|---|---|---|---|---|
@@ -77,7 +77,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | CloudflareAuthenticatedOriginPullsCertificate | 6 | 6 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareBotManagement | 27 | 27 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareCacheSettings | 22 | 6 | 16 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareCertificatePack | 7 | 7 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareCertificatePack | 7 | 7 | 0 | 0 | 0 | ✅ | partial: pulumi, terraform |
 | CloudflareCustomHostname | 21 | 21 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareCustomHostnameFallbackOrigin | 2 | 2 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareCustomSslCertificate | 9 | 9 | 0 | 0 | 0 | ✅ | — |
@@ -87,7 +87,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | CloudflareEmailRoutingAddress | 3 | 3 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareEmailRoutingRule | 11 | 8 | 1 | 2 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareEmailRoutingZone | 13 | 4 | 5 | 4 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareHealthcheck | 22 | 20 | 1 | 1 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareHealthcheck | 22 | 20 | 1 | 1 | 0 | ✅ | partial: pulumi, terraform |
 | CloudflareHyperdriveConfig | 19 | 18 | 1 | 0 | 0 | ✅ | — |
 | CloudflareIpAccessRule | 6 | 6 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareKvNamespace | 4 | 3 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
@@ -107,8 +107,8 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | CloudflareRuleset | 176 | 166 | 10 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareSecretsStore | 3 | 3 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareSecretsStoreSecret | 6 | 6 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareSnippet | 5 | 4 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareSnippetRules | 5 | 5 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareSnippet | 5 | 4 | 1 | 0 | 0 | ✅ | partial: pulumi, terraform |
+| CloudflareSnippetRules | 5 | 5 | 0 | 0 | 0 | ✅ | partial: pulumi, terraform |
 | CloudflareTurnstileWidget | 9 | 9 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareWaitingRoom | 30 | 25 | 3 | 2 | 0 | ✅ | — |
 | CloudflareWaitingRoomEvent | 17 | 17 | 0 | 0 | 0 | ✅ | — |

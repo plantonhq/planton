@@ -35,6 +35,8 @@ You set `active` or `disabled`. Cloudflare additionally reports `expired` and `r
 
 Creating tokens requires the credential doing the creating to carry Account API Tokens → Write. That is easy to forget when the rest of a pipeline's token is scoped to DNS or Workers, and the failure is a flat authorization error at create time.
 
+The minting token must also come from the Cloudflare dashboard. A token created through the API cannot be given permission to manage other tokens: Cloudflare answers 400 code 1001, "sub-token is not allowed to have permissions to manage other tokens" (measured live). So this kind cannot create the token that would deploy it.
+
 ## Pairs well with
 
 - [CloudflareZeroTrustAccessServiceToken](../cloudflarezerotrustaccessservicetoken/README.md) -- machine credentials for Access-protected applications (a different trust domain from API tokens).

@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflareauthenticatedoriginpulls
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageOriginPulls
+              reach: target
+            - key: ReadOriginPulls
+              reach: target
+          granted_permissions:
+            - SSL and Certificates Read@com.cloudflare.api.account.zone
+            - SSL and Certificates Write@com.cloudflare.api.account.zone
+          import:
+            recipe_digest: e48630a77d44a7026b28408f93086a50b934310328db8de6968da1d124f47141
+            result: round_tripped
+          module_digest: 6a2592f0e398d8dbbf63ce171d252f7b6b2b110561bcf18f58927b651d3882ba
+          proven_on: "2026-12-22"
+          scenarios:
+            - hostname-association
+            - zone-toggle
+          source: e2e-prove run on 2026-12-22T11:27:05Z

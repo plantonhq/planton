@@ -30,7 +30,13 @@ spec:
   # (GET 200 with result: []) validated live. The expression grammar wall
   # was measured en route: operator-form starts_with is rejected 20127 even
   # on Pro -- every committed expression uses the function form.
-  status: green
+  status: deferred
+  deferred_reason: >-
+    Entitlement-blocked: snippet rules run snippets, which need a zone on the
+    Pro plan (measured live 2026-08-27), and the test account's zones are on
+    the free plan. The scenario passed on a Pro zone on 2026-08-27, before
+    runs held only the declared permissions, so the permission list is not
+    proven. Unblock: a Pro zone in PLANTON_E2E_CLOUDFLARE_ZONE_ID.
   validated_provisioners:
     - pulumi
     - terraform

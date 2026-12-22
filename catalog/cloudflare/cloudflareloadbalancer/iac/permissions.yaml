@@ -21,10 +21,10 @@ spec:
       - purpose: ManageLoadBalancer
         name: Load Balancers Write
         scope: com.cloudflare.api.account.zone
-        provenance: derived
+        provenance: proven
         notes: Covers the Terraform module's single cloudflare_load_balancer resource and the Pulumi module's matching LoadBalancer resource -- create/update/delete the zone's load balancer via POST/PUT/DELETE /zones/{zone_id}/load_balancers[/{id}] (derived from the module's API surface; neither engine performs secondary lookups -- pool references arrive pre-resolved as IDs; the shared create endpoint reference's "Accepted Permissions" section names "Load Balancers Account Write" for its account-level arm -- https://developers.cloudflare.com/api/resources/load_balancers/methods/create/, retrieved 2026-08-22 -- while these modules use only the zone-scoped arm, which the general reference covers with this group). Group names verbatim from the Cloudflare API token permissions reference (https://developers.cloudflare.com/fundamentals/api/reference/permissions/, retrieved 2026-08-22).
       - purpose: ReadLoadBalancer
         name: Load Balancers Read
         scope: com.cloudflare.api.account.zone
-        provenance: derived
+        provenance: proven
         notes: Read-side of the same resources -- refresh/import the load balancer via GET /zones/{zone_id}/load_balancers/{id} (derived from the module's API surface).

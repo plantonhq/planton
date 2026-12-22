@@ -1,0 +1,41 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflareruleset
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageFirewallRules
+              reach: target
+            - key: ReadFirewallRules
+              reach: target
+            - key: ManageCacheRules
+              reach: target
+            - key: ReadCacheRules
+              reach: target
+            - key: ManageConfigurationRules
+              reach: target
+            - key: ReadConfigurationRules
+              reach: target
+          granted_permissions:
+            - Cache Settings Read@com.cloudflare.api.account.zone
+            - Cache Settings Write@com.cloudflare.api.account.zone
+            - Config Settings Read@com.cloudflare.api.account.zone
+            - Config Settings Write@com.cloudflare.api.account.zone
+            - Zone WAF Read@com.cloudflare.api.account.zone
+            - Zone WAF Write@com.cloudflare.api.account.zone
+          import:
+            attributes_supplied:
+                - ruleset_id
+                - ruleset_id
+                - ruleset_id
+            recipe_digest: cc9d5f2ca3abceada88b6047c4ef9d05be3ec341628a797bee43901cd6cc9131
+            result: round_tripped
+          module_digest: ee1033611e0a08be03de24eeb9f8a1d1792cd900a0702443a82687226b545a01
+          proven_on: "2026-12-22"
+          scenarios:
+            - cache-settings
+            - custom-firewall
+            - webmcp-config
+          source: e2e-prove run on 2026-12-22T11:43:32Z

@@ -1,0 +1,36 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarezonesettings
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageZoneSettings
+              reach: target
+            - key: ReadZoneSettings
+              reach: target
+            - key: ManageManagedHeaders
+              reach: target
+            - key: ReadManagedHeaders
+              reach: target
+            - key: ManageWaitingRoomSettings
+              reach: target
+            - key: ReadWaitingRoomSettings
+              reach: target
+          granted_permissions:
+            - Managed headers Read@com.cloudflare.api.account.zone
+            - Managed headers Write@com.cloudflare.api.account.zone
+            - Waiting Rooms Read@com.cloudflare.api.account.zone
+            - Waiting Rooms Write@com.cloudflare.api.account.zone
+            - Zone Settings Read@com.cloudflare.api.account.zone
+            - Zone Settings Write@com.cloudflare.api.account.zone
+          import:
+            recipe_digest: de7939a9d68a25a87c780ef3300d04997cf1926a99ffadba9d3dcb9e73c7f8cf
+            result: round_tripped
+          module_digest: 467215d11c9e3c6851a73136353f4786a3587bb3a0b3c6acbac3b968ed5f05ec
+          proven_on: "2026-12-22"
+          scenarios:
+            - free-plan-posture
+            - revert-defaults
+          source: e2e-prove run on 2026-12-22T12:03:58Z

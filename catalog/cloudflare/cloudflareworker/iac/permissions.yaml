@@ -40,20 +40,20 @@ spec:
       - purpose: ManageScript
         name: Workers Scripts Write
         scope: com.cloudflare.api.account
-        provenance: derived
+        provenance: proven
         notes: Upload/update/delete the script (with its bindings, secrets, extra module and data parts, assets manifest, observability settings, Durable Object code update strategy, and migrations) via PUT/DELETE /accounts/{account_id}/workers/scripts/{script_name} (the upload's bindings_inherit and the delete's force are query parameters of those same calls), manage workers.dev exposure via the script's subdomain endpoint, manage cron triggers via PUT .../workers/scripts/{script_name}/schedules, and attach custom domains via PUT /accounts/{account_id}/workers/domains (derived from the modules' API surface). Covers the Terraform module's cloudflare_workers_script, cloudflare_workers_script_subdomain, cloudflare_workers_custom_domain, cloudflare_workers_route, and cloudflare_workers_cron_trigger resources, mirrored by the Pulumi module. Binding targets (KV, D1, R2, Queues, other Workers) are referenced by id/name resolved from other components' outputs -- the modules never call those services' APIs. Group names verbatim from the Cloudflare API token permissions reference (https://developers.cloudflare.com/fundamentals/api/reference/permissions/, retrieved 2026-08-22; the page lists each group in two naming variants -- "...Edit" and "...Write" -- both verbatim on the page; the Write form is used here).
       - purpose: ReadScript
         name: Workers Scripts Read
         scope: com.cloudflare.api.account
-        provenance: derived
+        provenance: proven
         notes: Refresh/import the script and its settings via GET on the same paths, and, when workers.dev is enabled, read the Worker's record via GET /accounts/{account_id}/workers/workers/{worker_id} for its workers.dev address (the Terraform module's cloudflare_worker data source, mirrored by the Pulumi module's getWorker read) (derived from the modules' API surface).
       - purpose: ManageRoutes
         name: Workers Routes Write
         scope: com.cloudflare.api.account.zone
-        provenance: derived
+        provenance: proven
         notes: Only needed when the spec declares routes. Zone-scoped on every zone named in routes[]; create/delete pattern routes via POST/DELETE /zones/{zone_id}/workers/routes[/{route_id}] (derived from the modules' API surface).
       - purpose: ReadRoutes
         name: Workers Routes Read
         scope: com.cloudflare.api.account.zone
-        provenance: derived
+        provenance: proven
         notes: Only needed when the spec declares routes. Refresh/import routes via GET on the same path (derived from the modules' API surface).

@@ -1,0 +1,39 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarednszone
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageZone
+              reach: target
+            - key: ReadZone
+              reach: target
+            - key: ManageRecords
+              reach: target
+            - key: ReadRecords
+              reach: target
+            - key: ManagePlan
+              reach: target
+          granted_permissions:
+            - Billing Write@com.cloudflare.api.account
+            - DNS Read@com.cloudflare.api.account.zone
+            - DNS Write@com.cloudflare.api.account.zone
+            - Zone Read@com.cloudflare.api.account.zone
+            - Zone Write@com.cloudflare.api.account.zone
+          import:
+            attributes_supplied:
+                - zone_id
+                - zone_id
+                - zone_id
+                - dns_record_id
+            recipe_digest: 8a0f06c123146ef1d51a4c1b8fb74b73920b27ab3606921f0786bf12f2d6df10
+            result: round_tripped
+          module_digest: ae928336ac63be6965061d8405aee0856bae68f53ff472460b68a160a7f3c574
+          proven_on: "2026-12-22"
+          scenarios:
+            - dns-settings
+            - minimal
+            - records-portfolio
+          source: e2e-prove run on 2026-12-22T11:27:05Z

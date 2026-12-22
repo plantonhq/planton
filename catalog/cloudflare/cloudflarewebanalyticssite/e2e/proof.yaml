@@ -1,0 +1,25 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarewebanalyticssite
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageSite
+              reach: target
+            - key: ReadSite
+              reach: target
+          granted_permissions:
+            - Account Settings Read@com.cloudflare.api.account
+            - Account Settings Write@com.cloudflare.api.account
+          import:
+            attributes_supplied:
+                - site_tag
+            recipe_digest: fe9ac7a458430dfd5e278d69ad02a27ac7e1c4b7129a5af5aaf26abb51b29c3a
+            result: round_tripped
+          module_digest: a9024a14d705107423b8724dd3e5caf581b58d8de12e48a4bd3cababa20c20a5
+          proven_on: "2026-12-22"
+          scenarios:
+            - host-minimal
+          source: e2e-prove run on 2026-12-22T14:17:06Z

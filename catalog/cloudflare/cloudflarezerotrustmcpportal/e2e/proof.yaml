@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarezerotrustmcpportal
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManagePortal
+              reach: target
+            - key: ReadPortal
+              reach: target
+          granted_permissions:
+            - MCP Portals Read@com.cloudflare.api.account
+            - MCP Portals Write@com.cloudflare.api.account
+          import:
+            recipe_digest: eac9b4088c15396650099ddf85e04f6fe9f4d49615c2494335e21a7265aa56d4
+            result: round_tripped
+          module_digest: 05efa5f30295532b24d86de32b4d4b63daa5e79fd82f71a0a135cafca30b97dc
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+            - with-server
+          source: e2e-prove run on 2026-12-22T11:43:32Z

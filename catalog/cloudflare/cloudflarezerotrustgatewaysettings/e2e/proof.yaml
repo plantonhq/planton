@@ -1,0 +1,25 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarezerotrustgatewaysettings
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageSettings
+              reach: target
+            - key: ReadSettings
+              reach: target
+          granted_permissions:
+            - Zero Trust Read@com.cloudflare.api.account
+            - Zero Trust Write@com.cloudflare.api.account
+          import:
+            attributes_supplied:
+                - pacfile_id
+            recipe_digest: 351119abfe6c806e725b89d5f0b0cb53a3204135f0eb17cd32a2488c21c5f4b2
+            result: round_tripped
+          module_digest: 5ea31284d9ac71b85543fdb04887a907664e2997bb5b5c30668e1b74d03d1b50
+          proven_on: "2026-12-22"
+          scenarios:
+            - safe-surfaces
+          source: e2e-prove run on 2026-12-22T12:03:58Z

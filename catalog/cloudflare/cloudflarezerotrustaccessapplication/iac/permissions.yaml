@@ -21,20 +21,20 @@ spec:
       - purpose: ManageApplicationAccountScoped
         name: "Access: Apps and Policies Write"
         scope: com.cloudflare.api.account
-        provenance: derived
+        provenance: proven
         notes: "CONDITIONAL -- needed only when the spec's account_id/zone_id oneof selects the account arm. Covers the Terraform module's single cloudflare_zero_trust_access_application resource and the Pulumi module's matching ZeroTrustAccessApplication resource (policies, IdPs, and SCIM sources are attached by ID reference, never created or read by these modules) -- create/update/delete the application via POST/PUT/DELETE /accounts/{account_id}/access/apps[/{app_id}]. Named by the create endpoint's Accepted Permissions (https://developers.cloudflare.com/api/resources/zero_trust/subresources/access/subresources/applications/methods/create/, retrieved 2026-08-22)."
       - purpose: ManageApplicationZoneScoped
         name: "Access: Apps and Policies Write"
         scope: com.cloudflare.api.account.zone
-        provenance: derived
+        provenance: proven
         notes: "CONDITIONAL -- needed only when the spec's account_id/zone_id oneof selects the zone arm. Same resources and lifecycle via POST/PUT/DELETE /zones/{zone_id}/access/apps[/{app_id}]."
       - purpose: ReadApplicationAccountScoped
         name: "Access: Apps and Policies Read"
         scope: com.cloudflare.api.account
-        provenance: derived
+        provenance: proven
         notes: "CONDITIONAL -- needed only when the spec's oneof selects the account arm. Refresh/import the application via GET /accounts/{account_id}/access/apps/{app_id} (Write covers the whole lifecycle; Read alone suffices only for read-only credentials)."
       - purpose: ReadApplicationZoneScoped
         name: "Access: Apps and Policies Read"
         scope: com.cloudflare.api.account.zone
-        provenance: derived
+        provenance: proven
         notes: "CONDITIONAL -- needed only when the spec's oneof selects the zone arm. Refresh/import via GET /zones/{zone_id}/access/apps/{app_id}."

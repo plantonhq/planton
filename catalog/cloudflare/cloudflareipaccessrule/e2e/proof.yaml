@@ -1,0 +1,32 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflareipaccessrule
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageZoneRule
+              reach: target
+            - key: ReadZoneRule
+              reach: target
+            - key: ManageAccountRule
+              reach: target
+            - key: ReadAccountRule
+              reach: target
+          granted_permissions:
+            - Account Firewall Access Rules Read@com.cloudflare.api.account
+            - Account Firewall Access Rules Write@com.cloudflare.api.account
+            - Firewall Services Read@com.cloudflare.api.account.zone
+            - Firewall Services Write@com.cloudflare.api.account.zone
+          import:
+            attributes_supplied:
+                - rule_id
+            recipe_digest: fb759a3863db814e79bd91647a26f5e2a5510ce6432dd7685399a986c971222e
+            result: round_tripped
+          module_digest: a3df216a52b3cf86e26dfe3ad6a5da3b02205ae3fe765d3a7e1495e939856143
+          proven_on: "2026-12-22"
+          scenarios:
+            - account-block-ip
+            - zone-challenge-country
+          source: e2e-prove run on 2026-12-22T11:27:05Z

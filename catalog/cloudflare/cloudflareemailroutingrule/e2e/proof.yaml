@@ -1,0 +1,25 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflareemailroutingrule
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageRule
+              reach: target
+            - key: ReadRule
+              reach: target
+          granted_permissions:
+            - Email Routing Rules Read@com.cloudflare.api.account.zone
+            - Email Routing Rules Write@com.cloudflare.api.account.zone
+          import:
+            attributes_supplied:
+                - rule_id
+            recipe_digest: 3502f618c29f79d7cd75024cbd27b4de0b157e5e437c78136fa569e0db7784ed
+            result: round_tripped
+          module_digest: 15e8dbec5b090616cb4cf1316ccdd90e988b07797c5be581a2f4b2a4d5988f5f
+          proven_on: "2026-12-22"
+          scenarios:
+            - literal-drop
+          source: e2e-prove run on 2026-12-22T11:27:05Z

@@ -14,7 +14,7 @@ Destroying the resource is a real delete: the credential stops working the same 
 
 ### Planton Setup
 
-- **Cloudflare Provider Connection** — an active connection in the Connect module whose API token carries **Account API Tokens → Write** (a token that can mint tokens). Pipeline tokens scoped to DNS or Workers alone fail with a flat authorization error at create time.
+- **Cloudflare Provider Connection** — an active connection in the Connect module whose API token carries **Account API Tokens → Write** (a token that can mint tokens). Create it in the Cloudflare dashboard: a token made through the API cannot hold this permission. Pipeline tokens scoped to DNS or Workers alone fail with a flat authorization error at create time.
 - **Planton Runner** — required when using Runner-based credential delivery. Not needed for inline credential authentication.
 
 ### Cloudflare Account

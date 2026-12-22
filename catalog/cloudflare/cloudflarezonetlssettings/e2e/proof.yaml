@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarezonetlssettings
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageCertificates
+              reach: target
+            - key: ReadCertificates
+              reach: target
+            - key: ManageOriginTlsSettings
+              reach: target
+            - key: ReadOriginTlsSettings
+              reach: target
+          granted_permissions:
+            - SSL and Certificates Read@com.cloudflare.api.account.zone
+            - SSL and Certificates Write@com.cloudflare.api.account.zone
+            - Zone Settings Read@com.cloudflare.api.account.zone
+            - Zone Settings Write@com.cloudflare.api.account.zone
+          import:
+            recipe_digest: 786f4e094699fb56a95d0c1fdb1754ac533935f43b5212ea63d09316631c938c
+            result: round_tripped
+          module_digest: eae17a18633b4fd2353078851ae25e5be7587e7cf1fb21c70ef00a7f2b0a1531
+          proven_on: "2026-12-22"
+          scenarios:
+            - compliance-modes
+          source: e2e-prove run on 2026-12-22T12:03:58Z

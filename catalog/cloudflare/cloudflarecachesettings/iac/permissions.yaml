@@ -5,12 +5,14 @@
 # of the module sources, cited in notes) until the live capture lane
 # upgrades it to `proven`. Schema: iac/catalogkindpermissions/v1.
 #
-# HONEST UNKNOWN -- the two Argo-backed settings (tiered_caching via
-# /zones/{zone_id}/argo/tiered_caching, argo_smart_routing via
-# /zones/{zone_id}/argo/smart_routing) map to NO permission group on the
-# reference: no group names Argo or these paths, and no fetched source
-# documents which group covers them, so none is claimed here.
-# (provenance: derived)
+# Cloudflare names Zone Settings Write on every endpoint this kind calls,
+# Argo smart routing included, except Argo tiered caching (tiered_caching, via
+# /zones/{zone_id}/argo/tiered_caching), whose page names no group. That one is
+# assumed to be the same group, and no live run has set it.
+#
+# Cache Settings Write is not enough: its own description is write access to
+# the cache settings phase, which is cache rules, and Cloudflare refused it here
+# with 403 code 10000 (measured 2026-12-22).
 apiVersion: iac.planton.dev/v1
 kind: CatalogKindPermissions
 metadata:
@@ -19,12 +21,12 @@ spec:
   cloudflare:
     groups:
       - purpose: ManageCacheSettings
-        name: Cache Settings Write
+        name: Zone Settings Write
         scope: com.cloudflare.api.account.zone
         provenance: derived
-        notes: Covers the Terraform module's six conditional resources -- cloudflare_tiered_cache, cloudflare_argo_tiered_caching, cloudflare_zone_cache_reserve, cloudflare_regional_tiered_cache, cloudflare_argo_smart_routing, cloudflare_zone_cache_variants -- and the Pulumi module's six matching resources in cache_settings.go (neither engine performs secondary lookups) -- write the four cache zone settings the modules manage under /zones/{zone_id}/cache/ (smart tiered cache, cache reserve, regional tiered cache, cache variants) via PATCH/PUT and, for the two real-delete surfaces (smart tiered cache, variants), DELETE (derived from the module's API surface; the reference describes this group as Cache Rules access, so the cache-settings coverage is our inference from the group's name and API family). Group name verbatim from the Cloudflare API token permissions reference (https://developers.cloudflare.com/fundamentals/api/reference/permissions/, retrieved 2026-08-22; the reference's rendering collapses the space in "Cache Settings Write" -- the paired "Cache Settings Read" row and the dashboard-name row for the same group confirm the spelling).
+        notes: "Creates, updates and resets the zone's six cache settings: smart tiered cache, cache reserve, regional tiered cache and cache variants under /zones/{zone_id}/cache/, and Argo tiered caching and smart routing under /zones/{zone_id}/argo/. Covers the six conditional resources of the Terraform module and their matches in the Pulumi module; neither engine performs secondary lookups. Source: the accepted permissions of each endpoint, for example https://developers.cloudflare.com/api/resources/cache/subresources/smart_tiered_cache/methods/create/ (retrieved 2026-12-22)."
       - purpose: ReadCacheSettings
-        name: Cache Settings Read
+        name: Zone Settings Read
         scope: com.cloudflare.api.account.zone
         provenance: derived
-        notes: Read-side of the same resources -- refresh/import those settings via GET on the same paths (derived from the module's API surface).
+        notes: "Reads the same settings to refresh or import them, on the same paths (source: the accepted permissions of each endpoint's read, retrieved 2026-12-22)."

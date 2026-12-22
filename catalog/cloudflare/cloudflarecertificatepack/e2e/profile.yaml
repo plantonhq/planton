@@ -20,7 +20,14 @@ spec:
   # verifier treats GET 200 with status pending_deletion/deleted as gone.
   # Objects create in seconds.
   tier: 1
-  status: green
+  status: deferred
+  deferred_reason: >-
+    Entitlement-blocked: ordering a certificate pack needs Advanced
+    Certificate Manager, a paid subscription on the zone itself. Without it
+    the order answers 400 code 1450 (measured live 2026-08-29), and the test
+    account's zones don't have it. The scenario passed on a subscribed zone
+    before runs held only the declared permissions, so the permission list is
+    not proven. Unblock: a subscribed zone in PLANTON_E2E_CLOUDFLARE_ZONE_ID.
   validated_provisioners: [pulumi, terraform]
   timeout_minutes: 15
   cost_class: cheap_ephemeral

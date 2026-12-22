@@ -47,42 +47,42 @@ spec:
       - purpose: ManageFirewallRules
         name: Zone WAF Write
         scope: com.cloudflare.api.account.zone
-        provenance: derived
+        provenance: proven
         condition:
           spec_field_set: zone_id
         notes: "Creates, updates and deletes a zone ruleset for the WAF phases: custom rules, rate limiting and managed rules. Source: cloudflare_ruleset at /zones/{zone_id}/rulesets; the create endpoint accepts it by name (retrieved 2026-12-22)."
       - purpose: ReadFirewallRules
         name: Zone WAF Read
         scope: com.cloudflare.api.account.zone
-        provenance: derived
+        provenance: proven
         condition:
           spec_field_set: zone_id
         notes: "Reads the same ruleset to refresh or import it: the WAF phases: custom rules, rate limiting and managed rules."
       - purpose: ManageCacheRules
         name: Cache Settings Write
         scope: com.cloudflare.api.account.zone
-        provenance: derived
+        provenance: proven
         condition:
           spec_field_set: zone_id
         notes: "Creates, updates and deletes a zone ruleset for cache rules (http_request_cache_settings, http_response_cache_settings). Source: https://developers.cloudflare.com/cache/how-to/cache-rules/create-api/ names it as Cache Rules Edit (retrieved 2026-12-22)."
       - purpose: ReadCacheRules
         name: Cache Settings Read
         scope: com.cloudflare.api.account.zone
-        provenance: derived
+        provenance: proven
         condition:
           spec_field_set: zone_id
         notes: "Reads the same ruleset to refresh or import it: cache rules (http_request_cache_settings, http_response_cache_settings)."
       - purpose: ManageConfigurationRules
         name: Config Settings Write
         scope: com.cloudflare.api.account.zone
-        provenance: derived
+        provenance: proven
         condition:
           spec_field_set: zone_id
         notes: "Creates, updates and deletes a zone ruleset for configuration rules (http_config_settings). Source: https://developers.cloudflare.com/rules/configuration-rules/create-api/ names it as Config Rules Edit (retrieved 2026-12-22)."
       - purpose: ReadConfigurationRules
         name: Config Settings Read
         scope: com.cloudflare.api.account.zone
-        provenance: derived
+        provenance: proven
         condition:
           spec_field_set: zone_id
         notes: "Reads the same ruleset to refresh or import it: configuration rules (http_config_settings)."

@@ -1,0 +1,23 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarecustomhostnamefallbackorigin
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageFallbackOrigin
+              reach: target
+            - key: ReadFallbackOrigin
+              reach: target
+          granted_permissions:
+            - SSL and Certificates Read@com.cloudflare.api.account.zone
+            - SSL and Certificates Write@com.cloudflare.api.account.zone
+          import:
+            recipe_digest: 6bcf124f7d97de536aad5907bab04494874b2c3bd835a2e9a31a5eb9cdf1588a
+            result: round_tripped
+          module_digest: db5b9e670e1ddd981a881061cb35da79fff5c096857ea6bbdc72db531bd9061a
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T14:16:22Z

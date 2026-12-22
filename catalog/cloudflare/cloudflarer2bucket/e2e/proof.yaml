@@ -14,13 +14,12 @@ spec:
             - Workers R2 Storage Read@com.cloudflare.api.account
             - Workers R2 Storage Write@com.cloudflare.api.account
           import:
-            reason: 'plan after blind re-import updates cloudflare_r2_bucket.main.force_destroy (changed: [force_destroy]) -- not a declared config-only/write-normalized attribute of cloudflare_r2_bucket nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-3294175516/terraform.tfstate.pre-roundtrip'
-            recipe_digest: aa57338af5dbf1fbc44e82206f0116e6044110eacd5d7d3a24291cb64dc7f0bf
-            result: failed
+            recipe_digest: beedd1ef6424d449181c8331c15a540fa9b71f8d5f89bdb7e0722495920ee65c
+            result: round_tripped
           module_digest: e0f076af12daa4b6a93e9321c0c60cbdaa12587998de8832743d28d056db9bf3
           proven_on: "2026-12-22"
           scenarios:
             - data-governance
             - event-notification
             - minimal
-          source: e2e-prove run on 2026-12-22T09:41:05Z
+          source: e2e-prove run on 2026-12-22T11:27:05Z

@@ -1,0 +1,35 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarezerotrustaccessapplication
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageApplicationAccountScoped
+              reach: target
+            - key: ManageApplicationZoneScoped
+              reach: target
+            - key: ReadApplicationAccountScoped
+              reach: target
+            - key: ReadApplicationZoneScoped
+              reach: target
+          granted_permissions:
+            - 'Access: Apps and Policies Read@com.cloudflare.api.account'
+            - 'Access: Apps and Policies Read@com.cloudflare.api.account.zone'
+            - 'Access: Apps and Policies Write@com.cloudflare.api.account'
+            - 'Access: Apps and Policies Write@com.cloudflare.api.account.zone'
+          import:
+            attributes_supplied:
+                - application_id
+                - application_id
+                - application_id
+            recipe_digest: c890a5a1fc34bd0b5ade8f5c23e4322e07607c019089bcb6b1502cfcb4ec2127
+            result: round_tripped
+          module_digest: a48f39d0d85be8f2203ee95194a9f738022319c34c75fef6f09b8ab65f5a386b
+          proven_on: "2026-12-22"
+          scenarios:
+            - bookmark-minimal
+            - public-overrides
+            - self-hosted
+          source: e2e-prove run on 2026-12-22T11:43:32Z

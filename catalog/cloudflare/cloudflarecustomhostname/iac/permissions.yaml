@@ -14,10 +14,10 @@ spec:
       - purpose: ManageHostname
         name: SSL and Certificates Write
         scope: com.cloudflare.api.account.zone
-        provenance: derived
+        provenance: proven
         notes: Covers the Terraform module's single cloudflare_custom_hostname resource and the Pulumi module's matching CustomHostname resource -- create/update/delete the custom hostname and its ssl block via POST/PATCH/DELETE /zones/{zone_id}/custom_hostnames[/{id}] (the Create Custom Hostname endpoint reference's Accepted Permissions section names exactly this group -- https://developers.cloudflare.com/api/resources/custom_hostnames/methods/create/, retrieved 2026-08-22; neither engine performs secondary lookups). Group name verbatim from the Cloudflare API token permissions reference (https://developers.cloudflare.com/fundamentals/api/reference/permissions/, retrieved 2026-08-22).
       - purpose: ReadHostname
         name: SSL and Certificates Read
         scope: com.cloudflare.api.account.zone
-        provenance: derived
+        provenance: proven
         notes: Read-side of the same resource -- refresh/import the custom hostname via GET /zones/{zone_id}/custom_hostnames/{id} (derived from the module's API surface).

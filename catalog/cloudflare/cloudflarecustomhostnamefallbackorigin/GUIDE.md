@@ -14,6 +14,10 @@ There is no resource id. The API identity is the zone (`GET /zones/{zone_id}/cus
 
 The write path is PUT. Create and update are the same call, so re-applying an identical spec is meant to be idempotent. Status then moves through `pending_deployment` before `active` — a just-applied origin is not yet serving. Read `status` (and `errors`) before assuming traffic flows.
 
+## A plan right after the first deploy can show a change nobody made
+
+Cloudflare moves the origin's `updated_at` about a second after creating it. A plan run in that moment shows the `updated_at` output changing, and nothing else (measured live). It is harmless: the hostname and the setting are untouched, and the next apply records the new time.
+
 ## The origin hostname must already resolve
 
 Cloudflare expects the origin hostname to exist as a DNS record on this zone (typically a proxied A/CNAME to the real backend). This kind does not create that record. If the DNS record kind is not yet deployed, the fallback origin can still be written but will sit pending or error until the name exists.

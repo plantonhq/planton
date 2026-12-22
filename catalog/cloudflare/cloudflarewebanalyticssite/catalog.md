@@ -13,13 +13,14 @@ When you deploy this Infra Component, the IaC module provisions:
 
 ### Planton Setup
 
-- **Cloudflare Provider Connection** — an active connection in the Connect module with an API token holding Account → Account Settings → Write. Map it as the default for your environment, or specify it explicitly when creating the Infra Component.
+- **Cloudflare Provider Connection** — an active connection in the Connect module with an API token holding both Account → Account Settings → Read and Account → Account Settings → Write; without Read, the site is created and the deploy then fails. Map it as the default for your environment, or specify it explicitly when creating the Infra Component.
 - **Planton Runner** — required when using Runner-based credential delivery. Not needed for inline credential authentication.
 
 ### Cloudflare Account
 
 - **The account ID** — `accountId` is the 32-character hex account identifier the site belongs to.
 - **A proxied zone** (only for `autoInstall`) — edge injection needs an orange-clouded zone; on a DNS-only zone Cloudflare has no response to inject into, so the setting is accepted and does nothing.
+- **A Pro zone or higher** (only for `rules`) — the free plan allows no rules, Pro 5, Business 20 and Enterprise 100. A rule over the limit fails the deploy with `maxRulesError`.
 
 ## Deploy
 

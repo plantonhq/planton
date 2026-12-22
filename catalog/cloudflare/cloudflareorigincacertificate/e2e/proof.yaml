@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflareorigincacertificate
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageCertificate
+              reach: target
+            - key: ReadCertificate
+              reach: target
+          granted_permissions:
+            - SSL and Certificates Read@com.cloudflare.api.account.zone
+            - SSL and Certificates Write@com.cloudflare.api.account.zone
+          import:
+            reason: 'the generated-key path''s tls helpers cannot restore blind: tls_private_key ships NO importer at hashicorp/tls v4.3.0 ("Resource Import Not Implemented", measured live 2026-08-28) and neither does tls_cert_request, so the reconcile-apply mints a new key+CSR and csr is ForceNew on the certificate -- the only reconcile is a re-issue, which is the honest adoption; the recipe lives on the import catalog row. A BYO-CSR certificate (helpers absent) imports cleanly as the bare certificate_id.'
+            recipe_digest: 93876395ccf1696dfe4e12632d0adbca5634d82769e531c24e2e38364c9c6ea1
+            result: skipped
+          module_digest: a893594f56826b0d3f25a0d1fd157159d66372a3902bf8003818a876bf9de119
+          proven_on: "2026-12-22"
+          scenarios:
+            - generated-key
+          source: e2e-prove run on 2026-12-22T11:43:32Z

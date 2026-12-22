@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarezerotrustdeviceposturerule
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageRule
+              reach: target
+            - key: ReadRule
+              reach: target
+          granted_permissions:
+            - Zero Trust Read@com.cloudflare.api.account
+            - Zero Trust Write@com.cloudflare.api.account
+          import:
+            attributes_supplied:
+                - rule_id
+                - rule_id
+            recipe_digest: 95d3aa8a976e84dd26680742f1c02931155fbc238ca6b2779114eac500189219
+            result: round_tripped
+          module_digest: 390ff967c530595ce072d9bebc70a56696f32602d73dd6cd81c5c35ef6035907
+          proven_on: "2026-12-22"
+          scenarios:
+            - file-check
+            - os-version
+          source: e2e-prove run on 2026-12-22T11:27:05Z
