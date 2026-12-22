@@ -19,6 +19,11 @@ spec:
           - database:delete
         provenance: proven
         notes: Covers digitalocean_database_user's create/read/update/delete/import paths -- create the user via POST /v2/databases/{c}/users (database:create), read it back through GET /v2/databases/{c}/users/{n} on refresh/import (database:read), reset the MySQL auth plugin / update ACLs (database:update), and delete via DELETE /v2/databases/{c}/users/{n} (database:delete). Scope names per https://docs.digitalocean.com/reference/api/scopes/, read 2026-08-22. A full-access token also works; it is never least-privilege.
+      - purpose: ViewConnectionCredentials
+        scopes:
+          - database:view_credentials
+        provenance: derived
+        notes: "DigitalOcean returns the password when the user is created, but leaves it empty, with no error, on every later read by a token without this scope. An imported user's password output would be blank (live, 2026-12-22)."
       - purpose: IssueToken
         scopes:
           - actions:read

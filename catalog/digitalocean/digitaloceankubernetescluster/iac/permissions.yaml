@@ -35,6 +35,11 @@ spec:
           - tag:read
         provenance: derived
         notes: Both modules always apply the Planton label tags (plus spec and pool tags); assigning a tag name the account has never used materializes it.
+      - purpose: ReadNetwork
+        scopes:
+          - vpc:read
+        provenance: derived
+        notes: "DigitalOcean returns the cluster's vpc_uuid empty, with no error, to a token that cannot read networks. The provider then sees the network as removed and the next plan replaces the whole cluster (live, 2026-12-22)."
       - purpose: IssueToken
         scopes:
           - actions:read
