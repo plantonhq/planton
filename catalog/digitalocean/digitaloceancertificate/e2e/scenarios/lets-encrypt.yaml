@@ -27,5 +27,8 @@ spec:
   certificateName: planton-e2e-le-cert-${E2E_RUN_ID}
   letsEncrypt:
     domains:
+      # DigitalOcean adds the zone's apex to every certificate it issues, so it
+      # is listed here; left out, the next plan replaces the certificate.
+      - ${E2E_ENV:PLANTON_E2E_DIGITALOCEAN_DELEGATED_DOMAIN}
       - e2e-${E2E_RUN_ID}.${E2E_ENV:PLANTON_E2E_DIGITALOCEAN_DELEGATED_DOMAIN}
       - "*.e2e-${E2E_RUN_ID}.${E2E_ENV:PLANTON_E2E_DIGITALOCEAN_DELEGATED_DOMAIN}"

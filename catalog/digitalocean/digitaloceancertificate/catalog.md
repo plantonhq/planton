@@ -59,7 +59,7 @@ These are the most important decisions when configuring a DigitalOcean certifica
 
 **Certificate source** — Set exactly one branch: `letsEncrypt` for a free, auto-renewing certificate managed by DigitalOcean, or `custom` when providing your own PEM-encoded certificate from an enterprise CA or purchased provider. The branch determines the certificate type; there is no separate type field to keep consistent.
 
-**Let's Encrypt domains** — The `letsEncrypt.domains` field accepts multiple FQDNs and wildcard domains (e.g., `*.example.com`). All domains must have DNS managed by DigitalOcean in the same account for ACME validation. DigitalOcean always auto-renews Let's Encrypt certificates.
+**Let's Encrypt domains** — The `letsEncrypt.domains` field accepts multiple FQDNs and wildcard domains (e.g., `*.example.com`). All domains must have DNS managed by DigitalOcean in the same account for ACME validation. Always include the DNS zone's own name (`example.com`) beside its subdomains: DigitalOcean adds it to the certificate anyway, and leaving it out makes every later apply replace the certificate. DigitalOcean always auto-renews Let's Encrypt certificates.
 
 **Custom certificate materials** — When using the `custom` branch, provide `leafCertificate` (server cert), `privateKey` (matching key), and optionally `certificateChain` (intermediate certs). `privateKey` is a sensitive field: bind it as a managed-secret reference (`privateKey: $secret/<slug>`), never pasted PEM. The DigitalOcean API never returns certificate material, so the manifest (or the secret store feeding it) is the only home the key has — there is no "download my key" recovery path.
 

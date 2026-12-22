@@ -10,6 +10,8 @@ DigitalOcean auto-renews Let's Encrypt certificates by issuing a NEW certificate
 
 DigitalOcean validates domain ownership through zones it hosts in the SAME account. A domain managed at Cloudflare, Route 53, or another DigitalOcean account fails issuance — no challenge records get planted. Before requesting a certificate, make sure the `DigitalOceanDnsZone` for every listed domain exists in this account and the registrar delegates to DigitalOcean's nameservers. Wildcards (`*.example.com`) work under the same condition.
 
+**Always list the domain itself, not only its subdomains.** DigitalOcean adds the zone's own name to every Let's Encrypt certificate it issues: ask for `www.example.com` alone and the certificate also covers `example.com`. The domain list is create-only, so a manifest that leaves the zone's name out differs from the real certificate, and every later apply replaces it. Put `example.com` in `domains` next to `www.example.com` or `*.example.com`. "The domain itself" is the DigitalOcean DNS zone: for a zone named `apps.example.com`, list `apps.example.com`.
+
 ## Custom certificates rotate by re-apply, and the timing is yours
 
 There is no renewal machinery for uploaded certificates: DigitalOcean serves exactly what you gave it until it expires. Rotation is editing the manifest with the new PEM material and re-applying — every field is create-only, so this replaces the certificate, and the replacement is created BEFORE the old one is destroyed (consumers referencing the name never observe a gap). Watch the `expiry_rfc3339` output; alert well before it, because an expired certificate fails loudly in every client.
