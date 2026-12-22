@@ -411,6 +411,8 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `gcpproject` | 2026-12-22, `folder-by-reference`, `organization-by-literal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpvertexaideployedindex` | 2026-12-22, `automatic-public` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpcloudcomposeruserworkloadsconfigmap` | 2026-12-22, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpmanagedkafkatopic` | 2026-12-22, `compacted-configs`, `minimal` (asks for `topic_name`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpmanagedkafkaconnector` | 2026-12-22, `pubsub-sink` (asks for `connector_name`) | provider-only settings (config-only, see the catalog rows) |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

@@ -14,14 +14,17 @@ spec:
             - managedkafka.topics.get
             - managedkafka.topics.update
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            attributes_supplied:
+                - topic_name
+                - topic_name
+            recipe_digest: bab66d4498fe4429ba0913ebf22ae881047a6477f9b745897bd9a94ee384a492
+            result: round_tripped
           module_digest: c65f178d71049fe7c185f2b4335a8bffa7949be5cffa3fd25154d72188697f6c
-          proven_on: "2026-11-21"
+          proven_on: "2026-12-22"
           scenarios:
             - compacted-configs
             - minimal
-          source: backfill from commit cc7131a931
+          source: e2e-prove run on 2026-12-22T03:04:28Z
         - engine: pulumi
           granted:
             - key: ManageTopic

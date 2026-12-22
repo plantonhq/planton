@@ -14,13 +14,15 @@ spec:
             - managedkafka.connectors.get
             - managedkafka.connectors.update
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            attributes_supplied:
+                - connector_name
+            recipe_digest: fad1f337d9f372c0e41fd7517c99e174826a38db62781f77985f171749829962
+            result: round_tripped
           module_digest: b8f23349a73cc5c85d6cc7fd0c9f5f755ad8edb7bea871ccb3eca9ed22cc4333
-          proven_on: "2026-11-21"
+          proven_on: "2026-12-22"
           scenarios:
             - pubsub-sink
-          source: backfill from commit b6793db7c3
+          source: e2e-prove run on 2026-12-22T03:04:28Z
         - engine: pulumi
           granted:
             - key: ManageConnector
