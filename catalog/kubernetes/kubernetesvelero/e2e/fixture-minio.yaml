@@ -30,7 +30,9 @@ spec:
         spec:
           containers:
             - name: minio
-              image: minio/minio:RELEASE.2025-09-07T16-13-09Z
+              # MinIO stopped publishing its images (Docker Hub and quay.io serve none); Chainguard builds
+              # both from source. Pinned by digest, the image index for amd64 and arm64.
+              image: cgr.dev/chainguard/minio@sha256:bfa661bc333439608b9b8c84e97db9c9129345c03f200de971f75ab80f97f01b
               args: ["server", "/data"]
               env:
                 - name: MINIO_ROOT_USER
@@ -39,6 +41,13 @@ spec:
                   value: minioadmin
               ports:
                 - containerPort: 9000
+              # The store's own disk: the image's filesystem refuses the renames MinIO makes.
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+          volumes:
+            - name: data
+              emptyDir: {}
               resources:
                 requests:
                   cpu: 50m
@@ -69,7 +78,8 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: mc
-              image: minio/mc:RELEASE.2025-08-13T08-35-41Z
+              # The client's -dev build carries the shell the bucket step runs.
+              image: cgr.dev/chainguard/minio-client@sha256:21ebb3d509cd74b318e0b8b9eccf12d9d165cf82483f49c4bfe5852e1759267e
               command:
                 - /bin/sh
                 - -c

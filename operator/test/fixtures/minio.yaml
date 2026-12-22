@@ -25,7 +25,9 @@ spec:
     spec:
       containers:
         - name: minio
-          image: quay.io/minio/minio:RELEASE.2025-07-23T15-54-02Z
+          # MinIO stopped publishing its images (Docker Hub and quay.io serve none); Chainguard builds
+          # both from source. Pinned by digest, the image index for amd64 and arm64.
+          image: cgr.dev/chainguard/minio@sha256:bfa661bc333439608b9b8c84e97db9c9129345c03f200de971f75ab80f97f01b
           args: ["server", "/data", "--console-address", ":9001"]
           env:
             - name: MINIO_ROOT_USER
@@ -66,7 +68,8 @@ spec:
       restartPolicy: OnFailure
       containers:
         - name: mc
-          image: quay.io/minio/mc:RELEASE.2025-07-21T05-28-08Z
+          # The client's -dev build carries the shell the bucket step runs.
+          image: cgr.dev/chainguard/minio-client@sha256:21ebb3d509cd74b318e0b8b9eccf12d9d165cf82483f49c4bfe5852e1759267e
           command: ["/bin/sh", "-c"]
           args:
             - mc alias set lane http://minio.planton-lane-minio.svc:9000 laneadmin laneadmin-secret-not-a-real-secret && mc mb --ignore-existing lane/planton-backups
