@@ -11,14 +11,18 @@ spec:
           granted_permissions:
             - Coupons:write
           import:
-            reason: plan after blind re-import proposes [delete create] on stripe_coupon.this -- the recipes imported the wrong resource or missed one; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-873308200/terraform.tfstate.pre-roundtrip
-            recipe_digest: ceb96ebccde4e9f6a6539d52f0b740cdf9b5ddbcd945ade339594806591b520f
-            result: failed
-          module_digest: 876ed582ac2ebc87d3646e812a37204bc5cb19d7529fc485d4dc1988dcd8fac0
+            attributes_supplied:
+                - coupon_id
+                - coupon_id
+                - coupon_id
+                - coupon_id
+            recipe_digest: 3c1311b7312290ea7da304acfd46e7bf04bb3d1c69883e0392b5371c5a97484c
+            result: round_tripped
+          module_digest: 16545071ea0a45b0b418a0731f231853db787451d2a37721f7a23530605ee746
           proven_on: "2026-12-22"
           scenarios:
             - amount-in-currencies
             - applies-to-products
             - deleted-outside-planton
             - minimal
-          source: e2e-prove run on 2026-12-22T10:24:12Z
+          source: e2e-prove run on 2026-12-22T11:57:49Z

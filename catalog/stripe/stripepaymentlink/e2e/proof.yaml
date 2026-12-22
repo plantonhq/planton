@@ -11,12 +11,14 @@ spec:
           granted_permissions:
             - Payment Links:write
           import:
-            reason: plan after blind re-import proposes [create delete] on stripe_payment_link.this -- the recipes imported the wrong resource or missed one; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-3117786312/terraform.tfstate.pre-roundtrip
-            recipe_digest: 6b7da8b1d26b1053fe17b51cf9baec42097a08e4e049369230887b3f7af805cd
-            result: failed
-          module_digest: e6be3165481feba0e3a246dd24dcef39d01cef41c998eebc5a6b7f53fdfeaf7b
+            attributes_supplied:
+                - payment_link_id
+                - payment_link_id
+            recipe_digest: b3d79470a69b28b55081b01d8bc0cdaee37bfbf1974e7350a43b1b7ae67ea05d
+            result: round_tripped
+          module_digest: b56f436aa8fa3317d6e36c446cadde15356721e2e6cef04946030cfc18fd5cc9
           proven_on: "2026-12-22"
           scenarios:
             - minimal
             - trial-and-promo-codes
-          source: e2e-prove run on 2026-12-22T10:24:12Z
+          source: e2e-prove run on 2026-12-22T11:57:49Z
