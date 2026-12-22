@@ -12,7 +12,12 @@ spec:
   # scenario brings both (PLANTON_E2E_AUTH0_CUSTOM_DOMAIN_PARENT; the tenant
   # needs a verified card on file for the domain).
   tier: 1
-  status: green
+  status: deferred
+  deferred_reason: >-
+    Auth0 accepts partials only beside a page template, and refuses page
+    templates on its Free plan: "402 Payment Required: A paid subscription is
+    required for this feature", read live on 2026-12-22. The lanes need a test
+    tenant on a paid Auth0 plan.
   validated_provisioners:
     - pulumi
     - terraform
