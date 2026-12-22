@@ -12,6 +12,12 @@
 // bucket lanes (Spaces is an S3-compatible credential plane the API token
 // cannot reach). The harness reads the same variables, so one credential set
 // feeds deploys, destroys, and verification.
+//
+// A lane that deploys as the declared identity is the exception: its provider
+// configuration carries the vault-held token and, for a module that takes
+// them, the vault-held Spaces pair, which the provider prefers to the
+// environment (see identity.go). Fixtures and verification keep the
+// environment's credentials.
 package aa_e2e
 
 import (

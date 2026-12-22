@@ -35,6 +35,26 @@ func VaultHeldCredential(kind string) (string, error) {
 	return strings.TrimSpace(string(out)), nil
 }
 
+// VaultHeldField reads another field of a kind's vault item, for a credential
+// that comes in parts (DigitalOcean's Spaces key pair beside the API token).
+// A missing or empty field refuses in words naming the item and the field.
+func VaultHeldField(kind, field string) (string, error) {
+	item := VaultHeldItemPrefix + kind
+	cmd := exec.Command("op", "read", "-n", "op://planton/"+item+"/"+field)
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	out, err := cmd.Output()
+	if err != nil {
+		return "", errors.Errorf("this kind proves with a credential minted by hand, held in the vault item %s (field %s): store it there (op answered: %s)",
+			item, field, strings.TrimSpace(stderr.String()))
+	}
+	value := strings.TrimSpace(string(out))
+	if value == "" {
+		return "", errors.Errorf("the vault item %s holds an empty field %s: store the value there", item, field)
+	}
+	return value, nil
+}
+
 // WriteProviderConfig writes a lane identity's provider configuration as the
 // iac-input builder reads it (JSON is YAML) and returns its path; the caller
 // removes its directory after the lane.

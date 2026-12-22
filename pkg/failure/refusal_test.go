@@ -83,6 +83,11 @@ func TestCloudRefusalsNameThePermissionAndItsKind(t *testing.T) {
 			cloud:  "digitalocean", kind: RefusalUnnamed,
 		},
 		{
+			name:   "digitalocean with a request id",
+			output: `Error: Error creating Spaces key: POST https://api.digitalocean.com/v2/spaces/keys: 403 (request "4f6b2a1c-9d3e-4b8a-a7c2-1e5f0d9b3c71") You are not authorized to perform this operation`,
+			cloud:  "digitalocean", kind: RefusalUnnamed,
+		},
+		{
 			name:   "auth0",
 			output: "Error: 403 Forbidden: Insufficient scope, expected any of: create:client_grants",
 			cloud:  "auth0", permission: "create:client_grants", kind: RefusalPlain,
