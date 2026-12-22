@@ -181,3 +181,57 @@ func TestARunUnderAParentThatHoldsASlotTakesNoOther(t *testing.T) {
 	}
 	parent.release()
 }
+
+func TestWaitingRunsTakeFreedSlotsInTheOrderTheyArrived(t *testing.T) {
+	m, _ := testShare(t, 201, 100e9)
+	m.slots = 1
+	held, err := m.take()
+	if err != nil || held == nil {
+		t.Fatalf("first take: %v", err)
+	}
+	order := make(chan string, 2)
+	older := *m
+	older.what = "older"
+	go func() {
+		s, _ := older.take()
+		order <- "older"
+		time.Sleep(50 * time.Millisecond)
+		s.release()
+	}()
+	time.Sleep(30 * time.Millisecond)
+	newer := *m
+	newer.what = "newer"
+	go func() {
+		s, _ := newer.take()
+		order <- "newer"
+		s.release()
+	}()
+	time.Sleep(30 * time.Millisecond)
+	held.release()
+	if first := <-order; first != "older" {
+		t.Fatalf("the run that waited longer must take the freed slot first, got %s", first)
+	}
+	if second := <-order; second != "newer" {
+		t.Fatalf("got %s", second)
+	}
+}
+
+func TestATicketOfARunThatIsGoneHoldsNoOneBack(t *testing.T) {
+	m, _ := testShare(t, 301, 100e9)
+	m.alive = func(pid int) bool { return pid != 999 }
+	if err := os.MkdirAll(filepath.Join(m.dir, "queue"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	stale := filepath.Join(m.dir, "queue", "00000000000000000001-999")
+	if err := os.WriteFile(stale, []byte("pid: 999\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s, err := m.take()
+	if err != nil || s == nil {
+		t.Fatalf("a dead run's ticket must not block: %v", err)
+	}
+	if _, err := os.Stat(stale); !os.IsNotExist(err) {
+		t.Fatal("the dead run's ticket is removed")
+	}
+	s.release()
+}

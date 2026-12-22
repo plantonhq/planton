@@ -109,7 +109,14 @@ func (m *machineShare) take() (*heldSlot, error) {
 		fmt.Fprintf(m.out, "running under %s, which a parent process holds\n", holder)
 		return nil, nil
 	}
-	var lastDisk, lastSlots time.Time
+	// Waiting runs take slots in the order they arrived: each holds a
+	// ticket, and only the oldest live ticket tries for a free slot.
+	ticket, err := m.enqueue()
+	if err != nil {
+		return nil, err
+	}
+	defer os.Remove(ticket)
+	var lastDisk, lastSlots, lastQueue time.Time
 	for {
 		free, err := m.freeBytes(m.diskPath)
 		if err != nil {
@@ -119,6 +126,14 @@ func (m *machineShare) take() (*heldSlot, error) {
 			if time.Since(lastDisk) >= m.report {
 				fmt.Fprintf(m.out, "waiting: %.0f GB free on the disk holding %s, under the %.0f GB floor (PLANTON_DISK_FLOOR_GB)\n", float64(free)/1e9, m.diskPath, float64(m.floorBytes)/1e9)
 				lastDisk = time.Now()
+			}
+			time.Sleep(m.poll)
+			continue
+		}
+		if ahead := m.ahead(ticket); ahead > 0 {
+			if time.Since(lastQueue) >= m.report {
+				fmt.Fprintf(m.out, "waiting: %d run(s) queued before this one for a heavy-work slot\n", ahead)
+				lastQueue = time.Now()
 			}
 			time.Sleep(m.poll)
 			continue
@@ -137,6 +152,43 @@ func (m *machineShare) take() (*heldSlot, error) {
 		}
 		time.Sleep(m.poll)
 	}
+}
+
+// enqueue writes this run's ticket: a file named by its arrival time and
+// pid in the queue folder beside the slots.
+func (m *machineShare) enqueue() (string, error) {
+	dir := filepath.Join(m.dir, "queue")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return "", err
+	}
+	path := filepath.Join(dir, fmt.Sprintf("%020d-%d", time.Now().UnixNano(), m.pid))
+	body := fmt.Sprintf("owner: %s\nwhat: %s\npid: %d\n", m.owner, m.what, m.pid)
+	return path, os.WriteFile(path, []byte(body), 0o644)
+}
+
+// ahead counts the live tickets older than this one, removing tickets whose
+// run is gone.
+func (m *machineShare) ahead(ticket string) int {
+	entries, err := os.ReadDir(filepath.Dir(ticket))
+	if err != nil {
+		return 0
+	}
+	mine := filepath.Base(ticket)
+	count := 0
+	for _, e := range entries {
+		name := e.Name()
+		if name >= mine {
+			continue
+		}
+		dash := strings.LastIndex(name, "-")
+		pid, err := strconv.Atoi(name[dash+1:])
+		if dash < 0 || err != nil || !m.alive(pid) {
+			os.Remove(filepath.Join(filepath.Dir(ticket), name))
+			continue
+		}
+		count++
+	}
+	return count
 }
 
 // tryTake takes the first free slot, clearing stale ones on the way, or
