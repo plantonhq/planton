@@ -46,6 +46,15 @@ type ResolveContext struct {
 	// material: callers use it for the import operation and never log
 	// or persist it. May be nil.
 	ReadClusterSecret func(secretName, key string) (string, error)
+	// The enumerated address's numeric count index (`main[2]` gives 2) for
+	// from_spec_element's [$index] selector. HasAddressIndex is false for a
+	// keyed or single instance.
+	AddressIndex    int
+	HasAddressIndex bool
+	// Facts of the connection the resource is deployed or adopted through,
+	// keyed as ConnectionFacts names them ("project_id", "subscription_id"),
+	// for from_connection. May be nil: the arm then resolves empty.
+	ConnectionFacts map[string]string
 	// Values a person gives by hand, keyed by placeholder name: the import
 	// attributes they read from their cloud (each value's where_to_find says
 	// where). A supplied value is used only when no derivation yields one,
@@ -184,6 +193,12 @@ func resolveDerivation(d *kindv1.ImportValueDerivation, rctx ResolveContext) str
 			return ""
 		}
 		return rctx.Outputs[source.FromOutputKeyedByAddress+"."+rctx.AddressKey]
+	case *kindv1.ImportValueDerivation_FromConnection:
+		return rctx.ConnectionFacts[source.FromConnection]
+	case *kindv1.ImportValueDerivation_FromAddressKeyPattern:
+		return patternGroup(source.FromAddressKeyPattern, rctx.AddressKey)
+	case *kindv1.ImportValueDerivation_FromSpecElement:
+		return specElementValue(rctx.Spec, source.FromSpecElement, rctx)
 	case *kindv1.ImportValueDerivation_FromAddressKeySegment:
 		// The delimiter is fixed to "//" — the kubectl composed-ID form
 		// this arm exists for (see the proto comment). An out-of-range

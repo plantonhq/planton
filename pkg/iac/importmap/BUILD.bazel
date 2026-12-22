@@ -5,6 +5,7 @@ go_library(
     srcs = [
         "discover.go",
         "doc.go",
+        "element.go",
         "format.go",
         "loader.go",
         "paths.go",
@@ -27,14 +28,17 @@ go_test(
     name = "importmap_test",
     srcs = [
         "conformance_test.go",
+        "element_test.go",
         "paths_test.go",
         "resolve_test.go",
     ],
     embed = [":importmap"],
     deps = [
         "//catalog/aws/awsecrrepo/v1alpha1",
+        "//catalog/azure/azurenetworkinterface/v1alpha1",
         "//iac/catalogkindimportmap/v1:catalogkindimportmap",
         "//pkg/catalogkindreflect",
+        "//shared/foreignkey/v1:foreignkey",
         "@in_gopkg_yaml_v3//:yaml_v3",
         "@org_golang_google_protobuf//proto",
         "@org_golang_google_protobuf//reflect/protoreflect",

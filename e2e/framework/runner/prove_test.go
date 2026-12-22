@@ -1,6 +1,7 @@
 package runner
 
 import (
+	"strings"
 	"testing"
 
 	kindv1 "github.com/plantonhq/planton/iac/catalogkindimportmap/v1"
@@ -18,7 +19,7 @@ func adoptionMap(whereToFind string) *kindv1.CatalogKindImportMap {
 
 func TestAnAdoptionSuppliesOnlyWhatAPersonCanRead(t *testing.T) {
 	full := importmap.ResolveContext{MetadataName: "logs", Outputs: map[string]string{"association_id": "assoc-1"}}
-	adoption, attributes, err := adoptionContext(adoptionMap("S3 console -> the bucket's association id."), []string{"bucket", "association_id"}, full)
+	adoption, attributes, err := adoptionContext(adoptionMap("S3 console -> the bucket's association id."), "{bucket}/{association_id}", []string{"bucket", "association_id"}, full, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -36,8 +37,44 @@ func TestAnAdoptionSuppliesOnlyWhatAPersonCanRead(t *testing.T) {
 
 func TestAnAdoptionRefusesAValueOnlyAPlantonOutputGives(t *testing.T) {
 	full := importmap.ResolveContext{MetadataName: "logs", Outputs: map[string]string{"association_id": "assoc-1"}}
-	if _, _, err := adoptionContext(adoptionMap(""), []string{"bucket", "association_id"}, full); err == nil {
+	if _, _, err := adoptionContext(adoptionMap(""), "{bucket}/{association_id}", []string{"bucket", "association_id"}, full, nil); err == nil {
 		t.Fatal("a value with no where_to_find and no non-output derivation must fail the adoption")
+	}
+}
+
+func TestAnAdoptionReadsAValueWithNoOutputFromTheDeployedResource(t *testing.T) {
+	full := importmap.ResolveContext{MetadataName: "logs"}
+	m := adoptionMap("S3 console -> the bucket's association id.")
+	deployed := map[string]interface{}{"id": "logs/assoc-7"}
+	adoption, attributes, err := adoptionContext(m, "{bucket}/{association_id}", []string{"bucket", "association_id"}, full, deployed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(attributes) != 1 || adoption.Supplied["association_id"] != "assoc-7" {
+		t.Fatalf("attributes %v, supplied %v", attributes, adoption.Supplied)
+	}
+	byName := map[string]interface{}{"id": "unrelated", "association_id": "assoc-8"}
+	adoption, _, err = adoptionContext(m, "{bucket}/{association_id}", []string{"bucket", "association_id"}, full, byName)
+	if err != nil || adoption.Supplied["association_id"] != "assoc-8" {
+		t.Fatalf("an attribute of the same name must serve: %v %v", err, adoption.Supplied)
+	}
+	_, _, err = adoptionContext(m, "{bucket}/{association_id}", []string{"bucket", "association_id"}, full, map[string]interface{}{"id": "x"})
+	if err == nil || !strings.Contains(err.Error(), "have a where_to_find") {
+		t.Fatalf("an unreadable value with a where_to_find must say so, got %v", err)
+	}
+}
+
+func TestAnAdoptionLeavesAnEmptyOptionalPartEmpty(t *testing.T) {
+	m := &kindv1.CatalogKindImportMap{Spec: &kindv1.CatalogKindImportMapSpec{Values: []*kindv1.ImportValue{
+		{Name: "bucket", Derivations: []*kindv1.ImportValueDerivation{
+			{Source: &kindv1.ImportValueDerivation_FromMetadataName{FromMetadataName: true}}}},
+		{Name: "condition_title", WhereToFind: "the grant's condition title, if it has one", Derivations: []*kindv1.ImportValueDerivation{
+			{Source: &kindv1.ImportValueDerivation_FromOutput{FromOutput: "condition_title"}}}},
+	}}}
+	format := "{bucket}[ {condition_title}]"
+	adoption, attributes, err := adoptionContext(m, format, importmap.Placeholders(format), importmap.ResolveContext{MetadataName: "logs"}, map[string]interface{}{"id": "logs"})
+	if err != nil || len(attributes) != 0 || adoption.Supplied["condition_title"] != "" {
+		t.Fatalf("an unconditioned grant must adopt with nothing asked: %v %v", err, attributes)
 	}
 }
 

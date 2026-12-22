@@ -319,6 +319,9 @@ type ImportValueDerivation struct {
 	//	*ImportValueDerivation_FromClusterSecretKey
 	//	*ImportValueDerivation_FromOutputKeyedByAddress
 	//	*ImportValueDerivation_FromMetadataNamePrefix
+	//	*ImportValueDerivation_FromConnection
+	//	*ImportValueDerivation_FromAddressKeyPattern
+	//	*ImportValueDerivation_FromSpecElement
 	Source        isImportValueDerivation_Source `protobuf_oneof:"source"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -460,6 +463,33 @@ func (x *ImportValueDerivation) GetFromMetadataNamePrefix() string {
 	return ""
 }
 
+func (x *ImportValueDerivation) GetFromConnection() string {
+	if x != nil {
+		if x, ok := x.Source.(*ImportValueDerivation_FromConnection); ok {
+			return x.FromConnection
+		}
+	}
+	return ""
+}
+
+func (x *ImportValueDerivation) GetFromAddressKeyPattern() *ImportValuePattern {
+	if x != nil {
+		if x, ok := x.Source.(*ImportValueDerivation_FromAddressKeyPattern); ok {
+			return x.FromAddressKeyPattern
+		}
+	}
+	return nil
+}
+
+func (x *ImportValueDerivation) GetFromSpecElement() *FromSpecElement {
+	if x != nil {
+		if x, ok := x.Source.(*ImportValueDerivation_FromSpecElement); ok {
+			return x.FromSpecElement
+		}
+	}
+	return nil
+}
+
 type isImportValueDerivation_Source interface {
 	isImportValueDerivation_Source()
 }
@@ -575,6 +605,34 @@ type ImportValueDerivation_FromMetadataNamePrefix struct {
 	FromMetadataNamePrefix string `protobuf:"bytes,11,opt,name=from_metadata_name_prefix,json=fromMetadataNamePrefix,proto3,oneof"`
 }
 
+type ImportValueDerivation_FromConnection struct {
+	// A fact of the connection the resource is deployed or adopted
+	// through: "project_id" (a Google Cloud connection's project) or
+	// "subscription_id" (an Azure connection's subscription). A property
+	// of the connected account, never of one resource -- for import IDs
+	// that carry the project or subscription a spec may leave empty
+	// because the connection supplies it. Resolves empty where the
+	// context holds no connection.
+	FromConnection string `protobuf:"bytes,12,opt,name=from_connection,json=fromConnection,proto3,oneof"`
+}
+
+type ImportValueDerivation_FromAddressKeyPattern struct {
+	// A named group of a regular expression over the enumerated address's
+	// instance key -- for modules that key instances by a composed string
+	// no fixed delimiter can split (a Google IAM grant keyed
+	// "<role>/<member>", where the role itself holds slashes).
+	FromAddressKeyPattern *ImportValuePattern `protobuf:"bytes,13,opt,name=from_address_key_pattern,json=fromAddressKeyPattern,proto3,oneof"`
+}
+
+type ImportValueDerivation_FromSpecElement struct {
+	// A value read from the spec through a path that may enter repeated
+	// fields, choosing the element the enumerated address stands for --
+	// for satellite resources whose ID is one element of a list in the
+	// spec (a NAT gateway's public IP association), or a part of a spec
+	// value (the network name inside a network's full path).
+	FromSpecElement *FromSpecElement `protobuf:"bytes,14,opt,name=from_spec_element,json=fromSpecElement,proto3,oneof"`
+}
+
 func (*ImportValueDerivation_FromMetadataName) isImportValueDerivation_Source() {}
 
 func (*ImportValueDerivation_FromSpecField) isImportValueDerivation_Source() {}
@@ -596,6 +654,234 @@ func (*ImportValueDerivation_FromClusterSecretKey) isImportValueDerivation_Sourc
 func (*ImportValueDerivation_FromOutputKeyedByAddress) isImportValueDerivation_Source() {}
 
 func (*ImportValueDerivation_FromMetadataNamePrefix) isImportValueDerivation_Source() {}
+
+func (*ImportValueDerivation_FromConnection) isImportValueDerivation_Source() {}
+
+func (*ImportValueDerivation_FromAddressKeyPattern) isImportValueDerivation_Source() {}
+
+func (*ImportValueDerivation_FromSpecElement) isImportValueDerivation_Source() {}
+
+// ImportValuePattern is a regular expression (Go RE2 syntax) and the name
+// of one of its named groups. A value is the group's match; no match
+// resolves empty.
+type ImportValuePattern struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The expression, e.g.
+	// "^(?P<role>(?:roles|projects/[^/]+/roles)/[^/]+)/(?P<member>.+)$".
+	Pattern string `protobuf:"bytes,1,opt,name=pattern,proto3" json:"pattern,omitempty"`
+	// The named group whose match is the value, e.g. "member".
+	Group         string `protobuf:"bytes,2,opt,name=group,proto3" json:"group,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ImportValuePattern) Reset() {
+	*x = ImportValuePattern{}
+	mi := &file_iac_catalogkindimportmap_v1_spec_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ImportValuePattern) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ImportValuePattern) ProtoMessage() {}
+
+func (x *ImportValuePattern) ProtoReflect() protoreflect.Message {
+	mi := &file_iac_catalogkindimportmap_v1_spec_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ImportValuePattern.ProtoReflect.Descriptor instead.
+func (*ImportValuePattern) Descriptor() ([]byte, []int) {
+	return file_iac_catalogkindimportmap_v1_spec_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *ImportValuePattern) GetPattern() string {
+	if x != nil {
+		return x.Pattern
+	}
+	return ""
+}
+
+func (x *ImportValuePattern) GetGroup() string {
+	if x != nil {
+		return x.Group
+	}
+	return ""
+}
+
+// FromSpecElement reads one spec value through a path whose repeated
+// fields carry a selector.
+type FromSpecElement struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Dot path of proto field names. A repeated field is followed by one
+	// selector in brackets:
+	//
+	//	[$index]       the enumerated address's count index;
+	//	[$key]         the address's instance key, as a list position;
+	//	[$<group>]     a named group of key_pattern, as a list position;
+	//	[<field>=$key] or [<field>=$<group>] the element whose scalar field
+	//	               equals the address key or the group's match.
+	//
+	// A path without repeated fields reads one scalar, as from_spec_field
+	// does. Example:
+	// "ip_configurations[name=$config].load_balancer_backend_address_pool_ids[$position].value".
+	Path string `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
+	// Groups the path's selectors draw on, matched against the address's
+	// instance key. Unset when the path uses no named group.
+	KeyPattern *ImportValuePattern `protobuf:"bytes,2,opt,name=key_pattern,json=keyPattern,proto3" json:"key_pattern,omitempty"`
+	// Applied to the value read. Unset keeps it as read.
+	Transform     *ImportValueTransform `protobuf:"bytes,3,opt,name=transform,proto3" json:"transform,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FromSpecElement) Reset() {
+	*x = FromSpecElement{}
+	mi := &file_iac_catalogkindimportmap_v1_spec_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FromSpecElement) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FromSpecElement) ProtoMessage() {}
+
+func (x *FromSpecElement) ProtoReflect() protoreflect.Message {
+	mi := &file_iac_catalogkindimportmap_v1_spec_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FromSpecElement.ProtoReflect.Descriptor instead.
+func (*FromSpecElement) Descriptor() ([]byte, []int) {
+	return file_iac_catalogkindimportmap_v1_spec_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *FromSpecElement) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *FromSpecElement) GetKeyPattern() *ImportValuePattern {
+	if x != nil {
+		return x.KeyPattern
+	}
+	return nil
+}
+
+func (x *FromSpecElement) GetTransform() *ImportValueTransform {
+	if x != nil {
+		return x.Transform
+	}
+	return nil
+}
+
+// ImportValueTransform turns a value read from the spec into the part the
+// import ID needs.
+type ImportValueTransform struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Kind:
+	//
+	//	*ImportValueTransform_LastPathSegment
+	//	*ImportValueTransform_Pattern
+	Kind          isImportValueTransform_Kind `protobuf_oneof:"kind"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ImportValueTransform) Reset() {
+	*x = ImportValueTransform{}
+	mi := &file_iac_catalogkindimportmap_v1_spec_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ImportValueTransform) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ImportValueTransform) ProtoMessage() {}
+
+func (x *ImportValueTransform) ProtoReflect() protoreflect.Message {
+	mi := &file_iac_catalogkindimportmap_v1_spec_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ImportValueTransform.ProtoReflect.Descriptor instead.
+func (*ImportValueTransform) Descriptor() ([]byte, []int) {
+	return file_iac_catalogkindimportmap_v1_spec_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *ImportValueTransform) GetKind() isImportValueTransform_Kind {
+	if x != nil {
+		return x.Kind
+	}
+	return nil
+}
+
+func (x *ImportValueTransform) GetLastPathSegment() bool {
+	if x != nil {
+		if x, ok := x.Kind.(*ImportValueTransform_LastPathSegment); ok {
+			return x.LastPathSegment
+		}
+	}
+	return false
+}
+
+func (x *ImportValueTransform) GetPattern() *ImportValuePattern {
+	if x != nil {
+		if x, ok := x.Kind.(*ImportValueTransform_Pattern); ok {
+			return x.Pattern
+		}
+	}
+	return nil
+}
+
+type isImportValueTransform_Kind interface {
+	isImportValueTransform_Kind()
+}
+
+type ImportValueTransform_LastPathSegment struct {
+	// The last "/"-separated segment (a resource's name at the end of
+	// its full ID).
+	LastPathSegment bool `protobuf:"varint,1,opt,name=last_path_segment,json=lastPathSegment,proto3,oneof"`
+}
+
+type ImportValueTransform_Pattern struct {
+	// A named group of a regular expression over the value.
+	Pattern *ImportValuePattern `protobuf:"bytes,2,opt,name=pattern,proto3,oneof"`
+}
+
+func (*ImportValueTransform_LastPathSegment) isImportValueTransform_Kind() {}
+
+func (*ImportValueTransform_Pattern) isImportValueTransform_Kind() {}
 
 // FromClusterSecretKey locates one data key of a convention-named
 // Kubernetes Secret -- "<metadata.name><name_suffix>", the same naming
@@ -622,7 +908,7 @@ type FromClusterSecretKey struct {
 
 func (x *FromClusterSecretKey) Reset() {
 	*x = FromClusterSecretKey{}
-	mi := &file_iac_catalogkindimportmap_v1_spec_proto_msgTypes[5]
+	mi := &file_iac_catalogkindimportmap_v1_spec_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -634,7 +920,7 @@ func (x *FromClusterSecretKey) String() string {
 func (*FromClusterSecretKey) ProtoMessage() {}
 
 func (x *FromClusterSecretKey) ProtoReflect() protoreflect.Message {
-	mi := &file_iac_catalogkindimportmap_v1_spec_proto_msgTypes[5]
+	mi := &file_iac_catalogkindimportmap_v1_spec_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -647,7 +933,7 @@ func (x *FromClusterSecretKey) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FromClusterSecretKey.ProtoReflect.Descriptor instead.
 func (*FromClusterSecretKey) Descriptor() ([]byte, []int) {
-	return file_iac_catalogkindimportmap_v1_spec_proto_rawDescGZIP(), []int{5}
+	return file_iac_catalogkindimportmap_v1_spec_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *FromClusterSecretKey) GetNameSuffix() string {
@@ -689,7 +975,7 @@ const file_iac_catalogkindimportmap_v1_spec_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12`\n" +
 	"\vderivations\x18\x02 \x03(\v2>.dev.planton.iac.catalogkindimportmap.v1.ImportValueDerivationR\vderivations\x12\"\n" +
 	"\rwhere_to_find\x18\x03 \x01(\tR\vwhereToFind\x12,\n" +
-	"\x12tofu_resource_name\x18\x04 \x01(\tR\x10tofuResourceName\"\xfb\x04\n" +
+	"\x12tofu_resource_name\x18\x04 \x01(\tR\x10tofuResourceName\"\x86\a\n" +
 	"\x15ImportValueDerivation\x12.\n" +
 	"\x12from_metadata_name\x18\x01 \x01(\bH\x00R\x10fromMetadataName\x12(\n" +
 	"\x0ffrom_spec_field\x18\x02 \x01(\tH\x00R\rfromSpecField\x12!\n" +
@@ -703,8 +989,23 @@ const file_iac_catalogkindimportmap_v1_spec_proto_rawDesc = "" +
 	"\x17from_cluster_secret_key\x18\t \x01(\v2=.dev.planton.iac.catalogkindimportmap.v1.FromClusterSecretKeyH\x00R\x14fromClusterSecretKey\x12@\n" +
 	"\x1cfrom_output_keyed_by_address\x18\n" +
 	" \x01(\tH\x00R\x18fromOutputKeyedByAddress\x12;\n" +
-	"\x19from_metadata_name_prefix\x18\v \x01(\tH\x00R\x16fromMetadataNamePrefixB\b\n" +
-	"\x06source\"z\n" +
+	"\x19from_metadata_name_prefix\x18\v \x01(\tH\x00R\x16fromMetadataNamePrefix\x12)\n" +
+	"\x0ffrom_connection\x18\f \x01(\tH\x00R\x0efromConnection\x12v\n" +
+	"\x18from_address_key_pattern\x18\r \x01(\v2;.dev.planton.iac.catalogkindimportmap.v1.ImportValuePatternH\x00R\x15fromAddressKeyPattern\x12f\n" +
+	"\x11from_spec_element\x18\x0e \x01(\v28.dev.planton.iac.catalogkindimportmap.v1.FromSpecElementH\x00R\x0ffromSpecElementB\b\n" +
+	"\x06source\"D\n" +
+	"\x12ImportValuePattern\x12\x18\n" +
+	"\apattern\x18\x01 \x01(\tR\apattern\x12\x14\n" +
+	"\x05group\x18\x02 \x01(\tR\x05group\"\xe0\x01\n" +
+	"\x0fFromSpecElement\x12\x12\n" +
+	"\x04path\x18\x01 \x01(\tR\x04path\x12\\\n" +
+	"\vkey_pattern\x18\x02 \x01(\v2;.dev.planton.iac.catalogkindimportmap.v1.ImportValuePatternR\n" +
+	"keyPattern\x12[\n" +
+	"\ttransform\x18\x03 \x01(\v2=.dev.planton.iac.catalogkindimportmap.v1.ImportValueTransformR\ttransform\"\xa5\x01\n" +
+	"\x14ImportValueTransform\x12,\n" +
+	"\x11last_path_segment\x18\x01 \x01(\bH\x00R\x0flastPathSegment\x12W\n" +
+	"\apattern\x18\x02 \x01(\v2;.dev.planton.iac.catalogkindimportmap.v1.ImportValuePatternH\x00R\apatternB\x06\n" +
+	"\x04kind\"z\n" +
 	"\x14FromClusterSecretKey\x12\x1f\n" +
 	"\vname_suffix\x18\x01 \x01(\tR\n" +
 	"nameSuffix\x12\x10\n" +
@@ -724,26 +1025,34 @@ func file_iac_catalogkindimportmap_v1_spec_proto_rawDescGZIP() []byte {
 	return file_iac_catalogkindimportmap_v1_spec_proto_rawDescData
 }
 
-var file_iac_catalogkindimportmap_v1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_iac_catalogkindimportmap_v1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_iac_catalogkindimportmap_v1_spec_proto_goTypes = []any{
 	(*CatalogKindImportMapSpec)(nil), // 0: dev.planton.iac.catalogkindimportmap.v1.CatalogKindImportMapSpec
 	(*ImportNormalizedResource)(nil), // 1: dev.planton.iac.catalogkindimportmap.v1.ImportNormalizedResource
 	(*ImportNormalizedSubPath)(nil),  // 2: dev.planton.iac.catalogkindimportmap.v1.ImportNormalizedSubPath
 	(*ImportValue)(nil),              // 3: dev.planton.iac.catalogkindimportmap.v1.ImportValue
 	(*ImportValueDerivation)(nil),    // 4: dev.planton.iac.catalogkindimportmap.v1.ImportValueDerivation
-	(*FromClusterSecretKey)(nil),     // 5: dev.planton.iac.catalogkindimportmap.v1.FromClusterSecretKey
+	(*ImportValuePattern)(nil),       // 5: dev.planton.iac.catalogkindimportmap.v1.ImportValuePattern
+	(*FromSpecElement)(nil),          // 6: dev.planton.iac.catalogkindimportmap.v1.FromSpecElement
+	(*ImportValueTransform)(nil),     // 7: dev.planton.iac.catalogkindimportmap.v1.ImportValueTransform
+	(*FromClusterSecretKey)(nil),     // 8: dev.planton.iac.catalogkindimportmap.v1.FromClusterSecretKey
 }
 var file_iac_catalogkindimportmap_v1_spec_proto_depIdxs = []int32{
-	3, // 0: dev.planton.iac.catalogkindimportmap.v1.CatalogKindImportMapSpec.values:type_name -> dev.planton.iac.catalogkindimportmap.v1.ImportValue
-	1, // 1: dev.planton.iac.catalogkindimportmap.v1.CatalogKindImportMapSpec.import_normalized:type_name -> dev.planton.iac.catalogkindimportmap.v1.ImportNormalizedResource
-	2, // 2: dev.planton.iac.catalogkindimportmap.v1.ImportNormalizedResource.sub_paths:type_name -> dev.planton.iac.catalogkindimportmap.v1.ImportNormalizedSubPath
-	4, // 3: dev.planton.iac.catalogkindimportmap.v1.ImportValue.derivations:type_name -> dev.planton.iac.catalogkindimportmap.v1.ImportValueDerivation
-	5, // 4: dev.planton.iac.catalogkindimportmap.v1.ImportValueDerivation.from_cluster_secret_key:type_name -> dev.planton.iac.catalogkindimportmap.v1.FromClusterSecretKey
-	5, // [5:5] is the sub-list for method output_type
-	5, // [5:5] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	3,  // 0: dev.planton.iac.catalogkindimportmap.v1.CatalogKindImportMapSpec.values:type_name -> dev.planton.iac.catalogkindimportmap.v1.ImportValue
+	1,  // 1: dev.planton.iac.catalogkindimportmap.v1.CatalogKindImportMapSpec.import_normalized:type_name -> dev.planton.iac.catalogkindimportmap.v1.ImportNormalizedResource
+	2,  // 2: dev.planton.iac.catalogkindimportmap.v1.ImportNormalizedResource.sub_paths:type_name -> dev.planton.iac.catalogkindimportmap.v1.ImportNormalizedSubPath
+	4,  // 3: dev.planton.iac.catalogkindimportmap.v1.ImportValue.derivations:type_name -> dev.planton.iac.catalogkindimportmap.v1.ImportValueDerivation
+	8,  // 4: dev.planton.iac.catalogkindimportmap.v1.ImportValueDerivation.from_cluster_secret_key:type_name -> dev.planton.iac.catalogkindimportmap.v1.FromClusterSecretKey
+	5,  // 5: dev.planton.iac.catalogkindimportmap.v1.ImportValueDerivation.from_address_key_pattern:type_name -> dev.planton.iac.catalogkindimportmap.v1.ImportValuePattern
+	6,  // 6: dev.planton.iac.catalogkindimportmap.v1.ImportValueDerivation.from_spec_element:type_name -> dev.planton.iac.catalogkindimportmap.v1.FromSpecElement
+	5,  // 7: dev.planton.iac.catalogkindimportmap.v1.FromSpecElement.key_pattern:type_name -> dev.planton.iac.catalogkindimportmap.v1.ImportValuePattern
+	7,  // 8: dev.planton.iac.catalogkindimportmap.v1.FromSpecElement.transform:type_name -> dev.planton.iac.catalogkindimportmap.v1.ImportValueTransform
+	5,  // 9: dev.planton.iac.catalogkindimportmap.v1.ImportValueTransform.pattern:type_name -> dev.planton.iac.catalogkindimportmap.v1.ImportValuePattern
+	10, // [10:10] is the sub-list for method output_type
+	10, // [10:10] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_iac_catalogkindimportmap_v1_spec_proto_init() }
@@ -763,6 +1072,13 @@ func file_iac_catalogkindimportmap_v1_spec_proto_init() {
 		(*ImportValueDerivation_FromClusterSecretKey)(nil),
 		(*ImportValueDerivation_FromOutputKeyedByAddress)(nil),
 		(*ImportValueDerivation_FromMetadataNamePrefix)(nil),
+		(*ImportValueDerivation_FromConnection)(nil),
+		(*ImportValueDerivation_FromAddressKeyPattern)(nil),
+		(*ImportValueDerivation_FromSpecElement)(nil),
+	}
+	file_iac_catalogkindimportmap_v1_spec_proto_msgTypes[7].OneofWrappers = []any{
+		(*ImportValueTransform_LastPathSegment)(nil),
+		(*ImportValueTransform_Pattern)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -770,7 +1086,7 @@ func file_iac_catalogkindimportmap_v1_spec_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_iac_catalogkindimportmap_v1_spec_proto_rawDesc), len(file_iac_catalogkindimportmap_v1_spec_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   6,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

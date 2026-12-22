@@ -2,6 +2,7 @@ package runner
 
 import (
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
@@ -204,6 +205,14 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, error) {
 	// genuinely require the user's ARN, and faking them from an unrelated
 	// output would let a wrong recipe pass.
 	accountArnParts := accountLevelArnParts(tc.FlatOutputs)
+	connectionFacts := laneConnectionFacts(tc.Provider)
+	// What the cloud holds for each resource, read from the deployed state
+	// set aside above: a person adopting the resource reads the same values
+	// in their cloud (each value's where_to_find says where).
+	deployedAttributes, err := stateAttributes(asidePath)
+	if err != nil {
+		return nil, err
+	}
 
 	skippedNotImportable := 0
 	var supplied []string
@@ -227,13 +236,17 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, error) {
 		if !mapped {
 			return nil, errors.Errorf("no id_format for %s (address %s) -- the conformance guard should have caught this", resourceType, address)
 		}
+		addressIndex, hasAddressIndex := importmap.ParseTofuAddressIndex(address)
 		rctx := importmap.ResolveContext{
-			MetadataName: metadataName,
-			Spec:         spec,
-			Outputs:      tc.FlatOutputs,
-			AddressKey:   instanceKey,
-			LogicalName:  logicalName,
-			ArnParts:     accountArnParts,
+			MetadataName:    metadataName,
+			Spec:            spec,
+			Outputs:         tc.FlatOutputs,
+			AddressKey:      instanceKey,
+			AddressIndex:    addressIndex,
+			HasAddressIndex: hasAddressIndex,
+			ConnectionFacts: connectionFacts,
+			LogicalName:     logicalName,
+			ArnParts:        accountArnParts,
 			// The round-trip holds cluster credentials (the harness
 			// exports KUBECONFIG), so it can serve secret-material
 			// import IDs the way the human recipe does: by reading the
@@ -245,7 +258,7 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, error) {
 		}
 		names := importmap.Placeholders(idFormat)
 		if ProveMode() {
-			adoption, attributes, err := adoptionContext(kindMap, names, rctx)
+			adoption, attributes, err := adoptionContext(kindMap, idFormat, names, rctx, deployedAttributes[address])
 			if err != nil {
 				return nil, errors.Wrapf(err, "address %s", address)
 			}
@@ -607,13 +620,16 @@ func readClusterSecretKey(namespace, secretName, key string) (string, error) {
 	return string(decoded), nil
 }
 
-// adoptionContext is the context someone adopting a resource Planton never
-// made resolves with: no Planton outputs, and the import attributes they read
-// from their cloud supplied by hand. An attribute is a value whose recipe
-// carries a where_to_find; its value here is the one the lane's outputs give,
-// as the person would read it. A required value nothing else can give fails:
-// the recipe cannot adopt.
-func adoptionContext(m *kindv1.CatalogKindImportMap, names []string, full importmap.ResolveContext) (importmap.ResolveContext, []string, error) {
+// adoptionContext is the resolve context of a person adopting a resource
+// Planton never deployed: no outputs and no cluster Secret reader. A value
+// nothing else derives is one the person gives. It must carry a
+// where_to_find, and the lane gives it as the person would read it: from an
+// output when the module exports it, otherwise from what the cloud holds for
+// this resource (its deployed state's import ID, matched against the
+// id_format, or its attribute of the same name). An optional placeholder
+// that resolves nowhere stays empty. It returns the adoption context and the
+// names the person gave.
+func adoptionContext(m *kindv1.CatalogKindImportMap, idFormat string, names []string, full importmap.ResolveContext, deployed map[string]interface{}) (importmap.ResolveContext, []string, error) {
 	adoption := full
 	adoption.Outputs = nil
 	adoption.ReadClusterSecret = nil
@@ -628,21 +644,115 @@ func adoptionContext(m *kindv1.CatalogKindImportMap, names []string, full import
 			whereToFind[v.GetName()] = true
 		}
 	}
+	required := map[string]bool{}
+	for _, name := range importmap.RequiredPlaceholders(idFormat) {
+		required[name] = true
+	}
+	fromCloud := cloudValues(idFormat, deployed)
 	adoption.Supplied = map[string]string{}
-	var attributes, needsOutput []string
+	var attributes, needsOutput, unreadable []string
 	for _, name := range unresolved {
-		value, known := withOutputs[name]
-		if !whereToFind[name] || !known {
-			needsOutput = append(needsOutput, name)
-			continue
+		value := withOutputs[name]
+		if value == "" {
+			value = fromCloud[name]
 		}
-		adoption.Supplied[name] = value
-		attributes = append(attributes, name)
+		switch {
+		case value == "" && !required[name]:
+			// An optional part this resource does not have.
+		case !whereToFind[name]:
+			needsOutput = append(needsOutput, name)
+		case value == "":
+			unreadable = append(unreadable, name)
+		default:
+			adoption.Supplied[name] = value
+			attributes = append(attributes, name)
+		}
 	}
 	if len(needsOutput) > 0 {
 		return adoption, attributes, errors.Errorf("values %v need a Planton output: nobody adopting a resource made elsewhere could give them (add a where_to_find, or a derivation from the name or spec)", needsOutput)
 	}
+	if len(unreadable) > 0 {
+		return adoption, attributes, errors.Errorf("values %v have a where_to_find, but the lane could read them neither from an output nor from the deployed resource (its import ID did not match the id_format, and it has no attribute of that name)", unreadable)
+	}
 	return adoption, attributes, nil
+}
+
+// cloudValues reads placeholder values from what the cloud holds for one
+// resource: its import ID matched against the id_format, then any
+// attribute named like a placeholder.
+func cloudValues(idFormat string, deployed map[string]interface{}) map[string]string {
+	values := map[string]string{}
+	if deployed == nil {
+		return values
+	}
+	if id, ok := deployed["id"].(string); ok {
+		for k, v := range importmap.ParseID(idFormat, id) {
+			values[k] = v
+		}
+	}
+	for _, name := range importmap.Placeholders(idFormat) {
+		if values[name] != "" {
+			continue
+		}
+		if v, ok := deployed[name].(string); ok && v != "" {
+			values[name] = v
+		}
+	}
+	return values
+}
+
+// stateAttributes reads a state file's managed resource instances, keyed by
+// their address as `tofu state list` prints it.
+func stateAttributes(path string) (map[string]map[string]interface{}, error) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return nil, errors.Wrap(err, "reading the deployed state")
+	}
+	var state struct {
+		Resources []struct {
+			Mode      string `json:"mode"`
+			Type      string `json:"type"`
+			Name      string `json:"name"`
+			Module    string `json:"module"`
+			Instances []struct {
+				IndexKey   interface{}            `json:"index_key"`
+				Attributes map[string]interface{} `json:"attributes"`
+			} `json:"instances"`
+		} `json:"resources"`
+	}
+	if err := json.Unmarshal(raw, &state); err != nil {
+		return nil, errors.Wrap(err, "parsing the deployed state")
+	}
+	out := map[string]map[string]interface{}{}
+	for _, r := range state.Resources {
+		if r.Mode != "managed" || r.Module != "" {
+			continue
+		}
+		for _, inst := range r.Instances {
+			address := r.Type + "." + r.Name
+			switch key := inst.IndexKey.(type) {
+			case string:
+				address += fmt.Sprintf("[%q]", key)
+			case float64:
+				address += fmt.Sprintf("[%d]", int(key))
+			}
+			out[address] = inst.Attributes
+		}
+	}
+	return out, nil
+}
+
+// laneConnectionFacts are the facts of the lane's connection, as the
+// provider's harness exported them: the Google Cloud project, the Azure
+// subscription.
+func laneConnectionFacts(provider string) map[string]string {
+	switch provider {
+	case "gcp":
+		return map[string]string{"project_id": os.Getenv("GOOGLE_PROJECT")}
+	case "azure":
+		return map[string]string{"subscription_id": os.Getenv("ARM_SUBSCRIPTION_ID")}
+	}
+	return nil
 }
 
 func appendUnique(list []string, values ...string) []string {

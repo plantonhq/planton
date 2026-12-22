@@ -40,8 +40,6 @@ func requireStrictYAML(t *testing.T, path string) {
 	}
 }
 
-var tfResourcePattern = regexp.MustCompile(`(?m)^resource\s+"([a-z0-9_]+)"\s+"([A-Za-z0-9_-]+)"`)
-
 // cloudControlTypeNamePattern is the CloudFormation type-name shape
 // (e.g. "AWS::S3::Bucket") that Cloud Control keys its list/get calls on.
 var cloudControlTypeNamePattern = regexp.MustCompile(`^[A-Za-z0-9]{2,64}::[A-Za-z0-9]{2,64}::[A-Za-z0-9]{2,64}$`)
@@ -282,6 +280,23 @@ func TestImportMapConformance(t *testing.T) {
 								t.Errorf("value %q from_output_keyed_by_address %q: field on %s is not a map -- the arm exists for per-instance entries keyed by the for_each key; use from_output for scalar outputs",
 									v.GetName(), source.FromOutputKeyedByAddress, outputsDescriptor.FullName())
 							}
+						case *kindv1.ImportValueDerivation_FromConnection:
+							known := false
+							for _, fact := range ConnectionFacts[provider] {
+								known = known || fact == source.FromConnection
+							}
+							if !known {
+								t.Errorf("value %q from_connection %q: not a fact of a %s connection (known: %v)",
+									v.GetName(), source.FromConnection, provider, ConnectionFacts[provider])
+							}
+						case *kindv1.ImportValueDerivation_FromAddressKeyPattern:
+							if err := ValidatePattern(source.FromAddressKeyPattern); err != nil {
+								t.Errorf("value %q from_address_key_pattern: %v", v.GetName(), err)
+							}
+						case *kindv1.ImportValueDerivation_FromSpecElement:
+							if err := ValidateSpecElement(specDescriptor, source.FromSpecElement); err != nil {
+								t.Errorf("value %q from_spec_element %q: %v", v.GetName(), source.FromSpecElement.GetPath(), err)
+							}
 						case *kindv1.ImportValueDerivation_FromArnPart:
 							switch source.FromArnPart {
 							case "resource_id", "resource_name", "account_id", "region", "arn":
@@ -296,32 +311,12 @@ func TestImportMapConformance(t *testing.T) {
 	}
 }
 
-// terraformResourceTypes scans a module directory's .tf files for top-level
-// resource declarations and returns the distinct resource types.
+// terraformResourceTypes is ModuleResourceTypes, failing the test on error.
 func terraformResourceTypes(t *testing.T, moduleDir string) ([]string, map[string]bool) {
 	t.Helper()
-	entries, err := os.ReadDir(moduleDir)
+	types, names, err := ModuleResourceTypes(moduleDir)
 	if err != nil {
 		t.Fatalf("reading module dir %s: %v", moduleDir, err)
-	}
-	seen := map[string]bool{}
-	names := map[string]bool{}
-	var types []string
-	for _, entry := range entries {
-		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".tf") {
-			continue
-		}
-		content, err := os.ReadFile(filepath.Join(moduleDir, entry.Name()))
-		if err != nil {
-			t.Fatalf("reading %s: %v", entry.Name(), err)
-		}
-		for _, match := range tfResourcePattern.FindAllStringSubmatch(string(content), -1) {
-			if !seen[match[1]] {
-				seen[match[1]] = true
-				types = append(types, match[1])
-			}
-			names[match[2]] = true
-		}
 	}
 	return types, names
 }
@@ -389,8 +384,14 @@ func validateScalarPath(desc protoreflect.MessageDescriptor, dotPath string) err
 }
 
 // repoRoot walks up from this test file to the directory containing go.mod.
+// PLANTON_IMPORTMAP_REPO_ROOT names another checkout instead, so a test
+// binary can gate a copy of the catalog rather than the tree it was built
+// from.
 func repoRoot(t *testing.T) string {
 	t.Helper()
+	if root := os.Getenv("PLANTON_IMPORTMAP_REPO_ROOT"); root != "" {
+		return root
+	}
 	_, thisFile, _, ok := runtime.Caller(0)
 	if !ok {
 		t.Fatal("runtime.Caller failed")

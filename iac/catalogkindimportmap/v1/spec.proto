@@ -163,6 +163,69 @@ message ImportValueDerivation {
     // provider-composed identifiers blind-derivable without exporting
     // them as outputs.
     string from_metadata_name_prefix = 11;
+    // A fact of the connection the resource is deployed or adopted
+    // through: "project_id" (a Google Cloud connection's project) or
+    // "subscription_id" (an Azure connection's subscription). A property
+    // of the connected account, never of one resource -- for import IDs
+    // that carry the project or subscription a spec may leave empty
+    // because the connection supplies it. Resolves empty where the
+    // context holds no connection.
+    string from_connection = 12;
+    // A named group of a regular expression over the enumerated address's
+    // instance key -- for modules that key instances by a composed string
+    // no fixed delimiter can split (a Google IAM grant keyed
+    // "<role>/<member>", where the role itself holds slashes).
+    ImportValuePattern from_address_key_pattern = 13;
+    // A value read from the spec through a path that may enter repeated
+    // fields, choosing the element the enumerated address stands for --
+    // for satellite resources whose ID is one element of a list in the
+    // spec (a NAT gateway's public IP association), or a part of a spec
+    // value (the network name inside a network's full path).
+    FromSpecElement from_spec_element = 14;
+  }
+}
+
+// ImportValuePattern is a regular expression (Go RE2 syntax) and the name
+// of one of its named groups. A value is the group's match; no match
+// resolves empty.
+message ImportValuePattern {
+  // The expression, e.g.
+  // "^(?P<role>(?:roles|projects/[^/]+/roles)/[^/]+)/(?P<member>.+)$".
+  string pattern = 1;
+  // The named group whose match is the value, e.g. "member".
+  string group = 2;
+}
+
+// FromSpecElement reads one spec value through a path whose repeated
+// fields carry a selector.
+message FromSpecElement {
+  // Dot path of proto field names. A repeated field is followed by one
+  // selector in brackets:
+  //   [$index]       the enumerated address's count index;
+  //   [$key]         the address's instance key, as a list position;
+  //   [$<group>]     a named group of key_pattern, as a list position;
+  //   [<field>=$key] or [<field>=$<group>] the element whose scalar field
+  //                  equals the address key or the group's match.
+  // A path without repeated fields reads one scalar, as from_spec_field
+  // does. Example:
+  // "ip_configurations[name=$config].load_balancer_backend_address_pool_ids[$position].value".
+  string path = 1;
+  // Groups the path's selectors draw on, matched against the address's
+  // instance key. Unset when the path uses no named group.
+  ImportValuePattern key_pattern = 2;
+  // Applied to the value read. Unset keeps it as read.
+  ImportValueTransform transform = 3;
+}
+
+// ImportValueTransform turns a value read from the spec into the part the
+// import ID needs.
+message ImportValueTransform {
+  oneof kind {
+    // The last "/"-separated segment (a resource's name at the end of
+    // its full ID).
+    bool last_path_segment = 1;
+    // A named group of a regular expression over the value.
+    ImportValuePattern pattern = 2;
   }
 }
 
