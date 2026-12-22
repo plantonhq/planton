@@ -5,8 +5,8 @@ metadata:
 spec:
   # A payment link imports by its Stripe id (plink_...), which a prior deploy reports as its id
   # output. The module's line-item tracker (terraform_data) is never imported: the Stripe import
-  # catalog records it as having no importer. A missing tracker replaces the link, so this recipe
-  # finds the link but the first apply after an import would replace it: don't adopt one.
+  # catalog records it as having no importer. A missing tracker replaces the link, so
+  # it is created right after the import, before any plan; Planton's import does that itself.
   values:
     - name: payment_link_id
       derivations:

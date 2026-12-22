@@ -8,10 +8,6 @@ metadata:
   org: e2e-org
   env: testing
   annotations:
-    planton.dev/e2e-import-roundtrip-skip: >-
-      Don't import a coupon made elsewhere. The first apply after the import
-      deletes it and creates a new one with a new id, because the module's own
-      tracker is missing from state (measured live on 2026-12-22).
     planton.dev/e2e-prerequisites: StripeProduct
 spec:
   name: e2e ${E2E_RUN_ID} products

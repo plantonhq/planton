@@ -61,11 +61,13 @@ Validation can't see the price behind a reference, so three of Stripe's rules ar
 
 Destroy deactivates the link; Stripe never deletes one. Its address shows `inactiveMessage`, and payments already taken, with their customers and subscriptions, stay.
 
-## A Link Made in the Dashboard Can't Be Adopted
+## Importing a Link Made in the Dashboard
 
-Don't import one: the first apply after the import replaces it, even when every field matches. The new link has a new address, and the old one shows `inactiveMessage`. The module's line-item tracker is missing after an import, and OpenTofu replaces the link for that alone.
+Import the link by its id (`plink_...`), and it keeps its address. Every field the provider replaces must match the Dashboard's link exactly, or the first apply replaces it.
 
-Leave the link where it is, or declare a new one here and share its address before you turn the old one off.
+Check each line item's price and quantity yourself. The provider doesn't correct them on an existing link, so if they differ, the link keeps what Stripe has.
+
+An import through Planton creates the module's own tracker right after it, which changes nothing in Stripe. A runner from before that step, or OpenTofu run by hand, leaves the tracker out, and the next apply then replaces the link. So read the preview that follows the import: if it shows a replacement, stop. By hand, create the tracker first with `tofu apply -target=terraform_data.line_items`.
 
 ## Traps
 

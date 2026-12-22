@@ -50,11 +50,13 @@ Stripe also never hands a coupon's products or its amounts in other currencies b
 
 Destroy deletes the coupon in Stripe. Stripe keeps the discount on every customer and subscription that already applied it; nobody new can redeem it (Stripe's API reference, "Delete a coupon"). Delete the promotion codes first, or together in one chart, so no code points at a deleted coupon.
 
-## A Coupon Made in the Dashboard Can't Be Adopted
+## Importing a Coupon Made in the Dashboard
 
-Don't import one: the first apply after the import deletes it and creates a new coupon with a new id, even when every field matches. The module's tracker is missing after an import, and OpenTofu replaces the coupon for that alone.
+Import the coupon by its id, and it keeps that id. Coupons made in the Dashboard or the API may carry an id the account chose; a literal coupon id in a promotion code is accepted as it is. Every field marked as replacing must match the Dashboard's coupon exactly, or the first apply replaces it.
 
-Leave the coupon where it is and give a StripePromotionCode its literal id, which may be one the account chose. Or declare a new coupon here and move your promotion codes to it; customers who already applied the old one keep their discount.
+Check the products and the amounts in other currencies yourself. Stripe doesn't return them to the provider, so a difference never shows in the plan, and the coupon keeps what Stripe has.
+
+An import through Planton creates the module's own tracker right after it, which changes nothing in Stripe. A runner from before that step, or OpenTofu run by hand, leaves the tracker out, and the next apply then replaces the coupon. So read the preview that follows the import: if it shows a replacement, stop. By hand, create the tracker first with `tofu apply -target=terraform_data.replace_triggers`.
 
 ## Traps
 
