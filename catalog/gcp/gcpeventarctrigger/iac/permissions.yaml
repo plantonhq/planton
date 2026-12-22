@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling eventarc.googleapis.com on the target project. disable_on_destroy is false in both modules, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -27,7 +27,7 @@ spec:
           - eventarc.triggers.update
           - eventarc.triggers.delete
           - eventarc.operations.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Covers google_eventarc_trigger -- create, read/refresh, in-place updates (criteria, destination, retry, labels), and destroy. Eventarc mutations return long-running operations the provider polls, authorized as eventarc.operations.get (shared by the channel groups below). The committed action-inventory snapshot (pkg/iac/actioninventory/gcp.yaml) carries the eventarc service prefix and lists every eventarc.* permission in this manifest; the list was also verified live against Google's Eventarc access-control documentation (https://cloud.google.com/eventarc/standard/docs/access-control). The kind's READMEs previously recommended roles/eventarc.admin \"(or narrower)\" -- this manifest is the narrower truth: exactly the families the modules touch, none of the publish/IAM-policy/messageBus permissions the admin role also carries. The modules' google_client_config lookups read provider configuration and make no permission-bearing API call."
@@ -56,7 +56,7 @@ spec:
       - purpose: ActAsTriggerServiceAccount
         permissions:
           - iam.serviceAccounts.actAs
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         condition:

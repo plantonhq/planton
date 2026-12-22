@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpbigquerydataset
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableBigQueryApi
+              reach: target
+            - key: ManageDataset
+              reach: target
+          granted_permissions:
+            - bigquery.datasets.create
+            - bigquery.datasets.delete
+            - bigquery.datasets.get
+            - bigquery.datasets.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            recipe_digest: 844046eaa477b18018f03be2ef73b5ad9d4a17448ddd8184926a9ba608ce5997
+            result: round_tripped
+          module_digest: a82be6fd056e0b8f5560697b862c4aa99f37f7bc779eccdfb7bdccba501bf07e
+          proven_on: "2026-12-22"
+          scenarios:
+            - access-entries
+            - minimal
+          source: e2e-prove run on 2026-12-22T10:18:05Z

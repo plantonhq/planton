@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling bigquery.googleapis.com on the target project. disable_on_destroy is false in both modules, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -26,7 +26,7 @@ spec:
           - bigquery.datasets.delete
           - bigquery.datasets.get
           - bigquery.datasets.update
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_bigquery_dataset -- create with location, defaults, CMEK, and the authoritative ACL; get for read/refresh; update for every mutable field including the access list (dataset ACL entries are dataset metadata, written through datasets.update, not IAM policy calls); delete on destroy. The predefined roles/bigquery.dataOwner (or the broader roles/bigquery.admin) carries all of these. The committed action-inventory snapshot (pkg/iac/actioninventory/gcp.yaml) carries the bigquery service prefix and lists every permission here; the list was also verified against Google's own BigQuery access-control reference (cloud.google.com/bigquery/docs/access-control) live.

@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling cloudscheduler.googleapis.com on the target project. disable_on_destroy is false in the module, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -28,7 +28,7 @@ spec:
           - cloudscheduler.jobs.delete
           - cloudscheduler.jobs.enable
           - cloudscheduler.jobs.pause
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_cloud_scheduler_job for all three target arms -- create, read/refresh, in-place updates (schedule, targets, retry config), the job's state, and destroy. After every create, and whenever paused changes, the provider sets the job's state through Cloud Scheduler's dedicated resume and pause methods, which authorize as cloudscheduler.jobs.enable and cloudscheduler.jobs.pause, never as jobs.update. A create under a role without jobs.enable makes the job and then fails with "Error setting Cloud Scheduler Job status ... lacks IAM permission cloudscheduler.jobs.enable" (measured live on OpenTofu; the Pulumi provider bridges the same Google provider). Job mutations return synchronously, so no operations permission exists or is needed (Cloud Scheduler defines no cloudscheduler.operations.* permissions in IAM's testable-permissions inventory -- verified live).
@@ -44,7 +44,7 @@ spec:
       - purpose: ActAsOidcTokenServiceAccount
         permissions:
           - iam.serviceAccounts.actAs
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         condition:

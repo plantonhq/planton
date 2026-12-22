@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling dataproc.googleapis.com on the target project. disable_on_destroy is false in the module, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -26,7 +26,7 @@ spec:
           - dataproc.autoscalingPolicies.get
           - dataproc.autoscalingPolicies.update
           - dataproc.autoscalingPolicies.delete
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_dataproc_autoscaling_policy -- create, read/refresh, in-place updates (bounds, weights, algorithm knobs), and destroy. All four verified present in IAM's testable-permissions inventory. The separate dataproc.autoscalingPolicies.use permission is NOT needed here -- it authorizes ATTACHING the policy to a cluster and belongs to the cluster deployer's permission set, not this module, which never touches a cluster.

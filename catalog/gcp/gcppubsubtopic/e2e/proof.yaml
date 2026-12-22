@@ -1,0 +1,33 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcppubsubtopic
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnablePubSubApi
+              reach: target
+            - key: ManageTopic
+              reach: target
+            - key: AttachSchema
+              reach: target
+          granted_permissions:
+            - pubsub.schemas.attach
+            - pubsub.topics.create
+            - pubsub.topics.delete
+            - pubsub.topics.get
+            - pubsub.topics.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            recipe_digest: 010027168fa3163182d2d485a351b9a61dbd1ca193175bca6da1575c30795dbc
+            result: round_tripped
+          module_digest: 8300117edfe40002cfadf64ca0e8c13dc30bc30734ded3fef780d5081d02d674
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+            - schema-validated
+          source: e2e-prove run on 2026-12-22T10:18:06Z

@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling bigquery.googleapis.com on the target project. disable_on_destroy is false in both modules, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -26,14 +26,14 @@ spec:
           - bigquery.tables.delete
           - bigquery.tables.get
           - bigquery.tables.update
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_bigquery_table across all four arms -- native tables, logical views, materialized views, and external tables are one API resource. create at provision, get for read/refresh, update for mutable fields (schema columns, expiration, view query, labels), delete on destroy once deletion_protection is false. Google's own reference states creating a view requires the same permissions as creating a table. The committed action-inventory snapshot (pkg/iac/actioninventory/gcp.yaml) carries the bigquery service prefix and lists every permission here; the list was also verified against Google's BigQuery access-control reference (cloud.google.com/bigquery/docs/access-control) live.
       - purpose: ReadViewReferencedTables
         permissions:
           - bigquery.tables.getData
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:

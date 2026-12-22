@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service (Terraform) / projects.Service (Pulumi) enabling logging.googleapis.com on the target project. The Terraform module pins disable_on_destroy=false and the Pulumi module leaves the field unset -- the provider's own reference states false OR UNSET leaves the service enabled on destroy (at the pinned release), so neither engine calls the disable path and no disable permission is needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -26,7 +26,7 @@ spec:
           - logging.logMetrics.get
           - logging.logMetrics.update
           - logging.logMetrics.delete
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Covers google_logging_metric (Terraform) / logging.Metric (Pulumi) -- create, read/refresh, in-place updates (filter, descriptor, extractors, bucket options, disabled), and destroy. Google's roles/logging.configWriter bundles these; this manifest is the least-privilege set. Reading the metric's resulting time series is a CONSUMER concern (Monitoring viewer roles), not a deployer permission."

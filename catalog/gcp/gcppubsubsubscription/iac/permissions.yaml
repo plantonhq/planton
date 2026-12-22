@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling pubsub.googleapis.com on the target project. disable_on_destroy is false in the module, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -26,14 +26,14 @@ spec:
           - pubsub.subscriptions.get
           - pubsub.subscriptions.update
           - pubsub.subscriptions.delete
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_pubsub_subscription -- create, read/refresh, in-place updates (ack deadline, retention, expiration, dead-letter and retry policies, delivery configs, transforms, labels are mutable; subscription_name, topic, filter, and ordering changes replace), and destroy. Delivery-side prerequisites are granted to Google's agents, not the deployer -- the Pub/Sub service agent (or a configured service_account_email) needs write access on the BigQuery table or Cloud Storage bucket for export delivery, and for dead-lettering it needs Subscriber on this subscription plus Publisher on the dead-letter topic -- or delivery fails after a successful deploy.
       - purpose: AttachToTopic
         permissions:
           - pubsub.topics.attachSubscription
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: A service-side check, not a module API call -- creating a subscription authorizes pubsub.topics.attachSubscription on the topic it consumes from, which lives in ANOTHER project in cross-project setups (the subscription's project alone is not enough). Grant it on the topic's project.

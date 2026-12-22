@@ -468,6 +468,16 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `gcpserviceaccountiammember` | 2026-12-22, `token-creator-self` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpprojectiammember` | 2026-12-22, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpkmskeyring` | 2026-12-22, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcppubsubtopic` | 2026-12-22, `minimal`, `schema-validated` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcppubsubsubscription` | 2026-12-22, `basic-pull`, `reliable-pull` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcploggingsink` | 2026-12-22, `minimal`, `pubsub-stream` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcplogmetric` | 2026-12-22, `bucket-scoped`, `distribution`, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpmonitoringdashboard` | 2026-12-22, `minimal`, `multi-widget` (asks for `dashboard_name`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpmonitoringuptimecheck` | 2026-12-22, `minimal`, `tcp-port` (asks for `uptime_check_name`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpbigquerydataset` | 2026-12-22, `access-entries`, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpcloudschedulerjob` | 2026-12-22, `http-target-oidc`, `pubsub-target` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpeventarctrigger` | 2026-12-22, `minimal`, `workflow-destination` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpdataprocautoscalingpolicy` | 2026-12-22, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

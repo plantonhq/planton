@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service (Terraform) / projects.Service (Pulumi) enabling logging.googleapis.com -- created only on the PROJECT-scope path; folder/organization/billing buckets are not project resources, so no API enablement happens there. The Terraform module pins disable_on_destroy=false and the Pulumi module leaves the field unset -- the provider's own reference states false OR UNSET leaves the service enabled on destroy (at the pinned release), so neither engine calls the disable path and no disable permission is needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -26,7 +26,7 @@ spec:
           - logging.buckets.get
           - logging.buckets.update
           - logging.buckets.delete
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Covers all four scope variants of the bucket config resource (google_logging_{project|folder|organization|billing_account}_bucket_config) -- create, read/refresh, in-place updates (retention, description, analytics, index configs), and destroy. Adoption is provider truth: a bucket_id matching an existing bucket (including _Default) is adopted and patched under these same permissions. The grant must live at the bucket's SCOPE -- roles/logging.configWriter (which bundles these) on the project for project buckets, or on the folder/organization/billing account for the adopt-only scopes; a project-level grant does not reach a folder bucket."
@@ -36,7 +36,7 @@ spec:
           - logging.views.get
           - logging.views.update
           - logging.views.delete
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
@@ -48,7 +48,7 @@ spec:
           - logging.links.get
           - logging.links.delete
           - logging.operations.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:

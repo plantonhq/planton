@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling pubsub.googleapis.com on the target project. disable_on_destroy is false in the module, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -26,14 +26,14 @@ spec:
           - pubsub.topics.get
           - pubsub.topics.update
           - pubsub.topics.delete
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_pubsub_topic -- create, read/refresh, in-place updates (CMEK key, retention, storage policy, schema settings, ingestion, transforms, labels are all mutable; topic_name and project changes replace), and destroy. Two runtime prerequisites are NOT deployer permissions and are granted to Google's own agents instead -- for CMEK the Pub/Sub service agent needs roles/cloudkms.cryptoKeyEncrypterDecrypter on the referenced key, and for ingestion the configured gcp_service_account needs its source-side access (e.g. read on the Cloud Storage bucket) -- or publishes and ingestion fail after a successful deploy.
       - purpose: AttachSchema
         permissions:
           - pubsub.schemas.attach
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:

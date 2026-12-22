@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcploggingsink
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableLoggingApi
+              reach: target
+            - key: ManageSink
+              reach: target
+          granted_permissions:
+            - logging.sinks.create
+            - logging.sinks.delete
+            - logging.sinks.get
+            - logging.sinks.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            recipe_digest: 4575685f297a6fa5696937bf4006c9ea6ad8141adc6b787d490cfdf0f9b10f9c
+            result: round_tripped
+          module_digest: 2a3b13e863a6071f8f5df2ce5f0500a8b6430ac42d362b79e35422a5b4f180ea
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+            - pubsub-stream
+          source: e2e-prove run on 2026-12-22T10:18:06Z

@@ -1,0 +1,43 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcplogbucket
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableLoggingApi
+              reach: target
+            - key: ManageLogBucket
+              reach: target
+            - key: ManageLogViews
+              reach: target
+            - key: ManageLinkedDataset
+              reach: target
+          granted_permissions:
+            - logging.buckets.create
+            - logging.buckets.delete
+            - logging.buckets.get
+            - logging.buckets.update
+            - logging.links.create
+            - logging.links.delete
+            - logging.links.get
+            - logging.operations.get
+            - logging.views.create
+            - logging.views.delete
+            - logging.views.get
+            - logging.views.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: plan after blind re-import proposes [delete create] on google_logging_project_bucket_config.this[0] -- the recipes imported the wrong resource or missed one; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-2018551629/terraform.tfstate.pre-roundtrip
+            recipe_digest: bd8a9a1dcf1180312bf0a00798f83b27d6b99318bf97d0d31ab65c06049526a1
+            result: failed
+          module_digest: 4d53620c3507bdd677c8970eddbe90f99d677887d88cd2d79242d8832cb27c42
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+            - views-analytics
+          source: e2e-prove run on 2026-12-22T10:18:06Z
