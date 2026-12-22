@@ -249,7 +249,7 @@ spec:
     - terraform_type: google_alloydb_cluster
       pulumi_type: gcp:alloydb/cluster:Cluster
       id_format: "{location}/{cluster_id}"
-      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection]
+      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection, skip_await_major_version_upgrade]
     - terraform_type: google_alloydb_instance
       pulumi_type: gcp:alloydb/instance:Instance
       id_format: "{cluster}/instances/{instance_id}"
@@ -257,7 +257,7 @@ spec:
     - terraform_type: google_alloydb_user
       pulumi_type: gcp:alloydb/user:User
       id_format: "{cluster}/users/{user_id}"
-      config_only_attributes: [deletion_policy]
+      config_only_attributes: [deletion_policy, password]
     - terraform_type: google_apikeys_key
       pulumi_type: gcp:projects/apiKey:ApiKey
       id_format: "{key_name}"
@@ -436,7 +436,7 @@ spec:
     - terraform_type: google_composer_user_workloads_secret
       pulumi_type: gcp:composer/userWorkloadsSecret:UserWorkloadsSecret
       id_format: "projects/{project_id}/locations/{region}/environments/{environment}/userWorkloadsSecrets/{secret_name}"
-      config_only_attributes: [deletion_policy]
+      config_only_attributes: [deletion_policy, data]
     - terraform_type: google_compute_address
       pulumi_type: gcp:compute/address:Address
       id_format: "{region}/{address_name}"
@@ -470,7 +470,7 @@ spec:
     - terraform_type: google_compute_disk
       pulumi_type: gcp:compute/disk:Disk
       id_format: "{zone}/{disk_name}"
-      config_only_attributes: [deletion_policy, labels, terraform_labels]
+      config_only_attributes: [deletion_policy, labels, terraform_labels, create_snapshot_before_destroy, create_snapshot_before_destroy_prefix]
     - terraform_type: google_compute_forwarding_rule
       pulumi_type: gcp:compute/forwardingRule:ForwardingRule
       id_format: "{region}/{forwarding_rule_name}"
@@ -1157,7 +1157,7 @@ spec:
       config_only_attributes: [deletion_policy]
     - terraform_type: google_service_account_iam_member
       pulumi_type: gcp:serviceaccount/iAMMember:IAMMember
-      id_format: "{service_account_name} {role} {member}[ {condition_title}]"
+      id_format: "{service_account_id} {role} {member}[ {condition_title}]"
     - terraform_type: google_service_account_key
       pulumi_type: gcp:serviceaccount/key:Key
       not_importable_upstream_reason: >-
@@ -1187,7 +1187,7 @@ spec:
     - terraform_type: google_sql_user
       pulumi_type: gcp:sql/user:User
       id_format: "{project_id}/{instance}[/{host}]/{user_name}"
-      config_only_attributes: [deletion_policy]
+      config_only_attributes: [deletion_policy, password]
     - terraform_type: google_storage_bucket
       pulumi_type: gcp:storage/bucket:Bucket
       id_format: "{bucket}"

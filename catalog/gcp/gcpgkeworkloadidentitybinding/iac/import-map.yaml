@@ -4,7 +4,7 @@ metadata:
   name: gcpgkeworkloadidentitybinding
 spec:
   values:
-    - name: service_account_name
+    - name: service_account_id
       where_to_find: >-
         The service account, as projects/-/serviceAccounts/<email>, from
         `gcloud iam service-accounts list`.

@@ -4,7 +4,7 @@ metadata:
   name: gcpserviceaccountiammember
 spec:
   values:
-    - name: service_account_name
+    - name: service_account_id
       derivations:
         - from_spec_field: service_account_id.value
       where_to_find: >-

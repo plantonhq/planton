@@ -31,6 +31,13 @@ spec:
         reach: target
         privilege: ordinary
         notes: Covers google_compute_backend_bucket -- create, read/refresh, in-place updates (origin bucket swaps, CDN enablement and policy, compression, response headers are all mutable; name and project changes replace), and destroy. Backend buckets are global resources, so every mutation returns a global operation the provider polls.
+      - purpose: ReadOriginBucket
+        permissions:
+          - storage.buckets.get
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: Google refuses to create a backend bucket when the caller has no access to the Cloud Storage bucket it serves (GCS_BUCKET_ACCESS_DENIED, measured live). It names no permission; reading the bucket is the one added for it.
       - purpose: ManageSignedUrlKeys
         permissions:
           - compute.backendBuckets.addSignedUrlKey

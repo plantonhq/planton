@@ -17,6 +17,10 @@ metadata:
     e2e-catalog-kind: gcpvertexaiindex
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-import-roundtrip-skip: >-
+      Google never returns an index's feature_norm_type, so the first deploy
+      after an import sends the index's settings again; whether Google accepts
+      that is not proven
     planton.dev/e2e-upgrade-manifest: stream-minimal.to.yaml # the in-place update: a second label
   tags:
     - planton-e2e

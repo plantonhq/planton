@@ -37,12 +37,13 @@ spec:
         permissions:
           - compute.disks.createSnapshot
           - compute.snapshots.create
+          - compute.globalOperations.get
         provenance: derived
         reach: target
         privilege: ordinary
         condition:
           spec_field_set: create_snapshot_before_destroy
-        notes: Required only when create_snapshot_before_destroy is set (the 02-encrypted-database-volume preset does) -- the destroy path first captures a final snapshot, which checks createSnapshot on the disk and create on the snapshot resource.
+        notes: Required only when create_snapshot_before_destroy is set (the 02-encrypted-database-volume preset does) -- the destroy path first captures a final snapshot, which checks createSnapshot on the disk and create on the snapshot resource, then waits on a global operation (measured live).
       - purpose: ReadDiskSources
         permissions:
           - compute.images.useReadOnly

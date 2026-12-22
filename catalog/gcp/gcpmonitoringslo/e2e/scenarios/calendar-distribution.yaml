@@ -15,6 +15,9 @@ metadata:
     e2e-catalog-kind: gcpmonitoringslo
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-import-roundtrip-skip: >-
+      Google's provider never records which service an imported SLO belongs to
+      and a change to it replaces the SLO, so every import plans a replacement
   tags:
     - planton-e2e
 spec:
