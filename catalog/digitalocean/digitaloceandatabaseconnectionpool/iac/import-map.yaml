@@ -4,11 +4,12 @@ metadata:
   name: digitaloceandatabaseconnectionpool
 spec:
   # The pool's identity is the (cluster, name) pair -- DigitalOcean mints no
-  # standalone pool id. Both halves are outputs, so zero user input
-  # when state is present.
+  # standalone pool id. The manifest
+  # states the name, and the cluster unless it points at another resource.
   values:
     - name: cluster_id
       derivations:
+        - from_spec_field: cluster.value
         - from_output: cluster_id
       where_to_find: >-
         DigitalOcean control panel -> Databases -> the PostgreSQL cluster ->
@@ -16,6 +17,7 @@ spec:
         ID column).
     - name: pool_name
       derivations:
+        - from_spec_field: pool_name
         - from_output: pool_name
       where_to_find: >-
         DigitalOcean control panel -> Databases -> the cluster -> Connection

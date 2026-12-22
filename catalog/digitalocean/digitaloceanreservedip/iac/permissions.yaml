@@ -24,3 +24,13 @@ spec:
           - droplet:read
         provenance: derived
         notes: The v4 assign path waits on the target droplet's pending actions before assigning.
+      - purpose: IssueToken
+        scopes:
+          - actions:read
+          - image:read
+          - project:read
+          - regions:read
+          - sizes:read
+          - snapshot:read
+        provenance: derived
+        notes: DigitalOcean issues no token holding the scopes above without these. Its token form lists them as required and adds them before it generates the token (https://cloud.digitalocean.com/account/api/tokens/new, 2026-12-22).

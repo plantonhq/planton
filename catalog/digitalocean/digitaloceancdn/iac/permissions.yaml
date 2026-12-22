@@ -24,3 +24,11 @@ spec:
           - certificate:read
         provenance: derived
         notes: Resolves the certificate NAME to its current UUID on create/update/read (FindCertificateByName lists, then gets) -- the certificate name<->id resolution the provider performs on every read.
+      - purpose: IssueToken
+        scopes:
+          - actions:read
+          - regions:read
+          - sizes:read
+          - spaces:read
+        provenance: derived
+        notes: DigitalOcean issues no token holding the scopes above without these. Its token form lists them as required and adds them before it generates the token (https://cloud.digitalocean.com/account/api/tokens/new, 2026-12-22).

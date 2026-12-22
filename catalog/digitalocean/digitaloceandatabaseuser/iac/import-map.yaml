@@ -4,11 +4,12 @@ metadata:
   name: digitaloceandatabaseuser
 spec:
   # The user's identity is the (cluster, name) pair -- DigitalOcean mints no
-  # standalone user id. Both halves are outputs, so zero user input
-  # when state is present.
+  # standalone user id. The manifest
+  # states the name, and the cluster unless it points at another resource.
   values:
     - name: cluster_id
       derivations:
+        - from_spec_field: cluster.value
         - from_output: cluster_id
       where_to_find: >-
         DigitalOcean control panel -> Databases -> the cluster -> the UUID
@@ -16,6 +17,7 @@ spec:
         column).
     - name: user_name
       derivations:
+        - from_spec_field: user_name
         - from_output: user_name
       where_to_find: >-
         DigitalOcean control panel -> Databases -> the cluster -> Users &

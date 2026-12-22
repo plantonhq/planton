@@ -4,13 +4,13 @@ metadata:
   name: digitaloceanbucket
 spec:
   # A Spaces bucket has no UUID: the provider's resource id is the bucket
-  # name, and its importer takes the "<region>,<name>" composite. Both
-  # halves come from outputs (the bucket_id output IS the name), so
-  # imports need zero user input when state is present. The satellites
+  # name, and its importer takes the "<region>,<name>" composite. The
+  # manifest states both, so an adopter is asked for nothing. The satellites
   # (CORS configuration, policy, logging) share the same importer format.
   values:
     - name: region
       derivations:
+        - from_spec_field: region
         - from_output: region
       where_to_find: >-
         DigitalOcean control panel -> Spaces -> the bucket -> Settings (the
@@ -18,6 +18,7 @@ spec:
         URL.
     - name: bucket_name
       derivations:
+        - from_spec_field: bucket_name
         - from_output: bucket_id
       where_to_find: >-
         DigitalOcean control panel -> Spaces -> the bucket's name, or

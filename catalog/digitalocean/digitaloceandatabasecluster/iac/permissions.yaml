@@ -27,5 +27,13 @@ spec:
       - purpose: ApplyTags
         scopes:
           - tag:create
+          - tag:read
         provenance: derived
         notes: Both modules always apply the Planton label tags (plus spec tags); assigning a tag name the account has never used materializes it.
+      - purpose: IssueToken
+        scopes:
+          - actions:read
+          - regions:read
+          - sizes:read
+        provenance: derived
+        notes: DigitalOcean issues no token holding the scopes above without these. Its token form lists them as required and adds them before it generates the token (https://cloud.digitalocean.com/account/api/tokens/new, 2026-12-22).

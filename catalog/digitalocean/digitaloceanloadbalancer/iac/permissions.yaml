@@ -28,3 +28,15 @@ spec:
           - certificate:read
         provenance: derived
         notes: "Needed only when a forwarding rule or GLB domain carries a certificate name: the provider resolves the name against GET /v2/certificates to validate and build the request."
+      - purpose: IssueToken
+        scopes:
+          - actions:read
+          - droplet:read
+          - image:read
+          - regions:read
+          - sizes:read
+          - snapshot:read
+          - tag:read
+          - vpc:read
+        provenance: derived
+        notes: DigitalOcean issues no token holding the scopes above without these. Its token form lists them as required and adds them before it generates the token (https://cloud.digitalocean.com/account/api/tokens/new, 2026-12-22).

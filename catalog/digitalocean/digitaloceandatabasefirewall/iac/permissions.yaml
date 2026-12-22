@@ -17,3 +17,10 @@ spec:
           - database:update
         provenance: derived
         notes: Covers digitalocean_database_firewall's create/read/update/delete/import paths -- read the rule set through GET /v2/databases/{c}/firewall (database:read); create, update, AND destroy are all PUT /v2/databases/{c}/firewall -- the rule set is a property of the cluster, and "destroy" PUTs an empty list (database:update). A full-access token also works; it is never least-privilege.
+      - purpose: IssueToken
+        scopes:
+          - actions:read
+          - regions:read
+          - sizes:read
+        provenance: derived
+        notes: DigitalOcean issues no token holding the scopes above without these. Its token form lists them as required and adds them before it generates the token (https://cloud.digitalocean.com/account/api/tokens/new, 2026-12-22).

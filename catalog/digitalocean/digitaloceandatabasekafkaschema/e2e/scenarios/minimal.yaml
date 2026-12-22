@@ -25,6 +25,11 @@ metadata:
   annotations:
     planton.dev/e2e: "true"
     planton.dev/e2e-prerequisites: "catalog/digitalocean/digitaloceandatabasekafkaschema/e2e/fixtures/kafka-gp-cluster.yaml"
+    planton.dev/e2e-import-roundtrip-skip: >-
+      DigitalOcean's provider cannot import a schema subject: its importer
+      restores only the cluster and drops the subject name. Deploying the
+      manifest over an existing subject registers the same definition again,
+      which changes nothing.
   tags:
     - planton-e2e
 spec:

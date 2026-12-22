@@ -4,28 +4,31 @@ metadata:
   name: digitaloceandnszone
 spec:
   # The module manages two resource types: the domain (imports by NAME --
-  # DigitalOcean addresses domains by name, exported as zone_name) and the
+  # DigitalOcean addresses domains by name, which the manifest states) and the
   # inline records (each imports as "{domain},{record_id}"). The domain part
-  # derives from the same output; the numeric record ids derive per instance
+  # derives from the same field; the numeric record ids derive per instance
   # from the record_ids map output, keyed by the module's for_each key, so a
   # blind round-trip needs zero user input when state is present.
   values:
     - name: domain_name
       derivations:
+        - from_spec_field: domain_name
         - from_output: zone_name
       where_to_find: >-
         DigitalOcean control panel -> Networking -> Domains (the domain name
         itself), or `doctl compute domain list`.
     - name: domain
       derivations:
+        - from_spec_field: domain_name
         - from_output: zone_name
       where_to_find: >-
-        The zone's own domain name -- identical to the zone_name output.
+        The zone's own domain name: DigitalOcean control panel -> Networking
+        -> Domains, or `doctl compute domain list`.
     - name: record_id
       derivations:
         - from_output_keyed_by_address: record_ids
       where_to_find: >-
-        The numeric id of each inline record: the `record_ids` output keyed
-        by "<record name>-<record index>-<value index>", or `doctl compute
-        domain records list <domain>` (the ID column) -- the control panel
-        does not display record ids. One import per managed record.
+        The numeric id of each inline record: `doctl compute domain records
+        list <domain>` (the ID column), matched to the manifest's record by
+        its type, name and value -- the control panel does not display record
+        ids. One import per managed record.

@@ -8,9 +8,14 @@
 # own modification stamp.
 provider: digitalocean
 services:
+  - prefix: actions
+    source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
+    retrieved_on: "2026-12-22"
+    actions:
+      - read
   - prefix: app
     source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
-    retrieved_on: "2026-08-22"
+    retrieved_on: "2026-12-22"
     actions:
       - access_console
       - create
@@ -19,7 +24,7 @@ services:
       - update
   - prefix: block_storage
     source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
-    retrieved_on: "2026-08-22"
+    retrieved_on: "2026-12-22"
     actions:
       - create
       - delete
@@ -27,13 +32,13 @@ services:
       - update
   - prefix: block_storage_action
     source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
-    retrieved_on: "2026-08-22"
+    retrieved_on: "2026-12-22"
     actions:
       - create
       - read
   - prefix: cdn
     source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
-    retrieved_on: "2026-08-22"
+    retrieved_on: "2026-12-22"
     actions:
       - create
       - delete
@@ -41,14 +46,14 @@ services:
       - update
   - prefix: certificate
     source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
-    retrieved_on: "2026-08-22"
+    retrieved_on: "2026-12-22"
     actions:
       - create
       - delete
       - read
   - prefix: database
     source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
-    retrieved_on: "2026-08-22"
+    retrieved_on: "2026-12-22"
     actions:
       - create
       - delete
@@ -57,7 +62,7 @@ services:
       - view_credentials
   - prefix: domain
     source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
-    retrieved_on: "2026-08-22"
+    retrieved_on: "2026-12-22"
     actions:
       - create
       - delete
@@ -65,7 +70,7 @@ services:
       - update
   - prefix: droplet
     source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
-    retrieved_on: "2026-08-22"
+    retrieved_on: "2026-12-22"
     actions:
       - admin
       - create
@@ -74,7 +79,15 @@ services:
       - update
   - prefix: firewall
     source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
-    retrieved_on: "2026-08-22"
+    retrieved_on: "2026-12-22"
+    actions:
+      - create
+      - delete
+      - read
+      - update
+  - prefix: image
+    source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
+    retrieved_on: "2026-12-22"
     actions:
       - create
       - delete
@@ -82,7 +95,7 @@ services:
       - update
   - prefix: kubernetes
     source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
-    retrieved_on: "2026-08-22"
+    retrieved_on: "2026-12-22"
     actions:
       - access_cluster
       - create
@@ -91,7 +104,7 @@ services:
       - update
   - prefix: load_balancer
     source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
-    retrieved_on: "2026-08-22"
+    retrieved_on: "2026-12-22"
     actions:
       - create
       - delete
@@ -99,7 +112,7 @@ services:
       - update
   - prefix: monitoring
     source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
-    retrieved_on: "2026-08-22"
+    retrieved_on: "2026-12-22"
     actions:
       - create
       - delete
@@ -107,16 +120,21 @@ services:
       - update
   - prefix: project
     source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
-    retrieved_on: "2026-08-22"
+    retrieved_on: "2026-12-22"
     actions:
       - assign_resource
       - create
       - delete
       - read
       - update
+  - prefix: regions
+    source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
+    retrieved_on: "2026-12-22"
+    actions:
+      - read
   - prefix: registry
     source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
-    retrieved_on: "2026-08-22"
+    retrieved_on: "2026-12-22"
     actions:
       - create
       - delete
@@ -124,15 +142,32 @@ services:
       - update
   - prefix: reserved_ip
     source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
-    retrieved_on: "2026-08-22"
+    retrieved_on: "2026-12-22"
     actions:
       - create
       - delete
       - read
       - update
+  - prefix: sizes
+    source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
+    retrieved_on: "2026-12-22"
+    actions:
+      - read
+  - prefix: snapshot
+    source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
+    retrieved_on: "2026-12-22"
+    actions:
+      - delete
+      - read
+  - prefix: spaces
+    source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
+    retrieved_on: "2026-12-22"
+    actions:
+      - read
+      - update
   - prefix: spaces_key
     source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
-    retrieved_on: "2026-08-22"
+    retrieved_on: "2026-12-22"
     actions:
       - create
       - create_credentials
@@ -141,7 +176,7 @@ services:
       - update
   - prefix: ssh_key
     source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
-    retrieved_on: "2026-08-22"
+    retrieved_on: "2026-12-22"
     actions:
       - create
       - delete
@@ -149,14 +184,14 @@ services:
       - update
   - prefix: tag
     source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
-    retrieved_on: "2026-08-22"
+    retrieved_on: "2026-12-22"
     actions:
       - create
       - delete
       - read
   - prefix: uptime
     source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
-    retrieved_on: "2026-08-22"
+    retrieved_on: "2026-12-22"
     actions:
       - create
       - delete
@@ -164,7 +199,7 @@ services:
       - update
   - prefix: vpc
     source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
-    retrieved_on: "2026-08-22"
+    retrieved_on: "2026-12-22"
     actions:
       - create
       - delete
@@ -172,7 +207,7 @@ services:
       - update
   - prefix: vpc_peering
     source_url: https://docs.digitalocean.com/reference/api/scopes/index.html.md
-    retrieved_on: "2026-08-22"
+    retrieved_on: "2026-12-22"
     actions:
       - create
       - delete

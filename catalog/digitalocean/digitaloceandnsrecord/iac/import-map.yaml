@@ -5,11 +5,13 @@ metadata:
 spec:
   # The record imports as "{domain},{record_id}" -- the provider's importer
   # splits on the comma, requires the second part to be the numeric record
-  # id, and seeds the domain into state (the API never returns it). Both
-  # parts are outputs, so a blind round-trip needs zero user input.
+  # id, and seeds the domain into state (the API never returns it). The
+  # manifest states the domain unless it points at another resource; the
+  # record id is the one value an adopter looks up.
   values:
     - name: domain
       derivations:
+        - from_spec_field: domain.value
         - from_output: domain
       where_to_find: >-
         The DNS zone's domain name: DigitalOcean control panel -> Networking

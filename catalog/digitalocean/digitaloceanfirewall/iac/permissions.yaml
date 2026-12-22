@@ -22,5 +22,6 @@ spec:
       - purpose: MaterializeTags
         scopes:
           - tag:create
+          - tag:read
         provenance: derived
         notes: "Needed only when spec tags (or rule source/destination tags) name a tag the account has never used: DigitalOcean materializes tags implicitly on first reference."

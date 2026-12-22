@@ -4,11 +4,12 @@ metadata:
   name: digitaloceandatabasereplica
 spec:
   # DigitalOcean reads replicas by the (primary cluster, replica name)
-  # pair -- the replica's own UUID has no read endpoint. Both halves are
-  # outputs, so zero user input when state is present.
+  # pair -- the replica's own UUID has no read endpoint. The manifest
+  # states the name, and the cluster unless it points at another resource.
   values:
     - name: cluster_id
       derivations:
+        - from_spec_field: cluster.value
         - from_output: cluster_id
       where_to_find: >-
         DigitalOcean control panel -> Databases -> the PRIMARY cluster ->
@@ -16,6 +17,7 @@ spec:
         ID column).
     - name: replica_name
       derivations:
+        - from_spec_field: replica_name
         - from_output: replica_name
       where_to_find: >-
         DigitalOcean control panel -> Databases -> the primary cluster ->

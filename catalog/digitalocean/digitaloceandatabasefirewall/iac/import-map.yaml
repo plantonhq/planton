@@ -5,11 +5,12 @@ metadata:
 spec:
   # The rule set is a property of its cluster: import takes the BARE
   # cluster UUID (the provider then mints a fresh random state id, which is
-  # deliberately non-deterministic and never compared). The cluster UUID is
-  # an output, so zero user input when state is present.
+  # deliberately non-deterministic and never compared). The manifest
+  # states the cluster unless it points at another resource.
   values:
     - name: cluster_id
       derivations:
+        - from_spec_field: cluster.value
         - from_output: cluster_id
       where_to_find: >-
         DigitalOcean control panel -> Databases -> the cluster -> the UUID
