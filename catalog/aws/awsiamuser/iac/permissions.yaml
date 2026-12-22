@@ -59,6 +59,7 @@ spec:
           - iam:GetLoginProfile
           - iam:DeleteLoginProfile
           - iam:ListMFADevices
+          - iam:ListVirtualMFADevices
           - iam:DeactivateMFADevice
           - iam:DeleteVirtualMFADevice
           - iam:ListSSHPublicKeys
@@ -76,4 +77,4 @@ spec:
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: The force_destroy delete path in both providers enumerates and removes credentials and memberships created OUTSIDE the resource -- console login profile, MFA devices, SSH public keys, signing certificates, service-specific credentials, and group memberships -- before DeleteUser can succeed. Most of these authorize on the user ARN, but DeleteVirtualMFADevice authorizes on the mfa ARN and RemoveUserFromGroup authorizes on the GROUP ARN, so all three formats are required (an under-scoped grant would strand teardown exactly when force_destroy promises it succeeds).
+        notes: The force_destroy delete path in both providers enumerates and removes credentials and memberships created OUTSIDE the resource -- console login profile, MFA devices, SSH public keys, signing certificates, service-specific credentials, and group memberships -- before DeleteUser can succeed. Most of these authorize on the user ARN, but ListVirtualMFADevices and DeleteVirtualMFADevice authorize on the mfa ARN and RemoveUserFromGroup authorizes on the GROUP ARN, so all three formats are required (an under-scoped grant would strand teardown exactly when force_destroy promises it succeeds).
