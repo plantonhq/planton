@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarezerotrustlist
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageList
+              reach: target
+            - key: ReadList
+              reach: target
+          granted_permissions:
+            - Zero Trust Read@com.cloudflare.api.account
+            - Zero Trust Write@com.cloudflare.api.account
+          import:
+            attributes_supplied:
+                - list_id
+                - list_id
+            recipe_digest: 913ded24f0c7eb0dd55d050ee9ba7587c17170e27d2980709e50849200a1c4ae
+            result: round_tripped
+          module_digest: 816cf74aa6b0f86ee85e907dee00600f8d30e19de623d37683ca09b88e5701a7
+          proven_on: "2026-12-22"
+          scenarios:
+            - domain-minimal
+            - ip-items
+          source: e2e-prove run on 2026-12-22T08:28:56Z

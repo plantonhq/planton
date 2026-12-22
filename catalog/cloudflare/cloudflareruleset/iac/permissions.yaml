@@ -8,20 +8,21 @@
 # The module manages one cloudflare_ruleset resource against
 # POST/PUT/GET/DELETE /{accounts|zones}/{account_or_zone_id}/rulesets
 # [/{ruleset_id}] -- the spec's zone_id/account_id oneof decides the scope.
-# The entries below cover ACCOUNT-LEVEL rulesets (spec sets account_id).
+# ACCOUNT rulesets (spec sets account_id) need the account groups.
 #
-# ZONE-LEVEL rulesets (spec sets zone_id): HONEST UNKNOWN. The create
-# endpoint doc publishes only the account-scope list carried in the write
-# entry's notes, and Cloudflare publishes no phase-to-group mapping for
-# zone rulesets. The permissions reference's zone tables carry per-product
-# write groups ("Zone WAF Write", "Cache Settings Write", "Zone Transform
-# Rules Write", "Dynamic URL Redirects Write", "Origin Write", "Zone
-# Settings Write"), each plausibly scoped to its own phase, but no
-# Cloudflare page states which group unlocks which phase, so this file does
-# not guess. This kind's README has long claimed "Zone > Zone Settings
-# > Edit for most phases" (migrated here verbatim as the README's claim,
-# not Cloudflare's). The live capture lane resolves the zone-scope story to
-# proven.
+# ZONE rulesets (spec sets zone_id) need the group of their phase. Cloudflare
+# answers 403 "request is not authorized" without it. Account Rulesets Write
+# alone was measured on 2026-12-22: it deploys a zone's custom firewall rules,
+# and is refused for its cache and configuration rules. The three groups those
+# phases use are asked for on every zone ruleset, because a condition names a
+# field that is set and the phase is always set. Origin, redirect, transform,
+# error and compression rules each carry an action parameter of their own, so
+# their group is asked for only when that parameter is present.
+#
+# Phases with no entry here, because no field tells them apart: sanitize
+# (Sanitize Write), Super Bot Fight Mode (Bot Management Write), log custom
+# fields (Logs Write) and HTTP DDoS overrides (HTTP DDoS Managed Ruleset
+# Write). A ruleset in one of them needs that zone group added by hand.
 apiVersion: iac.planton.dev/v1
 kind: CatalogKindPermissions
 metadata:
@@ -33,9 +34,181 @@ spec:
         name: Account Rulesets Write
         scope: com.cloudflare.api.account
         provenance: derived
+        condition:
+          spec_field_set: account_id
         notes: "Applies to account-level rulesets (spec sets account_id) -- covers the Terraform module's single cloudflare_ruleset resource and the Pulumi module's matching Ruleset resource against POST/PUT/DELETE /accounts/{account_id}/rulesets[/{ruleset_id}] (neither engine performs secondary lookups); the general account-rulesets group. The create endpoint's Accepted Permissions list names it verbatim (alongside narrower product groups: \"Mass URL Redirects Write\", \"Magic Firewall Write\", \"L4 DDoS Managed Ruleset Write\", \"Transform Rules Write\", \"Select Configuration Write\", \"Account WAF Write\", \"Logs Write\" -- at least one is required, and the product groups only cover their own phases) -- documented-strength evidence (https://developers.cloudflare.com/api/resources/rulesets/methods/create/, retrieved 2026-08-22), recorded as derived until the live capture lane proves it. Group names verbatim from the Cloudflare API token permissions reference (https://developers.cloudflare.com/fundamentals/api/reference/permissions/, retrieved 2026-08-22)."
       - purpose: ReadRuleset
         name: Account Rulesets Read
         scope: com.cloudflare.api.account
         provenance: derived
+        condition:
+          spec_field_set: account_id
         notes: Applies to account-level rulesets (spec sets account_id) -- refresh/import the ruleset via GET (Write covers the whole lifecycle; Read is only needed for read-only credentials).
+      - purpose: ManageFirewallRules
+        name: Zone WAF Write
+        scope: com.cloudflare.api.account.zone
+        provenance: derived
+        condition:
+          spec_field_set: zone_id
+        notes: "Creates, updates and deletes a zone ruleset for the WAF phases: custom rules, rate limiting and managed rules. Source: cloudflare_ruleset at /zones/{zone_id}/rulesets; the create endpoint accepts it by name (retrieved 2026-12-22)."
+      - purpose: ReadFirewallRules
+        name: Zone WAF Read
+        scope: com.cloudflare.api.account.zone
+        provenance: derived
+        condition:
+          spec_field_set: zone_id
+        notes: "Reads the same ruleset to refresh or import it: the WAF phases: custom rules, rate limiting and managed rules."
+      - purpose: ManageCacheRules
+        name: Cache Settings Write
+        scope: com.cloudflare.api.account.zone
+        provenance: derived
+        condition:
+          spec_field_set: zone_id
+        notes: "Creates, updates and deletes a zone ruleset for cache rules (http_request_cache_settings, http_response_cache_settings). Source: https://developers.cloudflare.com/cache/how-to/cache-rules/create-api/ names it as Cache Rules Edit (retrieved 2026-12-22)."
+      - purpose: ReadCacheRules
+        name: Cache Settings Read
+        scope: com.cloudflare.api.account.zone
+        provenance: derived
+        condition:
+          spec_field_set: zone_id
+        notes: "Reads the same ruleset to refresh or import it: cache rules (http_request_cache_settings, http_response_cache_settings)."
+      - purpose: ManageConfigurationRules
+        name: Config Settings Write
+        scope: com.cloudflare.api.account.zone
+        provenance: derived
+        condition:
+          spec_field_set: zone_id
+        notes: "Creates, updates and deletes a zone ruleset for configuration rules (http_config_settings). Source: https://developers.cloudflare.com/rules/configuration-rules/create-api/ names it as Config Rules Edit (retrieved 2026-12-22)."
+      - purpose: ReadConfigurationRules
+        name: Config Settings Read
+        scope: com.cloudflare.api.account.zone
+        provenance: derived
+        condition:
+          spec_field_set: zone_id
+        notes: "Reads the same ruleset to refresh or import it: configuration rules (http_config_settings)."
+      - purpose: ManageOriginRulesHost
+        name: Origin Write
+        scope: com.cloudflare.api.account.zone
+        provenance: derived
+        condition:
+          spec_field_set: rules.action_parameters.host_header
+        notes: "Creates, updates and deletes a zone ruleset for origin rules that change the Host header (http_request_origin). Source: https://developers.cloudflare.com/rules/origin-rules/create-api/ names it as Origin Rules Edit (retrieved 2026-12-22)."
+      - purpose: ReadOriginRulesHost
+        name: Origin Read
+        scope: com.cloudflare.api.account.zone
+        provenance: derived
+        condition:
+          spec_field_set: rules.action_parameters.host_header
+        notes: "Reads the same ruleset to refresh or import it: origin rules that change the Host header (http_request_origin)."
+      - purpose: ManageOriginRulesOrigin
+        name: Origin Write
+        scope: com.cloudflare.api.account.zone
+        provenance: derived
+        condition:
+          spec_field_set: rules.action_parameters.origin
+        notes: "Creates, updates and deletes a zone ruleset for origin rules that change the host or port (http_request_origin). Source: https://developers.cloudflare.com/rules/origin-rules/create-api/ names it as Origin Rules Edit (retrieved 2026-12-22)."
+      - purpose: ReadOriginRulesOrigin
+        name: Origin Read
+        scope: com.cloudflare.api.account.zone
+        provenance: derived
+        condition:
+          spec_field_set: rules.action_parameters.origin
+        notes: "Reads the same ruleset to refresh or import it: origin rules that change the host or port (http_request_origin)."
+      - purpose: ManageOriginRulesSni
+        name: Origin Write
+        scope: com.cloudflare.api.account.zone
+        provenance: derived
+        condition:
+          spec_field_set: rules.action_parameters.sni
+        notes: "Creates, updates and deletes a zone ruleset for origin rules that change the SNI (http_request_origin). Source: https://developers.cloudflare.com/rules/origin-rules/create-api/ names it as Origin Rules Edit (retrieved 2026-12-22)."
+      - purpose: ReadOriginRulesSni
+        name: Origin Read
+        scope: com.cloudflare.api.account.zone
+        provenance: derived
+        condition:
+          spec_field_set: rules.action_parameters.sni
+        notes: "Reads the same ruleset to refresh or import it: origin rules that change the SNI (http_request_origin)."
+      - purpose: ManageRedirectRules
+        name: Dynamic URL Redirects Write
+        scope: com.cloudflare.api.account.zone
+        provenance: derived
+        condition:
+          spec_field_set: rules.action_parameters.from_value
+        notes: "Creates, updates and deletes a zone ruleset for single redirects (http_request_dynamic_redirect). Source: https://developers.cloudflare.com/rules/url-forwarding/single-redirects/create-api/ names it as Single Redirect Edit (retrieved 2026-12-22)."
+      - purpose: ReadRedirectRules
+        name: Dynamic URL Redirects Read
+        scope: com.cloudflare.api.account.zone
+        provenance: derived
+        condition:
+          spec_field_set: rules.action_parameters.from_value
+        notes: "Reads the same ruleset to refresh or import it: single redirects (http_request_dynamic_redirect)."
+      - purpose: ManageRewriteRules
+        name: Zone Transform Rules Write
+        scope: com.cloudflare.api.account.zone
+        provenance: derived
+        condition:
+          spec_field_set: rules.action_parameters.uri
+        notes: "Creates, updates and deletes a zone ruleset for URL rewrites (http_request_transform). Source: the create endpoint accepts it by name; its own description is write access to transform rules at zone level (retrieved 2026-12-22)."
+      - purpose: ReadRewriteRules
+        name: Zone Transform Rules Read
+        scope: com.cloudflare.api.account.zone
+        provenance: derived
+        condition:
+          spec_field_set: rules.action_parameters.uri
+        notes: "Reads the same ruleset to refresh or import it: URL rewrites (http_request_transform)."
+      - purpose: ManageHeaderRules
+        name: Zone Transform Rules Write
+        scope: com.cloudflare.api.account.zone
+        provenance: derived
+        condition:
+          spec_field_set: rules.action_parameters.headers
+        notes: "Creates, updates and deletes a zone ruleset for request and response header changes (http_request_late_transform, http_response_headers_transform). Source: the create endpoint accepts it by name; its own description is write access to transform rules at zone level (retrieved 2026-12-22)."
+      - purpose: ReadHeaderRules
+        name: Zone Transform Rules Read
+        scope: com.cloudflare.api.account.zone
+        provenance: derived
+        condition:
+          spec_field_set: rules.action_parameters.headers
+        notes: "Reads the same ruleset to refresh or import it: request and response header changes (http_request_late_transform, http_response_headers_transform)."
+      - purpose: ManageErrorRulesContent
+        name: Custom Errors Write
+        scope: com.cloudflare.api.account.zone
+        provenance: derived
+        condition:
+          spec_field_set: rules.action_parameters.content
+        notes: "Creates, updates and deletes a zone ruleset for custom errors with inline content (http_custom_errors). Source: https://developers.cloudflare.com/rules/custom-errors/create-rules/ names it as Custom Error Rules Edit (retrieved 2026-12-22)."
+      - purpose: ReadErrorRulesContent
+        name: Custom Errors Read
+        scope: com.cloudflare.api.account.zone
+        provenance: derived
+        condition:
+          spec_field_set: rules.action_parameters.content
+        notes: "Reads the same ruleset to refresh or import it: custom errors with inline content (http_custom_errors)."
+      - purpose: ManageErrorRulesAsset
+        name: Custom Errors Write
+        scope: com.cloudflare.api.account.zone
+        provenance: derived
+        condition:
+          spec_field_set: rules.action_parameters.asset_name
+        notes: "Creates, updates and deletes a zone ruleset for custom errors served from an asset (http_custom_errors). Source: https://developers.cloudflare.com/rules/custom-errors/create-rules/ names it as Custom Error Rules Edit (retrieved 2026-12-22)."
+      - purpose: ReadErrorRulesAsset
+        name: Custom Errors Read
+        scope: com.cloudflare.api.account.zone
+        provenance: derived
+        condition:
+          spec_field_set: rules.action_parameters.asset_name
+        notes: "Reads the same ruleset to refresh or import it: custom errors served from an asset (http_custom_errors)."
+      - purpose: ManageCompressionRules
+        name: Response Compression Write
+        scope: com.cloudflare.api.account.zone
+        provenance: derived
+        condition:
+          spec_field_set: rules.action_parameters.algorithms
+        notes: "Creates, updates and deletes a zone ruleset for compression rules (http_response_compression). Source: the create endpoint accepts it by name; its own description is write access to the response compression phase (retrieved 2026-12-22)."
+      - purpose: ReadCompressionRules
+        name: Response Compression Read
+        scope: com.cloudflare.api.account.zone
+        provenance: derived
+        condition:
+          spec_field_set: rules.action_parameters.algorithms
+        notes: "Reads the same ruleset to refresh or import it: compression rules (http_response_compression)."

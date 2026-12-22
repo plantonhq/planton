@@ -31,7 +31,7 @@ This kind models the full v5 `cloudflare_ruleset` surface — every phase and ac
 ## Prerequisites
 
 1. **Cloudflare Zone** (for zone-level rulesets): Use the `CloudflareDnsZone` component or provide a zone ID
-2. **API Token**: Cloudflare API token with appropriate permissions (Zone > Zone Settings > Edit for most phases)
+2. **API Token**: a Cloudflare API token with the permission of the phase you deploy. On a zone that is Zone WAF for firewall and rate limiting rules, Cache Rules for cache rules, Config Rules for configuration rules, Origin Rules for origin rules, Single Redirect for redirects, Transform Rules for rewrites and header changes, Custom Error Rules for error pages, and Response Compression for compression, each with Edit. On an account it is Account Rulesets with Edit
 3. **Cloudflare Proxy Enabled**: Origin Rules and most request-phase rulesets require Cloudflare proxy (orange cloud) to be enabled on the DNS record
 4. **Planton CLI**: Install from [planton.dev](https://planton.dev)
 
