@@ -9,11 +9,11 @@ metadata:
   annotations:
     planton.dev/e2e-prerequisites: OpenFgaAuthorizationModel
 spec:
-  store_id:
-    value_from:
+  storeId:
+    valueFrom:
       kind: OpenFgaStore
       name: e2e-store
-      field_path: status.outputs.id
+      fieldPath: status.outputs.id
   user:
     type: user
     id:

@@ -8,16 +8,16 @@ metadata:
   annotations:
     planton.dev/e2e-prerequisites: OpenFgaAuthorizationModel
 spec:
-  store_id:
-    value_from:
+  storeId:
+    valueFrom:
       kind: OpenFgaStore
       name: e2e-store
-      field_path: status.outputs.id
-  authorization_model_id:
-    value_from:
+      fieldPath: status.outputs.id
+  authorizationModelId:
+    valueFrom:
       kind: OpenFgaAuthorizationModel
       name: e2e-model
-      field_path: status.outputs.id
+      fieldPath: status.outputs.id
   user:
     type: group
     id:

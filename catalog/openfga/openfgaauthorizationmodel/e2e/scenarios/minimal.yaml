@@ -9,12 +9,12 @@ metadata:
   annotations:
     planton.dev/e2e-prerequisites: OpenFgaStore
 spec:
-  store_id:
-    value_from:
+  storeId:
+    valueFrom:
       kind: OpenFgaStore
       name: e2e-store
-      field_path: status.outputs.id
-  model_dsl: |
+      fieldPath: status.outputs.id
+  modelDsl: |
     model
       schema 1.1
 
