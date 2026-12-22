@@ -20,6 +20,7 @@ spec:
     - name: location
       derivations:
         - from_spec_field: location
+        - literal: global
       where_to_find: >-
         The location the OAuth client is in, from `gcloud iam oauth-clients
         list`.

@@ -20,6 +20,7 @@ spec:
     - name: location
       derivations:
         - from_spec_field: location
+        - literal: global
       where_to_find: >-
         The location the trust config is in, from `gcloud certificate-manager
         trust-configs list`.

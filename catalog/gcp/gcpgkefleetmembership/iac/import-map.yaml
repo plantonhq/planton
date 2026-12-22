@@ -21,6 +21,7 @@ spec:
       derivations:
         - from_spec_field: location
         - from_output: location
+        - literal: global
       where_to_find: >-
         The location the membership is in, from `gcloud container fleet
         memberships list`.

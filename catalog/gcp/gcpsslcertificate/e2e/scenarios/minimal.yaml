@@ -18,6 +18,9 @@ metadata:
     e2e-catalog-kind: gcpsslcertificate
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-import-roundtrip-skip: >-
+      Google never returns a certificate's private key and a change to it
+      replaces the certificate, so every import plans a replacement
   tags:
     - planton-e2e
 spec:

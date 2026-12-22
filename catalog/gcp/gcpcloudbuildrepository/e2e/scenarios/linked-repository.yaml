@@ -14,6 +14,10 @@ metadata:
     e2e-catalog-kind: gcpcloudbuildrepository
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-import-roundtrip-skip: >-
+      Google's provider imports the parent connection as its short name while
+      the module sends its full path, and a change to it replaces the link, so
+      every import plans a replacement
     planton.dev/e2e-identity: declared # the kind runs as exactly what its permissions manifest grants
     planton.dev/e2e-required-env: PLANTON_E2E_GCP_GITHUB_APP_INSTALLATION_ID,PLANTON_E2E_GCP_GITHUB_TOKEN_SECRET_VERSION,PLANTON_E2E_GCP_GITHUB_REPO_URI
   tags:

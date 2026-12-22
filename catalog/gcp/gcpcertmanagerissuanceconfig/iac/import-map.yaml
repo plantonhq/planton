@@ -40,6 +40,7 @@ spec:
     - name: location
       derivations:
         - from_spec_field: location
+        - literal: global
       where_to_find: >-
         The location the issuance config is in, from `gcloud
         certificate-manager issuance-configs list`.
