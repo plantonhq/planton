@@ -104,6 +104,10 @@ protection to be enabled in the region"). In an enrolled project, a
 policy with no rules and no user-defined fields is the shape to start
 from in such a region; Google adds the default rule itself.
 
+Planton's live tests cover the global and regional `CLOUD_ARMOR`
+policies. A `CLOUD_ARMOR_NETWORK` policy is checked by plan, never
+deployed, because the test project has no Enterprise subscription.
+
 `ddosProtectionConfig.ddosProtection` is the reason most network
 policies exist. `STANDARD` is Google's always-on protection, free with
 the load balancer. `ADVANCED` adds the network-layer mitigations of

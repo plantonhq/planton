@@ -48,6 +48,10 @@ workloads must survive the chart -- a platform project handed to another
 team -- set `deletionPolicy: ABANDON`; it is the only alternative this
 resource accepts, and it leaves the attachment live.
 
+Planton's live tests cover attaching and detaching. They never run
+`ABANDON`: the attachment it leaves would have to be removed by hand
+before the host project could be disabled.
+
 ## The permission is organization-level
 
 Like the host, attaching needs `roles/compute.xpnAdmin` on the

@@ -27,6 +27,11 @@ gateway interfaces to the one address -- 99.9%. Both sessions advertise
 the same routes, so a failed tunnel loses traffic only until BGP notices
 (three keepalives, 60 s by default).
 
+Planton's live tests cover Google to Google only. The external-device
+shape is checked by plan, never deployed, because the tests have no VPN
+device to connect to. Check that both tunnels and both BGP sessions come
+up before you send traffic through one.
+
 ## Every tunnel needs its own /30
 
 Each BGP session runs on a link-local /30 from 169.254.0.0/16:
