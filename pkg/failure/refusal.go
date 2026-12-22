@@ -107,13 +107,16 @@ var (
 	azurePolicyPattern           = regexp.MustCompile(`RequestDisallowedByPolicy\W.{0,200}?(?:disallowed by policy|Policy identifiers?)`)
 
 	// Authentication error (10000)
-	cloudflareAuthPattern = regexp.MustCompile(`Authentication error \(10000\)|10000 Authentication error|"code":\s?10000`)
+	// Unauthorized to access requested resource (9109)
+	// 403 request is not authorized (the rulesets API, when the token lacks
+	// the phase's permission group)
+	cloudflareAuthPattern = regexp.MustCompile(`Authentication error \(10000\)|10000 Authentication error|"code":\s?10000|Unauthorized to access requested resource|\(9109\)|"code":\s?9109|\b403\b[^\n]{0,40}request is not authorized`)
 
 	// 403 You are not authorized to perform this operation
 	// 403 (request "<request id>") You are not authorized to perform this operation
 	// godo puts the request id, when the API sent one, between the status and
 	// the message.
-	digitalOceanForbiddenPattern = regexp.MustCompile(`(?i)\b403\b(?: \(request "[^"\n]*"\))?[^\n]{0,40}not authorized`)
+	digitalOceanForbiddenPattern = regexp.MustCompile(`(?i)\b403\b(?: \(request "[^"\n]*"\))?[^\n]{0,40}you are not authorized`)
 
 	// 403 Forbidden: Insufficient scope, expected any of: create:client_grants
 	auth0InsufficientScopePattern = regexp.MustCompile(`Insufficient scope, expected any of: ([\w:]+)`)

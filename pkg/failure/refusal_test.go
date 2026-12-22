@@ -78,6 +78,16 @@ func TestCloudRefusalsNameThePermissionAndItsKind(t *testing.T) {
 			cloud:  "cloudflare", kind: RefusalUnnamed,
 		},
 		{
+			name:   "cloudflare, code 9109",
+			output: "Error: failed to make http request: GET \"https://api.cloudflare.com/client/v4/accounts/abc/tokens\": 403 Forbidden {\"success\":false,\"errors\":[{\"code\":9109,\"message\":\"Unauthorized to access requested resource\"}]}",
+			cloud:  "cloudflare", kind: RefusalUnnamed,
+		},
+		{
+			name:   "cloudflare, a ruleset phase without its permission group",
+			output: "Error: error creating ruleset: 403 Forbidden: request is not authorized",
+			cloud:  "cloudflare", kind: RefusalUnnamed,
+		},
+		{
 			name:   "digitalocean",
 			output: "Error: Error creating uptime check: POST https://api.digitalocean.com/v2/uptime/checks: 403 You are not authorized to perform this operation",
 			cloud:  "digitalocean", kind: RefusalUnnamed,

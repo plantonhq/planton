@@ -72,7 +72,19 @@ func (h *Harness) provisionDeclared(ctx context.Context, tc *provider.KindTestCo
 		revoke()
 		return "", nil, err
 	}
-	return path, func() { os.RemoveAll(dir); revoke() }, nil
+	return path, func() {
+		os.RemoveAll(dir)
+		// A token left behind is a standing grant on the test account, so
+		// a failed revoke fails the lane rather than passing silently.
+		if err := h.client.deleteToken(context.Background(), id); err != nil {
+			msg := fmt.Sprintf("the lane's token %s (%s) was not revoked: %v", name, id, err)
+			if tc.T != nil {
+				tc.T.Errorf("%s", msg)
+			} else {
+				fmt.Fprintln(os.Stderr, msg)
+			}
+		}
+	}, nil
 }
 
 // tokenPolicy is one policy of an account token: permission groups over a
@@ -215,7 +227,9 @@ func (h *Harness) CleanLaneIdentities(ctx context.Context) error {
 			continue
 		}
 		fmt.Printf("  [cloudflare] revoking lane token %s left by an earlier run\n", t.ID)
-		_ = h.client.deleteToken(ctx, t.ID)
+		if err := h.client.deleteToken(ctx, t.ID); err != nil {
+			fmt.Printf("  [cloudflare] could not revoke lane token %s: %v\n", t.ID, err)
+		}
 	}
 	return nil
 }
