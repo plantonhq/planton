@@ -65,14 +65,14 @@ excluded with a recorded reason -- and every spec field must reach provider
 surface. **Accounted** means both directions hold with zero unexplained
 gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind runs on.
 
-**179 of 202 kinds are at total accounting; 182 proven live.**
+**179 of 202 kinds are at total accounting; 181 proven live.**
 
 | Kind | Provider args | Matched | Mapped | Excluded | Open gaps | Accounted | Proven |
 |---|---|---|---|---|---|---|---|
 | AwsAlb | 71 | 17 | 12 | 42 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsApiGatewayAccountSettings | 2 | 1 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsAppSyncApi | 168 | 13 | 131 | 24 | 0 | ✅ | ✅ pulumi, terraform |
-| AwsAthenaWorkgroup | 37 | 4 | 30 | 3 | 0 | ✅ | ✅ pulumi, terraform |
+| AwsAthenaWorkgroup | 37 | 4 | 30 | 3 | 0 | ✅ | partial: pulumi, terraform |
 | AwsAuroraDsql | 11 | 5 | 3 | 3 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsAutoScalingGroup | 217 | 54 | 146 | 17 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsBackupFramework | 11 | 1 | 8 | 2 | 0 | ✅ | ✅ pulumi, terraform |
