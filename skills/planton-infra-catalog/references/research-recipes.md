@@ -121,6 +121,10 @@ cat aws/awsalb/iac/permissions.yaml         # least-privilege runner manifest
 - Estimate money fields (`list_unit_price`, `list_cost`, totals) are exact
   decimal strings -- quote them verbatim; each line's `price_source` +
   `retrieved_on` is the citation to hand the user.
+- Some Azure entries in `permissions.yaml` apply to a resource the spec points
+  at (a network, a storage account, a vault), not to the one being created. The
+  entry's `notes` say so. When that resource lives in another resource group or
+  subscription, the connection needs the entry there too.
 - Resolve `control_id` values against `_compliance/controls-catalog.yaml`
   (names + statements); framework questions read
   `_compliance/frameworks/<framework>.yaml` on top -- check the crosswalk's

@@ -255,6 +255,13 @@ is, decided by Planton when the job failed:
 | `denied_by_policy` | a policy in the account refuses it | whoever owns the account's policies allows it; granting alone changes nothing |
 | `unnamed` | the cloud didn't say which permission | compare the kind's `iac/permissions.yaml` with what Verify says the connection holds |
 
+Azure also checks what a resource points at, not only the resource itself: a
+flow log needs write on the network it logs, and a private endpoint needs
+connection approval on the service it reaches. When Azure says `LinkedAuthorizationFailed`, or `Unable to verify
+access to resource` with no permission named, look at the resource in that
+message: the identity lacks access there, often because it sits in another
+resource group or subscription than the connection covers.
+
 Read the class; never guess it from the sentence. A job without
 `permissionRefusal` ran before Planton classified refusals: read the engine's
 error and reason the same way. A failure saying a
