@@ -1,0 +1,43 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: digitaloceanvolume
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageVolume
+              reach: target
+            - key: ResizeVolume
+              reach: target
+            - key: MaterializeTags
+              reach: target
+            - key: IssueToken
+              reach: target
+          granted_permissions:
+            - actions:read
+            - block_storage:create
+            - block_storage:delete
+            - block_storage:read
+            - block_storage:update
+            - block_storage_action:create
+            - block_storage_action:read
+            - droplet:read
+            - image:read
+            - regions:read
+            - sizes:read
+            - snapshot:read
+            - tag:create
+            - tag:read
+          import:
+            attributes_supplied:
+                - volume_id
+                - volume_id
+            recipe_digest: 213afa64fc7bb364d3b97e2b64ad335060182ba37c81929f11725c7cf9c462e0
+            result: round_tripped
+          module_digest: 5ecbb8ab8c7c314b07e4b994f8421f0fc468b819de90837a9fd4492a8a0088ab
+          proven_on: "2026-12-22"
+          scenarios:
+            - full
+            - minimal
+          source: e2e-prove run on 2026-12-22T09:00:54Z

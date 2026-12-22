@@ -1,0 +1,32 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: digitaloceanvpc
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageVpc
+              reach: target
+            - key: IssueToken
+              reach: target
+          granted_permissions:
+            - actions:read
+            - regions:read
+            - sizes:read
+            - vpc:create
+            - vpc:delete
+            - vpc:read
+            - vpc:update
+          import:
+            attributes_supplied:
+                - vpc_id
+                - vpc_id
+            recipe_digest: 2203e17f7c382a0e4553422e103d5607a36d8090b2bfa55535c35e1e96dc9f17
+            result: round_tripped
+          module_digest: a8673d6dfe83ab4474348c544957c6665b9405e4781b4952d7598a8ec3d0b079
+          proven_on: "2026-12-22"
+          scenarios:
+            - full
+            - minimal
+          source: e2e-prove run on 2026-12-22T09:00:54Z

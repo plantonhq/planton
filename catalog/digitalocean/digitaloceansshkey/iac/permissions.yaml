@@ -17,5 +17,5 @@ spec:
           - ssh_key:create
           - ssh_key:update
           - ssh_key:delete
-        provenance: derived
+        provenance: proven
         notes: Covers digitalocean_ssh_key's create/read/update/delete/import paths -- read the key through GET /v2/account/keys/{id} (ssh_key:read), register the key via POST /v2/account/keys (ssh_key:create), rename the key via PUT /v2/account/keys/{id} (ssh_key:update), and delete the key via DELETE /v2/account/keys/{id} (ssh_key:delete). A full-access token also works; it is never least-privilege.

@@ -1,0 +1,25 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: digitaloceansshkey
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageSshKey
+              reach: target
+          granted_permissions:
+            - ssh_key:create
+            - ssh_key:delete
+            - ssh_key:read
+            - ssh_key:update
+          import:
+            attributes_supplied:
+                - ssh_key_id
+            recipe_digest: 31c450aff1ae994f25e7784d015107913e9538ebf247853fdc4ec2a9b5975094
+            result: round_tripped
+          module_digest: a46f0435cadd436074257f9e05c06bab049a4db686e3ce81b799c677d368eb5a
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T09:00:54Z
