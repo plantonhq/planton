@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service (Terraform) / projects.Service (Pulumi) enabling firebase.googleapis.com and fcm.googleapis.com unconditionally, and firebasestorage.googleapis.com / firebaseappcheck.googleapis.com when the spec composes the default bucket / App Check. Both modules pin disable_on_destroy=false, so neither engine ever calls the disable path and serviceusage.services.disable is deliberately not granted. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -24,7 +24,7 @@ spec:
         permissions:
           - firebase.projects.update
           - firebase.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_firebase_project (Terraform, beta provider) / firebase.Project (Pulumi). The provider's create GETs projects/{project} first (adopting an already-enabled project) and otherwise calls projects.addFirebase, which Google authorizes as firebase.projects.UPDATE on the project -- there is no firebase.projects.create permission in IAM's inventory, because enabling Firebase is a mutation of an existing GCP project, not the creation of a new resource; get covers the adoption probe, every refresh, and the Admin SDK config read (projects.getAdminSdkConfig) both modules issue for the database_url / storage_bucket / location_id outputs. No delete permission exists to need -- Firebase cannot be removed from a project, and destroy detaches state only. roles/firebase.admin (or roles/firebase.developAdmin) contains both.
@@ -37,7 +37,7 @@ spec:
           - storage.buckets.get
           - storage.buckets.delete
           - storage.objects.list
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
@@ -47,7 +47,7 @@ spec:
         permissions:
           - firebaseappcheck.services.get
           - firebaseappcheck.services.update
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:

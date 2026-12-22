@@ -1,0 +1,42 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpfirebaseproject
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableFirebaseApis
+              reach: target
+            - key: EnableFirebaseOnProject
+              reach: target
+            - key: ManageDefaultStorageBucket
+              reach: target
+            - key: ManageAppCheckServiceConfigs
+              reach: target
+          granted_permissions:
+            - firebase.projects.get
+            - firebase.projects.update
+            - firebaseappcheck.services.get
+            - firebaseappcheck.services.update
+            - firebasestorage.defaultBucket.create
+            - firebasestorage.defaultBucket.delete
+            - firebasestorage.defaultBucket.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+            - storage.buckets.create
+            - storage.buckets.delete
+            - storage.buckets.get
+            - storage.objects.list
+          import:
+            reason: The kind has no import recipe yet.
+            result: not_attempted
+          module_digest: 471de55b47cfc5f709a71bcd45cce0aee8cc1c418ea214ea28e17eb830733a26
+          proven_on: "2026-12-22"
+          scenarios:
+            - app-check
+            - default-bucket
+            - minimal
+          source: e2e-prove run on 2026-12-22T04:59:54Z
