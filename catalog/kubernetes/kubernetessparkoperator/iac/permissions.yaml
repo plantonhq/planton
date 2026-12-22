@@ -17,7 +17,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.spark_operator installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - ""
@@ -31,7 +31,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's release record -- helm_release.spark_operator stores each revision as a Secret (sh.helm.release.v1.*) in the release namespace, and Helm lists them before every install, upgrade and uninstall. A live run found this gap in another Helm kind's manifest, as the first list Helm makes.
       - api_groups:
           - ""
@@ -44,7 +44,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.spark_operator (rendered only when spec.create_namespace is true) AND the workload namespaces the CHART creates in the fenced posture (spec.workload.namespaces set -- workloadResources.namespaces.create). The chart marks workload namespaces helm.sh/resource-policy keep, so Helm never deletes them; delete applies only to the module-owned install namespace.
       - api_groups:
           - ""
@@ -59,7 +59,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Chart-rendered objects applied by helm_release.spark_operator -- the operator ServiceAccount (release-named), the workload ServiceAccount ("spark" by default, planted into the install namespace and each fenced workload namespace, chart-kept on uninstall), the spark-operator.properties ConfigMap, and the hot-reload ConfigMap when spec.dynamic_config.enabled is true.
       - api_groups:
           - apps
@@ -73,7 +73,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart's operator Deployment, applied by helm_release.spark_operator.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -89,7 +89,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The operator's ClusterRole/ClusterRoleBinding (always) and the workload ClusterRole for Spark pods (only when spec.workload.namespaces is empty -- the cluster-wide posture; the fenced posture replaces it with per-namespace Roles). The modules re-pin the chart's hardcoded RBAC names to the release identity (locals.typed_values operatorRbac/workloadResources). escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -105,7 +105,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The config-monitor Role/RoleBinding (the operator's dynamic-config watch RBAC) and, in the fenced posture, the workload Role/RoleBinding the chart plants into each spec.workload.namespaces namespace (chart-kept on uninstall). escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - apiextensions.k8s.io
@@ -116,7 +116,7 @@ spec:
           - list
           - create
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Helm installs the chart's two spark.apache.org CRDs (sparkapplications, sparkclusters) from its crds/ directory on first install -- it never upgrades them on chart bumps and leaves them on uninstall (no update/delete needed by design; CRD changes are applied manually per the upstream release notes).
       - api_groups:
           - policy
@@ -131,7 +131,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart carries PodDisruptionBudget and NetworkPolicy templates named from the release identity (module comment in locals.tf typed_values). They render per chart configuration -- including features enabled only through spec.helm_values -- so the runner covers them; installs that never enable them simply never exercise these verbs.
       - api_groups:
           - ""
@@ -141,5 +141,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

@@ -81,9 +81,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: true
         provenance: derived
-        notes: The manifest's five ClusterRole/ClusterRoleBinding pairs -- the lifecycle manager's cluster-wide component-management RBAC, applied verbatim (v0.81.5 document census).
+        notes: The manifest's five ClusterRole/ClusterRoleBinding pairs -- the lifecycle manager's cluster-wide component-management RBAC, applied verbatim (v0.81.5 document census). A live run was refused escalate, so escalate and bind are granted.
       - api_groups:
           - rbac.authorization.k8s.io
         resources:

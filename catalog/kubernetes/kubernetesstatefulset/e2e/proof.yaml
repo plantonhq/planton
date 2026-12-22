@@ -1,0 +1,100 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesstatefulset
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: apps/statefulsets:create,delete,get,patch,update,watch
+              reach: target
+            - key: /secrets:create,delete,get,patch,update
+              reach: target
+            - key: /services:create,delete,get,patch,update
+              reach: target
+            - key: policy/poddisruptionbudgets:create,delete,get,patch,update
+              reach: target
+            - key: apps/statefulsets:list,watch
+              reach: target
+            - key: policy/poddisruptionbudgets:list,watch
+              reach: target
+            - key: /endpoints,events,pods,secrets,services:list,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+            - key: external-secrets.io/externalsecrets:create,delete,get,list,patch,update,watch
+              reach: target
+          granted_permissions:
+            - /endpoints:list
+            - /endpoints:watch
+            - /events:list
+            - /events:watch
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /pods:list
+            - /pods:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - /services:create
+            - /services:delete
+            - /services:get
+            - /services:list
+            - /services:patch
+            - /services:update
+            - /services:watch
+            - apps/statefulsets:create
+            - apps/statefulsets:delete
+            - apps/statefulsets:get
+            - apps/statefulsets:list
+            - apps/statefulsets:patch
+            - apps/statefulsets:update
+            - apps/statefulsets:watch
+            - external-secrets.io/externalsecrets:create
+            - external-secrets.io/externalsecrets:delete
+            - external-secrets.io/externalsecrets:get
+            - external-secrets.io/externalsecrets:list
+            - external-secrets.io/externalsecrets:patch
+            - external-secrets.io/externalsecrets:update
+            - external-secrets.io/externalsecrets:watch
+            - policy/poddisruptionbudgets:create
+            - policy/poddisruptionbudgets:delete
+            - policy/poddisruptionbudgets:get
+            - policy/poddisruptionbudgets:list
+            - policy/poddisruptionbudgets:patch
+            - policy/poddisruptionbudgets:update
+            - policy/poddisruptionbudgets:watch
+          import:
+            reason: 'address kubectl_manifest.rollout: values [api_version kind name] need a Planton output: nobody adopting a resource made elsewhere could give them (add a where_to_find, or a derivation from the name or spec)'
+            recipe_digest: 100a65c61295d4226e62468b15d17a468ca65754683b2ec1666a2e4be11d285a
+            result: failed
+          module_digest: 5eb8031c619c53749d77143961ad250546bb9f4a2d305f151f0e038ae2811dfd
+          proven_on: "2026-12-22"
+          scenarios:
+            - behavioral-external-scaler-keeps-size
+            - hardened-with-sidecar
+            - minimal
+            - multi-replica
+            - no-create-namespace
+            - parallel-policy
+            - with-configmap
+            - with-env-vars
+            - with-external-secret-delivery
+            - with-pdb
+            - with-probes
+            - with-pvc
+            - with-pvc-retention
+            - with-secrets
+            - with-update-strategy
+          source: e2e-prove run on 2026-12-22T08:18:10Z

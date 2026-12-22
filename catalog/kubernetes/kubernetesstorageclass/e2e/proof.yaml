@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesstorageclass
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: storage.k8s.io/storageclasses:create,delete,get,patch,update
+              reach: target
+            - key: storage.k8s.io/storageclasses:list,watch
+              reach: target
+          granted_permissions:
+            - storage.k8s.io/storageclasses:create
+            - storage.k8s.io/storageclasses:delete
+            - storage.k8s.io/storageclasses:get
+            - storage.k8s.io/storageclasses:list
+            - storage.k8s.io/storageclasses:patch
+            - storage.k8s.io/storageclasses:update
+            - storage.k8s.io/storageclasses:watch
+          import:
+            recipe_digest: 7ff2f144759c3bcb53533b1e2b0e0722167439b4915db81a89972a817c70c530
+            result: round_tripped
+          module_digest: 39c843bf05c8a765f733db1b226cd24313571843d0f8ea8723c343417aad6037
+          proven_on: "2026-12-22"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-22T08:18:10Z

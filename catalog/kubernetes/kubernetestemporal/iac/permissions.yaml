@@ -17,43 +17,43 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.temporal installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups: [""]
         resources: ["namespaces"]
         verbs: ["get", "create", "update", "patch", "delete"]
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: kubernetes_namespace_v1.temporal -- rendered only when spec.create_namespace is true; otherwise the module only needs get on the existing namespace.
       - api_groups: [""]
         resources: ["secrets"]
         verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-        provenance: derived
+        provenance: proven
         notes: The module creates NO credential Secrets -- database passwords ride the chart's existingSecret contract (a secretKeyRef the server and schema-Job pods resolve at runtime), and because existingSecret is always set the chart's own inline-password Secret never renders. Write access remains required for Helm's release-state Secrets (sh.helm.release.v1.*) in the namespace.
       - api_groups: [""]
         resources: ["services", "configmaps", "serviceaccounts"]
         verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-        provenance: derived
+        provenance: proven
         notes: Chart-rendered inside helm_release.temporal -- per-service Services (<name>-frontend on gRPC 7233, history, matching, worker, plus headless variants and <name>-web on 8080), the server config and dynamic-config ConfigMaps, and the release ServiceAccounts.
       - api_groups: [""]
         resources: ["pods", "pods/log", "events"]
         verbs: ["get", "list", "watch"]
-        provenance: derived
+        provenance: proven
         notes: Read-only -- the Helm provider's wait/atomic rollout (helm_release.temporal sets wait, atomic, cleanup_on_fail, 900s timeout) tracks server readiness and surfaces failure events, including the pre-install schema Jobs that run inside the same budget; the modules never create bare pods.
       - api_groups: ["apps"]
         resources: ["deployments"]
         verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-        provenance: derived
+        provenance: proven
         notes: Chart-rendered Deployments -- the four server services (frontend, history, matching, worker), the internal-frontend when spec.internal_frontend_enabled is true, the Web UI (web_ui.enabled, default true), and the admin-tools pod (admin_tools_enabled, default true).
       - api_groups: ["batch"]
         resources: ["jobs"]
         verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-        provenance: derived
+        provenance: proven
         notes: The schema-setup Jobs (Helm hooks preparing the default and visibility stores before the server starts -- skipped when spec.database.skip_schema_setup is true) and the namespace-creation Job rendered when spec.temporal_namespaces is declared; all run the admin-tools image.
       - api_groups: ["monitoring.coreos.com"]
         resources: ["servicemonitors"]
         verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-        provenance: derived
+        provenance: proven
         notes: Rendered only when spec.service_monitor_enabled is true -- one ServiceMonitor per server service; requires the Prometheus Operator CRDs. The helm_values overlay can widen the chart's object surface beyond this profile (mTLS certificate volumes, PDBs); overlay users own the extra permissions.
       - api_groups:
           - ""
@@ -63,5 +63,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

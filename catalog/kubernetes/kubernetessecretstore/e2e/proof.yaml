@@ -1,0 +1,39 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetessecretstore
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /secrets:create,delete,get,patch,update
+              reach: target
+            - key: external-secrets.io/secretstores:create,delete,get,patch,update
+              reach: target
+            - key: external-secrets.io/secretstores:list,watch
+              reach: target
+            - key: /secrets:list,watch
+              reach: target
+          granted_permissions:
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - external-secrets.io/secretstores:create
+            - external-secrets.io/secretstores:delete
+            - external-secrets.io/secretstores:get
+            - external-secrets.io/secretstores:list
+            - external-secrets.io/secretstores:patch
+            - external-secrets.io/secretstores:update
+            - external-secrets.io/secretstores:watch
+          import:
+            recipe_digest: 309c18c4c45c024986f869bde078211bb33aec6160702fe09b65675595da0c4a
+            result: round_tripped
+          module_digest: 1c968348fe5cab55e61ee2e57704f44737ef33071b097f15a1eddf35ba892c19
+          proven_on: "2026-12-22"
+          scenarios:
+            - fake-backend
+          source: e2e-prove run on 2026-12-22T08:18:10Z

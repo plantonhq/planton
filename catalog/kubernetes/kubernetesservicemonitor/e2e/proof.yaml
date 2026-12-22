@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesservicemonitor
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: monitoring.coreos.com/servicemonitors:create,delete,get,patch,update
+              reach: target
+            - key: monitoring.coreos.com/servicemonitors:list,watch
+              reach: target
+          granted_permissions:
+            - monitoring.coreos.com/servicemonitors:create
+            - monitoring.coreos.com/servicemonitors:delete
+            - monitoring.coreos.com/servicemonitors:get
+            - monitoring.coreos.com/servicemonitors:list
+            - monitoring.coreos.com/servicemonitors:patch
+            - monitoring.coreos.com/servicemonitors:update
+            - monitoring.coreos.com/servicemonitors:watch
+          import:
+            recipe_digest: 468813273716f9f64952bdeb6c669c35d3aa9dab27e228323ffca9c69133df01
+            result: round_tripped
+          module_digest: 1cb4a372f2d4febf8381538be53c3ed11faafb82bdf0903373812504a7c0c833
+          proven_on: "2026-12-22"
+          scenarios:
+            - behavioral-scrape
+            - minimal
+          source: e2e-prove run on 2026-12-22T08:18:10Z

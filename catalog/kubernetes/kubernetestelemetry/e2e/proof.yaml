@@ -1,0 +1,28 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetestelemetry
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: telemetry.istio.io/telemetries:create,delete,get,patch,update
+              reach: target
+            - key: telemetry.istio.io/telemetries:list,watch
+              reach: target
+          granted_permissions:
+            - telemetry.istio.io/telemetries:create
+            - telemetry.istio.io/telemetries:delete
+            - telemetry.istio.io/telemetries:get
+            - telemetry.istio.io/telemetries:list
+            - telemetry.istio.io/telemetries:patch
+            - telemetry.istio.io/telemetries:update
+            - telemetry.istio.io/telemetries:watch
+          import:
+            recipe_digest: da8b076f5287a07e142222237d3b132fae7a9d321c7a07c309aae0bbd48d330f
+            result: round_tripped
+          module_digest: 00ab53c72e62deb509025330725e6c880a0049416fb34f1d1ab3a170d064c26e
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T08:18:10Z

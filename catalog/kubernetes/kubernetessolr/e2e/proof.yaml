@@ -1,0 +1,38 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetessolr
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: solr.apache.org/solrclouds:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - solr.apache.org/solrclouds:create
+            - solr.apache.org/solrclouds:delete
+            - solr.apache.org/solrclouds:get
+            - solr.apache.org/solrclouds:list
+            - solr.apache.org/solrclouds:patch
+            - solr.apache.org/solrclouds:update
+            - solr.apache.org/solrclouds:watch
+          import:
+            recipe_digest: c94df2d9db0ae4dd8f7538264b6747190ee7549a0d45c27b98be7834e777fc34
+            result: round_tripped
+          module_digest: ed603b049b0b08647febb8eceeaf5ea4f173afeded525f3b865b0c9037d18acf
+          proven_on: "2026-12-22"
+          scenarios:
+            - behavioral-collection
+            - minimal
+          source: e2e-prove run on 2026-12-22T08:18:10Z

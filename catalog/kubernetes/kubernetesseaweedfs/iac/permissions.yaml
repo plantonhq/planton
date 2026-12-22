@@ -11,6 +11,20 @@ spec:
   kubernetes:
     rules:
       - api_groups:
+          - rbac.authorization.k8s.io
+        resources:
+          - clusterroles
+          - clusterrolebindings
+        verbs:
+          - get
+          - create
+          - update
+          - patch
+          - delete
+        cluster_scoped: true
+        provenance: derived
+        notes: The chart renders a ClusterRole and ClusterRoleBinding for SeaweedFS's service account, which Helm creates, updates and deletes with the release. A live run was refused get on the ClusterRole.
+      - api_groups:
           - apps
         resources:
           - replicasets

@@ -11,6 +11,16 @@ spec:
   kubernetes:
     rules:
       - api_groups:
+          - batch
+        resources:
+          - jobs
+        verbs:
+          - get
+          - delete
+        cluster_scoped: false
+        provenance: derived
+        notes: Removing the release deletes the Jobs the chart's hooks leave behind. A live run was refused delete on a Job.
+      - api_groups:
           - apps
         resources:
           - replicasets

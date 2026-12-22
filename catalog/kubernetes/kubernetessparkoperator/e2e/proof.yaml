@@ -1,0 +1,121 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetessparkoperator
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: apps/replicasets:list
+              reach: target
+            - key: /secrets:create,delete,get,list,patch,update
+              reach: target
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /configmaps,serviceaccounts:create,delete,get,list,patch,update
+              reach: target
+            - key: apps/deployments:create,delete,get,list,patch,update
+              reach: target
+            - key: rbac.authorization.k8s.io/clusterrolebindings,clusterroles:bind,create,delete,escalate,get,patch,update
+              reach: target
+            - key: rbac.authorization.k8s.io/rolebindings,roles:bind,create,delete,escalate,get,patch,update
+              reach: target
+            - key: apiextensions.k8s.io/customresourcedefinitions:create,get,list
+              reach: target
+            - key: networking.k8s.io,policy/networkpolicies,poddisruptionbudgets:create,delete,get,patch,update
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /configmaps:create
+            - /configmaps:delete
+            - /configmaps:get
+            - /configmaps:list
+            - /configmaps:patch
+            - /configmaps:update
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /serviceaccounts:create
+            - /serviceaccounts:delete
+            - /serviceaccounts:get
+            - /serviceaccounts:list
+            - /serviceaccounts:patch
+            - /serviceaccounts:update
+            - apiextensions.k8s.io/customresourcedefinitions:create
+            - apiextensions.k8s.io/customresourcedefinitions:get
+            - apiextensions.k8s.io/customresourcedefinitions:list
+            - apps/deployments:create
+            - apps/deployments:delete
+            - apps/deployments:get
+            - apps/deployments:list
+            - apps/deployments:patch
+            - apps/deployments:update
+            - apps/replicasets:list
+            - networking.k8s.io/networkpolicies:create
+            - networking.k8s.io/networkpolicies:delete
+            - networking.k8s.io/networkpolicies:get
+            - networking.k8s.io/networkpolicies:patch
+            - networking.k8s.io/networkpolicies:update
+            - networking.k8s.io/poddisruptionbudgets:create
+            - networking.k8s.io/poddisruptionbudgets:delete
+            - networking.k8s.io/poddisruptionbudgets:get
+            - networking.k8s.io/poddisruptionbudgets:patch
+            - networking.k8s.io/poddisruptionbudgets:update
+            - policy/networkpolicies:create
+            - policy/networkpolicies:delete
+            - policy/networkpolicies:get
+            - policy/networkpolicies:patch
+            - policy/networkpolicies:update
+            - policy/poddisruptionbudgets:create
+            - policy/poddisruptionbudgets:delete
+            - policy/poddisruptionbudgets:get
+            - policy/poddisruptionbudgets:patch
+            - policy/poddisruptionbudgets:update
+            - rbac.authorization.k8s.io/clusterrolebindings:bind
+            - rbac.authorization.k8s.io/clusterrolebindings:create
+            - rbac.authorization.k8s.io/clusterrolebindings:delete
+            - rbac.authorization.k8s.io/clusterrolebindings:escalate
+            - rbac.authorization.k8s.io/clusterrolebindings:get
+            - rbac.authorization.k8s.io/clusterrolebindings:patch
+            - rbac.authorization.k8s.io/clusterrolebindings:update
+            - rbac.authorization.k8s.io/clusterroles:bind
+            - rbac.authorization.k8s.io/clusterroles:create
+            - rbac.authorization.k8s.io/clusterroles:delete
+            - rbac.authorization.k8s.io/clusterroles:escalate
+            - rbac.authorization.k8s.io/clusterroles:get
+            - rbac.authorization.k8s.io/clusterroles:patch
+            - rbac.authorization.k8s.io/clusterroles:update
+            - rbac.authorization.k8s.io/rolebindings:bind
+            - rbac.authorization.k8s.io/rolebindings:create
+            - rbac.authorization.k8s.io/rolebindings:delete
+            - rbac.authorization.k8s.io/rolebindings:escalate
+            - rbac.authorization.k8s.io/rolebindings:get
+            - rbac.authorization.k8s.io/rolebindings:patch
+            - rbac.authorization.k8s.io/rolebindings:update
+            - rbac.authorization.k8s.io/roles:bind
+            - rbac.authorization.k8s.io/roles:create
+            - rbac.authorization.k8s.io/roles:delete
+            - rbac.authorization.k8s.io/roles:escalate
+            - rbac.authorization.k8s.io/roles:get
+            - rbac.authorization.k8s.io/roles:patch
+            - rbac.authorization.k8s.io/roles:update
+          import:
+            recipe_digest: bdb4fd826b181e1dbdf7d8c3790086cede2b33bca8762b9f292455147b490aeb
+            result: round_tripped
+          module_digest: 190ab717399a2185bcac231d9a692f027bc5af2503743caf26412989a03a3d15
+          proven_on: "2026-12-22"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-22T08:18:10Z

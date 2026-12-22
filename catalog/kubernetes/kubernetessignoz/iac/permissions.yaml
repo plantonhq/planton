@@ -84,9 +84,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: true
         provenance: derived
-        notes: The pinned chart renders a ClusterRole and ClusterRoleBinding for the collector UNCONDITIONALLY in this component's rendering (the chart's otelCollector.clusterRole.create default is true and the modules never change it) -- the ClusterRole grants get/list/watch on pods, namespaces and nodes plus replicasets and jobs (the k8sattributes processor's metadata enrichment), so the runner's principal must be able to create that grant (hold the granted permissions or the escalate verb, per Kubernetes RBAC escalation rules).
+        notes: The pinned chart renders a ClusterRole and ClusterRoleBinding for the collector UNCONDITIONALLY in this component's rendering (the chart's otelCollector.clusterRole.create default is true and the modules never change it) -- the ClusterRole grants get/list/watch on pods, namespaces and nodes plus replicasets and jobs (the k8sattributes processor's metadata enrichment), so the runner's principal must be able to create that grant (hold the granted permissions or the escalate verb, per Kubernetes RBAC escalation rules). A live run was refused escalate, so escalate and bind are granted.
       - api_groups:
           - batch
         resources:

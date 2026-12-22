@@ -1,0 +1,103 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetestemporal
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: apps/replicasets:list
+              reach: target
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: /configmaps,serviceaccounts,services:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: /events,pods,pods/log:get,list,watch
+              reach: target
+            - key: apps/deployments:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: batch/jobs:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: monitoring.coreos.com/servicemonitors:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /configmaps:create
+            - /configmaps:delete
+            - /configmaps:get
+            - /configmaps:list
+            - /configmaps:patch
+            - /configmaps:update
+            - /configmaps:watch
+            - /events:get
+            - /events:list
+            - /events:watch
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /pods/log:get
+            - /pods/log:list
+            - /pods/log:watch
+            - /pods:get
+            - /pods:list
+            - /pods:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - /serviceaccounts:create
+            - /serviceaccounts:delete
+            - /serviceaccounts:get
+            - /serviceaccounts:list
+            - /serviceaccounts:patch
+            - /serviceaccounts:update
+            - /serviceaccounts:watch
+            - /services:create
+            - /services:delete
+            - /services:get
+            - /services:list
+            - /services:patch
+            - /services:update
+            - /services:watch
+            - apps/deployments:create
+            - apps/deployments:delete
+            - apps/deployments:get
+            - apps/deployments:list
+            - apps/deployments:patch
+            - apps/deployments:update
+            - apps/deployments:watch
+            - apps/replicasets:list
+            - batch/jobs:create
+            - batch/jobs:delete
+            - batch/jobs:get
+            - batch/jobs:list
+            - batch/jobs:patch
+            - batch/jobs:update
+            - batch/jobs:watch
+            - monitoring.coreos.com/servicemonitors:create
+            - monitoring.coreos.com/servicemonitors:delete
+            - monitoring.coreos.com/servicemonitors:get
+            - monitoring.coreos.com/servicemonitors:list
+            - monitoring.coreos.com/servicemonitors:patch
+            - monitoring.coreos.com/servicemonitors:update
+            - monitoring.coreos.com/servicemonitors:watch
+          import:
+            recipe_digest: 39f4ce45f17a505374a38aab436309009d5da64b4d89c7dc4a1ef3d007aa88f2
+            result: round_tripped
+          module_digest: 43d4f4731d1ed48233e5d4d0f4c05c48aeacacbe87c9a0afc1f740112a3ee3d6
+          proven_on: "2026-12-22"
+          scenarios:
+            - behavioral-state
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-22T08:18:10Z

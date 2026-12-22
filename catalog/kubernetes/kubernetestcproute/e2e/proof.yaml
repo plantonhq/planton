@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetestcproute
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: gateway.networking.k8s.io/tcproutes:create,delete,get,patch,update
+              reach: target
+            - key: gateway.networking.k8s.io/tcproutes:list,watch
+              reach: target
+          granted_permissions:
+            - gateway.networking.k8s.io/tcproutes:create
+            - gateway.networking.k8s.io/tcproutes:delete
+            - gateway.networking.k8s.io/tcproutes:get
+            - gateway.networking.k8s.io/tcproutes:list
+            - gateway.networking.k8s.io/tcproutes:patch
+            - gateway.networking.k8s.io/tcproutes:update
+            - gateway.networking.k8s.io/tcproutes:watch
+          import:
+            recipe_digest: 7379c59823ff065b1c6b737a4d78c8c1a2b108da956804a6c67607aaa46ec59c
+            result: round_tripped
+          module_digest: 4e434e6876dcb897bfe8a8562f8c31ccd2817f621276f0e1d4ff4ff3f41e0b01
+          proven_on: "2026-12-22"
+          scenarios:
+            - composed-parent
+            - minimal
+          source: e2e-prove run on 2026-12-22T08:18:10Z

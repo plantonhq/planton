@@ -1,0 +1,38 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetessecret
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /secrets:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:list,watch
+              reach: target
+          granted_permissions:
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+          import:
+            reason: 'plan after blind re-import updates kubernetes_secret_v1.secret.binary_data (changed: [binary_data data wait_for_service_account_token]) -- not a declared config-only/write-normalized attribute of kubernetes_secret_v1 nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-2228676084/terraform.tfstate.pre-roundtrip'
+            recipe_digest: 3282b0136512c449ec4aac5101fd2d474efc5629c4c879360fd4fd14351591bb
+            result: failed
+          module_digest: 2369e0544a934d0b66bcfbe7c94ab19136c03e82e8c6f7e6f8dfdde07e8a56f0
+          proven_on: "2026-12-22"
+          scenarios:
+            - basic-auth
+            - custom-namespace
+            - docker-config-json
+            - opaque-binary-data
+            - opaque-immutable
+            - opaque-minimal
+            - opaque-multi-key
+            - service-account-token
+            - ssh-auth
+            - tls
+          source: e2e-prove run on 2026-12-22T08:18:10Z

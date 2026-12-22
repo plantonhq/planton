@@ -1,0 +1,39 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesresourcequota
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /limitranges,resourcequotas:create,delete,get,patch,update
+              reach: target
+            - key: /events,limitranges,resourcequotas:list,watch
+              reach: target
+          granted_permissions:
+            - /events:list
+            - /events:watch
+            - /limitranges:create
+            - /limitranges:delete
+            - /limitranges:get
+            - /limitranges:list
+            - /limitranges:patch
+            - /limitranges:update
+            - /limitranges:watch
+            - /resourcequotas:create
+            - /resourcequotas:delete
+            - /resourcequotas:get
+            - /resourcequotas:list
+            - /resourcequotas:patch
+            - /resourcequotas:update
+            - /resourcequotas:watch
+          import:
+            recipe_digest: fc1d15df982ba075c09cec6f3d88f86d5c6990d7633cdf5749d40e2434bed55d
+            result: round_tripped
+          module_digest: f618b8ec8f668e15dc3464c992cd5b9e11fca5c288aa6c85ceb13b7d696e8290
+          proven_on: "2026-12-22"
+          scenarios:
+            - governed-namespace
+            - minimal
+            - scoped-quota
+          source: e2e-prove run on 2026-12-22T08:18:10Z

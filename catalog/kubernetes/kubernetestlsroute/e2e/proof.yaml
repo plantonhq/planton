@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetestlsroute
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: gateway.networking.k8s.io/tlsroutes:create,delete,get,patch,update
+              reach: target
+            - key: gateway.networking.k8s.io/tlsroutes:list,watch
+              reach: target
+          granted_permissions:
+            - gateway.networking.k8s.io/tlsroutes:create
+            - gateway.networking.k8s.io/tlsroutes:delete
+            - gateway.networking.k8s.io/tlsroutes:get
+            - gateway.networking.k8s.io/tlsroutes:list
+            - gateway.networking.k8s.io/tlsroutes:patch
+            - gateway.networking.k8s.io/tlsroutes:update
+            - gateway.networking.k8s.io/tlsroutes:watch
+          import:
+            recipe_digest: 4313e511749078826aff925ac13265f675bf35b557296bbf9361debc1928bee9
+            result: round_tripped
+          module_digest: 5aeb2583463ba521aa29337517518d905430143f8f98bf4fd348eb2a8a8309a1
+          proven_on: "2026-12-22"
+          scenarios:
+            - composed-parent
+            - minimal
+          source: e2e-prove run on 2026-12-22T08:18:10Z
