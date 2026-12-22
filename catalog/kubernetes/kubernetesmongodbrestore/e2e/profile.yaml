@@ -4,8 +4,12 @@ metadata:
   name: kubernetesmongodbrestore
 spec:
   tier: 3
-  # Written and proven offline; its first live run is pending.
-  status: pending_proof
+  # minimal restores a backup into a second cluster, which reads its storage
+  # again first (the operator's resync annotation) and replays the oplog to
+  # the latest moment; by-backup-reference restores a physical
+  # KubernetesMongodbBackup in place and proves data written after it is
+  # gone; the gke scenarios run on the real GKE lane.
+  status: green
   validated_provisioners:
     - pulumi
     - terraform

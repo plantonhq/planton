@@ -6,7 +6,15 @@ The judgment this guide carries: a restore is a run, so the decisions that matte
 
 Restore **in place** (`clusterName` is the live cluster) when the data is wrong and the cluster is not: a migration that corrupted a collection, a bulk delete that ran against production. Everything written after the backup, or after the `pitr` moment, is gone once the run is ready, so the time you restore to is the only decision. From a physical or incremental backup the cluster takes no connections until the run is ready; from a logical backup it stays up while its data is rewritten under the application. Stop the writers first either way.
 
-Restore **into a new cluster** when the live data must survive the restore: to read last week's state beside today's, to recover a few documents by hand, to rehearse the bad day, or because the source cluster is gone. Declare a second KubernetesMongodb that names the source's storage block (same bucket, same `prefix`) and runs with the source's system users Secret in `secrets.users`, then restore into it from `backupSource`, since the new cluster does not know the source's backup objects. The [disaster-recovery pattern](../../_patterns/stateful-kind-disaster-recovery.md) carries the credential rule and the GKE set.
+Restore **into a new cluster** when the live data must survive the restore: to read last week's state beside today's, to recover a few documents by hand, to rehearse the bad day, or because the source cluster is gone. Declare a second KubernetesMongodb that names the source's storage block (same bucket, same `prefix`) and runs with the source's system users Secret in `secrets.users`, then restore into it from `backupSource`, since the new cluster does not know the source's backup objects.
+
+The operator checks the backup against what the target cluster's backup agent has read from the storage, and the agent reads it when the cluster starts. A backup taken after the target came up is unknown to it, and the run fails with `get backup meta: not found`. Have the target read its storage again first, then declare the restore:
+
+```bash
+kubectl annotate psmdb <target-cluster> -n <namespace> percona.com/resync-pbm=true
+```
+
+The operator swaps the annotation for `percona.com/resync-in-progress` and removes that once the read is done; declare the restore after it is gone. A target created after the backup was taken needs none of this. The [disaster-recovery pattern](../../_patterns/stateful-kind-disaster-recovery.md) carries the credential rule and the GKE set.
 
 Restore **only some namespaces** in place with `selective` when one collection is wrong and the rest of the cluster must keep its newer writes. It needs a logical backup; a cluster that backs up only physically has no selective restore, which is a reason to keep a logical task beside the physical one when collection-level recovery matters.
 

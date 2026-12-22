@@ -36,17 +36,17 @@
       "name": "Tier 3 Pulumi",
       "tier": 3,
       "engine": "pulumi",
-      "timeout": 1320,
-      "run_regex": "Test(KubernetesAgentSandbox|KubernetesAgentSandboxClaim|KubernetesAgentSandboxTemplate|KubernetesAgentSandboxWarmPool|KubernetesAirflow|KubernetesClickHouse|KubernetesFlinkDeployment|KubernetesGhaRunnerScaleSet|KubernetesJupyterHub|KubernetesKeycloak|KubernetesLangfuse|KubernetesMlflow|KubernetesMongodbBackup|KubernetesMongodbClusterSync|KubernetesOpenSearch|KubernetesOpenSearchOperator|KubernetesOtelCollector|KubernetesPlantonPlatform|KubernetesPodMonitor|KubernetesPrometheusRule|KubernetesRabbitMq|KubernetesRayCluster|KubernetesServiceMonitor|KubernetesSignoz|KubernetesSolr|KubernetesSolrOperator|KubernetesSuperset|KubernetesTekton|KubernetesTrino)_Pulumi",
-      "kind_count": 29
+      "timeout": 1365,
+      "run_regex": "Test(KubernetesAgentSandbox|KubernetesAgentSandboxClaim|KubernetesAgentSandboxTemplate|KubernetesAgentSandboxWarmPool|KubernetesAirflow|KubernetesClickHouse|KubernetesFlinkDeployment|KubernetesGhaRunnerScaleSet|KubernetesJupyterHub|KubernetesKeycloak|KubernetesLangfuse|KubernetesMlflow|KubernetesMongodbBackup|KubernetesMongodbClusterSync|KubernetesMongodbRestore|KubernetesOpenSearch|KubernetesOpenSearchOperator|KubernetesOtelCollector|KubernetesPlantonPlatform|KubernetesPodMonitor|KubernetesPrometheusRule|KubernetesRabbitMq|KubernetesRayCluster|KubernetesServiceMonitor|KubernetesSignoz|KubernetesSolr|KubernetesSolrOperator|KubernetesSuperset|KubernetesTekton|KubernetesTrino)_Pulumi",
+      "kind_count": 30
     },
     {
       "name": "Tier 3 Terraform",
       "tier": 3,
       "engine": "terraform",
-      "timeout": 1320,
-      "run_regex": "Test(KubernetesAgentSandbox|KubernetesAgentSandboxClaim|KubernetesAgentSandboxTemplate|KubernetesAgentSandboxWarmPool|KubernetesAirflow|KubernetesClickHouse|KubernetesFlinkDeployment|KubernetesGhaRunnerScaleSet|KubernetesJupyterHub|KubernetesKeycloak|KubernetesLangfuse|KubernetesMlflow|KubernetesMongodbBackup|KubernetesMongodbClusterSync|KubernetesOpenSearch|KubernetesOpenSearchOperator|KubernetesOtelCollector|KubernetesPlantonPlatform|KubernetesPodMonitor|KubernetesPrometheusRule|KubernetesRabbitMq|KubernetesRayCluster|KubernetesServiceMonitor|KubernetesSignoz|KubernetesSolr|KubernetesSolrOperator|KubernetesSuperset|KubernetesTekton|KubernetesTrino)_Terraform",
-      "kind_count": 29
+      "timeout": 1365,
+      "run_regex": "Test(KubernetesAgentSandbox|KubernetesAgentSandboxClaim|KubernetesAgentSandboxTemplate|KubernetesAgentSandboxWarmPool|KubernetesAirflow|KubernetesClickHouse|KubernetesFlinkDeployment|KubernetesGhaRunnerScaleSet|KubernetesJupyterHub|KubernetesKeycloak|KubernetesLangfuse|KubernetesMlflow|KubernetesMongodbBackup|KubernetesMongodbClusterSync|KubernetesMongodbRestore|KubernetesOpenSearch|KubernetesOpenSearchOperator|KubernetesOtelCollector|KubernetesPlantonPlatform|KubernetesPodMonitor|KubernetesPrometheusRule|KubernetesRabbitMq|KubernetesRayCluster|KubernetesServiceMonitor|KubernetesSignoz|KubernetesSolr|KubernetesSolrOperator|KubernetesSuperset|KubernetesTekton|KubernetesTrino)_Terraform",
+      "kind_count": 30
     },
     {
       "name": "Tier 4 Pulumi",

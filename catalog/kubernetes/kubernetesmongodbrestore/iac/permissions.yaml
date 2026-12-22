@@ -21,7 +21,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers kubectl_manifest.percona_server_mongo_db_restore (Terraform) and the apiextensions.CustomResource manifestcr.ApplyObject creates (Pulumi) -- each module's only resource, one PerconaServerMongoDBRestore run (psmdb.percona.com/v1). A changed spec renames the run, so an apply deletes the finished run and creates the new one. The operator executes the run under its own RBAC.
       - api_groups:
           - psmdb.percona.com
@@ -31,5 +31,5 @@ spec:
           - list
           - watch
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes reads while it waits for a deleted object to be gone (an informer of the object's kind); OpenTofu, polling the one object with get, never needs them. An informer whose list is forbidden never syncs, so the destroy hangs with no error instead of failing.
