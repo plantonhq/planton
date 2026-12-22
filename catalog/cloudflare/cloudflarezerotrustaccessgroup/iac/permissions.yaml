@@ -24,10 +24,10 @@ spec:
       - purpose: ManageGroup
         name: "Access: Organizations, Identity Providers, and Groups Write"
         scope: com.cloudflare.api.account
-        provenance: derived
+        provenance: proven
         notes: "Covers the Terraform module's single cloudflare_zero_trust_access_group resource and the Pulumi module's matching ZeroTrustAccessGroup resource (identity providers, lists, and nested groups are referenced by ID, never created or read by these modules) -- create/update/delete the group via POST/PUT/DELETE /{accounts|zones}/{account_or_zone_id}/access/groups[/{group_id}]; Cloudflare publishes no narrower groups-only permission group, and the grant exists at account scope only (see header). Named by the create endpoint's Accepted Permissions (https://developers.cloudflare.com/api/resources/zero_trust/subresources/access/subresources/groups/methods/create/, retrieved 2026-08-22)."
       - purpose: ReadGroup
         name: "Access: Organizations, Identity Providers, and Groups Read"
         scope: com.cloudflare.api.account
-        provenance: derived
+        provenance: proven
         notes: "Read-side of the same resource -- refresh/import the group via GET .../access/groups/{group_id} (Write covers the whole lifecycle; Read alone suffices only for read-only credentials)."

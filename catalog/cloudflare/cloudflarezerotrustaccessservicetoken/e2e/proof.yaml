@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarezerotrustaccessservicetoken
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageServiceToken
+              reach: target
+            - key: ReadServiceToken
+              reach: target
+          granted_permissions:
+            - 'Access: Service Tokens Read@com.cloudflare.api.account'
+            - 'Access: Service Tokens Write@com.cloudflare.api.account'
+          import:
+            attributes_supplied:
+                - service_token_id
+                - service_token_id
+                - service_token_id
+            recipe_digest: cc8bcebaa511e26e71071a6001aef0220d4585a351cab5da3de4e908a22cd521
+            result: round_tripped
+          module_digest: f405e2f74db5f63cc5b03c8181656990607a599a943430708d8a9e2affdb9454
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+            - rotation
+            - tagged-disabled
+          source: e2e-prove run on 2026-12-22T09:41:06Z

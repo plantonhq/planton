@@ -1,0 +1,25 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarezerotrusttunnelvirtualnetwork
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageVirtualNetwork
+              reach: target
+            - key: ReadVirtualNetwork
+              reach: target
+          granted_permissions:
+            - Cloudflare Tunnel Read@com.cloudflare.api.account
+            - Cloudflare Tunnel Write@com.cloudflare.api.account
+          import:
+            attributes_supplied:
+                - virtual_network_id
+            recipe_digest: 95f0badc645d20b83daaa75e2da8aca4ebfa9ac989f2c191fe4f021bc0326f62
+            result: round_tripped
+          module_digest: 9bf7080565751ae5d5ae8376c6dad6fe0d485a8c818a5ed65ec3cf7005a2d0fb
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T09:41:06Z

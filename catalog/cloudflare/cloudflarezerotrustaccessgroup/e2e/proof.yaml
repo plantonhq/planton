@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarezerotrustaccessgroup
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageGroup
+              reach: target
+            - key: ReadGroup
+              reach: target
+          granted_permissions:
+            - 'Access: Organizations, Identity Providers, and Groups Read@com.cloudflare.api.account'
+            - 'Access: Organizations, Identity Providers, and Groups Write@com.cloudflare.api.account'
+          import:
+            attributes_supplied:
+                - group_id
+                - group_id
+            recipe_digest: a0a509de12c0b89801607981977454e389182ffcdf4227e4ee3de61bba5f1e67
+            result: round_tripped
+          module_digest: a4e366ea06f38f30a5bc1c8b9ac51cb0683f7523dcb115a01026c358ace616ae
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+            - rule-mix
+          source: e2e-prove run on 2026-12-22T09:41:06Z

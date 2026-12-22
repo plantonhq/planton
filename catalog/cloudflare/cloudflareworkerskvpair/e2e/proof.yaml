@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflareworkerskvpair
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageEntry
+              reach: target
+            - key: ReadEntry
+              reach: target
+          granted_permissions:
+            - Workers KV Storage Read@com.cloudflare.api.account
+            - Workers KV Storage Write@com.cloudflare.api.account
+          import:
+            recipe_digest: 8c3c22d4c18d6c63c02ab537f49adc4b6e6e9fb5597c498ec719d48cd31bda9a
+            result: round_tripped
+          module_digest: a7d79605124fb448b74a789862cb0d212d3af1cd3f4d19ed834d0215fe065181
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+            - ttl
+          source: e2e-prove run on 2026-12-22T09:41:06Z

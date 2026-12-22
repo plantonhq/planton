@@ -1,0 +1,25 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarelistitem
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageItem
+              reach: target
+            - key: ReadItem
+              reach: target
+          granted_permissions:
+            - Account Rule Lists Read@com.cloudflare.api.account
+            - Account Rule Lists Write@com.cloudflare.api.account
+          import:
+            attributes_supplied:
+                - item_id
+            recipe_digest: f718940ecddfc58c3a467cc05825987df724512db7b59c2c681f8bb936d0cef6
+            result: round_tripped
+          module_digest: e4194bb31e5ae5c42f1cc7affe6f5b522db54ff1bef3fe1d8a9296c30d749ad2
+          proven_on: "2026-12-22"
+          scenarios:
+            - ip-entry
+          source: e2e-prove run on 2026-12-22T09:41:05Z

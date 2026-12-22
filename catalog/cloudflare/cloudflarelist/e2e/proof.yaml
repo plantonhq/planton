@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarelist
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageList
+              reach: target
+            - key: ReadList
+              reach: target
+          granted_permissions:
+            - Account Rule Lists Read@com.cloudflare.api.account
+            - Account Rule Lists Write@com.cloudflare.api.account
+          import:
+            attributes_supplied:
+                - list_id
+                - list_id
+            recipe_digest: 7ef12e259c63902119474f0ba7c79a6cc81c73745d6e40ad319e122094dfe246
+            result: round_tripped
+          module_digest: 4509683fe747f79d4c93723752f89a0c1bba230ad073757c049ec594bc3aebb5
+          proven_on: "2026-12-22"
+          scenarios:
+            - ip-minimal
+            - redirect
+          source: e2e-prove run on 2026-12-22T09:41:05Z

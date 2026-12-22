@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarezerotrusttunnelroute
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageRoute
+              reach: target
+            - key: ReadRoute
+              reach: target
+          granted_permissions:
+            - Cloudflare Tunnel Read@com.cloudflare.api.account
+            - Cloudflare Tunnel Write@com.cloudflare.api.account
+          import:
+            attributes_supplied:
+                - route_id
+                - route_id
+            recipe_digest: 00df1bc30d98ef5d19f6441df5ab3e4f755b3d93e4bc43b6d72873dea8ff781d
+            result: round_tripped
+          module_digest: 0e434f3bd3423ef8f6226b95f726b40cfdad9c54701cb75676e3519b26ac3ffb
+          proven_on: "2026-12-22"
+          scenarios:
+            - isolated-vnet
+            - minimal
+          source: e2e-prove run on 2026-12-22T09:41:06Z

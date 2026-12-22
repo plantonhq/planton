@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarenotificationpolicy
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManagePolicy
+              reach: target
+            - key: ReadPolicy
+              reach: target
+          granted_permissions:
+            - Notifications Read@com.cloudflare.api.account
+            - Notifications Write@com.cloudflare.api.account
+          import:
+            attributes_supplied:
+                - policy_id
+                - policy_id
+                - policy_id
+            recipe_digest: 74d08f3c79659c478dd0e7f7db8268cb832b14bc77b7e2d5b846c2b7c81b8e4d
+            result: round_tripped
+          module_digest: 42540377277877f34ca0ac9e5952d9289c5b6deb41881b50e4fd4bd91901eb8d
+          proven_on: "2026-12-22"
+          scenarios:
+            - budget
+            - email-minimal
+            - filters-incident
+          source: e2e-prove run on 2026-12-22T09:41:05Z

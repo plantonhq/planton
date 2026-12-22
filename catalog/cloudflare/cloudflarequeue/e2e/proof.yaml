@@ -1,0 +1,28 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarequeue
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageQueue
+              reach: target
+            - key: ReadQueue
+              reach: target
+          granted_permissions:
+            - Queues Read@com.cloudflare.api.account
+            - Queues Write@com.cloudflare.api.account
+          import:
+            attributes_supplied:
+                - queue_id
+                - queue_id
+            recipe_digest: 61881d8c38cdd5d4b0cb876fc5ee4b5748de2534558584c163b99537414145bd
+            result: round_tripped
+          module_digest: ca60a73e5a2e28eb8131c3fe4e5087ceedd1d96e68739af8c914b2ed7c669d43
+          proven_on: "2026-12-22"
+          scenarios:
+            - jurisdiction
+            - minimal
+            - pull-consumer
+          source: e2e-prove run on 2026-12-22T09:41:05Z

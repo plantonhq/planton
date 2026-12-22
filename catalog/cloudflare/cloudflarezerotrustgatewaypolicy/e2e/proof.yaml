@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarezerotrustgatewaypolicy
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManagePolicy
+              reach: target
+            - key: ReadPolicy
+              reach: target
+          granted_permissions:
+            - Zero Trust Read@com.cloudflare.api.account
+            - Zero Trust Write@com.cloudflare.api.account
+          import:
+            attributes_supplied:
+                - policy_id
+                - policy_id
+            recipe_digest: 4cdd1a0cdbe90cb3467989c531244159a639114cb8987f6ac2ae206ca27e67c3
+            result: round_tripped
+          module_digest: 2db956fc2d4cd4462c9d126575ba940d48c07fa022b006ff628ef552e1226717
+          proven_on: "2026-12-22"
+          scenarios:
+            - dns-block-minimal
+            - http-session-check
+          source: e2e-prove run on 2026-12-22T09:41:06Z

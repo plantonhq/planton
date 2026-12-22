@@ -19,10 +19,10 @@ spec:
       - purpose: ManageAddress
         name: Email Routing Addresses Write
         scope: com.cloudflare.api.account
-        provenance: derived
+        provenance: proven
         notes: Covers the Terraform module's single cloudflare_email_routing_address resource and the Pulumi module's matching EmailRoutingAddress resource -- create/delete the destination address via POST/DELETE /accounts/{account_id}/email/routing/addresses[/{id}] (dedicated group, direct name match; the path mapping is derived from the module's API surface; neither engine performs secondary lookups). Group name verbatim from the Cloudflare API token permissions reference (https://developers.cloudflare.com/fundamentals/api/reference/permissions/, retrieved 2026-08-22).
       - purpose: ReadAddress
         name: Email Routing Addresses Read
         scope: com.cloudflare.api.account
-        provenance: derived
+        provenance: proven
         notes: Read-side of the same resource -- refresh/import the address via GET /accounts/{account_id}/email/routing/addresses/{id}.

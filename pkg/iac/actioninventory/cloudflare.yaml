@@ -34,14 +34,6 @@ groups:
     name: "Access: Apps and Policies Write"
     scopes:
       - com.cloudflare.api.account.zone
-  - id: 0f4841f80adb4bada5a09493300e7f8d
-    name: "Access: Device Posture Read"
-    scopes:
-      - com.cloudflare.api.account
-  - id: 2fc1072ee6b743828db668fcb3f9dee7
-    name: "Access: Device Posture Write"
-    scopes:
-      - com.cloudflare.api.account
   - id: 26bc23f853634eb4bff59983b9064fde
     name: "Access: Organizations, Identity Providers, and Groups Read"
     scopes:

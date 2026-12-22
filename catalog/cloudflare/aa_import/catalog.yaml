@@ -184,6 +184,9 @@ spec:
     - terraform_type: cloudflare_r2_bucket
       pulumi_type: cloudflare:index/r2Bucket:R2Bucket
       id_format: "{account_id}/{bucket_name}/{jurisdiction}"
+      # force_destroy is held in state and never sent to Cloudflare: it only
+      # tells a destroy to empty the bucket first, so an import cannot know it.
+      config_only_attributes: [force_destroy]
     - terraform_type: cloudflare_r2_bucket_cors
       pulumi_type: cloudflare:index/r2BucketCors:R2BucketCors
       not_importable_upstream_reason: >-
@@ -957,6 +960,10 @@ spec:
     - terraform_type: cloudflare_notification_policy_webhooks
       pulumi_type: cloudflare:index/notificationPolicyWebhooks:NotificationPolicyWebhooks
       id_format: "{account_id}/{webhook_id}"
+      # Cloudflare hides the path of the URL on every read ("https://host/..."),
+      # because it often carries a token, so an import holds the hidden form and
+      # the first apply sends the configured URL again (measured 2026-12-22).
+      write_normalized_attributes: [url]
       notes: >-
         secret never round-trips ("Secrets are not returned in any API
         response body") and must be re-asserted from configuration. The

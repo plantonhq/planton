@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarezerotrustdevicecustomprofile
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageProfile
+              reach: target
+            - key: ReadProfile
+              reach: target
+          granted_permissions:
+            - Zero Trust Read@com.cloudflare.api.account
+            - Zero Trust Write@com.cloudflare.api.account
+          import:
+            attributes_supplied:
+                - policy_id
+                - policy_id
+            recipe_digest: ae038c573ce1feaf4c72b204a1f9f738a2a46a6b0fb90493670225d7fb6e5a99
+            result: round_tripped
+          module_digest: 1233456b6a34823d9ac1fe46defc550e9c44acffbf8ace8c624cafb6ee98d2fd
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+            - split-tunnel-fallback
+          source: e2e-prove run on 2026-12-22T09:41:06Z

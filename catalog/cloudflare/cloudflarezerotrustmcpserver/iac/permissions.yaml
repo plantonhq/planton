@@ -14,10 +14,10 @@ spec:
       - purpose: ManageServer
         name: MCP Portals Write
         scope: com.cloudflare.api.account
-        provenance: derived
+        provenance: proven
         notes: Create/update/delete the MCP server registration via POST/PUT/DELETE /accounts/{account_id}/access/ai-controls/mcp/servers[/{server_id}] (named by the endpoint reference's Accepted Permissions). The MCP Portals groups are not yet listed on the general API token permissions reference (https://developers.cloudflare.com/fundamentals/api/reference/permissions/, retrieved 2026-08-22); their names are verbatim from the "Accepted Permissions" section of the MCP Servers API endpoint reference (https://developers.cloudflare.com/api/resources/zero_trust/subresources/access/subresources/ai_controls/subresources/mcp/subresources/servers/methods/list/, retrieved 2026-08-22), which gates the server endpoints with the same groups as portals. Covers the Terraform module's single cloudflare_zero_trust_access_ai_controls_mcp_server resource and the Pulumi module's matching ZeroTrustAccessAiControlsMcpServer resource; neither engine performs secondary lookups.
       - purpose: ReadServer
         name: MCP Portals Read
         scope: com.cloudflare.api.account
-        provenance: derived
+        provenance: proven
         notes: Refresh/import the registration via GET /accounts/{account_id}/access/ai-controls/mcp/servers/{server_id} (named by the endpoint reference's Accepted Permissions; the write-only credentials are never returned by reads).

@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarezerotrustaccessidentityprovider
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageIdentityProvider
+              reach: target
+            - key: ReadIdentityProvider
+              reach: target
+          granted_permissions:
+            - 'Access: Organizations, Identity Providers, and Groups Read@com.cloudflare.api.account'
+            - 'Access: Organizations, Identity Providers, and Groups Write@com.cloudflare.api.account'
+          import:
+            attributes_supplied:
+                - identity_provider_id
+                - identity_provider_id
+            recipe_digest: a31d96e894e6aa3ff7e3de9bb210aff5af5de964bbe8e70e38ecf211985fbfc5
+            result: round_tripped
+          module_digest: 97a2abaa139b583a5c55bf80e3b1567ae6cbc33f12cc8bd94b25a62c34a62199
+          proven_on: "2026-12-22"
+          scenarios:
+            - duo
+            - github-oauth
+          source: e2e-prove run on 2026-12-22T09:41:06Z

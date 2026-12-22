@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarepagesproject
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageProject
+              reach: target
+            - key: ReadProject
+              reach: target
+          granted_permissions:
+            - Pages Read@com.cloudflare.api.account
+            - Pages Write@com.cloudflare.api.account
+          import:
+            recipe_digest: e33bb20d7d2f37823229a57276a085d1bd10901144d600d01b5a35cf4c2d2a72
+            result: round_tripped
+          module_digest: 7dad8482cd4dcf385209088c76870facf10af82c217e374e08263be325600328
+          proven_on: "2026-12-22"
+          scenarios:
+            - kv-binding
+            - minimal
+          source: e2e-prove run on 2026-12-22T09:41:05Z

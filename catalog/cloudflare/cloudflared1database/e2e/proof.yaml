@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflared1database
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageDatabase
+              reach: target
+            - key: ReadDatabase
+              reach: target
+          granted_permissions:
+            - D1 Read@com.cloudflare.api.account
+            - D1 Write@com.cloudflare.api.account
+          import:
+            attributes_supplied:
+                - database_id
+                - database_id
+            recipe_digest: 69366ce719d6a8babf16474842b8fcdd8653670ce710b438db9f132f3b28f352
+            result: round_tripped
+          module_digest: 865f9327943777b06db90a6064582492a7ec1dfcd4d83ff6b057e7e8ca595980
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+            - replicated
+          source: e2e-prove run on 2026-12-22T09:41:05Z

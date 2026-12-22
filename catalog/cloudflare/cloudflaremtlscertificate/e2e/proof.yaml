@@ -1,0 +1,25 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflaremtlscertificate
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageCertificate
+              reach: target
+            - key: ReadCertificate
+              reach: target
+          granted_permissions:
+            - 'Account: SSL and Certificates Read@com.cloudflare.api.account'
+            - 'Account: SSL and Certificates Write@com.cloudflare.api.account'
+          import:
+            attributes_supplied:
+                - certificate_id
+            recipe_digest: b307a363b3066813b0501996247cd824d29a19852441b7a0ce485fbca05b4b46
+            result: round_tripped
+          module_digest: 69554ecdb4b34a12d7a3c1e85012a8dd2527ad4d3b22c43c4fa852d88d0a8bd9
+          proven_on: "2026-12-22"
+          scenarios:
+            - ca-minimal
+          source: e2e-prove run on 2026-12-22T09:41:05Z

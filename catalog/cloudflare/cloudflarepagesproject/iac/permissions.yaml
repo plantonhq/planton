@@ -22,10 +22,10 @@ spec:
       - purpose: ManageProject
         name: Pages Write
         scope: com.cloudflare.api.account
-        provenance: derived
+        provenance: proven
         notes: Covers the Terraform module's cloudflare_pages_project + cloudflare_pages_domain resources and the Pulumi module's matching PagesProject + PagesDomain resources -- create/update/delete the project via POST/PATCH/DELETE /accounts/{account_id}/pages/projects[/{project_name}] and attach/detach each custom domain via POST/DELETE /accounts/{account_id}/pages/projects/{project_name}/domains[/{domain_name}] (derived from the modules' API surface; neither engine performs secondary lookups or data-source reads). Group name verbatim from the Cloudflare API token permissions reference (https://developers.cloudflare.com/fundamentals/api/reference/permissions/, retrieved 2026-08-22; the page lists this account-scoped group in two naming variants -- "Cloudflare Pages Edit" and "Pages Write" -- both verbatim on the page; the Write form is used here).
       - purpose: ReadProject
         name: Pages Read
         scope: com.cloudflare.api.account
-        provenance: derived
+        provenance: proven
         notes: Read-side of the same resources -- refresh/import the project and its domains via GET on the same paths (derived from the modules' API surface).

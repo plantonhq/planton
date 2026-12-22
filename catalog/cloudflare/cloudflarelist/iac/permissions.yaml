@@ -19,10 +19,10 @@ spec:
       - purpose: ManageList
         name: Account Rule Lists Write
         scope: com.cloudflare.api.account
-        provenance: derived
+        provenance: proven
         notes: Covers the Terraform module's single cloudflare_list resource and the Pulumi module's matching List resource -- create/update/delete the list via POST/PUT/DELETE /accounts/{account_id}/rules/lists[/{id}] (the reference describes the group as "Grants write access to Account Filter Lists"; its dashboard-name spelling is "Account Filter Lists Edit" -- the one group in this inventory whose two spellings differ in more than the Write/Edit suffix. Path mapping derived from the module's API surface; neither engine performs secondary lookups). Group names verbatim from the Cloudflare API token permissions reference (https://developers.cloudflare.com/fundamentals/api/reference/permissions/, retrieved 2026-08-22).
       - purpose: ReadList
         name: Account Rule Lists Read
         scope: com.cloudflare.api.account
-        provenance: derived
+        provenance: proven
         notes: Read-side of the same resources -- refresh/import the list via GET /accounts/{account_id}/rules/lists/{id}.

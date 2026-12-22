@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflareloadbalancerpool
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManagePool
+              reach: target
+            - key: ReadPool
+              reach: target
+          granted_permissions:
+            - 'Load Balancing: Monitors and Pools Read@com.cloudflare.api.account'
+            - 'Load Balancing: Monitors and Pools Write@com.cloudflare.api.account'
+          import:
+            attributes_supplied:
+                - pool_id
+                - pool_id
+                - pool_id
+            recipe_digest: fc5ad903efd9a1882d1e141d8a54a31d8e42f1c3cdb5e5ade3b3a7e5b849bbe8
+            result: round_tripped
+          module_digest: f42e0c55199845b052837042af3e2c77096c260d4937bd74fcd03c8f47768e3d
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+            - monitored
+            - regional-health
+          source: e2e-prove run on 2026-12-22T09:41:05Z

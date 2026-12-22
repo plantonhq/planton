@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarezerotrustdnslocation
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageLocation
+              reach: target
+            - key: ReadLocation
+              reach: target
+          granted_permissions:
+            - Zero Trust Read@com.cloudflare.api.account
+            - Zero Trust Write@com.cloudflare.api.account
+          import:
+            attributes_supplied:
+                - location_id
+                - location_id
+            recipe_digest: 25fc07995e4a7269a37f0add6d498e91149e59339f3159da91861afc2abfc3b9
+            result: round_tripped
+          module_digest: 8dd0419035347d4c5c5da972f89a68a3d280f2741747781681d80149efe6a082
+          proven_on: "2026-12-22"
+          scenarios:
+            - endpoints-doh
+            - minimal
+          source: e2e-prove run on 2026-12-22T09:41:06Z

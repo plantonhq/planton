@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflareturnstilewidget
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageWidget
+              reach: target
+            - key: ReadWidget
+              reach: target
+          granted_permissions:
+            - Turnstile Sites Read@com.cloudflare.api.account
+            - Turnstile Sites Write@com.cloudflare.api.account
+          import:
+            attributes_supplied:
+                - sitekey
+                - sitekey
+            recipe_digest: def37325944651b4d20d6fc87b409bb24a80827632032babd615898a139eced7
+            result: round_tripped
+          module_digest: 4f42ba64f3ad6023e3216a31414594135e663fd8cb3cfe026da65e59fc48d891
+          proven_on: "2026-12-22"
+          scenarios:
+            - invisible
+            - managed
+          source: e2e-prove run on 2026-12-22T09:41:06Z

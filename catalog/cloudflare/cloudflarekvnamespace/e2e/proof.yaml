@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarekvnamespace
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageNamespace
+              reach: target
+            - key: ReadNamespace
+              reach: target
+          granted_permissions:
+            - Workers KV Storage Read@com.cloudflare.api.account
+            - Workers KV Storage Write@com.cloudflare.api.account
+          import:
+            attributes_supplied:
+                - namespace_id
+                - namespace_id
+            recipe_digest: b2658f14940a80647631f576b41ae08a1607e5a289f9e189fbcb00ce45006d60
+            result: round_tripped
+          module_digest: 72d0ff707bcd5453f9ccc07be7b39242aa6e1d23752d5b69a430909c88e32a3d
+          proven_on: "2026-12-22"
+          scenarios:
+            - jurisdiction
+            - minimal
+          source: e2e-prove run on 2026-12-22T09:41:05Z

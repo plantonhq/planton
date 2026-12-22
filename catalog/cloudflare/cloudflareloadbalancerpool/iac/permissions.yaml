@@ -20,10 +20,10 @@ spec:
       - purpose: ManagePool
         name: "Load Balancing: Monitors and Pools Write"
         scope: com.cloudflare.api.account
-        provenance: derived
+        provenance: proven
         notes: Covers the Terraform module's single cloudflare_load_balancer_pool resource and the Pulumi module's matching LoadBalancerPool resource -- account-scoped ("grants write access to account level load balancer resources"); create/update/delete the pool via POST/PUT/DELETE /accounts/{account_id}/load_balancers/pools[/{id}] (path mapping derived from the module's API surface; neither engine performs secondary lookups -- the monitor reference is resolved by the platform before the engines run). Group names verbatim from the Cloudflare API token permissions reference (https://developers.cloudflare.com/fundamentals/api/reference/permissions/, retrieved 2026-08-22).
       - purpose: ReadPool
         name: "Load Balancing: Monitors and Pools Read"
         scope: com.cloudflare.api.account
-        provenance: derived
+        provenance: proven
         notes: Read-side of the same resources -- refresh/import the pool via GET /accounts/{account_id}/load_balancers/pools/{id}.

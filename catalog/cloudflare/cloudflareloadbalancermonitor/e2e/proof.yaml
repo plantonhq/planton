@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflareloadbalancermonitor
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageMonitor
+              reach: target
+            - key: ReadMonitor
+              reach: target
+          granted_permissions:
+            - 'Load Balancing: Monitors and Pools Read@com.cloudflare.api.account'
+            - 'Load Balancing: Monitors and Pools Write@com.cloudflare.api.account'
+          import:
+            attributes_supplied:
+                - monitor_id
+                - monitor_id
+            recipe_digest: 2092f7bfcc60d6c6da54556a35e0c536103db79f9ae68235259829109e4f048e
+            result: round_tripped
+          module_digest: 3a692fdd02bc49c5be3aded73d5b94442c5be834201d86c76a0e0bcc75e21146
+          proven_on: "2026-12-22"
+          scenarios:
+            - http-minimal
+            - tcp-port
+          source: e2e-prove run on 2026-12-22T09:41:05Z

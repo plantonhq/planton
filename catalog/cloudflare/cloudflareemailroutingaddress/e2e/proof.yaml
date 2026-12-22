@@ -1,0 +1,25 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflareemailroutingaddress
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageAddress
+              reach: target
+            - key: ReadAddress
+              reach: target
+          granted_permissions:
+            - Email Routing Addresses Read@com.cloudflare.api.account
+            - Email Routing Addresses Write@com.cloudflare.api.account
+          import:
+            attributes_supplied:
+                - address_id
+            recipe_digest: 69e1db75c5788f4a718d174754318fefd6b4c4148517f9a49a0cb3ca5b695992
+            result: round_tripped
+          module_digest: 1888e130307d7e34e44058bf162ef3084d07566e468cad45aa9511a44ab22822
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T09:41:05Z

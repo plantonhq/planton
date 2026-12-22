@@ -17,10 +17,10 @@ spec:
       - purpose: ManageEntry
         name: Workers KV Storage Write
         scope: com.cloudflare.api.account
-        provenance: derived
+        provenance: proven
         notes: Write the entry via PUT /accounts/{account_id}/storage/kv/namespaces/{namespace_id}/values/{key_name} (value plus optional metadata) and delete it via DELETE on the same path (derived from the modules' API surface). Covers the Terraform module's single cloudflare_workers_kv resource and the Pulumi module's matching WorkersKv resource; neither engine performs secondary lookups or data-source reads -- when namespace_id is a reference to a CloudflareKvNamespace, the platform resolves it from that resource's outputs before the engine runs. Group names verbatim from the Cloudflare API token permissions reference (https://developers.cloudflare.com/fundamentals/api/reference/permissions/, retrieved 2026-08-22; the page lists each account-scoped group in two naming variants -- "Workers KV Storage Edit" and "Workers KV Storage Write" -- both verbatim on the page; the Write form is used here).
       - purpose: ReadEntry
         name: Workers KV Storage Read
         scope: com.cloudflare.api.account
-        provenance: derived
+        provenance: proven
         notes: Refresh/import the entry via GET on the same values path (and its metadata endpoint) (derived from the modules' API surface).

@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarenotificationwebhook
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageWebhook
+              reach: target
+            - key: ReadWebhook
+              reach: target
+          granted_permissions:
+            - Notifications Read@com.cloudflare.api.account
+            - Notifications Write@com.cloudflare.api.account
+          import:
+            reason: 'plan after blind re-import updates cloudflare_notification_policy_webhooks.main.url (changed: [created_at type url]) -- not a declared config-only/write-normalized attribute of cloudflare_notification_policy_webhooks nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-1453776221/terraform.tfstate.pre-roundtrip'
+            recipe_digest: 7480fce2dd6ed6f38d579908bb52d4379b2334b96e3204d77a482a6c28a69c0b
+            result: failed
+          module_digest: f5691714881ab9f4968b1a556435a9fb7ac6b28612e22b0369a45af581b1cd87
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T09:41:05Z
