@@ -183,7 +183,7 @@ Then `planton connect gcp verify <slug>`. `--print-documents` takes the same `--
 
 ## DigitalOcean and Cloudflare: a token
 
-1. `planton connect digitalocean --print-documents` (or `cloudflare`) prints the scopes the token needs and where to create it.
+1. `planton connect digitalocean --print-documents` (or `cloudflare`) prints the scopes the token needs and where to create it. For DigitalOcean, tell the person to tick every scope printed for the kinds they deploy: DigitalOcean does not always refuse a missing read, it can return the value empty. The deploy then succeeds, and a later one shows a blank password or plans to replace a Kubernetes cluster.
 2. The person creates the token and runs the connect command themselves, with the token in their own shell -- `DIGITALOCEAN_TOKEN=<token> planton connect digitalocean --region <region>` (the region is required: where resources deploy when they name none) or `CLOUDFLARE_API_TOKEN=<token> planton connect cloudflare`; in PowerShell, set `$env:DIGITALOCEAN_TOKEN` first -- so the token is never pasted into the conversation and never a command-line flag you write. The command can also read it from stdin. `--no-authorize` and `--no-default` work as for the keyless clouds.
 3. It stores the token as an organization secret (the one Planton Desktop uses too), connects, makes the connection ready and verifies it; `-o json` with `--yes` prints the receipt and the verdict.
 
