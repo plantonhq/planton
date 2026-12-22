@@ -46,6 +46,7 @@ spec:
           - s3tables:DeleteNamespace
           - s3tables:GetNamespace
           - s3tables:CreateTable
+          - s3tables:PutTableData
           - s3tables:DeleteTable
           - s3tables:GetTable
           - s3tables:PutTableEncryption
@@ -61,7 +62,7 @@ spec:
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: "Covers aws_s3tables_namespace, aws_s3tables_table (with its create-time Iceberg schema/properties metadata and per-table encryption and compaction/snapshot maintenance configurations), and aws_s3tables_table_policy. BOTH ARN formats are required: the service reference scopes namespace actions and CreateTable to the TableBucket format, while per-table Get/Put/Delete actions scope to the Table format (arn:...:bucket/name/table/id -- the segment is the table's ID, not its name, so the wildcard is the narrowest static grant). force_destroy's cleanup rides these same delete actions. No RenameTable grant: names are create-only in the modules (renames replace)."
+        notes: "PutTableData is what CreateTable needs when a table declares its schema (AWS refuses the create with a bare Access Denied otherwise). Covers aws_s3tables_namespace, aws_s3tables_table (with its create-time Iceberg schema/properties metadata and per-table encryption and compaction/snapshot maintenance configurations), and aws_s3tables_table_policy. BOTH ARN formats are required: the service reference scopes namespace actions and CreateTable to the TableBucket format, while per-table Get/Put/Delete actions scope to the Table format (arn:...:bucket/name/table/id -- the segment is the table's ID, not its name, so the wildcard is the narrowest static grant). force_destroy's cleanup rides these same delete actions. No RenameTable grant: names are create-only in the modules (renames replace)."
       - sid: ManageReplication
         actions:
           - s3tables:PutTableBucketReplication

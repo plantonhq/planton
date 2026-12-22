@@ -20,6 +20,10 @@ spec:
   # lane never populates ActiveEncryptionCertificate; the guard stays
   # offline-observed until a SAML lane exists).
   tier: 1
-  status: green
+  status: deferred
+  deferred_reason: >-
+    A Google provider deploys, but every later plan wants to remove six
+    settings AWS filled in, such as the token URL (measured live on
+    OpenTofu on 2026-12-22). It runs again once the module is fixed.
   validated_provisioners: [pulumi, terraform]
   timeout_minutes: 20

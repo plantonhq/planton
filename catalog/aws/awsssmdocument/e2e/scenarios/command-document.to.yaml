@@ -1,5 +1,5 @@
 # The second act of command-document.yaml: the same object with one change in
-# place: the content, which publishes a new version. Not a scenario of its
+# place: the content, which publishes a new version under a new name. Not a scenario of its
 # own: the second-act annotation keeps discovery from running it as a lane.
 apiVersion: aws.planton.dev/v1alpha1
 kind: AwsSsmDocument
@@ -43,4 +43,4 @@ spec:
       ]
     }
   targetType: /AWS::EC2::Instance
-  versionName: release-1.0.0
+  versionName: release-1.1.0

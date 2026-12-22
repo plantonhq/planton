@@ -76,3 +76,12 @@ spec:
         reach: target
         privilege: ordinary
         notes: Tag-on-create plus later tag reconciliation and the tag read on every refresh of the window resource. The service reference scopes all three tagging actions to many SSM resource types; only the maintenancewindow ARN format is needed here.
+      - sid: CreateSsmServiceLinkedRole
+        actions:
+          - iam:CreateServiceLinkedRole
+        resources:
+          - arn:aws:iam::*:role/aws-service-role/ssm.amazonaws.com/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "Registering the first task that names no service role creates Systems Manager's service-linked role, AWSServiceRoleForAmazonSSM, with the caller's permissions. Needed once per account, then dormant."

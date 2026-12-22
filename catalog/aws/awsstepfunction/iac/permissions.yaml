@@ -48,3 +48,12 @@ spec:
         reach: target
         privilege: uses_identity
         notes: CreateStateMachine and UpdateStateMachine pass the referenced execution role (role_arn, required by the spec) to Step Functions, which assumes it for every service call the workflow makes. Add an iam:PassedToService=states.amazonaws.com condition and narrow to the actual role ARN in a hardened deployment. Note the log-delivery permissions for logging.level (logs:CreateLogDelivery, logs:PutResourcePolicy, and friends) belong to that EXECUTION role per AWS's logging documentation -- the runner principal needs none of them.
+      - sid: ValidateDefinition
+        actions:
+          - states:ValidateStateMachineDefinition
+        resources:
+          - "*"
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "The provider has AWS check the workflow definition before it creates or changes the state machine. The action is NON-SCOPABLE (the service reference lists no resource types for it), so the wildcard is the narrowest possible scope."

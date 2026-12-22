@@ -3070,7 +3070,10 @@ spec:
     - terraform_type: aws_s3_object
       pulumi_type: aws:s3/bucketObjectv2:BucketObjectv2
       id_format: "{bucket}/{object_key}"
-      config_only_attributes: [content, content_base64, force_destroy, source, source_hash]
+      # The importer reads neither an object's content nor the algorithm its
+      # checksum was made with, so the first apply after an import writes the
+      # same content once more.
+      config_only_attributes: [checksum_algorithm, content, content_base64, force_destroy, source, source_hash]
     - terraform_type: aws_s3_object_copy
       pulumi_type: aws:s3/objectCopy:ObjectCopy
       not_importable_upstream_reason: >-

@@ -1,5 +1,5 @@
 # The second act of full-surface.yaml: the same object with one change in
-# place: a lifecycle rule's count. Not a scenario of its own: the second-act
+# place: scanning on push. Not a scenario of its own: the second-act
 # annotation keeps discovery from running it as a lane.
 apiVersion: aws.planton.dev/v1alpha1
 kind: AwsEcrRepo
@@ -25,7 +25,7 @@ spec:
   - latest
   - dev-*
   encryptionType: AES256
-  scanOnPush: true
+  scanOnPush: false
   forceDelete: true
   lifecycleRules:
   - rulePriority: 1
@@ -39,7 +39,7 @@ spec:
     tagPrefixes:
     - pr-
     countType: imageCountMoreThan
-    countNumber: 8
+    countNumber: 5
   - rulePriority: 3
     description: Keep at most 50 images overall
     tagStatus: any

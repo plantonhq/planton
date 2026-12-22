@@ -52,7 +52,6 @@ spec:
       - sid: ManageDefaultBaseline
         actions:
           - ssm:RegisterDefaultPatchBaseline
-          - ssm:GetDefaultPatchBaseline
         resources:
           - arn:aws:ssm:*:*:patchbaseline/*
           - arn:aws:ssm:*::patchbaseline/*
@@ -71,3 +70,12 @@ spec:
         reach: target
         privilege: ordinary
         notes: Tag-on-create plus later tag reconciliation and the tag read on every refresh of the baseline resource. The service reference scopes all three tagging actions to many SSM resource types; only the patchbaseline ARN format is needed here.
+      - sid: ReadDefaultBaseline
+        actions:
+          - ssm:GetDefaultPatchBaseline
+        resources:
+          - arn:aws:ssm:*:*:*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "Reads which baseline is the operating system's default, before claiming it and on every refresh. AWS evaluates this read against every Systems Manager resource in the region, not against a baseline, so a grant scoped to patchbaseline/* is refused."

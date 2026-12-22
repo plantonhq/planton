@@ -65,7 +65,7 @@ excluded with a recorded reason -- and every spec field must reach provider
 surface. **Accounted** means both directions hold with zero unexplained
 gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind runs on.
 
-**179 of 202 kinds are at total accounting; 180 proven live.**
+**179 of 202 kinds are at total accounting; 178 proven live.**
 
 | Kind | Provider args | Matched | Mapped | Excluded | Open gaps | Accounted | Proven |
 |---|---|---|---|---|---|---|---|
@@ -120,7 +120,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | AwsCloudwatchSynthetics | 37 | 18 | 11 | 7 | 2 | ❌ | ✅ pulumi, terraform |
 | AwsCodeBuildProject | 115 | 96 | 12 | 7 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsCodePipeline | 84 | 4 | 75 | 5 | 0 | ✅ | ✅ pulumi, terraform |
-| AwsCognitoIdentityProvider | 7 | 6 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| AwsCognitoIdentityProvider | 7 | 6 | 1 | 0 | 0 | ✅ | partial: pulumi, terraform |
 | AwsCognitoResourceServer | 6 | 4 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsCognitoUserPool | 122 | 59 | 52 | 11 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsCognitoUserPoolClient | 56 | 30 | 23 | 3 | 0 | ✅ | ✅ pulumi, terraform |
@@ -226,7 +226,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | AwsRestApiUsagePlan | 24 | 7 | 12 | 5 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsRestApiVpcLink | 6 | 1 | 2 | 3 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsRoute53DnsRecord | 25 | 7 | 18 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| AwsRoute53HealthCheck | 23 | 17 | 2 | 4 | 0 | ✅ | ✅ pulumi, terraform |
+| AwsRoute53HealthCheck | 23 | 17 | 2 | 4 | 0 | ✅ | partial: pulumi, terraform |
 | AwsRoute53ResolverEndpoint | 28 | 5 | 15 | 8 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsRoute53ResolverFirewall | 31 | 0 | 21 | 10 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsRoute53ResolverQueryLog | 8 | 1 | 3 | 4 | 0 | ✅ | ✅ pulumi, terraform |
