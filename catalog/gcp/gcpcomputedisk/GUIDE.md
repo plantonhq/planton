@@ -17,6 +17,10 @@ from Cloud Storage without minting an intermediate compute image;
 `sourceDisk` clones another `GcpComputeDisk` (same-zone data copy). Pick by
 where the bytes live today and how fast the restore must be.
 
+Google adds the source image's own guest OS features to the ones in
+`guestOsFeatures`, so the disk ends up with more than the manifest lists. The
+list is read only when the disk is created; changing it later does nothing.
+
 ## Encryption posture
 
 CMEK only. `kmsKey` (with optional `kmsKeyServiceAccount`) encrypts the

@@ -67,7 +67,7 @@ This creates an empty 100 GB pd-balanced data disk named `app-data` (the disk na
 | `resourceManagerTags` | map | No | `tagKeys/{id}` → `tagValues/{id}` bindings for org policy and IAM conditions. Create-time only |
 | `sourceInstantSnapshot` | string | No | Instant snapshot to create the disk from — the fast, same-region restore path. Create-time only |
 | `sourceStorageObject` | string | No | Cloud Storage URI of a raw disk image to import (skips the intermediate compute image). Create-time only |
-| `guestOsFeatures` | list(string) | No | Guest OS features for bootable disks (e.g. `UEFI_COMPATIBLE`, `SECURE_BOOT`, `GVNIC`). Create-time only |
+| `guestOsFeatures` | list(string) | No | Guest OS features for bootable disks (e.g. `UEFI_COMPATIBLE`, `SECURE_BOOT`, `GVNIC`), added to the source image's own. Read only when the disk is created: a later change does nothing |
 | `licenses` | list(string) | No | License URIs for BYOL imports. Create-time only |
 | `kmsKeyServiceAccount` | string | No | Service account for the CMEK encryption request; empty uses the Compute Engine default agent |
 | `sourceImageEncryption` | object | No | CMEK key (+ optional service account) that decrypts an encrypted source `image` |

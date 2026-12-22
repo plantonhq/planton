@@ -117,6 +117,17 @@ resource "google_compute_disk" "this" {
     }
   }
 
+  # Google adds the source image's own features to the ones declared here,
+  # and any difference in the list is ForceNew -- so without this block a
+  # disk made from an image plans as a destroy-and-recreate, data included,
+  # on every deploy after the first. The features matter only while the disk
+  # is created, so ignoring them afterwards loses nothing. Mirrored by
+  # IgnoreChanges in the Pulumi module; the spec field comment tells
+  # manifest authors the same.
+  lifecycle {
+    ignore_changes = [guest_os_features]
+  }
+
   depends_on = [
     google_project_service.compute_api,
   ]

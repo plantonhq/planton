@@ -293,8 +293,9 @@ Create-time only.
 Guest OS features to enable when this disk is used as a boot disk,
 e.g. ["UEFI_COMPATIBLE", "SECURE_BOOT", "GVNIC", "MULTI_IP_SUBNET",
 "WINDOWS"]. The accepted set evolves with GCP — see "Enabling guest
-operating system features" in the Compute Engine docs. Create-time
-only.
+operating system features" in the Compute Engine docs. Google adds the
+source image's own features to these. Read only when the disk is
+created: a later change does nothing.
 
 ### spec.licenses
 

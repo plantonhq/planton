@@ -189,6 +189,14 @@ func computeDisk(ctx *pulumi.Context, locals *Locals, gcpProvider *gcp.Provider)
 		args,
 		pulumi.Provider(gcpProvider),
 		pulumi.DependsOn([]pulumi.Resource{createdComputeApi}),
+		// Google adds the source image's own features to the declared ones,
+		// and any difference in the list replaces the disk -- so without this
+		// option a disk made from an image can plan as a destroy-and-recreate,
+		// data included, on every deploy after the first. The features matter
+		// only while the disk is created. Mirrors the Terraform module's
+		// lifecycle.ignore_changes; the spec field comment tells manifest
+		// authors the same.
+		pulumi.IgnoreChanges([]string{"guestOsFeatures"}),
 	)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to create compute disk")
