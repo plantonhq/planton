@@ -99,16 +99,19 @@ type Harness struct {
 	mu         sync.Mutex
 	deployed   map[string]map[string]string
 	laneGrants map[*provider.KindTestContext]map[string]bool
-	laneAudits map[string]*laneAudit
+	// laneGrantedAt is when each running lane's identity was confirmed.
+	laneGrantedAt map[*provider.KindTestContext]time.Time
+	laneAudits    map[string]*laneAudit
 }
 
 // NewHarness creates a GCP test harness. Credentials come from the ambient ADC
 // chain (see the package doc); none are passed here.
 func NewHarness() *Harness {
 	return &Harness{
-		deployed:   make(map[string]map[string]string),
-		laneGrants: make(map[*provider.KindTestContext]map[string]bool),
-		laneAudits: make(map[string]*laneAudit),
+		deployed:      make(map[string]map[string]string),
+		laneGrants:    make(map[*provider.KindTestContext]map[string]bool),
+		laneGrantedAt: make(map[*provider.KindTestContext]time.Time),
+		laneAudits:    make(map[string]*laneAudit),
 	}
 }
 

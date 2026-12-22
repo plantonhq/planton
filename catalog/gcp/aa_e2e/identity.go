@@ -249,11 +249,13 @@ func (h *Harness) ProvisionIdentity(ctx context.Context, tc *provider.KindTestCo
 	firstAct := tc.ManifestPath
 	h.mu.Lock()
 	h.laneGrants[tc] = held
+	h.laneGrantedAt[tc] = time.Now()
 	h.laneAudits[firstAct] = &laneAudit{tc: tc, project: projects[0], scopes: auditScopes, principal: account.Email, start: start}
 	h.mu.Unlock()
 	return config.Path, func() {
 		h.mu.Lock()
 		delete(h.laneGrants, tc)
+		delete(h.laneGrantedAt, tc)
 		delete(h.laneAudits, firstAct)
 		h.mu.Unlock()
 		cleanup()
@@ -270,12 +272,31 @@ func (h *Harness) ProvisionIdentity(ctx context.Context, tc *provider.KindTestCo
 // names, so a refusal of anything else fails the lane at once.
 func (h *Harness) HeldPermissionRefused(tc *provider.KindTestContext, deployErr error) (string, bool) {
 	refused := failure.GcpRefusedPermissions(deployErr.Error())
-	if len(refused) == 0 {
-		return "", false
-	}
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	if len(refused) == 0 {
+		// A refusal that names no permission ("The caller does not have
+		// permission", as Firestore answers) soon after the grant is most
+		// likely the grant still reaching the service: it is retried, with
+		// no permission named, within the propagation window.
+		granted, ok := h.laneGrantedAt[tc]
+		return "", ok && unnamedGcpRefusal(deployErr.Error()) && time.Since(granted) < unnamedPropagationWindow
+	}
 	return refused[0], h.laneGrants[tc][refused[0]]
+}
+
+// unnamedPropagationWindow is how long after a lane's grant an unnamed
+// refusal is read as propagation. Measured refusals came 7 to 9 seconds after
+// the grant was confirmed.
+const unnamedPropagationWindow = 3 * time.Minute
+
+func unnamedGcpRefusal(text string) bool {
+	for _, f := range failure.Explain(text) {
+		if f.Refusal != nil && f.Refusal.Cloud == "gcp" && f.Refusal.Kind == failure.RefusalUnnamed {
+			return true
+		}
+	}
+	return false
 }
 
 // declaredGrantSet is what a lane's identity is granted, by where each part

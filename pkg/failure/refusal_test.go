@@ -51,6 +51,11 @@ func TestCloudRefusalsNameThePermissionAndItsKind(t *testing.T) {
 			cloud:  "gcp", permission: "cloudkms.cryptoKeyVersions.useToDecrypt", kind: RefusalPlain,
 		},
 		{
+			name:   "gcp, a principal that lacks an IAM permission",
+			output: `Error: Error creating Queue: googleapi: Error 403: The principal (user or service account) lacks IAM permission "cloudtasks.queues.create" for the resource "projects/acme-sandbox-123/locations/us-central1" (or the resource may not exist).`,
+			cloud:  "gcp", permission: "cloudtasks.queues.create", kind: RefusalPlain, resource: "projects/acme-sandbox-123/locations/us-central1",
+		},
+		{
 			name:   "gcp, a bare refusal",
 			output: "googleapi: Error 403: The caller does not have permission, forbidden",
 			cloud:  "gcp", kind: RefusalUnnamed,

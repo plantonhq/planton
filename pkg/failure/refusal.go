@@ -90,6 +90,8 @@ var (
 	gcpPermissionDeniedPattern   = regexp.MustCompile(`(?:IAM )?[Pp]ermission '((?:[\w-]+\.googleapis\.com/)?[\w.]+)'(?: on '([^']+)')? denied`)
 	gcpIamPermissionDeniedMeta   = regexp.MustCompile(`IAM_PERMISSION_DENIED.{0,300}?permission:((?:[\w-]+\.googleapis\.com/)?[\w.]+)`)
 	gcpCallerNoPermissionPattern = regexp.MustCompile(`The caller does not have permission`)
+	// Error 403: The principal (user or service account) lacks IAM permission "cloudtasks.queues.create" for the resource "projects/p/locations/l" (or the resource may not exist).
+	gcpLacksPermissionPattern = regexp.MustCompile(`lacks IAM permission "((?:[\w-]+\.googleapis\.com/)?[\w.]+)"(?: for the resource "([^"]+)")?`)
 	// Some APIs name a permission by its service host; IAM grants
 	// firebasestorage.googleapis.com/defaultBucket.create as
 	// firebasestorage.defaultBucket.create.
@@ -191,6 +193,9 @@ func gcpRefusals(text string) []gcpRefusal {
 	}
 	for _, m := range gcpIamPermissionDeniedMeta.FindAllStringSubmatch(text, -1) {
 		refusals = append(refusals, gcpRefusal{permission: gcpIamPermission(m[1]), raw: m[0]})
+	}
+	for _, m := range gcpLacksPermissionPattern.FindAllStringSubmatch(text, -1) {
+		refusals = append(refusals, gcpRefusal{permission: gcpIamPermission(m[1]), resource: m[2], raw: m[0]})
 	}
 	return refusals
 }

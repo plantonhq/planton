@@ -479,3 +479,21 @@ func TestOnlyAccountsOlderThanAnyLiveLaneAreLeftovers(t *testing.T) {
 		t.Fatal("an account with no readable creation time is never a leftover")
 	}
 }
+
+func TestAnUnnamedRefusalSoonAfterTheGrantIsRetried(t *testing.T) {
+	tc := &provider.KindTestContext{}
+	h := &Harness{laneGrants: map[*provider.KindTestContext]map[string]bool{tc: {}}, laneGrantedAt: map[*provider.KindTestContext]time.Time{tc: time.Now()}}
+	refused := errors.New("Error: Error creating BackupSchedule: googleapi: Error 403: The caller does not have permission, forbidden")
+	if permission, held := h.HeldPermissionRefused(tc, refused); !held || permission != "" {
+		t.Fatalf("an unnamed refusal right after the grant must be retried, naming nothing: %q %v", permission, held)
+	}
+	h.laneGrantedAt[tc] = time.Now().Add(-10 * time.Minute)
+	if _, held := h.HeldPermissionRefused(tc, refused); held {
+		t.Fatal("an unnamed refusal long after the grant is a real refusal")
+	}
+	lacks := errors.New(`googleapi: Error 403: The principal (user or service account) lacks IAM permission "cloudtasks.queues.create" for the resource "projects/p/locations/us-central1" (or the resource may not exist).`)
+	h.laneGrants[tc]["cloudtasks.queues.create"] = true
+	if permission, held := h.HeldPermissionRefused(tc, lacks); !held || permission != "cloudtasks.queues.create" {
+		t.Fatalf("Cloud Tasks' wording of a held permission must be retried: %q %v", permission, held)
+	}
+}
