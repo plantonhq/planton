@@ -16,15 +16,15 @@ spec:
             - compute.networks.removePeering
             - compute.networks.updatePeering
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            reason: 'address google_compute_network_peering.this[0]: values [network_project_id network_name] need a Planton output: nobody adopting a resource made elsewhere could give them (add a where_to_find, or a derivation from the name or spec)'
+            recipe_digest: fc126c9d9cff10fb4949e50945500c7d569de9f77c79ba5364e9d2b4ac08bbc9
+            result: failed
           module_digest: bbc98d7657f5c8658931d64ad9963e5080cedbe7da23ecc99331c864192fdde4
-          proven_on: "2026-11-23"
+          proven_on: "2026-12-22"
           scenarios:
             - consensus-dual-stack-flags
             - independent-flags
-            - routes-config-existing-peering
-          source: backfill from commit ac05213200
+          source: e2e-prove run on 2026-12-22T03:33:00Z
         - engine: pulumi
           granted:
             - key: ManageNetworkPeering
