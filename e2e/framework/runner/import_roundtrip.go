@@ -331,7 +331,7 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, int, error) {
 		return nil, 0, err
 	}
 
-	// 3b. OpenTofu's own trackers (terraform_data) hold no cloud object and
+	// 3b. OpenTofu's own trackers (terraform_data) hold nothing in the cloud and
 	// cannot be imported, but a module may name one in an object's
 	// replace_triggered_by. Left for the plan, the tracker is created there,
 	// and creating it replaces the adopted object: the first apply would
