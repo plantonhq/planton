@@ -15,6 +15,6 @@ spec:
           - Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/read
           - Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/write
           - Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/delete
-        provenance: derived
+        provenance: proven
         privilege: grants_access
         notes: Covers azurerm_federated_identity_credential -- create, read/refresh, in-place updates (issuer, subject, audience), and destroy, all on the parent identity's child path (the resource group is derived from the identity's ARM ID, so no separate resolution happens). Held via Managed Identity Contributor, Contributor, or Owner on the parent identity's scope. The provider serializes writes per parent identity because ARM rejects concurrent credential writes on one identity -- a behavior, not an extra permission.

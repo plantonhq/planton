@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurepublicipprefix
+spec:
+  # The prefix's identity is its full ARM resource ID.
+  values:
+    - name: public_ip_prefix_id
+      derivations:
+        - from_output: public_ip_prefix_id
+      where_to_find: >-
+        Portal -> Public IP Prefixes -> the prefix -> Overview -> JSON
+        View -> Resource ID, or `az network public-ip prefix show -g <rg>
+        -n <name> --query id`.

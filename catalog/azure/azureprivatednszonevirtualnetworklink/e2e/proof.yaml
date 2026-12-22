@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureprivatednszonevirtualnetworklink
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageLink
+              reach: target
+            - key: JoinLinkedNetwork
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/privateDnsZones/virtualNetworkLinks/delete
+            - Microsoft.Network/privateDnsZones/virtualNetworkLinks/read
+            - Microsoft.Network/privateDnsZones/virtualNetworkLinks/write
+            - Microsoft.Network/virtualNetworks/join/action
+          import:
+            attributes_supplied:
+                - link_id
+            recipe_digest: 2856fa60bc8e227991badcf47f01d182f60219bd4c6560b2d8b8e72c603e96a6
+            result: round_tripped
+          module_digest: 7671758154cc7a569cf0667c9be7f1fe41e113c95ebf57185c6d6b401a83cfa8
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T00:26:22Z

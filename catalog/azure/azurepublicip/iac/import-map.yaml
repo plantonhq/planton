@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurepublicip
+spec:
+  # The public IP address's identity is its full ARM resource ID.
+  values:
+    - name: public_ip_id
+      derivations:
+        - from_output: public_ip_id
+      where_to_find: >-
+        Portal -> Public IP addresses -> the address -> Overview -> JSON
+        View -> Resource ID, or `az network public-ip show -g <rg> -n
+        <name> --query id`.

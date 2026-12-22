@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureapplicationsecuritygroup
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageApplicationSecurityGroup
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/applicationSecurityGroups/delete
+            - Microsoft.Network/applicationSecurityGroups/read
+            - Microsoft.Network/applicationSecurityGroups/write
+          import:
+            attributes_supplied:
+                - application_security_group_id
+            recipe_digest: 8c8c7d47a58beba574942f34a2a4e53f051b9f2aa252da37bac639c7fac59a60
+            result: round_tripped
+          module_digest: 12a6f85348174a1be3db4e64339e643762b833da44a6e5e93e2497fd4478180d
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T00:26:22Z

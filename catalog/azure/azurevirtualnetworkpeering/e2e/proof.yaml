@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurevirtualnetworkpeering
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageVirtualNetworkPeering
+              reach: target
+            - key: PeerRemoteNetwork
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/virtualNetworks/peer/action
+            - Microsoft.Network/virtualNetworks/virtualNetworkPeerings/delete
+            - Microsoft.Network/virtualNetworks/virtualNetworkPeerings/read
+            - Microsoft.Network/virtualNetworks/virtualNetworkPeerings/write
+          import:
+            attributes_supplied:
+                - peering_id
+            recipe_digest: 128ff57b5af4e3641bdcd8448062064da6a5648224bb2ff6ec2b9f6fcc6423a1
+            result: round_tripped
+          module_digest: e24b8253cec725dde826041d48245e1c0e0b6e9d8b8fca67e20941ef722db62b
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T00:26:23Z

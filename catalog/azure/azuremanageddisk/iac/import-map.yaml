@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azuremanageddisk
+spec:
+  # The disk's identity is its full ARM resource ID.
+  values:
+    - name: disk_id
+      derivations:
+        - from_output: disk_id
+      where_to_find: >-
+        Portal -> Disks -> the disk -> Overview -> JSON View -> Resource
+        ID, or `az disk show -g <rg> -n <name> --query id`.

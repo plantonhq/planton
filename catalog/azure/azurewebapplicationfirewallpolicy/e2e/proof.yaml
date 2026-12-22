@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurewebapplicationfirewallpolicy
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageWebApplicationFirewallPolicy
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolicies/delete
+            - Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolicies/read
+            - Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolicies/write
+          import:
+            attributes_supplied:
+                - policy_id
+            recipe_digest: 5f47ca3b378f0ad9a4637a38f3e3717403783c6d0a321e9002e770b92aecdaa4
+            result: round_tripped
+          module_digest: f9d0bf5436e50df23286097ef075a5800d5391e78dc1bda98f64152670149517
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T00:26:23Z

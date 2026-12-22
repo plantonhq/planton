@@ -8,18 +8,23 @@ spec:
           granted:
             - key: ManageVirtualNetwork
               reach: target
+            - key: AttachDdosPlan
+              reach: target
           granted_permissions:
+            - Microsoft.Network/ddosProtectionPlans/join/action
             - Microsoft.Network/virtualNetworks/delete
             - Microsoft.Network/virtualNetworks/read
             - Microsoft.Network/virtualNetworks/write
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            attributes_supplied:
+                - virtual_network_id
+            recipe_digest: 5a6b086c1e815d2a39aafe31bffce92fcb5b6d7c01a30303dea8e919d4191104
+            result: round_tripped
           module_digest: 0d208cfc893ca6db281c0a47c7957c062b93ca2467dccf5036fce38639be9e9a
-          proven_on: "2026-10-20"
+          proven_on: "2026-12-22"
           scenarios:
             - minimal
-          source: backfill from commit b1b9911de9
+          source: e2e-prove run on 2026-12-22T00:26:23Z
         - engine: pulumi
           granted:
             - key: ManageVirtualNetwork

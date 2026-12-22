@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurelocalnetworkgateway
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageLocalNetworkGateway
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/localnetworkgateways/delete
+            - Microsoft.Network/localnetworkgateways/read
+            - Microsoft.Network/localnetworkgateways/write
+          import:
+            attributes_supplied:
+                - local_network_gateway_id
+            recipe_digest: f8e407e8799f9dbd4b6fcdbb8047d1604fd7f7d7350460140f3ef868b8b9c96e
+            result: round_tripped
+          module_digest: 2b35d62e21e903663deaac5f3a5d4bb96d236f636eda00c9ace1ced959e5feab
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T00:26:22Z

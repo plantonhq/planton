@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurekeyvaultcertificate
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ReadVaultContext
+              reach: target
+            - key: ManageCertificateDataPlane
+              reach: target
+          granted_permissions:
+            - Microsoft.KeyVault/vaults/certificates/create/action
+            - Microsoft.KeyVault/vaults/certificates/delete
+            - Microsoft.KeyVault/vaults/certificates/import/action
+            - Microsoft.KeyVault/vaults/certificates/purge/action
+            - Microsoft.KeyVault/vaults/certificates/read
+            - Microsoft.KeyVault/vaults/certificates/recover/action
+            - Microsoft.KeyVault/vaults/certificates/update/action
+            - Microsoft.KeyVault/vaults/read
+          import:
+            attributes_supplied:
+                - certificate_id
+            recipe_digest: dfe575218bbaccd0ad91a3a56d25b319f341a8a82bb46c83b8330eb7f7609ba5
+            result: round_tripped
+          module_digest: 80847dee7ff980a43d3a7bf502c06e5549a10b4a12b302579006b7362804670a
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T00:26:22Z

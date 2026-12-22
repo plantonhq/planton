@@ -18,13 +18,15 @@ spec:
             - Microsoft.KeyVault/vaults/read
             - Microsoft.KeyVault/vaults/write
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            attributes_supplied:
+                - key_vault_id
+            recipe_digest: 6bceb1c6a7cf1612cb10300b42a2a3e0ba7de0026041d6f914c26a151d68bfdb
+            result: round_tripped
           module_digest: 67c085c0091620c3aee5e366879cb14aac463bd7324ad6c55ecc2469263a2135
-          proven_on: "2026-10-20"
+          proven_on: "2026-12-22"
           scenarios:
             - minimal
-          source: backfill from commit b1b9911de9
+          source: e2e-prove run on 2026-12-22T00:26:22Z
         - engine: pulumi
           granted:
             - key: ManageVault

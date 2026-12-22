@@ -15,13 +15,13 @@ spec:
           - Microsoft.Network/publicIPPrefixes/read
           - Microsoft.Network/publicIPPrefixes/write
           - Microsoft.Network/publicIPPrefixes/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_public_ip_prefix / network.NewPublicIPPrefix -- create, read/refresh, tag updates (the only in-place change; everything else replaces), and destroy. Typically held via Network Contributor, Contributor, or Owner. Destroy fails while any of the prefix's addresses are in use -- an ARM dependency constraint, not a permission problem.
       - purpose: CarveFromCustomIpPrefix
         actions:
           - Microsoft.Network/customIpPrefixes/read
           - Microsoft.Network/customIpPrefixes/join/action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Required only when custom_ip_prefix_id carves the prefix out of a bring-your-own IP range -- the modules pass the resolved custom-prefix ID in the create payload, and ARM authorizes the derivation service-side with join/action on the CUSTOM prefix's scope (read backs reference resolution on refresh).

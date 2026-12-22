@@ -1,0 +1,34 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurekeyvaultkey
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ReadVaultContext
+              reach: target
+            - key: ManageKeyDataPlane
+              reach: target
+            - key: ManageRotationPolicy
+              reach: target
+          granted_permissions:
+            - Microsoft.KeyVault/vaults/keyrotationpolicies/read
+            - Microsoft.KeyVault/vaults/keyrotationpolicies/write
+            - Microsoft.KeyVault/vaults/keys/create/action
+            - Microsoft.KeyVault/vaults/keys/delete
+            - Microsoft.KeyVault/vaults/keys/purge/action
+            - Microsoft.KeyVault/vaults/keys/read
+            - Microsoft.KeyVault/vaults/keys/recover/action
+            - Microsoft.KeyVault/vaults/keys/update/action
+            - Microsoft.KeyVault/vaults/read
+          import:
+            attributes_supplied:
+                - key_id
+            recipe_digest: 025aa675d7a07d8df1bc03101b61d63f2e522c702a2083e0d83f19bf4c6b965c
+            result: round_tripped
+          module_digest: 62000b39cabf8af0e3ab1e259e5159974a60e373560beecc77d932963b590254
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T00:26:22Z

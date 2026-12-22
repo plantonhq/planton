@@ -1,0 +1,21 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azureroledefinition
+spec:
+  # The provider takes the role's full resource ID and the scope it was
+  # created at, joined.
+  values:
+    - name: role_definition_id
+      derivations:
+        - from_output: role_definition_id
+      where_to_find: >-
+        `az role definition list --custom-role-only true --name <name>
+        --query "[].id"`.
+    - name: scope
+      derivations:
+        - from_spec_field: scope.value
+      where_to_find: >-
+        The scope the role was created at, normally the first of its
+        assignable scopes: `az role definition list --custom-role-only
+        true --name <name> --query "[].assignableScopes"`.

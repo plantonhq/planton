@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurevirtualnetworkpeering
+spec:
+  # The peering's identity is its full ARM resource ID.
+  values:
+    - name: peering_id
+      derivations:
+        - from_output: peering_id
+      where_to_find: >-
+        `az network vnet peering show -g <rg> --vnet-name <network> -n
+        <name> --query id`.

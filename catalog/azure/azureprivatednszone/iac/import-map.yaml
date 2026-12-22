@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azureprivatednszone
+spec:
+  # The zone's identity is its full ARM resource ID.
+  values:
+    - name: zone_id
+      derivations:
+        - from_output: zone_id
+      where_to_find: >-
+        Portal -> Private DNS zones -> the zone -> Overview -> JSON View
+        -> Resource ID, or `az network private-dns zone show -g <rg> -n
+        <zone> --query id`.

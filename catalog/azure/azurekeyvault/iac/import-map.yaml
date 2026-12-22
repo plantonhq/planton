@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurekeyvault
+spec:
+  # The vault's identity is its full ARM resource ID.
+  values:
+    - name: key_vault_id
+      derivations:
+        - from_output: key_vault_id
+      where_to_find: >-
+        Portal -> Key vaults -> the vault -> Overview -> JSON View ->
+        Resource ID, or `az keyvault show -n <name> --query id`.

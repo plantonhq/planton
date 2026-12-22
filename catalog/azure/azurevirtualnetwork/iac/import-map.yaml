@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurevirtualnetwork
+spec:
+  # The virtual network's identity is its full ARM resource ID.
+  values:
+    - name: virtual_network_id
+      derivations:
+        - from_output: virtual_network_id
+      where_to_find: >-
+        Portal -> Virtual networks -> the network -> Overview -> JSON View
+        -> Resource ID, or `az network vnet show -g <rg> -n <name> --query
+        id`.

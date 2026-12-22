@@ -15,7 +15,7 @@ spec:
           - Microsoft.Network/networkSecurityGroups/read
           - Microsoft.Network/networkSecurityGroups/write
           - Microsoft.Network/networkSecurityGroups/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_network_security_group -- create, read/refresh, tag updates, and destroy. Held via Network Contributor, Contributor, or Owner on the resource group.
       - purpose: ManageSecurityRules
@@ -23,6 +23,6 @@ spec:
           - Microsoft.Network/networkSecurityGroups/securityRules/read
           - Microsoft.Network/networkSecurityGroups/securityRules/write
           - Microsoft.Network/networkSecurityGroups/securityRules/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_network_security_rule -- the module manages each rule as a STANDALONE child resource under the group (one per security_rules entry), so the securityRules child operations are exercised directly rather than through the group's PUT.

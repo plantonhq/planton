@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurekeyvaultkey
+spec:
+  # The provider imports a key by its versioned data-plane URL, not by its
+  # ARM resource ID.
+  values:
+    - name: key_id
+      derivations:
+        - from_output: key_id
+      where_to_find: >-
+        `az keyvault key show --vault-name <vault> -n <name> --query
+        key.kid`.

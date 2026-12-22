@@ -16,9 +16,21 @@ spec:
           - Microsoft.ContainerRegistry/registries/write
           - Microsoft.ContainerRegistry/registries/delete
           - Microsoft.ContainerRegistry/registries/operationStatuses/read
+          - Microsoft.ContainerRegistry/registries/replications/read
+          - Microsoft.ContainerRegistry/registries/replications/write
+          - Microsoft.ContainerRegistry/registries/replications/delete
+          - Microsoft.ContainerRegistry/registries/replications/operationStatuses/read
         provenance: derived
         privilege: ordinary
-        notes: Covers azurerm_container_registry (tf main.tf) and containerservice.NewRegistry (pulumi module/main.go) -- create, refresh, in-place updates (SKU, network rules, policies, geo-replications, all properties of the one registry resource), and destroy. Geo-replications are inline blocks of the same resource, so no extra action is needed for them. Creating a registry is asynchronous, and both engines poll its operation status after the create call, so without operationStatuses/read the registry is created in Azure while the deploy fails with AuthorizationFailed and keeps no state of it. Casing copied from pkg/iac/actioninventory/azure.yaml (Microsoft.ContainerRegistry).
+        notes: Covers azurerm_container_registry (tf main.tf) and containerservice.NewRegistry (pulumi module/main.go) -- create, refresh, in-place updates (SKU, network rules, policies, geo-replications, all properties of the one registry resource), and destroy. Geo-replications are inline blocks in the spec but child resources in Azure -- every read of the registry lists them, whether or not any is declared, and each one is created, polled and deleted through its own calls. Creating a registry is asynchronous, and both engines poll its operation status after the create call, so without operationStatuses/read the registry is created in Azure while the deploy fails with AuthorizationFailed and keeps no state of it. Casing copied from pkg/iac/actioninventory/azure.yaml (Microsoft.ContainerRegistry).
+      - purpose: ReadAdminCredentials
+        actions:
+          - Microsoft.ContainerRegistry/registries/listCredentials/action
+        provenance: derived
+        privilege: ordinary
+        condition:
+          spec_field_set: admin_user_enabled
+        notes: Only when the admin user is enabled -- every read of the registry then fetches the admin username and passwords to fill the outputs, so the deploy fails right after the registry is created without it.
       - purpose: AssignUserManagedIdentities
         actions:
           - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action

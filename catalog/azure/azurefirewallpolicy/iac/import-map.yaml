@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurefirewallpolicy
+spec:
+  # The policy's identity is its full ARM resource ID.
+  values:
+    - name: firewall_policy_id
+      derivations:
+        - from_output: firewall_policy_id
+      where_to_find: >-
+        Portal -> Firewall Policies -> the policy -> Overview -> JSON View
+        -> Resource ID, or `az network firewall policy show -g <rg> -n
+        <name> --query id`.

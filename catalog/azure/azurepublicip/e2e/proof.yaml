@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurepublicip
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManagePublicIp
+              reach: target
+            - key: AllocateFromPrefix
+              reach: target
+            - key: JoinDdosProtectionPlan
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/ddosProtectionPlans/join/action
+            - Microsoft.Network/publicIPAddresses/delete
+            - Microsoft.Network/publicIPAddresses/read
+            - Microsoft.Network/publicIPAddresses/write
+            - Microsoft.Network/publicIPPrefixes/join/action
+            - Microsoft.Network/publicIPPrefixes/read
+          import:
+            attributes_supplied:
+                - public_ip_id
+            recipe_digest: efab52e4b8e706d7399339b206796d7dd8e95aca306d9a64b1ffee900b25f1a9
+            result: round_tripped
+          module_digest: cf85702975115f203557a3fd74a7676622b1c31110866896cd6c7f30e4766059
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T00:26:22Z

@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurekeyvaultcertificate
+spec:
+  # The provider imports a certificate by its versioned data-plane URL,
+  # not by its ARM resource ID.
+  values:
+    - name: certificate_id
+      derivations:
+        - from_output: certificate_id
+      where_to_find: >-
+        `az keyvault certificate show --vault-name <vault> -n <name>
+        --query id`.

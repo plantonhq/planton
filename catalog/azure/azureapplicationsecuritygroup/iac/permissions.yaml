@@ -15,6 +15,6 @@ spec:
           - Microsoft.Network/applicationSecurityGroups/read
           - Microsoft.Network/applicationSecurityGroups/write
           - Microsoft.Network/applicationSecurityGroups/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_application_security_group -- create, read/refresh, tag updates (the only in-place change), and destroy. Held via Network Contributor, Contributor, or narrower custom roles.

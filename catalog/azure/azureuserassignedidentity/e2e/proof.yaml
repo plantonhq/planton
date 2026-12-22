@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureuserassignedidentity
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageIdentity
+              reach: target
+          granted_permissions:
+            - Microsoft.ManagedIdentity/userAssignedIdentities/delete
+            - Microsoft.ManagedIdentity/userAssignedIdentities/read
+            - Microsoft.ManagedIdentity/userAssignedIdentities/write
+          import:
+            attributes_supplied:
+                - identity_id
+            recipe_digest: f236367851687f28a51f6f84aadc39409fa26b7429b0bc12669feb698b9cc3f6
+            result: round_tripped
+          module_digest: 3b884be18f65515a48b6b62ddec566605f351e27993603f9fe3233cd933589d3
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T00:26:22Z

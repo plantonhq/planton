@@ -15,12 +15,12 @@ spec:
           - Microsoft.Compute/disks/read
           - Microsoft.Compute/disks/write
           - Microsoft.Compute/disks/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_managed_disk / compute.NewManagedDisk -- create with the chosen SKU and origin (EMPTY, COPY, FROM_IMAGE, IMPORT, RESTORE, UPLOAD), refresh, the in-place updates the API allows (size growth, SKU/tier changes, performance dials, network posture, tags), and destroy. Typically held via Contributor or Owner on the resource group. Source-based origins (COPY/RESTORE/IMPORT/FROM_IMAGE) pass resolved ARM IDs in the disk payload; ARM authorizes reading the source service-side on the source's own scope, so cross-resource-group sources need read there.
       - purpose: ReadDiskEncryptionSet
         actions:
           - Microsoft.Compute/diskEncryptionSets/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Only when disk_encryption_set_id or secure_vm_disk_encryption_set_id is set -- the modules never call the encryption-set API (the resolved ID rides the disk payload), but ARM authorizes associating the disk with the REFERENCED set by reading it on the set's scope at create time (service-side). The set's own access to its Key Vault key is the set's configuration, not a runner grant.

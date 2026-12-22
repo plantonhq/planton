@@ -14,6 +14,7 @@ spec:
         actions:
           - Microsoft.App/containerapps/read
           - Microsoft.App/containerapps/write
+          - Microsoft.App/containerApps/listsecrets/action
         provenance: derived
         privilege: ordinary
-        notes: Covers both azurerm_container_app_custom_domain variants (byo and managed). The binding has no ARM collection of its own -- it is an entry in the parent Container App's ingress configuration -- so every lifecycle operation is a read-modify-write of the app itself. Create reads the app and writes it back with the domain appended, refresh reads the app, and destroy is another WRITE that removes the entry (no delete operation exists for this resource). Verified against Microsoft.App's published operations; held via Contributor or a ContainerApp-scoped contributor role on the app's resource group. The referenced environment certificate is passed by ARM ID and never read by the module.
+        notes: Covers both azurerm_container_app_custom_domain variants (byo and managed). The binding has no ARM collection of its own -- it is an entry in the parent Container App's ingress configuration -- so every lifecycle operation is a read-modify-write of the app itself. Each write must send the app's secrets back or lose them, so it lists them first. Create reads the app and writes it back with the domain appended, refresh reads the app, and destroy is another WRITE that removes the entry (no delete operation exists for this resource). Verified against Microsoft.App's published operations; held via Contributor or a ContainerApp-scoped contributor role on the app's resource group. The referenced environment certificate is passed by ARM ID and never read by the module.

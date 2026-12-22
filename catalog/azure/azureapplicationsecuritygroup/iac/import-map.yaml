@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azureapplicationsecuritygroup
+spec:
+  # The application security group's identity is its full ARM resource ID.
+  values:
+    - name: application_security_group_id
+      derivations:
+        - from_output: application_security_group_id
+      where_to_find: >-
+        Portal -> Application security groups -> the group -> Overview ->
+        JSON View -> Resource ID, or `az network asg show -g <rg> -n
+        <name> --query id`.

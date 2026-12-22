@@ -15,12 +15,12 @@ spec:
           - Microsoft.Insights/Webtests/Read
           - Microsoft.Insights/Webtests/Write
           - Microsoft.Insights/Webtests/Delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_application_insights_standard_web_test / appinsights.NewStandardWebTest -- create in the resource group, refresh, in-place updates (request, schedule, validation rules, locations, enabled), and destroy. Typically held via Monitoring Contributor, Contributor, or Owner on the resource group.
       - purpose: ReadApplicationInsightsComponent
         actions:
           - Microsoft.Insights/Components/Read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: The modules never call the components API -- the resolved application_insights_id rides the web test's payload (and its hidden-link tag, which binds results to the component) -- but ARM authorizes binding the test to the REFERENCED component by reading it on the component's scope at create time (service-side). Components in other resource groups need this read there.

@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureapplicationinsightsstandardwebtest
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageWebTest
+              reach: target
+            - key: ReadApplicationInsightsComponent
+              reach: target
+          granted_permissions:
+            - Microsoft.Insights/Components/Read
+            - Microsoft.Insights/Webtests/Delete
+            - Microsoft.Insights/Webtests/Read
+            - Microsoft.Insights/Webtests/Write
+          import:
+            attributes_supplied:
+                - web_test_id
+            recipe_digest: 6a84fc2d616a917c83a1b42b42618b2be6bad07fb975ca4536ffcbca7307cbc4
+            result: round_tripped
+          module_digest: 5ed4f2a1eb36a75f23b172e551f12cc8e003f053beb7c93c2cdbece728a02c10
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T00:26:22Z

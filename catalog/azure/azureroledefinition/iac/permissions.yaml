@@ -15,6 +15,6 @@ spec:
           - Microsoft.Authorization/roleDefinitions/read
           - Microsoft.Authorization/roleDefinitions/write
           - Microsoft.Authorization/roleDefinitions/delete
-        provenance: derived
+        provenance: proven
         privilege: grants_access
         notes: Covers azurerm_role_definition -- create, read/refresh, in-place updates (name, description, permissions, assignable_scopes), and destroy. The read also serves the provider's consistency polling, which waits for created/updated timestamps to settle after writes and for consecutive not-found responses after deletes. The write must be held AT THE TARGET SCOPE, typically via Owner, User Access Administrator, or Role Based Access Control Administrator; Contributor alone is NOT sufficient -- it manages resources, not authorization.

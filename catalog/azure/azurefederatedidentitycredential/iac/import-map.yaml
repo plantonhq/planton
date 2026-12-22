@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurefederatedidentitycredential
+spec:
+  # The federated credential's identity is its full ARM resource ID.
+  values:
+    - name: federated_identity_credential_id
+      derivations:
+        - from_output: federated_identity_credential_id
+      where_to_find: >-
+        `az identity federated-credential show -g <rg> --identity-name
+        <identity> -n <name> --query id`.

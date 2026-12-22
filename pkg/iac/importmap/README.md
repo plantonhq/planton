@@ -382,6 +382,27 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `gcpnetworkendpointgroup` | 2026-12-22, `global-internet-fqdn`, `zonal-vm-endpoint` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcppscserviceattachment` | 2026-12-22, `accept-automatic`, `accept-manual` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpredisclusterendpointset` | 2026-12-22, `two-connections` (asks for `cluster_name`) | provider-only settings (config-only, see the catalog rows) |
+| `azureapplicationinsightsstandardwebtest` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureapplicationsecuritygroup` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurefederatedidentitycredential` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurefirewallpolicy` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureipgroup` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurekeyvault` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurekeyvaultcertificate` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurekeyvaultkey` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurelocalnetworkgateway` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuremanageddisk` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurenetworksecuritygroup` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureprivatednszone` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureprivatednszonevirtualnetworklink` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurepublicip` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurepublicipprefix` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureroledefinition` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureroutetable` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureuserassignedidentity` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurevirtualnetwork` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurevirtualnetworkpeering` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurewebapplicationfirewallpolicy` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

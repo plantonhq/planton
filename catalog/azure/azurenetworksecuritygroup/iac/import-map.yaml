@@ -1,0 +1,22 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurenetworksecuritygroup
+spec:
+  # The network security group's identity is its full ARM resource ID;
+  # everything the module creates inside it is an ARM child under that ID,
+  # keyed by its name in the spec.
+  values:
+    - name: network_security_group_id
+      derivations:
+        - from_output: network_security_group_id
+      where_to_find: >-
+        Portal -> Network security groups -> the group -> Overview -> JSON
+        View -> Resource ID, or `az network nsg show -g <rg> -n <name>
+        --query id`.
+    - name: security_rule_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The rule's name in the spec's security_rules; `az network nsg rule
+        list -g <rg> --nsg-name <name>` lists the ones that exist.

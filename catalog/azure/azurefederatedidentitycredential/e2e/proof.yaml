@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurefederatedidentitycredential
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageFederatedCredential
+              reach: target
+          granted_permissions:
+            - Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/delete
+            - Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/read
+            - Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/write
+          import:
+            attributes_supplied:
+                - federated_identity_credential_id
+            recipe_digest: d1c1a113778abd602a079a90d84671ea411698fd0080b77dc6ec72f748b6a5a7
+            result: round_tripped
+          module_digest: 221490fcb3811026b5e481248eda29f8b697b1f752c62d1854a3f9f64aa34c28
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T00:26:22Z

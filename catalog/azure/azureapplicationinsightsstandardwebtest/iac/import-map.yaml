@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azureapplicationinsightsstandardwebtest
+spec:
+  # The web test's identity is its full ARM resource ID.
+  values:
+    - name: web_test_id
+      derivations:
+        - from_output: web_test_id
+      where_to_find: >-
+        `az monitor app-insights web-test show -g <rg> --name <name>
+        --query id`.

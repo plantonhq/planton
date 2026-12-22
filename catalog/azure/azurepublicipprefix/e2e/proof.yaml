@@ -1,0 +1,28 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurepublicipprefix
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManagePublicIpPrefix
+              reach: target
+            - key: CarveFromCustomIpPrefix
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/customIpPrefixes/join/action
+            - Microsoft.Network/customIpPrefixes/read
+            - Microsoft.Network/publicIPPrefixes/delete
+            - Microsoft.Network/publicIPPrefixes/read
+            - Microsoft.Network/publicIPPrefixes/write
+          import:
+            attributes_supplied:
+                - public_ip_prefix_id
+            recipe_digest: a9724979b0de8ef26d12e8d4d09fe3f3197acabf95e7a2b1596ac0d583368a6a
+            result: round_tripped
+          module_digest: e5135207292bc236501dd50c495485f1ba5b37316b8f269147b7b4b2e4bb7efc
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T00:26:22Z

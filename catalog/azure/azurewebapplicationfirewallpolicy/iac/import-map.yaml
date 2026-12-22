@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurewebapplicationfirewallpolicy
+spec:
+  # The policy's identity is its full ARM resource ID.
+  values:
+    - name: policy_id
+      derivations:
+        - from_output: policy_id
+      where_to_find: >-
+        Portal -> Web Application Firewall policies (WAF) -> the policy ->
+        Overview -> JSON View -> Resource ID, or `az network
+        application-gateway waf-policy show -g <rg> -n <name> --query id`.

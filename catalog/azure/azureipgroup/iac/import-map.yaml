@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azureipgroup
+spec:
+  # The IP group's identity is its full ARM resource ID.
+  values:
+    - name: ip_group_id
+      derivations:
+        - from_output: ip_group_id
+      where_to_find: >-
+        Portal -> IP Groups -> the group -> Overview -> JSON View ->
+        Resource ID, or `az network ip-group show -g <rg> -n <name>
+        --query id`.

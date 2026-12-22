@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azureprivatednszonevirtualnetworklink
+spec:
+  # The virtual network link's identity is its full ARM resource ID.
+  values:
+    - name: link_id
+      derivations:
+        - from_output: link_id
+      where_to_find: >-
+        `az network private-dns link vnet show -g <rg> -z <zone> -n <name>
+        --query id`.

@@ -15,6 +15,6 @@ spec:
           - Microsoft.Network/ipGroups/read
           - Microsoft.Network/ipGroups/write
           - Microsoft.Network/ipGroups/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_ip_group -- create, read/refresh, in-place updates (cidrs, tags), and destroy. Held via Network Contributor, Contributor, or narrower custom roles.

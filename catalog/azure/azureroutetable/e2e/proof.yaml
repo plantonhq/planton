@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureroutetable
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageRouteTable
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/routeTables/delete
+            - Microsoft.Network/routeTables/read
+            - Microsoft.Network/routeTables/write
+          import:
+            attributes_supplied:
+                - route_table_id
+            recipe_digest: 62f371d520603fe4ccc3654d55141bd6c4b426376d4849c9060853bff0c17947
+            result: round_tripped
+          module_digest: 92e2bbeaa98501d650d1f54a6290bee99c1bc96f59059cb128f8fe634fbed005
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T00:26:22Z

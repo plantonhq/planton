@@ -21,6 +21,6 @@ spec:
       - purpose: AttachDdosPlan
         actions:
           - Microsoft.Network/ddosProtectionPlans/join/action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Required only when ddos_protection_plan attaches a plan -- associating a network to a DDoS plan demands join on the plan resource, which may live in another resource group. Not needed otherwise.

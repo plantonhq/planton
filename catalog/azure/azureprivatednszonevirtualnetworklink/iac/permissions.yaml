@@ -15,12 +15,12 @@ spec:
           - Microsoft.Network/privateDnsZones/virtualNetworkLinks/read
           - Microsoft.Network/privateDnsZones/virtualNetworkLinks/write
           - Microsoft.Network/privateDnsZones/virtualNetworkLinks/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_private_dns_zone_virtual_network_link -- create, read/refresh, in-place registration/resolution-policy/tag updates, and destroy. The link is an ARM child of the zone, so these are needed in the zone's scope; Private DNS Zone Contributor covers them.
       - purpose: JoinLinkedNetwork
         actions:
           - Microsoft.Network/virtualNetworks/join/action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: The link references the target network by ARM ID (spec.virtual_network_id); ARM authorizes the reference through the network's join action, in the NETWORK's scope -- Network Contributor there covers it. Verified against the live Microsoft.Network operation inventory.

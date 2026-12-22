@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azureuserassignedidentity
+spec:
+  # The identity's identity is its full ARM resource ID.
+  values:
+    - name: identity_id
+      derivations:
+        - from_output: identity_id
+      where_to_find: >-
+        Portal -> Managed Identities -> the identity -> Overview -> JSON
+        View -> Resource ID, or `az identity show -g <rg> -n <name>
+        --query id`.
