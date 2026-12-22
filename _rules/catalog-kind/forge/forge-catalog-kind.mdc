@@ -1044,6 +1044,10 @@ protojson silently drops unknown keys, so a misspelled key vanishes without
 an error) for kinds with a KNOWN blocker or failure. A profile that
 overclaims is a lie in the release ledger; flip it to green in the same
 session the lanes pass, never before.
+A Kubernetes kind's profile status is counted on the public parity page
+(`catalog/kubernetes/kubernetes-parity.md`), so the commit that flips it also
+carries `make generate-provider-parity-report`; without it
+`TestPublicReportDrift` holds `lint.provider-parity` red on `main`.
 
 **The authoring and proving phases may be executed by different sessions.**
 Everything up to and including the offline gates (specs, both engine modules,
