@@ -52,7 +52,7 @@ people need to run, and every kind the catalog admits is held to full depth.
 
 ## Measurement baseline
 
-**98 of 146 kinds measured; 42 at total accounting; 137 proven live.**
+**98 of 146 kinds measured; 42 at total accounting; 140 proven live.**
 
 Every upstream definition measured, at the exact release it was taken from:
 
@@ -193,9 +193,9 @@ The Kubernetes API release is the newest one every stored custom resource that e
 | KubernetesLoki | `loki@18.5.4` | 1908 | 4 | 0 | 0 | 0 | 1 | 1903 | 71 | ❌ | ✅ pulumi, terraform |
 | KubernetesMetricsServer | `metrics-server@3.13.1` | 107 | 8 | 0 | 0 | 0 | 3 | 96 | 17 | ❌ | ✅ pulumi, terraform |
 | KubernetesMlflow | `apis__apps__v1_openapi.json@v1.37.1`, `apis__batch__v1_openapi.json@v1.37.1` | 1827 | 0 | 0 | 0 | 0 | 0 | 1827 | 69 | ❌ | ✅ pulumi, terraform |
-| KubernetesMongodb | `psmdb-operator@1.24.0` | 6752 | 6752 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | partial: pulumi, terraform |
-| KubernetesMongodbBackup | `psmdb-operator@1.24.0` | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | partial: pulumi, terraform |
-| KubernetesMongodbClusterSync | `psmdb-operator@1.24.0` | 188 | 188 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | partial: pulumi, terraform |
+| KubernetesMongodb | `psmdb-operator@1.24.0` | 6752 | 6752 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| KubernetesMongodbBackup | `psmdb-operator@1.24.0` | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| KubernetesMongodbClusterSync | `psmdb-operator@1.24.0` | 188 | 188 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | KubernetesMongodbRestore | `psmdb-operator@1.24.0` | 101 | 101 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | partial: pulumi, terraform |
 | KubernetesNats | `nats@2.14.2` | 242 | 0 | 0 | 0 | 0 | 0 | 242 | 59 | ❌ | ✅ pulumi, terraform |
 | KubernetesNeo4j | `neo4j@2026.6.0` | 170 | 3 | 0 | 0 | 0 | 0 | 167 | 35 | ❌ | ✅ pulumi, terraform |
