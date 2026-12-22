@@ -1,0 +1,17 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: openfgastore
+spec:
+    engines:
+        - engine: tofu
+          import:
+            attributes_supplied:
+                - store_id
+            recipe_digest: 8b72744d89a9e4039f6da67b42f37b218d1a661ee218fdc86151b82afdfe4db2
+            result: round_tripped
+          module_digest: 539bdb0f6bcf9d0763d8e0c530b4c819614afe9d6dd42215f5f658ffb57a9b51
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T11:54:13Z

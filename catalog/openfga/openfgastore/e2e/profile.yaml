@@ -4,5 +4,7 @@ metadata:
   name: openfgastore
 spec:
   tier: 1
-  status: pending_proof
+  status: green
+  validated_provisioners:
+    - tofu
   timeout_minutes: 5
