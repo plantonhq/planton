@@ -214,7 +214,7 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, int, error) {
 	}
 
 	skippedNotImportable := 0
-	var supplied []string
+	var supplied, trackers []string
 	for _, address := range addresses {
 		resourceType, logicalName, instanceKey, parsed := importmap.ParseTofuAddress(address)
 		if !parsed {
@@ -229,6 +229,9 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, int, error) {
 		if reason, declared := notImportableReasons[resourceType]; declared {
 			lanef(tc.T, "  [import-rt] skipping %s: %s not importable upstream (%s)", address, resourceType, reason)
 			skippedNotImportable++
+			if resourceType == "terraform_data" {
+				trackers = append(trackers, address)
+			}
 			continue
 		}
 		idFormat, mapped := formats[resourceType]
@@ -296,6 +299,27 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, int, error) {
 		args = append(args, address, importID)
 		if _, err := tt.RunTerraformCommandE(tc.T, importOpts, args...); err != nil {
 			return nil, 0, errors.Wrapf(err, "importing %s as %q", address, displayID)
+		}
+	}
+
+	// 3b. OpenTofu's own trackers (terraform_data) hold no cloud object and
+	// cannot be imported, but a module may name one in an object's
+	// replace_triggered_by. Left for the plan, the tracker is created there,
+	// and creating it replaces the adopted object: the first apply would
+	// destroy what the person adopted. So an adoption creates the trackers
+	// first, on their own, which changes nothing in the cloud; the plan
+	// after it then leaves the objects alone.
+	if len(trackers) > 0 {
+		lanef(tc.T, "  [import-rt] creating %d OpenTofu tracker(s) before the plan: %v", len(trackers), trackers)
+		args := []string{"apply", "-input=false", "-auto-approve"}
+		for _, varFile := range opts.VarFiles {
+			args = append(args, "-var-file="+varFile)
+		}
+		for _, address := range trackers {
+			args = append(args, "-target="+address)
+		}
+		if _, err := tt.RunTerraformCommandE(tc.T, opts, args...); err != nil {
+			return nil, 0, errors.Wrap(err, "creating the OpenTofu trackers before the plan")
 		}
 	}
 
