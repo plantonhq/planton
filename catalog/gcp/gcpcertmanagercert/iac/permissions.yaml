@@ -31,3 +31,21 @@ spec:
         reach: target
         privilege: ordinary
         notes: Covers google_certificate_manager_certificate for both arms -- create, read/refresh, in-place updates (description, labels, self-managed PEM rotation), and destroy. Certificate Manager mutations return long-running operations the provider polls under certificatemanager.operations.get. All five permissions verified present in IAM's testable-permissions inventory.
+      - purpose: UseDnsAuthorizations
+        permissions:
+          - certificatemanager.dnsauthorizations.use
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: managed.dns_authorizations
+        notes: A service-side check, not a module API call -- creating a managed certificate that names DNS authorizations demands use on each of them (measured live).
+      - purpose: UseIssuanceConfig
+        permissions:
+          - certificatemanager.certissuanceconfigs.use
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: managed.issuance_config
+        notes: A service-side check, not a module API call -- a managed certificate that names an issuance config is expected to demand use on it, as it does for DNS authorizations. Google's permission list carries the permission; no live run has deployed this shape.

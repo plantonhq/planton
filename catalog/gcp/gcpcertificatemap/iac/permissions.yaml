@@ -37,7 +37,8 @@ spec:
           - certificatemanager.certmapentries.get
           - certificatemanager.certmapentries.update
           - certificatemanager.certmapentries.delete
+          - certificatemanager.certs.use
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: Covers the google_certificate_manager_certificate_map_entry fan-out -- entry create/destroy (hostname, matcher, and name are ForceNew) and the in-place certificate-list rotation that is the entries' one mutable surface.
+        notes: Covers the google_certificate_manager_certificate_map_entry fan-out -- entry create/destroy (hostname, matcher, and name are ForceNew) and the in-place certificate-list rotation that is the entries' one mutable surface. Certificate Manager also checks certificatemanager.certs.use on every certificate an entry names, so grant it where those certificates live (measured live).

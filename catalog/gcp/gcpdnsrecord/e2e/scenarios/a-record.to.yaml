@@ -14,7 +14,8 @@ metadata:
   annotations:
     planton.dev/e2e: "true"
     planton.dev/e2e-second-act: a-record.yaml
-    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+    planton.dev/e2e-expect-upgrade: in-place
+    planton.dev/e2e-upgrade-unaudited: Cloud DNS logs every record write, an edit included, as dns.changes.create on the zone, so its log cannot tell an edit from a replacement (measured 2026-12-22, when OpenTofu planned and applied an in-place TTL update)
   tags:
     - planton-e2e
 spec:

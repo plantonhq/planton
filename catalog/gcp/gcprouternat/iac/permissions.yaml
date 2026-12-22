@@ -27,11 +27,12 @@ spec:
           - compute.routers.update
           - compute.routers.delete
           - compute.networks.get
+          - compute.networks.updatePolicy
           - compute.regionOperations.get
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: Covers google_compute_router and google_compute_router_nat -- the NAT configuration is written and destroyed through router updates, the provider reads the router's network, and every mutation returns a region operation the provider polls.
+        notes: Covers google_compute_router and google_compute_router_nat -- the NAT configuration is written and destroyed through router updates, the provider reads the router's network, Google checks compute.networks.updatePolicy on that network when the router is created (measured live), and every mutation returns a region operation the provider polls.
       - purpose: UseStaticNatAddresses
         permissions:
           - compute.addresses.use
