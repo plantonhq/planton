@@ -1,0 +1,43 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awssesconfigurationset
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageConfigurationSet
+              reach: target
+            - key: TagConfigurationSet
+              reach: target
+            - key: ManageEventDestinations
+              reach: target
+            - key: PassFirehoseDeliveryRole
+              reach: target
+          granted_permissions:
+            - iam:PassRole
+            - ses:CreateConfigurationSet
+            - ses:CreateConfigurationSetEventDestination
+            - ses:DeleteConfigurationSet
+            - ses:DeleteConfigurationSetEventDestination
+            - ses:GetConfigurationSet
+            - ses:GetConfigurationSetEventDestinations
+            - ses:ListTagsForResource
+            - ses:PutConfigurationSetDeliveryOptions
+            - ses:PutConfigurationSetReputationOptions
+            - ses:PutConfigurationSetSendingOptions
+            - ses:PutConfigurationSetSuppressionOptions
+            - ses:PutConfigurationSetTrackingOptions
+            - ses:PutConfigurationSetVdmOptions
+            - ses:TagResource
+            - ses:UntagResource
+            - ses:UpdateConfigurationSetEventDestination
+          import:
+            recipe_digest: 8838d5bc885ac345895f8cc2234686687b26a89c20354440a26da290b7e76483
+            result: round_tripped
+          module_digest: 48fc5f3ffbf44bf9af1bf8614df286f3e1946390b249155403bb36b536359713
+          proven_on: "2026-12-22"
+          scenarios:
+            - event-destinations
+            - minimal
+          source: e2e-prove run on 2026-12-22T21:06:49Z

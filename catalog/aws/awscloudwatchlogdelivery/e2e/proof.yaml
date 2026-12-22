@@ -1,0 +1,75 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awscloudwatchlogdelivery
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageVendedPipeline
+              reach: target
+            - key: ReadDeliveryInventory
+              reach: target
+            - key: AutoManageAccountResourcePolicies
+              reach: target
+            - key: AutoManageDestinationBucketPolicies
+              reach: target
+            - key: ReadDestinationLogGroups
+              reach: target
+            - key: ManageLegacyCrossAccountDestination
+              reach: target
+            - key: ReadLegacyDestinations
+              reach: target
+            - key: PassKinesisWriteRole
+              reach: target
+            - key: TagDeliveryObjects
+              reach: target
+            - key: AllowDeliveryFromSourceResource
+              reach: target
+          granted_permissions:
+            - bedrock-agentcore:AllowVendedLogDeliveryForResource
+            - bedrock:AllowVendedLogDeliveryForResource
+            - cloudfront:AllowVendedLogDeliveryForResource
+            - dsql:AllowVendedLogDeliveryForResource
+            - ecs:AllowVendedLogDeliveryForResource
+            - events:AllowVendedLogDeliveryForResource
+            - iam:PassRole
+            - logs:CreateDelivery
+            - logs:DeleteDelivery
+            - logs:DeleteDeliveryDestination
+            - logs:DeleteDeliveryDestinationPolicy
+            - logs:DeleteDeliverySource
+            - logs:DeleteDestination
+            - logs:DescribeDeliveries
+            - logs:DescribeDeliveryDestinations
+            - logs:DescribeDeliverySources
+            - logs:DescribeDestinations
+            - logs:DescribeLogGroups
+            - logs:DescribeResourcePolicies
+            - logs:GetDelivery
+            - logs:GetDeliveryDestination
+            - logs:GetDeliveryDestinationPolicy
+            - logs:GetDeliverySource
+            - logs:ListTagsForResource
+            - logs:PutDeliveryDestination
+            - logs:PutDeliveryDestinationPolicy
+            - logs:PutDeliverySource
+            - logs:PutDestination
+            - logs:PutDestinationPolicy
+            - logs:PutResourcePolicy
+            - logs:TagResource
+            - logs:UntagResource
+            - logs:UpdateDeliveryConfiguration
+            - s3:GetBucketPolicy
+            - s3:PutBucketPolicy
+          import:
+            attributes_supplied:
+                - delivery_id
+            recipe_digest: ce2146279c385939c2c1c4aa849caa273eff6a8b68e482e3ea576e7a2e927461
+            result: round_tripped
+          module_digest: 1a0cbc5ea39c0ff2ff5229217f30c9a40c373f6aa931744ef819be3430497c5d
+          proven_on: "2026-12-22"
+          scenarios:
+            - cross-account-sink
+            - vended-pipeline
+          source: e2e-prove run on 2026-12-22T21:06:49Z

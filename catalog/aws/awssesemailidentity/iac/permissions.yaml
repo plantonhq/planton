@@ -20,7 +20,7 @@ spec:
         resources:
           - arn:aws:ses:*:*:identity/*
           - arn:aws:ses:*:*:configuration-set/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_sesv2_email_identity / sesv2.EmailIdentity. Create carries the identity, its default set, and DKIM shape; the provider reconciles a swapped configuration_set through PutEmailIdentityConfigurationSetAttributes and a DKIM change (Easy DKIM rotation or the BYODKIM pair) through PutEmailIdentityDkimSigningAttributes; GetEmailIdentity serves every plan/refresh. All actions scope to the identity ARN per the service reference; PutEmailIdentityConfigurationSetAttributes additionally authorizes against the configuration-set ARN when a default set is attached, which is why that format is granted alongside.
@@ -30,7 +30,7 @@ spec:
           - ses:PutEmailIdentityFeedbackAttributes
         resources:
           - arn:aws:ses:*:*:identity/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Covers aws_sesv2_email_identity_mail_from_attributes / sesv2.EmailIdentityMailFromAttributes and aws_sesv2_email_identity_feedback_attributes / sesv2.EmailIdentityFeedbackAttributes -- both are PUT-style satellites whose create, update, AND destroy all flow through the same Put call (destroy writes the empty/false value; the feedback write then persists per identity name, a documented SES retention quirk). Reads ride GetEmailIdentity from the ManageIdentity statement. Both actions scope to the identity ARN."
@@ -42,7 +42,7 @@ spec:
           - ses:DeleteEmailIdentityPolicy
         resources:
           - arn:aws:ses:*:*:identity/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_sesv2_email_identity_policy / sesv2.EmailIdentityPolicy -- one AWS sub-resource per named entry in policies, each independently created, read on refresh, updated in place, and deleted. All four actions scope to the identity ARN per the service reference.
@@ -53,7 +53,7 @@ spec:
           - ses:ListTagsForResource
         resources:
           - arn:aws:ses:*:*:identity/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Tag-on-create plus later tag reconciliation and the tag read on every refresh. The service reference scopes all three to many SES resource types; only the identity ARN format is needed here.

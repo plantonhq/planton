@@ -1,0 +1,35 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awscostcategory
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: CreateCategory
+              reach: target
+            - key: OperateCategory
+              reach: target
+            - key: ListCategories
+              reach: target
+            - key: TagCategory
+              reach: target
+          granted_permissions:
+            - ce:CreateCostCategoryDefinition
+            - ce:DeleteCostCategoryDefinition
+            - ce:DescribeCostCategoryDefinition
+            - ce:ListCostCategoryDefinitions
+            - ce:ListTagsForResource
+            - ce:TagResource
+            - ce:UntagResource
+            - ce:UpdateCostCategoryDefinition
+          import:
+            attributes_supplied:
+                - cost_category_arn
+            recipe_digest: 2142ab7778444f82754c0b6abffa7858c34a7cdf4fb5d38623f8c0d853b3bfdd
+            result: round_tripped
+          module_digest: 0a0ae9604be241d344e8cf930e225463fe5e9cfcea46b1b9d51598e9a60f8d7d
+          proven_on: "2026-12-22"
+          scenarios:
+            - cost-center
+          source: e2e-prove run on 2026-12-22T21:06:49Z

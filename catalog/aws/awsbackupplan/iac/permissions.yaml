@@ -18,7 +18,7 @@ spec:
           - backup:DeleteBackupPlan
         resources:
           - arn:aws:backup:*:*:backup-plan:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_backup_plan / backup.Plan -- create, the in-place rule/setting updates (UpdateBackupPlan versions the plan; the UUID identity survives), refresh reads, and destroy. All four actions authorize on the backupPlan ARN format per the service reference. The provider retries DeleteBackupPlan while folded selections drain, because AWS refuses to delete a plan that still has selections.
@@ -29,7 +29,7 @@ spec:
           - backup:DeleteBackupSelection
         resources:
           - arn:aws:backup:*:*:backup-plan:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers the folded aws_backup_selection / backup.Selection resources (one per spec.selections entry). Selections are fully ForceNew -- there is no update action to grant -- and all three actions authorize on the PLAN's ARN, not a selection ARN (the service reference maps selection operations to the backupPlan resource).
@@ -40,7 +40,7 @@ spec:
           - backup:ListTags
         resources:
           - arn:aws:backup:*:*:backup-plan:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: TagResource rides CreateBackupPlan for the module's identity tags and serves later tag reconciliation; ListTags backs every refresh. These are plan-resource tags -- the per-rule recovery_point_tags travel inside the plan document and need no separate action.
@@ -49,7 +49,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: CreateBackupSelection passes each selection's iam_role_arn to backup.amazonaws.com (the role AWS Backup assumes to take backups), and CreateBackupPlan / UpdateBackupPlan pass scan_setting.scanner_role_arn to malware-protection.guardduty.amazonaws.com when GuardDuty scanning is configured -- the service reference names both PassedToService values. Add iam:PassedToService conditions for those two principals and narrow to the actual role ARNs in a hardened deployment.

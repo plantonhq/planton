@@ -1,0 +1,73 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awscloudwatchsynthetics
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: CreateSyntheticsResources
+              reach: target
+            - key: ManageCanary
+              reach: target
+            - key: ManageGroupsAndAssociations
+              reach: target
+            - key: TagSyntheticsResources
+              reach: target
+            - key: PassExecutionRoleToSynthetics
+              reach: target
+            - key: ReadCanaryBuckets
+              reach: target
+            - key: ListBucketsForSynthetics
+              reach: target
+            - key: ManageCanaryFunction
+              reach: target
+            - key: ManageCanaryLayers
+              reach: target
+          granted_permissions:
+            - iam:PassRole
+            - lambda:AddPermission
+            - lambda:CreateFunction
+            - lambda:DeleteFunction
+            - lambda:DeleteLayerVersion
+            - lambda:GetFunction
+            - lambda:GetFunctionConfiguration
+            - lambda:GetLayerVersion
+            - lambda:ListTags
+            - lambda:PublishLayerVersion
+            - lambda:PublishVersion
+            - lambda:TagResource
+            - lambda:UntagResource
+            - lambda:UpdateFunctionCode
+            - lambda:UpdateFunctionConfiguration
+            - s3:GetBucketLocation
+            - s3:GetObject
+            - s3:GetObjectVersion
+            - s3:ListAllMyBuckets
+            - s3:ListBucket
+            - synthetics:AssociateResource
+            - synthetics:CreateCanary
+            - synthetics:CreateGroup
+            - synthetics:DeleteCanary
+            - synthetics:DeleteGroup
+            - synthetics:DisassociateResource
+            - synthetics:GetCanary
+            - synthetics:GetGroup
+            - synthetics:ListAssociatedGroups
+            - synthetics:ListGroupResources
+            - synthetics:ListTagsForResource
+            - synthetics:StartCanary
+            - synthetics:StopCanary
+            - synthetics:TagResource
+            - synthetics:UntagResource
+            - synthetics:UpdateCanary
+          import:
+            attributes_supplied:
+                - canary_arn
+            recipe_digest: c53149b3eb6f4fa8fa63a904eb827bd6627eb7b0ab95739513f7cd3a1d2ea175
+            result: round_tripped
+          module_digest: 63c3a844f1529f7b3975eff61ef17b492c79d79c4d0188cc21d2f2a198a19881
+          proven_on: "2026-12-22"
+          scenarios:
+            - heartbeat-canary
+          source: e2e-prove run on 2026-12-22T21:06:49Z

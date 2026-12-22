@@ -18,7 +18,7 @@ spec:
           - codepipeline:DeletePipeline
         resources:
           - arn:aws:codepipeline:*:*:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_codepipeline / codepipeline.Pipeline, the module's single resource -- stages, actions, triggers, variables, and stage conditions are all facets of the one pipeline document, so create/read/update/delete is the whole lifecycle. CodePipeline's pipeline ARN carries the pipeline name directly after the account with NO resource-type prefix (arn:aws:codepipeline:region:account:pipeline-name), so the trailing wildcard is the name position -- it also happens to match the service's stage/action sub-ARNs, which extend the pipeline ARN.
@@ -29,7 +29,7 @@ spec:
           - codepipeline:ListTagsForResource
         resources:
           - arn:aws:codepipeline:*:*:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Tag reconciliation on the pipeline -- the provider tags at create, reads tags back on refresh, and adjusts on update. The service reference authorizes these three actions on pipeline, actiontype, and webhook ARNs; this module only ever targets the pipeline.
@@ -38,7 +38,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: CreatePipeline and UpdatePipeline pass every role the manifest references -- role_arn (required; the service role CodePipeline assumes for artifact movement and action dispatch), each action's optional role_arn override (cross-account deploys, narrowed per-step roles), and each condition rule's role_arn. Add an iam:PassedToService=codepipeline.amazonaws.com condition and narrow to the actual role ARNs in a hardened deployment.

@@ -1,0 +1,37 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awscertmanagercert
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: RequestCertificate
+              reach: target
+            - key: ManageCertificateLifecycle
+              reach: target
+            - key: ManageValidationRecords
+              reach: target
+            - key: PollValidationRecordChanges
+              reach: target
+          granted_permissions:
+            - acm:AddTagsToCertificate
+            - acm:DeleteCertificate
+            - acm:DescribeCertificate
+            - acm:ImportCertificate
+            - acm:ListTagsForCertificate
+            - acm:RemoveTagsFromCertificate
+            - acm:RenewCertificate
+            - acm:RequestCertificate
+            - route53:ChangeResourceRecordSets
+            - route53:GetChange
+            - route53:ListResourceRecordSets
+          import:
+            reason: 'plan after blind re-import updates aws_acm_certificate.this.certificate_body (changed: [certificate_body domain_name private_key subject_alternative_names]) -- not a declared config-only/write-normalized attribute of aws_acm_certificate nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-1937661021/terraform.tfstate.pre-roundtrip'
+            recipe_digest: ee281588e94934ea8e4ce8ab1e0e4a1f581a53c392781a0ee723b1dcaf32945f
+            result: failed
+          module_digest: eebecb3100b5910e32deae73a28fcd266fb76b4fd9d0517978f3d58e68ed9d28
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T21:06:49Z

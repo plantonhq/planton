@@ -1,0 +1,28 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsbackupframework
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageFramework
+              reach: target
+            - key: ManageTags
+              reach: target
+          granted_permissions:
+            - backup:CreateFramework
+            - backup:DeleteFramework
+            - backup:DescribeFramework
+            - backup:ListTags
+            - backup:TagResource
+            - backup:UntagResource
+            - backup:UpdateFramework
+          import:
+            recipe_digest: ce8be94fb4274f92b585b388f09a71b5b4d1cfc1b6d5c2f1a7928dd959c3b467
+            result: round_tripped
+          module_digest: cc1229eafa526d51b71c0fc0a4125f86ddb8f49fef437fef4f76321ad9c4c187
+          proven_on: "2026-12-22"
+          scenarios:
+            - coverage-audit
+          source: e2e-prove run on 2026-12-22T21:06:48Z

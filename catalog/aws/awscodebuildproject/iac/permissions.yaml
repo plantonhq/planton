@@ -19,7 +19,7 @@ spec:
           - codebuild:UpdateProjectVisibility
         resources:
           - arn:aws:codebuild:*:*:project/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_codebuild_project / codebuild.Project, the module's core resource. CodeBuild has no separate tagging action for projects -- tags ride CreateProject and UpdateProject. project_visibility is applied by a distinct UpdateProjectVisibility call the provider sequences after create/update (AWS's permissions reference pairs it with iam:PassRole for the resource access role). All five actions authorize on the project ARN per the service reference.
@@ -30,7 +30,7 @@ spec:
           - codebuild:DeleteWebhook
         resources:
           - arn:aws:codebuild:*:*:project/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_codebuild_webhook / codebuild.Webhook, the folded 1:1 satellite. Webhooks have no ARN of their own -- all three actions authorize on the owning project's ARN. manual_creation still calls CreateWebhook (AWS mints the payload URL and HMAC secret without registering with the provider), and the provider reads webhook state back through BatchGetProjects, already granted above.
@@ -41,7 +41,7 @@ spec:
           - codebuild:DeleteResourcePolicy
         resources:
           - arn:aws:codebuild:*:*:project/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_codebuild_resource_policy / codebuild.ResourcePolicy, the folded cross-account policy document keyed by the project ARN. The service reference authorizes these three actions on both project and report-group ARN formats; this module only ever targets the project.
@@ -50,7 +50,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: CreateProject, UpdateProject, and UpdateProjectVisibility each require passing the roles the manifest references -- service_role (required; the identity every build runs as), resource_access_role (PUBLIC_READ visibility; the role CodeBuild uses to read the logs and artifacts it re-exposes), and build_batch_config.service_role (the role that launches batch child builds). Add an iam:PassedToService=codebuild.amazonaws.com condition and narrow to the actual role ARNs in a hardened deployment.

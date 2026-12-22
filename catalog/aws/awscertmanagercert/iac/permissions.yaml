@@ -15,7 +15,7 @@ spec:
           - acm:RequestCertificate
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Creation call of aws_acm_certificate (tf) / acm.Certificate (pulumi) for both public and private (certificate_authority_arn) issuance. The service reference lists no resource types for RequestCertificate, so the wildcard is the narrowest possible scope.
@@ -30,7 +30,7 @@ spec:
           - acm:DeleteCertificate
         resources:
           - arn:aws:acm:*:*:certificate/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Everything after creation authorizes on the certificate ARN per the service reference. DescribeCertificate and ListTagsForCertificate serve plan/refresh (and wait_for_validation polling); ImportCertificate serves the imported block, both first import and re-import rotations; RenewCertificate serves early_renewal_duration on eligible certificates; DeleteCertificate destroys (AWS rejects it while the certificate is still associated with an integrated service).
@@ -40,7 +40,7 @@ spec:
           - route53:ListResourceRecordSets
         resources:
           - arn:aws:route53:::hostedzone/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Only when route53_hosted_zone_id is set -- the modules then create and delete the DNS validation CNAME records in that zone (aws_route53_record with allow_overwrite in tf, route53.Record in pulumi). Hardened deployments should scope this to the specific hosted zone's ARN. Hosted-zone ARNs carry no region or account segment.
@@ -49,7 +49,7 @@ spec:
           - route53:GetChange
         resources:
           - arn:aws:route53:::change/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The Route 53 record resources wait for their change batches to reach INSYNC by polling GetChange, which authorizes on the change ARN only.

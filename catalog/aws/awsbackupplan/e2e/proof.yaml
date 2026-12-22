@@ -1,0 +1,39 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsbackupplan
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageBackupPlan
+              reach: target
+            - key: ManageSelections
+              reach: target
+            - key: ManageTags
+              reach: target
+            - key: PassRolesToBackup
+              reach: target
+          granted_permissions:
+            - backup:CreateBackupPlan
+            - backup:CreateBackupSelection
+            - backup:DeleteBackupPlan
+            - backup:DeleteBackupSelection
+            - backup:GetBackupPlan
+            - backup:GetBackupSelection
+            - backup:ListTags
+            - backup:TagResource
+            - backup:UntagResource
+            - backup:UpdateBackupPlan
+            - iam:PassRole
+          import:
+            attributes_supplied:
+                - plan_id
+                - selection_id
+            recipe_digest: 260b36089e39e6be3b113c1f72ca3af0b53ad797af4179b5aa30ace62d089c1b
+            result: round_tripped
+          module_digest: 71d929ac386e6a2c5661a176b9c2d4f5230ba1af077d90a3faf151f8e388ceb1
+          proven_on: "2026-12-22"
+          scenarios:
+            - daily-tagged-plan
+          source: e2e-prove run on 2026-12-22T21:06:48Z

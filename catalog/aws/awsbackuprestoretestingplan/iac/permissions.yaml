@@ -18,7 +18,7 @@ spec:
           - backup:DeleteRestoreTestingPlan
         resources:
           - arn:aws:backup:*:*:restore-testing-plan:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_backup_restore_testing_plan / backup.RestoreTestingPlan -- create, refresh reads, in-place schedule and recovery-point-selection updates, and destroy. All four actions authorize on the restoreTestingPlan ARN format (arn:...:restore-testing-plan:${RestoreTestingPlanName}-${RestoreTestingPlanId}) per the service reference.
@@ -30,7 +30,7 @@ spec:
           - backup:DeleteRestoreTestingSelection
         resources:
           - arn:aws:backup:*:*:restore-testing-plan:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers the folded aws_backup_restore_testing_selection / backup.RestoreTestingSelection resources (one per spec.selections entry). Unlike backup-PLAN selections, restore testing selections have a real update path. All four actions authorize on the PLAN's ARN -- the service reference maps selection operations to the restoreTestingPlan resource, and no selection ARN format exists.
@@ -41,7 +41,7 @@ spec:
           - backup:ListTags
         resources:
           - arn:aws:backup:*:*:restore-testing-plan:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: TagResource rides CreateRestoreTestingPlan for the module's identity tags and serves later tag reconciliation; ListTags backs every refresh. All three list the restoreTestingPlan resource type in the service reference, so they stay ARN-scoped.
@@ -50,7 +50,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: CreateRestoreTestingSelection and UpdateRestoreTestingSelection pass each selection's iam_role_arn to restore-testing.backup.amazonaws.com -- the service principal that runs the test restores -- per the service reference's API-to-IAM mapping. Add an iam:PassedToService=restore-testing.backup.amazonaws.com condition and narrow to the actual role ARNs in a hardened deployment.

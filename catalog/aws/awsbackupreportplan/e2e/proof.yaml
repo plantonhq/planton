@@ -1,0 +1,28 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsbackupreportplan
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageReportPlan
+              reach: target
+            - key: ManageTags
+              reach: target
+          granted_permissions:
+            - backup:CreateReportPlan
+            - backup:DeleteReportPlan
+            - backup:DescribeReportPlan
+            - backup:ListTags
+            - backup:TagResource
+            - backup:UntagResource
+            - backup:UpdateReportPlan
+          import:
+            recipe_digest: 40d293b642e4339027d60135e689e17be7446a07e8548b577c951fd6725d2ec1
+            result: round_tripped
+          module_digest: 210cac509fab4eb39e3e0a2baa23fad25b1eed4e7c5941cacc286391f1676cc6
+          proven_on: "2026-12-22"
+          scenarios:
+            - daily-job-report
+          source: e2e-prove run on 2026-12-22T21:06:48Z

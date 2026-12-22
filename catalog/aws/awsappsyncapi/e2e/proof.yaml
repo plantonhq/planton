@@ -1,0 +1,105 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsappsyncapi
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: CreateApis
+              reach: target
+            - key: ManageApis
+              reach: target
+            - key: ManageSchema
+              reach: target
+            - key: TagApis
+              reach: target
+            - key: ManageGraphqlSatellites
+              reach: target
+            - key: ManageCacheAndApiKeys
+              reach: target
+            - key: ManageChannelNamespaces
+              reach: target
+            - key: ManageCustomDomain
+              reach: target
+            - key: ManageSourceApiAssociations
+              reach: target
+            - key: AssociateWebAcl
+              reach: target
+            - key: PassServiceRoles
+              reach: target
+          granted_permissions:
+            - appsync:AssociateApi
+            - appsync:AssociateMergedGraphqlApi
+            - appsync:AssociateSourceGraphqlApi
+            - appsync:CreateApi
+            - appsync:CreateApiCache
+            - appsync:CreateApiKey
+            - appsync:CreateChannelNamespace
+            - appsync:CreateDataSource
+            - appsync:CreateDomainName
+            - appsync:CreateFunction
+            - appsync:CreateGraphqlApi
+            - appsync:CreateResolver
+            - appsync:CreateType
+            - appsync:DeleteApi
+            - appsync:DeleteApiCache
+            - appsync:DeleteApiKey
+            - appsync:DeleteChannelNamespace
+            - appsync:DeleteDataSource
+            - appsync:DeleteDomainName
+            - appsync:DeleteFunction
+            - appsync:DeleteGraphqlApi
+            - appsync:DeleteResolver
+            - appsync:DeleteType
+            - appsync:DisassociateApi
+            - appsync:DisassociateSourceGraphqlApi
+            - appsync:GetApi
+            - appsync:GetApiAssociation
+            - appsync:GetApiCache
+            - appsync:GetChannelNamespace
+            - appsync:GetDataSource
+            - appsync:GetDomainName
+            - appsync:GetFunction
+            - appsync:GetGraphqlApi
+            - appsync:GetResolver
+            - appsync:GetSchemaCreationStatus
+            - appsync:GetSourceApiAssociation
+            - appsync:GetType
+            - appsync:ListApiKeys
+            - appsync:ListTagsForResource
+            - appsync:StartSchemaCreation
+            - appsync:TagResource
+            - appsync:UntagResource
+            - appsync:UpdateApi
+            - appsync:UpdateApiCache
+            - appsync:UpdateApiKey
+            - appsync:UpdateChannelNamespace
+            - appsync:UpdateDataSource
+            - appsync:UpdateDomainName
+            - appsync:UpdateFunction
+            - appsync:UpdateGraphqlApi
+            - appsync:UpdateResolver
+            - appsync:UpdateSourceApiAssociation
+            - appsync:UpdateType
+            - iam:PassRole
+            - wafv2:AssociateWebACL
+            - wafv2:DisassociateWebACL
+            - wafv2:GetWebACL
+            - wafv2:GetWebACLForResource
+          import:
+            attributes_supplied:
+                - api_id
+                - api_key_id
+                - api_id
+                - api_key_id
+                - function_id
+                - type_format
+            recipe_digest: f7520481146164883e368cf3c1f61b507a40a5501742093467eb71c5ccc6ff90
+            result: round_tripped
+          module_digest: 58931132154c35935c5aff949967058eb6b52b8e181106c75901dff29fdc3278
+          proven_on: "2026-12-22"
+          scenarios:
+            - events-core
+            - graphql-core
+          source: e2e-prove run on 2026-12-22T21:06:48Z

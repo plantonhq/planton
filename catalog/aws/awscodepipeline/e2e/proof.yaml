@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awscodepipeline
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManagePipeline
+              reach: target
+            - key: ManagePipelineTags
+              reach: target
+            - key: PassPipelineRoles
+              reach: target
+          granted_permissions:
+            - codepipeline:CreatePipeline
+            - codepipeline:DeletePipeline
+            - codepipeline:GetPipeline
+            - codepipeline:ListTagsForResource
+            - codepipeline:TagResource
+            - codepipeline:UntagResource
+            - codepipeline:UpdatePipeline
+            - iam:PassRole
+          import:
+            recipe_digest: c7fdf03bcdf719cf04274afe344573b42d45f84b8a875fa528a7b4ca4e0bc357
+            result: round_tripped
+          module_digest: fbe5e1fdd032749e971a9e91efae44cd20bfe80b8da44d505db842ca71792bfa
+          proven_on: "2026-12-22"
+          scenarios:
+            - s3-codebuild-chain
+          source: e2e-prove run on 2026-12-22T21:06:49Z

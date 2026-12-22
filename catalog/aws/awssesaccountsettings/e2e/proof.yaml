@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awssesaccountsettings
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageAccountSettings
+              reach: target
+          granted_permissions:
+            - ses:GetAccount
+            - ses:PutAccountSuppressionAttributes
+            - ses:PutAccountVdmAttributes
+          import:
+            attributes_supplied:
+                - account_id
+            recipe_digest: 322723df42a706f37d2651e5669f8dc1b6b50a3422c977cfb55bbb3455911e9f
+            result: round_tripped
+          module_digest: f9f39dfc4b5a6a925c8e7cd96d2b0cb4ad16d017a0b13db722b3e651e135eb3e
+          proven_on: "2026-12-22"
+          scenarios:
+            - suppression-and-vdm
+          source: e2e-prove run on 2026-12-22T21:06:49Z

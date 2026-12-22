@@ -1,0 +1,39 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awssesemailidentity
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageIdentity
+              reach: target
+            - key: ManageIdentitySatellites
+              reach: target
+            - key: ManageIdentityPolicies
+              reach: target
+            - key: TagIdentity
+              reach: target
+          granted_permissions:
+            - ses:CreateEmailIdentity
+            - ses:CreateEmailIdentityPolicy
+            - ses:DeleteEmailIdentity
+            - ses:DeleteEmailIdentityPolicy
+            - ses:GetEmailIdentity
+            - ses:GetEmailIdentityPolicies
+            - ses:ListTagsForResource
+            - ses:PutEmailIdentityConfigurationSetAttributes
+            - ses:PutEmailIdentityDkimSigningAttributes
+            - ses:PutEmailIdentityFeedbackAttributes
+            - ses:PutEmailIdentityMailFromAttributes
+            - ses:TagResource
+            - ses:UntagResource
+            - ses:UpdateEmailIdentityPolicy
+          import:
+            recipe_digest: faa35cf3057af4218d3134636d186c67552b9ac03f8cfcb62a65e95ad3f40936
+            result: round_tripped
+          module_digest: 9ae5db0912b2d602905aaee8a748503b85ab328a61a307012407ba1f3fc3c15a
+          proven_on: "2026-12-22"
+          scenarios:
+            - domain-easy-dkim
+          source: e2e-prove run on 2026-12-22T21:06:49Z

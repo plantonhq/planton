@@ -22,7 +22,7 @@ spec:
           - iam:ListInstanceProfileTags
         resources:
           - arn:aws:iam::*:instance-profile/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_iam_instance_profile / iam.InstanceProfile, the only resource either module manages -- creation with name and path, the role attach (retried internally against IAM's eventual consistency), the in-place role swap (remove old, add new), tagging, and deletion (which removes the role first). IAM ARNs carry no region, and instance-profile/* spans custom paths because '*' matches path separators. All profile APIs, including AddRoleToInstanceProfile and RemoveRoleFromInstanceProfile, authorize on the instance-profile ARN.
@@ -31,7 +31,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: AWS requires the caller of AddRoleToInstanceProfile to hold iam:PassRole on the role being placed into the profile -- the guard that stops a principal from escalating by handing a more-privileged role to instances it controls. PassRole authorizes on the ROLE ARN (a second ARN format beyond the profile's own; omitting it denies provisioning at create time). The wildcard is scoped to roles only; narrow it further to the account's role paths where the runner's blast radius must shrink.
@@ -40,7 +40,7 @@ spec:
           - iam:GetRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "The provider looks up the role the profile carries on every read of the profile, so a create that already succeeded still fails its first read without it. GetRole authorizes on the ROLE ARN; narrow it together with PassCarriedRole."

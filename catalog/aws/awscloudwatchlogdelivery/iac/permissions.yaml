@@ -29,7 +29,7 @@ spec:
           - arn:aws:logs:*:*:delivery:*
           - arn:aws:logs:*:*:delivery-source:*
           - arn:aws:logs:*:*:delivery-destination:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Covers aws_cloudwatch_log_delivery_source, aws_cloudwatch_log_delivery_destination, aws_cloudwatch_log_delivery_destination_policy, and aws_cloudwatch_log_delivery (and their Pulumi twins in vended.go). The Get twins serve every plan/refresh; UpdateDeliveryConfiguration reconciles a delivery's in-place wire-format settings (record_fields, field_delimiter, s3_configuration). The three-ARN resource list is exactly the shape AWS's own published user policy for V2 delivery setup uses (ReadWriteAccessForLogDeliveryActions in the \"Logs sent to Amazon S3 / CloudWatch Logs\" docs) -- CreateDelivery authorizes against delivery, delivery-source, AND delivery-destination ARNs per the service reference. One inventory quirk taught here: the service reference currently lists delivery-destination as DeleteDeliverySource's resource type (an apparent inventory defect -- its natural scope is the delivery-source ARN); this grant carries both formats either way, so the quirk cannot bite."
@@ -40,7 +40,7 @@ spec:
           - logs:DescribeDeliveryDestinations
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: List-shaped read-backs the providers use to locate delivery objects during refresh and import. None of the three takes resource-level scoping (the service reference lists no resource types for them), so the wildcard is the narrowest possible scope -- AWS's own published V2 setup policy grants them on "*" for the same reason (its ListAccessForLogDeliveryActions statement).
@@ -50,7 +50,7 @@ spec:
           - logs:DescribeResourcePolicies
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Conditional, and honestly so: when a delivery is created, AWS auto-creates (or appends to) the DESTINATION log group's resource policy -- allowing delivery.logs.amazonaws.com logs:CreateLogStream/PutLogEvents -- USING THE CALLER'S PERMISSIONS, per AWS's published V2 destination pages. Both actions operate on the account's resource-policy set, and the CloudWatch Logs service reference lists NO resource types for them -- IAM evaluates them against Resource \"*\" only, so the wildcard is the narrowest grant that can ever match; an ARN-scoped grant here would be a runtime DENY. Grant when the referenced log group does not already carry the delivery statement; omit when the AwsCloudwatchLogGroup component pre-provisions its own policy."
@@ -60,7 +60,7 @@ spec:
           - s3:PutBucketPolicy
         resources:
           - arn:aws:s3:::*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Conditional, the S3-destination sibling of the resource-policy statement above: delivery setup appends the bucket policy allowing delivery.logs.amazonaws.com s3:PutObject using the caller's permissions. Both actions scope to the bucket ARN per the S3 service reference. Tightening path: pin to the exact destination bucket ARN. Firehose destinations need no analog -- AWS uses a service-linked role on that path rather than a caller-written resource policy."
@@ -69,7 +69,7 @@ spec:
           - logs:DescribeLogGroups
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "The destination-side read delivery setup performs against the receiving log group. The CloudWatch Logs service reference lists NO resource types for DescribeLogGroups -- IAM evaluates it against Resource \"*\" only, so the wildcard is the narrowest grant that can ever match; an ARN-scoped grant would be a runtime DENY."
@@ -80,7 +80,7 @@ spec:
           - logs:DeleteDestination
         resources:
           - arn:aws:logs:*:*:destination:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_cloudwatch_log_destination and aws_cloudwatch_log_destination_policy (cross_account_destination.go) -- created only when the cross_account_destination arm is configured. All three actions take resource-level scoping on the destination ARN per the service reference. PutDestination also carries the tag-on-create condition keys. Destroying the policy resource alone calls no AWS delete (the access policy persists at AWS by design); DeleteDestination is the real teardown.
@@ -89,7 +89,7 @@ spec:
           - logs:DescribeDestinations
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The provider reads the legacy destination (and its access policy) back through the destinations listing on every plan/refresh. The action takes no resource-level scoping in the service reference, so the wildcard is the narrowest possible scope.
@@ -98,7 +98,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: PutDestination hands cross_account_destination.role_arn to logs.amazonaws.com, which requires passing the role. Tighten to the exact role ARN in hardened deployments (the AwsIamRole the manifest references) and pin the service with an iam:PassedToService condition of logs.amazonaws.com; the wildcard ships only because the role ARN is deployment-specific. The role's trust of logs.amazonaws.com is the referenced AwsIamRole's contract -- both engines retry the first create for up to two minutes while that trust propagates.
@@ -112,7 +112,7 @@ spec:
           - arn:aws:logs:*:*:delivery-source:*
           - arn:aws:logs:*:*:delivery-destination:*
           - arn:aws:logs:*:*:destination:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: All four taggable object types the modules create carry tags = local.aws_tags (source, destination, delivery, and the legacy destination), so tag reconciliation and the tag read on every refresh need all four ARN formats -- each listed for the tagging trio in the service reference.
@@ -131,7 +131,7 @@ spec:
           - arn:aws:dsql:*:*:cluster/*
           - arn:aws:ecs:*:*:cluster/*
           - arn:aws:events:*:*:event-bus/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "PutDeliverySource also needs the source resource's own service to let the caller send its logs: without it the call fails with an access denial naming <service>:AllowVendedLogDeliveryForResource. Keep only the service whose logs you deliver. A source from a service not listed here needs that service's action of the same name."

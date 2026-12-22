@@ -1,0 +1,42 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsconfigrule
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageConfigRule
+              reach: target
+            - key: TagConfigRule
+              reach: target
+            - key: ManageOrganizationRules
+              reach: target
+            - key: ReadRuleState
+              reach: target
+            - key: ManageRemediation
+              reach: target
+          granted_permissions:
+            - config:DeleteConfigRule
+            - config:DeleteOrganizationConfigRule
+            - config:DeleteRemediationConfiguration
+            - config:DescribeConfigRules
+            - config:DescribeOrganizationConfigRuleStatuses
+            - config:DescribeOrganizationConfigRules
+            - config:DescribeRemediationConfigurations
+            - config:GetOrganizationConfigRuleDetailedStatus
+            - config:ListTagsForResource
+            - config:PutConfigRule
+            - config:PutOrganizationConfigRule
+            - config:PutRemediationConfigurations
+            - config:TagResource
+            - config:UntagResource
+          import:
+            recipe_digest: 7195a474ac4b06f2e62329143bf843eb2756e8aa5feb61076b8683f772b9e14e
+            result: round_tripped
+          module_digest: b72e9ef2bf94e269a84f08d4c32eaf4a96498690d0f071eb72e6692e30197826
+          proven_on: "2026-12-22"
+          scenarios:
+            - custom-policy-rule
+            - managed-rule
+          source: e2e-prove run on 2026-12-22T21:06:49Z
