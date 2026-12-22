@@ -1,0 +1,41 @@
+# The second act of minimal.yaml: the same object with one change in place:
+# the priority and the matched paths. Not a scenario of its own: the second-
+# act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsLbListenerRule
+metadata:
+  name: planton-oss-e2e-lblr-smoke
+  id: planton-oss-e2e-lblr-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awslblistenerrule
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  listenerArn:
+    valueFrom:
+      kind: AwsLbListener
+      name: planton-oss-e2e-lbl-prereq
+      fieldPath: status.outputs.listener_arn
+  priority: 20
+  conditions:
+  - pathPattern:
+      values:
+      - /api/*
+      - /v2/*
+  actions:
+  - type: forward
+    forward:
+      targetGroups:
+      - arn:
+          valueFrom:
+            kind: AwsLbTargetGroup
+            name: planton-oss-e2e-lbtg-prereq
+            fieldPath: status.outputs.target_group_arn

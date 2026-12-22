@@ -14,6 +14,7 @@ metadata:
     e2e-catalog-kind: awsmemorydbuser
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: iam-user.to.yaml # the in-place update
   tags:
     - planton-e2e
 spec:

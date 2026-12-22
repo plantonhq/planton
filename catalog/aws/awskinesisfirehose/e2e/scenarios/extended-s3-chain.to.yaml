@@ -1,0 +1,52 @@
+# The second act of extended-s3-chain.yaml: the same object with one change in
+# place: the buffering interval. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsKinesisFirehose
+metadata:
+  name: planton-oss-e2e-awskfh-s3
+  id: planton-oss-e2e-awskfh-s3
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awskinesisfirehose
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: extended-s3-chain.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  sseEnabled: true
+  extendedS3:
+    bucketArn:
+      valueFrom:
+        kind: AwsS3Bucket
+        name: planton-oss-e2e-awss3bucket-prereq
+        fieldPath: status.outputs.bucket_arn
+    roleArn:
+      valueFrom:
+        kind: AwsIamRole
+        name: planton-oss-e2e-firehose-delivery-role
+        fieldPath: status.outputs.role_arn
+    prefix: firehose/type=!{partitionKeyFromQuery:event_type}/year=!{timestamp:yyyy}/month=!{timestamp:MM}/
+    errorOutputPrefix: firehose-errors/!{firehose:error-output-type}/
+    compressionFormat: GZIP
+    buffering:
+      intervalInSeconds: 120
+      sizeInMbs: 64
+    processing:
+      enabled: true
+      processors:
+      - recordDeaggregation:
+          subRecordType: JSON
+      - metadataExtraction:
+          query: '{event_type: .type}'
+          jsonParsingEngine: JQ-1.6
+      - appendDelimiter:
+          delimiter: \n
+    dynamicPartitioning:
+      enabled: true
+      retryDurationInSeconds: 300

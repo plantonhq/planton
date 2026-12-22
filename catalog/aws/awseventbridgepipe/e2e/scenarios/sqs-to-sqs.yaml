@@ -17,6 +17,7 @@ metadata:
     e2e-catalog-kind: awseventbridgepipe
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: sqs-to-sqs.to.yaml # the in-place update
     # The chain queue is the source; the path entry deploys the target
     # as an extra instance; the registry prerequisite (AwsIamRole)
     # deploys the consumer-scoped pipes-trusting role.

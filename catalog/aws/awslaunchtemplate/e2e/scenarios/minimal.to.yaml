@@ -1,0 +1,44 @@
+# The second act of minimal.yaml: the same object with one change in place:
+# detailed monitoring, which writes a new template version. Not a scenario of
+# its own: the second-act annotation keeps discovery from running it as a
+# lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsLaunchTemplate
+metadata:
+  name: planton-oss-e2e-lt-smoke
+  id: planton-oss-e2e-lt-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awslaunchtemplate
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  imageId: ami-0b0b27dd5c039480f
+  instanceType: t3.micro
+  detailedMonitoring: false
+  metadataOptions:
+    httpEndpoint: enabled
+    httpTokens: required
+    httpPutResponseHopLimit: 2
+  blockDeviceMappings:
+  - deviceName: /dev/xvda
+    ebs:
+      volumeSizeGb: 30
+      volumeType: gp3
+      encrypted: true
+  networkInterfaces:
+  - deviceIndex: 0
+    description: primary with tuned conntrack and ENA Express
+    connectionTracking:
+      tcpEstablishedTimeoutSeconds: 86400
+      udpTimeoutSeconds: 45
+    enaSrd:
+      enabled: true
+      udpEnabled: true

@@ -1,0 +1,61 @@
+# The second act of oauth-web-client.yaml: the same object with one change in
+# place: the access token's lifetime. Not a scenario of its own: the second-
+# act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCognitoUserPoolClient
+metadata:
+  name: planton-oss-e2e-awscogclient
+  id: planton-oss-e2e-awscogclient
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awscognitouserpoolclient
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: oauth-web-client.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  userPoolId:
+    valueFrom:
+      kind: AwsCognitoUserPool
+      name: planton-oss-e2e-awscog-prereq
+      fieldPath: status.outputs.user_pool_id
+  generateSecret: true
+  allowedOauthFlowsUserPoolClient: true
+  allowedOauthFlows:
+  - code
+  allowedOauthScopes:
+  - openid
+  - email
+  - profile
+  callbackUrls:
+  - https://e2e.planton-oss.example.com/callback
+  logoutUrls:
+  - https://e2e.planton-oss.example.com/logout
+  defaultRedirectUri: https://e2e.planton-oss.example.com/callback
+  supportedIdentityProviders:
+  - value: COGNITO
+  explicitAuthFlows:
+  - ALLOW_USER_SRP_AUTH
+  authSessionValidity: 5
+  accessTokenValidity: 30
+  idTokenValidity: 60
+  refreshTokenValidity: 30
+  tokenValidityUnits:
+    accessToken: minutes
+    idToken: minutes
+    refreshToken: days
+  refreshTokenRotation:
+    feature: ENABLED
+    retryGracePeriodSeconds: 0
+  enableTokenRevocation: true
+  preventUserExistenceErrors: ENABLED
+  readAttributes:
+  - email
+  - email_verified
+  writeAttributes:
+  - email

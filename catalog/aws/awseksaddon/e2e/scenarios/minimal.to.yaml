@@ -1,0 +1,29 @@
+# The second act of minimal.yaml: the same object with one change in place:
+# the add-on's configuration. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsEksAddon
+metadata:
+  name: planton-oss-e2e-eksaddon-smoke
+  id: planton-oss-e2e-eksaddon-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awseksaddon
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  clusterName:
+    valueFrom:
+      kind: AwsEksCluster
+      name: planton-oss-e2e-eks-cluster-prereq
+      fieldPath: status.outputs.name
+  addonName: kube-proxy
+  resolveConflictsOnCreate: OVERWRITE
+  configurationValues: '{"resources":{"requests":{"cpu":"50m"}}}'

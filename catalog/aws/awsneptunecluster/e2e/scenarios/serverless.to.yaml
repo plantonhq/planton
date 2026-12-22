@@ -1,0 +1,44 @@
+# The second act of serverless.yaml: the same object with one change in place:
+# the backup retention and the capacity ceiling. Not a scenario of its own:
+# the second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsNeptuneCluster
+metadata:
+  name: planton-oss-e2e-awsnep-srvls
+  id: planton-oss-e2e-awsnep-srvls
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsneptunecluster
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: serverless.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  subnetIds:
+  - valueFrom:
+      kind: AwsSubnet
+      name: planton-oss-e2e-awssubnet-prereq-a
+      fieldPath: status.outputs.subnet_id
+  - valueFrom:
+      kind: AwsSubnet
+      name: planton-oss-e2e-awssubnet-prereq-b
+      fieldPath: status.outputs.subnet_id
+  storageEncrypted: true
+  serverlessV2Scaling:
+    minCapacity: 1
+    maxCapacity: 3
+  instances:
+  - name: one
+    instanceClass: db.serverless
+  customEndpoints:
+  - name: analytics
+    endpointType: ANY
+    staticMembers:
+    - one
+  skipFinalSnapshot: true
+  backupRetentionPeriod: 2

@@ -1,0 +1,42 @@
+# The second act of region-opt-ins.yaml: the same object with one change in
+# place: one service, opted back in. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsBackupSettings
+metadata:
+  name: planton-oss-e2e-awsbks
+  id: planton-oss-e2e-awsbks
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsbackupsettings
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: region-opt-ins.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  regionSettings:
+    resourceTypeOptInPreference:
+      Aurora: true
+      CloudFormation: true
+      DSQL: true
+      DocumentDB: true
+      DynamoDB: true
+      EBS: true
+      EC2: true
+      EFS: true
+      EKS: true
+      FSx: true
+      Neptune: true
+      RDS: true
+      Redshift: true
+      Redshift Serverless: true
+      S3: true
+      SAP HANA on Amazon EC2: true
+      Storage Gateway: true
+      Timestream: true
+      VirtualMachine: true

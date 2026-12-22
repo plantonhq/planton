@@ -1,0 +1,70 @@
+# The second act of full-workspace.yaml: the same object with one change in
+# place: the alias and the retention. Not a scenario of its own: the second-
+# act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsManagedPrometheus
+metadata:
+  name: planton-oss-e2e-awsamp-full
+  id: planton-oss-e2e-awsamp-full
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsmanagedprometheus
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsCloudwatchLogGroup
+    planton.dev/e2e-second-act: full-workspace.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  alias: planton-oss-e2e-awsamp-full-v2
+  logging:
+    logGroupArn:
+      valueFrom:
+        kind: AwsCloudwatchLogGroup
+        name: planton-oss-e2e-awsamp-lg
+        fieldPath: status.outputs.log_group_arn
+  configuration:
+    retentionPeriodInDays: 60
+    limitsPerLabelSet:
+    - labelSet:
+        e2e: planton
+      maxSeries: 1000
+  alertManagerDefinition: |
+    alertmanager_config: |
+      route:
+        receiver: default
+      receivers:
+        - name: default
+  ruleGroupNamespaces:
+  - name: planton-oss-e2e-rules
+    data: |
+      groups:
+        - name: e2e-recording
+          rules:
+            - record: e2e:up:count
+              expr: count(up)
+  queryLogging:
+    destinations:
+    - logGroupArn:
+        valueFrom:
+          kind: AwsCloudwatchLogGroup
+          name: planton-oss-e2e-awsamp-lg
+          fieldPath: status.outputs.log_group_arn
+      qspThreshold: 0
+  resourcePolicy:
+    Version: '2012-10-17'
+    Statement:
+    - Effect: Allow
+      Principal:
+        AWS: arn:aws:iam::${E2E_ENV:PLANTON_E2E_AWS_ACCOUNT_ID}:root
+      Action: aps:RemoteWrite
+  anomalyDetectors:
+  - alias: planton-oss-e2e-request-rate
+    query: sum(rate(http_requests_total[5m]))
+    missingDataAction: SKIP
+    ignoreNearExpectedFromAbove:
+      ratio: 0.1

@@ -1,0 +1,36 @@
+# The second act of corporate-idp.yaml: the same object with one change in
+# place: the environment tag. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsIamSamlProvider
+metadata:
+  name: planton-oss-e2e-awssaml
+  id: planton-oss-e2e-awssaml
+  org: planton-oss
+  env: e2e-second
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsiamsamlprovider
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: corporate-idp.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-east-1
+  samlMetadataDocument: |
+    <?xml version="1.0" encoding="UTF-8"?>
+    <md:EntityDescriptor xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata" entityID="https://idp.example.com/saml/metadata" validUntil="2030-01-01T00:00:00Z">
+      <md:IDPSSODescriptor WantAuthnRequestsSigned="false" protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol">
+        <md:KeyDescriptor use="signing">
+          <ds:KeyInfo xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+            <ds:X509Data>
+              <ds:X509Certificate>MIIDFTCCAf2gAwIBAgIUV0bnc3CLhgjqUUHFE6rHTSgZjj0wDQYJKoZIhvcNAQELBQAwGjEYMBYGA1UEAwwPaWRwLmV4YW1wbGUuY29tMB4XDTI2MDgyNTE2NTM0M1oXDTMwMDYyNTE2NTM0M1owGjEYMBYGA1UEAwwPaWRwLmV4YW1wbGUuY29tMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA7l4+mfcT8sr0AoE4IOk5K4RGFqVBeEsGMP9yambeLXXldBGQpi81MD/kb1ZztNZiaAhKnERGYyPpt5+k+hjk8TMia7KHi3IDQUno1riV649SKogJfqbmTrMG0/KQuPN54FXoU68dVMj5BIno+10+3KgRc4DtzmO2SIKV9jQovLUlNsA/LifAwkKXfhFRLoYtRw8xyi2aG+dpLKosI5ai3mehtaMA70Z7h/pmkVIBxeeDZNl939tQhXx1E4drKS/DVH1Nffk46mra9JmrxVN+cpoQdgIU57GATxR639LUu5dyXBtSa6dj3Og+4xOKht8VVTfxsxBb+nlWce+MNwtutwIDAQABo1MwUTAdBgNVHQ4EFgQUg9h9ZZf44QUpxGDvQKjWMYva+AIwHwYDVR0jBBgwFoAUg9h9ZZf44QUpxGDvQKjWMYva+AIwDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAQEAxjc9X1sA9I4QFc9XH9geNSs6UZvViEl3yxpDRVUTYn1tkQxMEjcXFB3QrZ8I1QI9b8Bw6RmbixHqngJXEQrR26EBqur4mxtER7BqtsYWXSswO14XcLNcCTYNKaKLlmjzOksJOPcqIBfnh5qm+uJpBAggJ8ev5xjiHpxlBzi2CQZXMT8l9/MRgBb3yAFGEV5AnbvdeFfcLchPQu9Cn1RM83yDhBrcN3aAVxLBD8G9hMFBABurY7XrYBQNDWraBrMWDVkH4g8zTGn7iZS3Ta/Mbnr0/aw2ZF14HNI6XqQwFjmqUKwAUP0qb7vrB4Cn8pPbCX+D+rnegSREaKBPHz4uwg==</ds:X509Certificate>
+            </ds:X509Data>
+          </ds:KeyInfo>
+        </md:KeyDescriptor>
+        <md:SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://idp.example.com/saml/sso"/>
+        <md:SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://idp.example.com/saml/sso"/>
+      </md:IDPSSODescriptor>
+    </md:EntityDescriptor>

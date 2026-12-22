@@ -1,0 +1,27 @@
+# The second act of office-allowlist.yaml: the same object with one change in
+# place: the addresses. Not a scenario of its own: the second-act annotation
+# keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsWafIpSet
+metadata:
+  name: planton-oss-e2e-awswafipset-office
+  id: planton-oss-e2e-awswafipset-office
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awswafipset
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: office-allowlist.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  scope: REGIONAL
+  ipAddressVersion: IPV4
+  addresses:
+  - 203.0.113.0/24
+  - 198.51.100.45/32
+  description: Corporate office egress ranges for e2e

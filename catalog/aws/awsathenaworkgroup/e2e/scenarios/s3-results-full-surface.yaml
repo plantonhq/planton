@@ -26,6 +26,7 @@ metadata:
     e2e-catalog-kind: awsathenaworkgroup
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: s3-results-full-surface.to.yaml # the in-place update
     planton.dev/e2e-prerequisites: "AwsS3Bucket"
   tags:
     - planton-e2e

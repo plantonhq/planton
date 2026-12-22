@@ -1,0 +1,56 @@
+# The second act of heartbeat-canary.yaml: the same object with one change in
+# place: the run's timeout and the kept results. Not a scenario of its own:
+# the second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCloudwatchSynthetics
+metadata:
+  name: planton-oss-e2e-awssyn-hb
+  id: planton-oss-e2e-awssyn-hb
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awscloudwatchsynthetics
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsS3ObjectSet
+    planton.dev/e2e-second-act: heartbeat-canary.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  canary:
+    artifactBucket:
+      valueFrom:
+        kind: AwsS3Bucket
+        name: planton-oss-e2e-awss3bucket-prereq
+        fieldPath: status.outputs.bucket_id
+    artifactPrefix: canary-artifacts/awssyn-hb
+    executionRoleArn:
+      valueFrom:
+        kind: AwsIamRole
+        name: planton-oss-e2e-awssyn-exec
+        fieldPath: status.outputs.role_arn
+    handler: heartbeat.handler
+    runtimeVersion: syn-nodejs-puppeteer-9.1
+    code:
+      s3Bucket:
+        valueFrom:
+          kind: AwsS3Bucket
+          name: planton-oss-e2e-awss3bucket-prereq
+          fieldPath: status.outputs.bucket_id
+      s3Key: e2e/canary-heartbeat.zip
+    schedule:
+      expression: rate(0 minute)
+    runConfig:
+      memoryInMb: 960
+      timeoutInSeconds: 120
+    failureRetentionPeriod: 1
+    successRetentionPeriod: 2
+    startCanary: false
+    deleteLambda: true
+  groups:
+  - name: planton-oss-e2e-awssyn-group
+  groupNames:
+  - planton-oss-e2e-awssyn-group

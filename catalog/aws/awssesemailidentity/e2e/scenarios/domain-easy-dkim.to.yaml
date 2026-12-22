@@ -1,0 +1,30 @@
+# The second act of domain-easy-dkim.yaml: the same object with one change in
+# place: the next DKIM key's length. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsSesEmailIdentity
+metadata:
+  name: planton-oss-e2e-awssesidentity
+  id: planton-oss-e2e-awssesidentity
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awssesemailidentity
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsSesConfigurationSet
+    planton.dev/e2e-second-act: domain-easy-dkim.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  emailIdentity: ses-e2e.planton.test
+  configurationSet:
+    valueFrom:
+      kind: AwsSesConfigurationSet
+      name: planton-oss-e2e-awssesconfigset-prereq
+      fieldPath: status.outputs.configuration_set_name
+  dkimSigning:
+    nextSigningKeyLength: RSA_1024_BIT

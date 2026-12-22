@@ -14,6 +14,7 @@ metadata:
     e2e-catalog-kind: awsvpcpeering
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: auto-accept.to.yaml # the in-place update
     # The registry prerequisite (AwsVpc) provides the requester side;
     # the path entry deploys the peer as an extra instance.
     planton.dev/e2e-prerequisites: "catalog/aws/awsvpcpeering/e2e/prerequisites/awsvpc-peer.yaml"

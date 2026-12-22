@@ -1,0 +1,39 @@
+# The second act of production-bus.yaml: the same object with one change in
+# place: the description and the archive's retention. Not a scenario of its
+# own: the second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsEventBridgeBus
+metadata:
+  name: planton-oss-e2e-awseventbridgebus-production-bus
+  id: planton-oss-e2e-awseventbridgebus-production-bus
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awseventbridgebus
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsSqsQueue
+    planton.dev/e2e-second-act: production-bus.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  description: Planton E2E event bus, updated
+  deadLetterConfig:
+    arn:
+      valueFrom:
+        kind: AwsSqsQueue
+        name: planton-oss-e2e-awssqsqueue-prereq
+        fieldPath: status.outputs.queue_arn
+  logConfig:
+    level: ERROR
+    includeDetail: NONE
+  archives:
+  - name: planton-oss-e2e-bus-archive
+    description: Planton E2E archive arm (pattern-scoped, short retention)
+    retentionDays: 2
+    eventPattern:
+      source:
+      - planton.e2e

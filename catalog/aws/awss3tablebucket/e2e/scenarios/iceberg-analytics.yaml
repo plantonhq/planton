@@ -28,6 +28,7 @@ metadata:
     e2e-catalog-kind: awss3tablebucket
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: iceberg-analytics.to.yaml # the in-place update
   tags:
     - planton-e2e
 spec:

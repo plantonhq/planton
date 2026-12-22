@@ -1,0 +1,37 @@
+# The second act of minimal.yaml: the same object with one change in place:
+# the log retention; a task definition itself never changes, it gets a new
+# revision. Not a scenario of its own: the second-act annotation keeps
+# discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsEcsTaskDefinition
+metadata:
+  name: planton-oss-e2e-ecs-taskdef
+  id: planton-oss-e2e-ecs-taskdef
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsecstaskdefinition
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  cpu: 256
+  memory: 512
+  executionRole:
+    valueFrom:
+      kind: AwsIamRole
+      name: planton-oss-e2e-ecs-execution-role
+      fieldPath: status.outputs.role_arn
+  containers:
+  - name: app
+    image: public.ecr.aws/nginx/nginx:stable
+    portMappings:
+    - containerPort: 80
+      name: http
+  logging:
+    retentionDays: 14

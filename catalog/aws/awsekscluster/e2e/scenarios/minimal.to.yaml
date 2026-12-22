@@ -1,0 +1,44 @@
+# The second act of minimal.yaml: the same object with one change in place:
+# the control plane's log types. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsEksCluster
+metadata:
+  name: planton-oss-e2e-eks-smoke
+  id: planton-oss-e2e-eks-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsekscluster
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  subnetIds:
+  - valueFrom:
+      kind: AwsSubnet
+      name: planton-oss-e2e-awssubnet-prereq-a
+      fieldPath: status.outputs.subnet_id
+  - valueFrom:
+      kind: AwsSubnet
+      name: planton-oss-e2e-awssubnet-prereq-b
+      fieldPath: status.outputs.subnet_id
+  clusterRoleArn:
+    valueFrom:
+      kind: AwsIamRole
+      name: planton-oss-e2e-eks-cluster-role
+      fieldPath: status.outputs.role_arn
+  accessConfig:
+    authenticationMode: API
+  upgradeSupportType: STANDARD
+  controlPlaneScalingTier: standard
+  remoteNetworks:
+    nodeCidrs:
+    - 10.80.0.0/16
+  enabledClusterLogTypes:
+  - audit

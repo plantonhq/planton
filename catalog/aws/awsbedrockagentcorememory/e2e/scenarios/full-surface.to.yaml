@@ -1,0 +1,49 @@
+# The second act of full-surface.yaml: the same object with one change in
+# place: the event expiry and the descriptions. Not a scenario of its own: the
+# second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsBedrockAgentCoreMemory
+metadata:
+  name: planton-oss-e2e-awsacmem-full
+  id: planton-oss-e2e-awsacmem-full
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsbedrockagentcorememory
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: full-surface.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  memoryName: planton_e2e_acmem_full
+  description: Planton E2E full-surface memory, updated
+  eventExpiryDays: 60
+  indexedKeys:
+  - key: customer_id
+    type: STRING
+  - key: priority
+    type: NUMBER
+  strategies:
+  - name: facts
+    type: SEMANTIC
+    description: Extract standalone facts, updated
+    namespaceTemplates:
+    - /facts/{actorId}
+  - name: summaries
+    type: SUMMARIZATION
+    namespaceTemplates:
+    - /summaries/{actorId}/{sessionId}
+  - name: preferences
+    type: USER_PREFERENCE
+    namespaceTemplates:
+    - /preferences/{actorId}
+  - name: episodes
+    type: EPISODIC
+    namespaceTemplates:
+    - /episodes/{actorId}
+    reflectionNamespaceTemplates:
+    - /episodes

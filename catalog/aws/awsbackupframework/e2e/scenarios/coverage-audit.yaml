@@ -27,6 +27,7 @@ metadata:
     e2e-catalog-kind: awsbackupframework
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: coverage-audit.to.yaml # the in-place update
     planton.dev/e2e-prerequisites: "AwsConfigRecorder"
   tags:
     - planton-e2e

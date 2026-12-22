@@ -21,6 +21,7 @@ metadata:
     e2e-catalog-kind: awsbedrockagentcoretokenvault
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: customer-managed-cmk.to.yaml # the in-place update
   tags:
     - planton-e2e
 spec:

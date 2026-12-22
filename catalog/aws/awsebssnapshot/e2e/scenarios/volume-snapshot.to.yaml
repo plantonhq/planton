@@ -1,0 +1,30 @@
+# The second act of volume-snapshot.yaml: the same object with one change in
+# place: the environment tag. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsEbsSnapshot
+metadata:
+  name: planton-oss-e2e-awsebssnap-vol
+  id: planton-oss-e2e-awsebssnap-vol
+  org: planton-oss
+  env: e2e-second
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsebssnapshot
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: catalog/aws/awsebssnapshot/e2e/prerequisites/awsebsvolume.yaml
+    planton.dev/e2e-second-act: volume-snapshot.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  volumeId:
+    valueFrom:
+      kind: AwsEbsVolume
+      name: planton-oss-e2e-awsebssnap-source
+      fieldPath: status.outputs.volume_id
+  description: e2e volume-arm snapshot
+  fastRestoreAvailabilityZones:
+  - us-west-2a

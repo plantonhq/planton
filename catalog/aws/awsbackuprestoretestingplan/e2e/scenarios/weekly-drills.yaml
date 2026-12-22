@@ -18,6 +18,7 @@ metadata:
     e2e-catalog-kind: awsbackuprestoretestingplan
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: weekly-drills.to.yaml # the in-place update
     planton.dev/e2e-prerequisites: "AwsIamRole"
   tags:
     - planton-e2e

@@ -1,0 +1,36 @@
+# The second act of auto-accept.yaml: the same object with one change in
+# place: the accepter's DNS resolution. Not a scenario of its own: the second-
+# act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsVpcPeering
+metadata:
+  name: planton-oss-e2e-awsvpcpeer-min
+  id: planton-oss-e2e-awsvpcpeer-min
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsvpcpeering
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: catalog/aws/awsvpcpeering/e2e/prerequisites/awsvpc-peer.yaml
+    planton.dev/e2e-second-act: auto-accept.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  request:
+    vpcId:
+      valueFrom:
+        kind: AwsVpc
+        name: planton-oss-e2e-awsvpc-prereq
+        fieldPath: status.outputs.vpc_id
+    peerVpcId:
+      valueFrom:
+        kind: AwsVpc
+        name: planton-oss-e2e-awsvpcpeer-b
+        fieldPath: status.outputs.vpc_id
+    autoAccept: true
+    requesterAllowRemoteVpcDnsResolution: true
+    accepterAllowRemoteVpcDnsResolution: false

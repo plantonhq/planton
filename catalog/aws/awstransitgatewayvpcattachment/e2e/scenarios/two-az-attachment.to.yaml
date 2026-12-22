@@ -1,0 +1,44 @@
+# The second act of two-az-attachment.yaml: the same object with one change in
+# place: appliance mode. Not a scenario of its own: the second-act annotation
+# keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsTransitGatewayVpcAttachment
+metadata:
+  name: planton-oss-e2e-awstgwa-twoaz
+  id: planton-oss-e2e-awstgwa-twoaz
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awstransitgatewayvpcattachment
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: two-az-attachment.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  transitGatewayId:
+    valueFrom:
+      kind: AwsTransitGateway
+      name: planton-oss-e2e-awstgw-prereq
+      fieldPath: status.outputs.transit_gateway_id
+  vpcId:
+    valueFrom:
+      kind: AwsVpc
+      name: planton-oss-e2e-awsvpc-prereq
+      fieldPath: status.outputs.vpc_id
+  subnetIds:
+  - valueFrom:
+      kind: AwsSubnet
+      name: planton-oss-e2e-awssubnet-prereq-a
+      fieldPath: status.outputs.subnet_id
+  - valueFrom:
+      kind: AwsSubnet
+      name: planton-oss-e2e-awssubnet-prereq-b
+      fieldPath: status.outputs.subnet_id
+  dnsSupport: true
+  applianceModeSupport: false
+  defaultRouteTableAssociation: false
+  defaultRouteTablePropagation: false

@@ -1,0 +1,55 @@
+# The second act of full-surface.yaml: the same object with one change in
+# place: the build timeout and the description. Not a scenario of its own: the
+# second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCodeBuildProject
+metadata:
+  name: planton-oss-e2e-awscodebuild-full
+  id: planton-oss-e2e-awscodebuild-full
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awscodebuildproject
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: full-surface.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  source:
+    type: NO_SOURCE
+    buildspec: |
+      version: 0.2
+      phases:
+        build:
+          commands:
+            - echo "planton e2e build"
+  environment:
+    type: LINUX_CONTAINER
+    computeType: BUILD_GENERAL1_SMALL
+    image: aws/codebuild/amazonlinux2-x86_64-standard:5.0
+    hostKernel: LINUX_KERNEL_6
+    environmentVariables:
+    - name: STAGE
+      value: e2e
+    - name: SSM_EXAMPLE
+      value: /planton/e2e/example
+      type: PARAMETER_STORE
+  artifacts:
+    type: NO_ARTIFACTS
+  serviceRole:
+    valueFrom:
+      kind: AwsIamRole
+      name: planton-oss-e2e-codebuild-service-role
+      fieldPath: status.outputs.role_arn
+  description: Planton E2E CodeBuild project, updated
+  buildTimeout: 45
+  queuedTimeout: 60
+  concurrentBuildLimit: 1
+  autoRetryLimit: 1
+  logsConfig:
+    cloudwatchLogs:
+      status: ENABLED

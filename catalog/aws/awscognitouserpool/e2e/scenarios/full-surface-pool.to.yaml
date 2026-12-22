@@ -1,0 +1,71 @@
+# The second act of full-surface-pool.yaml: the same object with one change in
+# place: the password policy, a group's description and the login version. Not
+# a scenario of its own: the second-act annotation keeps discovery from
+# running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCognitoUserPool
+metadata:
+  name: planton-oss-e2e-awscog
+  id: planton-oss-e2e-awscog
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awscognitouserpool
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: full-surface-pool.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  usernameAttributes:
+  - email
+  userPoolTier: ESSENTIALS
+  passwordPolicy:
+    minimumLength: 12
+    requireLowercase: true
+    requireUppercase: true
+    requireNumbers: true
+    requireSymbols: true
+    passwordHistorySize: 3
+    temporaryPasswordValidityDays: 5
+  allowedFirstAuthFactors:
+  - PASSWORD
+  - EMAIL_OTP
+  mfaConfiguration: OPTIONAL
+  softwareTokenMfaEnabled: true
+  autoVerifiedAttributes:
+  - email
+  attributesRequireVerificationBeforeUpdate:
+  - email
+  accountRecoveryMechanisms:
+  - name: verified_email
+    priority: 1
+  verificationMessageTemplate:
+    defaultEmailOption: CONFIRM_WITH_CODE
+    emailSubject: Your verification code
+    emailMessage: Your Planton E2E verification code is {####}.
+  inviteMessageTemplate:
+    emailSubject: Your temporary password
+    emailMessage: Hello {username}, your temporary password is {####}.
+    smsMessage: Hello {username}, your temporary password is {####}.
+  deviceConfiguration:
+    challengeRequiredOnNewDevice: true
+    deviceOnlyRememberedOnUserPrompt: true
+  customAttributes:
+  - name: tenant_id
+    attributeDataType: String
+    mutable: true
+    stringMinLength: '1'
+    stringMaxLength: '64'
+  userGroups:
+  - name: admins
+    description: Administrators, updated
+    precedence: 1
+  - name: readers
+    description: Read-only application users
+  domain:
+    domain: planton-oss-e2e-pool
+    managedLoginVersion: 2

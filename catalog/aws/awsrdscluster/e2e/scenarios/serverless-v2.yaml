@@ -33,6 +33,7 @@ metadata:
     e2e-catalog-kind: awsrdscluster
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: serverless-v2.to.yaml # the in-place update
     planton.dev/e2e-prerequisites: "AwsIamRole"
   tags:
     - planton-e2e

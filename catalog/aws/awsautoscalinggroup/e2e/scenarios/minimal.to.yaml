@@ -1,0 +1,53 @@
+# The second act of minimal.yaml: the same object with one change in place:
+# the maximum size and the collected metrics. Not a scenario of its own: the
+# second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsAutoScalingGroup
+metadata:
+  name: planton-oss-e2e-asg-smoke
+  id: planton-oss-e2e-asg-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsautoscalinggroup
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  subnets:
+  - valueFrom:
+      kind: AwsSubnet
+      name: planton-oss-e2e-awssubnet-prereq-a
+      fieldPath: status.outputs.subnet_id
+  - valueFrom:
+      kind: AwsSubnet
+      name: planton-oss-e2e-awssubnet-prereq-b
+      fieldPath: status.outputs.subnet_id
+  launchTemplate:
+    launchTemplateId:
+      valueFrom:
+        kind: AwsLaunchTemplate
+        name: planton-oss-e2e-lt-prereq
+        fieldPath: status.outputs.launch_template_id
+  minSize: 0
+  maxSize: 2
+  terminationPolicies:
+  - OldestLaunchTemplate
+  - Default
+  instanceLifecyclePolicy:
+    terminateHookAbandon: retain
+  lifecycleHooks:
+  - name: warm-cache
+    lifecycleTransition: autoscaling:EC2_INSTANCE_LAUNCHING
+    defaultResult: CONTINUE
+    heartbeatTimeoutSeconds: 120
+    applyAtLaunch: true
+  enabledMetrics:
+  - GroupMinSize
+  - GroupMaxSize
+  - GroupInServiceInstances

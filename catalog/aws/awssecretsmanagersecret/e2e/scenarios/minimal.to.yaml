@@ -1,0 +1,24 @@
+# The second act of minimal.yaml: the same object with one change in place:
+# the value, which adds a version, and the description. Not a scenario of its
+# own: the second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsSecretsManagerSecret
+metadata:
+  name: planton-oss-e2e-awssm-min
+  id: planton-oss-e2e-awssm-min
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awssecretsmanagersecret
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  description: Planton E2E minimal secret, updated
+  stringValue: '{"username":"e2e","password":"planton-e2e-rotated"}'
+  recoveryWindowInDays: 0

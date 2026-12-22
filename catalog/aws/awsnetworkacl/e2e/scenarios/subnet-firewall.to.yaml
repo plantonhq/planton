@@ -1,0 +1,56 @@
+# The second act of subnet-firewall.yaml: the same object with one change in
+# place: a rule's CIDR. Not a scenario of its own: the second-act annotation
+# keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsNetworkAcl
+metadata:
+  name: planton-oss-e2e-awsnacl-min
+  id: planton-oss-e2e-awsnacl-min
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsnetworkacl
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsSubnet
+    planton.dev/e2e-second-act: subnet-firewall.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  vpcId:
+    valueFrom:
+      kind: AwsVpc
+      name: planton-oss-e2e-awsvpc-prereq
+      fieldPath: status.outputs.vpc_id
+  ingress:
+  - ruleNo: 90
+    action: deny
+    protocol: '-1'
+    cidrBlock: 198.51.100.0/25
+  - ruleNo: 100
+    action: allow
+    protocol: tcp
+    cidrBlock: 0.0.0.0/0
+    fromPort: 443
+    toPort: 443
+  - ruleNo: 110
+    action: allow
+    protocol: icmp
+    cidrBlock: 10.0.0.0/16
+    icmpType: 8
+    icmpCode: 0
+  egress:
+  - ruleNo: 100
+    action: allow
+    protocol: '6'
+    cidrBlock: 0.0.0.0/0
+    fromPort: 1024
+    toPort: 65535
+  subnetIds:
+  - valueFrom:
+      kind: AwsSubnet
+      name: planton-oss-e2e-awssubnet-prereq-a
+      fieldPath: status.outputs.subnet_id

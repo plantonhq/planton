@@ -16,6 +16,7 @@ metadata:
     e2e-catalog-kind: awsiamgroup
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: group-with-policies.to.yaml # the in-place update
     planton.dev/e2e-prerequisites: "AwsIamUser"
   tags:
     - planton-e2e

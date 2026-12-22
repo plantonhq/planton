@@ -1,0 +1,65 @@
+# The second act of disabled-patch-window.yaml: the same object with one
+# change in place: the window's length and a target's description. Not a
+# scenario of its own: the second-act annotation keeps discovery from running
+# it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsSsmMaintenanceWindow
+metadata:
+  name: planton-oss-e2e-awsssmmw
+  id: planton-oss-e2e-awsssmmw
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsssmmaintenancewindow
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: disabled-patch-window.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  schedule: cron(0 2 ? * SUN *)
+  duration: 4
+  cutoff: 1
+  description: Planton E2E window (disabled by design)
+  enabled: false
+  scheduleTimezone: Etc/UTC
+  targets:
+  - name: e2e-never-matches
+    resourceType: INSTANCE
+    targets:
+    - key: tag:planton-e2e-ssm
+      values:
+      - never-matches
+    description: E2E tag target, updated
+  tasks:
+  - name: patch-scan
+    taskType: RUN_COMMAND
+    taskArn:
+      value: AWS-RunPatchBaseline
+    priority: 1
+    cutoffBehavior: CANCEL_TASK
+    targets:
+    - key: WindowTargetIds
+      values:
+      - e2e-never-matches
+    maxConcurrency: '2'
+    maxErrors: '1'
+    invocation:
+      runCommand:
+        comment: E2E patch scan (never executes - window disabled)
+        timeoutSeconds: 600
+        parameters:
+        - name: Operation
+          values:
+          - Scan
+  - name: restart-runbook
+    taskType: AUTOMATION
+    taskArn:
+      value: AWS-RestartEC2Instance
+    priority: 2
+    invocation:
+      automation:
+        documentVersion: $DEFAULT

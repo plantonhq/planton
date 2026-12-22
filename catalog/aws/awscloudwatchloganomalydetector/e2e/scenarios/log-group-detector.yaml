@@ -14,6 +14,7 @@ metadata:
     e2e-catalog-kind: awscloudwatchloganomalydetector
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: log-group-detector.to.yaml # the in-place update
   tags:
     - planton-e2e
 spec:

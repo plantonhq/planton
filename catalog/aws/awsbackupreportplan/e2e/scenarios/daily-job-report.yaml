@@ -15,6 +15,7 @@ metadata:
     e2e-catalog-kind: awsbackupreportplan
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: daily-job-report.to.yaml # the in-place update
   tags:
     - planton-e2e
 spec:

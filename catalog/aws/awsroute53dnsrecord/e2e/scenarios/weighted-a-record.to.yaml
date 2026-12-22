@@ -1,0 +1,36 @@
+# The second act of weighted-a-record.yaml: the same object with one change in
+# place: the TTL and the weight. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsRoute53DnsRecord
+metadata:
+  name: planton-oss-e2e-awsroute53dnsrecord-weighted
+  id: planton-oss-e2e-awsroute53dnsrecord-weighted
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsroute53dnsrecord
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: weighted-a-record.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  zoneId:
+    valueFrom:
+      kind: AwsRoute53Zone
+      name: planton-oss-e2e-prereq.planton.test
+      fieldPath: status.outputs.zone_id
+  name: canary.planton-oss-e2e-prereq.planton.test
+  type: A
+  ttl: 120
+  values:
+  - value: 192.0.2.10
+  - value: 192.0.2.11
+  setIdentifier: canary
+  routingPolicy:
+    weighted:
+      weight: 20

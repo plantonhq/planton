@@ -1,0 +1,27 @@
+# The second act of enhanced-fan-out-chain.yaml: the same object with one
+# change in place: the environment tag; everything else replaces the consumer.
+# Not a scenario of its own: the second-act annotation keeps discovery from
+# running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsKinesisStreamConsumer
+metadata:
+  name: planton-oss-e2e-awskincon-chain
+  id: planton-oss-e2e-awskincon-chain
+  org: planton-oss
+  env: e2e-second
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awskinesisstreamconsumer
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: enhanced-fan-out-chain.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  streamArn:
+    valueFrom:
+      kind: AwsKinesisStream
+      name: planton-oss-e2e-awskinesisstream-prereq
+      fieldPath: status.outputs.stream_arn

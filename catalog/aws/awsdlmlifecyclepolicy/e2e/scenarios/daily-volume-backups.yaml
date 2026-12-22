@@ -26,6 +26,7 @@ metadata:
     # would deploy the same fixture twice and break the Pulumi teardown
     # (the second destroy finds no stack).
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: daily-volume-backups.to.yaml # the in-place update
   tags:
     - planton-e2e
 spec:

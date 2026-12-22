@@ -1,0 +1,37 @@
+# The second act of minimal.yaml: the same object with one change in place:
+# the Kubernetes groups. Not a scenario of its own: the second-act annotation
+# keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsEksAccessEntry
+metadata:
+  name: planton-oss-e2e-eksae-smoke
+  id: planton-oss-e2e-eksae-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awseksaccessentry
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  clusterName:
+    valueFrom:
+      kind: AwsEksCluster
+      name: planton-oss-e2e-eks-cluster-prereq
+      fieldPath: status.outputs.name
+  principalArn:
+    valueFrom:
+      kind: AwsIamRole
+      name: planton-oss-e2e-awsiamrole-prereq
+      fieldPath: status.outputs.role_arn
+  policyAssociations:
+  - policyArn: arn:aws:eks::aws:cluster-access-policy/AmazonEKSViewPolicy
+    accessScope:
+      type: cluster
+  kubernetesGroups:
+  - planton-e2e-viewers

@@ -1,0 +1,38 @@
+# The second act of sqs-fanout.yaml: the same object with one change in place:
+# raw delivery and the filter policy. Not a scenario of its own: the second-
+# act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsSnsSubscription
+metadata:
+  name: planton-oss-e2e-awssnssubscription-sqs-fanout
+  id: planton-oss-e2e-awssnssubscription-sqs-fanout
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awssnssubscription
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsSqsQueue
+    planton.dev/e2e-second-act: sqs-fanout.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  topicArn:
+    valueFrom:
+      kind: AwsSnsTopic
+      name: planton-oss-e2e-awssnstopic-prereq
+      fieldPath: status.outputs.topic_arn
+  protocol: sqs
+  endpoint:
+    valueFrom:
+      kind: AwsSqsQueue
+      name: planton-oss-e2e-awssqsqueue-prereq
+      fieldPath: status.outputs.queue_arn
+  rawMessageDelivery: false
+  filterPolicy:
+    event_type:
+    - order_placed
+  filterPolicyScope: MessageAttributes

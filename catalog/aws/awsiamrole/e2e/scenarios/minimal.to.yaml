@@ -1,0 +1,44 @@
+# The second act of minimal.yaml: the same object with one change in place:
+# the description, session length, inline policy and trust policy. Not a
+# scenario of its own: the second-act annotation keeps discovery from running
+# it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsIamRole
+metadata:
+  name: planton-oss-e2e-awsiamrole-smoke
+  id: planton-oss-e2e-awsiamrole-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsiamrole
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  description: Planton E2E smoke role, updated
+  path: /planton-e2e/
+  maxSessionDuration: 3600
+  trustPolicy:
+    Version: '2012-10-17'
+    Statement:
+    - Effect: Allow
+      Principal:
+        Service: lambda.amazonaws.com
+      Action: sts:AssumeRole
+      Sid: AllowLambda
+  managedPolicyArns:
+  - value: arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+  inlinePolicies:
+    e2eScopedAccess:
+      Version: '2012-10-17'
+      Statement:
+      - Effect: Allow
+        Action:
+        - s3:ListBucket
+        - s3:GetBucketLocation
+        Resource: arn:aws:s3:::planton-e2e-nonexistent-bucket

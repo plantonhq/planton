@@ -1,0 +1,46 @@
+# The second act of service-dashboard.yaml: the same object with one change in
+# place: a widget's text. Not a scenario of its own: the second-act annotation
+# keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCloudwatchDashboard
+metadata:
+  name: planton-oss-e2e-awscwd-svc
+  id: planton-oss-e2e-awscwd-svc
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awscloudwatchdashboard
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: service-dashboard.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  dashboardName: planton-oss-e2e-awscwd-svc
+  dashboardBody:
+    widgets:
+    - type: text
+      x: 0
+      y: 0
+      width: 24
+      height: 2
+      properties:
+        markdown: '# Planton E2E dashboard, updated'
+    - type: metric
+      x: 0
+      y: 2
+      width: 12
+      height: 6
+      properties:
+        metrics:
+        - - AWS/Lambda
+          - Errors
+          - FunctionName
+          - planton-e2e-absent
+        period: 300
+        stat: Sum
+        region: us-west-2
+        title: Lambda errors

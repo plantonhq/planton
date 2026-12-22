@@ -16,6 +16,7 @@ metadata:
     e2e-catalog-kind: awsefsaccesspoint
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: app-data.to.yaml # the in-place update
   tags:
     - planton-e2e
 spec:

@@ -1,0 +1,98 @@
+# The second act of full-surface.yaml: the same object with one change in
+# place: the archive tier's age. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsS3Bucket
+metadata:
+  name: planton-oss-e2e-s3-full-${E2E_RUN_ID}
+  id: planton-oss-e2e-s3-full-${E2E_RUN_ID}
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awss3bucket
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: full-surface.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  forceDestroy: true
+  versioningStatus: Enabled
+  encryption:
+    sseAlgorithm: aws:kms
+    bucketKeyEnabled: true
+    blockedEncryptionTypes:
+    - SSE-C
+  policy:
+    Version: '2012-10-17'
+    Statement:
+    - Sid: DenyInsecureTransport
+      Effect: Deny
+      Principal: '*'
+      Action: s3:*
+      Resource:
+      - arn:aws:s3:::planton-oss-e2e-s3-full-${E2E_RUN_ID}
+      - arn:aws:s3:::planton-oss-e2e-s3-full-${E2E_RUN_ID}/*
+      Condition:
+        Bool:
+          aws:SecureTransport: 'false'
+  transitionDefaultMinimumObjectSize: all_storage_classes_128K
+  lifecycleRules:
+  - id: tier-large-logs
+    filter:
+      prefix: logs/
+      objectSizeGreaterThan: 131072
+    transitions:
+    - days: 30
+      storageClass: STANDARD_IA
+    - days: 90
+      storageClass: GLACIER
+  - id: prune-noncurrent
+    noncurrentVersionExpiration:
+      noncurrentDays: 30
+      newerNoncurrentVersions: 2
+    abortIncompleteMultipartUploadDays: 7
+  - id: tier-at-ingest
+    filter:
+      prefix: ingest/
+    transitions:
+    - days: 0
+      storageClass: INTELLIGENT_TIERING
+  website:
+    indexDocumentSuffix: index.html
+    errorDocumentKey: error.html
+    routingRules:
+    - condition:
+        keyPrefixEquals: docs/
+      redirect:
+        replaceKeyPrefixWith: documents/
+  notification:
+    eventbridge: true
+  intelligentTieringConfigurations:
+  - name: archive-cold-objects
+    filterPrefix: archive/
+    tiers:
+    - accessTier: ARCHIVE_ACCESS
+      days: 120
+  abacStatus: Enabled
+  analyticsConfigurations:
+  - name: log-access-analysis
+    filterPrefix: logs/
+  inventoryConfigurations:
+  - name: weekly-audit
+    includedObjectVersions: All
+    frequency: Weekly
+    optionalFields:
+    - Size
+    - EncryptionStatus
+    destination:
+      bucketArn:
+        value: arn:aws:s3:::planton-oss-e2e-s3-full-${E2E_RUN_ID}
+      format: CSV
+      prefix: inventory/
+  metricsConfigurations:
+  - name: log-requests
+    filterPrefix: logs/

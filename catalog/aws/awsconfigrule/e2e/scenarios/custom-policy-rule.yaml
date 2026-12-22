@@ -14,6 +14,7 @@ metadata:
     e2e-catalog-kind: awsconfigrule
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: custom-policy-rule.to.yaml # the in-place update
     planton.dev/e2e-prerequisites: "AwsIamRole,AwsS3Bucket,AwsConfigRecorder"
   tags:
     - planton-e2e

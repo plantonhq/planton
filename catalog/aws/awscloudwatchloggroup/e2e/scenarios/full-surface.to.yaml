@@ -1,0 +1,82 @@
+# The second act of full-surface.yaml: the same object with one change in
+# place: the retention and the indexed fields. Not a scenario of its own: the
+# second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCloudwatchLogGroup
+metadata:
+  name: planton-oss-e2e-awscloudwatchloggroup-full
+  id: planton-oss-e2e-awscloudwatchloggroup-full
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awscloudwatchloggroup
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsKinesisStream,AwsIamRole
+    planton.dev/e2e-second-act: full-surface.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  retentionInDays: 14
+  deletionProtectionEnabled: false
+  logStreams:
+  - e2e-agent-stream
+  metricFilters:
+  - name: error-count
+    pattern: ERROR
+    applyOnTransformedLogs: true
+    transformation:
+      metricName: ErrorCount
+      metricNamespace: PlantonE2E/Errors
+      metricValue: '1'
+      defaultValue: 0
+      unit: Count
+  subscriptionFilters:
+  - name: to-kinesis
+    destinationArn:
+      valueFrom:
+        kind: AwsKinesisStream
+        name: planton-oss-e2e-awskinesisstream-prereq
+        fieldPath: status.outputs.stream_arn
+    roleArn:
+      valueFrom:
+        kind: AwsIamRole
+        name: planton-oss-e2e-cwl-delivery-role
+        fieldPath: status.outputs.role_arn
+    filterPattern: ''
+    distribution: ByLogStream
+    emitSystemFields:
+    - '@aws.account'
+    - '@aws.region'
+    - '@source.log'
+  transformer:
+    processors:
+    - parseJson: {}
+    - renameKeys:
+        entries:
+        - key: msg
+          renameTo: message
+  dataProtectionPolicy:
+    Name: planton-e2e-data-protection
+    Version: '2021-06-01'
+    Statement:
+    - Sid: audit
+      DataIdentifier:
+      - arn:aws:dataprotection::aws:data-identifier/EmailAddress
+      Operation:
+        Audit:
+          FindingsDestination: {}
+    - Sid: redact
+      DataIdentifier:
+      - arn:aws:dataprotection::aws:data-identifier/EmailAddress
+      Operation:
+        Deidentify:
+          MaskConfig: {}
+  fieldIndexPolicy:
+    Fields:
+    - requestId
+    - userId
+    - tenantId

@@ -1,0 +1,43 @@
+# The second act of minimal.yaml: the same object with one change in place:
+# the environment tag; everything else replaces the profile. Not a scenario of
+# its own: the second-act annotation keeps discovery from running it as a
+# lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsEksFargateProfile
+metadata:
+  name: planton-oss-e2e-eksfp-smoke
+  id: planton-oss-e2e-eksfp-smoke
+  org: planton-oss
+  env: e2e-second
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awseksfargateprofile
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  clusterName:
+    valueFrom:
+      kind: AwsEksCluster
+      name: planton-oss-e2e-eks-cluster-prereq
+      fieldPath: status.outputs.name
+  podExecutionRoleArn:
+    valueFrom:
+      kind: AwsIamRole
+      name: planton-oss-e2e-eks-fargate-pod-role
+      fieldPath: status.outputs.role_arn
+  subnetIds:
+  - valueFrom:
+      kind: AwsSubnet
+      name: planton-oss-e2e-awssubnet-prereq-a
+      fieldPath: status.outputs.subnet_id
+  - valueFrom:
+      kind: AwsSubnet
+      name: planton-oss-e2e-awssubnet-prereq-b
+      fieldPath: status.outputs.subnet_id
+  selectors:
+  - namespace: planton-e2e-serverless

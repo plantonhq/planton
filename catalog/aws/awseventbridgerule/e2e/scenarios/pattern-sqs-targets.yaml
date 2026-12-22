@@ -17,6 +17,7 @@ metadata:
     e2e-catalog-kind: awseventbridgerule
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: pattern-sqs-targets.to.yaml # the in-place update
     planton.dev/e2e-prerequisites: "AwsEventBridgeBus,AwsSqsQueue"
   tags:
     - planton-e2e

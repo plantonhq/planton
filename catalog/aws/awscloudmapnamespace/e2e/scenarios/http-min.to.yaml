@@ -1,0 +1,30 @@
+# The second act of http-min.yaml: the same object with one change in place:
+# the namespace's description. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCloudMapNamespace
+metadata:
+  name: planton-oss-e2e-awscmns-http
+  id: planton-oss-e2e-awscmns-http
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awscloudmapnamespace
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: http-min.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  type: HTTP
+  description: Planton E2E API-only namespace, updated
+  services:
+  - name: workers
+    instances:
+    - instanceId: worker-1
+      customAttributes:
+        stage: e2e
+        zone: usw2-az1

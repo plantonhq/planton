@@ -1,0 +1,36 @@
+# The second act of tagged-patch-scan.yaml: the same object with one change in
+# place: the concurrency and the severity. Not a scenario of its own: the
+# second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsSsmAssociation
+metadata:
+  name: planton-oss-e2e-awsssma
+  id: planton-oss-e2e-awsssma
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsssmassociation
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: tagged-patch-scan.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  documentName:
+    value: AWS-RunPatchBaseline
+  associationName: planton-e2e-patch-scan
+  parameters:
+    Operation: Scan
+  targets:
+  - key: tag:planton-e2e-ssm
+    values:
+    - never-matches
+  scheduleExpression: cron(0 2 ? * * *)
+  applyOnlyAtCronInterval: true
+  complianceSeverity: MEDIUM
+  syncCompliance: AUTO
+  maxConcurrency: 20%
+  maxErrors: '0'

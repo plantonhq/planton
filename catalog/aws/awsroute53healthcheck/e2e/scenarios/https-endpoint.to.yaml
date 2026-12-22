@@ -1,0 +1,33 @@
+# The second act of https-endpoint.yaml: the same object with one change in
+# place: the failure threshold. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsRoute53HealthCheck
+metadata:
+  name: planton-oss-e2e-awsroute53healthcheck-https
+  id: planton-oss-e2e-awsroute53healthcheck-https
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsroute53healthcheck
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: https-endpoint.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  checkType: HTTPS
+  fqdn: e2e-placeholder.example.com
+  resourcePath: /healthz
+  requestInterval: 30
+  failureThreshold: 4
+  measureLatency: true
+  enableSni: true
+  regions:
+  - us-east-1
+  - us-west-2
+  - eu-west-1
+  disabled: true

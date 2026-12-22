@@ -1,0 +1,43 @@
+# The second act of cross-account-sink.yaml: the same object with one change
+# in place: the destination's access policy. Not a scenario of its own: the
+# second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCloudwatchLogDelivery
+metadata:
+  name: planton-oss-e2e-awscwld-sink
+  id: planton-oss-e2e-awscwld-sink
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awscloudwatchlogdelivery
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsKinesisStream,AwsIamRole
+    planton.dev/e2e-second-act: cross-account-sink.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  crossAccountDestination:
+    name: planton-oss-e2e-awscwld-sink
+    roleArn:
+      valueFrom:
+        kind: AwsIamRole
+        name: planton-oss-e2e-awscwld-sink
+        fieldPath: status.outputs.role_arn
+    targetArn:
+      valueFrom:
+        kind: AwsKinesisStream
+        name: planton-oss-e2e-awskinesisstream-prereq
+        fieldPath: status.outputs.stream_arn
+    accessPolicy:
+      Version: '2012-10-17'
+      Statement:
+      - Effect: Allow
+        Principal:
+          AWS: ${E2E_ENV:PLANTON_E2E_AWS_ACCOUNT_ID}
+        Action: logs:PutSubscriptionFilter
+        Resource: '*'
+        Sid: AllowSubscription

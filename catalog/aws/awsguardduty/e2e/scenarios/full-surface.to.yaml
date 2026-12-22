@@ -1,0 +1,59 @@
+# The second act of full-surface.yaml: the same object with one change in
+# place: the publishing frequency and a filter's description. Not a scenario
+# of its own: the second-act annotation keeps discovery from running it as a
+# lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsGuardDuty
+metadata:
+  name: planton-oss-e2e-awsgd-full
+  id: planton-oss-e2e-awsgd-full
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsguardduty
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsS3Bucket,AwsKmsKey,AwsS3ObjectSet
+    planton.dev/e2e-second-act: full-surface.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  findingPublishingFrequency: ONE_HOUR
+  features:
+  - name: S3_DATA_EVENTS
+  - name: RUNTIME_MONITORING
+    additionalConfiguration:
+    - name: EC2_AGENT_MANAGEMENT
+      enabled: false
+  filters:
+  - name: planton-e2e-archive-low
+    description: Planton E2E filter, updated
+    action: ARCHIVE
+    rank: 1
+    criteria:
+    - field: severity
+      lessThan: '4'
+  ipSets:
+  - name: planton-e2e-trusted
+    format: TXT
+    location: https://s3.amazonaws.com/planton-oss-e2e-awsgd-bucket/lists/trusted.txt
+    activate: true
+  threatIntelSets:
+  - name: planton-e2e-known-bad
+    format: TXT
+    location: https://s3.amazonaws.com/planton-oss-e2e-awsgd-bucket/lists/bad.txt
+    activate: true
+  publishingDestination:
+    bucketArn:
+      valueFrom:
+        kind: AwsS3Bucket
+        name: planton-oss-e2e-awsgd-bucket
+        fieldPath: status.outputs.bucket_arn
+    kmsKeyArn:
+      valueFrom:
+        kind: AwsKmsKey
+        name: planton-oss-e2e-awsgd-key
+        fieldPath: status.outputs.key_arn

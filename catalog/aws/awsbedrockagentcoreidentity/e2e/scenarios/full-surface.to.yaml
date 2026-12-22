@@ -1,0 +1,45 @@
+# The second act of full-surface.yaml: the same object with one change in
+# place: both rotated credentials, the policy engine's description and a
+# workload's return URLs. Not a scenario of its own: the second-act annotation
+# keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsBedrockAgentCoreIdentity
+metadata:
+  name: planton-oss-e2e-awsacid-full
+  id: planton-oss-e2e-awsacid-full
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsbedrockagentcoreidentity
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: full-surface.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  workloadIdentities:
+  - name: planton-e2e-workload-full
+    allowedResourceOauth2ReturnUrls:
+    - https://e2e.planton.ai/oauth/callback
+    - https://e2e.planton.ai/oauth/second
+  apiKeyCredentialProviders:
+  - name: planton-e2e-api-key
+    apiKey: planton-e2e-throwaway-key-rotated
+  oauth2CredentialProviders:
+  - name: planton-e2e-custom-idp
+    vendor: CUSTOM
+    clientId: planton-e2e-client
+    clientSecret: planton-e2e-throwaway-secret-rotated
+    oauthDiscovery:
+      discoveryUrl: https://accounts.google.com/.well-known/openid-configuration
+  policyEngine:
+    engineName: planton_e2e_authz
+    description: Planton E2E policy engine, updated
+    policies:
+    - name: allow_reads
+      description: Permit the read action for every principal
+      cedarStatement: permit(principal, action, resource is AgentCore::Gateway);
+      validationMode: IGNORE_ALL_FINDINGS

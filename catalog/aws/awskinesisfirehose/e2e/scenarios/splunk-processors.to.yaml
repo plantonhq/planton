@@ -1,0 +1,54 @@
+# The second act of splunk-processors.yaml: the same object with one change in
+# place: the retry duration. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsKinesisFirehose
+metadata:
+  name: planton-oss-e2e-awskfh-splunk
+  id: planton-oss-e2e-awskfh-splunk
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awskinesisfirehose
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: splunk-processors.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  splunk:
+    hecEndpoint: https://hec.e2e-placeholder.invalid:8088
+    hecEndpointType: Raw
+    hecToken: 00000000-0000-0000-0000-000000000000
+    hecAcknowledgmentTimeoutInSeconds: 180
+    buffering:
+      intervalInSeconds: 60
+      sizeInMbs: 5
+    retryDurationInSeconds: 600
+    s3BackupMode: FailedEventsOnly
+    s3Config:
+      bucketArn:
+        valueFrom:
+          kind: AwsS3Bucket
+          name: planton-oss-e2e-awss3bucket-prereq
+          fieldPath: status.outputs.bucket_arn
+      roleArn:
+        valueFrom:
+          kind: AwsIamRole
+          name: planton-oss-e2e-firehose-delivery-role
+          fieldPath: status.outputs.role_arn
+      prefix: splunk-failed/
+      logging:
+        enabled: true
+        logGroupName: /aws/kinesisfirehose/planton-oss-e2e-awskfh-splunk
+        logStreamName: S3BackupDelivery
+    processing:
+      enabled: true
+      processors:
+      - decompression:
+          compressionFormat: GZIP
+      - cloudwatchLogProcessing:
+          dataMessageExtraction: true

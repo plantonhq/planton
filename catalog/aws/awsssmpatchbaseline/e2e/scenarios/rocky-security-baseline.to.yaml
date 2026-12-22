@@ -1,0 +1,50 @@
+# The second act of rocky-security-baseline.yaml: the same object with one
+# change in place: the description and a compliance level. Not a scenario of
+# its own: the second-act annotation keeps discovery from running it as a
+# lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsSsmPatchBaseline
+metadata:
+  name: planton-oss-e2e-awsssmpb
+  id: planton-oss-e2e-awsssmpb
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsssmpatchbaseline
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: rocky-security-baseline.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  operatingSystem: ROCKY_LINUX
+  description: Planton E2E Rocky Linux baseline, updated
+  approvalRules:
+  - patchFilters:
+    - key: CLASSIFICATION
+      values:
+      - Security
+    approveAfterDays: 0
+    complianceLevel: CRITICAL
+  - patchFilters:
+    - key: CLASSIFICATION
+      values:
+      - Bugfix
+    approveUntilDate: '2026-12-31'
+    complianceLevel: LOW
+  globalFilters:
+  - key: PRODUCT
+    values:
+    - '*'
+  approvedPatches:
+  - kernel-5.14.0
+  approvedPatchesComplianceLevel: MEDIUM
+  rejectedPatches:
+  - nginx-1.25.0
+  rejectedPatchesAction: BLOCK
+  patchGroups:
+  - planton-e2e-rocky
+  setAsDefaultBaseline: true

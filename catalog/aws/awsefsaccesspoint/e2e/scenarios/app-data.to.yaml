@@ -1,0 +1,39 @@
+# The second act of app-data.yaml: the same object with one change in place:
+# the environment tag; everything else replaces the access point. Not a
+# scenario of its own: the second-act annotation keeps discovery from running
+# it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsEfsAccessPoint
+metadata:
+  name: planton-oss-e2e-awsefsap
+  id: planton-oss-e2e-awsefsap
+  org: planton-oss
+  env: e2e-second
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsefsaccesspoint
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: app-data.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  fileSystemId:
+    valueFrom:
+      kind: AwsElasticFileSystem
+      name: planton-oss-e2e-awsefs-prereq
+      fieldPath: status.outputs.file_system_id
+  posixUser:
+    uid: 1000
+    gid: 1000
+    secondaryGids:
+    - 1001
+    - 1002
+  rootDirectory:
+    path: /app-data
+    creationInfo:
+      ownerUid: 1000
+      ownerGid: 1000
+      permissions: '0755'

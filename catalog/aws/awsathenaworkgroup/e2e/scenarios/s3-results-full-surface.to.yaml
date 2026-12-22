@@ -1,0 +1,37 @@
+# The second act of s3-results-full-surface.yaml: the same object with one
+# change in place: the scan cutoff and the description. Not a scenario of its
+# own: the second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsAthenaWorkgroup
+metadata:
+  name: planton-oss-e2e-awsathwg-s3
+  id: planton-oss-e2e-awsathwg-s3
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsathenaworkgroup
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsS3Bucket
+    planton.dev/e2e-second-act: s3-results-full-surface.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  description: Planton E2E Athena workgroup, updated
+  state: ENABLED
+  resultConfiguration:
+    outputLocation: s3://planton-oss-e2e-awss3bucket-prereq/athena-results/
+    encryptionOption: SSE_S3
+  bytesScannedCutoffPerQuery: 21474836480
+  enforceWorkgroupConfiguration: true
+  publishCloudwatchMetricsEnabled: true
+  enableMinimumEncryptionConfiguration: true
+  selectedEngineVersion: AUTO
+  monitoring:
+    managedLogging: {}
+    s3Logging:
+      logLocation: s3://planton-oss-e2e-awss3bucket-prereq/athena-logs/
+  forceDestroy: true

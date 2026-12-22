@@ -26,6 +26,7 @@ metadata:
     e2e-catalog-kind: awssecuritygroup
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: rules-rich.to.yaml # the in-place update
     planton.dev/e2e-prerequisites: "catalog/aws/awssecuritygroup/e2e/fixture-second-vpc.yaml"
   tags:
     - planton-e2e

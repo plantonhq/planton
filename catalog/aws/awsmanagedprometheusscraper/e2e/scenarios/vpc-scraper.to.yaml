@@ -1,0 +1,51 @@
+# The second act of vpc-scraper.yaml: the same object with one change in
+# place: the scrape interval. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsManagedPrometheusScraper
+metadata:
+  name: planton-oss-e2e-awsamps-vpc
+  id: planton-oss-e2e-awsamps-vpc
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsmanagedprometheusscraper
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsManagedPrometheus,AwsSecurityGroup
+    planton.dev/e2e-second-act: vpc-scraper.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  alias: planton-oss-e2e-awsamps-vpc
+  sourceVpc:
+    subnetIds:
+    - valueFrom:
+        kind: AwsSubnet
+        name: planton-oss-e2e-awssubnet-prereq-a
+        fieldPath: status.outputs.subnet_id
+    - valueFrom:
+        kind: AwsSubnet
+        name: planton-oss-e2e-awssubnet-prereq-b
+        fieldPath: status.outputs.subnet_id
+    securityGroupIds:
+    - valueFrom:
+        kind: AwsSecurityGroup
+        name: planton-oss-e2e-awssg-prereq
+        fieldPath: status.outputs.security_group_id
+  ampWorkspaceArn:
+    valueFrom:
+      kind: AwsManagedPrometheus
+      name: planton-oss-e2e-awsamps-ws
+      fieldPath: status.outputs.workspace_arn
+  scrapeConfiguration: |
+    global:
+      scrape_interval: 30s
+    scrape_configs:
+      - job_name: planton-e2e-static
+        static_configs:
+          - targets:
+              - 10.0.0.250:9090

@@ -1,0 +1,53 @@
+# The second act of ec2-container.yaml: the same object with one change in
+# place: the attempt timeout, which registers a new revision. Not a scenario
+# of its own: the second-act annotation keeps discovery from running it as a
+# lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsBatchJobDefinition
+metadata:
+  name: planton-oss-e2e-awsbatjd
+  id: planton-oss-e2e-awsbatjd
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsbatchjobdefinition
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: ec2-container.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  platformCapabilities:
+  - EC2
+  container:
+    image: public.ecr.aws/amazonlinux/amazonlinux:2023
+    command:
+    - echo
+    - Ref::message
+    vcpus: 1
+    memoryMib: 2048
+    environment:
+      STAGE: e2e
+    ulimits:
+    - name: nofile
+      softLimit: 8192
+      hardLimit: 65535
+    linuxParameters:
+      initProcessEnabled: true
+      sharedMemorySizeMib: 128
+  parameters:
+    message: hello-from-e2e
+  retryStrategy:
+    attempts: 3
+    evaluateOnExit:
+    - action: RETRY
+      onStatusReason: Host EC2*
+    - action: EXIT
+      onExitCode: 1*
+  timeout:
+    attemptDurationSeconds: 900
+  schedulingPriority: 500
+  propagateTags: true

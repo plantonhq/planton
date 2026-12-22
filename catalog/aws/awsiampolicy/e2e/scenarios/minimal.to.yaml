@@ -1,0 +1,37 @@
+# The second act of minimal.yaml: the same object with one change in place:
+# the document, which publishes a new policy version. Not a scenario of its
+# own: the second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsIamPolicy
+metadata:
+  name: planton-oss-e2e-awsiampolicy-smoke
+  id: planton-oss-e2e-awsiampolicy-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsiampolicy
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  description: Planton E2E smoke policy - read-only access to a nonexistent bucket
+  path: /planton-e2e/
+  policyDocument:
+    Version: '2012-10-17'
+    Statement:
+    - Sid: ListBucket
+      Effect: Allow
+      Action:
+      - s3:ListBucket
+      - s3:GetBucketLocation
+      Resource: arn:aws:s3:::planton-e2e-nonexistent-bucket
+    - Effect: Allow
+      Action:
+      - s3:GetObject
+      - s3:GetObjectVersion
+      Resource: arn:aws:s3:::planton-e2e-nonexistent-bucket/*

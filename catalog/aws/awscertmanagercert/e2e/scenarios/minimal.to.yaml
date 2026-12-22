@@ -1,0 +1,72 @@
+# The second act of minimal.yaml: the same object with one change in place:
+# the environment tag of an imported certificate. Not a scenario of its own:
+# the second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCertManagerCert
+metadata:
+  name: planton-oss-e2e-acm-smoke
+  id: planton-oss-e2e-acm-smoke
+  org: planton-oss
+  env: e2e-second
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awscertmanagercert
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  imported:
+    certificate_body: |
+      -----BEGIN CERTIFICATE-----
+      MIIDQTCCAimgAwIBAgIUSQQRDj92CtTVOVTBfGU8n2f8HEgwDQYJKoZIhvcNAQEL
+      BQAwMDEuMCwGA1UEAwwlZTJlLXNtb2tlLnBsYW50b24tb3NzLWUyZS5leGFtcGxl
+      LmNvbTAeFw0yNjA3MDUwNjQ3MDlaFw0zNjA3MDIwNjQ3MDlaMDAxLjAsBgNVBAMM
+      JWUyZS1zbW9rZS5wbGFudG9uLW9zcy1lMmUuZXhhbXBsZS5jb20wggEiMA0GCSqG
+      SIb3DQEBAQUAA4IBDwAwggEKAoIBAQD+TaGb9snTybioUtm89HG2aBaiEi+mcMKG
+      SKIDARSSJhljxjyWeSw9U2GRvXRS9FRKELUYxioX5aVb7DR5/cc0I3pfDnuXCsK/
+      Et0LVhQSpwfEQBzo5kbF0HStyvSG7D/ZixLNBeRIoxPySDeAtI1EXTLufnAUkssm
+      iPrpklZzrEbphXFrss2wvUfZPuuuYk216fJ7mrr5g/HRE6VYGheISUOxjN+T0jGp
+      jUjwRmOxKksZ0L7oeH49JkXJboZ7uQTL5rcXkvcGYjzBVI4uPTUTfNQ/9alXFp7X
+      af8XrcodsKQGpjRzEefhizXm+JthrjwGx76l+P++81DqMM6UayFfAgMBAAGjUzBR
+      MB0GA1UdDgQWBBSeWISXVxWmZH9Sb7GSUBTiB7wG5jAfBgNVHSMEGDAWgBSeWISX
+      VxWmZH9Sb7GSUBTiB7wG5jAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUA
+      A4IBAQBBNg24wvHuDcwenv1zlcZHGSFyMvtsxN62gKb5a2/06VC3uWSp6xOAnJCT
+      xrpK32KK7r7vTFwxOgcZV1Xz7MAowj+4U4Ean5gkYQv5uIF3kYcKJ4MA0v2o73gw
+      m3XxNp2DFTYX5dg5+zcd9FUSqesv8fath2ZepwhOoM+P1NH/3UW5wOexYmCawIo5
+      SwJB2dmssH+5cix967r3ZY8jkmY6DWZnRrwps1tlH/lmDQFWa3cDNM/pwxj/lwD7
+      G+guvsxJB4/XF4wnrKpo+/8T2O47Gapy7redip98jyr78qThvdZIiIc4CI9k4fFB
+      6Ues6MtoIZNt5oMf198NBcCSu3Ha
+      -----END CERTIFICATE-----
+    private_key: |
+      -----BEGIN PRIVATE KEY-----
+      MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQD+TaGb9snTybio
+      Utm89HG2aBaiEi+mcMKGSKIDARSSJhljxjyWeSw9U2GRvXRS9FRKELUYxioX5aVb
+      7DR5/cc0I3pfDnuXCsK/Et0LVhQSpwfEQBzo5kbF0HStyvSG7D/ZixLNBeRIoxPy
+      SDeAtI1EXTLufnAUkssmiPrpklZzrEbphXFrss2wvUfZPuuuYk216fJ7mrr5g/HR
+      E6VYGheISUOxjN+T0jGpjUjwRmOxKksZ0L7oeH49JkXJboZ7uQTL5rcXkvcGYjzB
+      VI4uPTUTfNQ/9alXFp7Xaf8XrcodsKQGpjRzEefhizXm+JthrjwGx76l+P++81Dq
+      MM6UayFfAgMBAAECggEAHFogtSLD8w4qaER/F3H+u4zJ+TJ4iDX0z26JoYwdSa4L
+      EUn+DJ4LMKB7NaR0XktJ781XuMtfJgrpxLXbo+jcrL4dMTvhdkAyNjCu3vSvMuUs
+      bdTiuZSdj1sOUdIEMTFlwlCfEqdK1vkCNaDs5IySCMKF9dENmJLv01Fc/W2IoJym
+      O8+hCWaEM9BjTgNQkaZ9K2tJobAeYERIFTVZrRzT38eRv1SwkcxZuTDLBvdpvGrh
+      CPFBgShiqH7U3ZbU6KVf89la6oCSclaQ4FsTACl0r9jmQ0r2Y7ARvDeD8jgFfhp6
+      8aFLQ+CeecJapBQ3IgChEGYvE+EG9LEyAHVUjdS7AQKBgQD/Ni5/guG83a/8vwBE
+      wSf/1ImdYhceBAr3aFHqY+c01r92gWxo/9IhNembuWVczmL7yMsXARHIcgAxybXg
+      pmvT7+3gj3z+lnoHIE2Zjg/JGwp440HcPIEQFDjW3eoOFbju7ZvQCP/+EULwplNk
+      W7vzzhu7qvwh1GN9qmFPdEamowKBgQD/Frs2i36+biw/8mXxT3TVSbjqIlQl6irz
+      iVxNvZghOVv3jPVNPcc6fPzZOofek5MT8pOtnK8UIK3U9xbs29rneSuFTHLCtLrg
+      XVagtHuL+LfXkknio+NJ8NX2jZ6nEy4kCviP9W0E6ylIw6zbbiFDg4lGFbSLrwqL
+      n5mxF/gSFQKBgExoR1GLuNPXt0m/UXBEOBqC4lSJOoyU/0eFJwk6sc0DAj2TkAZ7
+      mMiyoGcsAWngrIffXNZdTpqpbt95GYfRq3S/X4Oc0fpSyOP7SuBPRPCbtO3udBhg
+      0O8kbsP9moZvAHggEUceeq3xMw5jbZIdWM8shOcR0Py73rGP4iRsln5rAoGBANtT
+      kyKB7DcWCWvuIiLKe50L5zdAzvNOlSGSgE/DbXNbmyyNATkpngw2/TxVrA7++h3T
+      m5BRwONgebY7wXVkT6Jot7fEFIQ+2tMgzeQdaoDeGEv81xRMb5fawE1eVQQ4ZJrO
+      6Ar3LYZmH7gVrqF43pbrGPOuo+7aUQnd70qqXjxFAoGBAMK983FcNhJxF4oKHdcv
+      v/4AVLXroV7jH00CnB3P0mhqt4IIzGRhlmutxdsCf4lsfoGINn0udgBMx7mg/AKk
+      EqkpScFf2hf9PPySWky0ukwpVW3CvyGlmMmn1EV6LEs+hgCfGd9XdzlRzs7j2u1k
+      cedcNiWsA8EtJAZYN/ri57FL
+      -----END PRIVATE KEY-----

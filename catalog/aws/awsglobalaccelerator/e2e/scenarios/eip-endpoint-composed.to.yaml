@@ -1,0 +1,45 @@
+# The second act of eip-endpoint-composed.yaml: the same object with one
+# change in place: the listener's affinity and the group's traffic dial. Not a
+# scenario of its own: the second-act annotation keeps discovery from running
+# it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsGlobalAccelerator
+metadata:
+  name: planton-oss-e2e-awsga-comp
+  id: planton-oss-e2e-awsga-comp
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsglobalaccelerator
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsElasticIp
+    planton.dev/e2e-second-act: eip-endpoint-composed.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  listeners:
+  - name: web
+    protocol: TCP
+    clientAffinity: NONE
+    portRanges:
+    - fromPort: 443
+      toPort: 443
+    endpointGroups:
+    - name: primary
+      healthCheckPort: 443
+      healthCheckIntervalSeconds: 10
+      thresholdCount: 2
+      trafficDialPercentage: 50.0
+      endpoints:
+      - endpointId:
+          valueFrom:
+            kind: AwsElasticIp
+            name: planton-oss-e2e-awselasticip-prereq
+            fieldPath: status.outputs.allocation_id
+      portOverrides:
+      - listenerPort: 443
+        endpointPort: 8443

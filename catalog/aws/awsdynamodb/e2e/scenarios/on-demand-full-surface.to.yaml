@@ -1,0 +1,69 @@
+# The second act of on-demand-full-surface.yaml: the same object with one
+# change in place: the recovery period. Not a scenario of its own: the second-
+# act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsDynamodb
+metadata:
+  name: planton-oss-e2e-dyn-full
+  id: planton-oss-e2e-dyn-full
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsdynamodb
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: on-demand-full-surface.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  billingMode: PAY_PER_REQUEST
+  attributeDefinitions:
+  - name: pk
+    type: S
+  - name: sk
+    type: S
+  - name: gsi1pk
+    type: S
+  keySchema:
+  - attributeName: pk
+    keyType: HASH
+  - attributeName: sk
+    keyType: RANGE
+  globalSecondaryIndexes:
+  - name: gsi1
+    keySchema:
+    - attributeName: gsi1pk
+      keyType: HASH
+    projection:
+      type: KEYS_ONLY
+  ttl:
+    enabled: true
+    attributeName: expiresAt
+  streamEnabled: true
+  streamViewType: NEW_AND_OLD_IMAGES
+  pointInTimeRecovery:
+    enabled: true
+    recoveryPeriodInDays: 14
+  serverSideEncryption:
+    enabled: true
+  contributorInsights:
+    enabled: true
+    mode: THROTTLED_KEYS
+    gsiIndexNames:
+    - gsi1
+  resourcePolicy:
+    policy:
+      Version: '2012-10-17'
+      Statement:
+      - Sid: AllowOwnAccountDescribe
+        Effect: Allow
+        Principal:
+          AWS: '*'
+        Action: dynamodb:DescribeTable
+        Resource: '*'
+        Condition:
+          StringEquals:
+            aws:PrincipalAccount: ${aws:ResourceAccount}

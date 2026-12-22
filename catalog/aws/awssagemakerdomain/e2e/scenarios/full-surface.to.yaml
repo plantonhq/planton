@@ -1,0 +1,151 @@
+# The second act of full-surface.yaml: the same object with one change in
+# place: the idle timeout. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsSagemakerDomain
+metadata:
+  name: planton-oss-e2e-sgmkd-full
+  id: planton-oss-e2e-sgmkd-full
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awssagemakerdomain
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsS3Bucket,AwsSecurityGroup
+    planton.dev/e2e-second-act: full-surface.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  authMode: IAM
+  appNetworkAccessType: PublicInternetOnly
+  tagPropagation: ENABLED
+  executionRoleIdentityConfig: USER_PROFILE_NAME
+  homeEfsRetentionPolicy: Delete
+  vpcId:
+    valueFrom:
+      kind: AwsVpc
+      name: planton-oss-e2e-awsvpc-prereq
+      fieldPath: status.outputs.vpc_id
+  subnetIds:
+  - valueFrom:
+      kind: AwsSubnet
+      name: planton-oss-e2e-awssubnet-prereq-a
+      fieldPath: status.outputs.subnet_id
+  - valueFrom:
+      kind: AwsSubnet
+      name: planton-oss-e2e-awssubnet-prereq-b
+      fieldPath: status.outputs.subnet_id
+  domainSecurityGroupIds:
+  - valueFrom:
+      kind: AwsSecurityGroup
+      name: planton-oss-e2e-awssg-prereq
+      fieldPath: status.outputs.security_group_id
+  dockerSettings:
+    enableDockerAccess: ENABLED
+  defaultUserSettings:
+    executionRoleArn:
+      valueFrom:
+        kind: AwsIamRole
+        name: planton-oss-e2e-sagemaker-execution-role
+        fieldPath: status.outputs.role_arn
+    securityGroupIds:
+    - valueFrom:
+        kind: AwsSecurityGroup
+        name: planton-oss-e2e-awssg-prereq
+        fieldPath: status.outputs.security_group_id
+    defaultLandingUri: 'studio::'
+    studioWebPortal: ENABLED
+    autoMountHomeEfs: Enabled
+    jupyterLabAppSettings:
+      defaultResourceSpec:
+        instanceType: ml.t3.medium
+      codeRepositories:
+      - repositoryUrl: https://github.com/aws/amazon-sagemaker-examples.git
+      idleSettings:
+        idleTimeoutInMinutes: 180
+        minIdleTimeoutInMinutes: 60
+        maxIdleTimeoutInMinutes: 480
+    jupyterServerAppSettings:
+      defaultResourceSpec:
+        instanceType: system
+    codeEditorAppSettings:
+      defaultResourceSpec:
+        instanceType: ml.t3.medium
+      idleSettings:
+        idleTimeoutInMinutes: 180
+        minIdleTimeoutInMinutes: 60
+        maxIdleTimeoutInMinutes: 480
+    tensorBoardAppSettings:
+      defaultResourceSpec:
+        instanceType: ml.m5.large
+    canvasAppSettings:
+      directDeployStatus: DISABLED
+      kendraSettingsStatus: DISABLED
+      modelRegisterSettings:
+        status: ENABLED
+      workspaceSettings:
+        s3ArtifactPath: s3://planton-oss-e2e-awss3bucket-prereq/canvas-artifacts/
+    sharingSettings:
+      notebookOutputOption: Allowed
+      s3OutputPath: s3://planton-oss-e2e-awss3bucket-prereq/notebook-outputs/
+    spaceStorageSettings:
+      defaultEbsVolumeSizeInGb: 10
+      maximumEbsVolumeSizeInGb: 100
+    customPosixUserConfig:
+      uid: 10000
+      gid: 1001
+    studioWebPortalSettings:
+      hiddenInstanceTypes:
+      - ml.p3.16xlarge
+      hiddenMlTools:
+      - DataWrangler
+  defaultSpaceSettings:
+    executionRoleArn:
+      valueFrom:
+        kind: AwsIamRole
+        name: planton-oss-e2e-sagemaker-execution-role
+        fieldPath: status.outputs.role_arn
+    jupyterLabAppSettings:
+      defaultResourceSpec:
+        instanceType: ml.t3.medium
+      idleSettings:
+        idleTimeoutInMinutes: 120
+        minIdleTimeoutInMinutes: 60
+        maxIdleTimeoutInMinutes: 480
+    spaceStorageSettings:
+      defaultEbsVolumeSizeInGb: 10
+      maximumEbsVolumeSizeInGb: 50
+  userProfiles:
+  - userProfileName: e2e-analyst
+    userSettings:
+      executionRoleArn:
+        valueFrom:
+          kind: AwsIamRole
+          name: planton-oss-e2e-sagemaker-execution-role
+          fieldPath: status.outputs.role_arn
+      jupyterLabAppSettings:
+        defaultResourceSpec:
+          instanceType: ml.t3.medium
+        idleSettings:
+          lifecycleManagement: DISABLED
+          idleTimeoutInMinutes: 120
+          minIdleTimeoutInMinutes: 60
+          maxIdleTimeoutInMinutes: 240
+  spaces:
+  - spaceName: e2e-team-space
+    displayName: E2E Team Space
+    ownershipSettings:
+      ownerUserProfileName: e2e-analyst
+    spaceSharingSettings:
+      sharingType: Private
+    spaceSettings:
+      appType: JupyterLab
+      jupyterLabAppSettings:
+        defaultResourceSpec:
+          instanceType: ml.t3.medium
+      spaceStorageSettings:
+        ebsVolumeSizeInGb: 10

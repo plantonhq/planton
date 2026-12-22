@@ -1,0 +1,30 @@
+# The second act of fair-share.yaml: the same object with one change in place:
+# the share decay. Not a scenario of its own: the second-act annotation keeps
+# discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsBatchSchedulingPolicy
+metadata:
+  name: planton-oss-e2e-awsbatsp
+  id: planton-oss-e2e-awsbatsp
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsbatchschedulingpolicy
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: fair-share.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  computeReservation: 10
+  shareDecaySeconds: 7200
+  shareDistributions:
+  - shareIdentifier: teamA
+    weightFactor: 0.5
+  - shareIdentifier: teamB
+    weightFactor: 1
+  - shareIdentifier: adhoc*
+    weightFactor: 2

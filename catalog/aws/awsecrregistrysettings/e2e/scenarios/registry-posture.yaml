@@ -19,6 +19,7 @@ metadata:
     e2e-catalog-kind: awsecrregistrysettings
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: registry-posture.to.yaml # the in-place update
     planton.dev/e2e-prerequisites: "catalog/aws/awsecrregistrysettings/e2e/prerequisites/ci-role.yaml"
   tags:
     - planton-e2e

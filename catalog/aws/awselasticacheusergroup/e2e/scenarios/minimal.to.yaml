@@ -1,0 +1,27 @@
+# The second act of minimal.yaml: the same object with one change in place:
+# the members, by removing one. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsElasticacheUserGroup
+metadata:
+  name: planton-oss-e2e-ecug-smoke
+  id: planton-oss-e2e-ecug-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awselasticacheusergroup
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  engine: redis
+  userIds:
+  - valueFrom:
+      kind: AwsElasticacheUser
+      name: planton-oss-e2e-ecuser-default-prereq
+      fieldPath: status.outputs.user_id

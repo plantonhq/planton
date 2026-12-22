@@ -1,0 +1,67 @@
+# The second act of rules-rich.yaml: the same object with one change in place:
+# a rule's description. Not a scenario of its own: the second-act annotation
+# keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsSecurityGroup
+metadata:
+  name: planton-oss-e2e-sg-rules
+  id: planton-oss-e2e-sg-rules
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awssecuritygroup
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: catalog/aws/awssecuritygroup/e2e/fixture-second-vpc.yaml
+    planton.dev/e2e-second-act: rules-rich.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  vpcId:
+    valueFrom:
+      kind: AwsVpc
+      name: planton-oss-e2e-awsvpc-prereq
+      fieldPath: status.outputs.vpc_id
+  additionalVpcIds:
+  - valueFrom:
+      kind: AwsVpc
+      name: planton-oss-e2e-awssg-second-vpc
+      fieldPath: status.outputs.vpc_id
+  description: Planton E2E rules-rich group; every rule source type in one lane
+  revokeRulesOnDelete: true
+  ingress:
+  - protocol: tcp
+    fromPort: 8080
+    toPort: 8080
+    selfReference: true
+    description: Service-to-service within the group, updated
+  - protocol: tcp
+    fromPort: 443
+    toPort: 443
+    ipv4Cidrs:
+    - 10.0.0.0/16
+    ipv6Cidrs:
+    - ::/0
+    description: HTTPS from the E2E VPC (IPv4) and anywhere (IPv6)
+  - protocol: icmp
+    fromPort: 8
+    toPort: -1
+    ipv4Cidrs:
+    - 10.0.0.0/16
+    description: ICMP echo request, all codes (type/code overloading + -1 sentinel)
+  egress:
+  - protocol: tcp
+    fromPort: 443
+    toPort: 443
+    prefixListIds:
+    - pl-68a54001
+    description: HTTPS to S3 via the us-west-2 gateway-endpoint prefix list
+  - protocol: '-1'
+    fromPort: 0
+    toPort: 0
+    ipv4Cidrs:
+    - 0.0.0.0/0
+    description: All outbound (inline egress revokes the AWS default)

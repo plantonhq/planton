@@ -1,0 +1,39 @@
+# The second act of full-surface.yaml: the same object with one change in
+# place: the description. Not a scenario of its own: the second-act annotation
+# keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsSecretsManagerSecret
+metadata:
+  name: planton-oss-e2e-awssm-full-${E2E_RUN_ID}
+  id: planton-oss-e2e-awssm-full-${E2E_RUN_ID}
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awssecretsmanagersecret
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: full-surface.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  description: Planton E2E full-surface secret, updated
+  stringValue: '{"username":"e2e","password":"planton-e2e-example","host":"db.example.internal"}'
+  versionStages:
+  - bluegreen-active
+  policy:
+    Version: '2012-10-17'
+    Statement:
+    - Sid: AllowOwnAccountRead
+      Effect: Allow
+      Principal:
+        AWS: arn:aws:iam::859666865785:root
+      Action: secretsmanager:GetSecretValue
+      Resource: '*'
+  blockPublicPolicy: true
+  replicaRegions:
+  - region: us-east-1
+  forceOverwriteReplicaSecret: true
+  recoveryWindowInDays: 7

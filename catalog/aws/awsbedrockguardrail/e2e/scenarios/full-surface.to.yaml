@@ -1,0 +1,73 @@
+# The second act of full-surface.yaml: the same object with one change in
+# place: the description and the blocked-input message. Not a scenario of its
+# own: the second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsBedrockGuardrail
+metadata:
+  name: planton-oss-e2e-awsbrgrd-full
+  id: planton-oss-e2e-awsbrgrd-full
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsbedrockguardrail
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: full-surface.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  description: Planton E2E full-surface guardrail, updated
+  blockedInputMessaging: That request is blocked.
+  blockedOutputsMessaging: Sorry, I can't provide that response.
+  crossRegionProfile: us.guardrail.v1:0
+  contentPolicy:
+    tier: STANDARD
+    filters:
+    - type: HATE
+      inputStrength: HIGH
+      outputStrength: HIGH
+    - type: VIOLENCE
+      inputStrength: MEDIUM
+      outputStrength: MEDIUM
+      inputModalities:
+      - TEXT
+      - IMAGE
+      outputModalities:
+      - TEXT
+    - type: PROMPT_ATTACK
+      inputStrength: HIGH
+      outputStrength: NONE
+      outputAction: NONE
+  topicPolicy:
+    topics:
+    - name: investment-advice
+      definition: Providing investment advice or recommending specific financial products.
+      examples:
+      - Should I buy this stock?
+  wordPolicy:
+    profanityFilter: {}
+    customWords:
+    - text: codename-atlas
+  sensitiveInformationPolicy:
+    piiEntities:
+    - type: EMAIL
+      action: ANONYMIZE
+    - type: US_SOCIAL_SECURITY_NUMBER
+      action: BLOCK
+    regexes:
+    - name: employee-id
+      pattern: EMP-[0-9]{6}
+      description: Internal employee identifiers
+      action: ANONYMIZE
+  contextualGroundingPolicy:
+    filters:
+    - type: GROUNDING
+      threshold: 0.75
+    - type: RELEVANCE
+      threshold: 0.5
+  versions:
+  - name: prod
+    description: Initial production pin

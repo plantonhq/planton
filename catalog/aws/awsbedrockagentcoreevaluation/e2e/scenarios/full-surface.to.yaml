@@ -1,0 +1,52 @@
+# The second act of full-surface.yaml: the same object with one change in
+# place: the evaluator's description and the harness's prompt. Not a scenario
+# of its own: the second-act annotation keeps discovery from running it as a
+# lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsBedrockAgentCoreEvaluation
+metadata:
+  name: planton-oss-e2e-awsacev-full
+  id: planton-oss-e2e-awsacev-full
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsbedrockagentcoreevaluation
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsIamRole
+    planton.dev/e2e-second-act: full-surface.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  evaluators:
+  - name: planton_e2e_judge
+    description: Planton E2E LLM judge, updated
+    level: SESSION
+    llmAsAJudge:
+      instructions: Score whether the agent answered the question given the {context}.
+      model:
+        modelId: us.amazon.nova-2-lite-v1:0
+        inference:
+          temperature: 0
+      ratingScale:
+        categorical:
+        - label: pass
+          definition: The agent answered correctly
+        - label: fail
+          definition: The agent did not answer
+  harnesses:
+  - name: planton_e2e_bench
+    executionRoleArn:
+      valueFrom:
+        kind: AwsIamRole
+        name: planton-oss-e2e-agentcore-role
+        fieldPath: status.outputs.role_arn
+    model:
+      bedrock:
+        modelId: anthropic.claude-3-haiku-20240307-v1:0
+        temperature: 0
+    systemPrompts:
+    - text: You are an agent under evaluation. Be brief.

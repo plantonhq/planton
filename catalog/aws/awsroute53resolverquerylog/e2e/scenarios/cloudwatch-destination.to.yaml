@@ -1,0 +1,33 @@
+# The second act of cloudwatch-destination.yaml: the same object with one
+# change in place: the environment tag; everything else replaces the
+# configuration. Not a scenario of its own: the second-act annotation keeps
+# discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsRoute53ResolverQueryLog
+metadata:
+  name: planton-oss-e2e-awsr53rql-cwl
+  id: planton-oss-e2e-awsr53rql-cwl
+  org: planton-oss
+  env: e2e-second
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsroute53resolverquerylog
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: catalog/aws/awsroute53resolverquerylog/e2e/prerequisites/awscwlg-destination.yaml
+    planton.dev/e2e-second-act: cloudwatch-destination.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  destinationArn:
+    valueFrom:
+      kind: AwsCloudwatchLogGroup
+      name: planton-oss-e2e-awsr53rql-dest
+      fieldPath: status.outputs.log_group_arn
+  vpcIds:
+  - valueFrom:
+      kind: AwsVpc
+      name: planton-oss-e2e-awsvpc-prereq
+      fieldPath: status.outputs.vpc_id

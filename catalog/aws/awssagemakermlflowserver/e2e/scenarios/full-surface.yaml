@@ -20,6 +20,7 @@ metadata:
     e2e-catalog-kind: awssagemakermlflowserver
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: full-surface.to.yaml # the in-place update
     planton.dev/e2e-prerequisites: "AwsIamRole,AwsS3Bucket"
   tags:
     - planton-e2e

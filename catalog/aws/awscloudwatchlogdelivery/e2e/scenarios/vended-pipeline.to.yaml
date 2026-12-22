@@ -1,0 +1,45 @@
+# The second act of vended-pipeline.yaml: the same object with one change in
+# place: the delivery's S3 path. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCloudwatchLogDelivery
+metadata:
+  name: planton-oss-e2e-awscwld-kb
+  id: planton-oss-e2e-awscwld-kb
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awscloudwatchlogdelivery
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsBedrockKnowledgeBase,AwsS3Bucket
+    planton.dev/e2e-second-act: vended-pipeline.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  vended:
+    source:
+      name: planton-oss-e2e-awscwld-kb-src
+      logType: APPLICATION_LOGS
+      resourceArn:
+        valueFrom:
+          kind: AwsBedrockKnowledgeBase
+          name: planton-oss-e2e-bedrock-kb-prereq
+          fieldPath: status.outputs.knowledge_base_arn
+    destinations:
+    - name: planton-oss-e2e-awscwld-kb-dst
+      destinationResourceArn:
+        valueFrom:
+          kind: AwsS3Bucket
+          name: planton-oss-e2e-awss3bucket-prereq
+          fieldPath: status.outputs.bucket_arn
+      outputFormat: json
+    deliveries:
+    - name: to-s3
+      destinationName: planton-oss-e2e-awscwld-kb-dst
+      s3Configuration:
+        enableHiveCompatiblePath: true
+        suffixPath: kb-logs-v2

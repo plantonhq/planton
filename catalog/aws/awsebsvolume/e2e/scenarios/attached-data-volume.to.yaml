@@ -1,0 +1,35 @@
+# The second act of attached-data-volume.yaml: the same object with one change
+# in place: the provisioned IOPS. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsEbsVolume
+metadata:
+  name: planton-oss-e2e-awsebsvol-data
+  id: planton-oss-e2e-awsebsvol-data
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsebsvolume
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsSubnet,catalog/aws/awsebsvolume/e2e/prerequisites/awsec2instance.yaml
+    planton.dev/e2e-second-act: attached-data-volume.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  availabilityZone: us-west-2a
+  type: gp3
+  sizeGb: 10
+  iops: 3500
+  throughputMibps: 125
+  encrypted: true
+  attachments:
+  - deviceName: /dev/sdf
+    instanceId:
+      valueFrom:
+        kind: AwsEc2Instance
+        name: planton-oss-e2e-awsebsvol-target
+        fieldPath: status.outputs.instance_id

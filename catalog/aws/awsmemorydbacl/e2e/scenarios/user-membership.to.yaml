@@ -1,0 +1,27 @@
+# The second act of user-membership.yaml: the same object with one change in
+# place: the environment tag. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsMemorydbAcl
+metadata:
+  name: planton-oss-e2e-awsmdbacl-member
+  id: planton-oss-e2e-awsmdbacl-member
+  org: planton-oss
+  env: e2e-second
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsmemorydbacl
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsMemorydbUser
+    planton.dev/e2e-second-act: user-membership.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  userNames:
+  - valueFrom:
+      kind: AwsMemorydbUser
+      name: planton-oss-e2e-awsmdbuser-prereq
+      fieldPath: status.outputs.user_name

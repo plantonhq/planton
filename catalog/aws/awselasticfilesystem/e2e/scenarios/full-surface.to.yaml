@@ -1,0 +1,65 @@
+# The second act of full-surface.yaml: the same object with one change in
+# place: when files move to infrequent access. Not a scenario of its own: the
+# second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsElasticFileSystem
+metadata:
+  name: planton-oss-e2e-awsefs
+  id: planton-oss-e2e-awsefs
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awselasticfilesystem
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: full-surface.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  encrypted: true
+  throughputMode: elastic
+  transitionToIa: AFTER_60_DAYS
+  transitionToArchive: AFTER_90_DAYS
+  transitionToPrimaryStorageClass: AFTER_1_ACCESS
+  backupEnabled: true
+  replicationOverwriteProtection: ENABLED
+  mountTargets:
+  - subnetId:
+      valueFrom:
+        kind: AwsSubnet
+        name: planton-oss-e2e-awssubnet-prereq-a
+        fieldPath: status.outputs.subnet_id
+  - subnetId:
+      valueFrom:
+        kind: AwsSubnet
+        name: planton-oss-e2e-awssubnet-prereq-b
+        fieldPath: status.outputs.subnet_id
+  securityGroupIds:
+  - valueFrom:
+      kind: AwsSecurityGroup
+      name: planton-oss-e2e-awssg-prereq
+      fieldPath: status.outputs.security_group_id
+  policy:
+    Version: '2012-10-17'
+    Statement:
+    - Sid: DenyUnencryptedTransport
+      Effect: Deny
+      Principal:
+        AWS: '*'
+      Action: '*'
+      Resource: '*'
+      Condition:
+        Bool:
+          aws:SecureTransport: 'false'
+    - Sid: DenyCrossAccountAccess
+      Effect: Deny
+      Principal:
+        AWS: '*'
+      Action: '*'
+      Resource: '*'
+      Condition:
+        StringNotEquals:
+          aws:PrincipalAccount: ${aws:ResourceAccount}

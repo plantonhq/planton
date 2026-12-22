@@ -1,0 +1,37 @@
+# The second act of minimal.yaml: the same object with one change in place:
+# the description and the snapshot retention. Not a scenario of its own: the
+# second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsRedisElasticache
+metadata:
+  name: planton-oss-e2e-redis-smoke
+  id: planton-oss-e2e-redis-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsrediselasticache
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  engine: redis
+  description: Planton OSS E2E single-node Redis, updated
+  nodeType: cache.t4g.micro
+  numCacheClusters: 1
+  atRestEncryptionEnabled: true
+  transitEncryptionEnabled: false
+  subnetIds:
+  - valueFrom:
+      kind: AwsSubnet
+      name: planton-oss-e2e-awssubnet-prereq-a
+      fieldPath: status.outputs.subnet_id
+  - valueFrom:
+      kind: AwsSubnet
+      name: planton-oss-e2e-awssubnet-prereq-b
+      fieldPath: status.outputs.subnet_id
+  snapshotRetentionLimit: 1

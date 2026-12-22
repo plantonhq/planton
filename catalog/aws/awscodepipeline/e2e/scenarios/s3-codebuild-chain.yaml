@@ -35,6 +35,7 @@ metadata:
     e2e-catalog-kind: awscodepipeline
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: s3-codebuild-chain.to.yaml # the in-place update
     planton.dev/e2e-prerequisites: "AwsCodeBuildProject"
   tags:
     - planton-e2e

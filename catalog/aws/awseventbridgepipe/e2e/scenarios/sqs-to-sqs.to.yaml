@@ -1,0 +1,48 @@
+# The second act of sqs-to-sqs.yaml: the same object with one change in place:
+# the description and the batch size. Not a scenario of its own: the second-
+# act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsEventBridgePipe
+metadata:
+  name: planton-oss-e2e-awsebp-min
+  id: planton-oss-e2e-awsebp-min
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awseventbridgepipe
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsSqsQueue, catalog/aws/awseventbridgepipe/e2e/prerequisites/awssqsqueue-target.yaml
+    planton.dev/e2e-second-act: sqs-to-sqs.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  description: Planton E2E SQS-to-SQS pipe, updated
+  source:
+    valueFrom:
+      kind: AwsSqsQueue
+      name: planton-oss-e2e-awssqsqueue-prereq
+      fieldPath: status.outputs.queue_arn
+  sourceParameters:
+    filterCriteria:
+      filters:
+      - pattern: '{"body":{"type":["order"]}}'
+    sqs:
+      batchSize: 5
+      maximumBatchingWindowInSeconds: 5
+  target:
+    valueFrom:
+      kind: AwsSqsQueue
+      name: planton-oss-e2e-awsebp-target
+      fieldPath: status.outputs.queue_arn
+  targetParameters:
+    inputTemplate: '{"orderId": <$.body.orderId>, "receivedAt": <aws.pipes.event.ingestion-time>}'
+  roleArn:
+    valueFrom:
+      kind: AwsIamRole
+      name: planton-oss-e2e-awsebp-exec
+      fieldPath: status.outputs.role_arn
+  desiredState: RUNNING

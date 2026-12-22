@@ -31,6 +31,7 @@ metadata:
     e2e-catalog-kind: awskinesisstream
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: full-surface.to.yaml # the in-place update
   tags:
     - planton-e2e
 spec:

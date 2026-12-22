@@ -1,0 +1,35 @@
+# The second act of mapped-domain.yaml: the same object with one change in
+# place: the environment tag. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsHttpApiDomain
+metadata:
+  name: planton-oss-e2e-awshttpdom
+  id: planton-oss-e2e-awshttpdom
+  org: planton-oss
+  env: e2e-second
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awshttpapidomain
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsHttpApiGateway
+    planton.dev/e2e-second-act: mapped-domain.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  domainName: e2e-smoke.planton-oss-e2e.example.com
+  certificateArn:
+    valueFrom:
+      kind: AwsCertManagerCert
+      name: planton-oss-e2e-acm-smoke
+      fieldPath: status.outputs.cert_arn
+  apiMappings:
+  - apiId:
+      valueFrom:
+        kind: AwsHttpApiGateway
+        name: planton-oss-e2e-awshttpapigw-prereq
+        fieldPath: status.outputs.api_id
+    stage: $default

@@ -1,0 +1,32 @@
+# The second act of suppressed-single-alarm.yaml: the same object with one
+# change in place: the suppressor's wait. Not a scenario of its own: the
+# second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCloudwatchCompositeAlarm
+metadata:
+  name: planton-oss-e2e-awscwcompositealarm
+  id: planton-oss-e2e-awscwcompositealarm
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awscloudwatchcompositealarm
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: suppressed-single-alarm.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  alarmRule: ALARM("planton-oss-e2e-awscloudwatchalarm-prereq")
+  alarmDescription: Planton E2E composite over the prerequisite CPU alarm (actions disabled)
+  actionsEnabled: false
+  actionsSuppressor:
+    alarm:
+      valueFrom:
+        kind: AwsCloudwatchAlarm
+        name: planton-oss-e2e-awscloudwatchalarm-prereq
+        fieldPath: status.outputs.alarm_name
+    waitPeriod: 120
+    extensionPeriod: 60

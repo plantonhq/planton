@@ -21,6 +21,7 @@ metadata:
     e2e-catalog-kind: awskmskey
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: minimal.to.yaml # the in-place update
     planton.dev/e2e-prerequisites: "AwsIamRole"
   tags:
     - planton-e2e

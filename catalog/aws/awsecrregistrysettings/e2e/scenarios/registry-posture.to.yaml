@@ -1,0 +1,44 @@
+# The second act of registry-posture.yaml: the same object with one change in
+# place: the creation template's description. Not a scenario of its own: the
+# second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsEcrRegistrySettings
+metadata:
+  name: planton-oss-e2e-awsecrrs-posture
+  id: planton-oss-e2e-awsecrrs-posture
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsecrregistrysettings
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: catalog/aws/awsecrregistrysettings/e2e/prerequisites/ci-role.yaml
+    planton.dev/e2e-second-act: registry-posture.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  scanning:
+    scanType: BASIC
+    rules:
+    - scanFrequency: SCAN_ON_PUSH
+      filters:
+      - '*'
+  pullThroughCacheRules:
+  - ecrRepositoryPrefix: planton-e2e-k8s
+    upstreamRegistryUrl: registry.k8s.io
+  repositoryCreationTemplates:
+  - prefix: planton-e2e-k8s
+    description: Planton E2E cached repositories, updated
+    appliedFor:
+    - PULL_THROUGH_CACHE
+    imageTagMutability: IMMUTABLE
+  accountSettings:
+    basicScanTypeVersion: AWS_NATIVE
+  pullTimeUpdateExclusions:
+  - valueFrom:
+      kind: AwsIamRole
+      name: planton-oss-e2e-awsecrrs-ci-role
+      fieldPath: status.outputs.role_arn

@@ -16,6 +16,7 @@ metadata:
     e2e-catalog-kind: awsnetworkacl
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: subnet-firewall.to.yaml # the in-place update
     # The subnet fixture chain (subnet -> vpc) provides the association
     # target; the registry prerequisite (AwsVpc) rides the same chain.
     planton.dev/e2e-prerequisites: "AwsSubnet"

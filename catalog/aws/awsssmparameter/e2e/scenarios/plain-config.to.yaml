@@ -1,0 +1,28 @@
+# The second act of plain-config.yaml: the same object with one change in
+# place: the value and the description. Not a scenario of its own: the second-
+# act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsSsmParameter
+metadata:
+  name: planton-oss-e2e-awsssmp-plain
+  id: planton-oss-e2e-awsssmp-plain
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsssmparameter
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: plain-config.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  parameterName: planton-oss-e2e-awsssmp-log-level
+  type: String
+  value: warn
+  description: E2E plain config parameter, updated
+  allowedPattern: ^(debug|info|warn|error)$
+  dataType: text
+  overwrite: true

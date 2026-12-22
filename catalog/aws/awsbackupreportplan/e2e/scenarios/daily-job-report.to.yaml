@@ -1,0 +1,35 @@
+# The second act of daily-job-report.yaml: the same object with one change in
+# place: the description. Not a scenario of its own: the second-act annotation
+# keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsBackupReportPlan
+metadata:
+  name: planton-oss-e2e-awsbkrp
+  id: planton-oss-e2e-awsbkrp
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsbackupreportplan
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: daily-job-report.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  reportPlanName: planton_oss_e2e_awsbkrp
+  description: Planton E2E backup job report, updated
+  deliveryChannel:
+    s3BucketName:
+      valueFrom:
+        kind: AwsS3Bucket
+        name: planton-oss-e2e-awsbkrp-reports
+        fieldPath: status.outputs.bucket_id
+    s3KeyPrefix: backup-reports
+    formats:
+    - CSV
+    - JSON
+  reportSetting:
+    reportTemplate: BACKUP_JOB_REPORT

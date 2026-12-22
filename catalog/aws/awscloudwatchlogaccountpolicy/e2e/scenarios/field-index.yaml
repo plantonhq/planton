@@ -18,6 +18,7 @@ metadata:
     e2e-catalog-kind: awscloudwatchlogaccountpolicy
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: field-index.to.yaml # the in-place update
   tags:
     - planton-e2e
 spec:

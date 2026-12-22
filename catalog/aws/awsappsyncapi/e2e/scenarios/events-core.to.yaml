@@ -1,0 +1,49 @@
+# The second act of events-core.yaml: the same object with one change in
+# place: the owner contact and the API key's description. Not a scenario of
+# its own: the second-act annotation keeps discovery from running it as a
+# lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsAppSyncApi
+metadata:
+  name: planton-oss-e2e-awsappsy-evt
+  id: planton-oss-e2e-awsappsy-evt
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsappsyncapi
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: events-core.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  events:
+    ownerContact: platform-oncall
+    authProviders:
+    - type: API_KEY
+    - type: AWS_IAM
+    connectionAuthModes:
+    - API_KEY
+    - AWS_IAM
+    defaultPublishAuthModes:
+    - AWS_IAM
+    defaultSubscribeAuthModes:
+    - API_KEY
+    channelNamespaces:
+    - name: chat
+      publishAuthModes:
+      - API_KEY
+      subscribeAuthModes:
+      - API_KEY
+      codeHandlers: |
+        import { util } from "@aws-appsync/utils";
+        export function onPublish(ctx) {
+          return ctx.events.filter((event) => !!event.payload);
+        }
+  apiKeys:
+  - name: e2e_events_client
+    description: Planton E2E events client key, renamed
+    expires: '2027-01-01T00:00:00Z'

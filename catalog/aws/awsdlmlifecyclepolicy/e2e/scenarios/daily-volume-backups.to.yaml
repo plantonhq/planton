@@ -1,0 +1,41 @@
+# The second act of daily-volume-backups.yaml: the same object with one change
+# in place: the kept snapshots. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsDlmLifecyclePolicy
+metadata:
+  name: planton-oss-e2e-awsdlm-daily
+  id: planton-oss-e2e-awsdlm-daily
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsdlmlifecyclepolicy
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: daily-volume-backups.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  description: planton e2e daily volume snapshots
+  executionRoleArn:
+    valueFrom:
+      kind: AwsIamRole
+      name: planton-oss-e2e-awsdlm-exec
+      fieldPath: status.outputs.role_arn
+  customPolicy:
+    resourceTypes:
+    - VOLUME
+    targetTags:
+      planton-e2e-dlm: 'true'
+    schedules:
+    - name: daily
+      copyTags: true
+      createRule:
+        intervalHours: 24
+        times:
+        - 03:00
+      retainRule:
+        count: 10

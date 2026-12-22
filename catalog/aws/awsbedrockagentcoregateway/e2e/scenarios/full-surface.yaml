@@ -17,6 +17,7 @@ metadata:
     e2e-catalog-kind: awsbedrockagentcoregateway
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: full-surface.to.yaml # the in-place update
   tags:
     - planton-e2e
 spec:

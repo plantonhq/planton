@@ -1,0 +1,29 @@
+# The second act of kb-embeddings.yaml: the same object with one change in
+# place: the environment tag. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsS3VectorBucket
+metadata:
+  name: planton-oss-e2e-awss3vecb
+  id: planton-oss-e2e-awss3vecb
+  org: planton-oss
+  env: e2e-second
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awss3vectorbucket
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: kb-embeddings.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  forceDestroy: true
+  indexes:
+  - name: kb-embeddings
+    dimension: 1024
+    distanceMetric: cosine
+    nonFilterableMetadataKeys:
+    - source_text
+    - source_uri

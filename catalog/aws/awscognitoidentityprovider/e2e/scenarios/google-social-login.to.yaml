@@ -1,0 +1,37 @@
+# The second act of google-social-login.yaml: the same object with one change
+# in place: the requested scopes. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCognitoIdentityProvider
+metadata:
+  name: planton-oss-e2e-awscogidp
+  id: planton-oss-e2e-awscogidp
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awscognitoidentityprovider
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: google-social-login.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  userPoolId:
+    valueFrom:
+      kind: AwsCognitoUserPool
+      name: planton-oss-e2e-awscog-prereq
+      fieldPath: status.outputs.user_pool_id
+  providerName: Google
+  providerType: Google
+  google:
+    clientId: 000000000000-e2eplaceholder.apps.googleusercontent.com
+    clientSecret: GOCSPX-e2e-placeholder-secret
+    authorizeScopes: email openid
+  attributeMapping:
+    email: email
+    username: sub
+  idpIdentifiers:
+  - planton-e2e-google

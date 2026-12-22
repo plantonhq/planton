@@ -1,0 +1,30 @@
+# The second act of full-dial-hub.yaml: the same object with one change in
+# place: VPN ECMP and the description. Not a scenario of its own: the second-
+# act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsTransitGateway
+metadata:
+  name: planton-oss-e2e-awstgw-full
+  id: planton-oss-e2e-awstgw-full
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awstransitgateway
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: full-dial-hub.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  description: Planton E2E transit gateway, updated
+  amazonSideAsn: 64620
+  defaultRouteTableAssociation: true
+  defaultRouteTablePropagation: false
+  dnsSupport: true
+  vpnEcmpSupport: true
+  securityGroupReferencingSupport: true
+  transitGatewayCidrBlocks:
+  - 10.255.0.0/24

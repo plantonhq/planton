@@ -15,6 +15,7 @@ metadata:
     e2e-catalog-kind: awsmemorydbacl
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: user-membership.to.yaml # the in-place update
     planton.dev/e2e-prerequisites: "AwsMemorydbUser"
   tags:
     - planton-e2e

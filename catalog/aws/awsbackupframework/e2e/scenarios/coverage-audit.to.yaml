@@ -1,0 +1,33 @@
+# The second act of coverage-audit.yaml: the same object with one change in
+# place: the description and one control's parameter. Not a scenario of its
+# own: the second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsBackupFramework
+metadata:
+  name: planton-oss-e2e-awsbkf
+  id: planton-oss-e2e-awsbkf
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsbackupframework
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsConfigRecorder
+    planton.dev/e2e-second-act: coverage-audit.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-east-1
+  frameworkName: planton_oss_e2e_awsbkf
+  description: Planton E2E audit, updated
+  controls:
+  - name: BACKUP_RESOURCES_PROTECTED_BY_BACKUP_PLAN
+    scope:
+      complianceResourceTypes:
+      - EBS
+  - name: BACKUP_RECOVERY_POINT_MINIMUM_RETENTION_CHECK
+    inputParameters:
+    - name: requiredRetentionDays
+      value: '30'

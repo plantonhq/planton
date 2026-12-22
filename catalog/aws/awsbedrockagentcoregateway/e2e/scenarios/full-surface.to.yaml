@@ -1,0 +1,54 @@
+# The second act of full-surface.yaml: the same object with one change in
+# place: the description and the session timeout. Not a scenario of its own:
+# the second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsBedrockAgentCoreGateway
+metadata:
+  name: planton-oss-e2e-awsacgw-full
+  id: planton-oss-e2e-awsacgw-full
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsbedrockagentcoregateway
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: full-surface.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  description: Planton E2E full-surface MCP gateway, updated
+  roleArn:
+    valueFrom:
+      kind: AwsIamRole
+      name: planton-oss-e2e-agentcore-role
+      fieldPath: status.outputs.role_arn
+  authorizerType: CUSTOM_JWT
+  customJwtAuthorizer:
+    discoveryUrl: https://accounts.google.com/.well-known/openid-configuration
+    allowedAudience:
+    - planton-e2e-agents
+    customClaims:
+    - claimName: org
+      valueType: STRING
+      matchOperator: EQUALS
+      matchValue: planton
+  mcp:
+    instructions: E2E tools for exercising the gateway surface.
+    enableSemanticSearch: true
+    sessionTimeoutSeconds: 1200
+    enableResponseStreaming: true
+  targets:
+  - name: e2e-billing-api
+    description: Inline OpenAPI schema target
+    backend:
+      openApiSchema:
+        inlinePayload: '{"openapi":"3.0.0","info":{"title":"planton-e2e-billing","version":"1"},"servers":[{"url":"https://billing.e2e.planton.ai"}],"paths":{"/invoices":{"get":{"operationId":"listInvoices","responses":{"200":{"description":"ok"}}}}}}'
+    credentials:
+      gatewayIamRole:
+        service: execute-api
+    metadata:
+      allowedRequestHeaders:
+      - X-Trace-Id

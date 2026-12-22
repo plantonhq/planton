@@ -1,0 +1,46 @@
+# The second act of minimal.yaml: the same object with one change in place:
+# the metadata hop limit. Not a scenario of its own: the second-act annotation
+# keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsEc2Instance
+metadata:
+  name: planton-oss-e2e-ec2-smoke
+  id: planton-oss-e2e-ec2-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsec2instance
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsSubnet,AwsSecurityGroup
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  ami: ami-0b0b27dd5c039480f
+  instanceType: t3.micro
+  subnetId:
+    valueFrom:
+      kind: AwsSubnet
+      name: planton-oss-e2e-awssubnet-prereq-a
+      fieldPath: status.outputs.subnet_id
+  securityGroupIds:
+  - valueFrom:
+      kind: AwsSecurityGroup
+      name: planton-oss-e2e-awssg-instance-prereq
+      fieldPath: status.outputs.security_group_id
+  metadataOptions:
+    httpTokens: required
+    httpPutResponseHopLimit: 3
+  rootBlockDevice:
+    volumeSizeGb: 8
+    volumeType: gp3
+    encrypted: true
+    tags:
+      volume-role: boot
+  userData: |
+    #!/bin/bash
+    echo "booted as ${HOSTNAME} at $(date)" > /etc/motd

@@ -1,0 +1,44 @@
+# The second act of rate-to-sqs.yaml: the same object with one change in
+# place: the schedule. Not a scenario of its own: the second-act annotation
+# keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsEventBridgeScheduler
+metadata:
+  name: planton-oss-e2e-awsebsch-min
+  id: planton-oss-e2e-awsebsch-min
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awseventbridgescheduler
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsSqsQueue
+    planton.dev/e2e-second-act: rate-to-sqs.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  description: Planton E2E heartbeat schedule
+  group:
+    name: planton-oss-e2e-awsebsch-group
+  scheduleExpression: rate(10 minutes)
+  scheduleExpressionTimezone: UTC
+  flexibleTimeWindow:
+    mode: 'OFF'
+  target:
+    arn:
+      valueFrom:
+        kind: AwsSqsQueue
+        name: planton-oss-e2e-awssqsqueue-prereq
+        fieldPath: status.outputs.queue_arn
+    roleArn:
+      valueFrom:
+        kind: AwsIamRole
+        name: planton-oss-e2e-awsebsch-exec
+        fieldPath: status.outputs.role_arn
+    input: '{"type": "heartbeat", "source": "planton-e2e"}'
+    retryPolicy:
+      maximumEventAgeInSeconds: 3600
+      maximumRetryAttempts: 3

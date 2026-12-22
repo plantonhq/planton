@@ -17,6 +17,7 @@ metadata:
     e2e-catalog-kind: awscloudtrail
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: full-surface.to.yaml # the in-place update
     planton.dev/e2e-prerequisites: "AwsS3Bucket,AwsCloudwatchLogGroup,AwsIamRole"
   tags:
     - planton-e2e

@@ -16,6 +16,7 @@ metadata:
     e2e-catalog-kind: awsegressonlyinternetgateway
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: minimal.to.yaml # the in-place update
   tags:
     - planton-e2e
 spec:

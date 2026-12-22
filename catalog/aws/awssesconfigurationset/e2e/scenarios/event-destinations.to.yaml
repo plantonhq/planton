@@ -1,0 +1,45 @@
+# The second act of event-destinations.yaml: the same object with one change
+# in place: a destination's event types. Not a scenario of its own: the
+# second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsSesConfigurationSet
+metadata:
+  name: planton-oss-e2e-awssesconfigset-events
+  id: planton-oss-e2e-awssesconfigset-events
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awssesconfigurationset
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsSnsTopic
+    planton.dev/e2e-second-act: event-destinations.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  reputationMetricsEnabled: true
+  deliveryOptions:
+    tlsPolicy: REQUIRE
+  eventDestinations:
+  - name: bounce-metrics
+    matchingEventTypes:
+    - SEND
+    - BOUNCE
+    - COMPLAINT
+    cloudWatch:
+      dimensions:
+      - name: campaign
+        valueSource: MESSAGE_TAG
+        defaultValue: none
+  - name: feedback-loop
+    matchingEventTypes:
+    - BOUNCE
+    - COMPLAINT
+    snsTopic:
+      valueFrom:
+        kind: AwsSnsTopic
+        name: planton-oss-e2e-awssnstopic-prereq
+        fieldPath: status.outputs.topic_arn

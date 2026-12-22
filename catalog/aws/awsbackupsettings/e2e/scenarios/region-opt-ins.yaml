@@ -27,6 +27,7 @@ metadata:
     e2e-catalog-kind: awsbackupsettings
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: region-opt-ins.to.yaml # the in-place update
   tags:
     - planton-e2e
 spec:
@@ -51,4 +52,6 @@ spec:
       "SAP HANA on Amazon EC2": true
       "Storage Gateway": true
       Timestream: true
-      VirtualMachine: true
+      # Off first, on in the second act: destroying the settings changes nothing
+      # at AWS, so the lane ends on the defaults AWS ships.
+      VirtualMachine: false

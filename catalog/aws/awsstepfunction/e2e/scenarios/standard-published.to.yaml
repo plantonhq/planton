@@ -1,0 +1,40 @@
+# The second act of standard-published.yaml: the same object with one change
+# in place: the definition, which publishes a new version the alias follows.
+# Not a scenario of its own: the second-act annotation keeps discovery from
+# running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsStepFunction
+metadata:
+  name: planton-oss-e2e-awssfn
+  id: planton-oss-e2e-awssfn
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsstepfunction
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: standard-published.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  type: STANDARD
+  publish: true
+  aliases:
+  - name: live
+    description: Follows the version published by the current deployment
+  roleArn:
+    valueFrom:
+      kind: AwsIamRole
+      name: planton-oss-e2e-sfn-execution-role
+      fieldPath: status.outputs.role_arn
+  definition:
+    Comment: Planton E2E smoke workflow, updated
+    StartAt: Hello
+    States:
+      Hello:
+        Type: Pass
+        Result: Hello, E2E!
+        End: true

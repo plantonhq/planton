@@ -1,0 +1,54 @@
+# The second act of full-surface.yaml: the same object with one change in
+# place: the descriptions of the knowledge base and its data source. Not a
+# scenario of its own: the second-act annotation keeps discovery from running
+# it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsBedrockKnowledgeBase
+metadata:
+  name: planton-oss-e2e-awsbrkb-full
+  id: planton-oss-e2e-awsbrkb-full
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsbedrockknowledgebase
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsS3Bucket
+    planton.dev/e2e-second-act: full-surface.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  description: Full-surface vector knowledge base, updated
+  roleArn:
+    valueFrom:
+      kind: AwsIamRole
+      name: planton-oss-e2e-bedrock-agents-role
+      fieldPath: status.outputs.role_arn
+  vector:
+    embeddingModelArn: arn:aws:bedrock:us-west-2::foundation-model/amazon.titan-embed-text-v2:0
+    embeddingModel:
+      dimensions: 256
+      embeddingDataType: FLOAT32
+  storage:
+    s3Vectors:
+      indexArn: ${E2E_ENV:PLANTON_E2E_S3VECTORS_INDEX_ARN}
+  dataSources:
+  - name: docs
+    description: Shared bucket fixture, updated
+    dataDeletionPolicy: DELETE
+    s3:
+      bucketArn:
+        valueFrom:
+          kind: AwsS3Bucket
+          name: planton-oss-e2e-awss3bucket-prereq
+          fieldPath: status.outputs.bucket_arn
+      inclusionPrefix: bedrock-kb/
+    vectorIngestion:
+      chunking:
+        strategy: FIXED_SIZE
+        fixedSize:
+          maxTokens: 300
+          overlapPercentage: 20

@@ -24,6 +24,7 @@ metadata:
     e2e-catalog-kind: awsecscluster
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: ec2-capacity.to.yaml # the in-place update
     planton.dev/e2e-prerequisites: "AwsAutoScalingGroup"
   tags:
     - planton-e2e

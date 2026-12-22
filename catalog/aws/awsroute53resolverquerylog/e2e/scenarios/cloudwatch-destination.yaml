@@ -15,6 +15,7 @@ metadata:
     e2e-catalog-kind: awsroute53resolverquerylog
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: cloudwatch-destination.to.yaml # the in-place update
     planton.dev/e2e-prerequisites: "catalog/aws/awsroute53resolverquerylog/e2e/prerequisites/awscwlg-destination.yaml"
   tags:
     - planton-e2e

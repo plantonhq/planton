@@ -17,6 +17,7 @@ metadata:
     e2e-catalog-kind: awsbatchcomputeenvironment
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: fargate-full.to.yaml # the in-place update
     planton.dev/e2e-prerequisites: "AwsSecurityGroup"
   tags:
     - planton-e2e

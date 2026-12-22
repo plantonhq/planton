@@ -1,0 +1,156 @@
+# The second act of full-surface.yaml: the same object with one change in
+# place: the description and the CAPTCHA immunity. Not a scenario of its own:
+# the second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsWafWebAcl
+metadata:
+  name: planton-oss-e2e-awswafwebacl-full
+  id: planton-oss-e2e-awswafwebacl-full
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awswafwebacl
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsWafIpSet,AwsWafRegexPatternSet
+    planton.dev/e2e-second-act: full-surface.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  scope: REGIONAL
+  description: E2E web ACL, updated
+  defaultAction:
+    type: allow
+    customRequestHeaders:
+    - name: x-waf-checked
+      value: 'true'
+  captchaConfig:
+    immunityTimeSec: 360
+  challengeConfig:
+    immunityTimeSec: 900
+  associationConfig:
+    apiGatewayRequestBodyLimit: KB_32
+  dataProtectionConfig:
+    dataProtections:
+    - fieldType: SINGLE_HEADER
+      fieldKeys:
+      - authorization
+      action: HASH
+  customResponseBodies:
+  - key: blocked-json
+    content: '{"error": "request blocked by WAF"}'
+    contentType: APPLICATION_JSON
+  rules:
+  - name: managed-common
+    priority: 0
+    overrideAction: none
+    statement:
+      managedRuleGroup:
+        name: AWSManagedRulesCommonRuleSet
+        vendorName: AWS
+        ruleActionOverrides:
+        - name: SizeRestrictions_BODY
+          action: count
+        scopeDownStatement:
+          notStatement:
+            statement:
+              byteMatch:
+                searchString: /health
+                positionalConstraint: STARTS_WITH
+                fieldToMatch:
+                  uriPath: true
+                textTransformations:
+                - priority: 0
+                  type: NONE
+  - name: rate-limit-per-api-key
+    priority: 2
+    action: block
+    customResponse:
+      responseCode: 429
+      customResponseBodyKey: blocked-json
+    statement:
+      rateBased:
+        limit: 500
+        evaluationWindowSec: 300
+        aggregateKeyType: CUSTOM_KEYS
+        customKeys:
+        - header:
+            name: x-api-key
+            textTransformations:
+            - priority: 0
+              type: NONE
+        - ip: true
+  - name: office-allowlist
+    priority: 3
+    action: allow
+    statement:
+      ipSetReference:
+        arn:
+          valueFrom:
+            kind: AwsWafIpSet
+            name: planton-oss-e2e-awswafipset-prereq
+            fieldPath: status.outputs.ip_set_arn
+  - name: scanner-probes
+    priority: 4
+    action: block
+    statement:
+      regexPatternSetReference:
+        arn:
+          valueFrom:
+            kind: AwsWafRegexPatternSet
+            name: planton-oss-e2e-awswafregex-prereq
+            fieldPath: status.outputs.regex_pattern_set_arn
+        fieldToMatch:
+          uriPath: true
+        textTransformations:
+        - priority: 0
+          type: LOWERCASE
+  - name: log4j-probe-block
+    priority: 5
+    action: block
+    ruleLabels:
+    - e2e:exploit:jndi
+    statement:
+      orStatement:
+        statements:
+        - byteMatch:
+            searchString: ${jndi:ldap
+            positionalConstraint: CONTAINS
+            fieldToMatch:
+              headers:
+                matchPattern:
+                  all: true
+                matchScope: VALUE
+                oversizeHandling: MATCH
+            textTransformations:
+            - priority: 0
+              type: URL_DECODE
+            - priority: 1
+              type: LOWERCASE
+        - andStatement:
+            statements:
+            - geoMatch:
+                countryCodes:
+                - RU
+                - KP
+            - notStatement:
+                statement:
+                  labelMatch:
+                    scope: NAMESPACE
+                    key: 'awswaf:managed:aws:core-rule-set:'
+  - name: oversized-bodies
+    priority: 6
+    action: block
+    statement:
+      sizeConstraint:
+        comparisonOperator: GT
+        size: 16384
+        fieldToMatch:
+          body:
+            oversizeHandling: MATCH
+        textTransformations:
+        - priority: 0
+          type: NONE

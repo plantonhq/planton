@@ -1,0 +1,39 @@
+# The second act of ec2-capacity.yaml: the same object with one change in
+# place: the capacity provider's target. Not a scenario of its own: the
+# second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsEcsCluster
+metadata:
+  name: planton-oss-e2e-ecs-ec2cap-smoke
+  id: planton-oss-e2e-ecs-ec2cap-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsecscluster
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsAutoScalingGroup
+    planton.dev/e2e-second-act: ec2-capacity.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  containerInsights: enabled
+  capacityProviders:
+  - FARGATE
+  ec2CapacityProviders:
+  - name: planton-oss-e2e-general
+    autoScalingGroupArn:
+      valueFrom:
+        kind: AwsAutoScalingGroup
+        name: planton-oss-e2e-asg-smoke
+        fieldPath: status.outputs.autoscaling_group_arn
+    managedScaling:
+      status: ENABLED
+      targetCapacity: 90
+    managedDraining: ENABLED
+  defaultCapacityProviderStrategy:
+  - capacityProvider: planton-oss-e2e-general
+    weight: 1

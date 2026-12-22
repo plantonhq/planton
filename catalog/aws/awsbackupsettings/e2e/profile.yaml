@@ -4,7 +4,8 @@ metadata:
   name: awsbackupsettings
 spec:
   # The Backup settings singleton under live E2E: the region arm
-  # asserting opt-ins that MATCH AWS's defaults (EBS/EC2 true), so the
+  # ending on opt-ins that MATCH AWS's defaults (one service starts opted
+  # out and the second act opts it back in), so the
   # no-op-delete persistence leaves the shared account as AWS ships it
   # (~$0). The verifier's absent phase asserts the settings object
   # still answers -- destroy is a no-op on both arms by provider

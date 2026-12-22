@@ -1,0 +1,28 @@
+# The second act of field-index.yaml: the same object with one change in
+# place: the indexed fields. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCloudwatchLogAccountPolicy
+metadata:
+  name: planton-oss-e2e-awscwlap-fi
+  id: planton-oss-e2e-awscwlap-fi
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awscloudwatchlogaccountpolicy
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: field-index.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  policyName: planton-oss-e2e-awscwlap-fi
+  policyType: FIELD_INDEX_POLICY
+  policyDocument:
+    Fields:
+    - requestId
+    - sourceIp
+    - userAgent

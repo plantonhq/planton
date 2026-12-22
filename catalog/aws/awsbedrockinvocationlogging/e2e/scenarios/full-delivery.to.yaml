@@ -1,0 +1,49 @@
+# The second act of full-delivery.yaml: the same object with one change in
+# place: the S3 key prefix. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsBedrockInvocationLogging
+metadata:
+  name: planton-oss-e2e-awsbedil-full
+  id: planton-oss-e2e-awsbedil-full
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsbedrockinvocationlogging
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsCloudwatchLogGroup,AwsIamRole,AwsS3Bucket
+    planton.dev/e2e-second-act: full-delivery.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  videoDataDeliveryEnabled: false
+  embeddingDataDeliveryEnabled: false
+  cloudwatch:
+    logGroupName:
+      valueFrom:
+        kind: AwsCloudwatchLogGroup
+        name: planton-oss-e2e-bedil-lg
+        fieldPath: status.outputs.log_group_name
+    roleArn:
+      valueFrom:
+        kind: AwsIamRole
+        name: planton-oss-e2e-bedil-role
+        fieldPath: status.outputs.role_arn
+    largeDataDeliveryS3:
+      bucketName:
+        valueFrom:
+          kind: AwsS3Bucket
+          name: planton-oss-e2e-bedil-logs
+          fieldPath: status.outputs.bucket_id
+      keyPrefix: spillover
+  s3:
+    bucketName:
+      valueFrom:
+        kind: AwsS3Bucket
+        name: planton-oss-e2e-bedil-logs
+        fieldPath: status.outputs.bucket_id
+    keyPrefix: invocations-v2

@@ -1,0 +1,36 @@
+# The second act of minimal.yaml: the same object with one change in place:
+# the comment and the price class. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCloudFront
+metadata:
+  name: planton-oss-e2e-cdn-smoke
+  id: planton-oss-e2e-cdn-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awscloudfront
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-east-1
+  comment: Planton E2E minimal distribution, updated
+  origins:
+  - originId: placeholder-origin
+    domainName: e2e-smoke.planton-oss-e2e.example.com
+    responseCompletionTimeoutSeconds: 60
+    customOrigin:
+      protocolPolicy: https-only
+      ipAddressType: dualstack
+  defaultCacheBehavior:
+    targetOriginId: placeholder-origin
+    viewerProtocolPolicy: redirect-to-https
+    compress: true
+    cachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+  cacheTagHeaderName: cache-tag
+  priceClass: PriceClass_200

@@ -1,0 +1,33 @@
+# The second act of api-scopes.yaml: the same object with one change in place:
+# a scope's description. Not a scenario of its own: the second-act annotation
+# keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCognitoResourceServer
+metadata:
+  name: planton-oss-e2e-awscogrs
+  id: planton-oss-e2e-awscogrs
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awscognitoresourceserver
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: api-scopes.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  userPoolId:
+    valueFrom:
+      kind: AwsCognitoUserPool
+      name: planton-oss-e2e-awscog-prereq
+      fieldPath: status.outputs.user_pool_id
+  identifier: https://e2e.planton-oss.example.com
+  name: Planton E2E API
+  scopes:
+  - scopeName: read
+    scopeDescription: Read access, updated
+  - scopeName: orders:write
+    scopeDescription: Write access to orders for the E2E smoke API

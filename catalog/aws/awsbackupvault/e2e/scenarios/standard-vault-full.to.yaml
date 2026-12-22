@@ -1,0 +1,43 @@
+# The second act of standard-vault-full.yaml: the same object with one change
+# in place: the notified events and the lock's maximum retention. Not a
+# scenario of its own: the second-act annotation keeps discovery from running
+# it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsBackupVault
+metadata:
+  name: planton-oss-e2e-awsbkv
+  id: planton-oss-e2e-awsbkv
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsbackupvault
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsSnsTopic
+    planton.dev/e2e-second-act: standard-vault-full.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  standard:
+    lock:
+      minRetentionDays: 1
+      maxRetentionDays: 180
+    policy:
+      Version: '2012-10-17'
+      Statement:
+      - Sid: DenyCopyIntoFromOutside
+        Effect: Deny
+        Principal: '*'
+        Action: backup:CopyIntoBackupVault
+        Resource: '*'
+    notifications:
+      snsTopicArn:
+        valueFrom:
+          kind: AwsSnsTopic
+          name: planton-oss-e2e-awsbkv-events
+          fieldPath: status.outputs.topic_arn
+      events:
+      - BACKUP_JOB_FAILED

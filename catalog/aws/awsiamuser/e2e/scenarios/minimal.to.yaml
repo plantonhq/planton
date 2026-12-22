@@ -1,0 +1,32 @@
+# The second act of minimal.yaml: the same object with one change in place:
+# the path. Not a scenario of its own: the second-act annotation keeps
+# discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsIamUser
+metadata:
+  name: planton-oss-e2e-awsiamuser-smoke
+  id: planton-oss-e2e-awsiamuser-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsiamuser
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsIamPolicy
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  userName: planton-oss-e2e-user-smoke
+  path: /planton-e2e-v2/
+  forceDestroy: true
+  managedPolicyArns:
+  - value: arn:aws:iam::aws:policy/ReadOnlyAccess
+  - valueFrom:
+      kind: AwsIamPolicy
+      name: planton-oss-e2e-awsiampolicy-prereq
+      fieldPath: status.outputs.policy_arn
+  accessKeyStatus: Inactive

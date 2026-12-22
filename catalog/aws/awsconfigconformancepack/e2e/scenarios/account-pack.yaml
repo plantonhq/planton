@@ -18,6 +18,7 @@ metadata:
     e2e-catalog-kind: awsconfigconformancepack
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: account-pack.to.yaml # the in-place update
     planton.dev/e2e-prerequisites: "AwsConfigRecorder,AwsIamRole,AwsS3Bucket"
   tags:
     - planton-e2e

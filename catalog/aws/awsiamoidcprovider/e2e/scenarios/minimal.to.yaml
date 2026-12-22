@@ -1,0 +1,28 @@
+# The second act of minimal.yaml: the same object with one change in place:
+# the client ids. Not a scenario of its own: the second-act annotation keeps
+# discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsIamOidcProvider
+metadata:
+  name: planton-oss-e2e-awsiamoidcprovider-smoke
+  id: planton-oss-e2e-awsiamoidcprovider-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsiamoidcprovider
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  url:
+    value: https://e2e-oidc.planton.dev
+  clientIdList:
+  - sts.amazonaws.com
+  - planton-e2e
+  thumbprintList:
+  - 9e99a48a9960b14926bb7f3b02e22da2b0ab7280

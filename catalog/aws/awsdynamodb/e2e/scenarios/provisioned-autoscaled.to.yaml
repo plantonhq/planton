@@ -1,0 +1,41 @@
+# The second act of provisioned-autoscaled.yaml: the same object with one
+# change in place: the read scaler's ceiling and target. Not a scenario of its
+# own: the second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsDynamodb
+metadata:
+  name: planton-oss-e2e-dyn-scaled
+  id: planton-oss-e2e-dyn-scaled
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsdynamodb
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: provisioned-autoscaled.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  billingMode: PROVISIONED
+  attributeDefinitions:
+  - name: pk
+    type: S
+  keySchema:
+  - attributeName: pk
+    keyType: HASH
+  provisionedThroughput:
+    readCapacityUnits: 5
+    writeCapacityUnits: 5
+  autoscaling:
+    read:
+      minCapacity: 5
+      maxCapacity: 30
+      targetUtilizationPercent: 60
+    scheduledAdjustments:
+    - name: weekday-morning-floor
+      dimension: READ
+      schedule: cron(0 6 ? * MON-FRI *)
+      minCapacity: 10

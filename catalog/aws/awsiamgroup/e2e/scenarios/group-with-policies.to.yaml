@@ -1,0 +1,39 @@
+# The second act of group-with-policies.yaml: the same object with one change
+# in place: the inline policy. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsIamGroup
+metadata:
+  name: planton-oss-e2e-awsiamg
+  id: planton-oss-e2e-awsiamg
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsiamgroup
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsIamUser
+    planton.dev/e2e-second-act: group-with-policies.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-east-1
+  path: /planton-e2e/
+  users:
+  - valueFrom:
+      kind: AwsIamUser
+      name: planton-oss-e2e-awsiamuser-smoke
+      fieldPath: status.outputs.user_name
+  managedPolicyArns:
+  - value: arn:aws:iam::aws:policy/ReadOnlyAccess
+  inlinePolicies:
+    e2e-list-buckets:
+      Version: '2012-10-17'
+      Statement:
+      - Effect: Allow
+        Action:
+        - s3:ListAllMyBuckets
+        - s3:GetBucketLocation
+        Resource: '*'

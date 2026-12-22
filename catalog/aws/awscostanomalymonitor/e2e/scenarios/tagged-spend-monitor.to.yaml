@@ -1,0 +1,50 @@
+# The second act of tagged-spend-monitor.yaml: the same object with one change
+# in place: the monitor's name and the subscription's frequency. Not a
+# scenario of its own: the second-act annotation keeps discovery from running
+# it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCostAnomalyMonitor
+metadata:
+  name: planton-oss-e2e-awscam
+  id: planton-oss-e2e-awscam
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awscostanomalymonitor
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: tagged-spend-monitor.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-east-1
+  monitorName: Planton E2E Tagged Spend Monitor v2
+  monitorType: CUSTOM
+  monitorSpecification:
+    And: null
+    CostCategories: null
+    Dimensions: null
+    Not: null
+    Or: null
+    Tags:
+      Key: user:planton.ai/environment
+      MatchOptions:
+      - EQUALS
+      Values:
+      - e2e
+  subscriptions:
+  - name: planton-e2e-daily-summary
+    frequency: WEEKLY
+    subscribers:
+    - address:
+        value: finops-e2e@example.com
+      type: EMAIL
+    thresholdExpression:
+      dimension:
+        key: ANOMALY_TOTAL_IMPACT_ABSOLUTE
+        matchOptions:
+        - GREATER_THAN_OR_EQUAL
+        values:
+        - '50'

@@ -1,0 +1,33 @@
+# The second act of standard-topic.yaml: the same object with one change in
+# place: the display name and the tracing mode. Not a scenario of its own: the
+# second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsSnsTopic
+metadata:
+  name: planton-oss-e2e-awssnstopic-standard-topic
+  id: planton-oss-e2e-awssnstopic-standard-topic
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awssnstopic
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: standard-topic.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  displayName: Planton E2E SNS topic, updated
+  signatureVersion: 2
+  tracingConfig: PassThrough
+  policy:
+    Version: '2012-10-17'
+    Statement:
+    - Sid: AllowEventBridgePublish
+      Effect: Allow
+      Principal:
+        Service: events.amazonaws.com
+      Action: sns:Publish
+      Resource: '*'

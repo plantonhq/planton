@@ -1,0 +1,40 @@
+# The second act of full-surface.yaml: the same object with one change in
+# place: the instance type. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsSagemakerNotebookInstance
+metadata:
+  name: planton-oss-e2e-awssgmnb-full
+  id: planton-oss-e2e-awssgmnb-full
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awssagemakernotebookinstance
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsIamRole
+    planton.dev/e2e-second-act: full-surface.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  instanceType: ml.t3.large
+  roleArn:
+    valueFrom:
+      kind: AwsIamRole
+      name: planton-oss-e2e-sagemaker-execution-role
+      fieldPath: status.outputs.role_arn
+  volumeSizeGb: 20
+  rootAccess: Disabled
+  platformIdentifier: notebook-al2023-v1
+  defaultCodeRepository: https://github.com/aws/amazon-sagemaker-examples.git
+  imdsMinimumVersion: '2'
+  lifecycleConfig:
+    onCreate: |
+      #!/bin/bash
+      echo "created at $(date)" > /home/ec2-user/SageMaker/.created
+    onStart: |
+      #!/bin/bash
+      echo "started at $(date)" >> /home/ec2-user/SageMaker/.starts

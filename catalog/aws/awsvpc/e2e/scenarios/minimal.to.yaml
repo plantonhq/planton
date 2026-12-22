@@ -1,0 +1,25 @@
+# The second act of minimal.yaml: the same object with one change in place:
+# DNS hostnames. Not a scenario of its own: the second-act annotation keeps
+# discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsVpc
+metadata:
+  name: planton-oss-e2e-awsvpc-smoke
+  id: planton-oss-e2e-awsvpc-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsvpc
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  cidrBlock: 10.0.0.0/16
+  enableDnsHostnames: false
+  secondaryIpv4Cidrs:
+  - cidrBlock: 10.1.0.0/16

@@ -1,0 +1,72 @@
+# The second act of cost-guardrail.yaml: the same object with one change in
+# place: the limit and the action's threshold. Not a scenario of its own: the
+# second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsBudget
+metadata:
+  name: planton-oss-e2e-awsbud
+  id: planton-oss-e2e-awsbud
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsbudget
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsIamRole,AwsIamUser
+    planton.dev/e2e-second-act: cost-guardrail.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-east-1
+  budgetName: Planton E2E Cost Guardrail
+  budgetType: COST
+  timeUnit: MONTHLY
+  limit:
+    amount: '12'
+    unit: USD
+  metric: UnblendedCost
+  filterExpression:
+    and:
+    - tag:
+        key: planton.ai/environment
+        values:
+        - e2e
+    - not:
+        dimension:
+          key: PURCHASE_TYPE
+          values:
+          - Reserved Instances
+  notifications:
+  - comparisonOperator: GREATER_THAN
+    notificationType: FORECASTED
+    threshold: 80
+    thresholdType: PERCENTAGE
+    subscriberEmailAddresses:
+    - finops-e2e@example.com
+  actions:
+  - name: stage-deny-guardrail
+    actionType: APPLY_IAM_POLICY
+    approvalModel: MANUAL
+    notificationType: ACTUAL
+    executionRoleArn:
+      valueFrom:
+        kind: AwsIamRole
+        name: planton-oss-e2e-awsbud-actions
+        fieldPath: status.outputs.role_arn
+    actionThreshold:
+      actionThresholdType: PERCENTAGE
+      actionThresholdValue: 90
+    subscribers:
+    - address:
+        value: finops-e2e@example.com
+      subscriptionType: EMAIL
+    iamActionDefinition:
+      policyArn:
+        value: arn:aws:iam::aws:policy/AWSDenyAll
+      users:
+      - valueFrom:
+          kind: AwsIamUser
+          name: planton-oss-e2e-awsiamuser-smoke
+          fieldPath: status.outputs.user_name

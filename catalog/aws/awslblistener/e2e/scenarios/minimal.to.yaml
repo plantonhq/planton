@@ -1,0 +1,37 @@
+# The second act of minimal.yaml: the same object with one change in place:
+# the port. Not a scenario of its own: the second-act annotation keeps
+# discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsLbListener
+metadata:
+  name: planton-oss-e2e-lbl-smoke
+  id: planton-oss-e2e-lbl-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awslblistener
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  loadBalancerArn:
+    valueFrom:
+      kind: AwsAlb
+      name: planton-oss-e2e-awsalb-prereq
+      fieldPath: status.outputs.load_balancer_arn
+  port: 81
+  protocol: HTTP
+  defaultActions:
+  - type: forward
+    forward:
+      targetGroups:
+      - arn:
+          valueFrom:
+            kind: AwsLbTargetGroup
+            name: planton-oss-e2e-lbtg-prereq
+            fieldPath: status.outputs.target_group_arn

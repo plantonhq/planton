@@ -1,0 +1,49 @@
+# The second act of full-surface.yaml: the same object with one change in
+# place: log file validation and the insight types. Not a scenario of its own:
+# the second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCloudTrail
+metadata:
+  name: planton-oss-e2e-awstrail-full
+  id: planton-oss-e2e-awstrail-full
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awscloudtrail
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsS3Bucket,AwsCloudwatchLogGroup,AwsIamRole
+    planton.dev/e2e-second-act: full-surface.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  s3BucketName:
+    valueFrom:
+      kind: AwsS3Bucket
+      name: planton-oss-e2e-awstrail-logs
+      fieldPath: status.outputs.bucket_id
+  s3KeyPrefix: audit
+  isMultiRegionTrail: true
+  enableLogFileValidation: false
+  cloudwatchLogs:
+    logGroupArn:
+      valueFrom:
+        kind: AwsCloudwatchLogGroup
+        name: planton-oss-e2e-awstrail-lg
+        fieldPath: status.outputs.log_group_arn
+    roleArn:
+      valueFrom:
+        kind: AwsIamRole
+        name: planton-oss-e2e-awstrail-role
+        fieldPath: status.outputs.role_arn
+  advancedEventSelectors:
+  - name: Management events
+    fieldSelectors:
+    - field: eventCategory
+      equals:
+      - Management
+  insightTypes:
+  - ApiCallRateInsight

@@ -1,0 +1,62 @@
+# The second act of full-surface.yaml: the same object with one change in
+# place: the description and one variant's token limit. Not a scenario of its
+# own: the second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsBedrockPrompt
+metadata:
+  name: planton-oss-e2e-awsbrpmt-full
+  id: planton-oss-e2e-awsbrpmt-full
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsbedrockprompt
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: full-surface.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  description: Full-surface two-variant prompt, updated
+  defaultVariant: chat
+  variants:
+  - name: text
+    modelId: amazon.nova-micro-v1:0
+    text:
+      text: 'Answer the customer question concisely: {{question}}'
+      inputVariables:
+      - question
+    inferenceConfiguration:
+      maxTokens: 256
+      temperature: 0
+      topP: 0.9
+    metadata:
+      team: support
+  - name: chat
+    modelId: amazon.nova-lite-v1:0
+    chat:
+      system:
+      - text: You are a concise support assistant.
+      messages:
+      - role: user
+        text: 'Answer the question: {{question}}'
+      - role: assistant
+        text: 'Certainly:'
+      inputVariables:
+      - question
+      toolConfiguration:
+        tools:
+        - spec:
+            name: lookup_order
+            description: Look up an order by its ID.
+            inputSchema:
+              type: object
+              properties:
+                order_id:
+                  type: string
+              required:
+              - order_id
+        toolChoice:
+          auto: true

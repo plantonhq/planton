@@ -1,0 +1,29 @@
+# The second act of suppression-and-vdm.yaml: the same object with one change
+# in place: the suppressed reasons and the engagement metrics. Not a scenario
+# of its own: the second-act annotation keeps discovery from running it as a
+# lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsSesAccountSettings
+metadata:
+  name: planton-oss-e2e-awssesas
+  id: planton-oss-e2e-awssesas
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awssesaccountsettings
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: suppression-and-vdm.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  suppression:
+    reasons:
+    - BOUNCE
+  vdm:
+    enabled: true
+    engagementMetrics: false
+    optimizedSharedDelivery: false

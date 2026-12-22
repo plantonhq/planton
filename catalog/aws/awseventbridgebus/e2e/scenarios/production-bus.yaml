@@ -16,6 +16,7 @@ metadata:
     e2e-catalog-kind: awseventbridgebus
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: production-bus.to.yaml # the in-place update
     planton.dev/e2e-prerequisites: "AwsSqsQueue"
   tags:
     - planton-e2e

@@ -1,0 +1,57 @@
+# The second act of full-surface.yaml: the same object with one change in
+# place: a domain list and a rule's TTL. Not a scenario of its own: the
+# second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsRoute53ResolverFirewall
+metadata:
+  name: planton-oss-e2e-awsr53rfw-full
+  id: planton-oss-e2e-awsr53rfw-full
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsroute53resolverfirewall
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: full-surface.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  domainLists:
+  - name: blocked
+    domains:
+    - e2e-malware.example.
+    - e2e-ransom.example.
+  - name: watched
+    domains:
+    - e2e-watch.example.
+  rules:
+  - name: sinkhole-blocked
+    priority: 100
+    action: BLOCK
+    domainListName: blocked
+    blockResponse: OVERRIDE
+    blockOverrideDomain: sinkhole.example.com
+    blockOverrideTtl: 120
+  - name: nxdomain-watched-txt
+    priority: 200
+    action: BLOCK
+    domainListName: watched
+    blockResponse: NXDOMAIN
+    qType: TXT
+    firewallDomainRedirectionAction: TRUST_REDIRECTION_DOMAIN
+  - name: alert-tunneling
+    priority: 300
+    action: ALERT
+    dnsThreatProtection: DNS_TUNNELING
+    confidenceThreshold: HIGH
+  vpcAssociations:
+  - name: chain-vpc
+    vpcId:
+      valueFrom:
+        kind: AwsVpc
+        name: planton-oss-e2e-awsvpc-prereq
+        fieldPath: status.outputs.vpc_id
+    priority: 200

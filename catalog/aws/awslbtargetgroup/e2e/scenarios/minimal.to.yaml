@@ -1,0 +1,40 @@
+# The second act of minimal.yaml: the same object with one change in place:
+# the deregistration delay and the health check interval. Not a scenario of
+# its own: the second-act annotation keeps discovery from running it as a
+# lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsLbTargetGroup
+metadata:
+  name: planton-oss-e2e-lbtg-smoke
+  id: planton-oss-e2e-lbtg-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awslbtargetgroup
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  vpcId:
+    valueFrom:
+      kind: AwsVpc
+      name: planton-oss-e2e-awsvpc-prereq
+      fieldPath: status.outputs.vpc_id
+  targetType: ip
+  port: 8080
+  protocol: HTTP
+  deregistrationDelaySeconds: 60
+  targetControlPort: 9999
+  healthCheck:
+    protocol: HTTP
+    path: /healthz
+    healthyThreshold: 3
+    unhealthyThreshold: 3
+    intervalSeconds: 20
+    timeoutSeconds: 5
+    matcher: 200-299

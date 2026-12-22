@@ -23,6 +23,7 @@ metadata:
     e2e-catalog-kind: awsec2instance
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: minimal.to.yaml # the in-place update
     planton.dev/e2e-prerequisites: "AwsSubnet,AwsSecurityGroup"
   tags:
     - planton-e2e

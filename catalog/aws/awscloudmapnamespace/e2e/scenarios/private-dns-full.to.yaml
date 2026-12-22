@@ -1,0 +1,54 @@
+# The second act of private-dns-full.yaml: the same object with one change in
+# place: a service's description and TTL, and an instance's port. Not a
+# scenario of its own: the second-act annotation keeps discovery from running
+# it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCloudMapNamespace
+metadata:
+  name: planton-oss-e2e-cmns.internal
+  id: planton-oss-e2e-awscmns-priv
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awscloudmapnamespace
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: private-dns-full.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  type: PRIVATE_DNS
+  vpcId:
+    valueFrom:
+      kind: AwsVpc
+      name: planton-oss-e2e-awsvpc-prereq
+      fieldPath: status.outputs.vpc_id
+  description: Planton E2E private service discovery namespace
+  services:
+  - name: api
+    description: A-record service, updated
+    dnsConfig:
+      records:
+      - type: A
+        ttl: 20
+      routingPolicy: MULTIVALUE
+    healthCheckCustomConfig: {}
+    instances:
+    - instanceId: static-1
+      ip: 10.0.1.10
+      port: 8081
+      customAttributes:
+        stage: e2e
+  - name: db
+    description: CNAME service aliasing an endpoint
+    dnsConfig:
+      records:
+      - type: CNAME
+        ttl: 30
+      routingPolicy: WEIGHTED
+    instances:
+    - instanceId: primary
+      cname: db.example.com

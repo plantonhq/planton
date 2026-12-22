@@ -1,0 +1,30 @@
+# The second act of full-surface.yaml: the same object with one change in
+# place: the maintenance window. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsSagemakerMlflowApp
+metadata:
+  name: planton-oss-e2e-awssgmma-full
+  id: planton-oss-e2e-awssgmma-full
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awssagemakermlflowapp
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsIamRole,AwsS3Bucket
+    planton.dev/e2e-second-act: full-surface.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  artifactStoreUri: s3://planton-oss-e2e-awss3bucket-prereq/mlflow-app-full
+  roleArn:
+    valueFrom:
+      kind: AwsIamRole
+      name: planton-oss-e2e-sagemaker-execution-role
+      fieldPath: status.outputs.role_arn
+  modelRegistrationMode: AutoModelRegistrationEnabled
+  weeklyMaintenanceWindowStart: Sun:04:00

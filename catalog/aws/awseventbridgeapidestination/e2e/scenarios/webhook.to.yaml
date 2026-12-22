@@ -1,0 +1,37 @@
+# The second act of webhook.yaml: the same object with one change in place:
+# the rate limit and the connection's description. Not a scenario of its own:
+# the second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsEventBridgeApiDestination
+metadata:
+  name: planton-oss-e2e-awsebad-min
+  id: planton-oss-e2e-awsebad-min
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awseventbridgeapidestination
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: webhook.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  connection:
+    name: planton-oss-e2e-awsebad-conn
+    description: Planton E2E api-key connection, updated
+    apiKey:
+      key: x-api-key
+      value: planton-e2e-not-a-real-key
+    invocationHttpParameters:
+      header:
+      - key: x-planton-source
+        value: eventbridge-e2e
+  destination:
+    name: planton-oss-e2e-awsebad-dest
+    description: Planton E2E webhook destination (never invoked)
+    invocationEndpoint: https://api.example.com/events
+    httpMethod: POST
+    invocationRateLimitPerSecond: 20

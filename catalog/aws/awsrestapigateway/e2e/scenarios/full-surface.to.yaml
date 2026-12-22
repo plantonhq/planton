@@ -1,0 +1,61 @@
+# The second act of full-surface.yaml: the same object with one change in
+# place: the description. Not a scenario of its own: the second-act annotation
+# keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsRestApiGateway
+metadata:
+  name: planton-oss-e2e-awsrestgw-full
+  id: planton-oss-e2e-awsrestgw-full
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsrestapigateway
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsLambda
+    planton.dev/e2e-second-act: full-surface.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  description: Planton E2E REST API, updated
+  stage:
+    name: prod
+    methodSettings:
+    - methodPath: '*/*'
+      metricsEnabled: true
+      loggingLevel: 'OFF'
+      throttlingBurstLimit: 50
+      throttlingRateLimit: 25
+  authorizers:
+  - name: e2e-token
+    type: TOKEN
+    lambdaInvokeUri:
+      valueFrom:
+        kind: AwsLambda
+        name: planton-oss-e2e-lambda-smoke
+        fieldPath: status.outputs.invoke_arn
+  routes:
+  - path: /health
+    method: GET
+    integration:
+      type: MOCK
+      requestTemplates:
+        application/json: '{"statusCode": 200}'
+    responses:
+    - statusCode: '200'
+      integrationResponseTemplates:
+        application/json: '{"ok": true}'
+  - path: /orders
+    method: GET
+    authorization: CUSTOM
+    authorizerName: e2e-token
+    integration:
+      type: AWS_PROXY
+      uri:
+        valueFrom:
+          kind: AwsLambda
+          name: planton-oss-e2e-lambda-smoke
+          fieldPath: status.outputs.invoke_arn

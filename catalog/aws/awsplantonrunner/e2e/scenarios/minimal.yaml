@@ -21,6 +21,7 @@ metadata:
     e2e-catalog-kind: awsplantonrunner
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: minimal.to.yaml # the in-place update
     # The fake token's task crash-loop is DESIGNED -- the lane pins the
     # failure to the refused control-plane join (a stopped task that ran and
     # exited non-zero with no pull failure, plus the join-step error in the

@@ -1,0 +1,49 @@
+# The second act of minimal.yaml: the same object with one change in place:
+# the maximum size and a label. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsEksNodeGroup
+metadata:
+  name: planton-oss-e2e-eksng-smoke
+  id: planton-oss-e2e-eksng-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awseksnodegroup
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  clusterName:
+    valueFrom:
+      kind: AwsEksCluster
+      name: planton-oss-e2e-eks-cluster-prereq
+      fieldPath: status.outputs.name
+  nodeRoleArn:
+    valueFrom:
+      kind: AwsIamRole
+      name: planton-oss-e2e-eks-node-role
+      fieldPath: status.outputs.role_arn
+  subnetIds:
+  - valueFrom:
+      kind: AwsSubnet
+      name: planton-oss-e2e-awssubnet-prereq-a
+      fieldPath: status.outputs.subnet_id
+  - valueFrom:
+      kind: AwsSubnet
+      name: planton-oss-e2e-awssubnet-prereq-b
+      fieldPath: status.outputs.subnet_id
+  instanceTypes:
+  - t3.medium
+  amiType: AL2023_x86_64_STANDARD
+  scaling:
+    minSize: 0
+    maxSize: 2
+    desiredSize: 0
+  labels:
+    pool: e2e-smoke-v2

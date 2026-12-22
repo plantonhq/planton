@@ -1,0 +1,29 @@
+# The second act of full-surface.yaml: the same object with one change in
+# place: the description and the display name. Not a scenario of its own: the
+# second-act annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsSagemakerImage
+metadata:
+  name: planton-oss-e2e-awssgmim-full
+  id: planton-oss-e2e-awssgmim-full
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awssagemakerimage
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsIamRole
+    planton.dev/e2e-second-act: full-surface.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  roleArn:
+    valueFrom:
+      kind: AwsIamRole
+      name: planton-oss-e2e-sagemaker-execution-role
+      fieldPath: status.outputs.role_arn
+  displayName: Planton E2E Kernels v2
+  description: e2e image registry entry, updated

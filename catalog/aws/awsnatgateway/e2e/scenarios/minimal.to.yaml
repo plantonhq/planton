@@ -1,0 +1,33 @@
+# The second act of minimal.yaml: the same object with one change in place:
+# the environment tag, the one thing that changes in place. Not a scenario of
+# its own: the second-act annotation keeps discovery from running it as a
+# lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsNatGateway
+metadata:
+  name: planton-oss-e2e-awsnatgateway-smoke
+  id: planton-oss-e2e-awsnatgateway-smoke
+  org: planton-oss
+  env: e2e-second
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsnatgateway
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  connectivityType: public
+  subnetId:
+    valueFrom:
+      kind: AwsSubnet
+      name: planton-oss-e2e-awssubnet-prereq-a
+      fieldPath: status.outputs.subnet_id
+  allocationId:
+    valueFrom:
+      kind: AwsElasticIp
+      name: planton-oss-e2e-awselasticip-prereq
+      fieldPath: status.outputs.allocation_id

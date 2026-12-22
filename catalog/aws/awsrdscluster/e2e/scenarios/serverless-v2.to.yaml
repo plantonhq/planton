@@ -1,0 +1,59 @@
+# The second act of serverless-v2.yaml: the same object with one change in
+# place: the capacity ceiling, the backup retention and the instance's
+# maintenance window. Not a scenario of its own: the second-act annotation
+# keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsRdsCluster
+metadata:
+  name: planton-oss-e2e-rdsclu-sv2
+  id: planton-oss-e2e-rdsclu-sv2
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsrdscluster
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsIamRole
+    planton.dev/e2e-second-act: serverless-v2.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  engine: aurora-postgresql
+  subnetIds:
+  - valueFrom:
+      kind: AwsSubnet
+      name: planton-oss-e2e-awssubnet-prereq-a
+      fieldPath: status.outputs.subnet_id
+  - valueFrom:
+      kind: AwsSubnet
+      name: planton-oss-e2e-awssubnet-prereq-b
+      fieldPath: status.outputs.subnet_id
+  masterUsername: e2eadmin
+  manageMasterUserPassword: true
+  storageEncrypted: true
+  autoMinorVersionUpgrade: true
+  serverlessV2Scaling:
+    minCapacity: 0
+    maxCapacity: 2
+  instances:
+  - name: one
+    instanceClass: db.serverless
+    copyTagsToSnapshot: true
+    preferredMaintenanceWindow: sun:06:00-sun:07:00
+  iamRoles:
+  - role:
+      valueFrom:
+        kind: AwsIamRole
+        name: planton-oss-e2e-rds-feature-role
+        fieldPath: status.outputs.role_arn
+    featureName: s3Export
+  customEndpoints:
+  - name: analytics
+    type: READER
+    staticMembers:
+    - one
+  skipFinalSnapshot: true
+  backupRetentionPeriod: 2

@@ -1,0 +1,31 @@
+# The second act of account-pack.yaml: the same object with one change in
+# place: the rule the pack holds. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsConfigConformancePack
+metadata:
+  name: planton-oss-e2e-awscfgcp-account
+  id: planton-oss-e2e-awscfgcp-account
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsconfigconformancepack
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsConfigRecorder,AwsIamRole,AwsS3Bucket
+    planton.dev/e2e-second-act: account-pack.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-east-2
+  templateBody: |
+    Resources:
+      S3BucketVersioningEnabled:
+        Type: AWS::Config::ConfigRule
+        Properties:
+          ConfigRuleName: s3-bucket-versioning-enabled
+          Source:
+            Owner: AWS
+            SourceIdentifier: S3_BUCKET_LOGGING_ENABLED

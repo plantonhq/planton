@@ -28,6 +28,7 @@ metadata:
     e2e-catalog-kind: awsguardduty
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: full-surface.to.yaml # the in-place update
     planton.dev/e2e-prerequisites: "AwsS3Bucket,AwsKmsKey,AwsS3ObjectSet"
   tags:
     - planton-e2e

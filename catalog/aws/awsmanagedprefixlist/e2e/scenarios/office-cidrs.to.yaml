@@ -1,0 +1,30 @@
+# The second act of office-cidrs.yaml: the same object with one change in
+# place: an entry's description. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsManagedPrefixList
+metadata:
+  name: planton-oss-e2e-awsmpl-min
+  id: planton-oss-e2e-awsmpl-min
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsmanagedprefixlist
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-second-act: office-cidrs.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  addressFamily: IPv4
+  maxEntries: 5
+  entries:
+  - cidr: 203.0.113.0/24
+    description: hq office
+  - cidr: 198.51.100.0/24
+    description: branch office, updated
+  - cidr: 192.0.2.0/24
+    description: vpn egress

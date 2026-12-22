@@ -1,0 +1,85 @@
+# The second act of s3-codebuild-chain.yaml: the same object with one change
+# in place: the execution mode. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCodePipeline
+metadata:
+  name: planton-oss-e2e-awscodepipeline-chain
+  id: planton-oss-e2e-awscodepipeline-chain
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awscodepipeline
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsCodeBuildProject
+    planton.dev/e2e-second-act: s3-codebuild-chain.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  pipelineType: V2
+  executionMode: SUPERSEDED
+  roleArn:
+    valueFrom:
+      kind: AwsIamRole
+      name: planton-oss-e2e-codepipeline-role
+      fieldPath: status.outputs.role_arn
+  artifactStores:
+  - location:
+      valueFrom:
+        kind: AwsS3Bucket
+        name: planton-oss-e2e-awss3bucket-prereq
+        fieldPath: status.outputs.bucket_id
+  variables:
+  - name: DeployEnvironment
+    defaultValue: e2e
+    description: Exercised as a V2 pipeline-level variable
+  stages:
+  - name: Source
+    actions:
+    - name: SourceAction
+      category: Source
+      owner: AWS
+      provider: S3
+      version: '1'
+      namespace: SourceVars
+      outputArtifacts:
+      - SourceOutput
+      configuration:
+        S3Bucket: planton-oss-e2e-awss3bucket-prereq
+        S3ObjectKey: source.zip
+        PollForSourceChanges: 'false'
+  - name: Build
+    actions:
+    - name: BuildAction
+      category: Build
+      owner: AWS
+      provider: CodeBuild
+      version: '1'
+      inputArtifacts:
+      - SourceOutput
+      configuration:
+        ProjectName: planton-oss-e2e-awscodebuild-prereq
+    - name: InlineChecks
+      category: Compute
+      owner: AWS
+      provider: Commands
+      version: '1'
+      runOrder: 2
+      namespace: ComputeVars
+      inputArtifacts:
+      - SourceOutput
+      commands:
+      - export CHECK_STATUS=ok
+      - echo "planton e2e inline check $CHECK_STATUS" > check-report.txt
+      outputVariables:
+      - CHECK_STATUS
+      outputArtifactsForComputeAction:
+      - name: CheckReports
+        files:
+        - check-report.txt
+    onFailure:
+      result: ROLLBACK

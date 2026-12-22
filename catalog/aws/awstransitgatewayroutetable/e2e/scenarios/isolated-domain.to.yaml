@@ -1,0 +1,48 @@
+# The second act of isolated-domain.yaml: the same object with one change in
+# place: the environment tag. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsTransitGatewayRouteTable
+metadata:
+  name: planton-oss-e2e-awstgwrt-domain
+  id: planton-oss-e2e-awstgwrt-domain
+  org: planton-oss
+  env: e2e-second
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awstransitgatewayroutetable
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsTransitGatewayVpcAttachment
+    planton.dev/e2e-second-act: isolated-domain.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  transitGatewayId:
+    valueFrom:
+      kind: AwsTransitGateway
+      name: planton-oss-e2e-awstgw-prereq
+      fieldPath: status.outputs.transit_gateway_id
+  associations:
+  - attachmentId:
+      valueFrom:
+        kind: AwsTransitGatewayVpcAttachment
+        name: planton-oss-e2e-awstgwa-prereq
+        fieldPath: status.outputs.attachment_id
+    replaceExistingAssociation: true
+  propagations:
+  - valueFrom:
+      kind: AwsTransitGatewayVpcAttachment
+      name: planton-oss-e2e-awstgwa-prereq
+      fieldPath: status.outputs.attachment_id
+  routes:
+  - destinationCidrBlock: 192.168.100.0/24
+    attachmentId:
+      valueFrom:
+        kind: AwsTransitGatewayVpcAttachment
+        name: planton-oss-e2e-awstgwa-prereq
+        fieldPath: status.outputs.attachment_id
+  - destinationCidrBlock: 10.99.0.0/16
+    blackhole: true

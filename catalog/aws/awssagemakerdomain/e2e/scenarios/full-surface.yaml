@@ -42,6 +42,7 @@ metadata:
     e2e-catalog-kind: awssagemakerdomain
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: full-surface.to.yaml # the in-place update
     planton.dev/e2e-prerequisites: "AwsS3Bucket,AwsSecurityGroup"
   tags:
     - planton-e2e
