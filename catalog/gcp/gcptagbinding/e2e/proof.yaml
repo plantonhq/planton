@@ -21,7 +21,7 @@ spec:
             attributes_supplied:
                 - tag_binding_name
                 - tag_binding_name
-            recipe_digest: 12cc03ce909813bec6608d40915a267caa869cfab52292ac05d6aa695d4bb87b
+            recipe_digest: fce8fba13185b064dd0c07679ccab3a755442bcef893d05c9005ee1f2bff357d
             result: round_tripped
           module_digest: d4b6521de9a78547c614b9afe25947766a3bcefd9cd55d7249a90c3bcf3dd436
           proven_on: "2026-12-22"

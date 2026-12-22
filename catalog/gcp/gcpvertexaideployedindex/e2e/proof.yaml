@@ -16,7 +16,7 @@ spec:
             - aiplatform.indexEndpoints.undeploy
             - aiplatform.indexEndpoints.update
           import:
-            recipe_digest: 24750db842bfd5569c13df94875b7b20e4d8d0b647149a957e6f263cd750b9e1
+            recipe_digest: b997a5794eadf00fc495990718c899dd9ea5b56eb7dae350718061c83df059ee
             result: round_tripped
           module_digest: 3d684aba930caa542af198eaf1ca027584780fc823cd413845f5953db407aa08
           proven_on: "2026-12-22"

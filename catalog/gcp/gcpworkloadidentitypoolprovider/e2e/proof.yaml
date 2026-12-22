@@ -14,7 +14,7 @@ spec:
             - iam.workloadIdentityPoolProviders.get
             - iam.workloadIdentityPoolProviders.update
           import:
-            recipe_digest: 58a0c0d3551abda61f5552a510aee60a15614dd33c3d866c7a4e5bd08fe95b48
+            recipe_digest: c71e7f1dd708b9fa6294d175749dae75e6ab372a8dbcda100297d8bffb2d0423
             result: round_tripped
           module_digest: 5da3aa75b111f9a5dcd1c61d7502e03a4cb47f9b1c0e012d4a567b99eacf03ee
           proven_on: "2026-12-21"

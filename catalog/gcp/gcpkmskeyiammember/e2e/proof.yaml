@@ -12,7 +12,7 @@ spec:
             - cloudkms.cryptoKeys.getIamPolicy
             - cloudkms.cryptoKeys.setIamPolicy
           import:
-            recipe_digest: c669c58fb3c47bb71d1993cc67158d1f41f97cac3ed41148a70651c3d7c982b2
+            recipe_digest: efe4e533ceda65a33c010f14a1f3fa2ca107508527efe54a4675161269f589dc
             result: round_tripped
           module_digest: 51991c8ab7818962fd7c7385cded12492a26acf82e97d2aba26a1de597cdffde
           proven_on: "2026-12-22"

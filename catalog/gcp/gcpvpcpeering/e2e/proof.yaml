@@ -17,7 +17,7 @@ spec:
             - compute.networks.updatePeering
           import:
             reason: 'address google_compute_network_peering.this[0]: values [network_project_id network_name] need a Planton output: nobody adopting a resource made elsewhere could give them (add a where_to_find, or a derivation from the name or spec)'
-            recipe_digest: fc126c9d9cff10fb4949e50945500c7d569de9f77c79ba5364e9d2b4ac08bbc9
+            recipe_digest: b18e14a0b77f5f153ca0bd5685b77ee4d85ab0a9b622cf3442570b4222b0cfc2
             result: failed
           module_digest: bbc98d7657f5c8658931d64ad9963e5080cedbe7da23ecc99331c864192fdde4
           proven_on: "2026-12-22"

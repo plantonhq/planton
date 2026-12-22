@@ -18,7 +18,7 @@ spec:
             - compute.globalOperations.get
             - compute.networks.updatePolicy
           import:
-            recipe_digest: 7a83a495c70f5d00b6dea3b2e8839c97ad5c113a2a60112a6bb38ea54d6b4449
+            recipe_digest: 7e75ba9388ad052eec6eecba64116a59cb6c2b82b4ac93104b52185998b3ea5a
             result: round_tripped
           module_digest: 954e90aea2323aaee1a90f6676459958c72508c1238a4ed79ff42edaf4640628
           proven_on: "2026-12-21"

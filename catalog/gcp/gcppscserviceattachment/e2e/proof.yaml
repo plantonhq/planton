@@ -19,7 +19,7 @@ spec:
             - compute.subnetworks.get
             - compute.subnetworks.use
           import:
-            recipe_digest: 0ab135378a0d5fef6645735b7be20a39ee1b636f859dba47ee39260a8d3e6301
+            recipe_digest: 9738dc88f1237fd70b5782b9bb29c34c1d2804f4dd930544ce07227f435c5f2b
             result: round_tripped
           module_digest: c7da764c3aecf3fa34291152d42de91f61a74123dfd98f80042ee67124aef4a0
           proven_on: "2026-12-22"

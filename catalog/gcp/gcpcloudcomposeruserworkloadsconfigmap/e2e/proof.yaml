@@ -14,7 +14,7 @@ spec:
             - composer.userworkloadsconfigmaps.get
             - composer.userworkloadsconfigmaps.update
           import:
-            recipe_digest: ec7dbc5280e6dd96713b13cb82523d47d26f8541aa2dfcc76dc5ddfaf13b4d55
+            recipe_digest: 5facc76658c999fbd711b32b46ebebd1226e5a80b10732eea9ebbdfa815c5898
             result: round_tripped
           module_digest: e4804a87ed28bdf65d8a289340d8a484a2a6b09b9a632acd3f3a7726282185a3
           proven_on: "2026-12-22"

@@ -15,7 +15,7 @@ spec:
           import:
             attributes_supplied:
                 - cluster_name
-            recipe_digest: 77d583163acc02a8a1b048479ee8e9768c8f2858d5c342cd0d4f14c973c0e9ae
+            recipe_digest: 93885e53a53a145f86c6dbe4c109b1ccb6d41fa54263db516d10eda3f0e9801b
             result: round_tripped
           module_digest: b7f201db424f793fb45e253306638f9850b1771b5a5fd67bfc2be10e6a4d5882
           proven_on: "2026-12-22"

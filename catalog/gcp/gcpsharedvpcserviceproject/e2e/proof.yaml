@@ -19,7 +19,7 @@ spec:
             - compute.projects.get
             - resourcemanager.projects.get
           import:
-            recipe_digest: 94470db89ec350d854245eac08ef398bacc0bf922e87289d38c86a59b42cb1cf
+            recipe_digest: 8ea3c7ee25ea64b7288ab6fc2621275bb8eb5788727d5a682aaefb464a565152
             result: round_tripped
           module_digest: 357d28c7da75917f16961a2719464ba77f515857e99bc1910cabb4960992597a
           proven_on: "2026-12-22"

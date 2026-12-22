@@ -20,7 +20,7 @@ spec:
             attributes_supplied:
                 - budget_name
                 - budget_name
-            recipe_digest: 608e3fccc547f5f930770f79be02499fe650f1b29cababa39a6b0f1c9170899d
+            recipe_digest: bc0bb7154a87935fa169f934d918721a40f6d66fa1d707c8973a704128dedff9
             result: round_tripped
           module_digest: 1c0b274a4dbd43df597aa61ea3cd3202d32638471912ffa8c281850ac1a3d849
           proven_on: "2026-12-21"

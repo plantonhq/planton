@@ -27,7 +27,7 @@ spec:
             attributes_supplied:
                 - firewall_policy
                 - firewall_policy
-            recipe_digest: 4efa154fa8daff8f8b9c661a9d7792820b6a37711db739401a05d9a2bf5d3a43
+            recipe_digest: 60ea33b55f22502af56856a6f5fbaad66ba377d908e415924b32eee4494611ed
             result: round_tripped
           module_digest: b31402d3fd26404058486ae08f70a709f2141a37074d0eda192d664deeb4cb88
           proven_on: "2026-12-22"

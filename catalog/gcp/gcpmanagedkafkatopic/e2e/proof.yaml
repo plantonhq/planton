@@ -17,7 +17,7 @@ spec:
             attributes_supplied:
                 - topic_name
                 - topic_name
-            recipe_digest: bab66d4498fe4429ba0913ebf22ae881047a6477f9b745897bd9a94ee384a492
+            recipe_digest: f6d7e64e161395863f344d95d1b04c2b2f84cb5914650668f9952092288a0254
             result: round_tripped
           module_digest: c65f178d71049fe7c185f2b4335a8bffa7949be5cffa3fd25154d72188697f6c
           proven_on: "2026-12-22"

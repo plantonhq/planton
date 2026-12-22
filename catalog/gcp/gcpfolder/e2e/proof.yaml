@@ -18,7 +18,7 @@ spec:
             attributes_supplied:
                 - folder_name
                 - folder_name
-            recipe_digest: 429f6df593031ac227fe19d6a9120bfda8862dfad847f9dddde2b92fe8f30bcc
+            recipe_digest: 00ef1c25d1ac257b5c77a87b09726a11b3d35ea3159a28f956e97b1936a43df1
             result: round_tripped
           module_digest: e7109e4496fbd5472cd418021613cea9eb7ad85c6f8faa0d7b65d73f1bf576ea
           proven_on: "2026-12-22"

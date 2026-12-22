@@ -15,7 +15,7 @@ spec:
             - iam.workloadIdentityPools.getAttestationRules
             - iam.workloadIdentityPools.update
           import:
-            recipe_digest: 601273a1924d4f8b30f6a9d6c852dc7d58e67f1057db6fa612d41e9ee86dacaf
+            recipe_digest: 9db81cec9c1b6d80e45d247d55e11f0f87fd9f39cb53262602a48e218fa3eac8
             result: round_tripped
           module_digest: b0f53a2707da85cacf5dcdf66a3205c570e2c7c0446b72ddb5d41eb7f3f2543a
           proven_on: "2026-12-22"

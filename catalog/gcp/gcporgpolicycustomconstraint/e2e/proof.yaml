@@ -14,7 +14,7 @@ spec:
             - orgpolicy.customConstraints.get
             - orgpolicy.customConstraints.update
           import:
-            recipe_digest: 6bab037686d5522c2a973d60cc2c8ba5c550a2d434931ac04e6453fd40823124
+            recipe_digest: f698f23bde454e6e125d7a4a69b80cd53707df4324ac101458e32f29e0ddbe2c
             result: round_tripped
           module_digest: 7f263bdcf635fcddb1f21fcc52ed297b2ee30ab5fa3c8568471febdd2aadc971
           proven_on: "2026-12-22"

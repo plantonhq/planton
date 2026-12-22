@@ -15,7 +15,7 @@ spec:
             - cloudsql.databases.update
             - cloudsql.instances.get
           import:
-            recipe_digest: cc53e055e5e0e617e1406b608788c594590ab90b023413778297798d1d468cc0
+            recipe_digest: ac5978567276304eb614ad5a9f76d75ac2c61e5fbc8a238bc091f97c20ecb9dd
             result: round_tripped
           module_digest: 02b0d0ae78abc3b3414a8ddf20f9839304fbf34d3e8824c5855bec528d750a91
           proven_on: "2026-12-22"

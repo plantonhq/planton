@@ -23,7 +23,7 @@ spec:
             attributes_supplied:
                 - certificate_authority_name
                 - certificate_authority_name
-            recipe_digest: 538eaad17b67aaad0997704967fcffdfd6bbea374296a4dfc0db9ade206c0f99
+            recipe_digest: 224e91b879ea9ffc2adb73545eb117cbfc30814defaca48c6e3d0a9911e97e0f
             result: round_tripped
           module_digest: f5e2c55032b8fed05d58c248243e6ef6cde614e6881eb73dbadd55a91fc6a078
           proven_on: "2026-12-22"

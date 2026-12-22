@@ -15,7 +15,7 @@ spec:
             - iam.roles.undelete
             - iam.roles.update
           import:
-            recipe_digest: 5effd6dabf673464af3c05b2cff0c10c66fa00962892a1fe0aba4c2438cfcbcf
+            recipe_digest: dda2225258eb874e7d90637fc68edce4233e876eb9ccf8f729e3a0a48008a5b7
             result: round_tripped
           module_digest: f490e056e81c340607da4b2b16a62f5be9f95e53f333e462d308adb68ab7812a
           proven_on: "2026-12-21"

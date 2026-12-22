@@ -22,7 +22,7 @@ spec:
                 - policy_name
                 - policy_name
                 - policy_name
-            recipe_digest: 72e0463a17888062f2c0a34011156803676a9b35bd28d635b98b6b814de80a14
+            recipe_digest: a57a09e773877f5fc7676d33a3c5efc312375ecb0f8d3b972c4dab36712b4616
             result: round_tripped
           module_digest: 705fec8494a80b19fde030387ece97ec1046a01847c34a02555962ad07b795d8
           proven_on: "2026-12-22"

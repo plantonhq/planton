@@ -22,7 +22,7 @@ spec:
             - datastream.streams.update
           import:
             reason: Google never returns createWithoutValidation and a change to it replaces the stream, so this manifest plans a replacement
-            recipe_digest: 26a9f76c12790426c4d11ff73ae6b761ab665327a2239fef3bfe36a4988780af
+            recipe_digest: 9e401d76ea6947d61e48c01ba568ce3023f97076da63171e9fb3539869d64476
             result: skipped
           module_digest: 3fdbf2383664192bcd02f6628f2fdc447679e55dc0553ec031f984c6f90f594c
           proven_on: "2026-12-22"
