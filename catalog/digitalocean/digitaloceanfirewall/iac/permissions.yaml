@@ -25,3 +25,90 @@ spec:
           - tag:read
         provenance: derived
         notes: "Needed only when spec tags (or rule source/destination tags) name a tag the account has never used: DigitalOcean materializes tags implicitly on first reference."
+      - purpose: AttachDroplets
+        scopes:
+          - droplet:read
+          - actions:read
+          - image:read
+          - regions:read
+          - sizes:read
+          - snapshot:read
+          - vpc:read
+        provenance: derived
+        condition:
+          spec_field_set: droplet_ids
+        notes: "DigitalOcean checks that the token may read each droplet the firewall is attached to: without droplet:read the create is refused with 403, 'additional permissions are needed droplet:read' (live, 2026-12-22). DigitalOcean's token form adds the other read scopes with it."
+      - purpose: ReadSourceDroplets
+        scopes:
+          - droplet:read
+          - actions:read
+          - image:read
+          - regions:read
+          - sizes:read
+          - snapshot:read
+          - vpc:read
+        provenance: derived
+        condition:
+          spec_field_set: inbound_rules.source_droplet_ids
+        notes: "A rule that names one of these as its source needs droplet:read, an associated scope of firewall:create (https://docs.digitalocean.com/reference/api/scopes/firewall/create/). DigitalOcean's token form adds the other read scopes with it."
+      - purpose: ReadSourceLoadBalancers
+        scopes:
+          - load_balancer:read
+          - droplet:read
+          - actions:read
+          - image:read
+          - regions:read
+          - sizes:read
+          - snapshot:read
+          - vpc:read
+        provenance: derived
+        condition:
+          spec_field_set: inbound_rules.source_load_balancer_uids
+        notes: "A rule that names one of these as its source needs load_balancer:read, an associated scope of firewall:create (https://docs.digitalocean.com/reference/api/scopes/firewall/create/). DigitalOcean's token form adds the other read scopes with it."
+      - purpose: ReadSourceKubernetesClusters
+        scopes:
+          - kubernetes:read
+          - actions:read
+          - regions:read
+          - sizes:read
+        provenance: derived
+        condition:
+          spec_field_set: inbound_rules.source_kubernetes_ids
+        notes: "A rule that names one of these as its source needs kubernetes:read, an associated scope of firewall:create (https://docs.digitalocean.com/reference/api/scopes/firewall/create/). DigitalOcean's token form adds the other read scopes with it."
+      - purpose: ReadDestinationDroplets
+        scopes:
+          - droplet:read
+          - actions:read
+          - image:read
+          - regions:read
+          - sizes:read
+          - snapshot:read
+          - vpc:read
+        provenance: derived
+        condition:
+          spec_field_set: outbound_rules.destination_droplet_ids
+        notes: "A rule that names one of these as its destination needs droplet:read, an associated scope of firewall:create (https://docs.digitalocean.com/reference/api/scopes/firewall/create/). DigitalOcean's token form adds the other read scopes with it."
+      - purpose: ReadDestinationLoadBalancers
+        scopes:
+          - load_balancer:read
+          - droplet:read
+          - actions:read
+          - image:read
+          - regions:read
+          - sizes:read
+          - snapshot:read
+          - vpc:read
+        provenance: derived
+        condition:
+          spec_field_set: outbound_rules.destination_load_balancer_uids
+        notes: "A rule that names one of these as its destination needs load_balancer:read, an associated scope of firewall:create (https://docs.digitalocean.com/reference/api/scopes/firewall/create/). DigitalOcean's token form adds the other read scopes with it."
+      - purpose: ReadDestinationKubernetesClusters
+        scopes:
+          - kubernetes:read
+          - actions:read
+          - regions:read
+          - sizes:read
+        provenance: derived
+        condition:
+          spec_field_set: outbound_rules.destination_kubernetes_ids
+        notes: "A rule that names one of these as its destination needs kubernetes:read, an associated scope of firewall:create (https://docs.digitalocean.com/reference/api/scopes/firewall/create/). DigitalOcean's token form adds the other read scopes with it."

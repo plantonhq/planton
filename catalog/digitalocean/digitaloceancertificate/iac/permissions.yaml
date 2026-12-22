@@ -18,3 +18,11 @@ spec:
           - certificate:delete
         provenance: derived
         notes: Covers digitalocean_certificate's create/read/delete/import paths, including the name<->UUID resolution the provider performs on every read -- read the certificate on refresh/import, where the provider resolves the stable NAME to the current UUID by listing, then gets (a Let's Encrypt certificate's UUID rotates on every auto-renewal) (certificate:read), create the certificate via POST /v2/certificates, where every argument is create-only so any change also creates the replacement first (certificate:create), and delete the certificate via DELETE /v2/certificates/{uuid}, where replacements destroy the old certificate after the new one exists (certificate:delete). No update scope exists to need -- digitalocean_certificate has no in-place update path; the modules replace on every change (create_before_destroy). A full-access token also works; it is never least-privilege.
+      - purpose: ValidateDomains
+        scopes:
+          - domain:read
+          - domain:update
+        provenance: derived
+        condition:
+          spec_field_set: lets_encrypt
+        notes: "DigitalOcean proves a Let's Encrypt certificate's domains by writing records in their zones, so the token must read and update domains: without them the create is refused with 403, 'user must have domain:read and domain:update scopes' (live, 2026-12-22). An uploaded certificate needs neither."
