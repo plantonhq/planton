@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	"github.com/plantonhq/planton/e2e/framework/provider"
@@ -185,6 +186,31 @@ func (r *proveRecorder) write(passed bool) {
 	}
 	_ = os.MkdirAll(dir, 0o755)
 	_ = os.WriteFile(filepath.Join(dir, r.result.Kind+"."+r.result.Scenario+".json"), content, 0o644)
+}
+
+var ansiEscape = regexp.MustCompile(`\x1b\[[0-9;]*[A-Za-z]`)
+
+// errorReason is the part of an engine's error a reader needs: its first
+// "Error:" line and the lines after it, without terminal colours. OpenTofu
+// draws its diagnostics in a box whose last lines are only the border.
+func errorReason(text string, n int) string {
+	lines := strings.Split(strings.TrimSpace(ansiEscape.ReplaceAllString(text, "")), "\n")
+	for i, line := range lines {
+		if strings.Contains(line, "Error:") {
+			end := i + n
+			if end > len(lines) {
+				end = len(lines)
+			}
+			var kept []string
+			for _, l := range lines[i:end] {
+				if l = strings.TrimSpace(strings.Trim(l, "│╷╵ ")); l != "" {
+					kept = append(kept, l)
+				}
+			}
+			return strings.Join(kept, "\n")
+		}
+	}
+	return lastLines(ansiEscape.ReplaceAllString(text, ""), n)
 }
 
 func lastLines(text string, n int) string {

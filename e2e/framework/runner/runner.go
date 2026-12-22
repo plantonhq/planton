@@ -483,7 +483,7 @@ func RunKindTest(ctx context.Context, tc *provider.KindTestContext, harness prov
 			// An import that fails proves nothing about the permissions:
 			// record it, put the deployed state back, and go on so the lane
 			// still updates and destroys as its declared identity.
-			prove.result.Import = ProveImportResult{Result: "failed", Reason: lastLines(err.Error(), 3)}
+			prove.result.Import = ProveImportResult{Result: "failed", Reason: errorReason(err.Error(), 4)}
 			if restoreErr := restoreRoundTripState(tc); restoreErr != nil {
 				lanef(tc.T, "  [WARN] restoring the deployed state after the import failed: %v", restoreErr)
 			}

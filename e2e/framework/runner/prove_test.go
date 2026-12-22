@@ -91,3 +91,11 @@ func TestProveModeDeploysAsTheDeclaredIdentityWhenNoneIsNamed(t *testing.T) {
 		t.Fatalf("outside prove mode an unnamed identity stays the harness's, got %q", got)
 	}
 }
+
+func TestAFailedImportsReasonIsItsErrorLine(t *testing.T) {
+	text := "importing x: exit status 1\n\x1b[31m╷\x1b[0m\n\x1b[31m│\x1b[0m \x1b[1m\x1b[31mError: \x1b[0mCannot import non-existent remote object\n\x1b[31m│\x1b[0m\n\x1b[31m│\x1b[0m While attempting to import an existing object to \"digitalocean_spaces_bucket.main\"\n\x1b[31m╵\x1b[0m"
+	got := errorReason(text, 4)
+	if !strings.HasPrefix(got, "Error: Cannot import non-existent remote object") || strings.Contains(got, "\x1b") {
+		t.Fatalf("got %q", got)
+	}
+}

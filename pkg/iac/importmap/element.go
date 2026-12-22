@@ -443,6 +443,11 @@ func ResourceTypesIn(sources ...[]byte) []string {
 // prints it.
 func scalarString(field protoreflect.FieldDescriptor, value protoreflect.Value) string {
 	if field.Kind() == protoreflect.EnumKind {
+		// An enum left at zero is unset ("..._unspecified"): it resolves
+		// empty like any other miss, so the next derivation answers.
+		if value.Enum() == 0 {
+			return ""
+		}
 		if v := field.Enum().Values().ByNumber(value.Enum()); v != nil {
 			return string(v.Name())
 		}

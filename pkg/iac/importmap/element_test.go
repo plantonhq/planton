@@ -173,3 +173,9 @@ func TestAnEnumRendersByItsName(t *testing.T) {
 		t.Fatalf("from_spec_element got %q, want nyc3", got)
 	}
 }
+
+func TestAnUnsetEnumResolvesEmpty(t *testing.T) {
+	if got := specFieldValue(&bucketv1.DigitalOceanBucketSpec{}, "region"); got != "" {
+		t.Fatalf("an enum left unset must resolve empty so the next derivation answers, got %q", got)
+	}
+}
