@@ -106,6 +106,13 @@ permission verdicts. Tell the user which one it is:
   provider never reads back, and a plan that would replace the resource.
 - *No recipe yet*: you work out every ID by hand, as below.
 
+**A secret is never adopted.** Clouds don't hand back a password, a token or a
+signing secret, so the first apply sends whatever the manifest says. Ask for the
+value in use today, and never leave a password field empty without reading what
+the kind does then: `Auth0User` generates a new password unless the spec sets
+`passwordless: true`, which leaves the person's own alone. The kind's guide says
+what its first apply sends again.
+
 Whatever the verdict, a preview that shows a **replacement** stops the work:
 applying it deletes the resource the user asked to keep. Show them the field
 that forces it, and do not deploy.

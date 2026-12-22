@@ -357,6 +357,21 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `stripepaymentlink` | 2026-10-01, both scenarios on OpenTofu | the line-item `terraform_data` tracker (not importable upstream, re-created by the reconcile-apply, the link untouched) |
 | `stripebillingportalconfiguration` | 2026-10-01, both scenarios on OpenTofu (`minimal` and `every-feature`) | nothing -- lossless; subscription updates are refused by validation, since Stripe requires switchable products whenever they are on, returns them only when a read expands them, and the pinned provider rejects its own create when they are set |
 | `stripepromotioncode` | 2026-10-01, both scenarios on OpenTofu, on a StripeCoupon prerequisite | nothing -- lossless; minimums in other currencies are refused by validation for the same reason |
+| `auth0action` | 2026-12-22, on OpenTofu under exactly the declared scopes (`bound-to-trigger`, `minimal`); ids `{action_id}`, `{trigger}::{action_id}` | `deploy` (config-only): never read back, so the first apply deploys once more. Secrets are never returned and are sent again |
+| `auth0branding` | 2026-12-22, on OpenTofu under exactly the declared scopes (`minimal`, `theme`); ids `{branding_id}`, `{theme_id}` | nothing -- lossless |
+| `auth0client` | 2026-12-22, on OpenTofu under exactly the declared scopes (`api-access`, `minimal`); ids `{client_id}`, `{client_grant_id}` | nothing -- lossless; the grants are keyed by position in `api_grants` |
+| `auth0clientfrommetadatadocument` | 2026-12-22, on OpenTofu under exactly the declared scopes (`full-settings`, `minimal`); ids `{client_id}` | `external_client_id_version` (config-only). `minimal` skips the import: it leaves out a description Auth0 holds, so the plan clears it |
+| `auth0connection` | 2026-12-22, on OpenTofu under exactly the declared scopes (`email-code-at-signup`, `enabled-for-an-application`, `minimal`, `sign-in-with-apple`); ids `{connection_id}` | `show_as_button` (config-only): read back only for enterprise connections |
+| `auth0customdomain` | 2026-12-22, on OpenTofu under exactly the declared scopes (`minimal`); ids `{custom_domain_id}` | nothing -- lossless |
+| `auth0customdomainverification` | 2026-12-22, on OpenTofu under exactly the declared scopes (`minimal`); ids `{custom_domain_id}` | nothing -- lossless |
+| `auth0emailprovider` | 2026-12-22, on OpenTofu under exactly the declared scopes (`custom-action`, `minimal`); ids `{email_provider_import_id}` | `credentials` (config-only): Auth0 never returns them |
+| `auth0emailtemplate` | 2026-12-22, on OpenTofu under exactly the declared scopes (`minimal`); ids `{template}` | nothing -- lossless |
+| `auth0eventstream` | 2026-12-22, on OpenTofu under exactly the declared scopes (`minimal`); ids `{event_stream_id}` | the webhook token and password (config-only): Auth0 never returns them |
+| `auth0prompt` | 2026-12-22, on OpenTofu under exactly the declared scopes (`device-biometrics-first`, `minimal`); ids `{prompt_id}` | nothing -- lossless |
+| `auth0promptcustomtext` | 2026-12-22, on OpenTofu under exactly the declared scopes (`minimal`, `multi-screen`); ids `{prompt}::{language}` | nothing -- lossless |
+| `auth0resourceserver` | 2026-12-22, on OpenTofu under exactly the declared scopes (`minimal`, `third-party-access`); ids `{resource_server_id}`, `{resource_server_identifier}`, `{client_grant_id}` | nothing -- lossless |
+| `auth0role` | 2026-12-22, on OpenTofu under exactly the declared scopes (`minimal`, `with-permissions`); ids `{role_id}` | nothing -- lossless |
+| `auth0tenantsettings` | 2026-12-22, on OpenTofu under exactly the declared scopes (`default-domain`, `minimal`, `rich`); ids `{tenant_id}`, `{custom_domain_default_id}` | nothing in `default-domain` and `rich`. `minimal` skips the import: it leaves out `default_redirection_uri`, which the tenant holds, so the plan clears it |
 | `azurecontainerappcustomdomain` | **offline-validated only**: its live lane is deferred, for the reason in its `e2e/profile.yaml` | — |
 | `azurecontainerappenvironmentmanagedcertificate` | **offline-validated only**: its live lane is deferred, for the reason in its `e2e/profile.yaml` | — |
 | `azurediskencryptionset` | **offline-validated only**: its live lane is deferred, for the reason in its `e2e/profile.yaml` | — |
