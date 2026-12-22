@@ -78,6 +78,21 @@ func TestCloudRefusalsNameThePermissionAndItsKind(t *testing.T) {
 			cloud:  "cloudflare", kind: RefusalUnnamed,
 		},
 		{
+			name:   "digitalocean, additional scopes named",
+			output: `Error: Error creating firewall: POST https://api.digitalocean.com/v2/firewalls: 403 (request "4f6b2a1c-9d3e-4b8a-a7c2-1e5f0d9b3c71") insufficient permissions to perform this operation. Following additional permisisions are needed droplet:read`,
+			cloud:  "digitalocean", permission: "droplet:read", kind: RefusalPlain,
+		},
+		{
+			name:   "digitalocean, the scopes a Let's Encrypt certificate needs",
+			output: `Error: Error creating certificate: POST https://api.digitalocean.com/v2/certificates: 403 (request "4f6b2a1c-9d3e-4b8a-a7c2-1e5f0d9b3c71") user must have domain:read and domain:update scopes to create Lets encrypt certificate`,
+			cloud:  "digitalocean", permission: "domain:read", kind: RefusalPlain,
+		},
+		{
+			name:   "digitalocean, assigning resources to a project",
+			output: `Error: Error assigning resources: POST https://api.digitalocean.com/v2/projects/0f3b6e1a-2c4d-4e5f-8a9b-1c2d3e4f5a6b/resources: 403 (request "4f6b2a1c-9d3e-4b8a-a7c2-1e5f0d9b3c71") you do not have the required permissions to assign these resources`,
+			cloud:  "digitalocean", kind: RefusalUnnamed,
+		},
+		{
 			name:   "cloudflare, code 9109",
 			output: "Error: failed to make http request: GET \"https://api.cloudflare.com/client/v4/accounts/abc/tokens\": 403 Forbidden {\"success\":false,\"errors\":[{\"code\":9109,\"message\":\"Unauthorized to access requested resource\"}]}",
 			cloud:  "cloudflare", kind: RefusalUnnamed,

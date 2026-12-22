@@ -116,7 +116,14 @@ var (
 	// 403 (request "<request id>") You are not authorized to perform this operation
 	// godo puts the request id, when the API sent one, between the status and
 	// the message.
-	digitalOceanForbiddenPattern = regexp.MustCompile(`(?i)\b403\b(?: \(request "[^"\n]*"\))?[^\n]{0,40}you are not authorized`)
+	// 403 (request "<id>") insufficient permissions to perform this operation. Following additional permisisions are needed droplet:read
+	// ("permisisions" is DigitalOcean's own spelling.)
+	digitalOceanAdditionalScopesPattern = regexp.MustCompile(`(?i)\b403\b[^\n]*?additional \w+ are needed:?\s+([a-z_]+:[a-z_]+(?:[ ,]+(?:and )?[a-z_]+:[a-z_]+)*)`)
+	// 403 (request "<id>") user must have domain:read and domain:update scopes to create Lets encrypt certificate
+	digitalOceanMustHaveScopesPattern = regexp.MustCompile(`(?i)\b403\b[^\n]*?must have ([a-z_]+:[a-z_]+(?:[ ,]+(?:and )?[a-z_]+:[a-z_]+)*) scopes?`)
+	// 403 (request "<id>") you do not have the required permissions to assign these resources
+	digitalOceanRequiredPermissionsPattern = regexp.MustCompile(`(?i)\b403\b[^\n]{0,80}do not have the required permissions`)
+	digitalOceanForbiddenPattern           = regexp.MustCompile(`(?i)\b403\b(?: \(request "[^"\n]*"\))?[^\n]{0,40}you are not authorized`)
 
 	// 403 Forbidden: Insufficient scope, expected any of: create:client_grants
 	auth0InsufficientScopePattern = regexp.MustCompile(`Insufficient scope, expected any of: ([\w:]+)`)
@@ -276,6 +283,16 @@ func explainCloudflareRefusal(text string) *Failure {
 }
 
 func explainDigitalOceanRefusal(text string) *Failure {
+	for _, pattern := range []*regexp.Regexp{digitalOceanAdditionalScopesPattern, digitalOceanMustHaveScopesPattern} {
+		if m := pattern.FindStringSubmatch(text); m != nil {
+			// The first scope named; the raw text carries the rest.
+			scope := regexp.MustCompile(`[a-z_]+:[a-z_]+`).FindString(m[1])
+			return CloudPermissionRefused(&CloudRefusal{Cloud: "digitalocean", Permission: scope, Kind: RefusalPlain}, "DigitalOcean", m[0])
+		}
+	}
+	if raw := digitalOceanRequiredPermissionsPattern.FindString(text); raw != "" {
+		return CloudPermissionRefused(&CloudRefusal{Cloud: "digitalocean", Kind: RefusalUnnamed}, "DigitalOcean", raw)
+	}
 	if raw := digitalOceanForbiddenPattern.FindString(text); raw != "" {
 		return CloudPermissionRefused(&CloudRefusal{Cloud: "digitalocean", Kind: RefusalUnnamed}, "DigitalOcean", raw)
 	}
