@@ -20,7 +20,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.helm_release installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - ""
@@ -35,7 +35,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.helm_release_namespace -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces. list and watch serve the Pulumi provider's deletion await -- it watches the namespace until it is gone, and without them a destroy under this exact identity hangs until the provider's timeout (found by running a lane as this identity).
       - api_groups:
           - ""
@@ -50,7 +50,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers Helm's own release-record Secrets (sh.helm.release.v1.<name>.vN) in the release namespace -- both engines perform a REAL helm install, so release state is written as Secrets, one per revision, bounded by spec.max_history (default 10).
       - api_groups:
           - "*"
@@ -65,5 +65,5 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: "THE PASS-THROUGH REALITY, stated plainly: helm_release.helm_release installs an ARBITRARY upstream chart (spec.repo + spec.chart + spec.version), so the runner's true requirement is the union of every object that chart renders -- workloads, RBAC, CRDs the chart templates as release resources, webhooks, cluster-scoped objects, anything. The CRDs in the chart's crds/ directory are the module's, not Helm's: kubectl_manifest.helm_crds (Terraform, the generated helm_crds.tf) and the Pulumi twin (keptcrds) derive them from the pinned chart and apply them via server-side apply outside the release, read each one by name before writing it (the ownership check refuses a CRD another owner put there; the never-downgrade check refuses a lower version), and delete them only when spec.crds.keep_on_uninstall is false -- the wildcard covers those verbs too. No manifest-time enumeration exists; this wildcard is the honest statement, not a convenience. Operators who know WHICH chart a release deploys should scope the runner to that chart's actual object surface instead of granting this wildcard -- the typed catalog kinds' permission manifests show what such scoping looks like. Kubernetes escalation prevention still applies to any RBAC the chart contains: the runner must already hold what the chart's roles grant, or the escalate verb."

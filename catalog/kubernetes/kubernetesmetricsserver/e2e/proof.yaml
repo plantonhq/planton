@@ -1,0 +1,132 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesmetricsserver
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: apps/replicasets:list
+              reach: target
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /secrets,serviceaccounts,services:create,delete,get,list,patch,update
+              reach: target
+            - key: apps/deployments:create,delete,get,list,patch,update
+              reach: target
+            - key: rbac.authorization.k8s.io/clusterrolebindings,clusterroles:bind,create,delete,escalate,get,patch,update
+              reach: target
+            - key: rbac.authorization.k8s.io/rolebindings,roles:bind,create,delete,escalate,get,patch,update
+              reach: target
+            - key: apiregistration.k8s.io/apiservices:create,delete,get,patch,update
+              reach: target
+            - key: policy/poddisruptionbudgets:create,delete,get,list,patch,update
+              reach: target
+            - key: cert-manager.io/certificates,issuers:create,delete,get,list,patch,update
+              reach: target
+            - key: monitoring.coreos.com/servicemonitors:create,delete,get,list,patch,update
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /serviceaccounts:create
+            - /serviceaccounts:delete
+            - /serviceaccounts:get
+            - /serviceaccounts:list
+            - /serviceaccounts:patch
+            - /serviceaccounts:update
+            - /services:create
+            - /services:delete
+            - /services:get
+            - /services:list
+            - /services:patch
+            - /services:update
+            - apiregistration.k8s.io/apiservices:create
+            - apiregistration.k8s.io/apiservices:delete
+            - apiregistration.k8s.io/apiservices:get
+            - apiregistration.k8s.io/apiservices:patch
+            - apiregistration.k8s.io/apiservices:update
+            - apps/deployments:create
+            - apps/deployments:delete
+            - apps/deployments:get
+            - apps/deployments:list
+            - apps/deployments:patch
+            - apps/deployments:update
+            - apps/replicasets:list
+            - cert-manager.io/certificates:create
+            - cert-manager.io/certificates:delete
+            - cert-manager.io/certificates:get
+            - cert-manager.io/certificates:list
+            - cert-manager.io/certificates:patch
+            - cert-manager.io/certificates:update
+            - cert-manager.io/issuers:create
+            - cert-manager.io/issuers:delete
+            - cert-manager.io/issuers:get
+            - cert-manager.io/issuers:list
+            - cert-manager.io/issuers:patch
+            - cert-manager.io/issuers:update
+            - monitoring.coreos.com/servicemonitors:create
+            - monitoring.coreos.com/servicemonitors:delete
+            - monitoring.coreos.com/servicemonitors:get
+            - monitoring.coreos.com/servicemonitors:list
+            - monitoring.coreos.com/servicemonitors:patch
+            - monitoring.coreos.com/servicemonitors:update
+            - policy/poddisruptionbudgets:create
+            - policy/poddisruptionbudgets:delete
+            - policy/poddisruptionbudgets:get
+            - policy/poddisruptionbudgets:list
+            - policy/poddisruptionbudgets:patch
+            - policy/poddisruptionbudgets:update
+            - rbac.authorization.k8s.io/clusterrolebindings:bind
+            - rbac.authorization.k8s.io/clusterrolebindings:create
+            - rbac.authorization.k8s.io/clusterrolebindings:delete
+            - rbac.authorization.k8s.io/clusterrolebindings:escalate
+            - rbac.authorization.k8s.io/clusterrolebindings:get
+            - rbac.authorization.k8s.io/clusterrolebindings:patch
+            - rbac.authorization.k8s.io/clusterrolebindings:update
+            - rbac.authorization.k8s.io/clusterroles:bind
+            - rbac.authorization.k8s.io/clusterroles:create
+            - rbac.authorization.k8s.io/clusterroles:delete
+            - rbac.authorization.k8s.io/clusterroles:escalate
+            - rbac.authorization.k8s.io/clusterroles:get
+            - rbac.authorization.k8s.io/clusterroles:patch
+            - rbac.authorization.k8s.io/clusterroles:update
+            - rbac.authorization.k8s.io/rolebindings:bind
+            - rbac.authorization.k8s.io/rolebindings:create
+            - rbac.authorization.k8s.io/rolebindings:delete
+            - rbac.authorization.k8s.io/rolebindings:escalate
+            - rbac.authorization.k8s.io/rolebindings:get
+            - rbac.authorization.k8s.io/rolebindings:patch
+            - rbac.authorization.k8s.io/rolebindings:update
+            - rbac.authorization.k8s.io/roles:bind
+            - rbac.authorization.k8s.io/roles:create
+            - rbac.authorization.k8s.io/roles:delete
+            - rbac.authorization.k8s.io/roles:escalate
+            - rbac.authorization.k8s.io/roles:get
+            - rbac.authorization.k8s.io/roles:patch
+            - rbac.authorization.k8s.io/roles:update
+          import:
+            attributes_supplied:
+                - release_name
+                - release_name
+            recipe_digest: e6e218dc9b63e1a18e6d1001bf8d08965d02f2acedfe807be2966bfb63aa7f15
+            result: round_tripped
+          module_digest: f47794d815c12f8d73c280bab388eb2f9d2db3c59c5243ad251a6bc884bb7fbc
+          proven_on: "2026-12-22"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-22T02:04:04Z

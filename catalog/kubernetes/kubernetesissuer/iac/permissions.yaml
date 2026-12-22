@@ -21,7 +21,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_secret_v1.credentials -- the credential Secrets rendered from local.credential_secrets (ACME external-account-binding key, DNS-01 solver credentials such as Cloudflare tokens, Route53 secret keys, Azure client secrets, Cloud DNS key JSON, and Vault token/AppRole secret ids), created only for the arms configured and always in the Issuer's own namespace.
       - api_groups:
           - cert-manager.io
@@ -34,7 +34,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers kubectl_manifest.issuer -- one namespace-scoped Issuer (cert-manager.io/v1) applied via server-side apply, depending on the credential Secrets so its secretRefs never dangle.
       - api_groups:
           - cert-manager.io
@@ -44,7 +44,7 @@ spec:
           - list
           - watch
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Issuer in main.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.
       - api_groups:
           - ""
@@ -54,5 +54,5 @@ spec:
           - list
           - watch
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Secret in main.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing. Listing or watching Secrets returns their data, not only their names, so this grants read of every Secret in the namespace. Pulumi's delete wait cannot watch a deleted Secret without it.

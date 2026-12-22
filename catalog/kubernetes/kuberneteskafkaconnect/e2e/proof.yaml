@@ -1,0 +1,52 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kuberneteskafkaconnect
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /configmaps:create,delete,get,patch,update
+              reach: target
+            - key: kafka.strimzi.io/kafkaconnects:create,delete,get,patch,update
+              reach: target
+            - key: kafka.strimzi.io/kafkaconnects:list,watch
+              reach: target
+            - key: /configmaps:list,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /configmaps:create
+            - /configmaps:delete
+            - /configmaps:get
+            - /configmaps:list
+            - /configmaps:patch
+            - /configmaps:update
+            - /configmaps:watch
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - kafka.strimzi.io/kafkaconnects:create
+            - kafka.strimzi.io/kafkaconnects:delete
+            - kafka.strimzi.io/kafkaconnects:get
+            - kafka.strimzi.io/kafkaconnects:list
+            - kafka.strimzi.io/kafkaconnects:patch
+            - kafka.strimzi.io/kafkaconnects:update
+            - kafka.strimzi.io/kafkaconnects:watch
+          import:
+            recipe_digest: a2ad673ad06a41ddf92a1020158fc0d7adaa8ebc4109d391fd737bae186312cf
+            result: round_tripped
+          module_digest: cb0a0528a7808c58f57f3a4bb60b8361230d01607a90e04ca63fe3c0fe62a512
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+            - oci-plugins
+            - tuned-full
+          source: e2e-prove run on 2026-12-22T02:04:04Z

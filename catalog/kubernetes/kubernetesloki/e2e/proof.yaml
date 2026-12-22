@@ -1,0 +1,136 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesloki
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: apps/replicasets:list
+              reach: target
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: /configmaps,persistentvolumeclaims,pods,serviceaccounts,services:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: apps/daemonsets,deployments,statefulsets:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: rbac.authorization.k8s.io/clusterrolebindings,clusterroles:create,delete,get,patch,update
+              reach: target
+            - key: policy/poddisruptionbudgets:create,delete,get,patch,update
+              reach: target
+            - key: batch/jobs:create,delete,get,patch,update
+              reach: target
+            - key: monitoring.coreos.com/servicemonitors:create,delete,get,patch,update
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /configmaps:create
+            - /configmaps:delete
+            - /configmaps:get
+            - /configmaps:list
+            - /configmaps:patch
+            - /configmaps:update
+            - /configmaps:watch
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /persistentvolumeclaims:create
+            - /persistentvolumeclaims:delete
+            - /persistentvolumeclaims:get
+            - /persistentvolumeclaims:list
+            - /persistentvolumeclaims:patch
+            - /persistentvolumeclaims:update
+            - /persistentvolumeclaims:watch
+            - /pods:create
+            - /pods:delete
+            - /pods:get
+            - /pods:list
+            - /pods:patch
+            - /pods:update
+            - /pods:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - /serviceaccounts:create
+            - /serviceaccounts:delete
+            - /serviceaccounts:get
+            - /serviceaccounts:list
+            - /serviceaccounts:patch
+            - /serviceaccounts:update
+            - /serviceaccounts:watch
+            - /services:create
+            - /services:delete
+            - /services:get
+            - /services:list
+            - /services:patch
+            - /services:update
+            - /services:watch
+            - apps/daemonsets:create
+            - apps/daemonsets:delete
+            - apps/daemonsets:get
+            - apps/daemonsets:list
+            - apps/daemonsets:patch
+            - apps/daemonsets:update
+            - apps/daemonsets:watch
+            - apps/deployments:create
+            - apps/deployments:delete
+            - apps/deployments:get
+            - apps/deployments:list
+            - apps/deployments:patch
+            - apps/deployments:update
+            - apps/deployments:watch
+            - apps/replicasets:list
+            - apps/statefulsets:create
+            - apps/statefulsets:delete
+            - apps/statefulsets:get
+            - apps/statefulsets:list
+            - apps/statefulsets:patch
+            - apps/statefulsets:update
+            - apps/statefulsets:watch
+            - batch/jobs:create
+            - batch/jobs:delete
+            - batch/jobs:get
+            - batch/jobs:patch
+            - batch/jobs:update
+            - monitoring.coreos.com/servicemonitors:create
+            - monitoring.coreos.com/servicemonitors:delete
+            - monitoring.coreos.com/servicemonitors:get
+            - monitoring.coreos.com/servicemonitors:patch
+            - monitoring.coreos.com/servicemonitors:update
+            - policy/poddisruptionbudgets:create
+            - policy/poddisruptionbudgets:delete
+            - policy/poddisruptionbudgets:get
+            - policy/poddisruptionbudgets:patch
+            - policy/poddisruptionbudgets:update
+            - rbac.authorization.k8s.io/clusterrolebindings:create
+            - rbac.authorization.k8s.io/clusterrolebindings:delete
+            - rbac.authorization.k8s.io/clusterrolebindings:get
+            - rbac.authorization.k8s.io/clusterrolebindings:patch
+            - rbac.authorization.k8s.io/clusterrolebindings:update
+            - rbac.authorization.k8s.io/clusterroles:create
+            - rbac.authorization.k8s.io/clusterroles:delete
+            - rbac.authorization.k8s.io/clusterroles:get
+            - rbac.authorization.k8s.io/clusterroles:patch
+            - rbac.authorization.k8s.io/clusterroles:update
+          import:
+            recipe_digest: 67468c591f503427e23e8de6c74f72a99150d279c959b8fec00843a458730e11
+            result: round_tripped
+          module_digest: 4f44c312b1c473a94cee7b420ede41d7dcf398beedc322dc760461c76c97874f
+          proven_on: "2026-12-22"
+          scenarios:
+            - behavioral-durability
+            - canary-off
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-22T02:04:04Z

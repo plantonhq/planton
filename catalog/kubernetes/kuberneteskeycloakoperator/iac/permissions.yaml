@@ -77,9 +77,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: true
         provenance: derived
-        notes: The bundle's ClusterRoles (both watch-scope variants) and, in the cluster-wide variant (spec.cluster_wide true), the per-controller ClusterRoleBindings that let one operator reconcile Keycloak resources in every namespace.
+        notes: The bundle's ClusterRoles (both watch-scope variants) and, in the cluster-wide variant (spec.cluster_wide true), the per-controller ClusterRoleBindings that let one operator reconcile Keycloak resources in every namespace. A live run was refused clusterroles escalate, so escalate and bind are granted.
       - api_groups:
           - apiextensions.k8s.io
         resources:

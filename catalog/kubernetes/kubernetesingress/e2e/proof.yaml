@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesingress
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: networking.k8s.io/ingresses:create,delete,get,patch,update
+              reach: target
+            - key: networking.k8s.io/ingresses:list,watch
+              reach: target
+          granted_permissions:
+            - networking.k8s.io/ingresses:create
+            - networking.k8s.io/ingresses:delete
+            - networking.k8s.io/ingresses:get
+            - networking.k8s.io/ingresses:list
+            - networking.k8s.io/ingresses:patch
+            - networking.k8s.io/ingresses:update
+            - networking.k8s.io/ingresses:watch
+          import:
+            recipe_digest: 86eef49a91d8362ee9bb41536e4fde4e886d9d4fe02fd2778a44ef00bad3178f
+            result: round_tripped
+          module_digest: 00fff05f0ef346f8b04e8d6300a193346b08306452be3e1219f4a8d4a200fc69
+          proven_on: "2026-12-22"
+          scenarios:
+            - composed-backend
+            - default-backend
+            - single-host
+            - tls-fanout
+          source: e2e-prove run on 2026-12-22T02:04:04Z

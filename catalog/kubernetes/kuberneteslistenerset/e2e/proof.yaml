@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kuberneteslistenerset
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: gateway.networking.k8s.io/listenersets:create,delete,get,patch,update
+              reach: target
+            - key: gateway.networking.k8s.io/listenersets:list,watch
+              reach: target
+          granted_permissions:
+            - gateway.networking.k8s.io/listenersets:create
+            - gateway.networking.k8s.io/listenersets:delete
+            - gateway.networking.k8s.io/listenersets:get
+            - gateway.networking.k8s.io/listenersets:list
+            - gateway.networking.k8s.io/listenersets:patch
+            - gateway.networking.k8s.io/listenersets:update
+            - gateway.networking.k8s.io/listenersets:watch
+          import:
+            recipe_digest: 5750b702454c0f7c181275fe34d868a6355de8e08e1db2e0a8cf8a6ac0a08963
+            result: round_tripped
+          module_digest: a7a472fcf3c9c59acdddd0e6ab19f90410757cd3184865762378d8144eaefbd7
+          proven_on: "2026-12-22"
+          scenarios:
+            - composed-parent
+            - minimal
+          source: e2e-prove run on 2026-12-22T02:04:04Z

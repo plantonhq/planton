@@ -1,0 +1,91 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesharbor
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: apps/replicasets:list
+              reach: target
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:create,delete,get,list,patch,update
+              reach: target
+            - key: /configmaps,persistentvolumeclaims,services:create,delete,get,list,patch,update
+              reach: target
+            - key: apps/deployments,statefulsets:create,delete,get,list,patch,update
+              reach: target
+            - key: monitoring.coreos.com/servicemonitors:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /configmaps:create
+            - /configmaps:delete
+            - /configmaps:get
+            - /configmaps:list
+            - /configmaps:patch
+            - /configmaps:update
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /persistentvolumeclaims:create
+            - /persistentvolumeclaims:delete
+            - /persistentvolumeclaims:get
+            - /persistentvolumeclaims:list
+            - /persistentvolumeclaims:patch
+            - /persistentvolumeclaims:update
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - /services:create
+            - /services:delete
+            - /services:get
+            - /services:list
+            - /services:patch
+            - /services:update
+            - apps/deployments:create
+            - apps/deployments:delete
+            - apps/deployments:get
+            - apps/deployments:list
+            - apps/deployments:patch
+            - apps/deployments:update
+            - apps/replicasets:list
+            - apps/statefulsets:create
+            - apps/statefulsets:delete
+            - apps/statefulsets:get
+            - apps/statefulsets:list
+            - apps/statefulsets:patch
+            - apps/statefulsets:update
+            - monitoring.coreos.com/servicemonitors:create
+            - monitoring.coreos.com/servicemonitors:delete
+            - monitoring.coreos.com/servicemonitors:get
+            - monitoring.coreos.com/servicemonitors:patch
+            - monitoring.coreos.com/servicemonitors:update
+          import:
+            attributes_supplied:
+                - password_value
+                - password_value
+                - password_value
+                - password_value
+            recipe_digest: 0d0cc5f817d2888c290dc71ec47208b8b304833a424e9601eee175e080688802
+            result: round_tripped
+          module_digest: 48c018418e4fd91be09dfaff5fee665bb1162dac7edb8bb5ab1c8814bf35b886
+          proven_on: "2026-12-22"
+          scenarios:
+            - behavioral-durability
+            - composed-storage
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-22T02:04:04Z

@@ -11,6 +11,15 @@ spec:
   kubernetes:
     rules:
       - api_groups:
+          - ""
+        resources:
+          - persistentvolumeclaims
+        verbs:
+          - get
+        cluster_scoped: false
+        provenance: derived
+        notes: The Grafana subchart looks up its own PersistentVolumeClaim with a Helm lookup when it renders, to keep an existing claim. A live run was refused this get.
+      - api_groups:
           - apps
         resources:
           - replicasets

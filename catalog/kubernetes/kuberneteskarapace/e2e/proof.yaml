@@ -1,0 +1,70 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kuberneteskarapace
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:create,delete,get,patch,update
+              reach: target
+            - key: apps/deployments:create,delete,get,patch,update
+              reach: target
+            - key: /services:create,delete,get,patch,update
+              reach: target
+            - key: apps/deployments,replicasets:list,watch
+              reach: target
+            - key: /endpoints,events,persistentvolumeclaims,pods,secrets,services:list,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /endpoints:list
+            - /endpoints:watch
+            - /events:list
+            - /events:watch
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /persistentvolumeclaims:list
+            - /persistentvolumeclaims:watch
+            - /pods:list
+            - /pods:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - /services:create
+            - /services:delete
+            - /services:get
+            - /services:list
+            - /services:patch
+            - /services:update
+            - /services:watch
+            - apps/deployments:create
+            - apps/deployments:delete
+            - apps/deployments:get
+            - apps/deployments:list
+            - apps/deployments:patch
+            - apps/deployments:update
+            - apps/deployments:watch
+            - apps/replicasets:list
+            - apps/replicasets:watch
+          import:
+            recipe_digest: 452e13306f2dac73820d92a6a868201a39a5a87ca709b2e94ff8350f604969e1
+            result: round_tripped
+          module_digest: 2142e71f010d604d8d6fe9b8f51ec1d44d92984c0ced1ae11644e2f0d42d8dbb
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+            - tuned-full
+          source: e2e-prove run on 2026-12-22T02:04:04Z

@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kuberneteskafkaconnector
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: kafka.strimzi.io/kafkaconnectors:create,delete,get,patch,update
+              reach: target
+            - key: kafka.strimzi.io/kafkaconnectors:list,watch
+              reach: target
+          granted_permissions:
+            - kafka.strimzi.io/kafkaconnectors:create
+            - kafka.strimzi.io/kafkaconnectors:delete
+            - kafka.strimzi.io/kafkaconnectors:get
+            - kafka.strimzi.io/kafkaconnectors:list
+            - kafka.strimzi.io/kafkaconnectors:patch
+            - kafka.strimzi.io/kafkaconnectors:update
+            - kafka.strimzi.io/kafkaconnectors:watch
+          import:
+            recipe_digest: 618b40cda87febbf9e6ee6d87b4c491d903ee3ee7b4fb54e4d8d397cf677fb62
+            result: round_tripped
+          module_digest: e4f596101a97dbf74a27d62ee976d951b8343164203f9552e84ddb00fc7345be
+          proven_on: "2026-12-22"
+          scenarios:
+            - behavioral-dataflow
+            - minimal
+          source: e2e-prove run on 2026-12-22T02:04:04Z

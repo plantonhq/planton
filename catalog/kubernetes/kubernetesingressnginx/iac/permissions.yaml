@@ -107,9 +107,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: true
         provenance: derived
-        notes: "Covers the chart's cluster-scoped RBAC for the controller ServiceAccount -- cluster-wide watch of Ingresses, Services, Endpoints, Secrets (TLS), and IngressClasses. Kubernetes escalation prevention requires the runner to already hold the permissions those ClusterRoles grant, or the escalate verb."
+        notes: "Covers the chart's cluster-scoped RBAC for the controller ServiceAccount -- cluster-wide watch of Ingresses, Services, Endpoints, Secrets (TLS), and IngressClasses. Kubernetes escalation prevention requires the runner to already hold the permissions those ClusterRoles grant, or the escalate verb. A live run was refused clusterroles escalate, so escalate and bind are granted."
       - api_groups:
           - rbac.authorization.k8s.io
         resources:

@@ -1,0 +1,114 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesmlflow
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:create,delete,get,patch,update
+              reach: target
+            - key: /configmaps:create,delete,get,patch,update
+              reach: target
+            - key: /persistentvolumeclaims:create,delete,get,patch,update
+              reach: target
+            - key: /services:create,delete,get,patch,update
+              reach: target
+            - key: apps/deployments:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: batch/cronjobs:create,delete,get,patch,update
+              reach: target
+            - key: monitoring.coreos.com/servicemonitors:create,delete,get,patch,update
+              reach: target
+            - key: apps/replicasets:list,watch
+              reach: target
+            - key: batch/cronjobs:list,watch
+              reach: target
+            - key: monitoring.coreos.com/servicemonitors:list,watch
+              reach: target
+            - key: storage.k8s.io/storageclasses:get
+              reach: target
+            - key: /endpoints,events,persistentvolumeclaims,pods,secrets,services:list,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /configmaps:create
+            - /configmaps:delete
+            - /configmaps:get
+            - /configmaps:patch
+            - /configmaps:update
+            - /endpoints:list
+            - /endpoints:watch
+            - /events:list
+            - /events:watch
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /persistentvolumeclaims:create
+            - /persistentvolumeclaims:delete
+            - /persistentvolumeclaims:get
+            - /persistentvolumeclaims:list
+            - /persistentvolumeclaims:patch
+            - /persistentvolumeclaims:update
+            - /persistentvolumeclaims:watch
+            - /pods:list
+            - /pods:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - /services:create
+            - /services:delete
+            - /services:get
+            - /services:list
+            - /services:patch
+            - /services:update
+            - /services:watch
+            - apps/deployments:create
+            - apps/deployments:delete
+            - apps/deployments:get
+            - apps/deployments:list
+            - apps/deployments:patch
+            - apps/deployments:update
+            - apps/deployments:watch
+            - apps/replicasets:list
+            - apps/replicasets:watch
+            - batch/cronjobs:create
+            - batch/cronjobs:delete
+            - batch/cronjobs:get
+            - batch/cronjobs:list
+            - batch/cronjobs:patch
+            - batch/cronjobs:update
+            - batch/cronjobs:watch
+            - monitoring.coreos.com/servicemonitors:create
+            - monitoring.coreos.com/servicemonitors:delete
+            - monitoring.coreos.com/servicemonitors:get
+            - monitoring.coreos.com/servicemonitors:list
+            - monitoring.coreos.com/servicemonitors:patch
+            - monitoring.coreos.com/servicemonitors:update
+            - monitoring.coreos.com/servicemonitors:watch
+            - storage.k8s.io/storageclasses:get
+          import:
+            attributes_supplied:
+                - password_value
+                - password_value
+                - password_value
+            recipe_digest: f745e8c65d0e1b6b36f216449cb0b3180ce50114677d138c41ebda40232bf557
+            result: round_tripped
+          module_digest: 7fb87afca149de38dfdd3b433be2f676b7bf66dc49d27a9a611b149c4d41fe3f
+          proven_on: "2026-12-22"
+          scenarios:
+            - behavioral-durability
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-22T02:04:04Z

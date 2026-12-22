@@ -17,7 +17,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.kuberay_operator installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - ""
@@ -31,7 +31,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's release record -- helm_release.kuberay_operator stores each revision as a Secret (sh.helm.release.v1.*) in the release namespace, and Helm lists them before every install, upgrade and uninstall. A live run found this gap in another Helm kind's manifest, as the first list Helm makes.
       - api_groups:
           - ""
@@ -44,7 +44,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.kuberay_operator -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces. Namespaces listed in watch_namespaces are never created by the module or the chart.
       - api_groups:
           - ""
@@ -59,7 +59,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Chart-rendered objects applied by helm_release.kuberay_operator -- the operator ServiceAccount and the metrics Service (port 8080, while metrics_enabled, the default). The modules re-pin the chart's hardcoded fullname/name/serviceAccount ("kuberay-operator") to this resource's name so instances stay distinguishable.
       - api_groups:
           - apps
@@ -73,7 +73,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The single-replica operator Deployment applied by helm_release.kuberay_operator.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -89,7 +89,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The chart's default RBAC posture (empty watch_namespaces = watch every namespace) grants the operator rights to create head and worker pods, Services, and autoscaling updates for Ray clusters cluster-wide -- an operator chart's RBAC is among the widest in the catalog. Rendered by helm_release.kuberay_operator. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -105,7 +105,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Namespaced RBAC the chart renders -- the leader-election Role/RoleBinding in the installation namespace (the "-leader-election" suffix is the longest derived child name, the reason for the 47-character resource-name budget), and the per-namespace reconcile RBAC scoped to the watch_namespaces list in the fenced posture. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - monitoring.coreos.com
@@ -118,7 +118,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Rendered only when spec.service_monitor_enabled is true. The monitoring.coreos.com CRDs must already exist on the cluster (deploy KubernetesKubePrometheusStack first) -- the install FAILS without them.
       - api_groups:
           - apiextensions.k8s.io
@@ -128,7 +128,7 @@ spec:
           - get
           - create
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: "The three ray.io CRDs (rayclusters, rayjobs, rayservices) ship in the chart's Helm-native crds/ directory: installed on FIRST install only, never upgraded or deleted by Helm -- hence no update/patch/delete. The CRDs are large (~1MB each) and install server-side. CRD updates across chart upgrades are a deliberate manual apply outside this module."
       - api_groups:
           - ""
@@ -138,5 +138,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

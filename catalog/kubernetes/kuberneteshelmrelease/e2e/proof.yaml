@@ -1,0 +1,53 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kuberneteshelmrelease
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: apps/replicasets:list
+              reach: target
+            - key: /namespaces:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: /secrets:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: '*/*:create,delete,get,list,patch,update,watch'
+              reach: target
+          granted_permissions:
+            - '*/*:create'
+            - '*/*:delete'
+            - '*/*:get'
+            - '*/*:list'
+            - '*/*:patch'
+            - '*/*:update'
+            - '*/*:watch'
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - apps/replicasets:list
+          import:
+            reason: 'address kubectl_manifest.helm_crds["alertproviders.flagger.app"]: values [namespace] need a Planton output: nobody adopting a resource made elsewhere could give them (add a where_to_find, or a derivation from the name or spec)'
+            recipe_digest: 6058707fb3f1c76c379523965c3639b5dd053f40a2a78d81d255518727c41790
+            result: failed
+          module_digest: 41233c6a101f017f1be2b686fa22bf0314dec6060c7b8c21d6a4eaa719187df8
+          proven_on: "2026-12-22"
+          scenarios:
+            - crds-cleanup
+            - crds-minimal
+            - crds-upgrade
+            - minimal
+            - oci-registry
+            - values-override
+          source: e2e-prove run on 2026-12-22T02:04:04Z

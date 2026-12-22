@@ -113,9 +113,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: true
         provenance: derived
-        notes: Covers the charts' cluster-scoped RBAC for the istiod and cni ServiceAccounts. istiod's ClusterRole is BROAD by the product's nature -- cluster-wide reads of services, endpoints, pods, nodes, and the Istio and Gateway API CRDs, plus certificate signing and gateway-deployment provisioning; Kubernetes escalation prevention means the runner must already hold every permission those ClusterRoles grant, or carry the escalate verb.
+        notes: Covers the charts' cluster-scoped RBAC for the istiod and cni ServiceAccounts. istiod's ClusterRole is BROAD by the product's nature -- cluster-wide reads of services, endpoints, pods, nodes, and the Istio and Gateway API CRDs, plus certificate signing and gateway-deployment provisioning; Kubernetes escalation prevention means the runner must already hold every permission those ClusterRoles grant, or carry the escalate verb. A live run was refused clusterroles escalate, so escalate and bind are granted.
       - api_groups:
           - rbac.authorization.k8s.io
         resources:

@@ -1,0 +1,69 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesjob
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: batch/jobs:create,delete,get,patch,update,watch
+              reach: target
+            - key: /secrets:create,delete,get,patch,update
+              reach: target
+            - key: batch/jobs:list,watch
+              reach: target
+            - key: /events,pods,secrets:list,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+            - key: external-secrets.io/externalsecrets:create,delete,get,list,patch,update,watch
+              reach: target
+          granted_permissions:
+            - /events:list
+            - /events:watch
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /pods:list
+            - /pods:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - batch/jobs:create
+            - batch/jobs:delete
+            - batch/jobs:get
+            - batch/jobs:list
+            - batch/jobs:patch
+            - batch/jobs:update
+            - batch/jobs:watch
+            - external-secrets.io/externalsecrets:create
+            - external-secrets.io/externalsecrets:delete
+            - external-secrets.io/externalsecrets:get
+            - external-secrets.io/externalsecrets:list
+            - external-secrets.io/externalsecrets:patch
+            - external-secrets.io/externalsecrets:update
+            - external-secrets.io/externalsecrets:watch
+          import:
+            reason: plan after blind re-import proposes [delete create] on kubectl_manifest.this -- the recipes imported the wrong resource or missed one; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-2703290178/terraform.tfstate.pre-roundtrip
+            recipe_digest: 573c53366d1556ab7fd85e08f3dcb08cb3279406dc42622d008d5766dfb545e0
+            result: failed
+          module_digest: 73849e4c2780833c65a55648bf84a8d311115009585b32ddd5f4f3c96fafc0ee
+          proven_on: "2026-12-22"
+          scenarios:
+            - indexed-parallel
+            - minimal
+            - parallel
+            - with-external-secret-delivery
+            - with-failure-policy
+            - with-sidecar-init
+          source: e2e-prove run on 2026-12-22T02:04:04Z

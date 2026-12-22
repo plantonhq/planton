@@ -17,7 +17,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.loki installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - ""
@@ -30,7 +30,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.loki (Pulumi kubernetescorev1.NewNamespace) -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces.
       - api_groups:
           - ""
@@ -45,7 +45,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The modules create exactly one Secret of their own, kubernetes_secret_v1.r2_credentials (`<name>-r2-credentials`, the r2 arm's key pair, only when storage.r2 is declared); the other arms' object-store credentials are read from EXISTING Secrets the manifest references. The Helm release also stores its state in namespace-scoped release Secrets the runner must manage, and the pinned chart (18.5.4) renders the gateway's htpasswd Secret when spec.multi_tenancy declares tenants (with existing_htpasswd_secret the chart references the named Secret instead of creating one).
       - api_groups:
           - ""
@@ -64,7 +64,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers helm_release.loki (Pulumi helmv3.NewRelease) -- the chart renders per-workload and headless Services plus the memberlist Service, the Loki config and runtime ConfigMaps and the gateway's nginx ConfigMap, ServiceAccounts, and per-replica PVCs through the StatefulSets' volumeClaimTemplates (monolithic replicas, or the write and backend tiers in simple_scalable mode). The release installs with wait, so the runner also reads pods to confirm readiness.
       - api_groups:
           - apps
@@ -81,7 +81,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the chart's workloads -- exactly one mode renders (the modules zero the other mode's replica counts) as the monolithic StatefulSet or the write/backend StatefulSets plus the read Deployment; alongside them the gateway Deployment (spec.gateway, on by default), the chunks-cache and results-cache memcached StatefulSets (spec.caching, both on by default), and the canary DaemonSet (spec.canary_enabled, on by default).
       - api_groups:
           - rbac.authorization.k8s.io
@@ -95,7 +95,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The pinned chart renders a ClusterRole and ClusterRoleBinding UNCONDITIONALLY in this component's rendering (the chart's rbac.namespaced default is false and the modules never change it) -- the ClusterRole grants get/watch/list on ConfigMaps and Secrets to the rules sidecar (the chart's sidecar.rules default), so the runner's principal must be able to create that grant (hold the granted permissions or the escalate verb, per Kubernetes RBAC escalation rules).
       - api_groups:
           - policy
@@ -108,7 +108,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart renders a PodDisruptionBudget for each workload class whose replica count exceeds one -- the write/read/backend tiers in simple_scalable mode (the 02-production-scalable and 03-multitenant presets run 3/3/3), scaled monolithic replicas, and a scaled gateway.
       - api_groups:
           - batch
@@ -121,7 +121,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart renders a pre-upgrade hook Job that recreates a StatefulSet whose volumeClaimTemplate size changed -- it runs only on upgrades that grow disk_size, but the runner must be able to manage it when they do.
       - api_groups:
           - monitoring.coreos.com
@@ -134,7 +134,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the chart's ServiceMonitor objects -- rendered only when spec.service_monitor_enabled is true (requires the Prometheus Operator CRDs on the cluster). The chart's wider optional surface (HPA/KEDA autoscaling, Ingress, NetworkPolicies) renders only through the helm_values escape hatch and needs its own permissions when enabled that way.
       - api_groups:
           - ""
@@ -144,5 +144,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.
