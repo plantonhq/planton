@@ -94,7 +94,7 @@ func TestCloudRefusalsNameThePermissionAndItsKind(t *testing.T) {
 		},
 		{
 			name:   "digitalocean with a request id",
-			output: `Error: Error creating Spaces key: POST https://api.digitalocean.com/v2/spaces/keys: 403 (request "4f6b2a1c-9d3e-4b8a-a7c2-1e5f0d9b3c71") You are not authorized to perform this operation`,
+			output: `Error: Error creating VPC: POST https://api.digitalocean.com/v2/vpcs: 403 (request "4f6b2a1c-9d3e-4b8a-a7c2-1e5f0d9b3c71") You are not authorized to perform this operation`,
 			cloud:  "digitalocean", kind: RefusalUnnamed,
 		},
 		{
