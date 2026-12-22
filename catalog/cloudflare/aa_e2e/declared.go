@@ -37,7 +37,19 @@ const (
 	scopeZone    = "com.cloudflare.api.account.zone"
 )
 
+// vaultHeldKinds prove with a token made by hand in the dashboard and held in
+// the vault, never one the harness mints: Cloudflare refuses to let a token
+// minted through the API manage other tokens (400, code 1001, "sub-token is
+// not allowed to have permissions to manage other tokens"), and managing
+// tokens is exactly what these kinds do.
+var vaultHeldKinds = map[string]bool{
+	"cloudflareaccountapitoken": true,
+}
+
 func (h *Harness) provisionDeclared(ctx context.Context, tc *provider.KindTestContext) (string, func(), error) {
+	if vaultHeldKinds[tc.Kind] {
+		return provisionVaultHeld(tc)
+	}
 	groups, err := provider.DeclaredGroups(ctx, tc)
 	if err != nil {
 		return "", nil, err
@@ -341,4 +353,19 @@ func verifyToken(ctx context.Context, accountID, value string) (bool, error) {
 		return false, errors.Errorf("%d %s", resp.StatusCode, strings.TrimSpace(string(raw)))
 	}
 	return true, nil
+}
+
+// provisionVaultHeld writes the provider configuration for a kind whose
+// declared token is held in the vault (provider.VaultHeldCredential). The
+// token is made and deleted by hand, so the lane neither mints nor revokes it.
+func provisionVaultHeld(tc *provider.KindTestContext) (string, func(), error) {
+	value, err := provider.VaultHeldCredential(tc.Kind)
+	if err != nil {
+		return "", nil, err
+	}
+	path, err := provider.WriteProviderConfig("cloudflare", map[string]interface{}{"authScheme": "api_token", "apiToken": value})
+	if err != nil {
+		return "", nil, err
+	}
+	return path, func() { os.RemoveAll(filepath.Dir(path)) }, nil
 }

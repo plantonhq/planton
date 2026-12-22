@@ -87,3 +87,12 @@ func TestANewTokenIsUsedOnlyAfterConsecutiveAcceptance(t *testing.T) {
 		t.Fatal("a token never accepted must fail the lane")
 	}
 }
+
+func TestOnlyTheTokenKindProvesWithAVaultHeldToken(t *testing.T) {
+	if !vaultHeldKinds["cloudflareaccountapitoken"] {
+		t.Fatal("the account API token kind must prove with a dashboard-made token: Cloudflare refuses minted tokens that manage tokens")
+	}
+	if vaultHeldKinds["cloudflarednsrecord"] {
+		t.Fatal("every other kind proves with a minted lane token")
+	}
+}
