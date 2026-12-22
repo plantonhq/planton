@@ -27,7 +27,7 @@ Before `finalized`, deleting the resource is how you abort: the sync stops, the 
 
 - **The target is busy while the sync holds it.** Scheduled backups wait, a KubernetesMongodbBackup waits, and a KubernetesMongodbRestore into the target is blocked until the sync is finalized or deleted. Take the first backup of the migrated cluster right after the cutover.
 - **One sync per target at a time.** The sync holds a lease on its target cluster, and a second sync declared against the same target waits until the first is finalized or deleted. Migrate two sources into one cluster one after the other.
-- **More than one PCSM pod** (`size` above 1) forms an active and standby pair with a leader lease on the target and a disruption budget, so a node drain during a long copy does not stop it.
+- **One PCSM pod runs** when `size` is blank or 0. **More than one** (`size` above 1) forms an active and standby pair with a leader lease on the target and a disruption budget, so a node drain during a long copy does not stop it.
 - **The target's `crVersion`** must be 1.24.0 for PCSM's TLS to the target, its probes and its default spreading.
 
 ## On the diagram

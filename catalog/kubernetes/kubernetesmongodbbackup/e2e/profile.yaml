@@ -6,8 +6,8 @@ spec:
   tier: 3
   # minimal takes a backup into the MinIO fixture and waits for it ready;
   # delete-from-storage proves the delete finalizer removes the data, and that
-  # changing only the finalizer applies in place; gke-gcs-keyless runs on the
-  # real GKE lane.
+  # changing only the finalizer applies in place; gke-gcs-keyless and
+  # gke-gcs-keyless-delete run on the real GKE lane.
   status: green
   validated_provisioners:
     - pulumi

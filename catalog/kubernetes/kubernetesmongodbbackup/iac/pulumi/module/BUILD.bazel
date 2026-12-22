@@ -25,7 +25,6 @@ go_test(
     deps = [
         "//catalog/kubernetes/kubernetesmongodbbackup/v1alpha1",
         "//pkg/iac/tofu/generators",
-        "//pkg/kubernetes/manifestprojection",
         "@io_k8s_sigs_yaml//:yaml",
         "@org_golang_google_protobuf//encoding/protojson",
     ],

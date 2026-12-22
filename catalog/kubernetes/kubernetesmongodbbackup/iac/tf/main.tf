@@ -35,6 +35,14 @@ resource "kubectl_manifest" "percona_server_mongo_db_backup" {
   field_manager     = "planton"
   wait              = true
 
+  # BACKGROUND deletion, explicitly: with wait set the provider would default
+  # to Foreground, whose own finalizer the garbage collector removes while the
+  # operator runs percona.com/delete-backup. The operator then fails to save
+  # the object after deleting the data, retries with no backup record left,
+  # and on a keyless GCS storage never finishes. A backup has no children to
+  # wait for. Pulumi twin: the pulumi.com/deletionPropagationPolicy annotation.
+  delete_cascade = "Background"
+
   timeouts {
     delete = "30m"
   }

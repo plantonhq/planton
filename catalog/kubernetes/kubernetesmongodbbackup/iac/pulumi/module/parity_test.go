@@ -11,7 +11,6 @@ import (
 
 	v1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesmongodbbackup/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/tofu/generators"
-	"github.com/plantonhq/planton/pkg/kubernetes/manifestprojection"
 	"google.golang.org/protobuf/encoding/protojson"
 	"sigs.k8s.io/yaml"
 )
@@ -19,11 +18,11 @@ import (
 // TestEnginesRenderTheSameBackup is the cross-engine parity proof: for each
 // manifest, the PerconaServerMongoDBBackup the Terraform module plans (a real
 // `tofu plan` of iac/tf) must equal the object the Pulumi module applies
-// (manifestprojection.Render), key by key, with the finalizers written only
+// (render), key by key, with the finalizers written only
 // when the manifest lists one; the spec tracker that replaces the backup on
 // a spec change must hold the hash of exactly the object's spec (so a
 // finalizer change never replaces it); and the planned outputs must equal the
-// Pulumi exports. kubectl_manifest plans with no cluster (the provider gets
+// Pulumi exports, and both must delete it in the background. kubectl_manifest plans with no cluster (the provider gets
 // an unreachable host): MONGODB_TF_PARITY=1 with tofu on PATH.
 func TestEnginesRenderTheSameBackup(t *testing.T) {
 	if os.Getenv("MONGODB_TF_PARITY") != "1" {
@@ -46,7 +45,7 @@ func TestEnginesRenderTheSameBackup(t *testing.T) {
 		manifest := resolved(manifestFile(t, cases[name]))
 		t.Run(name, func(t *testing.T) {
 			plan := terraformPlan(t, manifest, pluginCache)
-			obj, err := manifestprojection.Render(manifest)
+			obj, err := render(manifest)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -73,6 +72,9 @@ func TestEnginesRenderTheSameBackup(t *testing.T) {
 			spec, _ := plan.object["spec"].(map[string]interface{})
 			if _, ok := spec["finalizers"]; ok {
 				t.Error("the finalizers landed in the custom resource's spec")
+			}
+			if pulumiPolicy := obj.Annotations[deletionPolicyAnnotation]; plan.deleteCascade != "Background" || pulumiPolicy != "background" {
+				t.Errorf("the delete is terraform %q, pulumi %q; a foreground delete leaves the operator's delete finalizer stuck", plan.deleteCascade, pulumiPolicy)
 			}
 			if plan.specRevision == "" {
 				t.Error("the spec tracker is not planned")
@@ -108,9 +110,10 @@ func TestEnginesRenderTheSameBackup(t *testing.T) {
 }
 
 type plannedBackup struct {
-	object       map[string]interface{}
-	specRevision string
-	outputs      map[string]interface{}
+	object        map[string]interface{}
+	deleteCascade string
+	specRevision  string
+	outputs       map[string]interface{}
 }
 
 // terraformPlan plans iac/tf for the manifest and returns the object its
@@ -163,6 +166,7 @@ func terraformPlan(t *testing.T, manifest *v1.KubernetesMongodbBackup, pluginCac
 			if err := yaml.Unmarshal([]byte(r.Values["yaml_body"].(string)), &out.object); err != nil {
 				t.Fatal(err)
 			}
+			out.deleteCascade, _ = r.Values["delete_cascade"].(string)
 		case "terraform_data":
 			out.specRevision = fmt.Sprintf("%v", r.Values["input"])
 		}

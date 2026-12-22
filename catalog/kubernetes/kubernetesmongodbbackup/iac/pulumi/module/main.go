@@ -15,6 +15,14 @@ import (
 // matches it.
 const DeleteTimeout = "30m"
 
+// deletionPolicyAnnotation asks Pulumi for a background delete. Its default is
+// foreground, whose own finalizer the garbage collector removes while the
+// operator runs percona.com/delete-backup: the operator then fails to save the
+// object after deleting the data, retries with no backup record left, and on a
+// keyless GCS storage never finishes. A backup has no children to wait for.
+// Terraform twin: delete_cascade = "Background".
+const deletionPolicyAnnotation = "pulumi.com/deletionPropagationPolicy"
+
 // Resources creates one PerconaServerMongoDBBackup, named exactly as the
 // resource: the name a KubernetesMongodbRestore references.
 //
@@ -37,9 +45,9 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetesmongodbbackupv1alpha1.Ku
 		return errors.Wrap(err, "failed to create kubernetes provider")
 	}
 
-	obj, err := manifestprojection.Render(iacInput.Target)
+	obj, err := render(iacInput.Target)
 	if err != nil {
-		return errors.Wrap(err, "render the backup")
+		return err
 	}
 	if err := manifestcr.ApplyObject(ctx, obj,
 		pulumi.Provider(kubernetesProvider),
@@ -53,4 +61,17 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetesmongodbbackupv1alpha1.Ku
 	ctx.Export(OpBackupName, pulumi.String(obj.Name))
 	ctx.Export(OpNamespace, pulumi.String(obj.Namespace))
 	return nil
+}
+
+// render is the backup's object, marked for a background delete.
+func render(target *kubernetesmongodbbackupv1alpha1.KubernetesMongodbBackup) (*manifestprojection.Object, error) {
+	obj, err := manifestprojection.Render(target)
+	if err != nil {
+		return nil, errors.Wrap(err, "render the backup")
+	}
+	if obj.Annotations == nil {
+		obj.Annotations = map[string]string{}
+	}
+	obj.Annotations[deletionPolicyAnnotation] = "background"
+	return obj, nil
 }
