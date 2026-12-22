@@ -27,7 +27,7 @@ A product's name, description, images and marketing lines are shown to anyone wh
 | Operation | Permission | Description |
 |-----------|------------|-------------|
 | Create, update, archive | Products: Write | `POST` on `/v1/products`; the module never deletes a product |
-| Attach and detach features | Entitlements: Write (only with `features`) | `POST` and `DELETE` on `/v1/products/{id}/features` |
+| Attach and detach features | Products: Write | `POST` and `DELETE` on `/v1/products/{id}/features` |
 | Read | Products: Write | Write includes the read every refresh makes |
 
 ## Judgment

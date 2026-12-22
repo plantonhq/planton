@@ -29,7 +29,7 @@ type StripeRadarValueListIacInput struct {
 	// target is the StripeRadarValueList resource to be deployed.
 	Target *StripeRadarValueList `protobuf:"bytes,1,opt,name=target,proto3" json:"target,omitempty"`
 	// provider_config contains the Stripe key, its mode, and optionally the Connect account to act
-	// on. The key needs "Radar" write.
+	// on. The key needs "Radar Value Lists" write.
 	ProviderConfig *stripe.StripeProviderConfig `protobuf:"bytes,2,opt,name=provider_config,json=providerConfig,proto3" json:"provider_config,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache

@@ -537,7 +537,7 @@ func (StripeBillingPortalScheduleCondition_Type) EnumDescriptor() ([]byte, []int
 // Planton is reactivated by the next apply; one that cannot be read makes the plan fail until it
 // is removed from state.
 //
-// The key needs "Customer portal" write (iac/permissions.yaml).
+// The key needs "Customer Portal" write (iac/permissions.yaml).
 //
 // https://docs.stripe.com/customer-management/configure-portal
 // https://registry.terraform.io/providers/stripe/stripe/latest/docs/resources/billing_portal_configuration

@@ -18,7 +18,7 @@ When you deploy this Infra Component, the OpenTofu module creates, in the Stripe
 
 ### Stripe Account
 
-- **The connection's restricted key** needs **Products: Write**, and **Entitlements: Write** when the product grants features (Stripe Dashboard: Developers, API keys, the key's permissions).
+- **The connection's restricted key** needs **Products: Write**, which also covers granting features (Stripe Dashboard: Developers, API keys, the key's permissions).
 - **One owner**: declare a product here only if your application and the Dashboard do not also manage it.
 
 ## Deploy

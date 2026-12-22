@@ -19,7 +19,7 @@ When you deploy this Infra Component, the OpenTofu module creates one event dest
 
 ### Stripe Account
 
-- **The connection's restricted key** needs **Event Destinations: Write** (Stripe Dashboard: Developers, API keys, the key's permissions).
+- **The connection's restricted key** needs **Webhook Endpoints, Event Destinations: Write** (Stripe Dashboard: Developers, API keys, the key's permissions).
 - **For EventBridge or Event Grid**: the AWS account or Azure subscription that will receive events.
 
 ## Deploy

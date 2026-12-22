@@ -26,8 +26,8 @@ Planton declares the registration you give it. Whether and when you must registe
 
 | Operation | Permission | Description |
 |-----------|------------|-------------|
-| Create, update | Tax Registrations: Write | `POST` on `/v1/tax/registrations`; there is no delete |
-| Read | Tax Registrations: Write | Write includes the read every refresh makes |
+| Create, update | Tax Settings, Registrations: Write | `POST` on `/v1/tax/registrations`; there is no delete |
+| Read | Tax Settings, Registrations: Write | Write includes the read every refresh makes |
 
 ## Judgment
 ## What Applying Does

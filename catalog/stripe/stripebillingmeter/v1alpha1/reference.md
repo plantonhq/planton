@@ -28,7 +28,7 @@ provider, so changing an alert replaces it and leaves the old one active in Stri
 removing an alert or destroying the meter leaves every alert active. Archive a stale alert in
 the Dashboard, or with Stripe's archive call (POST /v1/billing/alerts/{id}/archive).
 
-The key needs "Billing Meters" write, and "Alerts" write when alerts are declared
+The key needs "Billing Meters" write, and "Billing Alerts" write when alerts are declared
 (iac/permissions.yaml).
 
 https://docs.stripe.com/billing/subscriptions/usage-based/recording-usage

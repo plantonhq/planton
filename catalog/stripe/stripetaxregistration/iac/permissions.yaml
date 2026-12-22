@@ -15,7 +15,7 @@ spec:
     groups:
       - purpose: ManageTaxRegistration
         permissions:
-          - resource: Tax Registrations
+          - resource: Tax Settings, Registrations
             access: write
         provenance: derived
         notes: The module (iac/tf/main.tf) manages stripe_tax_registration. The provider creates it with POST /v1/tax/registrations, reads it with GET /v1/tax/registrations/{id} and updates its dates with POST /v1/tax/registrations/{id}; destroy makes no call (terraform-provider-stripe internal/provider/resources/resource_stripe_tax_registration.go). POST is Write, which includes the Read the refresh needs.

@@ -18,7 +18,7 @@ When you deploy this Infra Component, the OpenTofu module creates one entitlemen
 
 ### Stripe Account
 
-- **The connection's restricted key** needs **Entitlements: Write** (Stripe Dashboard: Developers, API keys, the key's permissions).
+- **The connection's restricted key** needs **Features: Write** (Stripe Dashboard: Developers, API keys, the key's permissions).
 
 ## Deploy
 

@@ -10,7 +10,7 @@ OpenTofu module that declares one Stripe product and the entitlement features it
 ## Prerequisites
 
 - [OpenTofu](https://opentofu.org/) (the provider is pinned exactly at `stripe/stripe` `0.3.0` from OpenTofu's registry).
-- A Stripe key in `STRIPE_API_KEY`: a restricted key with "Products" write, and "Entitlements" write when features are granted.
+- A Stripe key in `STRIPE_API_KEY`: a restricted key with "Products" write, which also covers granting features.
 
 ## Inputs
 

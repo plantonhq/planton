@@ -30,8 +30,8 @@ The secret exists only in the create response. The deployment captures it into a
 
 | Operation | Permission | Description |
 |-----------|------------|-------------|
-| Create, update, delete | Webhook Endpoints: Write | `POST` and `DELETE` on `/v1/webhook_endpoints` |
-| Read | Webhook Endpoints: Write | Write includes the read every refresh makes |
+| Create, update, delete | Webhook Endpoints, Event Destinations: Write | `POST` and `DELETE` on `/v1/webhook_endpoints` |
+| Read | Webhook Endpoints, Event Destinations: Write | Write includes the read every refresh makes |
 
 ## Judgment
 ## How the Secret Behaves

@@ -129,7 +129,7 @@ func (StripeRadarValueListSpec_ItemType) EnumDescriptor() ([]byte, []int) {
 // Planton makes the next plan fail (the provider does not treat a missing list as gone); remove it
 // from state and apply again.
 //
-// The key needs "Radar" write (iac/permissions.yaml). A list costs nothing, but writing custom
+// The key needs "Radar Value Lists" write (iac/permissions.yaml). A list costs nothing, but writing custom
 // rules that use it needs Radar for Fraud Teams, which Stripe prices per screened transaction.
 //
 // https://docs.stripe.com/radar/lists

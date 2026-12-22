@@ -26,8 +26,8 @@ A customer's active entitlements come from Stripe's API with your secret key. Ch
 
 | Operation | Permission | Description |
 |-----------|------------|-------------|
-| Create, update, archive | Entitlements: Write | `POST` on `/v1/entitlements/features`; there is no delete |
-| Read | Entitlements: Write | Write includes the read every refresh makes |
+| Create, update, archive | Features: Write | `POST` on `/v1/entitlements/features`; there is no delete |
+| Read | Features: Write | Write includes the read every refresh makes |
 
 ## Judgment
 ## Features, Products and Your Code

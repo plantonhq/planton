@@ -29,7 +29,7 @@ expires_at on the old one and declare the new one as its own resource.
 A registration that cannot be read makes the plan fail (the provider does not treat a missing
 registration as gone); remove it from state and apply again.
 
-The key needs "Tax Registrations" write (iac/permissions.yaml).
+The key needs "Tax Settings, Registrations" write (iac/permissions.yaml).
 
 https://docs.stripe.com/tax/registering
 https://registry.terraform.io/providers/stripe/stripe/latest/docs/resources/tax_registration

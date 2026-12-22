@@ -31,8 +31,8 @@ A portal session URL lets whoever holds it act on that customer's subscriptions 
 
 | Operation | Permission | Description |
 |-----------|------------|-------------|
-| Create, update, deactivate | Customer portal: Write | `POST` on `/v1/billing_portal/configurations`; there is no delete |
-| Read | Customer portal: Write | Write includes the read every refresh makes |
+| Create, update, deactivate | Customer Portal: Write | `POST` on `/v1/billing_portal/configurations`; there is no delete |
+| Read | Customer Portal: Write | Write includes the read every refresh makes |
 
 ## Judgment
 ## Your Configuration, Never the Default

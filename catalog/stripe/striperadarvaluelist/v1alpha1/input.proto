@@ -12,6 +12,6 @@ message StripeRadarValueListIacInput {
   StripeRadarValueList target = 1;
 
   // provider_config contains the Stripe key, its mode, and optionally the Connect account to act
-  // on. The key needs "Radar" write.
+  // on. The key needs "Radar Value Lists" write.
   dev.planton.stripe.StripeProviderConfig provider_config = 2;
 }

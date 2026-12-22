@@ -26,8 +26,8 @@ An allow list is as powerful as a block list: a rule that trusts `@trusted_custo
 
 | Operation | Permission | Description |
 |-----------|------------|-------------|
-| Create, update, delete the list and its items | Radar: Write | `POST` and `DELETE` on `/v1/radar/value_lists` and `/v1/radar/value_list_items` |
-| Read | Radar: Write | Write includes the read every refresh makes |
+| Create, update, delete the list and its items | Radar Value Lists: Write | `POST` and `DELETE` on `/v1/radar/value_lists` and `/v1/radar/value_list_items` |
+| Read | Radar Value Lists: Write | Write includes the read every refresh makes |
 
 ## Judgment
 ## Lists Hold Values, Rules Hold Decisions

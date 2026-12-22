@@ -20,7 +20,7 @@ Destroy deletes the endpoint from Stripe. An endpoint deleted outside Planton ma
 plan fail (the provider does not treat a missing endpoint as gone); remove it from state and
 apply again to recreate it.
 
-The key needs "Webhook Endpoints" write (iac/permissions.yaml).
+The key needs "Webhook Endpoints, Event Destinations" write (iac/permissions.yaml).
 
 https://docs.stripe.com/api/webhook_endpoints
 https://registry.terraform.io/providers/stripe/stripe/latest/docs/resources/webhook_endpoint

@@ -831,9 +831,10 @@ func checkAuth0(t *testing.T, auth0 *permissionsv1.Auth0Permissions) {
 }
 
 // stripeResourcePattern is a restricted-key form label: a capitalized first
-// word, then words in either case ("Webhook Endpoints", "Customer portal"),
+// word, then words in either case, with a comma where one label covers two
+// resources ("Customer Portal", "Webhook Endpoints, Event Destinations"),
 // never a snake_case identifier or an endpoint path.
-var stripeResourcePattern = regexp.MustCompile(`^[A-Z][A-Za-z]*( [A-Za-z]+)*$`)
+var stripeResourcePattern = regexp.MustCompile(`^[A-Z][A-Za-z]*(,? [A-Za-z]+)*$`)
 
 // checkStripe holds a Stripe section to its structure. Stripe publishes no
 // inventory of restricted-key resources, so there is nothing to check the

@@ -30,7 +30,7 @@ Destroy deletes the destination. The provider cannot enable or disable a destina
 status is observed only. A destination deleted outside Planton makes the next plan fail (the
 provider does not treat a missing destination as gone); remove it from state and apply again.
 
-The key needs "Event Destinations" write (iac/permissions.yaml).
+The key needs "Webhook Endpoints, Event Destinations" write (iac/permissions.yaml).
 
 https://docs.stripe.com/event-destinations
 https://registry.terraform.io/providers/stripe/stripe/latest/docs/resources/v2_core_event_destination

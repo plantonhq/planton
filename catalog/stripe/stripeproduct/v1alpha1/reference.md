@@ -27,8 +27,7 @@ The provider's default_price_data (a price created inside the product) is not of
 price would be invisible to Planton, never archived on destroy, and its drift never detected.
 Declare a StripePrice that names this product instead.
 
-The key needs "Products" write, and "Entitlements" write when features are granted
-(iac/permissions.yaml).
+The key needs "Products" write, which also covers granting features (iac/permissions.yaml).
 
 https://docs.stripe.com/products-prices/overview
 https://registry.terraform.io/providers/stripe/stripe/latest/docs/resources/product

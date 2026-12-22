@@ -10,7 +10,7 @@ OpenTofu module that declares one Stripe Radar list and its items. Stripe kinds 
 ## Prerequisites
 
 - [OpenTofu](https://opentofu.org/) (the provider is pinned exactly at `stripe/stripe` `0.3.0` from OpenTofu's registry).
-- A Stripe key in `STRIPE_API_KEY`: a restricted key with "Radar" write.
+- A Stripe key in `STRIPE_API_KEY`: a restricted key with "Radar Value Lists" write.
 
 ## Inputs
 

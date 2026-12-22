@@ -21,7 +21,7 @@ The account's default configuration is never adopted or changed.
 
 ### Stripe Account
 
-- **The connection's restricted key** needs **Customer portal: Write** (Stripe Dashboard: Developers, API keys, the key's permissions).
+- **The connection's restricted key** needs **Customer Portal: Write** (Stripe Dashboard: Developers, API keys, the key's permissions).
 
 ## Deploy
 

@@ -9,7 +9,7 @@ OpenTofu module that declares one Stripe v2 event destination. Stripe kinds run 
 ## Prerequisites
 
 - [OpenTofu](https://opentofu.org/) (the provider is pinned exactly at `stripe/stripe` `0.3.0` from OpenTofu's registry).
-- A Stripe key in `STRIPE_API_KEY`: a restricted key with "Event Destinations" write.
+- A Stripe key in `STRIPE_API_KEY`: a restricted key with "Webhook Endpoints, Event Destinations" write.
 
 ## Inputs
 

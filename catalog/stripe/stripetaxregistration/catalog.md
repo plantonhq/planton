@@ -20,7 +20,7 @@ When you deploy this Infra Component, the OpenTofu module creates one tax regist
 ### Stripe Account
 
 - **Stripe Tax** — the account uses Stripe Tax; a registration tells it where to collect.
-- **The connection's restricted key** needs **Tax Registrations: Write** (Stripe Dashboard: Developers, API keys, the key's permissions).
+- **The connection's restricted key** needs **Tax Settings, Registrations: Write** (Stripe Dashboard: Developers, API keys, the key's permissions).
 - **One owner**: declare a registration here only if your team does not also manage it in the Dashboard.
 
 ## Deploy

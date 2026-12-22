@@ -18,7 +18,7 @@ When you deploy this Infra Component, the OpenTofu module creates, in the Stripe
 
 ### Stripe Account
 
-- **The connection's restricted key** needs **Radar: Write** (Stripe Dashboard: Developers, API keys, the key's permissions).
+- **The connection's restricted key** needs **Radar Value Lists: Write** (Stripe Dashboard: Developers, API keys, the key's permissions).
 - **Radar for Fraud Teams** — to write the custom rules that use a list.
 
 ## Deploy

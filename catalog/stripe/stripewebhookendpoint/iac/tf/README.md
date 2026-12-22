@@ -9,7 +9,7 @@ OpenTofu module that declares where a Stripe account delivers its events. Stripe
 ## Prerequisites
 
 - [OpenTofu](https://opentofu.org/) (the provider is pinned exactly at `stripe/stripe` `0.3.0` from OpenTofu's registry).
-- A Stripe key in `STRIPE_API_KEY`: a restricted key with "Webhook Endpoints" write. `STRIPE_ACCOUNT` optionally names a Connect account to act on.
+- A Stripe key in `STRIPE_API_KEY`: a restricted key with "Webhook Endpoints, Event Destinations" write. `STRIPE_ACCOUNT` optionally names a Connect account to act on.
 
 ## Inputs
 

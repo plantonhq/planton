@@ -9,7 +9,7 @@ OpenTofu module that declares one Stripe Entitlements feature. Stripe kinds run 
 ## Prerequisites
 
 - [OpenTofu](https://opentofu.org/) (the provider is pinned exactly at `stripe/stripe` `0.3.0` from OpenTofu's registry).
-- A Stripe key in `STRIPE_API_KEY`: a restricted key with "Entitlements" write.
+- A Stripe key in `STRIPE_API_KEY`: a restricted key with "Features" write.
 
 ## Inputs
 

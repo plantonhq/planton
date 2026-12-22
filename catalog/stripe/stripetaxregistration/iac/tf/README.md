@@ -9,7 +9,7 @@ OpenTofu module that declares one Stripe Tax registration. Stripe kinds run on O
 ## Prerequisites
 
 - [OpenTofu](https://opentofu.org/) (the provider is pinned exactly at `stripe/stripe` `0.3.0` from OpenTofu's registry).
-- A Stripe key in `STRIPE_API_KEY`: a restricted key with "Tax Registrations" write.
+- A Stripe key in `STRIPE_API_KEY`: a restricted key with "Tax Settings, Registrations" write.
 
 ## Inputs
 

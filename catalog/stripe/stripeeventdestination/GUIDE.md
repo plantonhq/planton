@@ -30,8 +30,8 @@ An EventBridge destination creates a partner event source in exactly the AWS acc
 
 | Operation | Permission | Description |
 |-----------|------------|-------------|
-| Create, update, delete | Event Destinations: Write | `POST` and `DELETE` on `/v2/core/event_destinations` |
-| Read | Event Destinations: Write | Write includes the read every refresh makes |
+| Create, update, delete | Webhook Endpoints, Event Destinations: Write | `POST` and `DELETE` on `/v2/core/event_destinations` |
+| Read | Webhook Endpoints, Event Destinations: Write | Write includes the read every refresh makes |
 
 ## Judgment
 ## Webhook Endpoint or Event Destination

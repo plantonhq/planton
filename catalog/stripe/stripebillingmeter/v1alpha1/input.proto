@@ -12,6 +12,6 @@ message StripeBillingMeterIacInput {
   StripeBillingMeter target = 1;
 
   // provider_config contains the Stripe key, its mode, and optionally the Connect account to act
-  // on. The key needs "Billing Meters" write, and "Alerts" write for alerts.
+  // on. The key needs "Billing Meters" write, and "Billing Alerts" write for alerts.
   dev.planton.stripe.StripeProviderConfig provider_config = 2;
 }

@@ -19,7 +19,7 @@ When you deploy this Infra Component, the OpenTofu module creates one webhook en
 
 ### Stripe Account
 
-- **The connection's restricted key** needs **Webhook Endpoints: Write** (Stripe Dashboard: Developers, API keys, the key's permissions).
+- **The connection's restricted key** needs **Webhook Endpoints, Event Destinations: Write** (Stripe Dashboard: Developers, API keys, the key's permissions).
 - **A route that answers**: Stripe does not check the URL when the endpoint is created, but disables an endpoint whose deliveries keep failing.
 
 ## Deploy

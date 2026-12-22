@@ -27,7 +27,7 @@ The event name tells Stripe which meter an event counts toward. Reporting usage 
 | Operation | Permission | Description |
 |-----------|------------|-------------|
 | Create, update, deactivate the meter | Billing Meters: Write | `POST` on `/v1/billing/meters` and `/v1/billing/meters/{id}/deactivate`; there is no delete |
-| Create an alert | Alerts: Write (label proven on the first least-privilege run) | `POST` on `/v1/billing/alerts`; there is no update or delete |
+| Create an alert | Billing Alerts: Write | `POST` on `/v1/billing/alerts`; there is no update or delete |
 | Read | Write on each | Write includes the read every refresh makes |
 
 ## Judgment

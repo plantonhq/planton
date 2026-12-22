@@ -35,7 +35,7 @@ const (
 // feature that cannot be read makes the plan fail (the provider does not treat a missing feature
 // as gone); remove it from state and apply again.
 //
-// The key needs "Entitlements" write (iac/permissions.yaml).
+// The key needs "Features" write (iac/permissions.yaml).
 //
 // https://docs.stripe.com/billing/entitlements
 // https://registry.terraform.io/providers/stripe/stripe/latest/docs/resources/entitlements_feature

@@ -29,7 +29,7 @@ type StripeTaxRegistrationIacInput struct {
 	// target is the StripeTaxRegistration resource to be deployed.
 	Target *StripeTaxRegistration `protobuf:"bytes,1,opt,name=target,proto3" json:"target,omitempty"`
 	// provider_config contains the Stripe key, its mode, and optionally the Connect account to act
-	// on. The key needs "Tax Registrations" write.
+	// on. The key needs "Tax Settings, Registrations" write.
 	ProviderConfig *stripe.StripeProviderConfig `protobuf:"bytes,2,opt,name=provider_config,json=providerConfig,proto3" json:"provider_config,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
