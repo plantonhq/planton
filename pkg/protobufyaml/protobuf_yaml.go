@@ -44,13 +44,19 @@ func LoadYamlBytes(yamlBytes []byte, obj proto.Message) error {
 	return nil
 }
 
-// TrimProtoPrefix removes the "proto: (line x:y): " prefix if present.
+// protoPrefix is protobuf-go's "proto: (line x:y): " error prefix. The
+// separator after "proto:" is deliberately unstable: protobuf-go writes a
+// plain space or a non-breaking space (U+00A0), chosen per binary, so that
+// no caller matches its messages by text. Both spaces are matched, and the
+// position is optional.
+var protoPrefix = regexp.MustCompile(`^proto:[\s\x{00a0}]*(\(line \d+:\d+\):[\s\x{00a0}]*)?`)
+
+// TrimProtoPrefix removes protobuf-go's "proto: (line x:y): " prefix, the
+// part of a load error that names a position in an intermediate JSON
+// translation no author can look at.
 func TrimProtoPrefix(msg string) string {
-	const marker = "proto:"
-	if !strings.HasPrefix(msg, marker) {
+	if !strings.HasPrefix(msg, "proto:") {
 		return msg // already clean
 	}
-	// proto: (line 12:34): <-- tolerate extra spaces
-	re := regexp.MustCompile(`^proto:\s*\(line \d+:\d+\):\s*`)
-	return re.ReplaceAllString(msg, "")
+	return protoPrefix.ReplaceAllString(msg, "")
 }

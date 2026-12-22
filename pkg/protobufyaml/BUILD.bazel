@@ -24,6 +24,7 @@ go_test(
     name = "protobufyaml_test",
     srcs = [
         "kubernetes_spelling_test.go",
+        "trim_proto_prefix_test.go",
         "yaml_json_test.go",
     ],
     embed = [":protobufyaml"],
