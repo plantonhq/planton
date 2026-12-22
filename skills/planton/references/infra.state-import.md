@@ -115,7 +115,9 @@ what its first apply sends again.
 
 Whatever the verdict, a preview that shows a **replacement** stops the work:
 applying it deletes the resource the user asked to keep. Show them the field
-that forces it, and do not deploy.
+that forces it, and do not deploy. When a `terraform_data` resource being
+created is what forces it, the cause is the module and no manifest edit avoids
+it: leave the resource out of Planton, and say so.
 
 When unsure of the exact format, check the tofu/terraform provider's import
 documentation for that resource type — the `--dry-run` output is a safe way

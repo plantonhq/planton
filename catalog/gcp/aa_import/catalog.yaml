@@ -1305,5 +1305,8 @@ spec:
       not_importable_upstream_reason: >-
         terraform_data is OpenTofu's own store, not a Google Cloud resource:
         it only carries the module's plan-time checks and replacement
-        triggers. Left out of the import, it is created on the first apply,
-        which changes nothing in Google Cloud.
+        triggers. Left out of the import, it is created after it, which
+        changes nothing in Google Cloud. It must be created on its own,
+        before the first full plan: where a resource names it in
+        replace_triggered_by, creating both in one plan replaces the
+        imported resource.
