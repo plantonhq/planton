@@ -312,8 +312,9 @@ Three rules ride with the set:
   the store's identity, the binding references that ServiceAccount, and the
   cluster's `gcs` storage says `keyless: true` with `serviceAccountName` on
   every data-bearing group. The operator reads the store too: it checks a
-  backup exists before a restore, and deletes a backup's data when its
-  `KubernetesMongodbBackup` lists `percona.com/delete-backup`. So the
+  backup exists before a restore. (Operator 1.24.0 cannot delete a keyless
+  GCS backup's data: its delete finalizer asks for a key, so a backup there
+  must not list `percona.com/delete-backup`, or its removal never ends.) So the
   `KubernetesPerconaMongoOperator` carries a workload identity of its own (a
   second keyless `GcpServiceAccount`, which the bucket also grants), and its
   binding references the operator's `namespace` and `service_account_name`
@@ -346,7 +347,7 @@ spec:
   projectId:
     value: my-gcp-project
   displayName: Percona MongoDB operator via Workload Identity
-  description: Keyless identity the operator assumes to check a backup before a restore and delete a backup's data
+  description: Keyless identity the operator assumes to check a backup before a restore
 ---
 apiVersion: gcp.planton.dev/v1alpha1
 kind: GcpGcsBucket

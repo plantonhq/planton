@@ -50,7 +50,7 @@ spec:
   projectId:
     value: ${GCP_PROJECT_ID}
   displayName: Planton E2E (gcp-gke) - Percona MongoDB operator via Workload Identity
-  description: Keyless identity the Percona Operator for MongoDB assumes through GKE Workload Identity to read the batch bucket (it checks a backup before a restore) and delete a backup's data when its object carries percona.com/delete-backup
+  description: Keyless identity the Percona Operator for MongoDB assumes through GKE Workload Identity to read the batch bucket (it checks a backup before a restore)
 ---
 apiVersion: gcp.planton.dev/v1alpha1
 kind: GcpServiceAccount

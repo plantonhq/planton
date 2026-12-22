@@ -228,7 +228,11 @@ became keyless. An operator that reads the storage itself needs an identity
 of its own, bound and granted like the pods': Percona's operator checks a
 backup before a restore and deletes a backup's data, so a keyless MongoDB on
 GKE carries two Workload Identity bindings, and the kind's docs say so before
-any manifest relies on them. A keyed client gets a REQUIRED
+any manifest relies on them. Read every client the operator builds, not only
+the one it configures for the agents: operator 1.24.0 sets `workloadIdentity`
+for the agents (`pkg/psmdb/backup/pbm.go`) but its backup delete finalizer
+builds a GCS client without it, so a keyless GCS backup's data cannot be
+deleted, and the Backup kind's docs say so. A keyed client gets a REQUIRED
 credential referenceable from the catalog's identity kind (`StringValueOrRef`
 onto the identity's exported key), never an optional string whose emptiness
 quietly means "nothing". A keyless client gets the EXACT IAM grant its calls

@@ -2,9 +2,10 @@
 # restore keylessly to GCS (the restore kind's gke-gcs-restore, the backup
 # kind's gke-gcs-keyless): the consumer-scoped operator plus its own GKE
 # Workload Identity. The operator reads the bucket itself (it checks a backup
-# exists before a restore, and deletes a backup's data when its
-# PerconaServerMongoDBBackup carries percona.com/delete-backup), so its
-# ServiceAccount needs the identity as well as the database pods. The
+# exists before a restore), so its ServiceAccount needs the identity as well
+# as the database pods. (Operator 1.24.0 cannot delete a keyless GCS backup's
+# data: its delete finalizer asks for a key, so no GKE lane lists
+# percona.com/delete-backup.) The
 # real-cluster bootstrap binds that ServiceAccount (this resource's
 # `service_account_name` output, `e2e-psmdb-op-for-mongodb-psmdb-operator`,
 # in `psmdb-operator-system`) to the identity and grants it the bucket

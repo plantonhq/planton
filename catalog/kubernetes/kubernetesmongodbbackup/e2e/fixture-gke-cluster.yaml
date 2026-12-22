@@ -1,8 +1,6 @@
 # The cluster the keyless backup lane on GKE backs up: three members running
 # as the lane's keyless ServiceAccount, one GCS storage with keyless: true,
-# and no point-in-time recovery. PBM refuses to delete the newest backup the
-# oplog builds on while point-in-time recovery is on, so a lane that proves
-# percona.com/delete-backup backs up a cluster without it.
+# and no point-in-time recovery.
 apiVersion: kubernetes.planton.dev/v1alpha1
 kind: KubernetesMongodb
 metadata:

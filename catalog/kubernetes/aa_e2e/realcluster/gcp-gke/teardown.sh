@@ -63,6 +63,8 @@ destroy_node gcpgkeworkloadidentitybinding planton-e2e-gke-openbao-tgt-wi
 destroy_node gcpgkeworkloadidentitybinding planton-e2e-gke-openbao-src-wi
 destroy_node gcpgkeworkloadidentitybinding planton-e2e-gke-openbao-tgt-backup-wi
 destroy_node gcpgkeworkloadidentitybinding planton-e2e-gke-openbao-src-backup-wi
+destroy_node gcpgkeworkloadidentitybinding planton-e2e-gke-mongo-operator-wi
+destroy_node gcpgkeworkloadidentitybinding planton-e2e-gke-mongo-backup-wi
 destroy_node gcpgkeworkloadidentitybinding planton-e2e-gke-pg-dr-wi
 destroy_node gcpgkeworkloadidentitybinding planton-e2e-gke-pg-src-wi
 destroy_node gcpgkeworkloadidentitybinding planton-e2e-gke-langfuse-wi
@@ -70,6 +72,7 @@ destroy_node gcpgkeworkloadidentitybinding planton-e2e-gke-atelet-wi
 destroy_node gcpgkeworkloadidentitybinding planton-e2e-gke-ate-api-wi
 destroy_node gcpserviceaccount planton-e2e-gke-openbao-unseal
 destroy_node gcpserviceaccount planton-e2e-gke-openbao-backup
+destroy_node gcpserviceaccount planton-e2e-gke-mongo-operator
 destroy_node gcpserviceaccount planton-e2e-gke-mongo-backup
 destroy_node gcpserviceaccount planton-e2e-gke-pg-backup
 destroy_node gcpserviceaccount planton-e2e-gke-langfuse
