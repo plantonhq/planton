@@ -33,11 +33,10 @@ const (
 // CatalogKindCostEstimate (capacity_footprint blocks, no priced lines), and
 // the same rules can compute a live manifest's footprint server-side.
 // Authoring contract: every field path must resolve against the
-// kind's served spec contract, resources paths must name one of the shared
-// requests/limits messages (ContainerResources, or the full Kubernetes
-// KubernetesCoreV1ApiResourceRequirements) so requests/limits are read by
-// type, and the
-// capacity-derivation conformance gate enforces all of it. Conditions and
+// kind's served spec contract, resources paths must name a requests/limits
+// message the estimator reads by type (Kubernetes'
+// KubernetesCoreV1ApiResourceRequirements, or a Flink pod's Resource), and
+// the capacity-derivation conformance gate enforces all of it. Conditions and
 // conditional prose reuse the cost-derivation schema's vocabulary -- one
 // condition grammar across both derivation standards.
 type CatalogKindCapacityDerivationSpec struct {
@@ -123,14 +122,14 @@ type WorkloadBinding struct {
 	// mechanically in the rendered basis.
 	Label string `protobuf:"bytes,1,opt,name=label,proto3" json:"label,omitempty"`
 	// Spec-relative snake_case dotted path to the workload's requests/limits
-	// field: the shared ContainerResources message (requests and limits as
-	// cpu/memory pairs), or the full Kubernetes
-	// KubernetesCoreV1ApiResourceRequirements (requests and limits as
-	// resource lists, of which the cpu and memory entries are read). The
-	// gate verifies the terminal field IS one of those messages, so CPU and
-	// memory are read by type, never by guessed field names. Only
-	// ContainerResources can carry a spec-declared default; a full
-	// Kubernetes block left unset reserves nothing in the footprint, so the
+	// field: Kubernetes' KubernetesCoreV1ApiResourceRequirements (requests
+	// and limits as resource lists, of which the cpu and memory entries are
+	// read), or a Flink pod's Resource (one cpu number and one memory size,
+	// requested and limited alike). The gate verifies the terminal field IS
+	// one of those messages, so CPU and memory are read by type, never by
+	// guessed field names. A field whose (default_container_resources)
+	// option states the size its modules apply reserves that size when left
+	// unset; any other block left unset reserves nothing, so the
 	// derivation's notes name what then sizes the workload. Empty only for
 	// a workload that reserves volumes without a resources block.
 	ResourcesPath string `protobuf:"bytes,2,opt,name=resources_path,json=resourcesPath,proto3" json:"resources_path,omitempty"`
