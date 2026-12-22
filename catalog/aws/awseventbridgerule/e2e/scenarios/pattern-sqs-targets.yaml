@@ -1,6 +1,6 @@
 # AwsEventBridgeRule scenario: event-pattern rule on the shared custom bus
 # prerequisite routing matching application events to the shared SQS queue
-# fixture with sqs_target and input_transformer blocks. Full metadata is
+# fixture with an input_transformer block. Full metadata is
 # supplied for tagging/orphan cleanup.
 #
 # The e2e-prerequisites annotation composes the custom bus and SQS queue
@@ -44,7 +44,6 @@ spec:
           kind: AwsSqsQueue
           name: planton-oss-e2e-awssqsqueue-prereq
           fieldPath: status.outputs.queue_arn
-      sqsTarget: {}
       inputTransformer:
         inputPaths:
           eventId: "$.id"

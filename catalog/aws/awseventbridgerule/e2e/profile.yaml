@@ -7,7 +7,7 @@ spec:
   # SQS queue fixtures via the e2e-prerequisites annotation, then runs
   # deploy -> DescribeRule verify -> destroy -> verify-destroyed on both
   # provisioners. The scenario is an event-pattern rule on a custom bus with
-  # one SQS target carrying sqs_target and input_transformer blocks -- the
+  # one SQS target carrying an input_transformer block -- the
   # smallest honest custom-bus routing surface. Deliberately not in the live
   # scenario: schedule rules, multi-target fan-out, ECS/Batch typed targets,
   # per-target dead-letter queues (proven by CEL spec tests and the offline

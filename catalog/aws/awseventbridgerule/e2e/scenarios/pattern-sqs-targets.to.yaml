@@ -41,7 +41,6 @@ spec:
         kind: AwsSqsQueue
         name: planton-oss-e2e-awssqsqueue-prereq
         fieldPath: status.outputs.queue_arn
-    sqsTarget: {}
     inputTransformer:
       inputPaths:
         eventId: $.id

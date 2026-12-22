@@ -2451,6 +2451,8 @@ spec:
       id_format: "[{event_bus_name}/]{rule_name}/{target_id}"
       notes: >-
         A target on the default bus omits the bus name.
+        AWS stores no empty sqs_target block, so a manifest that writes one
+        for a standard queue plans a single harmless update after the import.
       config_only_attributes: [force_destroy]
     - terraform_type: aws_cloudwatch_log_group
       pulumi_type: aws:cloudwatch/logGroup:LogGroup
@@ -2874,6 +2876,10 @@ spec:
     - terraform_type: aws_kinesis_resource_policy
       pulumi_type: aws:kinesis/resourcePolicy:ResourcePolicy
       id_format: "{resource_arn}"
+      # AWS returns the policy with its keys in a different order, and the
+      # provider compares the text, so a faithful import plans a rewrite of
+      # the same policy.
+      write_normalized_attributes: [policy]
     - terraform_type: aws_kinesis_stream
       pulumi_type: aws:kinesis/stream:Stream
       id_format: "{stream_name}"
