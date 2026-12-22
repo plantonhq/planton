@@ -24,12 +24,8 @@ spec:
   tier: 1
   status: deferred
   deferred_reason: >-
-    Deferred by owner decision (2026-08-16, the standing org-wall
-    class, PLUS the member-account orphan wall): account creation
-    requires a management account, and neither destroy path is
-    zero-orphan (close = ~90-day PENDING_CLOSURE + closure quota;
-    remove = a live standalone account). The kind is offline-proven
-    (green tofu plan + pulumi preview per engine). Unblock: an owner
-    decision accepting the closure residue on an org-capable account -
-    a deliberate budgeted run, not a routine lane.
+    A run would leave an AWS account behind: AWS keeps a closed account
+    for about 90 days and limits how many an organization may close.
+    Both engines plan the kind cleanly offline. It runs once its owner
+    accepts that residue on an organization kept for tests.
   timeout_minutes: 30

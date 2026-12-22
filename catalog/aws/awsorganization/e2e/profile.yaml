@@ -23,11 +23,8 @@ spec:
   tier: 1
   status: deferred
   deferred_reason: >-
-    Deferred by owner decision (2026-08-16, the standing org-wall
-    class): every Organizations resource requires the account to be an
-    organization's management account, and the shared test account is
-    deliberately standalone/non-org. The kind is offline-proven (green
-    tofu plan + pulumi preview per engine). Unblock: an owner reversal
-    to the transient-organization posture (create org -> prove ->
-    delete org, zero orphans) or a dedicated org-capable test account.
+    The AWS account the tests run in already manages an organization,
+    and an account can manage only one, so a run cannot create another.
+    Both engines plan the kind cleanly offline. A test account that
+    manages no organization would let it run.
   timeout_minutes: 20

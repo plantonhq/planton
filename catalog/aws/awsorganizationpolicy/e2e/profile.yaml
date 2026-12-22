@@ -22,11 +22,8 @@ spec:
   tier: 1
   status: deferred
   deferred_reason: >-
-    Deferred by owner decision (2026-08-16, the standing org-wall
-    class): policies require a management account with ALL features
-    and the policy type enabled on the organization - the shared test
-    account is deliberately standalone/non-org. The kind is
-    offline-proven (green tofu plan + pulumi preview per engine).
-    Unblock: an owner reversal to the transient-organization posture
-    or a dedicated org-capable test account.
+    A run would switch on policy types and attach policies in the
+    organization the test account already manages, and no organization
+    is kept for tests. Both engines plan the kind cleanly offline. An
+    organization kept for tests would let it run.
   timeout_minutes: 20

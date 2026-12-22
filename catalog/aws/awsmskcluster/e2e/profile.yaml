@@ -11,13 +11,6 @@ spec:
   # server_properties configuration. Verification is Kafka
   # DescribeClusterV2 keyed on the cluster ARN.
   #
-  # deferred: per the session-018 decision both engines were validated
-  # offline only -- tofu init/validate/plan and pulumi preview against
-  # the hack manifest -- with no live provision lane (MSK cluster
-  # creation runs 25-40 minutes each way per engine). The scenario,
-  # prerequisite chain, and verifier are live-ready; flip to green after
-  # the first full deploy -> verify -> destroy run on both provisioners.
-  #
   # Depth closure (2026-08-12): the declared-topics fold (spec.topics ->
   # aws_msk_topic per entry, topic_arns map output), the cluster_policy
   # string->Struct conversion, and the Pulumi unauthenticated state-pin
@@ -33,3 +26,8 @@ spec:
     - pulumi
     - terraform
   timeout_minutes: 120
+  deferred_reason: >-
+    Creating a provisioned MSK cluster takes 25 to 40 minutes, and
+    deleting it as long again, so its owner deferred the live run. Both
+    engines plan the kind cleanly offline, and the scenario is ready to
+    run.
