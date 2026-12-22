@@ -1,0 +1,34 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awseventbridgerule
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageRule
+              reach: target
+            - key: ManageTargets
+              reach: target
+            - key: PassInvocationRoles
+              reach: target
+          granted_permissions:
+            - events:DeleteRule
+            - events:DescribeRule
+            - events:ListTagsForResource
+            - events:ListTargetsByRule
+            - events:PutRule
+            - events:PutTargets
+            - events:RemoveTargets
+            - events:TagResource
+            - events:UntagResource
+            - iam:PassRole
+          import:
+            reason: 'plan after blind re-import updates aws_cloudwatch_event_target.this["e2e-events-queue"].sqs_target (changed: [sqs_target]) -- not a declared config-only/write-normalized attribute of aws_cloudwatch_event_target nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-1341996601/terraform.tfstate.pre-roundtrip'
+            recipe_digest: 5409878b4d70d40400219f052c56bcc6003a34c6d00d88e2a9ee51be6a98fc79
+            result: failed
+          module_digest: 1cc33c850dd01dd1d63611e9a8e19c9b233ee6ec39d3ab574ef8942e069f5709
+          proven_on: "2026-12-22"
+          scenarios:
+            - pattern-sqs-targets
+          source: e2e-prove run on 2026-12-22T15:49:54Z

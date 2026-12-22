@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsiamaccountsettings
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageAccountAlias
+              reach: target
+            - key: ManagePasswordPolicy
+              reach: target
+            - key: ManageStsPreferences
+              reach: target
+          granted_permissions:
+            - iam:CreateAccountAlias
+            - iam:DeleteAccountAlias
+            - iam:DeleteAccountPasswordPolicy
+            - iam:GetAccountPasswordPolicy
+            - iam:GetAccountSummary
+            - iam:ListAccountAliases
+            - iam:SetSecurityTokenServicePreferences
+            - iam:UpdateAccountPasswordPolicy
+          import:
+            recipe_digest: 19d31a2df6ac902b0c7def3278525d9a3ea4326eeb31ec39aba5319b870798e9
+            result: round_tripped
+          module_digest: d6abd5a53c65722634d1624ed5d196bd6c5e8ebc34b75d895b232cfb5fc0b4ab
+          proven_on: "2026-12-22"
+          scenarios:
+            - password-policy-and-sts
+          source: e2e-prove run on 2026-12-22T15:49:54Z

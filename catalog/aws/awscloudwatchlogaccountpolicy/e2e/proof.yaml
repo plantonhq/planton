@@ -1,0 +1,32 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awscloudwatchlogaccountpolicy
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageAccountPolicy
+              reach: target
+            - key: PolicyTypeCompanions
+              reach: target
+          granted_permissions:
+            - logs:DeleteAccountPolicy
+            - logs:DeleteDataProtectionPolicy
+            - logs:DeleteIndexPolicy
+            - logs:DeleteSubscriptionFilter
+            - logs:DeleteTransformer
+            - logs:DescribeAccountPolicies
+            - logs:PutAccountPolicy
+            - logs:PutDataProtectionPolicy
+            - logs:PutIndexPolicy
+            - logs:PutSubscriptionFilter
+            - logs:PutTransformer
+          import:
+            recipe_digest: d03b58c494678edd8dbf55ac1cc626513c4827b529f5a21cb6de581904072c97
+            result: round_tripped
+          module_digest: 81d8ac3c40e285b5010f4a8f70fe08ce1fa4d0665240ef67b0d124a5dd384fba
+          proven_on: "2026-12-22"
+          scenarios:
+            - field-index
+          source: e2e-prove run on 2026-12-22T15:49:53Z

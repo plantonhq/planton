@@ -1,0 +1,22 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awscloudwatchdashboard
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageDashboard
+              reach: target
+          granted_permissions:
+            - cloudwatch:DeleteDashboards
+            - cloudwatch:GetDashboard
+            - cloudwatch:PutDashboard
+          import:
+            recipe_digest: d67ec12a2d464fbcce2bf5305d2e09c4f5123b1f394234e3e0fd31bfb44740ab
+            result: round_tripped
+          module_digest: 0b8b6e16dba97cbb793daf1ca6c678fead37e4e1f3709664dc528c2ea6798bd6
+          proven_on: "2026-12-22"
+          scenarios:
+            - service-dashboard
+          source: e2e-prove run on 2026-12-22T15:49:53Z

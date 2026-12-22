@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsiamsamlprovider
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageSamlProvider
+              reach: target
+            - key: TagSamlProvider
+              reach: target
+          granted_permissions:
+            - iam:CreateSAMLProvider
+            - iam:DeleteSAMLProvider
+            - iam:GetSAMLProvider
+            - iam:ListSAMLProviderTags
+            - iam:TagSAMLProvider
+            - iam:UntagSAMLProvider
+            - iam:UpdateSAMLProvider
+          import:
+            attributes_supplied:
+                - provider_arn
+            recipe_digest: b07b01161a8851374d63b34610b9e9e155b497b0f752285fcac7fbb5086e75b4
+            result: round_tripped
+          module_digest: 6e1dbeb9480500f73fb9f0fb295edf0760cb47f92d30cfa37e9d464d0115a85d
+          proven_on: "2026-12-22"
+          scenarios:
+            - corporate-idp
+          source: e2e-prove run on 2026-12-22T15:49:54Z

@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsiamoidcprovider
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageOidcProvider
+              reach: target
+          granted_permissions:
+            - iam:AddClientIDToOpenIDConnectProvider
+            - iam:CreateOpenIDConnectProvider
+            - iam:DeleteOpenIDConnectProvider
+            - iam:GetOpenIDConnectProvider
+            - iam:ListOpenIDConnectProviderTags
+            - iam:RemoveClientIDFromOpenIDConnectProvider
+            - iam:TagOpenIDConnectProvider
+            - iam:UntagOpenIDConnectProvider
+            - iam:UpdateOpenIDConnectProviderThumbprint
+          import:
+            attributes_supplied:
+                - oidc_provider_arn
+            recipe_digest: 09e6568af0ef626ee934e48183c8d73e6176d648b86921415a2d7c1849cf1907
+            result: round_tripped
+          module_digest: 9bfd03fe8080eacb41ba21e8cd72dff577d1605e2b86c74de7dbc34221797f39
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T15:49:54Z

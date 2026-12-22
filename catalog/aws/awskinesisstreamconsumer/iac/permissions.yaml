@@ -15,7 +15,7 @@ spec:
           - kinesis:RegisterStreamConsumer
         resources:
           - arn:aws:kinesis:*:*:stream/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Creation side of aws_kinesis_stream_consumer. The service reference authorizes RegisterStreamConsumer against the STREAM ARN format (the consumer does not exist yet at authorization time), so the grant targets streams, not consumers.
@@ -25,7 +25,7 @@ spec:
           - kinesis:DescribeStreamConsumer
         resources:
           - arn:aws:kinesis:*:*:stream/*/consumer/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Deletion and plan/refresh read of aws_kinesis_stream_consumer. The service reference's consumer ARN format is stream/<name>/consumer/<consumer-name>:<creation-timestamp> -- the trailing wildcard covers the name:timestamp suffix.
@@ -37,7 +37,7 @@ spec:
         resources:
           - arn:aws:kinesis:*:*:stream/*/consumer/*
           - arn:aws:kinesis:*:*:stream/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers the resource-identity tags both modules apply to the consumer. The service reference authorizes the unified tagging actions against both the consumer and stream ARN formats, so both are granted.
@@ -49,7 +49,7 @@ spec:
         resources:
           - arn:aws:kinesis:*:*:stream/*/consumer/*
           - arn:aws:kinesis:*:*:stream/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_kinesis_resource_policy -- created only when spec.resource_policy is set, keyed by the consumer ARN. The service reference authorizes these actions against both the consumer and stream ARN formats, so both are granted.

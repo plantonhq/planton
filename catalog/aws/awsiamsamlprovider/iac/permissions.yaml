@@ -18,7 +18,7 @@ spec:
           - iam:DeleteSAMLProvider
         resources:
           - arn:aws:iam::*:saml-provider/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Covers aws_iam_saml_provider / iam.SamlProvider -- the module's single resource. CreateSAMLProvider registers the trust anchor under its write-once name; UpdateSAMLProvider serves the in-place metadata-document updates (certificate rotations); GetSAMLProvider runs on every plan/refresh (it returns the stored metadata and validity window); DeleteSAMLProvider serves destroy and the replacement a rename forces. All four actions take resource-level scoping on the saml-provider ARN format per the service reference. What the provider FEDERATES -- which roles trust it, what sessions may do -- is spec content on the trusting AwsIamRole objects, never a grant the runner needs here."
@@ -29,7 +29,7 @@ spec:
           - iam:ListSAMLProviderTags
         resources:
           - arn:aws:iam::*:saml-provider/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Tag-on-create plus later tag reconciliation and the tag read on every refresh (the module tags the provider with the platform's standard tag set). All three tagging actions scope to the saml-provider ARN format per the service reference.

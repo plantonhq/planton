@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awseventbridgepipe
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManagePipe
+              reach: target
+            - key: TagPipe
+              reach: target
+            - key: PassExecutionRoleToPipes
+              reach: target
+          granted_permissions:
+            - iam:PassRole
+            - pipes:CreatePipe
+            - pipes:DeletePipe
+            - pipes:DescribePipe
+            - pipes:ListTagsForResource
+            - pipes:TagResource
+            - pipes:UntagResource
+            - pipes:UpdatePipe
+          import:
+            recipe_digest: aa50d650efcea30856df22c1215664e7b1d3448fd2274beb086cffc9810467b0
+            result: round_tripped
+          module_digest: 7e728c757af723f89ea86fb16dbeff68e0bd0092094768982827ac4c41843edb
+          proven_on: "2026-12-22"
+          scenarios:
+            - sqs-to-sqs
+          source: e2e-prove run on 2026-12-22T15:49:54Z

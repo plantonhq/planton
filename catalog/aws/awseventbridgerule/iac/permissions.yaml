@@ -20,7 +20,7 @@ spec:
           - events:ListTagsForResource
         resources:
           - arn:aws:events:*:*:rule/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_cloudwatch_event_rule / cloudwatch.EventRule -- create and every in-place update (pattern, schedule, state, description, rule-level role) ride PutRule; DescribeRule reads during plan/refresh; DeleteRule destroys (force_destroy folds target removal into the same teardown). The service reference defines TWO rule ARN formats -- rule/${RuleName} on the default bus and rule/${EventBusName}/${RuleName} on custom buses -- and authorizes all six actions on both; the rule/* pattern matches either, so one grant serves rules on any bus. Tag actions ride the create call and later tag reconciliation.
@@ -31,7 +31,7 @@ spec:
           - events:ListTargetsByRule
         resources:
           - arn:aws:events:*:*:rule/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_cloudwatch_event_target / cloudwatch.EventTarget -- one per spec.targets entry, keyed by target name as the EventBridge target_id. Target actions authorize on the RULE's ARN (both formats, same rule/* pattern), never on the target service's ARN -- attaching a Lambda or SQS target needs no permission on that resource here; the invoke-side grant is the target's own resource policy or the passed invocation role.
@@ -40,7 +40,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: PutRule passes the rule-level role_arn and PutTargets passes each target's role_arn -- the roles EventBridge assumes to invoke role-based targets (Step Functions, ECS, Kinesis, Batch, Redshift, SSM, SageMaker, AppSync, cross-account buses). The service reference names events.amazonaws.com as the iam:PassedToService value on both operations; add that condition and narrow to the actual role ARNs in a hardened deployment. Rules whose targets all use resource-based policies (Lambda, SQS, SNS) never exercise this statement.

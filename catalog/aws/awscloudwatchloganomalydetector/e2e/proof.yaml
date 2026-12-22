@@ -1,0 +1,32 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awscloudwatchloganomalydetector
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: CreateDetector
+              reach: target
+            - key: OperateDetector
+              reach: target
+            - key: TagDetector
+              reach: target
+          granted_permissions:
+            - logs:CreateLogAnomalyDetector
+            - logs:DeleteLogAnomalyDetector
+            - logs:GetLogAnomalyDetector
+            - logs:ListTagsForResource
+            - logs:TagResource
+            - logs:UntagResource
+            - logs:UpdateLogAnomalyDetector
+          import:
+            attributes_supplied:
+                - anomaly_detector_arn
+            recipe_digest: c3a427ea85cced6b09a802adae9ad28f05ec85c7d3e87a44ca92ccafc4d37b2f
+            result: round_tripped
+          module_digest: 739b5249c83beaafb50fcd03a9deb5aa455a10b44446270b7ce1bd4bfdc2007a
+          proven_on: "2026-12-22"
+          scenarios:
+            - log-group-detector
+          source: e2e-prove run on 2026-12-22T15:49:53Z

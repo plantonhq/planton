@@ -1,0 +1,36 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsiamgroup
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageGroup
+              reach: target
+            - key: ManageGroupMembership
+              reach: target
+            - key: ManageGroupPolicyWiring
+              reach: target
+          granted_permissions:
+            - iam:AddUserToGroup
+            - iam:AttachGroupPolicy
+            - iam:CreateGroup
+            - iam:DeleteGroup
+            - iam:DeleteGroupPolicy
+            - iam:DetachGroupPolicy
+            - iam:GetGroup
+            - iam:GetGroupPolicy
+            - iam:ListAttachedGroupPolicies
+            - iam:ListGroupPolicies
+            - iam:PutGroupPolicy
+            - iam:RemoveUserFromGroup
+            - iam:UpdateGroup
+          import:
+            recipe_digest: 595e774d94ebdf830999b12b0784f71f3fa4996e055750b86dfbed6ff2a98c09
+            result: round_tripped
+          module_digest: f6ac6c87bb175326c829becd257daa54402abbf3dd64881ec1337ff39bb8091a
+          proven_on: "2026-12-22"
+          scenarios:
+            - group-with-policies
+          source: e2e-prove run on 2026-12-22T15:49:54Z

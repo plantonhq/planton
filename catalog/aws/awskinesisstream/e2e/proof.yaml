@@ -1,0 +1,52 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awskinesisstream
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageStream
+              reach: target
+            - key: ManageCapacityAndMonitoring
+              reach: target
+            - key: ManageStreamEncryption
+              reach: target
+            - key: DescribeStream
+              reach: target
+            - key: TagStream
+              reach: target
+            - key: ManageResourcePolicy
+              reach: target
+          granted_permissions:
+            - kinesis:AddTagsToStream
+            - kinesis:CreateStream
+            - kinesis:DecreaseStreamRetentionPeriod
+            - kinesis:DeleteResourcePolicy
+            - kinesis:DeleteStream
+            - kinesis:DescribeStreamSummary
+            - kinesis:DisableEnhancedMonitoring
+            - kinesis:EnableEnhancedMonitoring
+            - kinesis:GetResourcePolicy
+            - kinesis:IncreaseStreamRetentionPeriod
+            - kinesis:ListTagsForResource
+            - kinesis:ListTagsForStream
+            - kinesis:PutResourcePolicy
+            - kinesis:RemoveTagsFromStream
+            - kinesis:StartStreamEncryption
+            - kinesis:StopStreamEncryption
+            - kinesis:TagResource
+            - kinesis:UntagResource
+            - kinesis:UpdateMaxRecordSize
+            - kinesis:UpdateShardCount
+            - kinesis:UpdateStreamMode
+            - kinesis:UpdateStreamWarmThroughput
+          import:
+            reason: 'plan after blind re-import updates aws_kinesis_resource_policy.this[0].policy (changed: [policy]) -- not a declared config-only/write-normalized attribute of aws_kinesis_resource_policy nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-1763703627/terraform.tfstate.pre-roundtrip'
+            recipe_digest: 6b4c6f49879503289c2e6cd007bfbedd35e5e956b21204b5a97dcd3f7253eba9
+            result: failed
+          module_digest: 41943053ca84db6592acb82a8bf46471b8fa10ec4b0ad2ac732db17cce782456
+          proven_on: "2026-12-22"
+          scenarios:
+            - full-surface
+          source: e2e-prove run on 2026-12-22T15:49:54Z

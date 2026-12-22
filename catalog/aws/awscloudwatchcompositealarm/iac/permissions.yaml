@@ -16,7 +16,7 @@ spec:
           - cloudwatch:DeleteAlarms
         resources:
           - arn:aws:cloudwatch:*:*:alarm:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_cloudwatch_composite_alarm -- creation, in-place updates (PutCompositeAlarm is also the update call), and deletion. The service reference authorizes PutCompositeAlarm against the alarm ARN format only.
@@ -25,7 +25,7 @@ spec:
           - cloudwatch:DescribeAlarms
         resources:
           - arn:aws:cloudwatch:*:*:alarm:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Read-side of aws_cloudwatch_composite_alarm during plan/refresh. The service reference authorizes DescribeAlarms against the alarm ARN format.
@@ -36,7 +36,7 @@ spec:
           - cloudwatch:ListTagsForResource
         resources:
           - arn:aws:cloudwatch:*:*:alarm:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers the resource-identity tags both modules apply to the composite alarm. Scoped to the alarm ARN format -- the only CloudWatch resource kind this component tags.

@@ -1,0 +1,28 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awssnssubscription
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageSubscription
+              reach: target
+            - key: PassFirehoseDeliveryRole
+              reach: target
+          granted_permissions:
+            - iam:PassRole
+            - sns:GetSubscriptionAttributes
+            - sns:SetSubscriptionAttributes
+            - sns:Subscribe
+            - sns:Unsubscribe
+          import:
+            attributes_supplied:
+                - subscription_arn
+            recipe_digest: 23364c6242280593717e4090fc27e9763368c93686fc342875b14bc397c95124
+            result: round_tripped
+          module_digest: a03cad4084664390eaf0305df44cdea7bd1ffe8abe1c545b5b4919803dfbc4c6
+          proven_on: "2026-12-22"
+          scenarios:
+            - sqs-fanout
+          source: e2e-prove run on 2026-12-22T15:49:54Z

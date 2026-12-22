@@ -1,0 +1,36 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awseventbridgescheduler
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageSchedule
+              reach: target
+            - key: ManageScheduleGroup
+              reach: target
+            - key: PassExecutionRoleToScheduler
+              reach: target
+          granted_permissions:
+            - iam:PassRole
+            - scheduler:CreateSchedule
+            - scheduler:CreateScheduleGroup
+            - scheduler:DeleteSchedule
+            - scheduler:DeleteScheduleGroup
+            - scheduler:GetSchedule
+            - scheduler:GetScheduleGroup
+            - scheduler:ListTagsForResource
+            - scheduler:TagResource
+            - scheduler:UntagResource
+            - scheduler:UpdateSchedule
+          import:
+            attributes_supplied:
+                - group_name
+            recipe_digest: 9c7e84618cebb62b866da9763180e38130fa4c9ac62222a4d44d73e74c5e24c2
+            result: round_tripped
+          module_digest: 8185fec71d781cad8bebfdbf1a2df7e126091b90f6a78f7e5c04ddb57854f9fc
+          proven_on: "2026-12-22"
+          scenarios:
+            - rate-to-sqs
+          source: e2e-prove run on 2026-12-22T15:49:54Z

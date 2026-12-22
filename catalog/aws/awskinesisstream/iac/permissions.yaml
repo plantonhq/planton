@@ -20,7 +20,7 @@ spec:
           - kinesis:UpdateStreamWarmThroughput
         resources:
           - arn:aws:kinesis:*:*:stream/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_kinesis_stream lifecycle -- creation, deletion, retention_period_hours moves in either direction, max_record_size_in_kib (the module comment itself calls out kinesis:UpdateMaxRecordSize), and warm_throughput_mib_ps. The service reference authorizes each of these against the stream ARN format.
@@ -32,7 +32,7 @@ spec:
           - kinesis:DisableEnhancedMonitoring
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers shard_count scaling, stream_mode changes, and shard_level_metrics toggling on aws_kinesis_stream. The service reference lists no resource types for these four actions, so no resource-level scoping exists -- the wildcard is the narrowest possible scope.
@@ -43,7 +43,7 @@ spec:
         resources:
           - arn:aws:kinesis:*:*:stream/*
           - arn:aws:kms:*:*:key/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers the encryption_type/kms_key_id pair the modules derive from spec.kms_key_id (set = KMS, absent = NONE). The service reference authorizes both actions against the stream AND kmsKey ARN formats, so both are granted.
@@ -52,7 +52,7 @@ spec:
           - kinesis:DescribeStreamSummary
         resources:
           - arn:aws:kinesis:*:*:stream/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Read-side of aws_kinesis_stream during plan/refresh. The service reference authorizes it against the stream ARN format.
@@ -66,7 +66,7 @@ spec:
           - kinesis:ListTagsForResource
         resources:
           - arn:aws:kinesis:*:*:stream/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers the resource-identity tags both modules apply to the stream. Both tagging API families are granted -- the stream-specific calls and the unified TagResource calls -- because provider versions differ in which they use; every action is verified in the service reference against the stream ARN format.
@@ -77,7 +77,7 @@ spec:
           - kinesis:DeleteResourcePolicy
         resources:
           - arn:aws:kinesis:*:*:stream/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_kinesis_resource_policy -- created only when spec.resource_policy is set, keyed by the stream ARN. Scoped to the stream ARN format (the reference also authorizes these against consumer ARNs, which belong to AwsKinesisStreamConsumer's own profile).

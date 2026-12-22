@@ -1,0 +1,36 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awskinesisstreamconsumer
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: RegisterConsumer
+              reach: target
+            - key: ManageConsumer
+              reach: target
+            - key: TagConsumer
+              reach: target
+            - key: ManageResourcePolicy
+              reach: target
+          granted_permissions:
+            - kinesis:DeleteResourcePolicy
+            - kinesis:DeregisterStreamConsumer
+            - kinesis:DescribeStreamConsumer
+            - kinesis:GetResourcePolicy
+            - kinesis:ListTagsForResource
+            - kinesis:PutResourcePolicy
+            - kinesis:RegisterStreamConsumer
+            - kinesis:TagResource
+            - kinesis:UntagResource
+          import:
+            attributes_supplied:
+                - consumer_arn
+            recipe_digest: b13b3f43f8d1f2dc92bb839031e8e486792aedbf4ab85287c0fbdb748a319e08
+            result: round_tripped
+          module_digest: 3a4b577b27deefcf1c0a84bf7aa6b9ad78fc0d3d8e9bf7c8a68d73e9e702f85d
+          proven_on: "2026-12-22"
+          scenarios:
+            - enhanced-fan-out-chain
+          source: e2e-prove run on 2026-12-22T15:49:54Z
