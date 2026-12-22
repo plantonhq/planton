@@ -8,7 +8,12 @@ spec:
           granted:
             - key: ManageStorageAccount
               reach: target
+            - key: ManageLifecyclePolicy
+              reach: target
+            - key: JoinNetworkRuleSubnets
+              reach: target
           granted_permissions:
+            - Microsoft.Network/virtualNetworks/subnets/join/action
             - Microsoft.Storage/storageAccounts/accountMigrations/read
             - Microsoft.Storage/storageAccounts/blobServices/read
             - Microsoft.Storage/storageAccounts/blobServices/write
@@ -16,16 +21,21 @@ spec:
             - Microsoft.Storage/storageAccounts/fileServices/read
             - Microsoft.Storage/storageAccounts/fileServices/write
             - Microsoft.Storage/storageAccounts/listkeys/action
+            - Microsoft.Storage/storageAccounts/managementPolicies/delete
+            - Microsoft.Storage/storageAccounts/managementPolicies/read
+            - Microsoft.Storage/storageAccounts/managementPolicies/write
             - Microsoft.Storage/storageAccounts/read
             - Microsoft.Storage/storageAccounts/write
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            attributes_supplied:
+                - storage_account_id
+            recipe_digest: b56b7373a3c4c084b85465bbc6da8fb65d18312cd521b3baf010b7c686a55485
+            result: round_tripped
           module_digest: f87c1822d2b69b3474abe8e9d307c3ce030877920d1301a5e51a9a88e95cc49a
-          proven_on: "2026-10-21"
+          proven_on: "2026-12-22"
           scenarios:
             - minimal
-          source: backfill from commit 94ee047f0c
+          source: e2e-prove run on 2026-12-22T11:09:11Z
         - engine: pulumi
           granted:
             - key: ManageStorageAccount

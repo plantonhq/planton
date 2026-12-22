@@ -21,14 +21,14 @@ spec:
           - Microsoft.Web/sites/config/list/Action
           - Microsoft.Web/sites/basicPublishingCredentialsPolicies/Read
           - Microsoft.Web/sites/basicPublishingCredentialsPolicies/Write
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: "Covers azurerm_linux_web_app / appservice.NewLinuxWebApp -- both modules create exactly one site resource, with site_config (including auto-heal rules), app settings, connection strings, sticky settings, the logs block, Easy Auth v2, backup schedule, storage mounts, and identity all riding the site and its config subresources (create, refresh, in-place update, destroy; config/delete clears removed logging and backup configuration). basicPublishingCredentialsPolicies holds the two switches for basic-auth publishing (FTP and web deploy) -- the provider reads both on every refresh and writes them when either is turned off. config/list/Action is the sensitive read: it fetches the publishing credentials both modules export as the site_credential outputs, plus app settings and auth settings on refresh. zip_deploy_file publishes through the SCM endpoint authenticated with those fetched credentials -- no additional ARM action. Typically held via Website Contributor, Contributor, or Owner on the resource group."
       - purpose: JoinServicePlan
         actions:
           - Microsoft.Web/serverfarms/Read
           - Microsoft.Web/serverfarms/Join/Action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: "The modules never call the plan API -- the resolved service_plan_id rides the site payload -- but ARM authorizes hosting the app on the REFERENCED plan with Join/Action on the plan's scope, service-side. This app's plan reference is updatable in place (apps can move between plans in the same region and resource group), so the grant applies on every plan move, not just create. This is the grant Azure's built-in Website Contributor role carries for exactly this purpose."
       - purpose: JoinVnetIntegrationSubnet
@@ -36,6 +36,6 @@ spec:
           - Microsoft.Network/virtualNetworks/read
           - Microsoft.Network/virtualNetworks/subnets/read
           - Microsoft.Network/virtualNetworks/subnets/join/action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: "Needed only when the spec sets virtual_network_subnet_id (regional VNet integration): Microsoft documents these three actions on the subnet's scope (or higher) as the minimum to set the virtualNetworkSubnetId site property. The subnet must already be delegated to Microsoft.Web/serverFarms -- delegation is subnet-side state on the referenced AzureSubnet component, so subnets/write is deliberately NOT granted here."

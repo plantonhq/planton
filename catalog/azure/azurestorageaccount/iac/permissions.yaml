@@ -29,12 +29,12 @@ spec:
           - Microsoft.Storage/storageAccounts/managementPolicies/read
           - Microsoft.Storage/storageAccounts/managementPolicies/write
           - Microsoft.Storage/storageAccounts/managementPolicies/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Required only when lifecycle_rules are declared -- azurerm_storage_management_policy manages the account's policy as its own resource.
       - purpose: JoinNetworkRuleSubnets
         actions:
           - Microsoft.Network/virtualNetworks/subnets/join/action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Required only when network_rules allowlists virtual-network subnets -- binding a subnet service endpoint to the account demands join on each subnet.

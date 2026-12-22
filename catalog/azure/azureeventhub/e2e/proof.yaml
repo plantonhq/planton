@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureeventhub
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageEventHub
+              reach: target
+            - key: ReadParentNamespace
+              reach: target
+            - key: WriteCaptureDestination
+              reach: target
+          granted_permissions:
+            - Microsoft.EventHub/namespaces/eventhubs/Delete
+            - Microsoft.EventHub/namespaces/eventhubs/read
+            - Microsoft.EventHub/namespaces/eventhubs/write
+            - Microsoft.EventHub/namespaces/read
+            - Microsoft.Storage/storageAccounts/blobServices/containers/blobs/write
+            - Microsoft.Storage/storageAccounts/blobServices/containers/write
+          import:
+            attributes_supplied:
+                - event_hub_id
+            recipe_digest: bceae7c02cc253a8e45bd7b7294d32d7de7e846ae6a7a986c5dc6e195c61ca98
+            result: round_tripped
+          module_digest: 12371db7e21389d8dc4b6be072281728d4f0af92a1a962064170839f1184986b
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T10:04:20Z

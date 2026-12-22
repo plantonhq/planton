@@ -5,7 +5,7 @@ metadata:
 spec:
   # The load balancer's identity is its full ARM resource ID; pools,
   # probes and rules are ARM children under it, each keyed by its name in
-  # the spec.
+  # the spec. A pool's address is keyed "<pool>/<address>".
   values:
     - name: load_balancer_id
       derivations:
@@ -22,10 +22,18 @@ spec:
         address-pool list -g <rg> --lb-name <name>` lists the ones that
         exist.
     - name: address_pool_name
+      derivations:
+        - from_address_key_pattern:
+            pattern: '^(?P<pool>[^/]+)/(?P<address>.+)$'
+            group: pool
       where_to_find: >-
         The backend pool that holds the address; `az network lb
         address-pool list -g <rg> --lb-name <name>` lists the pools.
     - name: pool_address_name
+      derivations:
+        - from_address_key_pattern:
+            pattern: '^(?P<pool>[^/]+)/(?P<address>.+)$'
+            group: address
       where_to_find: >-
         The address's name in its pool; `az network lb address-pool
         address list -g <rg> --lb-name <name> --pool-name <pool>` lists

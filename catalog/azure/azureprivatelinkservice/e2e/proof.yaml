@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureprivatelinkservice
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManagePrivateLinkService
+              reach: target
+            - key: JoinNatSubnets
+              reach: target
+            - key: JoinLoadBalancerFrontends
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/loadBalancers/frontendIPConfigurations/join/action
+            - Microsoft.Network/privateLinkServices/delete
+            - Microsoft.Network/privateLinkServices/read
+            - Microsoft.Network/privateLinkServices/write
+            - Microsoft.Network/virtualNetworks/subnets/join/action
+          import:
+            attributes_supplied:
+                - private_link_service_id
+            recipe_digest: a25c06539c1fbdc751bd60b5117e48280a51b78bfe8b2b3c51836f696e39b844
+            result: round_tripped
+          module_digest: f654468a9f806b71532fb199f8600e3a7a9ce50a5619ea100971adf27fe2c826
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T11:09:11Z

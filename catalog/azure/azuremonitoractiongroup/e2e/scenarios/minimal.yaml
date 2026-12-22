@@ -33,7 +33,7 @@ spec:
       useCommonAlertSchema: true
   webhookReceivers:
     - name: e2e-webhook
-      serviceUri: https://planton.dev/e2e/azure-alert-webhook
+      serviceUri: https://example.com/e2e/azure-alert-webhook
       useCommonAlertSchema: true
   armRoleReceivers:
     - name: e2e-owners

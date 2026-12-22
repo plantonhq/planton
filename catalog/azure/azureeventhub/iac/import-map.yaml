@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azureeventhub
+spec:
+  # The event hub's identity is its full ARM resource ID.
+  values:
+    - name: event_hub_id
+      derivations:
+        - from_output: event_hub_id
+      where_to_find: >-
+        `az eventhubs eventhub show -g <rg> --namespace-name <namespace>
+        -n <name> --query id`.

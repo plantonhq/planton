@@ -1,0 +1,12 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azuremonitoractiongroup
+spec:
+  # The action group's identity is its full ARM resource ID.
+  values:
+    - name: action_group_id
+      derivations:
+        - from_output: action_group_id
+      where_to_find: >-
+        `az monitor action-group show -g <rg> -n <name> --query id`.

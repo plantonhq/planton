@@ -478,6 +478,16 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `gcpcloudschedulerjob` | 2026-12-22, `http-target-oidc`, `pubsub-target` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpeventarctrigger` | 2026-12-22, `minimal`, `workflow-destination` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpdataprocautoscalingpolicy` | 2026-12-22, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `azuredataprotectionbackupvault` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureeventhub` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurefunctionappflexconsumption` | 2026-12-22, identity-auth, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurelinuxwebapp` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuremonitoractiongroup` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuremonitordatacollectionrule` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureprivatednsrecord` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureprivatelinkservice` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurestorageaccount` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurestorageencryptionscope` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

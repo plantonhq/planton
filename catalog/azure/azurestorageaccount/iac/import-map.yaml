@@ -1,0 +1,15 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurestorageaccount
+spec:
+  # The account's identity is its full ARM resource ID. The lifecycle
+  # policy sits under it at a fixed name, and the static website imports
+  # by the account's own ID.
+  values:
+    - name: storage_account_id
+      derivations:
+        - from_output: storage_account_id
+      where_to_find: >-
+        Portal -> Storage accounts -> the account -> Overview -> JSON View
+        -> Resource ID, or `az storage account show -n <name> --query id`.

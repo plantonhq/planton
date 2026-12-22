@@ -36,10 +36,10 @@ spec:
           import:
             attributes_supplied:
                 - load_balancer_id
-            recipe_digest: be5c5f65d1d2b6dc930118133b6423b39e0a4435c97005803cc99cbe1bfc5d29
+            recipe_digest: e84d00776d7ee7b453440bf096d10a2141e46474e3dd54edcefa8868472813ab
             result: round_tripped
           module_digest: 28757de12ec8aa5e273e9831e2158bcf9c73cc5a4176c6a5ae5eff7f164760e2
           proven_on: "2026-12-22"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-22T03:20:34Z
+          source: e2e-prove run on 2026-12-22T10:04:20Z

@@ -1,0 +1,42 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureprivatednsrecord
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageRecordSets
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/privateDnsZones/A/delete
+            - Microsoft.Network/privateDnsZones/A/read
+            - Microsoft.Network/privateDnsZones/A/write
+            - Microsoft.Network/privateDnsZones/AAAA/delete
+            - Microsoft.Network/privateDnsZones/AAAA/read
+            - Microsoft.Network/privateDnsZones/AAAA/write
+            - Microsoft.Network/privateDnsZones/CNAME/delete
+            - Microsoft.Network/privateDnsZones/CNAME/read
+            - Microsoft.Network/privateDnsZones/CNAME/write
+            - Microsoft.Network/privateDnsZones/MX/delete
+            - Microsoft.Network/privateDnsZones/MX/read
+            - Microsoft.Network/privateDnsZones/MX/write
+            - Microsoft.Network/privateDnsZones/PTR/delete
+            - Microsoft.Network/privateDnsZones/PTR/read
+            - Microsoft.Network/privateDnsZones/PTR/write
+            - Microsoft.Network/privateDnsZones/SRV/delete
+            - Microsoft.Network/privateDnsZones/SRV/read
+            - Microsoft.Network/privateDnsZones/SRV/write
+            - Microsoft.Network/privateDnsZones/TXT/delete
+            - Microsoft.Network/privateDnsZones/TXT/read
+            - Microsoft.Network/privateDnsZones/TXT/write
+          import:
+            attributes_supplied:
+                - record_id
+            recipe_digest: 0f1cbb61fe2bb16ec8de39ccd2d19bf9826db08fe5135729829d657620241c49
+            result: round_tripped
+          module_digest: eed84afec8128124b508141c15b67f0574aad14091454e1db792a94e8823bde9
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T11:09:11Z

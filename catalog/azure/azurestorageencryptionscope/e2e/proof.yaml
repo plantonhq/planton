@@ -1,0 +1,23 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurestorageencryptionscope
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageEncryptionScope
+              reach: target
+          granted_permissions:
+            - Microsoft.Storage/storageAccounts/encryptionScopes/read
+            - Microsoft.Storage/storageAccounts/encryptionScopes/write
+          import:
+            attributes_supplied:
+                - encryption_scope_id
+            recipe_digest: 436424e220d6e56c095a44b78a81195c595dcd04536a5545da88becee16b28f5
+            result: round_tripped
+          module_digest: 93bcf9e3981d3e5ea0afd4111041b3995ddac6bff7ed253e33e7e51c1774209a
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T11:09:11Z

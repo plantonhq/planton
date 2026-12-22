@@ -14,6 +14,9 @@ spec:
         View -> Resource ID, or `az network private-endpoint show -g <rg>
         -n <name> --query id`.
     - name: application_security_group_id
+      derivations:
+        - from_spec_element:
+            path: "application_security_group_ids[$index].value"
       where_to_find: >-
         The resource ID of an application security group the endpoint
         joins; `az network private-endpoint show -g <rg> -n <name>` lists

@@ -15,18 +15,18 @@ spec:
           - Microsoft.Insights/DataCollectionRules/Read
           - Microsoft.Insights/DataCollectionRules/Write
           - Microsoft.Insights/DataCollectionRules/Delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_monitor_data_collection_rule -- create, read/refresh, in-place updates (sources, destinations, flows, description, tags; kind changes force a new rule), and destroy, held on the rule's resource group. The module passes every destination reference (workspace_resource_id, event_hub_id, storage_account_id, monitor_account_id) and data_collection_endpoint_id as opaque ARM IDs and performs no direct reads of them; Azure validates the references server-side at PUT, and for a Log Analytics destination that takes more than read (see WriteToLogAnalytics). ARM's inventory spells these operations with PascalCase verbs (Read/Write/Delete).
       - purpose: WriteToLogAnalytics
         actions:
           - Microsoft.OperationalInsights/workspaces/sharedkeys/action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Needed when a destination is a Log Analytics workspace. ARM checks the right to read the workspace's shared keys, on the WORKSPACE's scope, when the rule is written (service-side); the modules never fetch or store the keys. Whoever holds this can send data to the workspace as any agent, so grant it on the one workspace.
       - purpose: AssignUserAssignedIdentity
         actions:
           - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
-        provenance: derived
+        provenance: proven
         privilege: uses_identity
         notes: Required only when identity declares the USER_ASSIGNED flavor -- attaching an existing AzureUserAssignedIdentity to the rule makes ARM check assign/action on that identity at PUT. System-assigned identities need nothing extra.

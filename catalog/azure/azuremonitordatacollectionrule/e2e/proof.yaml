@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuremonitordatacollectionrule
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageDataCollectionRule
+              reach: target
+            - key: WriteToLogAnalytics
+              reach: target
+            - key: AssignUserAssignedIdentity
+              reach: target
+          granted_permissions:
+            - Microsoft.Insights/DataCollectionRules/Delete
+            - Microsoft.Insights/DataCollectionRules/Read
+            - Microsoft.Insights/DataCollectionRules/Write
+            - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+            - Microsoft.OperationalInsights/workspaces/sharedkeys/action
+          import:
+            attributes_supplied:
+                - data_collection_rule_id
+            recipe_digest: e76ef92a1b2a44cbf9e7b1bdd9ae98c379d62dbf56b6f62f630aa6e66ca9d986
+            result: round_tripped
+          module_digest: 8b2c820998c4143353fbaac87c7c1f0f6eefa7283df407ffb58c5b98cc1151ff
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T10:04:20Z

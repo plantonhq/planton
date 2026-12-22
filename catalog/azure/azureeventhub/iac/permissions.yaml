@@ -15,13 +15,13 @@ spec:
           - Microsoft.EventHub/namespaces/eventhubs/read
           - Microsoft.EventHub/namespaces/eventhubs/write
           - Microsoft.EventHub/namespaces/eventhubs/Delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_eventhub -- create, read/refresh, in-place updates (retention, status, capture), and destroy, addressed under the parent namespace resolved from namespace_id. Azure's operation inventory spells the delete action with a capital D. Held via Azure Event Hubs Data Owner is NOT enough (that is data-plane); use Contributor or a custom role carrying these control-plane actions.
       - purpose: ReadParentNamespace
         actions:
           - Microsoft.EventHub/namespaces/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Exercised only when a plan increases partition_count on an existing hub -- the provider's diff logic Gets the parent namespace to verify the SKU is Premium or the namespace sits on a dedicated cluster before allowing the change. Never called on create, plain refresh, or destroy.
       - purpose: WriteCaptureDestination
@@ -29,7 +29,7 @@ spec:
           - Microsoft.Storage/storageAccounts/blobServices/containers/write
         data_actions:
           - Microsoft.Storage/storageAccounts/blobServices/containers/blobs/write
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         condition:
           spec_field_set: capture_description

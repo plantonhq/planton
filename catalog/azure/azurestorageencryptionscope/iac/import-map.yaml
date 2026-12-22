@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurestorageencryptionscope
+spec:
+  # The encryption scope's identity is its full ARM resource ID.
+  values:
+    - name: encryption_scope_id
+      derivations:
+        - from_output: encryption_scope_id
+      where_to_find: >-
+        `az storage account encryption-scope show -g <rg> --account-name
+        <account> -n <name> --query id`.
