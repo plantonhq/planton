@@ -1,7 +1,9 @@
 package aa_e2e
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"testing"
 	"time"
 
@@ -58,5 +60,30 @@ func TestOnlyTokensOlderThanAnyLiveLaneAreLeftovers(t *testing.T) {
 	}
 	if leftover("", now) || leftover("not a time", now) {
 		t.Fatal("an unreadable issue time is never a leftover")
+	}
+}
+
+func TestANewTokenIsUsedOnlyAfterConsecutiveAcceptance(t *testing.T) {
+	answers := []bool{true, false, true, true, true}
+	calls := 0
+	a := tokenAcceptance{consecutive: 3, interval: time.Millisecond, timeout: time.Second, verify: func(context.Context) (bool, error) {
+		ok := answers[calls]
+		calls++
+		if !ok {
+			return false, errors.New("401 (10000)")
+		}
+		return true, nil
+	}}
+	if err := awaitTokenAccepted(context.Background(), "acct", "tok", a); err != nil {
+		t.Fatal(err)
+	}
+	if calls != 5 {
+		t.Fatalf("a rejection must restart the streak: %d calls, want 5", calls)
+	}
+	never := tokenAcceptance{consecutive: 3, interval: time.Millisecond, timeout: 20 * time.Millisecond, verify: func(context.Context) (bool, error) {
+		return false, errors.New("401 (10000)")
+	}}
+	if err := awaitTokenAccepted(context.Background(), "acct", "tok", never); err == nil {
+		t.Fatal("a token never accepted must fail the lane")
 	}
 }

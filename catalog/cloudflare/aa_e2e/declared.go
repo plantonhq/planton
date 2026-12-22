@@ -56,6 +56,10 @@ func (h *Harness) provisionDeclared(ctx context.Context, tc *provider.KindTestCo
 		return "", nil, err
 	}
 	revoke := func() { _ = h.client.deleteToken(context.Background(), id) }
+	if err := awaitTokenAccepted(ctx, h.client.AccountID(), value, tokenAcceptance{}); err != nil {
+		revoke()
+		return "", nil, err
+	}
 	body, err := json.Marshal(map[string]interface{}{"authScheme": "api_token", "apiToken": value})
 	if err != nil {
 		revoke()
@@ -254,4 +258,87 @@ func (c *Client) send(ctx context.Context, method, path string, body []byte, out
 		return nil
 	}
 	return json.Unmarshal(raw, out)
+}
+
+// tokenAcceptance is how long a new token is watched before a lane uses it.
+// A just-minted Cloudflare token is not accepted everywhere at once: a lane
+// that used one at once got 401 (10000) on one call and success on the
+// next, with the same groups. So a token is used only after several
+// consecutive verify calls, spaced apart, all accept it.
+type tokenAcceptance struct {
+	consecutive int
+	interval    time.Duration
+	timeout     time.Duration
+	verify      func(ctx context.Context) (bool, error)
+}
+
+func (a tokenAcceptance) withDefaults(accountID, value string) tokenAcceptance {
+	if a.consecutive == 0 {
+		a.consecutive = 3
+	}
+	if a.interval == 0 {
+		a.interval = 5 * time.Second
+	}
+	if a.timeout == 0 {
+		a.timeout = 3 * time.Minute
+	}
+	if a.verify == nil {
+		a.verify = func(ctx context.Context) (bool, error) { return verifyToken(ctx, accountID, value) }
+	}
+	return a
+}
+
+// awaitTokenAccepted returns once the token has been accepted by the given
+// number of consecutive verify calls, or fails after the timeout.
+func awaitTokenAccepted(ctx context.Context, accountID, value string, a tokenAcceptance) error {
+	a = a.withDefaults(accountID, value)
+	deadline := time.Now().Add(a.timeout)
+	streak := 0
+	var last error
+	for {
+		ok, err := a.verify(ctx)
+		if ok {
+			streak++
+			if streak >= a.consecutive {
+				return nil
+			}
+		} else {
+			streak = 0
+			last = err
+		}
+		if time.Now().After(deadline) {
+			return errors.Errorf("the lane's new token was not accepted %d times in a row within %s (last answer: %v)", a.consecutive, a.timeout, last)
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(a.interval):
+		}
+	}
+}
+
+// verifyToken asks Cloudflare whether an account token is active, signing
+// with that token itself.
+func verifyToken(ctx context.Context, accountID, value string) (bool, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, fmt.Sprintf("%s/accounts/%s/tokens/verify", apiBaseURL, accountID), nil)
+	if err != nil {
+		return false, err
+	}
+	req.Header.Set("Authorization", "Bearer "+value)
+	resp, err := (&http.Client{Timeout: 30 * time.Second}).Do(req)
+	if err != nil {
+		return false, err
+	}
+	defer resp.Body.Close()
+	var body struct {
+		Success bool `json:"success"`
+		Result  struct {
+			Status string `json:"status"`
+		} `json:"result"`
+	}
+	raw, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode != http.StatusOK || json.Unmarshal(raw, &body) != nil || !body.Success || body.Result.Status != "active" {
+		return false, errors.Errorf("%d %s", resp.StatusCode, strings.TrimSpace(string(raw)))
+	}
+	return true, nil
 }

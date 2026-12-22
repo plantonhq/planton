@@ -110,7 +110,7 @@ var (
 	// Unauthorized to access requested resource (9109)
 	// 403 request is not authorized (the rulesets API, when the token lacks
 	// the phase's permission group)
-	cloudflareAuthPattern = regexp.MustCompile(`Authentication error \(10000\)|10000 Authentication error|"code":\s?10000|Unauthorized to access requested resource|\(9109\)|"code":\s?9109|\b403\b[^\n]{0,40}request is not authorized`)
+	cloudflareAuthPattern = regexp.MustCompile(`Authentication error \(10000\)|10000 Authentication error|"code":\s?10000|Unauthorized to access requested resource|\(9109\)|"code":\s?9109|\b403 Forbidden\b[\s\S]{0,200}?"?request is not authorized`)
 
 	// 403 You are not authorized to perform this operation
 	// 403 (request "<request id>") You are not authorized to perform this operation

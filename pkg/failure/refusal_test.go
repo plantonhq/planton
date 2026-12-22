@@ -84,7 +84,7 @@ func TestCloudRefusalsNameThePermissionAndItsKind(t *testing.T) {
 		},
 		{
 			name:   "cloudflare, a ruleset phase without its permission group",
-			output: "Error: error creating ruleset: 403 Forbidden: request is not authorized",
+			output: "Error: POST \"https://api.cloudflare.com/client/v4/zones/0123456789abcdef0123456789abcdef/rulesets\":\n403 Forbidden {\n  \"result\": null,\n  \"success\": false,\n  \"errors\": [\n    {\n      \"message\": \"request is not authorized\"\n    }\n  ],\n  \"messages\": []\n}",
 			cloud:  "cloudflare", kind: RefusalUnnamed,
 		},
 		{
