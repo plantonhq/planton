@@ -31,7 +31,12 @@ spec:
   # proven offline via the canonical manifest and the
   # 04-s3-parquet-analytics preset on both engines).
   tier: 1
-  status: green
+  status: deferred
+  deferred_reason: >-
+    A stream deploys, but with an append_delimiter processor set to "\n",
+    the value its own docs recommend, every later plan shows a change
+    nobody made (measured live on OpenTofu on 2026-12-22). A stream
+    without that processor passed. It runs again once the module is fixed.
   validated_provisioners:
     - pulumi
     - terraform

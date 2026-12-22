@@ -21,7 +21,7 @@ spec:
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: "Covers aws_cloudwatch_event_connection / cloudwatch.EventConnection -- creation with the derived authorization_type, credential and parameter updates, deletion, and the DescribeConnection polling both engines do while the connection walks its auth state machine (CREATING/AUTHORIZING to AUTHORIZED, up to 20 minutes) plus every plan/refresh. All four actions scope to the connection ARN per the service reference. AWS creates and owns the backing Secrets Manager secret itself (events!connection/*), so the runner needs no secretsmanager grant; with a customer-managed kms_key_identifier the decryption grant rides the KEY's policy (the referenced AwsKmsKey), not the runner. Connections are untaggable at AWS -- no tagging actions exist for this kind. CAUTION for private endpoints: connections using VPC Lattice resource configurations have AWS create the resource association during CreateConnection -- if a private-endpoint apply is denied, the missing grants will be vpc-lattice ones surfaced in the error, a young surface the service reference does not yet tie to CreateConnection."
+        notes: "Covers aws_cloudwatch_event_connection / cloudwatch.EventConnection -- creation with the derived authorization_type, credential and parameter updates, deletion, and the DescribeConnection polling both engines do while the connection walks its auth state machine (CREATING/AUTHORIZING to AUTHORIZED, up to 20 minutes) plus every plan/refresh. All four actions scope to the connection ARN per the service reference. The backing Secrets Manager secret (events!connection/*) is written with the caller's permissions, granted in ManageConnectionSecret; with a customer-managed kms_key_identifier the decryption grant rides the KEY's policy (the referenced AwsKmsKey), not the runner. Connections are untaggable at AWS -- no tagging actions exist for this kind. CAUTION for private endpoints: connections using VPC Lattice resource configurations have AWS create the resource association during CreateConnection -- if a private-endpoint apply is denied, the missing grants will be vpc-lattice ones surfaced in the error, a young surface the service reference does not yet tie to CreateConnection."
       - sid: ManageApiDestination
         actions:
           - events:CreateApiDestination
@@ -35,3 +35,25 @@ spec:
         reach: target
         privilege: ordinary
         notes: Covers aws_cloudwatch_event_api_destination / cloudwatch.EventApiDestination -- endpoint, method, and rate-limit management plus the read on every plan/refresh. The connection ARN format is granted alongside the api-destination format because the service reference authorizes CreateApiDestination and DescribeApiDestination on BOTH (the destination binds to a connection at create time). INVOKING the destination (events:InvokeApiDestination) belongs to the rules, pipes, and schedules that fire it -- their components' manifests carry it, never the runner's.
+      - sid: ManageConnectionSecret
+        actions:
+          - secretsmanager:CreateSecret
+          - secretsmanager:UpdateSecret
+          - secretsmanager:DeleteSecret
+          - secretsmanager:GetSecretValue
+          - secretsmanager:PutSecretValue
+        resources:
+          - "arn:aws:secretsmanager:*:*:secret:events!*"
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "EventBridge keeps the connection's credentials in a Secrets Manager secret it names events!connection/*, and writes that secret with the CALLER's permissions: without this grant CreateConnection fails with 'the user is not authorized to perform the operation on secret'. The five actions and the events!* scope are the ones AWS's AmazonEventBridgeFullAccess managed policy grants for API destinations; no other secret matches the prefix."
+      - sid: CreateApiDestinationServiceLinkedRole
+        actions:
+          - iam:CreateServiceLinkedRole
+        resources:
+          - arn:aws:iam::*:role/aws-service-role/apidestinations.events.amazonaws.com/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "The first connection in an account creates EventBridge's service-linked role for API destinations, AWSServiceRoleForAmazonEventBridgeApiDestinations, with the caller's permissions, as AWS's AmazonEventBridgeFullAccess managed policy grants. Needed once per account, then dormant."

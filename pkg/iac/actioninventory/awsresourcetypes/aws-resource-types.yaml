@@ -1358,6 +1358,7 @@ services:
     source_modified: "2026-12-22"
     retrieved_on: "2026-12-22"
     actions:
+      - "AllowVendedLogDeliveryForResource"
       - "AssociateAgentCollaborator"
       - "AssociateAgentKnowledgeBase"
       - "CreateAgent"
@@ -1646,6 +1647,7 @@ services:
         arn_formats:
           - "arn:${Partition}:bedrock:${Region}:${Account}:knowledge-base/${KnowledgeBaseId}"
         actions:
+          - "AllowVendedLogDeliveryForResource"
           - "AssociateAgentKnowledgeBase"
           - "CreateDataSource"
           - "DeleteDataSource"
@@ -1701,6 +1703,7 @@ services:
         arn_formats:
           - "arn:${Partition}:bedrock:${Region}:${Account}:project/${ResourceId}"
         actions:
+          - "AllowVendedLogDeliveryForResource"
           - "ListTagsForResource"
           - "TagResource"
           - "UntagResource"
@@ -1765,6 +1768,7 @@ services:
     source_modified: "2026-12-15"
     retrieved_on: "2026-12-22"
     actions:
+      - "AllowVendedLogDeliveryForResource"
       - "CreateAgentRuntime"
       - "CreateAgentRuntimeEndpoint"
       - "CreateApiKeyCredentialProvider"
@@ -1921,6 +1925,7 @@ services:
         arn_formats:
           - "arn:${Partition}:bedrock-agentcore:${Region}:${Account}:memory/${MemoryId}"
         actions:
+          - "AllowVendedLogDeliveryForResource"
           - "DeleteMemory"
           - "GetMemory"
           - "ListTagsForResource"
@@ -1952,6 +1957,7 @@ services:
         arn_formats:
           - "arn:${Partition}:bedrock-agentcore:${Region}:${Account}:payment-manager/${PaymentManagerId}"
         actions:
+          - "AllowVendedLogDeliveryForResource"
           - "ListTagsForResource"
           - "TagResource"
           - "UntagResource"
@@ -2146,6 +2152,7 @@ services:
     source_modified: "2026-10-21"
     retrieved_on: "2026-12-22"
     actions:
+      - "AllowVendedLogDeliveryForResource"
       - "CreateContinuousDeploymentPolicy"
       - "CreateDistribution"
       - "CreateMonitoringSubscription"
@@ -2197,6 +2204,7 @@ services:
         arn_formats:
           - "arn:${Partition}:cloudfront::${Account}:distribution/${DistributionId}"
         actions:
+          - "AllowVendedLogDeliveryForResource"
           - "DeleteDistribution"
           - "GetDistribution"
           - "ListTagsForResource"
@@ -2758,6 +2766,7 @@ services:
     retrieved_on: "2026-12-22"
     actions:
       - "AddPeerCluster"
+      - "AllowVendedLogDeliveryForResource"
       - "CreateCluster"
       - "DeleteCluster"
       - "GetCluster"
@@ -2774,6 +2783,7 @@ services:
           - "arn:${Partition}:dsql:${Region}:${Account}:cluster/${Identifier}"
         actions:
           - "AddPeerCluster"
+          - "AllowVendedLogDeliveryForResource"
           - "CreateCluster"
           - "DeleteCluster"
           - "GetCluster"
@@ -4007,6 +4017,7 @@ services:
     source_modified: "2026-11-10"
     retrieved_on: "2026-12-22"
     actions:
+      - "AllowVendedLogDeliveryForResource"
       - "CreateCapacityProvider"
       - "CreateCluster"
       - "CreateExpressGatewayService"
@@ -4048,6 +4059,7 @@ services:
         arn_formats:
           - "arn:${Partition}:ecs:${Region}:${Account}:cluster/${ClusterName}"
         actions:
+          - "AllowVendedLogDeliveryForResource"
           - "CreateCluster"
           - "DeleteCluster"
           - "DescribeClusters"
@@ -4733,6 +4745,7 @@ services:
     source_modified: "2026-12-22"
     retrieved_on: "2026-12-22"
     actions:
+      - "AllowVendedLogDeliveryForResource"
       - "CreateApiDestination"
       - "CreateArchive"
       - "CreateConnection"
@@ -4797,6 +4810,7 @@ services:
         arn_formats:
           - "arn:${Partition}:events:${Region}:${Account}:event-bus/${EventBusName}"
         actions:
+          - "AllowVendedLogDeliveryForResource"
           - "CreateArchive"
           - "CreateEventBus"
           - "DeleteEventBus"
@@ -4859,6 +4873,7 @@ services:
         arn_formats:
           - "arn:${Partition}:events:${Region}:${Account}:subscriber/${SubscriberName}/${OpaqueId}"
         actions:
+          - "AllowVendedLogDeliveryForResource"
           - "ListTagsForResource"
           - "TagResource"
           - "UntagResource"
@@ -5915,7 +5930,7 @@ services:
           - "UpdateKeyDescription"
   - prefix: lambda
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/lambda/lambda.json
-    source_modified: "2026-12-17"
+    source_modified: "2026-12-22"
     retrieved_on: "2026-12-22"
     actions:
       - "AddLayerVersionPermission"
@@ -5983,7 +5998,6 @@ services:
           - "arn:${Partition}:lambda:${Region}:${Account}:code-signing-config:${CodeSigningConfigId}"
         actions:
           - "ListTags"
-          - "PutFunctionCodeSigningConfig"
           - "TagResource"
           - "UntagResource"
       - name: "eventSourceMapping"
@@ -7471,6 +7485,7 @@ services:
       - "GetBucketAbac"
       - "GetBucketAcl"
       - "GetBucketCORS"
+      - "GetBucketLocation"
       - "GetBucketLogging"
       - "GetBucketMetadataTableConfiguration"
       - "GetBucketNotification"
@@ -7493,6 +7508,7 @@ services:
       - "GetObjectTagging"
       - "GetObjectVersion"
       - "GetReplicationConfiguration"
+      - "ListAllMyBuckets"
       - "ListBucket"
       - "ListBucketVersions"
       - "PutAccelerateConfiguration"
@@ -7526,6 +7542,7 @@ services:
         actions:
           - "GetBucketAcl"
           - "GetBucketCORS"
+          - "GetBucketLocation"
           - "GetBucketNotification"
           - "GetBucketPolicy"
           - "ListBucket"
@@ -7560,6 +7577,7 @@ services:
           - "GetBucketAbac"
           - "GetBucketAcl"
           - "GetBucketCORS"
+          - "GetBucketLocation"
           - "GetBucketLogging"
           - "GetBucketMetadataTableConfiguration"
           - "GetBucketNotification"

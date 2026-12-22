@@ -34,7 +34,7 @@ spec:
       embeddingDataType: FLOAT32
   storage:
     s3Vectors:
-      indexArn: ${E2E_ENV:PLANTON_E2E_S3VECTORS_INDEX_ARN}
+      indexArn: "${E2E_ENV:PLANTON_E2E_S3VECTORS_INDEX_ARN}"
   dataSources:
   - name: docs
     description: Shared bucket fixture, updated

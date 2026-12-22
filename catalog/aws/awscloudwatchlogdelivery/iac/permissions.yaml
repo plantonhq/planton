@@ -116,3 +116,22 @@ spec:
         reach: target
         privilege: ordinary
         notes: All four taggable object types the modules create carry tags = local.aws_tags (source, destination, delivery, and the legacy destination), so tag reconciliation and the tag read on every refresh need all four ARN formats -- each listed for the tagging trio in the service reference.
+      - sid: AllowDeliveryFromSourceResource
+        actions:
+          - bedrock:AllowVendedLogDeliveryForResource
+          - bedrock-agentcore:AllowVendedLogDeliveryForResource
+          - cloudfront:AllowVendedLogDeliveryForResource
+          - dsql:AllowVendedLogDeliveryForResource
+          - ecs:AllowVendedLogDeliveryForResource
+          - events:AllowVendedLogDeliveryForResource
+        resources:
+          - arn:aws:bedrock:*:*:knowledge-base/*
+          - arn:aws:bedrock-agentcore:*:*:memory/*
+          - arn:aws:cloudfront::*:distribution/*
+          - arn:aws:dsql:*:*:cluster/*
+          - arn:aws:ecs:*:*:cluster/*
+          - arn:aws:events:*:*:event-bus/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "PutDeliverySource also needs the source resource's own service to let the caller send its logs: without it the call fails with an access denial naming <service>:AllowVendedLogDeliveryForResource. Keep only the service whose logs you deliver. A source from a service not listed here needs that service's action of the same name."

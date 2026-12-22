@@ -34,7 +34,7 @@ spec:
       Principal: '*'
       Action: s3:*
       Resource:
-      - arn:aws:s3:::planton-oss-e2e-s3-full-${E2E_RUN_ID}
+      - arn:aws:s3:::planton-oss-e2e-s3-full-"${E2E_RUN_ID}"
       - arn:aws:s3:::planton-oss-e2e-s3-full-${E2E_RUN_ID}/*
       Condition:
         Bool:

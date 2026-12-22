@@ -37,7 +37,7 @@ spec:
       Statement:
       - Effect: Allow
         Principal:
-          AWS: ${E2E_ENV:PLANTON_E2E_AWS_ACCOUNT_ID}
+          AWS: "${E2E_ENV:PLANTON_E2E_AWS_ACCOUNT_ID}"
         Action: logs:PutSubscriptionFilter
         Resource: '*'
         Sid: AllowSubscription

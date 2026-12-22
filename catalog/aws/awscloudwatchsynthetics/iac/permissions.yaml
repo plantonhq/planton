@@ -32,7 +32,7 @@ spec:
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: GetCanary serves every plan/refresh; UpdateCanary applies in-place changes (code, schedule, run_config, retention); StartCanary/StopCanary reconcile start_canary; DeleteCanary tears down (its delete_lambda flag makes the SERVICE sweep the Synthetics-managed Lambda -- no lambda grants flow through the module). All five scope to the canary ARN, whose format uses a COLON before the name (arn:${Partition}:synthetics:${Region}:${Account}:canary:${CanaryName}) per the service reference.
+        notes: GetCanary serves every plan/refresh; UpdateCanary applies in-place changes (code, schedule, run_config, retention); StartCanary/StopCanary reconcile start_canary; DeleteCanary tears down (with delete_lambda, Synthetics removes the canary's Lambda using the caller's permissions, granted in ManageCanaryFunction). All five scope to the canary ARN, whose format uses a COLON before the name (arn:${Partition}:synthetics:${Region}:${Account}:canary:${CanaryName}) per the service reference.
       - sid: ManageGroupsAndAssociations
         actions:
           - synthetics:GetGroup
@@ -69,3 +69,57 @@ spec:
         reach: target
         privilege: uses_identity
         notes: CreateCanary and UpdateCanary pass the referenced execution_role_arn to the Synthetics service (the role the canary's Lambda assumes at every run) -- without PassRole the create is an authorization error. Narrow the resource to the deployment's role naming convention where one exists.
+      - sid: ReadCanaryBuckets
+        actions:
+          - s3:GetBucketLocation
+          - s3:ListBucket
+          - s3:GetObject
+          - s3:GetObjectVersion
+        resources:
+          - arn:aws:s3:::*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "Synthetics checks the artifact bucket and reads the canary's code package with the CALLER's permissions: without them CreateCanary fails with 'ArtifactS3Location: You do not have access to the bucket'. The wildcard covers bucket and object ARNs; narrow it to the artifact and code buckets."
+      - sid: ListBucketsForSynthetics
+        actions:
+          - s3:ListAllMyBuckets
+        resources:
+          - "*"
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "Synthetics confirms the caller owns the artifact bucket. The action is NON-SCOPABLE, so the wildcard is the narrowest possible scope."
+      - sid: ManageCanaryFunction
+        actions:
+          - lambda:CreateFunction
+          - lambda:AddPermission
+          - lambda:PublishVersion
+          - lambda:UpdateFunctionCode
+          - lambda:UpdateFunctionConfiguration
+          - lambda:GetFunctionConfiguration
+          - lambda:GetFunction
+          - lambda:DeleteFunction
+          - lambda:ListTags
+          - lambda:TagResource
+          - lambda:UntagResource
+        resources:
+          - arn:aws:lambda:*:*:function:cwsyn-*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "Synthetics runs each canary as a Lambda function it names cwsyn-*, and creates, updates and (with delete_lambda) deletes it with the CALLER's permissions. The actions and the prefix are the ones AWS's CloudWatchSyntheticsFullAccess managed policy grants."
+      - sid: ManageCanaryLayers
+        actions:
+          - lambda:GetLayerVersion
+          - lambda:PublishLayerVersion
+          - lambda:DeleteLayerVersion
+        resources:
+          - arn:aws:lambda:*:*:layer:cwsyn-*
+          - arn:aws:lambda:*:*:layer:Synthetics:*
+          - arn:aws:lambda:*:*:layer:Synthetics_Selenium:*
+          - arn:aws:lambda:*:*:layer:AWS-CW-Synthetics*:*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "Synthetics publishes the canary's code as a Lambda layer named cwsyn-* and attaches AWS's own runtime layer, both with the CALLER's permissions. The scopes are the ones AWS's CloudWatchSyntheticsFullAccess managed policy grants."

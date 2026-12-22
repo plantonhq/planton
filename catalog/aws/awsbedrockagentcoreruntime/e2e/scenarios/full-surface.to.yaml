@@ -33,7 +33,7 @@ spec:
       - main.py
       s3:
         bucket:
-          value: ${E2E_ENV:PLANTON_E2E_AGENTCORE_CODE_BUCKET}
+          value: "${E2E_ENV:PLANTON_E2E_AGENTCORE_CODE_BUCKET}"
         prefix: bundles/e2e-agent.zip
   network:
     mode: PUBLIC
