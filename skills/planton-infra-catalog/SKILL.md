@@ -123,6 +123,12 @@ one law gets four extra clauses when you read it:
   the module digest it ran; whether it is still current, and the verdict per
   engine, is the platform's answer (`get_catalog_kind`, `planton catalog
   get`), never a guess from the file.
+- **An import proof is its own answer.** In `e2e/proof.yaml` each engine's
+  `import.result` says whether an existing resource was taken over in that
+  run: `round_tripped` (it was, and the next plan changed nothing), or
+  another value with its `reason`. A kind can have proven permissions and an
+  import that was skipped, so never let one stand for the other. Whether the
+  import proof is still current is the platform's answer too.
 
 ## Speak the user's language
 
