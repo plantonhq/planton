@@ -57,7 +57,7 @@ Auth0 client resources require the following Management API scopes for CRUD oper
 
 ## Additional Scopes
 
-Depending on the client configuration, these supplementary scopes may also be required:
+`read:client_keys` is always needed. The grant scopes are needed when the spec declares `apiGrants`:
 
 | Operation | Scope | Description |
 |-----------|-------|-------------|
@@ -65,15 +65,14 @@ Depending on the client configuration, these supplementary scopes may also be re
 | Create grants | `create:client_grants` | Associate clients with APIs |
 | Update grants | `update:client_grants` | Modify granted scopes for a client-API pair |
 | Delete grants | `delete:client_grants` | Remove client grant associations |
-| Read keys | `read:client_keys` | Retrieve client signing credentials |
-| Update keys | `update:client_keys` | Rotate client signing credentials |
+| Read the secret | `read:client_keys` | Report the client secret as an output; every deploy reads it |
 
 ## Minimum Required Scopes
 
 For basic lifecycle management (create, read, update, delete), the minimum required scopes are:
 
 ```
-read:clients create:clients update:clients delete:clients
+read:clients create:clients update:clients delete:clients read:client_keys
 ```
 
 If the automation also manages which APIs a client can access, add:
@@ -81,6 +80,12 @@ If the automation also manages which APIs a client can access, add:
 ```
 read:client_grants create:client_grants update:client_grants delete:client_grants
 ```
+
+## Importing an Application Made in the Dashboard
+
+Import the application by its Client ID, shown on its Settings tab. Users keep signing in: the Client ID and secret do not change.
+
+Each entry of `apiGrants` imports by its own id (`cgr_...`), listed by `GET /api/v2/client-grants?client_id=<Client ID>`. Match them by audience: the number in the resource's address is the entry's position in `apiGrants`, counted from 0, and a grant imported at the wrong position plans to replace it.
 
 ## Compliance
 ## Regulatory Frameworks

@@ -42,6 +42,10 @@ Verifying a custom domain requires the following Management API scopes. They mus
 | Verify | `create:custom_domains` | Start the verification (Auth0 files it under create) |
 | Read | `read:custom_domains` | Poll the domain until it is ready, and read it back |
 
+## Importing a Verification Already Done
+
+A verification imports by the custom domain's id (`cd_...`), the same id the spec names. Importing one for a domain Auth0 has already verified changes nothing.
+
 ## Compliance
 ## Verification Compliance Notes
 

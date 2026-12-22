@@ -73,25 +73,31 @@ Auth0 connection resources require the following Management API scopes for CRUD 
 
 ## Additional Scopes
 
-Depending on the connection type and operations performed, these supplementary scopes may be required:
-
 | Operation | Scope | Description |
 |-----------|-------|-------------|
-| Read users | `read:users` | List users associated with a connection |
-| Delete users | `delete:users` | Remove users from a database connection |
-| Read stats | `read:stats` | Retrieve connection usage statistics |
+| Read options | `read:connections_options` | Read back the password policy, MFA and identity-provider settings |
+| Write options | `update:connections_options` | Every update sends the options, and Auth0 refuses it without this scope |
+| Read clients | `read:clients` | Needed when the spec declares `enabledClients` |
 
 ## Minimum Required Scopes
 
 For basic lifecycle management (create, read, update, delete), the minimum required scopes are:
 
 ```
-read:connections create:connections update:connections delete:connections
+read:connections create:connections update:connections delete:connections read:connections_options update:connections_options
 ```
+
+If the spec declares `enabledClients`, add `read:clients`.
 
 ## Connection-Client Association
 
-Connections are enabled for specific clients via the `enabled_clients` property on the connection object. Modifying this association requires `update:connections` scope. No additional client-specific scopes are needed for this operation.
+Connections are enabled for specific clients via the `enabled_clients` property on the connection object. Changing it needs `update:connections`, and `read:clients` to look up the applications it names.
+
+## Importing a Connection Made in the Dashboard
+
+Import the connection by its id (`con_...`). When the spec declares `enabledClients`, that list imports by the same id, and it is the complete list: an application enabled in the dashboard but missing from the manifest is turned off by the first apply.
+
+The first apply also sends `showAsButton` again for database and social connections, because the provider reads it back only for enterprise ones.
 
 ## Compliance
 ## Regulatory Frameworks

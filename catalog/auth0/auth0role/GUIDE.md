@@ -58,25 +58,25 @@ Auth0 Role resources require the following Management API scopes for CRUD operat
 
 ## Permission Assignment Scopes
 
-Setting a role's permissions reads the resource servers that own the referenced scopes. The following scope is required in addition to the role scopes above:
-
-| Operation | Required Scope | Description |
-|-----------|---------------|-------------|
-| Resolve scopes for assignment | `read:resource_servers` | Read resource servers to validate the scopes assigned to the role |
-
-Managing the permission assignments themselves (add/remove permissions on a role) is covered by `update:roles`.
+Adding and removing a role's permissions is covered by `update:roles`. No scope on the APIs that own them is needed.
 
 ## Minimum Required Scopes
 
 For basic lifecycle management (create, read, update, delete) including permission assignment, the minimum required scopes are:
 
 ```
-read:roles create:roles update:roles delete:roles read:resource_servers
+read:roles create:roles update:roles delete:roles
 ```
 
 ## Prerequisite Scopes Must Exist
 
-The scopes referenced by a role's permissions must already be defined on their resource servers before they can be assigned. This kind does not create scopes — use the `Auth0ResourceServer` component (or define scopes directly in Auth0) first. The M2M application does not need write access to resource servers to assign existing scopes to a role; `read:resource_servers` is sufficient.
+The scopes referenced by a role's permissions must already be defined on their resource servers before they can be assigned. This kind does not create scopes — use the `Auth0ResourceServer` component (or define scopes directly in Auth0) first. The M2M application needs no access to resource servers to assign existing scopes to a role.
+
+## Importing a Role Made in the Dashboard
+
+Import the role by its id (`rol_...`). People keep the role: an import changes nothing in Auth0.
+
+When the spec declares `permissions`, that set imports by the same id, and it is the complete set: a permission added in the dashboard but missing from the manifest is removed by the first apply.
 
 ## Compliance
 ## Regulatory Frameworks

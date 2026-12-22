@@ -55,42 +55,39 @@ Auth0 retries failed webhook deliveries with exponential backoff. Failed events 
 
 ### Access to Stream Configuration
 
-Event stream configurations contain sensitive credentials (webhook tokens, API keys). Limit Management API access to `read:log_streams` to minimize exposure of these credentials.
+Event stream configurations contain sensitive credentials (webhook tokens, API keys). Limit Management API access to `read:event_streams` to minimize exposure of these credentials.
 
 ## Permissions
 ## Management API Scopes
 
-Auth0 event stream (log stream) resources require the following Management API scopes for CRUD operations. These scopes must be granted to the M2M application used for infrastructure automation.
+Auth0 event streams require the following Management API scopes for CRUD operations. These scopes must be granted to the M2M application used for infrastructure automation.
 
 | Operation | Scope | Description |
 |-----------|-------|-------------|
-| Read | `read:log_streams` | List and retrieve event stream configurations |
-| Create | `create:log_streams` | Create new event streams (webhook, EventBridge, etc.) |
-| Update | `update:log_streams` | Modify stream destination, filters, and credentials |
-| Delete | `delete:log_streams` | Remove event streams from the tenant |
+| Read | `read:event_streams` | List and retrieve event stream configurations |
+| Create | `create:event_streams` | Create new event streams (webhook, EventBridge, etc.) |
+| Update | `update:event_streams` | Modify stream destination, filters, and credentials |
+| Delete | `delete:event_streams` | Remove event streams from the tenant |
 
-## Related Scopes
 
-Event streams deliver tenant log data. These additional scopes relate to the underlying log data:
-
-| Operation | Scope | Description |
-|-----------|-------|-------------|
-| Read logs | `read:logs` | Query tenant logs directly via the Management API |
-| Read log users | `read:logs_users` | Access user-specific log entries |
 
 ## Minimum Required Scopes
 
 For basic lifecycle management (create, read, update, delete), the minimum required scopes are:
 
 ```
-read:log_streams create:log_streams update:log_streams delete:log_streams
+read:event_streams create:event_streams update:event_streams delete:event_streams
 ```
 
-The `read:logs` and `read:logs_users` scopes are not required for managing event streams but may be useful for verifying that events are being generated correctly.
+Event streams are not log streams: Auth0 has separate `log_streams` scopes, and they don't cover this kind.
 
 ## Credential Sensitivity
 
-Event stream configurations contain destination credentials (webhook tokens, API keys). The `read:log_streams` scope exposes these credentials in API responses. Grant this scope only to trusted automation principals.
+Event stream configurations contain destination credentials (webhook tokens, API keys). Auth0 does not return a webhook's token or password when the stream is read, so keep your own copy.
+
+## Importing a Stream Made in the Dashboard
+
+Import the stream by its id (`est_...`). Auth0 never returns a webhook's token or password, so declare the one your endpoint expects today: the first apply sends it again.
 
 ## Compliance
 ## Regulatory Frameworks

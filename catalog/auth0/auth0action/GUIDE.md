@@ -91,6 +91,12 @@ read:actions create:actions update:actions delete:actions
 
 Action secrets (environment variables) are managed through the Action update endpoint. No additional scopes are required beyond `update:actions` to set or modify Action secrets.
 
+## Importing an Action Made in the Dashboard
+
+Import the action by its id, the last part of its address in the dashboard. Its trigger binding, when the spec declares one, imports as `<trigger>::<action id>`, for example `post-login::3f1c...`.
+
+The first apply after the import deploys the action once more: the provider never reads `deploy` back. Auth0 never returns secret values either, so declare every secret the code reads; that apply sends them again.
+
 ## Compliance
 ## Regulatory Frameworks
 
