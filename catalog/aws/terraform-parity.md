@@ -29,7 +29,7 @@ how far that has progressed.
 |---|---|
 | Provider schema (parity baseline) | `aws@6.69.1` |
 | Kinds in the catalog | 202 |
-| Distinct provider resources consumed | 517 |
+| Distinct provider resources consumed | 518 |
 | Spec fields authored across all kinds | 7452 |
 | Module pins on `aws` | `~> 6.58` × 202 |
 | Module pins on `time` | `~> 0.13` × 1 |

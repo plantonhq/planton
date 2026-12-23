@@ -3,10 +3,19 @@ locals {
   # the IdP's AWS identity within its pool and is ForceNew).
   resource_name = var.metadata.name
 
-  is_social = contains(["Google", "Facebook", "LoginWithAmazon", "SignInWithApple"], var.spec.provider_type)
+  is_apple     = var.spec.provider_type == "SignInWithApple"
+  is_social    = contains(["Google", "Facebook", "LoginWithAmazon"], var.spec.provider_type)
+  is_federated = !local.is_apple && !local.is_social
 
-  # The one resource main.tf creates.
-  identity_provider = local.is_social ? aws_cognito_identity_provider.social[0] : aws_cognito_identity_provider.federated[0]
+  # The one provider main.tf creates. Only these three are read from it: the
+  # resource as a whole carries secrets, which would mark every output secret.
+  identity_provider = {
+    for name in ["provider_name", "provider_type", "user_pool_id"] : name => one(concat(
+      aws_cognito_identity_provider.social[*][name],
+      aws_cognito_identity_provider.apple[*][name],
+      aws_cognito_identity_provider.federated[*][name],
+    ))
+  }
 
   # Where each type's username comes from. AWS allows no other source, adds this
   # entry to a mapping that lacks it, and reports it back, so the module sends
@@ -85,8 +94,17 @@ locals {
     var.spec.saml.request_signing_algorithm != "" ? { RequestSigningAlgorithm = var.spec.saml.request_signing_algorithm } : {},
   ) : null
 
-  # Select whichever typed config is present (exactly one, per the spec CEL).
-  provider_details = coalesce(
+  # The typed config that is present (exactly one, per the spec CEL). It is
+  # secret as a whole for every type that carries a client secret or a private
+  # key: a plan prints the map entry by entry, and with only the one entry
+  # marked, a replacement still prints it. SAML holds no secret and stays
+  # readable, which a conditional would undo: it is secret when either arm is.
+  provider_details = one(concat(
+    [for details in [local.provider_details_by_type] : details if var.spec.provider_type == "SAML"],
+    [for details in [local.provider_details_by_type] : sensitive(details) if var.spec.provider_type != "SAML"],
+  ))
+
+  provider_details_by_type = coalesce(
     local.google_details,
     local.facebook_details,
     local.login_with_amazon_details,

@@ -10,9 +10,12 @@ spec:
   # composite pool-id/provider-name identity), destroy, and verify-destroyed
   # on both provisioners. The OIDC lane names Google's public issuer, and the
   # SAML lane carries its metadata inline with a throwaway certificate, so
-  # neither needs an account anywhere. Between them the three lanes hold every
-  # list of values AWS fills in on its own. Facebook, Login with Amazon and
-  # Sign in with Apple have no lane: they share the Google one's resource.
+  # neither needs an account anywhere. The Apple lane carries a throwaway key:
+  # AWS checks that it is a usable key and never calls Apple. It proves what AWS
+  # never reports back: the plan after the deploy is empty, and an edit that
+  # leaves the key alone happens in place. Between them the four lanes hold
+  # every list of values AWS fills in on its own. Facebook and Login with Amazon
+  # have no lane: they share the Google one's resource.
   #
   # The Google lane's provider_name also exercises the social-name CEL.
   tier: 1

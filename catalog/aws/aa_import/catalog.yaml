@@ -2488,6 +2488,16 @@ spec:
       id_format: "{pipeline_name}"
 
     # --- Cognito -------------------------------------------------------------
+    # A module's tracker, OpenTofu's built-in terraform_data. It holds nothing
+    # in AWS; it carries the fingerprint of the Sign in with Apple private key,
+    # which AWS never returns, so a new key still replaces the provider.
+    - terraform_type: terraform_data
+      not_importable_upstream_reason: >-
+        terraform_data is OpenTofu's built-in store, not an AWS object: it
+        accepts an import id but never its input. Imported empty or left out,
+        the first apply after import would replace the identity provider it
+        guards. So it is created on its own right after the import, which
+        changes nothing in AWS.
     - terraform_type: aws_cognito_identity_provider
       pulumi_type: aws:cognito/identityProvider:IdentityProvider
       id_format: "{user_pool_id}:{identity_provider_name}"

@@ -1,6 +1,8 @@
 package module
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"strconv"
 
@@ -19,11 +21,35 @@ func identityProvider(ctx *pulumi.Context, locals *Locals, provider *aws.Provide
 		return errors.Wrap(err, "failed to build provider details")
 	}
 
+	options := []pulumi.ResourceOption{
+		pulumi.Provider(provider),
+		pulumi.IgnoreChanges(valuesFilledInByAws(spec.ProviderType)),
+	}
+	if spec.ProviderType == "SignInWithApple" {
+		// AWS never reports the private key back, so it is ignored (see
+		// valuesFilledInByAws) and its fingerprint replaces the provider
+		// instead. The old one goes first: a pool holds only one Apple
+		// provider. Replacing it takes it off every app client that lists it,
+		// and creating it again does not put it back (checked live
+		// 2026-12-23), so those clients have to be deployed again.
+		fingerprint := sha256.Sum256([]byte(spec.GetSignInWithApple().PrivateKey))
+		options = append(options,
+			pulumi.ReplacementTrigger(pulumi.String(hex.EncodeToString(fingerprint[:]))),
+			pulumi.DeleteBeforeReplace(true))
+	}
+
+	// Secret as a whole for every type that carries a client secret or a
+	// private key. SAML holds no secret and stays readable.
+	var details pulumi.StringMapInput = pulumi.ToStringMap(providerDetails)
+	if spec.ProviderType != "SAML" {
+		details = pulumi.ToSecret(details).(pulumi.StringMapOutput)
+	}
+
 	createdIdp, err := cognito.NewIdentityProvider(ctx, locals.Target.Metadata.Name, &cognito.IdentityProviderArgs{
 		UserPoolId:       pulumi.String(spec.UserPoolId.GetValue()),
 		ProviderName:     pulumi.String(spec.ProviderName),
 		ProviderType:     pulumi.String(spec.ProviderType),
-		ProviderDetails:  pulumi.ToStringMap(providerDetails),
+		ProviderDetails:  details,
 		AttributeMapping: attributeMapping(spec),
 		IdpIdentifiers: func() pulumi.StringArrayInput {
 			if len(spec.IdpIdentifiers) == 0 {
@@ -31,8 +57,7 @@ func identityProvider(ctx *pulumi.Context, locals *Locals, provider *aws.Provide
 			}
 			return pulumi.ToStringArray(spec.IdpIdentifiers)
 		}(),
-	}, pulumi.Provider(provider),
-		pulumi.IgnoreChanges(valuesFilledInByAws(spec.ProviderType)))
+	}, options...)
 	if err != nil {
 		return errors.Wrap(err, "failed to create cognito identity provider")
 	}
@@ -70,7 +95,10 @@ func attributeMapping(spec *cogidpv1.AwsCognitoIdentityProviderSpec) pulumi.Stri
 }
 
 // valuesFilledInByAws lists the provider details AWS adds on its own and reports
-// back; each has to be ignored or every deploy proposes removing it.
+// back; each has to be ignored or every deploy proposes removing it. Apple's
+// private key is the opposite case: AWS never reports it, so every deploy would
+// offer to add it again. An update that leaves it out keeps the key AWS holds
+// (checked live 2026-12-23).
 //
 // The list depends on the type because OIDC has spec fields for the very
 // endpoints AWS fills in for the social types, and ignoring them there would
@@ -83,7 +111,7 @@ func attributeMapping(spec *cogidpv1.AwsCognitoIdentityProviderSpec) pulumi.Stri
 func valuesFilledInByAws(providerType string) []string {
 	switch providerType {
 	case "Google", "Facebook", "LoginWithAmazon", "SignInWithApple":
-		return []string{
+		values := []string{
 			"providerDetails.attributes_url",
 			"providerDetails.attributes_url_add_attributes",
 			"providerDetails.authorize_url",
@@ -91,6 +119,10 @@ func valuesFilledInByAws(providerType string) []string {
 			"providerDetails.token_request_method",
 			"providerDetails.token_url",
 		}
+		if providerType == "SignInWithApple" {
+			values = append(values, "providerDetails.private_key")
+		}
+		return values
 	case "SAML":
 		return []string{
 			"providerDetails.ActiveEncryptionCertificate",

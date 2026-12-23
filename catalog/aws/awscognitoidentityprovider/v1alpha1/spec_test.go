@@ -129,8 +129,9 @@ var _ = ginkgo.Describe("AwsCognitoIdentityProviderSpec validations", func() {
 				ProviderType: "OIDC",
 				ProviderConfig: &AwsCognitoIdentityProviderSpec_Oidc{
 					Oidc: &AwsCognitoIdpOidcConfig{
-						ClientId:   "0oa1b2c3d4e5f6g7h8i9",
-						OidcIssuer: "https://dev-123456.okta.com",
+						ClientId:        "0oa1b2c3d4e5f6g7h8i9",
+						OidcIssuer:      "https://dev-123456.okta.com",
+						AuthorizeScopes: "openid",
 					},
 				},
 			},
@@ -254,8 +255,9 @@ var _ = ginkgo.Describe("AwsCognitoIdentityProviderSpec validations", func() {
 				ProviderType: "OIDC",
 				ProviderConfig: &AwsCognitoIdentityProviderSpec_Oidc{
 					Oidc: &AwsCognitoIdpOidcConfig{
-						ClientId:   "client-id",
-						OidcIssuer: "https://sso.corp.example.com",
+						ClientId:        "client-id",
+						OidcIssuer:      "https://sso.corp.example.com",
+						AuthorizeScopes: "openid",
 					},
 				},
 				IdpIdentifiers: []string{"corp-sso", "enterprise-login"},
@@ -544,6 +546,7 @@ var _ = ginkgo.Describe("AwsCognitoIdentityProviderSpec validations", func() {
 					Oidc: &AwsCognitoIdpOidcConfig{
 						ClientId:                "client-id",
 						OidcIssuer:              "https://example.com",
+						AuthorizeScopes:         "openid",
 						AttributesRequestMethod: "PUT",
 					},
 				},
@@ -591,7 +594,8 @@ var _ = ginkgo.Describe("AwsCognitoIdentityProviderSpec validations", func() {
 				ProviderType: "OIDC",
 				ProviderConfig: &AwsCognitoIdentityProviderSpec_Oidc{
 					Oidc: &AwsCognitoIdpOidcConfig{
-						ClientId: "client-id",
+						ClientId:        "client-id",
+						AuthorizeScopes: "openid",
 					},
 				},
 			},
@@ -769,8 +773,9 @@ var _ = ginkgo.Describe("AwsCognitoIdentityProviderSpec validations", func() {
 				ProviderType: "OIDC",
 				ProviderConfig: &AwsCognitoIdentityProviderSpec_Oidc{
 					Oidc: &AwsCognitoIdpOidcConfig{
-						ClientId:   "okta-client",
-						OidcIssuer: "https://corp.okta.com",
+						ClientId:        "okta-client",
+						OidcIssuer:      "https://corp.okta.com",
+						AuthorizeScopes: "openid",
 					},
 				},
 			},
@@ -778,4 +783,40 @@ var _ = ginkgo.Describe("AwsCognitoIdentityProviderSpec validations", func() {
 		err := protovalidate.Validate(input)
 		gomega.Expect(err).To(gomega.BeNil())
 	})
+
+	ginkgo.DescribeTable("OIDC scopes must include openid as a whole word",
+		func(scopes string, accepted bool) {
+			input := &AwsCognitoIdentityProvider{
+				ApiVersion: "aws.planton.dev/v1alpha1",
+				Kind:       "AwsCognitoIdentityProvider",
+				Metadata:   &shared.CatalogObjectMetadata{Name: "corp-okta"},
+				Spec: &AwsCognitoIdentityProviderSpec{
+					Region:       "us-west-2",
+					UserPoolId:   &fkv1.StringValueOrRef{LiteralOrRef: &fkv1.StringValueOrRef_Value{Value: "us-east-1_Ab1Cd2EfG"}},
+					ProviderName: "CorpOkta",
+					ProviderType: "OIDC",
+					ProviderConfig: &AwsCognitoIdentityProviderSpec_Oidc{
+						Oidc: &AwsCognitoIdpOidcConfig{
+							ClientId:        "okta-client",
+							OidcIssuer:      "https://corp.okta.com",
+							AuthorizeScopes: scopes,
+						},
+					},
+				},
+			}
+			err := protovalidate.Validate(input)
+			if accepted {
+				gomega.Expect(err).To(gomega.BeNil())
+				return
+			}
+			gomega.Expect(err).NotTo(gomega.BeNil())
+			gomega.Expect(err.Error()).To(gomega.ContainSubstring("authorize_scopes must include openid"))
+		},
+		ginkgo.Entry("alone", "openid", true),
+		ginkgo.Entry("first", "openid email", true),
+		ginkgo.Entry("last", "email profile openid", true),
+		ginkgo.Entry("left out", "", false),
+		ginkgo.Entry("missing", "email profile", false),
+		ginkgo.Entry("inside another word", "openid2 myopenid", false),
+	)
 })

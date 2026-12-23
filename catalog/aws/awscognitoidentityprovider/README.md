@@ -82,7 +82,7 @@ Attribute mapping is **optional**. When omitted, AWS applies default mappings ba
 | `clientId` | `string` | Yes | Apple Services ID |
 | `teamId` | `string` | Yes | Apple Developer Team ID (10-char alphanumeric) |
 | `keyId` | `string` | Yes | Key ID for the Apple private key |
-| `privateKey` | `string` | Yes | Apple private key in PEM format |
+| `privateKey` | `string` | Yes | Apple private key in PEM format. See [Changing the Apple private key](#changing-the-apple-private-key) |
 | `authorizeScopes` | `string` | Yes | Space-separated scopes (e.g., `"email name"`) |
 
 **OIDC** (`oidc`):
@@ -91,7 +91,7 @@ Attribute mapping is **optional**. When omitted, AWS applies default mappings ba
 |-------|------|----------|-------------|
 | `clientId` | `string` | Yes | OIDC client ID |
 | `oidcIssuer` | `string` | Yes | Issuer URL. Cognito auto-discovers endpoints from `.well-known/openid-configuration`. |
-| `authorizeScopes` | `string` | No | Space-separated scopes (e.g., `"openid email profile"`) |
+| `authorizeScopes` | `string` | Yes | Space-separated scopes. Must include `openid`: AWS refuses the provider without it (e.g., `"openid email profile"`) |
 | `clientSecret` | `string` | No | Optional for public clients using PKCE |
 | `attributesRequestMethod` | `string` | No | `"GET"` or `"POST"` for userinfo. Default: `"GET"`. |
 | `authorizeUrl` | `string` | No | Override auto-discovered authorization URL |
@@ -110,6 +110,19 @@ Attribute mapping is **optional**. When omitted, AWS applies default mappings ba
 | `idpInit` | `bool` | No | Enable IdP-initiated SSO |
 | `encryptedResponses` | `bool` | No | Require encrypted SAML assertions |
 | `requestSigningAlgorithm` | `string` | No | SAML request signing algorithm (e.g., `"rsa-sha256"`) |
+
+## Secrets in Plans
+
+No plan shows a client secret or a private key. For every type but SAML, which holds none, a plan says only that the provider's details change, not which one.
+
+## Changing the Apple Private Key
+
+AWS never shows the private key again, so nothing can compare the key in your manifest with the one AWS holds. Two things follow:
+
+- **A new key replaces the provider.** AWS then removes `SignInWithApple` from every app client that offered it, and does not put it back. Deploy those `AwsCognitoUserPoolClient`s again right after; until then nobody can sign in with Apple. Every other Apple edit, such as new scopes, happens in place.
+- **Adopt first, change the key after.** When you bring an existing Apple provider under Planton, keep the key it already uses in that first deploy. A different one is not sent, and nothing reports it.
+
+If you import by hand with OpenTofu, create the module's record of the key before the first plan, or that plan replaces the provider: `tofu apply -target='terraform_data.apple_private_key[0]'`. An import through Planton does this for you.
 
 ## Outputs
 

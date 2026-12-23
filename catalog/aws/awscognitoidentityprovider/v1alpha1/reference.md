@@ -292,6 +292,9 @@ Key ID for the Apple private key.
 `string` · required · sensitive
 
 Apple private key in PEM format. Used to generate the client_secret JWT.
+AWS never shows it again. A new key replaces the provider, which takes
+Sign in with Apple off every app client that offers it: deploy those
+clients again right after.
 
 - rule: {"string":{"minLen":"1"}}
 
@@ -331,7 +334,10 @@ the issuer's .well-known/openid-configuration document.
 
 `string`
 
-Space-separated OAuth/OIDC scopes (e.g., "openid email profile").
+Space-separated OAuth/OIDC scopes (e.g., "openid email profile"). Required,
+and must include "openid": AWS refuses an OIDC provider without it.
+
+- rule: authorize_scopes must include openid, for example 'openid email profile'
 
 ### spec.oidc.clientSecret
 

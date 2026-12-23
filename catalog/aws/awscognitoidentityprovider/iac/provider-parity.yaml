@@ -20,6 +20,8 @@ resources:
       # not expressible -- the typed surface IS the modeled contract.
       - spec: spec.google.client_id
         arg: provider_details
+  terraform_data:
+    internal: the module's tracker (OpenTofu's built-in store) -- it holds the fingerprint of the Sign in with Apple private key, which AWS never returns to the provider's read, so a new key replaces the provider while an adopted one is left untouched; it has no provider surface
 
 specExclusions:
   # Typed expansions of the same aws_cognito_identity_provider

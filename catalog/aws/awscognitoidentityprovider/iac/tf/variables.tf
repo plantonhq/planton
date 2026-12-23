@@ -100,6 +100,9 @@ variable "spec" {
       key_id = string
 
       # Apple private key in PEM format. Used to generate the client_secret JWT.
+      # AWS never shows it again. A new key replaces the provider, which takes
+      # Sign in with Apple off every app client that offers it: deploy those
+      # clients again right after.
       private_key = string
 
       # Space-separated OAuth scopes (e.g., "email name").
@@ -116,7 +119,8 @@ variable "spec" {
       # the issuer's .well-known/openid-configuration document.
       oidc_issuer = string
 
-      # Space-separated OAuth/OIDC scopes (e.g., "openid email profile").
+      # Space-separated OAuth/OIDC scopes (e.g., "openid email profile"). Required,
+      # and must include "openid": AWS refuses an OIDC provider without it.
       authorize_scopes = optional(string, "")
 
       # OIDC client secret. Optional for public clients that use PKCE.

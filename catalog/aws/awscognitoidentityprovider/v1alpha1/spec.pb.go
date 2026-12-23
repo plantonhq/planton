@@ -244,6 +244,9 @@ type AwsCognitoIdpSignInWithAppleConfig struct {
 	// Key ID for the Apple private key.
 	KeyId string `protobuf:"bytes,3,opt,name=key_id,json=keyId,proto3" json:"key_id,omitempty"`
 	// Apple private key in PEM format. Used to generate the client_secret JWT.
+	// AWS never shows it again. A new key replaces the provider, which takes
+	// Sign in with Apple off every app client that offers it: deploy those
+	// clients again right after.
 	PrivateKey string `protobuf:"bytes,4,opt,name=private_key,json=privateKey,proto3" json:"private_key,omitempty"`
 	// Space-separated OAuth scopes (e.g., "email name").
 	AuthorizeScopes string `protobuf:"bytes,5,opt,name=authorize_scopes,json=authorizeScopes,proto3" json:"authorize_scopes,omitempty"`
@@ -327,7 +330,8 @@ type AwsCognitoIdpOidcConfig struct {
 	// Cognito auto-discovers authorize, token, userinfo, and JWKS endpoints from
 	// the issuer's .well-known/openid-configuration document.
 	OidcIssuer string `protobuf:"bytes,2,opt,name=oidc_issuer,json=oidcIssuer,proto3" json:"oidc_issuer,omitempty"`
-	// Space-separated OAuth/OIDC scopes (e.g., "openid email profile").
+	// Space-separated OAuth/OIDC scopes (e.g., "openid email profile"). Required,
+	// and must include "openid": AWS refuses an OIDC provider without it.
 	AuthorizeScopes string `protobuf:"bytes,3,opt,name=authorize_scopes,json=authorizeScopes,proto3" json:"authorize_scopes,omitempty"`
 	// OIDC client secret. Optional for public clients that use PKCE.
 	ClientSecret string `protobuf:"bytes,4,opt,name=client_secret,json=clientSecret,proto3" json:"client_secret,omitempty"`
@@ -835,12 +839,13 @@ const file_catalog_aws_awscognitoidentityprovider_v1alpha1_spec_proto_rawDesc = 
 	"\x06key_id\x18\x03 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x05keyId\x12,\n" +
 	"\vprivate_key\x18\x04 \x01(\tB\v\xbaH\x04r\x02\x10\x01\xa0\xa6\x1d\x01R\n" +
 	"privateKey\x122\n" +
-	"\x10authorize_scopes\x18\x05 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x0fauthorizeScopes\"\xc2\x03\n" +
+	"\x10authorize_scopes\x18\x05 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x0fauthorizeScopes\"\xdc\x04\n" +
 	"\x17AwsCognitoIdpOidcConfig\x12$\n" +
 	"\tclient_id\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\bclientId\x12(\n" +
 	"\voidc_issuer\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\n" +
-	"oidcIssuer\x12)\n" +
-	"\x10authorize_scopes\x18\x03 \x01(\tR\x0fauthorizeScopes\x12)\n" +
+	"oidcIssuer\x12\xc2\x01\n" +
+	"\x10authorize_scopes\x18\x03 \x01(\tB\x96\x01\xbaH\x92\x01\xba\x01\x8e\x01\n" +
+	"\x1coidc.authorize_scopes.openid\x12Hauthorize_scopes must include openid, for example 'openid email profile'\x1a$this.matches('(^|\\\\s)openid(\\\\s|$)')R\x0fauthorizeScopes\x12)\n" +
 	"\rclient_secret\x18\x04 \x01(\tB\x04\xa0\xa6\x1d\x01R\fclientSecret\x12:\n" +
 	"\x19attributes_request_method\x18\x05 \x01(\tR\x17attributesRequestMethod\x12#\n" +
 	"\rauthorize_url\x18\x06 \x01(\tR\fauthorizeUrl\x12\x1b\n" +

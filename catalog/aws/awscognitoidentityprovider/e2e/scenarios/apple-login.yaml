@@ -1,0 +1,41 @@
+# Sign in with Apple. AWS checks that the private key is a usable one and never
+# calls Apple, so a placeholder team and a THROWAWAY key (generated for this
+# scenario, never registered anywhere) deploy cleanly. AWS never reports the key
+# back, so the plan after the deploy is empty only if the module ignores it.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCognitoIdentityProvider
+metadata:
+  name: planton-oss-e2e-awscogidp-apple
+  id: planton-oss-e2e-awscogidp-apple
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awscognitoidentityprovider
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: apple-login.to.yaml # the in-place update
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  userPoolId:
+    valueFrom:
+      kind: AwsCognitoUserPool
+      name: planton-oss-e2e-awscog-prereq
+      fieldPath: status.outputs.user_pool_id
+  providerName: SignInWithApple
+  providerType: SignInWithApple
+  signInWithApple:
+    clientId: com.example.planton-e2e
+    teamId: E2EPLACEHD
+    keyId: E2EPLACEHD
+    privateKey: |
+      -----BEGIN PRIVATE KEY-----
+      MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg3fImG1hJxTUokEwz
+      dIfDWroeHRZbmXhcVbF9hIcTrmGhRANCAATV0gORYwmlmOJsB5ztdFsYjeuweL/L
+      etZXrFy7Pb8gglUeT9PHDQ/Ei4Rk5yxzILoXh1fivFB+ytTTuxOrmpq3
+      -----END PRIVATE KEY-----
+    authorizeScopes: email
+  attributeMapping:
+    email: email

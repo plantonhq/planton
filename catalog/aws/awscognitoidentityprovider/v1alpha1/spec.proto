@@ -75,6 +75,9 @@ message AwsCognitoIdpSignInWithAppleConfig {
   string key_id = 3 [(buf.validate.field).string.min_len = 1];
 
   // Apple private key in PEM format. Used to generate the client_secret JWT.
+  // AWS never shows it again. A new key replaces the provider, which takes
+  // Sign in with Apple off every app client that offers it: deploy those
+  // clients again right after.
   string private_key = 4 [
     (buf.validate.field).string.min_len = 1,
     (dev.planton.shared.options.sensitive) = true
@@ -96,8 +99,13 @@ message AwsCognitoIdpOidcConfig {
   // the issuer's .well-known/openid-configuration document.
   string oidc_issuer = 2 [(buf.validate.field).string.min_len = 1];
 
-  // Space-separated OAuth/OIDC scopes (e.g., "openid email profile").
-  string authorize_scopes = 3;
+  // Space-separated OAuth/OIDC scopes (e.g., "openid email profile"). Required,
+  // and must include "openid": AWS refuses an OIDC provider without it.
+  string authorize_scopes = 3 [(buf.validate.field).cel = {
+    id: "oidc.authorize_scopes.openid"
+    message: "authorize_scopes must include openid, for example 'openid email profile'"
+    expression: "this.matches('(^|\\\\s)openid(\\\\s|$)')"
+  }];
 
   // OIDC client secret. Optional for public clients that use PKCE.
   string client_secret = 4 [(dev.planton.shared.options.sensitive) = true];
