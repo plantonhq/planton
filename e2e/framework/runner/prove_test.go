@@ -113,3 +113,14 @@ func TestAnAdoptionReadsTheOneUnreadValueFromTheResourcesID(t *testing.T) {
 		t.Fatalf("the one unread value comes from the resource's id: %v %v", err, adoption.Supplied)
 	}
 }
+
+func TestARefusedRecreateOfANotImportableTypeReadsAsNotAdoptable(t *testing.T) {
+	output := "Error: Error creating Dataproc cluster: googleapi: Error 409: Already exists: Failed to create cluster\n\n  with google_dataproc_cluster.this,\n  on main.tf line 4"
+	refused := refusedRecreate(output, map[string]string{"google_dataproc_cluster.this": " Google's provider ships no importer. "})
+	if refused == nil || refused.Error() != "google_dataproc_cluster.this cannot be adopted: Google's provider ships no importer." {
+		t.Fatalf("got %v", refused)
+	}
+	if refusedRecreate("Error: something else\n  with google_storage_bucket.b,", map[string]string{"google_dataproc_cluster.this": "x"}) != nil {
+		t.Fatal("a failure on another address is not a refused re-create")
+	}
+}

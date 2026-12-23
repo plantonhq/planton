@@ -83,6 +83,20 @@ type laneAudit struct {
 	// firstActDone is when the first act's last verification ran (VERIFY-RES,
 	// or VERIFY-RECOVERED after an out-of-band act); zero until then.
 	firstActDone time.Time
+	// upgradeStart is when the second act's deploy began (UpgradeStarting).
+	// What ran between the acts -- the import round-trip -- is neither the
+	// first act's nor the upgrade's.
+	upgradeStart time.Time
+}
+
+// UpgradeStarting opens the upgrade's window when the second act deploys.
+func (h *Harness) UpgradeStarting(ctx context.Context) {
+	firstAct, _ := ctx.Value(provider.FirstActManifestPathKey{}).(string)
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if audit := h.laneAudits[firstAct]; audit != nil {
+		audit.upgradeStart = time.Now()
+	}
 }
 
 // requireUpgradeExpectation refuses, before anything is minted, a declared
@@ -152,6 +166,9 @@ type auditEntry struct {
 	at       time.Time
 	method   string
 	resource string
+	// refused is a call the API answered with an error status: it changed
+	// nothing, so it is neither a creation nor part of the upgrade.
+	refused bool
 }
 
 // judgeUpgrade reads the lane's entries and returns the verdict
@@ -168,7 +185,7 @@ func (h *Harness) judgeUpgrade(ctx context.Context, audit laneAudit, resources [
 		if err != nil && !isServerError(err) {
 			return "", "", err
 		}
-		created, upgrade := splitAuditWindows(entries, audit.firstActDone, upgradeDone)
+		created, upgrade := splitAuditWindows(entries, audit.firstActDone, audit.upgradeStart, upgradeDone)
 		now := time.Now()
 		if len(upgrade) > 0 && settleUntil.IsZero() {
 			settleUntil = now.Add(upgradeSettle)
@@ -260,6 +277,9 @@ func (h *Harness) laneAuditEntries(ctx context.Context, audit laneAudit, resourc
 			var payload struct {
 				MethodName   string `json:"methodName"`
 				ResourceName string `json:"resourceName"`
+				Status       struct {
+					Code int `json:"code"`
+				} `json:"status"`
 			}
 			if err := json.Unmarshal(entry.ProtoPayload, &payload); err != nil {
 				return errors.Wrap(err, "reading an audit entry")
@@ -268,7 +288,7 @@ func (h *Harness) laneAuditEntries(ctx context.Context, audit laneAudit, resourc
 			if err != nil {
 				return errors.Wrapf(err, "reading an audit entry's time %q", entry.Timestamp)
 			}
-			entries = append(entries, auditEntry{at: at, method: payload.MethodName, resource: payload.ResourceName})
+			entries = append(entries, auditEntry{at: at, method: payload.MethodName, resource: payload.ResourceName, refused: payload.Status.Code != 0})
 		}
 		return nil
 	})
@@ -279,17 +299,25 @@ func (h *Harness) laneAuditEntries(ctx context.Context, audit laneAudit, resourc
 }
 
 // splitAuditWindows returns the names the first act created and the
-// upgrade's entries.
-func splitAuditWindows(entries []auditEntry, firstActDone, upgradeDone time.Time) (map[string]bool, []auditEntry) {
+// upgrade's entries: those from the second act's start (the first act's end
+// when no start was noted) to its verification. Refused calls changed
+// nothing and count in neither window.
+func splitAuditWindows(entries []auditEntry, firstActDone, upgradeStart, upgradeDone time.Time) (map[string]bool, []auditEntry) {
+	if upgradeStart.IsZero() {
+		upgradeStart = firstActDone
+	}
 	created := map[string]bool{}
 	var upgrade []auditEntry
 	for _, entry := range entries {
+		if entry.refused {
+			continue
+		}
 		switch {
 		case entry.at.Before(firstActDone):
 			if auditMethodCreates(entry.method) && entry.resource != "" {
 				created[entry.resource] = true
 			}
-		case !entry.at.After(upgradeDone):
+		case !entry.at.Before(upgradeStart) && !entry.at.After(upgradeDone):
 			upgrade = append(upgrade, entry)
 		}
 	}

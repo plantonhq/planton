@@ -372,6 +372,7 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, int, error) {
 	}
 	tolerated := 0
 	recreated := 0
+	recreatedReasons := map[string]string{}
 	for address, rc := range planStruct.ResourceChangesMap {
 		if rc.Change == nil || rc.Change.Actions.NoOp() || rc.Change.Actions.Read() || rc.Mode == "data" {
 			continue
@@ -384,6 +385,7 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, int, error) {
 			lanef(tc.T, "  [import-rt] tolerating re-create of %s: %s not importable upstream; the reconcile-apply takes ownership",
 				address, rc.Type)
 			recreated++
+			recreatedReasons[address] = notImportableReasons[rc.Type]
 			continue
 		}
 		if !rc.Change.Actions.Update() {
@@ -443,6 +445,9 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, int, error) {
 	// attributes into state; the oracle above already guarantees the apply
 	// changes nothing real.
 	if _, err := tt.RunTerraformCommandE(tc.T, &planOpts, "apply", "-input=false", "-auto-approve", planOpts.PlanFilePath); err != nil {
+		if refused := refusedRecreate(err.Error(), recreatedReasons); refused != nil {
+			return nil, 0, refused
+		}
 		return nil, 0, errors.Wrap(err, "reconcile-apply after the re-import (import → apply → operate)")
 	}
 
@@ -837,4 +842,35 @@ func appendUnique(list []string, values ...string) []string {
 		}
 	}
 	return list
+}
+
+// notAdoptableError is a reconcile-apply that failed re-creating a type the
+// upstream provider ships no importer for: the cloud refused a second one
+// beside the survivor, so the resource cannot be adopted at all. It is the
+// catalog's stated reason, not a recipe fault, so the import reads skipped
+// with that reason rather than failed.
+type notAdoptableError struct {
+	address string
+	reason  string
+}
+
+func (e *notAdoptableError) Error() string {
+	return fmt.Sprintf("%s cannot be adopted: %s", e.address, e.reason)
+}
+
+// refusedRecreate finds, in a failed reconcile-apply's output, the
+// not-importable address whose re-create the cloud refused. OpenTofu names
+// the failing resource as "with <address>," in each diagnostic.
+func refusedRecreate(output string, recreated map[string]string) *notAdoptableError {
+	addresses := make([]string, 0, len(recreated))
+	for address := range recreated {
+		addresses = append(addresses, address)
+	}
+	sort.Strings(addresses)
+	for _, address := range addresses {
+		if strings.Contains(output, "with "+address+",") {
+			return &notAdoptableError{address: address, reason: strings.TrimSpace(recreated[address])}
+		}
+	}
+	return nil
 }

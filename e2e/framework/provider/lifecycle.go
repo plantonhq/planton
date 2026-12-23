@@ -1,5 +1,7 @@
 package provider
 
+import "context"
+
 // FirstActManifestPathKey is the context key that carries, during a second
 // act (the upgrade a scenario declares with planton.dev/e2e-upgrade-manifest),
 // the path of the FIRST act's manifest. ManifestPathKey then names the second
@@ -32,3 +34,12 @@ const (
 	UpgradeInPlace  = "in-place"
 	UpgradeReplaced = "replaced"
 )
+
+// UpgradeObserver is implemented by a harness that judges a second act from
+// what the cloud recorded while it ran. The runner calls UpgradeStarting
+// with the second act's context (FirstActManifestPathKey set) just before
+// the upgrade deploys, so the harness opens its window there: the import
+// round-trip and anything else between the acts never reads as the upgrade.
+type UpgradeObserver interface {
+	UpgradeStarting(ctx context.Context)
+}

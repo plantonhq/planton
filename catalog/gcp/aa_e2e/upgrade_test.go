@@ -19,13 +19,13 @@ func TestUpgradeVerdictReadsTheAuditLog(t *testing.T) {
 	network := "projects/p/global/networks/n"
 	policy := "projects/p/global/securityPolicies/sp"
 	entries := []auditEntry{
-		{t0.Add(time.Minute), "v1.compute.securityPolicies.insert", policy},
-		{t0.Add(2 * time.Minute), "v1.compute.securityPolicies.addRule", policy},
-		{t0.Add(6 * time.Minute), "v1.compute.securityPolicies.patch", policy},
-		{t0.Add(7 * time.Minute), "v1.compute.networks.updatePeering", network},
-		{t0.Add(11 * time.Minute), "v1.compute.securityPolicies.delete", policy}, // the destroy, after the upgrade
+		{t0.Add(time.Minute), "v1.compute.securityPolicies.insert", policy, false},
+		{t0.Add(2 * time.Minute), "v1.compute.securityPolicies.addRule", policy, false},
+		{t0.Add(6 * time.Minute), "v1.compute.securityPolicies.patch", policy, false},
+		{t0.Add(7 * time.Minute), "v1.compute.networks.updatePeering", network, false},
+		{t0.Add(11 * time.Minute), "v1.compute.securityPolicies.delete", policy, false}, // the destroy, after the upgrade
 	}
-	created, upgrade := splitAuditWindows(entries, firstActDone, upgradeDone)
+	created, upgrade := splitAuditWindows(entries, firstActDone, time.Time{}, upgradeDone)
 	if !created[policy] || len(created) != 1 || len(upgrade) != 2 {
 		t.Fatalf("created %v, upgrade %v", created, upgrade)
 	}
@@ -34,19 +34,19 @@ func TestUpgradeVerdictReadsTheAuditLog(t *testing.T) {
 	}
 
 	replacedEntries := append(entries[:2:2],
-		auditEntry{t0.Add(6 * time.Minute), "v1.compute.securityPolicies.delete", policy},
-		auditEntry{t0.Add(7 * time.Minute), "v1.compute.securityPolicies.insert", policy},
+		auditEntry{t0.Add(6 * time.Minute), "v1.compute.securityPolicies.delete", policy, false},
+		auditEntry{t0.Add(7 * time.Minute), "v1.compute.securityPolicies.insert", policy, false},
 	)
-	created, upgrade = splitAuditWindows(replacedEntries, firstActDone, upgradeDone)
+	created, upgrade = splitAuditWindows(replacedEntries, firstActDone, time.Time{}, upgradeDone)
 	if verdict, evidence := upgradeVerdict(created, upgrade); verdict != provider.UpgradeReplaced || !strings.Contains(evidence, "delete") {
 		t.Fatalf("a delete and an insert of the created policy: verdict %q (%s), want replaced", verdict, evidence)
 	}
 
 	discovery := []auditEntry{
-		{t0.Add(time.Minute), "google.cloud.discoveryengine.v1.EngineService.CreateEngine", "projects/1/locations/global/collections/default_collection/engines/e"},
-		{t0.Add(6 * time.Minute), "google.cloud.discoveryengine.v1.EngineService.UpdateEngine", "projects/1/locations/global/collections/default_collection/engines/e"},
+		{t0.Add(time.Minute), "google.cloud.discoveryengine.v1.EngineService.CreateEngine", "projects/1/locations/global/collections/default_collection/engines/e", false},
+		{t0.Add(6 * time.Minute), "google.cloud.discoveryengine.v1.EngineService.UpdateEngine", "projects/1/locations/global/collections/default_collection/engines/e", false},
 	}
-	created, upgrade = splitAuditWindows(discovery, firstActDone, upgradeDone)
+	created, upgrade = splitAuditWindows(discovery, firstActDone, time.Time{}, upgradeDone)
 	if verdict, _ := upgradeVerdict(created, upgrade); verdict != provider.UpgradeInPlace {
 		t.Fatalf("an UpdateEngine: verdict %q, want in place", verdict)
 	}
@@ -113,5 +113,28 @@ func TestAuditResourcesFollowTheOutputs(t *testing.T) {
 	want := "projects/harness,organizations/1,billingAccounts/0A-0B-0C,folders/345,folders/678,projects/planton-e2e-second"
 	if got != want {
 		t.Fatalf("audit resources\n got %s\nwant %s", got, want)
+	}
+}
+
+// The import round-trip runs between the acts. Its refused re-create of a
+// cluster (Google's 409) and anything else it sends before the second act
+// starts are not the upgrade.
+func TestTheUpgradeWindowOpensWhenTheSecondActStartsAndSkipsRefusedCalls(t *testing.T) {
+	t0 := time.Date(2026, 12, 23, 4, 0, 0, 0, time.UTC)
+	firstActDone, upgradeStart, upgradeDone := t0.Add(5*time.Minute), t0.Add(8*time.Minute), t0.Add(12*time.Minute)
+	cluster := "projects/p/regions/r/clusters/c"
+	entries := []auditEntry{
+		{t0.Add(time.Minute), "google.cloud.dataproc.v1.ClusterController.CreateCluster", cluster, false},
+		{t0.Add(6 * time.Minute), "google.cloud.dataproc.v1.ClusterController.CreateCluster", cluster, true},  // the import test's re-create, refused
+		{t0.Add(7 * time.Minute), "google.cloud.dataproc.v1.ClusterController.UpdateCluster", cluster, false}, // the import test's apply
+		{t0.Add(9 * time.Minute), "google.cloud.dataproc.v1.ClusterController.UpdateCluster", cluster, false}, // the upgrade
+		{t0.Add(10 * time.Minute), "google.cloud.dataproc.v1.ClusterController.UpdateCluster", cluster, true}, // refused in the upgrade
+	}
+	created, upgrade := splitAuditWindows(entries, firstActDone, upgradeStart, upgradeDone)
+	if !created[cluster] || len(upgrade) != 1 || !upgrade[0].at.Equal(t0.Add(9*time.Minute)) {
+		t.Fatalf("created %v, upgrade %v", created, upgrade)
+	}
+	if verdict, _ := upgradeVerdict(created, upgrade); verdict != provider.UpgradeInPlace {
+		t.Fatalf("verdict %s, want in place", verdict)
 	}
 }

@@ -152,8 +152,10 @@ type ResourceTypeImportId struct {
 	// state proposes re-creating the resource, and the reconcile-apply
 	// executes it -- so declare this only for types whose create path
 	// CONVERGES on an existing provider resource (an upsert-style Put), which
-	// the round-trip lane verifies live. A type whose create would conflict
-	// with its own survivor needs a different treatment, not this field.
+	// the round-trip lane verifies live. Where the cloud refuses the re-create
+	// beside its survivor (the name is taken), the resource cannot be adopted
+	// at all: the round-trip records the kind's import as skipped with this
+	// reason, so the reason must also say what a person does instead.
 	NotImportableUpstreamReason string `protobuf:"bytes,8,opt,name=not_importable_upstream_reason,json=notImportableUpstreamReason,proto3" json:"not_importable_upstream_reason,omitempty"`
 	unknownFields               protoimpl.UnknownFields
 	sizeCache                   protoimpl.SizeCache

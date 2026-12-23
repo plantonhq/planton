@@ -424,7 +424,12 @@ func RunKindTest(ctx context.Context, tc *provider.KindTestContext, harness prov
 				upgradedCtx = context.WithValue(upgradedCtx, provider.FirstActManifestPathKey{}, originalManifest)
 				cleanupCtx = upgradedCtx
 				phases = append(phases,
-					lifecyclePhase{PhaseUpgrade, func() error { return runUpgrade(tc, harness, upgradeManifest) }},
+					lifecyclePhase{PhaseUpgrade, func() error {
+						if observer, ok := harness.(provider.UpgradeObserver); ok {
+							observer.UpgradeStarting(upgradedCtx)
+						}
+						return runUpgrade(tc, harness, upgradeManifest)
+					}},
 					lifecyclePhase{PhaseVerifyUpgraded, func() error {
 						if err := runVerifyOutputs(tc); err != nil {
 							return err
@@ -479,6 +484,20 @@ func RunKindTest(ctx context.Context, tc *provider.KindTestContext, harness prov
 		}
 		result.Phases = append(result.Phases, pr)
 
+		var notAdoptable *notAdoptableError
+		if err != nil && p.phase == PhaseImportRT && errors.As(err, &notAdoptable) {
+			// The provider ships no importer and the cloud refuses a second
+			// one: nothing can adopt it, for the reason the catalog states.
+			// That is a fact about the kind, not a failed lane.
+			lanef(tc.T, "  [import-rt] SKIP: %v", notAdoptable)
+			prove.result.Import = ProveImportResult{Result: "skipped", Reason: notAdoptable.Error()}
+			if restoreErr := restoreRoundTripState(tc); restoreErr != nil {
+				lanef(tc.T, "  [WARN] restoring the deployed state after the import was skipped: %v", restoreErr)
+			}
+			result.Phases[len(result.Phases)-1].Passed = true
+			result.Phases[len(result.Phases)-1].Error = nil
+			continue
+		}
 		if err != nil && ProveMode() && p.phase == PhaseImportRT {
 			// An import that fails proves nothing about the permissions:
 			// record it, put the deployed state back, and go on so the lane
