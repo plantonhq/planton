@@ -16,4 +16,4 @@ spec:
   validated_provisioners:
     - pulumi
     - terraform
-  timeout_minutes: 45
+  timeout_minutes: 60

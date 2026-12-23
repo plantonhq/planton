@@ -42,7 +42,7 @@ variable "spec" {
     infrastructure_subnet_id = optional(string)
 
     # Name for the platform-managed infrastructure resource group. Only
-    # valid with workload profiles (spec-enforced). ForceNew.
+    # valid with an infrastructure subnet (spec-enforced). ForceNew.
     infrastructure_resource_group_name = optional(string)
 
     # Internal load balancing mode -- apps reachable only inside the VNet.
