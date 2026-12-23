@@ -498,7 +498,14 @@ func RunKindTest(ctx context.Context, tc *provider.KindTestContext, harness prov
 			result.Phases[len(result.Phases)-1].Error = nil
 			continue
 		}
-		if err != nil && ProveMode() && p.phase == PhaseImportRT {
+		var unreadable *importInputsUnreadableError
+		if err != nil && p.phase == PhaseImportRT && errors.As(err, &unreadable) {
+			// Not a fact about the kind: put the deployed state back and
+			// fail the lane as broken, so it is run again.
+			if restoreErr := restoreRoundTripState(tc); restoreErr != nil {
+				lanef(tc.T, "  [WARN] restoring the deployed state: %v", restoreErr)
+			}
+		} else if err != nil && ProveMode() && p.phase == PhaseImportRT {
 			// An import that fails proves nothing about the permissions:
 			// record it, put the deployed state back, and go on so the lane
 			// still updates and destroys as its declared identity.

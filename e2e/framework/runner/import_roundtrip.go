@@ -154,11 +154,11 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, int, error) {
 	// 3. Resolve every import ID through the recipes -- no human values.
 	catalog, err := importmap.LoadProviderCatalog(tc.RepoRoot, tc.Provider)
 	if err != nil {
-		return nil, 0, err
+		return nil, 0, &importInputsUnreadableError{err: err}
 	}
 	kindMap, err := importmap.LoadCatalogKindImportMap(tc.RepoRoot, tc.Provider, tc.Kind)
 	if err != nil {
-		return nil, 0, err
+		return nil, 0, &importInputsUnreadableError{err: err}
 	}
 	// Both declared tolerance classes merge into one allowlist for the plan
 	// oracle: config-only attributes never exist cloud-side, write-normalized
@@ -881,3 +881,19 @@ func refusedRecreate(output string, recreated map[string]string) *notAdoptableEr
 	}
 	return nil
 }
+
+// importInputsUnreadableError is the round-trip failing to read its own
+// inputs -- the provider's import catalog or the kind's import map -- before
+// anything is imported. It says nothing about the kind: most often the
+// working tree moved under a run whose test binary was built earlier (a
+// catalog field the binary does not know yet). The lane is broken, never a
+// recorded import failure, so the run is repeated instead of trusted.
+type importInputsUnreadableError struct {
+	err error
+}
+
+func (e *importInputsUnreadableError) Error() string {
+	return "the import round-trip could not read its inputs (re-run the kind; the tree may have changed under the run): " + e.err.Error()
+}
+
+func (e *importInputsUnreadableError) Unwrap() error { return e.err }

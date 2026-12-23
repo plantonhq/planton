@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/pkg/errors"
 	kindv1 "github.com/plantonhq/planton/iac/catalogkindimportmap/v1"
 	"github.com/plantonhq/planton/pkg/iac/importmap"
 )
@@ -122,5 +123,13 @@ func TestARefusedRecreateOfANotImportableTypeReadsAsNotAdoptable(t *testing.T) {
 	}
 	if refusedRecreate("Error: something else\n  with google_storage_bucket.b,", map[string]string{"google_dataproc_cluster.this": "x"}) != nil {
 		t.Fatal("a failure on another address is not a refused re-create")
+	}
+}
+
+func TestAnUnreadableImportCatalogIsABrokenLaneNotAFailedImport(t *testing.T) {
+	var err error = &importInputsUnreadableError{err: errors.New(`loading provider import catalog for aws: unknown field "cloud_assigns_id"`)}
+	var unreadable *importInputsUnreadableError
+	if !errors.As(err, &unreadable) || !strings.Contains(err.Error(), "re-run the kind") {
+		t.Fatalf("got %v", err)
 	}
 }
