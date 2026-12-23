@@ -33,8 +33,8 @@ spec:
           pricing_quantity: "2190"
           quantity_basis: 3 instances (stable variant ml.m5.large x2 + canary variant ml.m5.large x1, both variants the same instance type) x 730 hours
           list_unit_price: "0.115"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20260815025356/us-west-2/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20261223193539/us-west-2/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "251.8500"
       total_list_cost: "251.8500"
       exclusions:

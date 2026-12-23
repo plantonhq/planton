@@ -25,14 +25,14 @@ spec:
           pricing_unit: GB
           list_unit_price: "0.5"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB of logs written to the group
         - sku_meter: log storage
           service_name: Amazon CloudWatch
           pricing_unit: GB-months
           list_unit_price: "0.03"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB kept, after compression
       exclusions:
         - ingested volume is entirely workload-driven -- an idle log group bills nothing
@@ -54,14 +54,14 @@ spec:
           pricing_unit: GB
           list_unit_price: "0.5"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB of logs written to the group
         - sku_meter: log storage
           service_name: Amazon CloudWatch
           pricing_unit: GB-months
           list_unit_price: "0.03"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB kept, after compression
       exclusions:
         - ingested volume is entirely workload-driven -- an idle log group bills nothing
@@ -83,14 +83,14 @@ spec:
           pricing_unit: GB
           list_unit_price: "0.25"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB of logs written to the group, at the infrequent-access rate
         - sku_meter: log storage
           service_name: Amazon CloudWatch
           pricing_unit: GB-months
           list_unit_price: "0.03"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB kept, after compression
       exclusions:
         - ingested volume is entirely workload-driven -- an idle log group bills nothing
@@ -112,21 +112,21 @@ spec:
           pricing_unit: GB
           list_unit_price: "0.5"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB of logs written to the group
         - sku_meter: log storage
           service_name: Amazon CloudWatch
           pricing_unit: GB-months
           list_unit_price: "0.03"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB kept, after compression
         - sku_meter: custom metrics
           service_name: Amazon CloudWatch
           pricing_unit: metric-months
           list_unit_price: "0.3"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every metric a filter publishes, for each month it is written
       exclusions:
         - ingested volume is entirely workload-driven -- an idle log group bills nothing
@@ -148,21 +148,21 @@ spec:
           pricing_unit: GB
           list_unit_price: "0.5"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB of logs written to the group
         - sku_meter: log storage
           service_name: Amazon CloudWatch
           pricing_unit: GB-months
           list_unit_price: "0.03"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB kept, after compression
         - sku_meter: custom metrics
           service_name: Amazon CloudWatch
           pricing_unit: metric-months
           list_unit_price: "0.3"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every metric a filter publishes, for each month it is written
       exclusions:
         - ingested volume is entirely workload-driven -- an idle log group bills nothing

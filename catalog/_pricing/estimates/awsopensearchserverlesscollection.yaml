@@ -26,7 +26,7 @@ spec:
           quantity_basis: without standby replicas (the dev/test posture), the minimum indexing floor is 0.5 OCU billed every hour of the month
           list_unit_price: "0.24"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonES/20261210175508/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "87.6000"
         - service_name: Amazon OpenSearch Service
           sku_meter: search and query OCU hours
@@ -35,7 +35,7 @@ spec:
           quantity_basis: without standby replicas (the dev/test posture), the minimum search floor is 0.5 OCU billed every hour of the month
           list_unit_price: "0.24"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonES/20261210175508/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "87.6000"
       total_list_cost: "175.2000"
       exclusions:
@@ -54,7 +54,7 @@ spec:
           quantity_basis: with standby replicas enabled (the AWS default), the minimum indexing floor is 1 OCU (0.5 primary + 0.5 standby) billed every hour of the month
           list_unit_price: "0.24"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonES/20261210175508/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "175.2000"
         - service_name: Amazon OpenSearch Service
           sku_meter: search and query OCU hours
@@ -63,7 +63,7 @@ spec:
           quantity_basis: with standby replicas enabled (the AWS default), the minimum search floor is 1 OCU (0.5 active + 0.5 replica) billed every hour of the month
           list_unit_price: "0.24"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonES/20261210175508/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "175.2000"
       total_list_cost: "350.4000"
       exclusions:
@@ -82,7 +82,7 @@ spec:
           quantity_basis: without standby replicas (the dev/test posture), the minimum indexing floor is 0.5 OCU billed every hour of the month
           list_unit_price: "0.24"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonES/20261210175508/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "87.6000"
         - service_name: Amazon OpenSearch Service
           sku_meter: search and query OCU hours
@@ -91,7 +91,7 @@ spec:
           quantity_basis: without standby replicas (the dev/test posture), the minimum search floor is 0.5 OCU billed every hour of the month
           list_unit_price: "0.24"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonES/20261210175508/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "87.6000"
       total_list_cost: "175.2000"
       exclusions:

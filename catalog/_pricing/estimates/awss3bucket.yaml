@@ -25,21 +25,21 @@ spec:
           pricing_unit: GB-months
           list_unit_price: "0.023"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB stored in the Standard class, at the first volume tier; colder classes cost less
         - sku_meter: write requests
           service_name: Amazon Simple Storage Service
           pricing_unit: requests
           list_unit_price: "0.000005"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every PUT, COPY, POST or LIST request
         - sku_meter: read requests
           service_name: Amazon Simple Storage Service
           pricing_unit: requests
           list_unit_price: "0.0000004"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GET and other request
       exclusions:
         - storage bills per GB-month by storage class and grows with the data written
@@ -57,21 +57,21 @@ spec:
           pricing_unit: GB-months
           list_unit_price: "0.023"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB stored in the Standard class, at the first volume tier; colder classes cost less
         - sku_meter: write requests
           service_name: Amazon Simple Storage Service
           pricing_unit: requests
           list_unit_price: "0.000005"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every PUT, COPY, POST or LIST request
         - sku_meter: read requests
           service_name: Amazon Simple Storage Service
           pricing_unit: requests
           list_unit_price: "0.0000004"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GET and other request
       exclusions:
         - storage bills per GB-month by storage class and grows with the data written
@@ -89,21 +89,21 @@ spec:
           pricing_unit: GB-months
           list_unit_price: "0.023"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB stored in the Standard class, at the first volume tier; colder classes cost less
         - sku_meter: write requests
           service_name: Amazon Simple Storage Service
           pricing_unit: requests
           list_unit_price: "0.000005"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every PUT, COPY, POST or LIST request
         - sku_meter: read requests
           service_name: Amazon Simple Storage Service
           pricing_unit: requests
           list_unit_price: "0.0000004"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GET and other request
       exclusions:
         - storage bills per GB-month by storage class and grows with the data written
@@ -121,21 +121,21 @@ spec:
           pricing_unit: GB-months
           list_unit_price: "0.023"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB stored in the Standard class, at the first volume tier; colder classes cost less
         - sku_meter: write requests
           service_name: Amazon Simple Storage Service
           pricing_unit: requests
           list_unit_price: "0.000005"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every PUT, COPY, POST or LIST request
         - sku_meter: read requests
           service_name: Amazon Simple Storage Service
           pricing_unit: requests
           list_unit_price: "0.0000004"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GET and other request
       exclusions:
         - storage bills per GB-month by storage class and grows with the data written

@@ -25,7 +25,7 @@ spec:
           pricing_unit: requests
           list_unit_price: "0.0000035"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonApiGateway/20261210175445/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every request the API receives, at the first volume tier
       exclusions:
         - backend compute (the Lambda functions and services behind the routes) bills on its own components
@@ -43,7 +43,7 @@ spec:
           pricing_unit: requests
           list_unit_price: "0.0000035"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonApiGateway/20261210175445/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every request the API receives, at the first volume tier
       exclusions:
         - backend compute (the Lambda functions and services behind the routes) bills on its own components

@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	pricebookv1 "github.com/plantonhq/planton/finops/pricebook/v1"
+	"github.com/plantonhq/planton/pkg/finops/pricebook"
 	"github.com/plantonhq/planton/pkg/protobufyaml"
 )
 
@@ -135,8 +136,9 @@ func TestATableIsRefreshedWholeOrNotAtAll(t *testing.T) {
 }
 
 func TestAwsTableRefresh(t *testing.T) {
-	table := sizes(`aws_selector: {offer_code: EC2, usage_type: "Box:{size}"}, `,
-		`regions: [{region: us-east-1}, {region: eu-west-1, usage_type_prefix: "EU-"}], `).GetSpec().GetTables()[0]
+	book := sizes(`aws_selector: {offer_code: EC2, usage_type: "Box:{size}"}, `,
+		`regions: [{region: us-east-1}, {region: eu-west-1, usage_type_prefix: "EU-"}], `)
+	table := book.GetSpec().GetTables()[0]
 	offer := func(usages ...string) string {
 		products, terms := []string{}, []string{}
 		for _, usage := range usages {
@@ -154,14 +156,28 @@ func TestAwsTableRefresh(t *testing.T) {
 		}
 		return 200, `{"currentVersion":"v7"}`
 	})}
-	count, err := refreshAwsTable(client, map[string]*regionalOffer{}, table, "2026-01-01")
+	refresh := func() (int, error) {
+		return refreshAwsTable(readAwsOffers(client, awsSelectors(book)), table, "2026-01-01")
+	}
+
+	count, err := refresh()
 	if err != nil || count != 3 {
 		t.Fatalf("got %d, %v, want 3 prices", count, err)
 	}
 	if !maps.Equal(table.GetRows()[1].GetPrices(), map[string]string{"us-east-1": "0.5"}) {
 		t.Errorf("a size a region does not sell has no price there: %v", table.GetRows()[1].GetPrices())
 	}
-	if !strings.Contains(table.GetRegions()[1].GetPriceSource(), "/v7/eu-west-1/") {
-		t.Errorf("each region cites its own document: %v", table.GetRegions()[1])
+	for _, price := range pricebook.TableEntries(table)[0].GetPrices() {
+		if !strings.HasSuffix(price.GetPriceSource(), "/v7/"+price.GetRegion()+"/index.json") {
+			t.Errorf("%s cites %s, not its own document", price.GetRegion(), price.GetPriceSource())
+		}
+	}
+
+	table.Rows[1].Prices["eu-west-1"] = "0.4"
+	if _, err := refresh(); err == nil || !strings.Contains(err.Error(), "large eu-west-1") {
+		t.Errorf("a price AWS stopped listing must be named, got %v", err)
+	}
+	if table.GetRows()[1].GetPrices()["eu-west-1"] != "0.4" {
+		t.Error("a failed refresh changed the table")
 	}
 }

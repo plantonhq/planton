@@ -22,8 +22,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: numCacheClusters 1 -- a single cache.t3.micro node, billed every hour of the month
           list_unit_price: "0.017"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-west-2/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20261210175511/us-west-2/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "12.4100"
       total_list_cost: "12.4100"
       exclusions:
@@ -41,8 +41,8 @@ spec:
           pricing_quantity: "2190"
           quantity_basis: numCacheClusters 3 -- one primary plus two replicas on cache.r7g.large, 3 nodes x 730 hours
           list_unit_price: "0.219"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-west-2/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20261210175511/us-west-2/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "479.6100"
       total_list_cost: "479.6100"
       exclusions:
@@ -60,8 +60,8 @@ spec:
           pricing_quantity: "6570"
           quantity_basis: numNodeGroups 3 x (1 primary + replicasPerNodeGroup 2) = 9 cache.r7g.xlarge nodes x 730 hours
           list_unit_price: "0.437"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-west-2/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20261210175511/us-west-2/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "2871.0900"
       total_list_cost: "2871.0900"
       exclusions:

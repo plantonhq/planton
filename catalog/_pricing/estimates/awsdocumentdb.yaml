@@ -25,8 +25,8 @@ spec:
           pricing_quantity: "1460"
           quantity_basis: each provisioned instance bills its instance class's hourly rate x 730 hours
           list_unit_price: "0.26315"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDocDB/20260710172257/us-west-2/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDocDB/20261221164713/us-west-2/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "384.1990"
       total_list_cost: "384.1990"
       rates:
@@ -35,14 +35,14 @@ spec:
           pricing_unit: GB-months
           list_unit_price: "0.1"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDocDB/20261221164713/us-west-2/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB the cluster stores
         - sku_meter: storage I/O
           service_name: Amazon DocumentDB (with MongoDB compatibility)
           pricing_unit: I/O requests
           list_unit_price: "0.0000002"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDocDB/20261221164713/us-west-2/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every read or write request the database makes to its storage
       exclusions:
         - cluster storage bills per consumed GB-month and grows with data
@@ -63,7 +63,7 @@ spec:
           quantity_basis: every serverless instance at the scaling floor's DCUs (min_capacity; 0.5 is the service minimum when unset) x 730 hours -- the capacity that always bills; DocumentDB Serverless does not pause to zero
           list_unit_price: "0.0822"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDocDB/20261221164713/us-west-2/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "30.0030"
           at_most_quantity: "11680"
           at_most_basis: every serverless instance at the scaling ceiling's DCUs (max_capacity) x 730 hours
@@ -76,14 +76,14 @@ spec:
           pricing_unit: GB-months
           list_unit_price: "0.1"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDocDB/20261221164713/us-west-2/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB the cluster stores
         - sku_meter: storage I/O
           service_name: Amazon DocumentDB (with MongoDB compatibility)
           pricing_unit: I/O requests
           list_unit_price: "0.0000002"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDocDB/20261221164713/us-west-2/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every read or write request the database makes to its storage
       exclusions:
         - DCU-hours above the scaling floor are demand-driven, up to the configured max_capacity ceiling per instance per hour

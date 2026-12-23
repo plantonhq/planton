@@ -25,7 +25,7 @@ spec:
           pricing_unit: GB-months
           list_unit_price: "0.1"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECR/20261210175457/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB of images stored; transitions to the archive class cost less
       exclusions:
         - storage volume is push-driven -- GB-months by storage class (standard or archive) grow with CI/CD output, and an empty repository bills nothing
@@ -44,7 +44,7 @@ spec:
           pricing_unit: GB-months
           list_unit_price: "0.1"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECR/20261210175457/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB of images stored; transitions to the archive class cost less
       exclusions:
         - storage volume is push-driven -- GB-months by storage class (standard or archive) grow with CI/CD output, and an empty repository bills nothing
@@ -63,7 +63,7 @@ spec:
           pricing_unit: GB-months
           list_unit_price: "0.1"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECR/20261210175457/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB of images stored; transitions to the archive class cost less
       exclusions:
         - storage volume is push-driven -- GB-months by storage class (standard or archive) grow with CI/CD output, and an empty repository bills nothing

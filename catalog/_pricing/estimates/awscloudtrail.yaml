@@ -25,21 +25,21 @@ spec:
           pricing_unit: events
           list_unit_price: "0.00002"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSCloudTrail/20261210175351/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every management event delivered, when the account already has another trail; the first copy is free
         - sku_meter: data and network activity events delivered
           service_name: AWS CloudTrail
           pricing_unit: events
           list_unit_price: "0.000001"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSCloudTrail/20261210175351/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every data or network activity event the selectors match
         - sku_meter: Insights events analyzed
           service_name: AWS CloudTrail
           pricing_unit: events
           list_unit_price: "0.0000035"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSCloudTrail/20261210175351/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every management event analyzed, for each kind of insight switched on
       exclusions:
         - event volume is entirely workload-driven -- the same manifest costs nothing in a quiet account and real money in a busy one
@@ -60,14 +60,14 @@ spec:
           pricing_unit: events
           list_unit_price: "0.00002"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSCloudTrail/20261210175351/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every management event delivered, when the account already has another trail; the first copy is free
         - sku_meter: data and network activity events delivered
           service_name: AWS CloudTrail
           pricing_unit: events
           list_unit_price: "0.000001"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSCloudTrail/20261210175351/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every data or network activity event the selectors match
       exclusions:
         - event volume is entirely workload-driven -- the same manifest costs nothing in a quiet account and real money in a busy one

@@ -24,8 +24,8 @@ spec:
           service_name: Amazon Bedrock
           pricing_unit: text units
           list_unit_price: "0.00015"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261222070400/us-west-2/index.json
-          retrieved_on: "2026-12-23"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261223182958/us-west-2/index.json
+          retrieved_on: "2026-12-24"
           basis: every 1,000 characters checked by the content filters
       exclusions:
         - the volume of text checked follows traffic, and each kind of check counts the same text again
@@ -41,8 +41,8 @@ spec:
           service_name: Amazon Bedrock
           pricing_unit: text units
           list_unit_price: "0.0001"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261222070400/us-west-2/index.json
-          retrieved_on: "2026-12-23"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261223182958/us-west-2/index.json
+          retrieved_on: "2026-12-24"
           basis: every 1,000 characters checked for personal information
       exclusions:
         - the volume of text checked follows traffic, and each kind of check counts the same text again
@@ -58,15 +58,15 @@ spec:
           service_name: Amazon Bedrock
           pricing_unit: text units
           list_unit_price: "0.00015"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261222070400/us-west-2/index.json
-          retrieved_on: "2026-12-23"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261223182958/us-west-2/index.json
+          retrieved_on: "2026-12-24"
           basis: every 1,000 characters checked for denied topics
         - sku_meter: contextual grounding text units evaluated
           service_name: Amazon Bedrock
           pricing_unit: text units
           list_unit_price: "0.0001"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261222070400/us-west-2/index.json
-          retrieved_on: "2026-12-23"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261223182958/us-west-2/index.json
+          retrieved_on: "2026-12-24"
           basis: every 1,000 characters of source, question and answer checked for grounding
       exclusions:
         - the volume of text checked follows traffic, and each kind of check counts the same text again

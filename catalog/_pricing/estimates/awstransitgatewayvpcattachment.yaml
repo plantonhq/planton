@@ -26,7 +26,7 @@ spec:
           quantity_basis: one VPC attachment, billed every hour of the month regardless of subnet count; every catalog preset leaves region a placeholder, so this prices the us-east-1 rate
           list_unit_price: "0.05"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "36.5000"
       total_list_cost: "36.5000"
       exclusions:
@@ -44,7 +44,7 @@ spec:
           quantity_basis: one VPC attachment, billed every hour of the month regardless of subnet count; every catalog preset leaves region a placeholder, so this prices the us-east-1 rate
           list_unit_price: "0.05"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "36.5000"
       total_list_cost: "36.5000"
       exclusions:
@@ -62,7 +62,7 @@ spec:
           quantity_basis: one VPC attachment, billed every hour of the month regardless of subnet count; every catalog preset leaves region a placeholder, so this prices the us-east-1 rate
           list_unit_price: "0.05"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "36.5000"
       total_list_cost: "36.5000"
       exclusions:

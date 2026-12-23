@@ -32,6 +32,7 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/pkg/errors"
@@ -40,9 +41,9 @@ import (
 )
 
 // priceListBaseURL is the AWS Price List bulk API host. The offer files
-// are public and unauthenticated; the regional files are small (tens of
-// KB) where the all-region files can be enormous. EC2 is the exception: its
-// regional files run to hundreds of MB and are streamed (streamEc2Offer).
+// are public and unauthenticated; the regional files are small (tens of KB
+// to tens of MB) where the all-region files can be enormous. EC2 is the
+// exception: its regional files run to hundreds of MB and are streamed.
 const priceListBaseURL = "https://pricing.us-east-1.amazonaws.com"
 
 var decimalPattern = regexp.MustCompile(`^[0-9]+(\.[0-9]+)?$`)
@@ -53,22 +54,20 @@ type offerIndex struct {
 	CurrentVersion string `json:"currentVersion"`
 }
 
-// offerFile is the slice of a regional offer document the fetcher reads:
-// product attributes for selection, on-demand price dimensions for the
-// price.
+// offerFile is the slice of an offer document the fetcher reads: the two
+// attributes a selector names, and the on-demand prices.
 type offerFile struct {
-	Products map[string]offerProduct `json:"products"`
-	Terms    struct {
-		OnDemand map[string]map[string]offerTerm `json:"OnDemand"`
+	Products map[string]struct {
+		Attributes struct {
+			UsageType string `json:"usagetype"`
+			Operation string `json:"operation"`
+		} `json:"attributes"`
+	} `json:"products"`
+	Terms struct {
+		OnDemand map[string]map[string]struct {
+			PriceDimensions map[string]priceDimension `json:"priceDimensions"`
+		} `json:"OnDemand"`
 	} `json:"terms"`
-}
-
-type offerProduct struct {
-	Attributes map[string]string `json:"attributes"`
-}
-
-type offerTerm struct {
-	PriceDimensions map[string]priceDimension `json:"priceDimensions"`
 }
 
 type priceDimension struct {
@@ -77,12 +76,23 @@ type priceDimension struct {
 	PricePerUnit map[string]string `json:"pricePerUnit"`
 }
 
-// regionalOffer is one downloaded regional offer document plus the
-// versioned URL it was read from (the price_source every entry it prices
-// will cite).
-type regionalOffer struct {
-	file         *offerFile
+// awsMeter is what a selector matches a product by.
+type awsMeter struct{ usageType, operation string }
+
+// awsDocument names one offer document: an offer in one region, or the
+// whole offer for globalRegionCode.
+type awsDocument struct{ offerCode, regionCode string }
+
+// awsOffer holds the meters one document was read for, and the versioned
+// URL it was read from (the price_source every price it answers will cite).
+// Each meter keeps its products apart, by SKU, so that two matching one
+// selector are seen as two.
+type awsOffer struct {
 	versionedURL string
+	products     map[awsMeter]map[string][]priceDimension
+	// err is why the document could not be read; every price that needs it
+	// reports it.
+	err error
 }
 
 // globalRegionCode in a selector means the SKU is priced globally. Globally
@@ -91,40 +101,110 @@ type regionalOffer struct {
 // offer for them.
 const globalRegionCode = "global"
 
-// fetchOffer resolves an offer's current version and downloads its
-// versioned price document -- the regional slice for regional SKUs, the
-// offer-level document for globally priced ones.
-func fetchOffer(client *http.Client, offerCode, regionCode string) (*regionalOffer, error) {
-	indexURL := fmt.Sprintf("%s/offers/v1.0/aws/%s/index.json", priceListBaseURL, offerCode)
+// documentsAtOnce bounds how many offer documents are read together. One
+// can run to hundreds of MB.
+const documentsAtOnce = 4
+
+// readAwsOffers reads every document the selectors need, once each, and
+// keeps only the meters they name: a whole region of a large offer holds
+// many times more than any book prices.
+func readAwsOffers(client *http.Client, selectors []*pricebookv1.AwsPriceSelector) map[awsDocument]*awsOffer {
+	wanted := map[awsDocument]map[awsMeter]bool{}
+	versions := map[string]string{}
+	failures := map[string]error{}
+	for _, selector := range selectors {
+		offerCode := selector.GetOfferCode()
+		document := awsDocument{offerCode, selector.GetRegionCode()}
+		if wanted[document] == nil {
+			wanted[document] = map[awsMeter]bool{}
+		}
+		wanted[document][awsMeter{selector.GetUsageType(), selector.GetOperation()}] = true
+		if _, asked := versions[offerCode]; !asked {
+			versions[offerCode], failures[offerCode] = currentVersion(client, offerCode)
+		}
+	}
+
+	offers := map[awsDocument]*awsOffer{}
+	var lock sync.Mutex
+	var reading sync.WaitGroup
+	slots := make(chan struct{}, documentsAtOnce)
+	for document, meters := range wanted {
+		reading.Add(1)
+		go func() {
+			defer reading.Done()
+			slots <- struct{}{}
+			defer func() { <-slots }()
+			offer := &awsOffer{err: failures[document.offerCode]}
+			if offer.err == nil {
+				offer = readAwsOffer(client, document, versions[document.offerCode], meters)
+			}
+			lock.Lock()
+			defer lock.Unlock()
+			offers[document] = offer
+		}()
+	}
+	reading.Wait()
+	return offers
+}
+
+func currentVersion(client *http.Client, offerCode string) (string, error) {
 	var index offerIndex
-	if err := getJSON(client, indexURL, &index); err != nil {
-		return nil, errors.Wrapf(err, "resolving current version of offer %s", offerCode)
+	if err := getJSON(client, fmt.Sprintf("%s/offers/v1.0/aws/%s/index.json", priceListBaseURL, offerCode), &index); err != nil {
+		return "", errors.Wrapf(err, "resolving current version of offer %s", offerCode)
 	}
 	if index.CurrentVersion == "" {
-		return nil, errors.Errorf("offer %s version index carries no currentVersion", offerCode)
+		return "", errors.Errorf("offer %s version index carries no currentVersion", offerCode)
 	}
+	return index.CurrentVersion, nil
+}
 
-	if offerCode == ec2OfferCode && regionCode != globalRegionCode {
-		versionedURL := fmt.Sprintf("%s/offers/v1.0/aws/%s/%s/%s/index.csv",
-			priceListBaseURL, offerCode, index.CurrentVersion, regionCode)
-		file, err := streamEc2Offer(client, versionedURL)
-		if err != nil {
-			return nil, errors.Wrapf(err, "streaming offer %s %s for %s", offerCode, index.CurrentVersion, regionCode)
-		}
-		return &regionalOffer{file: file, versionedURL: versionedURL}, nil
+// awsDocumentURL is the versioned address of an offer document. EC2's
+// regional documents are read in their CSV form, which can be streamed.
+func awsDocumentURL(offerCode, version, regionCode string) string {
+	base := fmt.Sprintf("%s/offers/v1.0/aws/%s/%s", priceListBaseURL, offerCode, version)
+	switch {
+	case regionCode == globalRegionCode:
+		return base + "/index.json"
+	case offerCode == ec2OfferCode:
+		return base + "/" + regionCode + "/index.csv"
 	}
+	return base + "/" + regionCode + "/index.json"
+}
 
-	versionedURL := fmt.Sprintf("%s/offers/v1.0/aws/%s/%s/%s/index.json",
-		priceListBaseURL, offerCode, index.CurrentVersion, regionCode)
-	if regionCode == globalRegionCode {
-		versionedURL = fmt.Sprintf("%s/offers/v1.0/aws/%s/%s/index.json",
-			priceListBaseURL, offerCode, index.CurrentVersion)
+func readAwsOffer(client *http.Client, document awsDocument, version string, meters map[awsMeter]bool) *awsOffer {
+	offer := &awsOffer{
+		versionedURL: awsDocumentURL(document.offerCode, version, document.regionCode),
+		products:     map[awsMeter]map[string][]priceDimension{},
+	}
+	if strings.HasSuffix(offer.versionedURL, ".csv") {
+		offer.err = offer.stream(client, meters)
+		return offer
 	}
 	var file offerFile
-	if err := getJSON(client, versionedURL, &file); err != nil {
-		return nil, errors.Wrapf(err, "downloading offer %s %s for %s", offerCode, index.CurrentVersion, regionCode)
+	if err := getJSON(client, offer.versionedURL, &file); err != nil {
+		offer.err = errors.Wrapf(err, "downloading offer %s %s for %s", document.offerCode, version, document.regionCode)
+		return offer
 	}
-	return &regionalOffer{file: &file, versionedURL: versionedURL}, nil
+	for sku, product := range file.Products {
+		meter := awsMeter{product.Attributes.UsageType, product.Attributes.Operation}
+		if !meters[meter] {
+			continue
+		}
+		offer.add(meter, sku)
+		for _, term := range file.Terms.OnDemand[sku] {
+			for _, dimension := range term.PriceDimensions {
+				offer.add(meter, sku, dimension)
+			}
+		}
+	}
+	return offer
+}
+
+func (o *awsOffer) add(meter awsMeter, sku string, dimensions ...priceDimension) {
+	if o.products[meter] == nil {
+		o.products[meter] = map[string][]priceDimension{}
+	}
+	o.products[meter][sku] = append(o.products[meter][sku], dimensions...)
 }
 
 // errNoProduct says the region's offer carries nothing the selector
@@ -133,41 +213,29 @@ func fetchOffer(client *http.Client, offerCode, regionCode string) (*regionalOff
 var errNoProduct = errors.New("matches no product")
 
 // refreshAwsPrice rewrites one regional price's figure, source, and date from its
-// selector's match in the (cached) regional offer document.
-func refreshAwsPrice(client *http.Client, offers map[string]*regionalOffer, currency string, regional *pricebookv1.RegionalPrice, today string) error {
+// selector's match in the regional offer document.
+func refreshAwsPrice(offers map[awsDocument]*awsOffer, currency string, regional *pricebookv1.RegionalPrice, today string) error {
 	selector := regional.GetAwsSelector()
-	offerKey := selector.GetOfferCode() + "/" + selector.GetRegionCode()
-	offer, ok := offers[offerKey]
-	if !ok {
-		fetched, err := fetchOffer(client, selector.GetOfferCode(), selector.GetRegionCode())
-		if err != nil {
-			return err
-		}
-		offers[offerKey] = fetched
-		offer = fetched
+	offer := offers[awsDocument{selector.GetOfferCode(), selector.GetRegionCode()}]
+	if offer == nil {
+		return errors.Errorf("offer %s was never read for %s", selector.GetOfferCode(), selector.GetRegionCode())
+	}
+	if offer.err != nil {
+		return offer.err
 	}
 
-	var matched []string
-	for sku, product := range offer.file.Products {
-		if product.Attributes["usagetype"] != selector.GetUsageType() {
-			continue
-		}
-		if product.Attributes["operation"] != selector.GetOperation() {
-			continue
-		}
-		matched = append(matched, sku)
-	}
-	if len(matched) == 0 {
+	products := offer.products[awsMeter{selector.GetUsageType(), selector.GetOperation()}]
+	if len(products) == 0 {
 		return errors.Wrapf(errNoProduct, "selector (usagetype %q, operation %q)", selector.GetUsageType(), selector.GetOperation())
 	}
-	if len(matched) != 1 {
+	if len(products) != 1 {
 		return errors.Errorf("selector (usagetype %q, operation %q) matches %d products, want exactly 1",
-			selector.GetUsageType(), selector.GetOperation(), len(matched))
+			selector.GetUsageType(), selector.GetOperation(), len(products))
 	}
 
 	var dimensions []priceDimension
-	for _, term := range offer.file.Terms.OnDemand[matched[0]] {
-		for _, dimension := range term.PriceDimensions {
+	for _, product := range products {
+		for _, dimension := range product {
 			if selector.GetDescriptionContains() != "" &&
 				!strings.Contains(dimension.Description, selector.GetDescriptionContains()) {
 				continue
@@ -240,39 +308,32 @@ func listPriceDimension(dimensions []priceDimension, currency string) (*priceDim
 // instance size against every operating system, tenancy and reservation.
 const ec2OfferCode = "AmazonEC2"
 
-// ec2Meters are the usage types the streamed read keeps: On-Demand machines
-// on shared hardware, volumes, and NAT gateways (which AWS sells under EC2).
-// A selector outside them matches nothing and fails loudly.
-var ec2Meters = regexp.MustCompile(`(^|-)(BoxUsage|EBS:|NatGateway)`)
-
-// streamEc2Offer reads a regional EC2 offer's CSV form row by row, keeping
-// only the on-demand prices of ec2Meters.
-func streamEc2Offer(client *http.Client, url string) (*offerFile, error) {
+// stream reads a regional EC2 document's CSV form row by row, keeping only
+// the on-demand prices of the meters asked for.
+func (o *awsOffer) stream(client *http.Client, meters map[awsMeter]bool) error {
+	url := o.versionedURL
 	response, err := client.Get(url)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	defer response.Body.Close()
 	if response.StatusCode != http.StatusOK {
-		return nil, errors.Errorf("GET %s: %s", url, response.Status)
+		return errors.Errorf("GET %s: %s", url, response.Status)
 	}
 
 	reader := csv.NewReader(response.Body)
 	reader.FieldsPerRecord = -1 // a few metadata rows precede the header
 	reader.ReuseRecord = true
 
-	names := []string{"SKU", "OfferTermCode", "RateCode", "TermType", "PriceDescription",
-		"StartingRange", "PricePerUnit", "Currency", "usageType", "operation"}
+	names := []string{"SKU", "TermType", "PriceDescription", "StartingRange", "PricePerUnit", "Currency", "usageType", "operation"}
 	column := map[string]int{}
-	file := &offerFile{Products: map[string]offerProduct{}}
-	file.Terms.OnDemand = map[string]map[string]offerTerm{}
 	for {
 		record, err := reader.Read()
 		if err == io.EOF {
 			break
 		}
 		if err != nil {
-			return nil, errors.Wrapf(err, "reading %s", url)
+			return errors.Wrapf(err, "reading %s", url)
 		}
 		if len(column) == 0 {
 			if record[0] != "SKU" {
@@ -283,36 +344,27 @@ func streamEc2Offer(client *http.Client, url string) (*offerFile, error) {
 			}
 			for _, name := range names {
 				if _, ok := column[name]; !ok {
-					return nil, errors.Errorf("%s carries no %q column", url, name)
+					return errors.Errorf("%s carries no %q column", url, name)
 				}
 			}
 			continue
 		}
-		// The record's memory is reused, so whatever is kept is copied.
-		field := func(name string) string { return strings.Clone(record[column[name]]) }
-		if record[column["TermType"]] != "OnDemand" || !ec2Meters.MatchString(record[column["usageType"]]) {
+		if record[column["TermType"]] != "OnDemand" ||
+			!meters[awsMeter{record[column["usageType"]], record[column["operation"]]}] {
 			continue
 		}
-		sku, term := field("SKU"), field("OfferTermCode")
-		file.Products[sku] = offerProduct{Attributes: map[string]string{
-			"usagetype": field("usageType"), "operation": field("operation"),
-		}}
-		if file.Terms.OnDemand[sku] == nil {
-			file.Terms.OnDemand[sku] = map[string]offerTerm{}
-		}
-		if file.Terms.OnDemand[sku][term].PriceDimensions == nil {
-			file.Terms.OnDemand[sku][term] = offerTerm{PriceDimensions: map[string]priceDimension{}}
-		}
-		file.Terms.OnDemand[sku][term].PriceDimensions[field("RateCode")] = priceDimension{
+		// The record's memory is reused, so whatever is kept is copied.
+		field := func(name string) string { return strings.Clone(record[column[name]]) }
+		o.add(awsMeter{field("usageType"), field("operation")}, field("SKU"), priceDimension{
 			Description:  field("PriceDescription"),
 			BeginRange:   field("StartingRange"),
 			PricePerUnit: map[string]string{field("Currency"): field("PricePerUnit")},
-		}
+		})
 	}
 	if len(column) == 0 {
-		return nil, errors.Errorf("%s carries no header row", url)
+		return errors.Errorf("%s carries no header row", url)
 	}
-	return file, nil
+	return nil
 }
 
 // trimDecimal drops the bulk API's zero-padding ("0.0225000000" ->

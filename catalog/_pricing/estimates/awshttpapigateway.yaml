@@ -25,7 +25,7 @@ spec:
           pricing_unit: requests
           list_unit_price: "0.000001"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonApiGateway/20261210175445/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every request the API receives, one for each 512 KB, at the first volume tier
       exclusions:
         - request volume is entirely traffic-driven -- an idle API bills nothing
@@ -44,7 +44,7 @@ spec:
           pricing_unit: requests
           list_unit_price: "0.000001"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonApiGateway/20261210175445/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every request the API receives, one for each 512 KB, at the first volume tier
       exclusions:
         - request volume is entirely traffic-driven -- an idle API bills nothing
@@ -63,7 +63,7 @@ spec:
           pricing_unit: requests
           list_unit_price: "0.000001"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonApiGateway/20261210175445/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every request the API receives, one for each 512 KB, at the first volume tier
       exclusions:
         - request volume is entirely traffic-driven -- an idle API bills nothing

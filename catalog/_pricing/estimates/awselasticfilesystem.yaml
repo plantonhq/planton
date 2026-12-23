@@ -25,7 +25,7 @@ spec:
           pricing_unit: GB-months
           list_unit_price: "0.3"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEFS/20261210175503/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB stored in the Standard class
       exclusions:
         - backup storage and restores bill through AWS Backup, in proportion to the files
@@ -42,7 +42,7 @@ spec:
           pricing_unit: GB-months
           list_unit_price: "0.16"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEFS/20261210175503/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB stored in the One Zone class
       exclusions:
         - mount targets are free, but a client reaching one in another zone bills cross-AZ transfer per GB in each direction
@@ -58,35 +58,35 @@ spec:
           pricing_unit: GB-months
           list_unit_price: "0.3"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEFS/20261210175503/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB stored in the Standard class
         - sku_meter: Infrequent Access storage
           service_name: Amazon Elastic File System
           pricing_unit: GB-months
           list_unit_price: "0.016"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEFS/20261210175503/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB the lifecycle rule moves to Infrequent Access, at the lower rate elastic throughput carries
         - sku_meter: Archive storage
           service_name: Amazon Elastic File System
           pricing_unit: GB-months
           list_unit_price: "0.008"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEFS/20261210175503/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB the lifecycle rule moves to Archive
         - sku_meter: elastic throughput
           service_name: Amazon Elastic File System
           pricing_unit: GB
           list_unit_price: "0.03"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEFS/20261210175503/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB read from the file system
         - sku_meter: elastic throughput
           service_name: Amazon Elastic File System
           pricing_unit: GB
           list_unit_price: "0.06"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEFS/20261210175503/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB written to the file system
       exclusions:
         - every read of a file in Infrequent Access or Archive, and every move between classes, bills per GB

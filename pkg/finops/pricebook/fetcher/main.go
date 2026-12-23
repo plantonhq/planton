@@ -40,8 +40,6 @@ func main() {
 
 	client := newClient()
 	today := time.Now().Format("2006-01-02")
-	// One offer document serves every entry that selects from it.
-	offers := map[string]*regionalOffer{}
 	// The GCP catalog authenticates and caches lazily: books without GCP
 	// selectors never demand a credential.
 	var catalog *gcpCatalog
@@ -54,13 +52,14 @@ func main() {
 			fatal(err)
 		}
 
+		offers := readAwsOffers(client, awsSelectors(book))
 		touched := false
 		for _, entry := range book.GetSpec().GetEntries() {
 			for _, regional := range entry.GetPrices() {
 				var refreshErr error
 				switch {
 				case regional.GetAwsSelector() != nil:
-					refreshErr = refreshAwsPrice(client, offers, entry.GetCurrency(), regional, today)
+					refreshErr = refreshAwsPrice(offers, entry.GetCurrency(), regional, today)
 				case regional.GetAzureSelector() != nil:
 					refreshErr = refreshAzurePrice(client, entry.GetCurrency(), regional, today)
 				case regional.GetGcpSelector() != nil:
@@ -91,7 +90,7 @@ func main() {
 			case table.GetAzureSelector() != nil:
 				count, err = refreshAzureTable(client, table, today)
 			case table.GetAwsSelector() != nil:
-				count, err = refreshAwsTable(client, offers, table, today)
+				count, err = refreshAwsTable(offers, table, today)
 			default:
 				continue
 			}

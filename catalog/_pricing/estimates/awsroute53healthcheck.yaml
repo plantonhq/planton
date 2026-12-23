@@ -25,8 +25,8 @@ spec:
           pricing_quantity: "1"
           quantity_basis: HTTPS probing is one billed optional feature per month, at the non-AWS-endpoint feature rate under the same endpoint-class assumption as the basic fee
           list_unit_price: "2"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20260527092459/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20261210175529/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "2.0000"
         - service_name: Amazon Route 53
           sku_meter: health checks
@@ -34,8 +34,8 @@ spec:
           pricing_quantity: "1"
           quantity_basis: one endpoint health check at the non-AWS-endpoint basic rate -- the manifest's fqdn/ip_address cannot prove the target is an AWS resource in (or billed to) this account, so the non-AWS class is the stated assumption; AWS-endpoint checks bill a lower basic rate with the account's first 50 free
           list_unit_price: "0.75"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20260527092459/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20261210175529/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "0.7500"
       total_list_cost: "2.7500"
       exclusions:
@@ -52,8 +52,8 @@ spec:
           pricing_quantity: "1"
           quantity_basis: AWS's pricing terms bill metric-based health checks as health checks of an AWS endpoint; priced at the beyond-free-tier rate -- the account's first 50 AWS-endpoint checks are free
           list_unit_price: "0.5"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20260527092459/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20261210175529/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "0.5000"
       total_list_cost: "0.5000"
       exclusions:

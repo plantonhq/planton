@@ -34,8 +34,8 @@ spec:
           pricing_quantity: "30.42"
           quantity_basis: a budget with any action attached bills per budget-day it exists, however many actions it carries -- 730 hours / 24 = 30.42 budget-days a month, priced at the full marginal rate past the account's free allowance
           list_unit_price: "0.1"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSBudgets/20221110130741/index.json
-          retrieved_on: "2026-08-19"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSBudgets/20260911124529/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "3.0420"
       total_list_cost: "3.0420"
       exclusions:

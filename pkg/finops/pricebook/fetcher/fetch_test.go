@@ -27,7 +27,8 @@ func refresh(t *testing.T, list priceList, selector *pricebookv1.AwsPriceSelecto
 		Region:   selector.GetRegionCode(),
 		Selector: &pricebookv1.RegionalPrice_AwsSelector{AwsSelector: selector},
 	}
-	err := refreshAwsPrice(&http.Client{Transport: list}, map[string]*regionalOffer{}, "USD", regional, "2026-01-02")
+	offers := readAwsOffers(&http.Client{Transport: list}, []*pricebookv1.AwsPriceSelector{selector})
+	err := refreshAwsPrice(offers, "USD", regional, "2026-01-02")
 	return regional, err
 }
 
@@ -101,7 +102,7 @@ func TestRefreshAwsPrice(t *testing.T) {
 	})
 }
 
-func TestStreamEc2Offer(t *testing.T) {
+func TestEc2IsStreamed(t *testing.T) {
 	const header = `"FormatVersion","v1.0"
 "OfferCode","AmazonEC2"
 "SKU","OfferTermCode","RateCode","TermType","PriceDescription","StartingRange","Unit","PricePerUnit","Currency","usageType","operation"
@@ -124,7 +125,7 @@ func TestStreamEc2Offer(t *testing.T) {
 	if !strings.HasSuffix(regional.GetPriceSource(), "/20260101/eu-west-1/index.csv") {
 		t.Errorf("source %q is not the versioned document that was read", regional.GetPriceSource())
 	}
-	_, err = refresh(t, list, selector("EU-DedicatedUsage:m7i.large", "RunInstances"))
+	_, err = refresh(t, list, selector("EU-BoxUsage:m7i.xlarge", "RunInstances"))
 	wantError(t, err, "matches no product")
 
 	broken := priceList{"/AmazonEC2/index.json": version, "/AmazonEC2/20260101/eu-west-1/index.csv": `"SKU","TermType"` + "\n"}

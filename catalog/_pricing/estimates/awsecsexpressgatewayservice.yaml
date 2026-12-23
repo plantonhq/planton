@@ -26,7 +26,7 @@ spec:
           quantity_basis: the fewest tasks the service keeps (min_task_count, 1 when unset) x cpu (1 vCPU when unset) x 730 hours
           list_unit_price: "0.04048"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20261210175500/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "29.5504"
           at_most_quantity: "14600"
           at_most_basis: the most tasks the service scales to (max_task_count, 20 when unset) x cpu x 730 hours
@@ -38,7 +38,7 @@ spec:
           quantity_basis: the fewest tasks the service keeps x memory (2 GB when unset) x 730 hours
           list_unit_price: "0.004445"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20261210175500/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "6.4897"
           at_most_quantity: "29200"
           at_most_basis: the most tasks the service scales to x memory x 730 hours
@@ -51,7 +51,7 @@ spec:
           pricing_unit: LCU-hours
           list_unit_price: "0.008"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20261210175411/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: "the load balancer's work for this service: new and open connections, bytes and rule checks"
       exclusions:
         - the load balancer's hourly charge is shared by up to 25 Express services in the VPC, so this service's share is not in either figure
@@ -70,7 +70,7 @@ spec:
           quantity_basis: the fewest tasks the service keeps (min_task_count, 1 when unset) x cpu (1 vCPU when unset) x 730 hours
           list_unit_price: "0.04048"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20261210175500/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "59.1008"
           at_most_quantity: "7300"
           at_most_basis: the most tasks the service scales to (max_task_count, 20 when unset) x cpu x 730 hours
@@ -82,7 +82,7 @@ spec:
           quantity_basis: the fewest tasks the service keeps x memory (2 GB when unset) x 730 hours
           list_unit_price: "0.004445"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20261210175500/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "12.9794"
           at_most_quantity: "14600"
           at_most_basis: the most tasks the service scales to x memory x 730 hours
@@ -95,7 +95,7 @@ spec:
           pricing_unit: LCU-hours
           list_unit_price: "0.008"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20261210175411/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: "the load balancer's work for this service: new and open connections, bytes and rule checks"
       exclusions:
         - the load balancer's hourly charge is shared by up to 25 Express services in the VPC, so this service's share is not in either figure
@@ -114,7 +114,7 @@ spec:
           quantity_basis: the fewest tasks the service keeps (min_task_count, 1 when unset) x cpu (1 vCPU when unset) x 730 hours
           list_unit_price: "0.04048"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20261210175500/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "29.5504"
           at_most_quantity: "14600"
           at_most_basis: the most tasks the service scales to (max_task_count, 20 when unset) x cpu x 730 hours
@@ -126,7 +126,7 @@ spec:
           quantity_basis: the fewest tasks the service keeps x memory (2 GB when unset) x 730 hours
           list_unit_price: "0.004445"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20261210175500/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "6.4897"
           at_most_quantity: "29200"
           at_most_basis: the most tasks the service scales to x memory x 730 hours
@@ -139,7 +139,7 @@ spec:
           pricing_unit: LCU-hours
           list_unit_price: "0.008"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20261210175411/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: "the load balancer's work for this service: new and open connections, bytes and rule checks"
       exclusions:
         - the load balancer's hourly charge is shared by up to 25 Express services in the VPC, so this service's share is not in either figure

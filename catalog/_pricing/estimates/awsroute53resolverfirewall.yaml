@@ -23,7 +23,7 @@ spec:
           quantity_basis: the blocked-domains list stores 2 domains (malware.example. and phishing.example.), each billing per domain-month while the list exists
           list_unit_price: "0.0005"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20261210175529/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "0.0010"
       total_list_cost: "0.0010"
       exclusions:
@@ -42,7 +42,7 @@ spec:
           quantity_basis: both rules match by dns_threat_protection (DGA and DNS_TUNNELING), making this a DNS Firewall Advanced group -- its single app-vpc association bills every hour of the month; a second associated VPC would add another 730 hours
           list_unit_price: "0.16"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20261210175529/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "116.8000"
       total_list_cost: "116.8000"
       exclusions:

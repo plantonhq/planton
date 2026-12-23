@@ -26,7 +26,7 @@ spec:
           quantity_basis: one cluster, billed every hour of the month at the flat per-cluster rate
           list_unit_price: "0.1"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEKS/20261215231041/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "73.0000"
       total_list_cost: "73.0000"
       rates:
@@ -35,7 +35,7 @@ spec:
           pricing_unit: GB
           list_unit_price: "0.5"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB of control plane logs written to CloudWatch
       exclusions:
         - node compute -- worker capacity lives on separate AwsEksNodeGroup components with their own estimates
@@ -53,7 +53,7 @@ spec:
           quantity_basis: one cluster, billed every hour of the month at the flat per-cluster rate
           list_unit_price: "0.1"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEKS/20261215231041/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "73.0000"
         - service_name: Amazon Elastic Kubernetes Service
           sku_meter: extended support cluster management fee
@@ -62,7 +62,7 @@ spec:
           quantity_basis: the surcharge bills nothing while the Kubernetes version is in standard support
           list_unit_price: "0.5"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEKS/20261215231041/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "0.0000"
           at_most_quantity: "730"
           at_most_basis: every hour of the month once the Kubernetes version leaves standard support, which upgrade_support_type EXTENDED (the AWS default) allows
@@ -75,7 +75,7 @@ spec:
           pricing_unit: GB
           list_unit_price: "0.5"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB of control plane logs written to CloudWatch
       exclusions:
         - node compute -- worker capacity lives on separate AwsEksNodeGroup components with their own estimates
@@ -93,7 +93,7 @@ spec:
           quantity_basis: one cluster, billed every hour of the month at the flat per-cluster rate
           list_unit_price: "0.1"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEKS/20261215231041/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "73.0000"
       total_list_cost: "73.0000"
       at_most_unknown_reason: Auto Mode creates machines, disks and load balancers as workloads ask for them, with no ceiling in this manifest
@@ -103,7 +103,7 @@ spec:
           pricing_unit: GB
           list_unit_price: "0.5"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB of control plane logs written to CloudWatch
       exclusions:
         - node compute -- worker capacity lives on separate AwsEksNodeGroup components with their own estimates
@@ -122,7 +122,7 @@ spec:
           quantity_basis: one cluster, billed every hour of the month at the flat per-cluster rate
           list_unit_price: "0.1"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEKS/20261215231041/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "73.0000"
         - service_name: Amazon Elastic Kubernetes Service
           sku_meter: extended support cluster management fee
@@ -131,7 +131,7 @@ spec:
           quantity_basis: the surcharge bills nothing while the Kubernetes version is in standard support
           list_unit_price: "0.5"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEKS/20261215231041/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "0.0000"
           at_most_quantity: "730"
           at_most_basis: every hour of the month once the Kubernetes version leaves standard support, which upgrade_support_type EXTENDED (the AWS default) allows
@@ -144,14 +144,14 @@ spec:
           pricing_unit: GB
           list_unit_price: "0.5"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB of control plane logs written to CloudWatch
         - sku_meter: hybrid node vCPUs
           service_name: Amazon Elastic Kubernetes Service
           pricing_unit: vCPU-hours
           list_unit_price: "0.02"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEKS/20261215231041/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every vCPU of a machine on your own premises, for each hour it is joined to the cluster
       exclusions:
         - node compute -- worker capacity lives on separate AwsEksNodeGroup components with their own estimates

@@ -25,8 +25,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: every cache node (num_cache_nodes, the provider default 1 when unset) x 730 hours at the node_type's Memcached rate
           list_unit_price: "0.017"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20261210175511/us-east-1/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "12.4100"
       total_list_cost: "12.4100"
       exclusions:
@@ -43,8 +43,8 @@ spec:
           pricing_quantity: "2190"
           quantity_basis: every cache node (num_cache_nodes, the provider default 1 when unset) x 730 hours at the node_type's Memcached rate
           list_unit_price: "0.068"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20261210175511/us-east-1/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "148.9200"
       total_list_cost: "148.9200"
       exclusions:
@@ -62,8 +62,8 @@ spec:
           pricing_quantity: "2190"
           quantity_basis: every cache node (num_cache_nodes, the provider default 1 when unset) x 730 hours at the node_type's Memcached rate
           list_unit_price: "0.219"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20261210175511/us-east-1/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "479.6100"
       total_list_cost: "479.6100"
       exclusions:

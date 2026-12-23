@@ -25,8 +25,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one accelerator, billed the fixed hourly fee every hour of the month -- enabled or disabled, the fee runs until deletion; the rate is global (the offer prices it for location "Any")
           list_unit_price: "0.025"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSGlobalAccelerator/20230914175116/aws-other/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSGlobalAccelerator/20260911124552/aws-other/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "18.2500"
         - service_name: Amazon Virtual Private Cloud
           sku_meter: public IPv4 address usage
@@ -35,7 +35,7 @@ spec:
           quantity_basis: two AWS-allocated static anycast IPv4 addresses, each billed as an in-use public IPv4 address every hour of the month; the standard rate is uniform across regions and priced here from the us-east-1 entry
           list_unit_price: "0.005"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "7.3000"
       total_list_cost: "25.5500"
       exclusions:
@@ -53,8 +53,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one accelerator, billed the fixed hourly fee every hour of the month -- enabled or disabled, the fee runs until deletion; the rate is global (the offer prices it for location "Any")
           list_unit_price: "0.025"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSGlobalAccelerator/20230914175116/aws-other/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSGlobalAccelerator/20260911124552/aws-other/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "18.2500"
         - service_name: Amazon Virtual Private Cloud
           sku_meter: public IPv4 address usage
@@ -63,7 +63,7 @@ spec:
           quantity_basis: two AWS-allocated static anycast IPv4 addresses, each billed as an in-use public IPv4 address every hour of the month; the standard rate is uniform across regions and priced here from the us-east-1 entry
           list_unit_price: "0.005"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "7.3000"
       total_list_cost: "25.5500"
       exclusions:
@@ -82,8 +82,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one accelerator, billed the fixed hourly fee every hour of the month -- enabled or disabled, the fee runs until deletion; the rate is global (the offer prices it for location "Any")
           list_unit_price: "0.025"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSGlobalAccelerator/20230914175116/aws-other/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSGlobalAccelerator/20260911124552/aws-other/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "18.2500"
         - service_name: Amazon Virtual Private Cloud
           sku_meter: public IPv4 address usage
@@ -92,7 +92,7 @@ spec:
           quantity_basis: two AWS-allocated static anycast IPv4 addresses, each billed as an in-use public IPv4 address every hour of the month; the standard rate is uniform across regions and priced here from the us-east-1 entry
           list_unit_price: "0.005"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "7.3000"
       total_list_cost: "25.5500"
       exclusions:

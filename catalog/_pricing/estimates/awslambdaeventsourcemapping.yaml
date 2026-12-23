@@ -43,7 +43,7 @@ spec:
           quantity_basis: provisioned mode holds minimum_pollers 2 around the clock; Kafka pollers are packed onto Event Poller Units at AWS's default density of 10 pollers per EPU, so the floor allocates 1 EPU x 730 hours -- the committed always-on spend
           list_unit_price: "0.185"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/20261210235912/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "135.0500"
       total_list_cost: "135.0500"
       exclusions:

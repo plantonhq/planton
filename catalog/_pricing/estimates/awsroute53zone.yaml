@@ -25,8 +25,8 @@ spec:
           pricing_quantity: "1"
           quantity_basis: one hosted zone, public or private, billed monthly at the rate for an account's first 25 zones
           list_unit_price: "0.5"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20260527092459/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20261210175529/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "0.5000"
       total_list_cost: "0.5000"
       rates:
@@ -35,7 +35,7 @@ spec:
           pricing_unit: queries
           list_unit_price: "0.0000004"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20261210175529/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every query the public zone answers, at the standard rate
       exclusions:
         - routing-policy queries (latency, geolocation, IP-based) bill at higher rates, set on the record components
@@ -51,8 +51,8 @@ spec:
           pricing_quantity: "1"
           quantity_basis: one hosted zone, public or private, billed monthly at the rate for an account's first 25 zones
           list_unit_price: "0.5"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20260527092459/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20261210175529/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "0.5000"
       total_list_cost: "0.5000"
       exclusions:
@@ -69,8 +69,8 @@ spec:
           pricing_quantity: "1"
           quantity_basis: one hosted zone, public or private, billed monthly at the rate for an account's first 25 zones
           list_unit_price: "0.5"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20260527092459/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20261210175529/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "0.5000"
       total_list_cost: "0.5000"
       rates:
@@ -79,7 +79,7 @@ spec:
           pricing_unit: queries
           list_unit_price: "0.0000004"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20261210175529/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every query the public zone answers, at the standard rate
       exclusions:
         - routing-policy queries (latency, geolocation, IP-based) bill at higher rates, set on the record components

@@ -25,7 +25,7 @@ spec:
           pricing_unit: requests
           list_unit_price: "0.0000004"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSQueueService/20261210175425/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every request to the queue, one for each 64 KB of a message
       exclusions:
         - request volume is entirely workload-driven -- an idle queue bills nothing, and message retention is free regardless of message_retention_seconds
@@ -44,7 +44,7 @@ spec:
           pricing_unit: requests
           list_unit_price: "0.0000005"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSQueueService/20261210175425/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every request to the queue, one for each 64 KB of a message, at the FIFO rate
       exclusions:
         - request volume is entirely workload-driven -- an idle queue bills nothing, and message retention is free regardless of message_retention_seconds

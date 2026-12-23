@@ -25,28 +25,28 @@ spec:
           pricing_unit: request units
           list_unit_price: "0.000000125"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every 4 KB read from the table or its indexes (half that for eventually consistent reads)
         - sku_meter: on-demand write requests
           service_name: Amazon DynamoDB
           pricing_unit: request units
           list_unit_price: "0.000000625"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every KB written to the table, and again for each index it updates
         - sku_meter: table storage
           service_name: Amazon DynamoDB
           pricing_unit: GB-months
           list_unit_price: "0.25"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB the table and its indexes store
         - sku_meter: continuous backup storage
           service_name: Amazon DynamoDB
           pricing_unit: GB-month
           list_unit_price: "0.2"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB of table data covered by point-in-time recovery
       exclusions:
         - on-demand backups, restores and exports bill per GB
@@ -64,7 +64,7 @@ spec:
           quantity_basis: the table's provisioned write capacity x 730 hours; each global secondary index's own provisioned write capacity x 730 hours
           list_unit_price: "0.00065"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "16.6075"
         - service_name: Amazon DynamoDB
           sku_meter: provisioned read capacity
@@ -73,7 +73,7 @@ spec:
           quantity_basis: the table's provisioned read capacity x 730 hours; each global secondary index's own provisioned read capacity x 730 hours
           list_unit_price: "0.00013"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "3.3215"
       total_list_cost: "19.9290"
       rates:
@@ -82,14 +82,14 @@ spec:
           pricing_unit: GB-months
           list_unit_price: "0.25"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB the table and its indexes store
         - sku_meter: continuous backup storage
           service_name: Amazon DynamoDB
           pricing_unit: GB-month
           list_unit_price: "0.2"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB of table data covered by point-in-time recovery
       exclusions:
         - Contributor Insights bills CloudWatch per rule and per matched event
@@ -107,35 +107,35 @@ spec:
           pricing_unit: request units
           list_unit_price: "0.000000125"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every 4 KB read from the table or its indexes (half that for eventually consistent reads)
         - sku_meter: on-demand write requests
           service_name: Amazon DynamoDB
           pricing_unit: request units
           list_unit_price: "0.000000625"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every KB written to the table, and again for each index it updates
         - sku_meter: table storage
           service_name: Amazon DynamoDB
           pricing_unit: GB-months
           list_unit_price: "0.25"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB the table and its indexes store
         - sku_meter: continuous backup storage
           service_name: Amazon DynamoDB
           pricing_unit: GB-month
           list_unit_price: "0.2"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB of table data covered by point-in-time recovery
         - sku_meter: DynamoDB Streams read requests
           service_name: Amazon DynamoDB
           pricing_unit: stream read request units
           list_unit_price: "0.0000002"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every read of the table's stream
       exclusions:
         - each replica region bills its own storage and its own copy of every write
@@ -154,7 +154,7 @@ spec:
           quantity_basis: the table's write capacity at its autoscaling floor x 730 hours
           list_unit_price: "0.00065"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "2.3725"
         - service_name: Amazon DynamoDB
           sku_meter: provisioned read capacity
@@ -163,7 +163,7 @@ spec:
           quantity_basis: the table's read capacity at its autoscaling floor x 730 hours
           list_unit_price: "0.00013"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "0.4745"
       total_list_cost: "2.8470"
       at_most_unknown_reason: scheduled adjustments change the capacity range on their own timetable, which these rules do not follow
@@ -173,14 +173,14 @@ spec:
           pricing_unit: GB-months
           list_unit_price: "0.25"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB the table and its indexes store
         - sku_meter: continuous backup storage
           service_name: Amazon DynamoDB
           pricing_unit: GB-month
           list_unit_price: "0.2"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB of table data covered by point-in-time recovery
       exclusions:
         - on-demand backups, restores and exports bill per GB

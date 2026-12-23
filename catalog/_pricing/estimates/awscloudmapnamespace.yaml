@@ -22,8 +22,8 @@ spec:
           pricing_quantity: "1"
           quantity_basis: a PRIVATE_DNS namespace creates one Route 53 private hosted zone (corp.internal, visible in the app VPC) that bills every month the namespace exists
           list_unit_price: "0.5"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20260527092459/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20261210175529/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "0.5000"
         - service_name: AWSCloudMap
           sku_meter: registered resource months
@@ -32,7 +32,7 @@ spec:
           quantity_basis: one static registration is pinned -- the db service's "primary" instance (the RDS CNAME); the api service declares no static instances
           list_unit_price: "0.1"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSCloudMap/20261210175348/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "0.1000"
       total_list_cost: "0.6000"
       exclusions:
@@ -51,7 +51,7 @@ spec:
           quantity_basis: one static registration is pinned -- the workers service's "worker-1" instance with its custom attributes; HTTP namespaces create no hosted zone, so this is the only committed meter
           list_unit_price: "0.1"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSCloudMap/20261210175348/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "0.1000"
       total_list_cost: "0.1000"
       exclusions:

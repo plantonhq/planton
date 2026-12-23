@@ -25,14 +25,14 @@ spec:
           pricing_unit: GB
           list_unit_price: "0.5"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB of invocation logs written to the log group; it bills on that log group
         - sku_meter: S3 storage
           service_name: Amazon Simple Storage Service
           pricing_unit: GB-months
           list_unit_price: "0.023"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB of invocation logs kept in the bucket; it bills on that bucket
       exclusions:
         - log volume is entirely model-traffic-driven -- this settings singleton captures EVERY invocation in the region, so its cost profile is the region's Bedrock usage times payload size, invisible to this manifest
@@ -52,7 +52,7 @@ spec:
           pricing_unit: GB-months
           list_unit_price: "0.023"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB of invocation logs kept in the bucket; it bills on that bucket
       exclusions:
         - log volume is entirely model-traffic-driven -- this settings singleton captures EVERY invocation in the region, so its cost profile is the region's Bedrock usage times payload size, invisible to this manifest

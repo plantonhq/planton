@@ -26,7 +26,7 @@ spec:
           quantity_basis: throughput_capacity MB/s of provisioned throughput, billed per MBps-month at the deployment type's rate (SINGLE_AZ_2, the spec default, assumed when unset); region is assumed us-east-1 when the manifest leaves it a placeholder
           list_unit_price: "0.26"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20261222143108/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "16.6400"
         - service_name: Amazon FSx
           sku_meter: provisioned SSD storage
@@ -35,7 +35,7 @@ spec:
           quantity_basis: storage_capacity_gib GiB of provisioned SSD, billed per GB-month at the deployment type's rate (SINGLE_AZ_2, the spec default, assumed when unset); every catalog preset leaves region a placeholder, so this prices the us-east-1 rate
           list_unit_price: "0.09"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20261222143108/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "5.7600"
       total_list_cost: "22.4000"
       exclusions:
@@ -54,7 +54,7 @@ spec:
           quantity_basis: throughput_capacity MB/s of provisioned throughput, billed per MBps-month at the deployment type's rate (SINGLE_AZ_2, the spec default, assumed when unset); region is assumed us-east-1 when the manifest leaves it a placeholder
           list_unit_price: "0.26"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20261222143108/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "166.4000"
         - service_name: Amazon FSx
           sku_meter: provisioned SSD storage
@@ -63,7 +63,7 @@ spec:
           quantity_basis: storage_capacity_gib GiB of provisioned SSD, billed per GB-month at the deployment type's rate (SINGLE_AZ_2, the spec default, assumed when unset); every catalog preset leaves region a placeholder, so this prices the us-east-1 rate
           list_unit_price: "0.09"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20261222143108/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "46.0800"
       total_list_cost: "212.4800"
       exclusions:

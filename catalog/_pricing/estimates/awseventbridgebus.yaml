@@ -25,7 +25,7 @@ spec:
           pricing_unit: events
           list_unit_price: "0.000001"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSEvents/20261210175414/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every custom event put on the bus, one for each 64 KB
       exclusions:
         - event volume is entirely traffic-driven -- an idle bus with no archives bills nothing
@@ -47,21 +47,21 @@ spec:
           pricing_unit: events
           list_unit_price: "0.000001"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSEvents/20261210175414/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every custom event put on the bus, one for each 64 KB
         - sku_meter: archive processing
           service_name: Amazon EventBridge
           pricing_unit: GB
           list_unit_price: "0.1"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSEvents/20261210175414/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB of events an archive records
         - sku_meter: archive storage
           service_name: Amazon EventBridge
           pricing_unit: GB-months
           list_unit_price: "0.023"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSEvents/20261210175414/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GB of events an archive keeps
       exclusions:
         - event volume is entirely traffic-driven -- an idle bus with no archives bills nothing
@@ -83,7 +83,7 @@ spec:
           pricing_unit: events
           list_unit_price: "0.000001"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSEvents/20261210175414/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every partner event the bus receives, one for each 64 KB
       exclusions:
         - event volume is entirely traffic-driven -- an idle bus with no archives bills nothing

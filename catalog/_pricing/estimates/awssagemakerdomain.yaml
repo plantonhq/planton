@@ -59,8 +59,8 @@ spec:
           pricing_quantity: "25"
           quantity_basis: the team-workspace space pins spaceStorageSettings.ebsVolumeSizeInGb 25 -- a 25 GB gp3 volume provisioned the moment the space is applied, billing every hour it exists whether or not anyone opens the shared notebook (~$2.80 a month)
           list_unit_price: "0.112"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20261222213128/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20261223193539/us-east-1/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "2.8000"
       total_list_cost: "2.8000"
       exclusions:

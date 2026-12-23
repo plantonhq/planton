@@ -25,8 +25,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one instance with multi_az true -- the Multi-AZ rate carries the synchronous standby -- billed every hour of the month
           list_unit_price: "0.318"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20260812234745/us-west-2/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "232.1400"
         - service_name: Amazon Relational Database Service
           sku_meter: provisioned storage
@@ -35,7 +35,7 @@ spec:
           quantity_basis: allocated_storage_gb at the Multi-AZ storage rate (the standby doubles storage inside the rate)
           list_unit_price: "0.23"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "11.5000"
           at_most_quantity: "200"
           at_most_basis: the size storage autoscaling may grow the volume to (max_allocated_storage_gb)
@@ -58,8 +58,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one instance with multi_az true -- the Multi-AZ rate carries the synchronous standby -- billed every hour of the month
           list_unit_price: "0.304"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20260812234745/us-west-2/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "221.9200"
         - service_name: Amazon Relational Database Service
           sku_meter: provisioned storage
@@ -68,7 +68,7 @@ spec:
           quantity_basis: allocated_storage_gb at the Multi-AZ storage rate (the standby doubles storage inside the rate)
           list_unit_price: "0.23"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "11.5000"
           at_most_quantity: "200"
           at_most_basis: the size storage autoscaling may grow the volume to (max_allocated_storage_gb)
@@ -92,8 +92,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one read replica instance (single-AZ), billed every hour of the month on top of its source instance's own bill; the engine is inherited from the source -- assumed PostgreSQL when the manifest does not state it
           list_unit_price: "0.159"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20260812234745/us-west-2/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "116.0700"
         - service_name: Amazon Relational Database Service
           sku_meter: provisioned storage
@@ -102,7 +102,7 @@ spec:
           quantity_basis: the replica provisions its own volume matching the source's allocation -- assumed 50 GB on gp3 at the single-AZ storage rate when the manifest does not state it
           list_unit_price: "0.115"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "5.7500"
       total_list_cost: "121.8200"
       exclusions:
@@ -119,8 +119,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one instance under the declared license model with multi_az true, billed every hour at the licensed Multi-AZ rate
           list_unit_price: "0.466"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20260812234745/us-west-2/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "340.1800"
         - service_name: Amazon Relational Database Service
           sku_meter: provisioned storage
@@ -129,7 +129,7 @@ spec:
           quantity_basis: allocated_storage_gb at the Multi-AZ storage rate (the standby doubles storage inside the rate)
           list_unit_price: "0.23"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "46.0000"
           at_most_quantity: "500"
           at_most_basis: the size storage autoscaling may grow the volume to (max_allocated_storage_gb)
@@ -152,8 +152,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one instance with multi_az true -- the Multi-AZ rate carries the synchronous standby -- billed every hour of the month
           list_unit_price: "0.304"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20260812234745/us-west-2/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "221.9200"
         - service_name: Amazon Relational Database Service
           sku_meter: provisioned storage
@@ -162,7 +162,7 @@ spec:
           quantity_basis: allocated_storage_gb at the Multi-AZ storage rate (the standby doubles storage inside the rate)
           list_unit_price: "0.23"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "46.0000"
           at_most_quantity: "500"
           at_most_basis: the size storage autoscaling may grow the volume to (max_allocated_storage_gb)

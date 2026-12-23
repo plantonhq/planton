@@ -26,7 +26,7 @@ spec:
           quantity_basis: one web ACL, billed monthly (prorated hourly)
           list_unit_price: "5"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/awswaf/20261203020826/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "5.0000"
         - service_name: AWS WAF
           sku_meter: rule monthly fee
@@ -35,7 +35,7 @@ spec:
           quantity_basis: one rule fee per top-level rule (a managed rule group bills as one rule regardless of internal size)
           list_unit_price: "1"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/awswaf/20261203020826/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "2.0000"
       total_list_cost: "7.0000"
       exclusions:
@@ -55,7 +55,7 @@ spec:
           quantity_basis: one web ACL, billed monthly (prorated hourly)
           list_unit_price: "5"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/awswaf/20261203020826/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "5.0000"
         - service_name: AWS WAF
           sku_meter: rule monthly fee
@@ -64,7 +64,7 @@ spec:
           quantity_basis: one rule fee per top-level rule (a managed rule group bills as one rule regardless of internal size)
           list_unit_price: "1"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/awswaf/20261203020826/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "4.0000"
       total_list_cost: "9.0000"
       exclusions:
@@ -85,7 +85,7 @@ spec:
           quantity_basis: one rule fee per top-level rule (a managed rule group bills as one rule regardless of internal size)
           list_unit_price: "1"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/awswaf/20261203020826/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "7.0000"
         - service_name: AWS WAF
           sku_meter: web ACL monthly fee
@@ -94,7 +94,7 @@ spec:
           quantity_basis: one web ACL, billed monthly (prorated hourly)
           list_unit_price: "5"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/awswaf/20261203020826/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "5.0000"
       total_list_cost: "12.0000"
       exclusions:
@@ -116,7 +116,7 @@ spec:
           quantity_basis: one web ACL, billed monthly (prorated hourly)
           list_unit_price: "5"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/awswaf/20261203020826/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "5.0000"
         - service_name: AWS WAF
           sku_meter: rule monthly fee
@@ -125,7 +125,7 @@ spec:
           quantity_basis: one rule fee per top-level rule (a managed rule group bills as one rule regardless of internal size)
           list_unit_price: "1"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/awswaf/20261203020826/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "2.0000"
       total_list_cost: "7.0000"
       exclusions:

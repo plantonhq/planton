@@ -25,8 +25,8 @@ spec:
           pricing_quantity: "200"
           quantity_basis: every provisioned GiB (size_gb) bills monthly at the volume type's rate from creation -- full or empty, attached or not
           list_unit_price: "0.08"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-east-1/index.csv
-          retrieved_on: "2026-12-23"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261223191750/us-east-1/index.csv
+          retrieved_on: "2026-12-24"
           list_cost: "16.0000"
         - service_name: Amazon Elastic Block Store
           sku_meter: provisioned IOPS
@@ -34,8 +34,8 @@ spec:
           pricing_quantity: "3000"
           quantity_basis: gp3 includes a 3,000-IOPS baseline free -- only the excess over it (iops minus 3,000) bills monthly
           list_unit_price: "0.005"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-east-1/index.csv
-          retrieved_on: "2026-12-23"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261223191750/us-east-1/index.csv
+          retrieved_on: "2026-12-24"
           list_cost: "15.0000"
         - service_name: Amazon Elastic Block Store
           sku_meter: provisioned throughput
@@ -43,8 +43,8 @@ spec:
           pricing_quantity: "0.1220703125"
           quantity_basis: gp3 includes a 125-MiB/s baseline free -- only the excess over it (throughput_mibps minus 125) bills monthly, sold by the GiB/s (1,024 MiB/s)
           list_unit_price: "40.96"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-east-1/index.csv
-          retrieved_on: "2026-12-23"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261223191750/us-east-1/index.csv
+          retrieved_on: "2026-12-24"
           list_cost: "5.0000"
       total_list_cost: "36.0000"
       exclusions:

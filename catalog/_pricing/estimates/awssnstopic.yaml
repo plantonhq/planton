@@ -25,7 +25,7 @@ spec:
           pricing_unit: requests
           list_unit_price: "0.0000005"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSNS/20261215164132/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every message published, one request for each 64 KB
       exclusions:
         - publish and delivery volume is entirely workload-driven -- an idle topic bills nothing
@@ -44,7 +44,7 @@ spec:
           pricing_unit: requests
           list_unit_price: "0.0000003"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSNS/20261215164132/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every message published to the FIFO topic
       exclusions:
         - publish and delivery volume is entirely workload-driven -- an idle topic bills nothing
@@ -63,7 +63,7 @@ spec:
           pricing_unit: requests
           list_unit_price: "0.0000003"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSNS/20261215164132/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every message published to the FIFO topic
       exclusions:
         - publish and delivery volume is entirely workload-driven -- an idle topic bills nothing
