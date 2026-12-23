@@ -6,7 +6,6 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"strings"
 	"testing"
 
 	kubernetese2e "github.com/plantonhq/planton/catalog/kubernetes/aa_e2e"
@@ -1253,29 +1252,7 @@ func runAllScenariosForKind(t *testing.T, kindDir, engine string) {
 
 func runSingleScenario(t *testing.T, kindDir, moduleDir, engine string, scenario discovery.TestScenario) {
 	t.Helper()
-
-	// Scenarios restricted to one engine (the e2e-engines annotation — spec
-	// arms the other engine rejects by documented PARITY-EXCEPTION design)
-	// skip the excluded engine's lane with the reason instead of failing on
-	// their own designed rejection.
-	if ok, err := runner.ScenarioSupportsEngine(scenario.ManifestPath, engine); err != nil {
-		t.Fatalf("reading engine restriction for scenario %s/%s: %v", kindDir, scenario.Name, err)
-	} else if !ok {
-		t.Skipf("scenario %s/%s does not run on engine %s (per %s)",
-			kindDir, scenario.Name, engine, runner.ScenarioEnginesAnnotation)
-	}
-
-	// Scenarios needing owner-arranged external credentials (the
-	// e2e-required-env annotation) skip honestly where the environment
-	// does not carry the arrangement — unset ${E2E_ENV:...} tokens would
-	// otherwise fail expansion loudly, turning a deferral into a false
-	// failure on every lane without the tokens (CI included).
-	if missing, err := runner.ScenarioMissingRequiredEnv(scenario.ManifestPath); err != nil {
-		t.Fatalf("reading required-env declaration for scenario %s/%s: %v", kindDir, scenario.Name, err)
-	} else if len(missing) > 0 {
-		t.Skipf("scenario %s/%s needs owner-arranged environment variables that are unset: %s (per %s)",
-			kindDir, scenario.Name, strings.Join(missing, ", "), runner.ScenarioRequiredEnvAnnotation)
-	}
+	runner.SkipUnrunnableScenario(t, kindDir, scenario.Name, scenario.ManifestPath, engine)
 
 	// Route the scenario to the cluster its manifest asks for (the
 	// e2e-cluster-profile annotation; default = the shared cluster) and point

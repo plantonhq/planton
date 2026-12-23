@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -176,15 +175,7 @@ func runAllScenariosForKind(t *testing.T, kindDir string) {
 
 func runSingleScenario(t *testing.T, kindDir, moduleDir string, scenario discovery.TestScenario) {
 	t.Helper()
-
-	// A scenario that needs an owner-arranged sandbox object declares it with the required-env
-	// annotation, and skips honestly where the environment does not carry it.
-	if missing, err := runner.ScenarioMissingRequiredEnv(scenario.ManifestPath); err != nil {
-		t.Fatalf("reading required-env declaration for scenario %s/%s: %v", kindDir, scenario.Name, err)
-	} else if len(missing) > 0 {
-		t.Skipf("scenario %s/%s needs owner-arranged environment variables that are unset: %s (per %s)",
-			kindDir, scenario.Name, strings.Join(missing, ", "), runner.ScenarioRequiredEnvAnnotation)
-	}
+	runner.SkipUnrunnableScenario(t, kindDir, scenario.Name, scenario.ManifestPath, "terraform")
 
 	tc := &provider.KindTestContext{
 		Kind:                   kindDir,

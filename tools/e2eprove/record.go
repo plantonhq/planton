@@ -197,6 +197,7 @@ func laneKind(test string) string {
 // with no result is unfinished unless the runner's own rules, or the lane
 // itself, skipped it; a skipped one is listed with its reason.
 func reconcile(o *kindOutcome, owed []owedScenario, lanes laneAccount) (unfinished []string, skips []skippedEntry) {
+	dropUnowed(o, owed)
 	for _, s := range owed {
 		if o.ran[s.name] {
 			continue
@@ -507,4 +508,29 @@ func reachOf(name string) permissionsv1.PermissionReach {
 		return permissionsv1.PermissionReach(v)
 	}
 	return permissionsv1.PermissionReach_target
+}
+
+// dropUnowed sets aside the results of scenarios the runner's own rules say
+// an OpenTofu lane does not run: a lane built before it honoured those rules
+// may have run one anyway, and its result says nothing the kind owes.
+func dropUnowed(o *kindOutcome, owed []owedScenario) {
+	skip := map[string]bool{}
+	for _, s := range owed {
+		if s.skip != "" {
+			skip[s.name] = true
+		}
+	}
+	keep := func(results []runner.ProveResult) []runner.ProveResult {
+		var kept []runner.ProveResult
+		for _, r := range results {
+			if !skip[r.Scenario] {
+				kept = append(kept, r)
+			}
+		}
+		return kept
+	}
+	o.proved, o.failures = keep(o.proved), keep(o.failures)
+	for name := range skip {
+		delete(o.ran, name)
+	}
 }

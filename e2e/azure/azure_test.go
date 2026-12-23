@@ -1774,6 +1774,7 @@ func runAllScenariosForKind(t *testing.T, kindDir, engine string) {
 
 func runSingleScenario(t *testing.T, kindDir, moduleDir, engine string, scenario discovery.TestScenario) {
 	t.Helper()
+	runner.SkipUnrunnableScenario(t, kindDir, scenario.Name, scenario.ManifestPath, engine)
 
 	tc := &provider.KindTestContext{
 		Kind:         kindDir,

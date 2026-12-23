@@ -1160,6 +1160,27 @@ func ScenarioSupportsEngine(manifestPath, engine string) (bool, error) {
 	return false, nil
 }
 
+// SkipUnrunnableScenario skips a scenario's lane, with the reason, when the
+// scenario does not run on the lane's engine (ScenarioEnginesAnnotation) or
+// the owner-arranged environment it needs is unset
+// (ScenarioRequiredEnvAnnotation). Every provider's lane calls it first, so
+// the two declarations mean the same thing everywhere, and the prover's
+// record (which reads them to know what a kind owes) agrees with what ran.
+func SkipUnrunnableScenario(t testing.TB, kindDir, scenarioName, manifestPath, engine string) {
+	t.Helper()
+	if ok, err := ScenarioSupportsEngine(manifestPath, engine); err != nil {
+		t.Fatalf("reading engine restriction for scenario %s/%s: %v", kindDir, scenarioName, err)
+	} else if !ok {
+		t.Skipf("scenario %s/%s does not run on engine %s (per %s)", kindDir, scenarioName, engine, ScenarioEnginesAnnotation)
+	}
+	if missing, err := ScenarioMissingRequiredEnv(manifestPath); err != nil {
+		t.Fatalf("reading required-env declaration for scenario %s/%s: %v", kindDir, scenarioName, err)
+	} else if len(missing) > 0 {
+		t.Skipf("scenario %s/%s needs owner-arranged environment variables that are unset: %s (per %s)",
+			kindDir, scenarioName, strings.Join(missing, ", "), ScenarioRequiredEnvAnnotation)
+	}
+}
+
 // ScenarioRequiredEnvAnnotation names the PLANTON_E2E_* environment
 // variables (comma-separated) a scenario cannot run without — external
 // credentials a committed manifest carries only as ${E2E_ENV:...} tokens
