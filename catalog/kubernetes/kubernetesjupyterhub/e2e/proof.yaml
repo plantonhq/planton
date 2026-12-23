@@ -168,16 +168,16 @@ spec:
             - scheduling.k8s.io/priorityclasses:patch
             - scheduling.k8s.io/priorityclasses:update
           import:
-            attributes_supplied:
-                - password_value
-                - password_value
-                - password_value
+            reason: |-
+                Error: Error upgrading chart
+                with helm_release.jupyterhub,
+                on main.tf line 129, in resource "helm_release" "jupyterhub":
             recipe_digest: a4115cc18cd148202ff411f273d5f9f609138a705ebafee8f2ceff77aae984ba
-            result: round_tripped
-          module_digest: e90c5f5a64309299a1d7b55fdf2dfa629127678a93815e253138f968680394a1
+            result: failed
+          module_digest: 78a75c7e2901401ade459bf7b86737f62f3d0920eaa2212117d6828a21c34899
           proven_on: "2026-12-23"
           scenarios:
             - behavioral-spawn
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-23T01:00:52Z
+          source: e2e-prove run on 2026-12-23T15:51:14Z

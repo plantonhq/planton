@@ -127,12 +127,11 @@ spec:
           import:
             attributes_supplied:
                 - release_name
-                - release_name
             recipe_digest: a70f06e4541f7db76f6ae503bd8fad48e01f6ed68e1d45fc70eae1c46109e840
             result: round_tripped
-          module_digest: 3b06d3cfd0701c1fa53e6cf7f1c705754c2c4dcd029b9814228dbbb97139559c
+          module_digest: af2c11a832ac0ca5dacef61fe1b5c62345196538baecb4b510494a4dd9e2dd6f
           proven_on: "2026-12-23"
           scenarios:
             - behavioral-scaling
             - minimal
-          source: e2e-prove run on 2026-12-23T01:00:52Z
+          source: e2e-prove run on 2026-12-23T15:51:14Z

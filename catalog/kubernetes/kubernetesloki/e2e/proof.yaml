@@ -126,11 +126,11 @@ spec:
           import:
             recipe_digest: 12ae0a6a818138eec7d7f9697a15d823c6579e09709f119dc7b6bccbc49e0405
             result: round_tripped
-          module_digest: 4f44c312b1c473a94cee7b420ede41d7dcf398beedc322dc760461c76c97874f
-          proven_on: "2026-12-22"
+          module_digest: dd227487c7b3604eb5da3b572aa01e3fc5753395c398e24641ae2e5fdd8a368d
+          proven_on: "2026-12-23"
           scenarios:
             - behavioral-durability
             - canary-off
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-22T02:04:04Z
+          source: e2e-prove run on 2026-12-23T15:51:14Z

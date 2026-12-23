@@ -32,10 +32,10 @@ spec:
           import:
             recipe_digest: fdd74d370c5052e9de2160eb0662a2f4760d27dcb842879c0bb36e881621b6e7
             result: round_tripped
-          module_digest: dbaa86916ac1ee16d90dc27e91e3953db1a97ae92c3a8dc953a032750c5b598e
-          proven_on: "2026-12-21"
+          module_digest: 1975d213f9f6a4c3e830bb4667880abca907a36a4475c1d975e4c53e2ff4fc39
+          proven_on: "2026-12-23"
           scenarios:
             - application
             - behavioral-recovery
             - minimal
-          source: e2e-prove run on 2026-12-21T14:42:01Z
+          source: e2e-prove run on 2026-12-23T15:51:14Z

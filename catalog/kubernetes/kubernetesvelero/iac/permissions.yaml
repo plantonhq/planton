@@ -21,9 +21,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: false
         provenance: derived
-        notes: The chart renders a Role and RoleBinding for Velero's server in its namespace, which Helm creates, updates and deletes with the release. A live run was refused get on the Role.
+        notes: The chart renders a Role and RoleBinding for Velero's server in its namespace, which Helm creates, updates and deletes with the release; the Role grants rights the runner doesn't hold, so writing and binding it needs escalate and bind. Live runs were refused get on the Role, then escalate.
       - api_groups:
           - ""
         resources:

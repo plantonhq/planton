@@ -32,10 +32,10 @@ spec:
           import:
             recipe_digest: e6657ffacae80fef42a4ffd7963b57b8e6d9af28982749bba0cfcc1add5bc7c0
             result: round_tripped
-          module_digest: edfe33bbbf041528b9bacb65e61429cfc06101d9b048852b94433a9aa3187a95
-          proven_on: "2026-12-22"
+          module_digest: 6238052c42d5672b8f47fb4a46dbd1cff18a92230168a06709b1c5e86aa11887
+          proven_on: "2026-12-23"
           scenarios:
             - behavioral-pipeline
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-22T05:52:33Z
+          source: e2e-prove run on 2026-12-23T15:51:14Z

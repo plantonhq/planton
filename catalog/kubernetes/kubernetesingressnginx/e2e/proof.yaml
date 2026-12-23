@@ -165,10 +165,10 @@ spec:
           import:
             recipe_digest: 449323d598e9f29c03f7752a84a6f14bc12903f1e29d73dbb28447fbcb245562
             result: round_tripped
-          module_digest: 9740981b9a463e71e700781fd0c6642a4edc1825f224e53ed035512384cc0bd2
+          module_digest: 1d2b78fad866176d25dcff86caa09ad576d42ee8c4aeea05010bec5fac43fd0f
           proven_on: "2026-12-23"
           scenarios:
             - minimal
             - multi-instance
             - tuned-full
-          source: e2e-prove run on 2026-12-23T01:00:51Z
+          source: e2e-prove run on 2026-12-23T15:51:14Z

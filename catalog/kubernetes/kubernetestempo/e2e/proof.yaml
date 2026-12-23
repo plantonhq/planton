@@ -86,10 +86,10 @@ spec:
           import:
             recipe_digest: 06fa0cf46a8aa2be07fe22963b83bed392db30e2497cb11c35a8737bb0d257cb
             result: round_tripped
-          module_digest: eabd3c48898b929e6a37d9d36bbd643d97d9e94406c8731807cd032c325d27a9
-          proven_on: "2026-12-22"
+          module_digest: 77ff252e0050767242415e9cba2ab48a35a0c07a9e698b914c2fe6eff34a8d8e
+          proven_on: "2026-12-23"
           scenarios:
             - behavioral-persistence
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-22T08:18:10Z
+          source: e2e-prove run on 2026-12-23T15:51:15Z
