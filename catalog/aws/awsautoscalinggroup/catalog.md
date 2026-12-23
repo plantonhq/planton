@@ -9,7 +9,7 @@ When you deploy this Infra Component, the IaC module provisions:
 - **Auto Scaling Group** — the fleet with its bounds, subnet spread, health model, capacity source (single template or mixed-instances policy), Capacity Reservation targeting, traffic sources (VPC Lattice / Classic ELB), and terminate-hook retention policy
 - **Scaling Policies** — one per `scalingPolicies` entry (target tracking, step, simple, or predictive — with pair, split, or fully customized forecast metrics); target tracking's underlying CloudWatch alarms are created and managed by AWS; `disabled` pauses a policy without deleting it
 - **Scheduled Actions** — one per `scheduledActions` entry: cron-driven or one-shot capacity changes
-- **Lifecycle Hooks** — one per `lifecycleHooks` entry: pause points at launch and termination; hooks flagged `applyAtLaunch` attach atomically at group creation so even the first instance is caught
+- **Lifecycle Hooks** — one per `lifecycleHooks` entry: pause points at launch and termination; hooks flagged `applyAtLaunch` are sent with the group's creation so even the first instance is caught, and every hook is edited in place afterwards
 - **Warm Pool** — attached only when `warmPool` is configured; pre-initialized instances that cut scale-out latency
 - **Notification Configurations** — attached only when `notifications` names an SNS topic
 

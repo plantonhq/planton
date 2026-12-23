@@ -191,10 +191,12 @@ func group(ctx *pulumi.Context, locals *Locals, provider pulumi.ProviderResource
 			},
 		}
 	}
-	// Hooks flagged apply_at_launch attach atomically at group creation,
-	// so even the very first instance is caught; AWS makes these
-	// creation-time hooks immutable (changing one replaces the group).
-	// The rest are standalone hook resources, individually updatable.
+	// Hooks flagged apply_at_launch are also sent with the group's creation,
+	// so even the very first instance is caught. This is read only then: AWS
+	// keeps the hook but not that it came with the group, so an adopted group
+	// reports none, and any difference here would replace the group and every
+	// instance in it. The group ignores it below, and the standalone hook
+	// resources (scaling.go) own every hook from then on.
 	initialHooks := autoscaling.GroupInitialLifecycleHookArray{}
 	for _, hook := range spec.LifecycleHooks {
 		if !hook.ApplyAtLaunch {
@@ -225,7 +227,9 @@ func group(ctx *pulumi.Context, locals *Locals, provider pulumi.ProviderResource
 		args.InitialLifecycleHooks = initialHooks
 	}
 
-	createdGroup, err := autoscaling.NewGroup(ctx, groupName, args, pulumi.Provider(provider))
+	createdGroup, err := autoscaling.NewGroup(ctx, groupName, args,
+		pulumi.Provider(provider),
+		pulumi.IgnoreChanges([]string{"initialLifecycleHooks"}))
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to create auto-scaling group")
 	}

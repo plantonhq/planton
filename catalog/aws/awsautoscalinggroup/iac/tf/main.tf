@@ -236,10 +236,12 @@ resource "aws_autoscaling_group" "this" {
     }
   }
 
-  # Hooks flagged apply_at_launch attach atomically at group creation, so
-  # even the very first instance is caught; AWS makes these creation-time
-  # hooks immutable (changing one replaces the group). The rest are
-  # standalone hook resources below, individually updatable.
+  # Hooks flagged apply_at_launch are also sent with the group's creation, so
+  # even the very first instance is caught. This is read only then: AWS keeps
+  # the hook but not that it came with the group, so an adopted group reports
+  # none, and any difference here would replace the group and every instance in
+  # it. The lifecycle block below ignores it, and the standalone hook resources
+  # own every hook from then on.
   dynamic "initial_lifecycle_hook" {
     for_each = { for hook in var.spec.lifecycle_hooks : hook.name => hook if hook.apply_at_launch }
     content {
@@ -338,6 +340,10 @@ resource "aws_autoscaling_group" "this" {
       value               = tag.value
       propagate_at_launch = true
     }
+  }
+
+  lifecycle {
+    ignore_changes = [initial_lifecycle_hook]
   }
 }
 
@@ -635,12 +641,12 @@ resource "aws_autoscaling_schedule" "this" {
   desired_capacity = each.value.desired_capacity == null ? -1 : each.value.desired_capacity
 }
 
-# Lifecycle hooks: pause points in the instance lifecycle. Hooks WITHOUT
-# apply_at_launch are managed as standalone hook resources so they stay
-# individually updatable; flagged hooks render inline on the group above
-# (attached atomically at creation, at the cost of immutability).
+# Lifecycle hooks: pause points in the instance lifecycle. Every hook is
+# managed here, so every one can be edited in place, the ones the group was
+# created with included: AWS's call for this resource creates the hook or
+# updates the one already there.
 resource "aws_autoscaling_lifecycle_hook" "this" {
-  for_each = { for hook in var.spec.lifecycle_hooks : hook.name => hook if !hook.apply_at_launch }
+  for_each = { for hook in var.spec.lifecycle_hooks : hook.name => hook }
 
   autoscaling_group_name = aws_autoscaling_group.this.name
   name                   = each.value.name

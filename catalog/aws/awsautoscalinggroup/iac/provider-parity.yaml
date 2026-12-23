@@ -51,9 +51,10 @@ resources:
         spec: spec.mixed_instances_policy.overrides
       - arg: mixed_instances_policy.launch_template.override.launch_template_specification
         spec: spec.mixed_instances_policy.overrides.launch_template
-      # Hooks flagged apply_at_launch render as the group's creation-time
-      # inline hooks; the rest are standalone aws_autoscaling_lifecycle_hook
-      # resources -- one spec list, two provider mechanisms.
+      # Every hook is a standalone aws_autoscaling_lifecycle_hook resource;
+      # the ones flagged apply_at_launch are also sent inline with the
+      # group's creation, and ignored there afterwards -- one spec list, two
+      # provider mechanisms.
       - arg: initial_lifecycle_hook
         spec: spec.lifecycle_hooks
       - arg: initial_lifecycle_hook.heartbeat_timeout
@@ -245,12 +246,12 @@ specExclusions:
     reason: fills the same aws_autoscaling_policy adjustment_type argument as the step form (policy_type selects which config block renders)
   - field: spec.scaling_policies.simple_scaling.min_adjustment_magnitude
     reason: fills the same aws_autoscaling_policy min_adjustment_magnitude argument as the step form (policy_type selects which config block renders)
-  # apply_at_launch selects WHICH provider mechanism renders a hook -- the
-  # group's creation-time initial_lifecycle_hook block or a standalone
-  # aws_autoscaling_lifecycle_hook resource -- rather than filling an
-  # argument of its own.
+  # apply_at_launch decides whether a hook is ALSO sent in the group's
+  # creation-time initial_lifecycle_hook block, beside its own
+  # aws_autoscaling_lifecycle_hook resource, rather than filling an argument
+  # of its own.
   - field: spec.lifecycle_hooks.apply_at_launch
-    reason: selects the provider mechanism (inline initial_lifecycle_hook vs standalone hook resource) -- both argument sets are accounted above
+    reason: decides whether the hook is also sent in the group's creation-time initial_lifecycle_hook block -- both argument sets are accounted above
   # The shared metric-math query type carries period_seconds for target
   # tracking; the predictive API has no per-stat period, and spec CEL
   # rejects it on predictive queries instead of dropping it silently.

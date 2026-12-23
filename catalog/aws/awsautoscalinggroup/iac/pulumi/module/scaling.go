@@ -56,12 +56,9 @@ func scaling(ctx *pulumi.Context, locals *Locals, provider pulumi.ProviderResour
 	}
 
 	for _, hook := range spec.LifecycleHooks {
-		// Hooks flagged apply_at_launch render inline on the group
-		// (attached atomically at creation); only the rest are standalone
-		// hook resources here.
-		if hook.ApplyAtLaunch {
-			continue
-		}
+		// Every hook is managed here, so every one can be edited in place,
+		// the ones the group was created with included: AWS's call for this
+		// resource creates the hook or updates the one already there.
 		args := &autoscaling.LifecycleHookArgs{
 			AutoscalingGroupName: createdGroup.Name,
 			Name:                 pulumi.StringPtr(hook.Name),

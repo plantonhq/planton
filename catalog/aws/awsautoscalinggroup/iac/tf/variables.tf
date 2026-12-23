@@ -942,7 +942,10 @@ variable "spec" {
 
       # The transition the hook pauses:
       # "autoscaling:EC2_INSTANCE_LAUNCHING" or
-      # "autoscaling:EC2_INSTANCE_TERMINATING". Required.
+      # "autoscaling:EC2_INSTANCE_TERMINATING". Required. Destroying the group
+      # removes its hooks first, so a terminating hook does not run for the
+      # instances that are left: scale the group to zero before destroying
+      # it when their work must be drained.
       lifecycle_transition = string
 
       # What happens when the heartbeat times out without a completion
@@ -971,14 +974,12 @@ variable "spec" {
       # for the consumer.
       notification_metadata = optional(string, "")
 
-      # Attach this hook atomically AT GROUP CREATION instead of as a
-      # separate post-creation resource. Without it, instances the group
-      # launches in the seconds before the standalone hook attaches slip
-      # through unhooked -- set it on launch-transition hooks that must
-      # catch the very first instance. Trade-off: AWS makes creation-time
-      # hooks immutable, so any change to a flagged hook REPLACES the whole
-      # group; leave it off (the default) for hooks that need in-place
-      # updates.
+      # Attach this hook in the same call that creates the group. Without
+      # it, instances the group launches in the seconds before the hook
+      # attaches slip through unhooked -- set it on launch-transition hooks
+      # that must catch the very first instance. It matters only when the
+      # group is created: afterwards every hook, flagged or not, is edited
+      # in place, and turning this on or off changes nothing.
       apply_at_launch = optional(bool, false)
     })), [])
 

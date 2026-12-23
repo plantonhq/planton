@@ -2936,7 +2936,10 @@ type AwsAutoScalingGroupLifecycleHook struct {
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// The transition the hook pauses:
 	// "autoscaling:EC2_INSTANCE_LAUNCHING" or
-	// "autoscaling:EC2_INSTANCE_TERMINATING". Required.
+	// "autoscaling:EC2_INSTANCE_TERMINATING". Required. Destroying the group
+	// removes its hooks first, so a terminating hook does not run for the
+	// instances that are left: scale the group to zero before destroying
+	// it when their work must be drained.
 	LifecycleTransition string `protobuf:"bytes,2,opt,name=lifecycle_transition,json=lifecycleTransition,proto3" json:"lifecycle_transition,omitempty"`
 	// What happens when the heartbeat times out without a completion
 	// signal: "ABANDON" (AWS default for launch hooks -- roll the
@@ -2957,14 +2960,12 @@ type AwsAutoScalingGroupLifecycleHook struct {
 	// Free-form JSON delivered with every notification -- routing context
 	// for the consumer.
 	NotificationMetadata string `protobuf:"bytes,7,opt,name=notification_metadata,json=notificationMetadata,proto3" json:"notification_metadata,omitempty"`
-	// Attach this hook atomically AT GROUP CREATION instead of as a
-	// separate post-creation resource. Without it, instances the group
-	// launches in the seconds before the standalone hook attaches slip
-	// through unhooked -- set it on launch-transition hooks that must
-	// catch the very first instance. Trade-off: AWS makes creation-time
-	// hooks immutable, so any change to a flagged hook REPLACES the whole
-	// group; leave it off (the default) for hooks that need in-place
-	// updates.
+	// Attach this hook in the same call that creates the group. Without
+	// it, instances the group launches in the seconds before the hook
+	// attaches slip through unhooked -- set it on launch-transition hooks
+	// that must catch the very first instance. It matters only when the
+	// group is created: afterwards every hook, flagged or not, is edited
+	// in place, and turning this on or off changes nothing.
 	ApplyAtLaunch bool `protobuf:"varint,8,opt,name=apply_at_launch,json=applyAtLaunch,proto3" json:"apply_at_launch,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

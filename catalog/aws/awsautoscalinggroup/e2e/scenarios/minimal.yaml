@@ -43,9 +43,9 @@ spec:
     - OldestLaunchTemplate
     - Default
   # New-surface arms that bill nothing on a zero-capacity group: the
-  # creation-time launch hook (attached atomically with the group -- the
-  # arm that proves initial hook wiring), and the terminate-hook retention
-  # policy.
+  # creation-time launch hook (sent with the group, then managed as a hook of
+  # its own: an adopted group must not be replaced for it, and the second act
+  # edits it in place), and the terminate-hook retention policy.
   instanceLifecyclePolicy:
     terminateHookAbandon: retain
   lifecycleHooks:

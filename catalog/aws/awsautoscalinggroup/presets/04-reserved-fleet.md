@@ -31,9 +31,9 @@ taking traffic.
   placement follows the reservations first
 - **`terminateHookAbandon: retain`** -- keep failed-drain instances for
   post-mortems; retained instances stop counting toward capacity
-- **`applyAtLaunch` on the warm-cache hook** -- creation-time attachment
-  closes the first-instance race; note AWS makes creation-time hooks
-  immutable (changing one replaces the group)
+- **`applyAtLaunch` on the warm-cache hook** -- sending the hook with
+  the group's creation closes the first-instance race; later edits to it
+  happen in place, like any other hook
 
 ## Placeholders to Replace
 

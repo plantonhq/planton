@@ -66,7 +66,7 @@ spec:
         provenance: proven
         reach: target
         privilege: ordinary
-        notes: Covers the folded sub-resources both modules manage as separate provider resources keyed by name -- aws_autoscaling_policy (scaling_policies), aws_autoscaling_schedule (scheduled_actions), aws_autoscaling_lifecycle_hook (hooks without apply_at_launch; flagged hooks ride CreateAutoScalingGroup inline), and aws_autoscaling_notification (notifications). Every action authorizes on the OWNING GROUP's ARN -- these sub-resources have no ARN format of their own in the service reference.
+        notes: Covers the folded sub-resources both modules manage as separate provider resources keyed by name -- aws_autoscaling_policy (scaling_policies), aws_autoscaling_schedule (scheduled_actions), aws_autoscaling_lifecycle_hook (every hook; the ones flagged apply_at_launch also ride CreateAutoScalingGroup inline), and aws_autoscaling_notification (notifications). Every action authorizes on the OWNING GROUP's ARN -- these sub-resources have no ARN format of their own in the service reference.
       - sid: DescribeAutoScalingResources
         actions:
           - autoscaling:DescribeAutoScalingGroups

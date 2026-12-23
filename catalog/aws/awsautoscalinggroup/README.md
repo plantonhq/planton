@@ -62,8 +62,8 @@ referenced `AwsLbTargetGroup` nodes -- lets you:
   alarm watch, and auto-rollback.
 - **Lifecycle hooks**: pause launching or terminating instances for
   warm-up or drain logic, delivered to an SNS topic reference --
-  `applyAtLaunch` attaches a hook atomically at group creation so even
-  the first instance is caught.
+  `applyAtLaunch` sends a hook with the group's creation so even
+  the first instance is caught. Every hook is edited in place afterwards.
 - **Failed-drain forensics**: `instanceLifecyclePolicy` retains instances
   whose terminate hook was abandoned, instead of destroying the
   evidence.

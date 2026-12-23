@@ -1,5 +1,6 @@
-# The second act of minimal.yaml: the same object with one change in place:
-# the maximum size and the collected metrics. Not a scenario of its own: the
+# The second act of minimal.yaml: the same object changed in place: the
+# maximum size, the collected metrics, the timeout of the hook the group was
+# created with, and a second hook without applyAtLaunch. Not a scenario of its own: the
 # second-act annotation keeps discovery from running it as a lane.
 apiVersion: aws.planton.dev/v1alpha1
 kind: AwsAutoScalingGroup
@@ -45,8 +46,12 @@ spec:
   - name: warm-cache
     lifecycleTransition: autoscaling:EC2_INSTANCE_LAUNCHING
     defaultResult: CONTINUE
-    heartbeatTimeoutSeconds: 120
+    heartbeatTimeoutSeconds: 180
     applyAtLaunch: true
+  - name: drain
+    lifecycleTransition: autoscaling:EC2_INSTANCE_TERMINATING
+    defaultResult: CONTINUE
+    heartbeatTimeoutSeconds: 60
   enabledMetrics:
   - GroupMinSize
   - GroupMaxSize
