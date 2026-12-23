@@ -15,6 +15,6 @@ spec:
           - Microsoft.Cdn/profiles/afdendpoints/read
           - Microsoft.Cdn/profiles/afdendpoints/write
           - Microsoft.Cdn/profiles/afdendpoints/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_cdn_frontdoor_endpoint -- create, read/refresh, in-place enabled/tags updates, and destroy. The parent profile is addressed by its ARM ID parsed from the profile_id reference, and the module performs no other API calls. Held via CDN Profile Contributor, Contributor, or narrower custom roles.

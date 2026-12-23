@@ -15,12 +15,18 @@ spec:
           - Microsoft.Sql/servers/failoverGroups/read
           - Microsoft.Sql/servers/failoverGroups/write
           - Microsoft.Sql/servers/failoverGroups/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_mssql_failover_group -- create (polled to completion) under the primary server parsed from server_id, read/refresh, in-place updates to membership and policy, and destroy. ARM validates the create against the partner servers and databases too, so the write is held most simply via a role spanning both servers' resource groups.
+      - purpose: ChangePartnerServers
+        actions:
+          - Microsoft.Sql/servers/write
+        provenance: proven
+        privilege: ordinary
+        notes: Azure lets a principal pair a server only if it may change that server, so it checks this action on each PARTNER server's own scope when the group is written (service-side). A partner in another resource group or subscription needs it there.
       - purpose: ReadPrimaryServer
         actions:
           - Microsoft.Sql/servers/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Before creating the group the provider Gets the primary logical server to confirm it exists (serversClient.Get in mssql_failover_group_resource.go) -- a create against a missing server fails with the provider's own error instead of an opaque ARM one. Only the primary is read; partner servers are passed through by ID.

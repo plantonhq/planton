@@ -1,0 +1,25 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurefrontdoororigin
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageOrigin
+              reach: target
+          granted_permissions:
+            - Microsoft.Cdn/profiles/origingroups/origins/delete
+            - Microsoft.Cdn/profiles/origingroups/origins/read
+            - Microsoft.Cdn/profiles/origingroups/origins/write
+            - Microsoft.Cdn/profiles/read
+          import:
+            attributes_supplied:
+                - origin_id
+            recipe_digest: 27720613df98197c42315ee9c599be528f60d99dce0f0799c2c7958b721b32b9
+            result: round_tripped
+          module_digest: 3fbd898cd49139a248df99d1e4cdb38064a5d28d606b9eef01bfc0d95795463b
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T06:58:24Z

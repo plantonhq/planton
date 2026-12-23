@@ -1,0 +1,33 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureexpressroutecircuit
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageCircuit
+              reach: target
+            - key: ManageAuthorizations
+              reach: target
+            - key: JoinExpressRoutePort
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/expressRouteCircuits/authorizations/delete
+            - Microsoft.Network/expressRouteCircuits/authorizations/read
+            - Microsoft.Network/expressRouteCircuits/authorizations/write
+            - Microsoft.Network/expressRouteCircuits/delete
+            - Microsoft.Network/expressRouteCircuits/read
+            - Microsoft.Network/expressRouteCircuits/write
+            - Microsoft.Network/expressRoutePorts/join/action
+            - Microsoft.Network/expressRoutePorts/read
+          import:
+            attributes_supplied:
+                - express_route_circuit_id
+            recipe_digest: be018d25e622aadc9bf7f3c0a9eebc99743e172576d6b8075aa3865e92dc7465
+            result: round_tripped
+          module_digest: fd160710979b45443f546b5080a24724de55c7373cf2c9f6465cee19e396156b
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T06:58:24Z

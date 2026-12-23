@@ -1,0 +1,49 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuremssqldatabase
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageDatabase
+              reach: target
+            - key: ReadElasticPool
+              reach: target
+            - key: ManageBackupPolicies
+              reach: target
+            - key: ManageTransparentDataEncryption
+              reach: target
+            - key: ManageThreatDetectionPolicy
+              reach: target
+            - key: AssignUserManagedIdentities
+              reach: target
+          granted_permissions:
+            - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+            - Microsoft.Sql/locations/longTermRetentionPolicyAzureAsyncOperation/read
+            - Microsoft.Sql/locations/shortTermRetentionPolicyAzureAsyncOperation/read
+            - Microsoft.Sql/servers/databases/backupLongTermRetentionPolicies/read
+            - Microsoft.Sql/servers/databases/backupLongTermRetentionPolicies/write
+            - Microsoft.Sql/servers/databases/backupShortTermRetentionPolicies/read
+            - Microsoft.Sql/servers/databases/backupShortTermRetentionPolicies/write
+            - Microsoft.Sql/servers/databases/delete
+            - Microsoft.Sql/servers/databases/read
+            - Microsoft.Sql/servers/databases/securityAlertPolicies/read
+            - Microsoft.Sql/servers/databases/securityAlertPolicies/write
+            - Microsoft.Sql/servers/databases/transparentDataEncryption/read
+            - Microsoft.Sql/servers/databases/transparentDataEncryption/write
+            - Microsoft.Sql/servers/databases/write
+            - Microsoft.Sql/servers/elasticPools/read
+            - Microsoft.Sql/servers/read
+          import:
+            attributes_supplied:
+                - database_id
+                - database_id
+            recipe_digest: ff0ebd2d3b0d3be7e1e3a459d34e7e4981760249455578260e248e0edd94772a
+            result: round_tripped
+          module_digest: 46e3b1ab4d52e51f9af102cb0b74fde643dcdc8569a3b234f113431a242e3c04
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+            - pool-attach
+          source: e2e-prove run on 2026-12-23T02:48:39Z

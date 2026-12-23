@@ -26,6 +26,13 @@ spec:
         provenance: derived
         privilege: ordinary
         notes: Covers the three composed rule resources -- azurerm_machine_learning_workspace_network_outbound_rule_fqdn, ..._private_endpoint, and ..._service_tag -- which all write the workspace's single .../outboundRules/{name} ARM collection (create, read/refresh, replace-on-change for the private-endpoint type, destroy). Only present when the spec's outbound-rule lists are non-empty.
+      - purpose: AttachStorageAccountAndKeyVault
+        actions:
+          - Microsoft.Storage/storageAccounts/write
+          - Microsoft.KeyVault/vaults/write
+        provenance: derived
+        privilege: ordinary
+        notes: Azure lets a principal attach a storage account or a key vault to a workspace only if it may change it, so it checks the matching action on that resource's own scope when the workspace is written (service-side). Read alone is refused.
       - purpose: ReadCompanionAttachments
         actions:
           - Microsoft.Insights/Components/Read

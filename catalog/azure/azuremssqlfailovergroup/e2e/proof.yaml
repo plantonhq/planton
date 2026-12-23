@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuremssqlfailovergroup
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageFailoverGroup
+              reach: target
+            - key: ChangePartnerServers
+              reach: target
+            - key: ReadPrimaryServer
+              reach: target
+          granted_permissions:
+            - Microsoft.Sql/servers/failoverGroups/delete
+            - Microsoft.Sql/servers/failoverGroups/read
+            - Microsoft.Sql/servers/failoverGroups/write
+            - Microsoft.Sql/servers/read
+            - Microsoft.Sql/servers/write
+          import:
+            attributes_supplied:
+                - failover_group_id
+            recipe_digest: eec3eb7eea3f29da9d9aed58b4cdbdbbf714dd667c50e9bd9d4addf45cce121d
+            result: round_tripped
+          module_digest: 57215a09c1250993c25ed5dd7ce434ca8b9e4ea3dc90796e3029c11b76663cd7
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T02:48:39Z

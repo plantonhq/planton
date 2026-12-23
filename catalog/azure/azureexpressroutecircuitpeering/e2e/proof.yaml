@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureexpressroutecircuitpeering
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageExpressRouteCircuitPeering
+              reach: target
+            - key: ManageGlobalReachConnections
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/expressRouteCircuits/peerings/connections/delete
+            - Microsoft.Network/expressRouteCircuits/peerings/connections/read
+            - Microsoft.Network/expressRouteCircuits/peerings/connections/write
+            - Microsoft.Network/expressRouteCircuits/peerings/delete
+            - Microsoft.Network/expressRouteCircuits/peerings/read
+            - Microsoft.Network/expressRouteCircuits/peerings/write
+          import:
+            attributes_supplied:
+                - express_route_circuit_peering_id
+            recipe_digest: 4e740321db202a44eb5d0ac13a867f11e68a9dcdecede0a07aef5aad1b7b752f
+            result: round_tripped
+          module_digest: c3abe126e987a6b8596f0dd7a0496e8c15f4d5d75831990fd735bc553befbbab
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T06:58:24Z

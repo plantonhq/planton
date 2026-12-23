@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurefrontdoororigingroup
+spec:
+  # The origin group's identity is its full ARM resource ID.
+  values:
+    - name: origin_group_id
+      derivations:
+        - from_output: origin_group_id
+      where_to_find: >-
+        `az afd origin-group show -g <rg> --profile-name <profile>
+        --origin-group-name <name> --query id`.

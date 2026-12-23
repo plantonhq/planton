@@ -1,0 +1,39 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurevirtualmachinescaleset
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageVirtualMachineScaleSet
+              reach: target
+            - key: ReadRollingUpgrades
+              reach: target
+            - key: JoinSubnets
+              reach: target
+            - key: JoinLoadBalancingPools
+              reach: target
+            - key: AssignUserManagedIdentities
+              reach: target
+          granted_permissions:
+            - Microsoft.Compute/virtualMachineScaleSets/delete
+            - Microsoft.Compute/virtualMachineScaleSets/read
+            - Microsoft.Compute/virtualMachineScaleSets/rollingUpgrades/read
+            - Microsoft.Compute/virtualMachineScaleSets/write
+            - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+            - Microsoft.Network/applicationGateways/backendAddressPools/join/action
+            - Microsoft.Network/loadBalancers/backendAddressPools/join/action
+            - Microsoft.Network/virtualNetworks/subnets/join/action
+          import:
+            attributes_supplied:
+                - scale_set_id
+                - scale_set_id
+            recipe_digest: 65090f964d4b5ad01f2e821db9db10fea75e722c2cafd7386368796c2e083321
+            result: round_tripped
+          module_digest: 689f3b6f54465747d6080cabadb8ddf940e72a6cec174e43ed674f8901acdf46
+          proven_on: "2026-12-23"
+          scenarios:
+            - flexible
+            - uniform
+          source: e2e-prove run on 2026-12-23T02:48:39Z

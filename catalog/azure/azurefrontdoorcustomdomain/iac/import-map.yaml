@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurefrontdoorcustomdomain
+spec:
+  # The custom domain's identity is its full ARM resource ID.
+  values:
+    - name: custom_domain_id
+      derivations:
+        - from_output: custom_domain_id
+      where_to_find: >-
+        `az afd custom-domain show -g <rg> --profile-name <profile>
+        --custom-domain-name <name> --query id`.

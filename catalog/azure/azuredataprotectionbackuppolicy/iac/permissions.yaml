@@ -15,6 +15,6 @@ spec:
           - Microsoft.DataProtection/backupVaults/backupPolicies/read
           - Microsoft.DataProtection/backupVaults/backupPolicies/write
           - Microsoft.DataProtection/backupVaults/backupPolicies/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers all six count-gated variant resources (azurerm_data_protection_backup_policy_blob_storage / _disk / _kubernetes_cluster / _mysql_flexible_server / _postgresql_flexible_server / _data_lake_storage) -- exactly one materializes per deployment, and every variant is the same ARM child type under the vault, whichever addressing style its provider resource uses (vault ID, vault name + resource group, or the data-lake argument name). Policies are immutable after create, so the lifecycle is create, read/refresh, and delete-plus-recreate. Backup Contributor on the vault's resource group covers it.

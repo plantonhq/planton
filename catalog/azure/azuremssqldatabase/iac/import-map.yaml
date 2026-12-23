@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azuremssqldatabase
+spec:
+  # The database's identity is its full ARM resource ID.
+  values:
+    - name: database_id
+      derivations:
+        - from_output: database_id
+      where_to_find: >-
+        Portal -> SQL databases -> the database -> Overview -> JSON View
+        -> Resource ID, or `az sql db show -g <rg> -s <server> -n <name>
+        --query id`.

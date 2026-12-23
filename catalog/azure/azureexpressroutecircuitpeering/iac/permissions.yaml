@@ -15,7 +15,7 @@ spec:
           - Microsoft.Network/expressRouteCircuits/peerings/read
           - Microsoft.Network/expressRouteCircuits/peerings/write
           - Microsoft.Network/expressRouteCircuits/peerings/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_express_route_circuit_peering -- create, read/refresh, in-place routing updates, and destroy. The peering is an ARM child of the circuit named in express_route_circuit_name, so the permissions must be held at (or above) that circuit's resource group; Network Contributor, Contributor, and Owner all carry them.
       - purpose: ManageGlobalReachConnections
@@ -23,6 +23,6 @@ spec:
           - Microsoft.Network/expressRouteCircuits/peerings/connections/read
           - Microsoft.Network/expressRouteCircuits/peerings/connections/write
           - Microsoft.Network/expressRouteCircuits/peerings/connections/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_express_route_circuit_connection, the composed Global Reach children created for each `connections` entry -- needed only when the spec configures them. The far side (peer_peering_id) is passed through and validated by ARM server-side; a cross-subscription far circuit is authorized by redeeming its authorization_key, not by granting this runner permissions there.

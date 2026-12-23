@@ -1,0 +1,44 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuredatafactory
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageFactory
+              reach: target
+            - key: ConfigureRepository
+              reach: target
+            - key: ManageManagedVirtualNetwork
+              reach: target
+            - key: ManageCredentials
+              reach: target
+            - key: ManageManagedPrivateEndpoints
+              reach: target
+            - key: AssignUserAssignedIdentities
+              reach: target
+          granted_permissions:
+            - Microsoft.DataFactory/factories/credentials/delete
+            - Microsoft.DataFactory/factories/credentials/read
+            - Microsoft.DataFactory/factories/credentials/write
+            - Microsoft.DataFactory/factories/delete
+            - Microsoft.DataFactory/factories/managedVirtualNetworks/managedPrivateEndpoints/delete
+            - Microsoft.DataFactory/factories/managedVirtualNetworks/managedPrivateEndpoints/read
+            - Microsoft.DataFactory/factories/managedVirtualNetworks/managedPrivateEndpoints/write
+            - Microsoft.DataFactory/factories/managedVirtualNetworks/read
+            - Microsoft.DataFactory/factories/managedVirtualNetworks/write
+            - Microsoft.DataFactory/factories/read
+            - Microsoft.DataFactory/factories/write
+            - Microsoft.DataFactory/locations/configureFactoryRepo/action
+            - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+          import:
+            attributes_supplied:
+                - data_factory_id
+            recipe_digest: 89aae3221d028281687454fffb2561bb3085c8863031e3d19d4f9ca34ef8dd31
+            result: round_tripped
+          module_digest: 18f4944ff62cafebf1f1c38d486dcd79d2a92886259a134fb1081a2b89dc3df2
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T06:58:23Z

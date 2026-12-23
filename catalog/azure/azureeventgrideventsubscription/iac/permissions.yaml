@@ -30,6 +30,12 @@ spec:
         provenance: derived
         privilege: ordinary
         notes: "Covers azurerm_eventgrid_system_topic_event_subscription (the system_topic_id-addressed arm) -- Azure models these as CHILDREN of the system topic rather than scoped attachments, so the child-resource actions on the topic's scope authorize the same lifecycle, with the same masked-webhook and delivery-attribute read-backs. Exactly one of the two groups is exercised per deployment; the addressing choice in the manifest decides which."
+      - purpose: DeliverToStorage
+        actions:
+          - Microsoft.Storage/storageAccounts/write
+        provenance: derived
+        privilege: ordinary
+        notes: Required only when events go to a storage queue or a dead-letter container -- Azure lets a principal point a subscription at a storage account only if it may change that account, so it checks this action on the account's own scope when the subscription is written (service-side). Read alone is refused.
       - purpose: ReadDestinationContext
         actions:
           - Microsoft.Storage/storageAccounts/read

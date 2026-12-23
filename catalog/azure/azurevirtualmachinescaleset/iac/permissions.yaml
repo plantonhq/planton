@@ -15,25 +15,31 @@ spec:
           - Microsoft.Compute/virtualMachineScaleSets/read
           - Microsoft.Compute/virtualMachineScaleSets/write
           - Microsoft.Compute/virtualMachineScaleSets/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers all three engine resources -- azurerm_linux_virtual_machine_scale_set / azurerm_windows_virtual_machine_scale_set (UNIFORM) and azurerm_orchestrated_virtual_machine_scale_set (FLEXIBLE); exactly one deploys, chosen by orchestration mode and OS. Create, refresh, in-place updates (scale, image, upgrade policy), and destroy. Instance disks are created and deleted through the scale-set API itself, so no separate Microsoft.Compute/disks grant is needed.
+      - purpose: ReadRollingUpgrades
+        actions:
+          - Microsoft.Compute/virtualMachineScaleSets/rollingUpgrades/read
+        provenance: proven
+        privilege: ordinary
+        notes: Before it deletes a UNIFORM scale set, the provider looks for a rolling upgrade still in progress. Without this read the set deploys but cannot be destroyed.
       - purpose: JoinSubnets
         actions:
           - Microsoft.Network/virtualNetworks/subnets/join/action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Every NIC template's ip_configuration references a subnet (network_interfaces[].ip_configurations[].subnet_id); ARM authorizes placing instances into each referenced subnet with join/action on the subnet's scope at create -- a service-side check the modules never call directly.
       - purpose: JoinLoadBalancingPools
         actions:
           - Microsoft.Network/loadBalancers/backendAddressPools/join/action
           - Microsoft.Network/applicationGateways/backendAddressPools/join/action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Required only when ip_configurations reference load-balancer or application-gateway backend pools (load_balancer_backend_address_pool_ids / application_gateway_backend_address_pool_ids in both engines' NIC templates) -- ARM checks join/action on each referenced pool's scope, service-side.
       - purpose: AssignUserManagedIdentities
         actions:
           - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
-        provenance: derived
+        provenance: proven
         privilege: uses_identity
         notes: Required only when identity carries USER_ASSIGNED / SYSTEM_AND_USER_ASSIGNED identities -- ARM checks assign/action on every identity referenced in the scale-set payload, service-side.

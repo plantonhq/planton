@@ -18,6 +18,13 @@ spec:
         provenance: derived
         privilege: ordinary
         notes: Covers azurerm_ai_foundry -- the hub is ARM-wise a Microsoft.MachineLearningServices/workspaces resource of kind "Hub" (the module source provisions exactly that; the Microsoft.CognitiveServices namespace is NOT involved). Create, in-place updates (insights, registry, public access, network mode), read/refresh, and destroy; deletion is a SOFT delete of the ML workspace class, and the purge-on-destroy path rides the same delete action (the namespace publishes no separate purge operation). Migrated from the module README's summary ("workspaces/* on the resource group -- Contributor covers it"), tightened here to the three verbs the module exercises.
+      - purpose: AttachStorageAccountAndKeyVault
+        actions:
+          - Microsoft.Storage/storageAccounts/write
+          - Microsoft.KeyVault/vaults/write
+        provenance: derived
+        privilege: ordinary
+        notes: Azure lets a principal attach a storage account or a key vault to a hub only if it may change it, so it checks the matching action on that resource's own scope when the hub is written (service-side). Read alone is refused.
       - purpose: ReadCompanionAttachments
         actions:
           - Microsoft.KeyVault/vaults/read

@@ -1,0 +1,15 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurevirtualmachinescaleset
+spec:
+  # A Linux, Windows or flexible scale set is a different resource type
+  # with the same ID shape: the scale set's full ARM resource ID.
+  values:
+    - name: scale_set_id
+      derivations:
+        - from_output: scale_set_id
+      where_to_find: >-
+        Portal -> Virtual machine scale sets -> the scale set -> Overview
+        -> JSON View -> Resource ID, or `az vmss show -g <rg> -n <name>
+        --query id`.

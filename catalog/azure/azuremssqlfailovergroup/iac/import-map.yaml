@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azuremssqlfailovergroup
+spec:
+  # The failover group's identity is its full ARM resource ID.
+  values:
+    - name: failover_group_id
+      derivations:
+        - from_output: failover_group_id
+      where_to_find: >-
+        `az sql failover-group show -g <rg> -s <server> -n <name> --query
+        id`.

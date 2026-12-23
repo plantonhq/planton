@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuredatafactorydataflow
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageDataFlow
+              reach: target
+          granted_permissions:
+            - Microsoft.DataFactory/factories/dataflows/delete
+            - Microsoft.DataFactory/factories/dataflows/read
+            - Microsoft.DataFactory/factories/dataflows/write
+          import:
+            attributes_supplied:
+                - data_flow_id
+            recipe_digest: 0d30bcdaa8cf27cec1b6f61a31ac57afe3ba97b92cc90c9141cf4679bba774da
+            result: round_tripped
+          module_digest: 53e1d8009fc6c4655cb25bf9e7d605f5ca36be42b528fc9a9a25b5201f922d8b
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T06:58:23Z

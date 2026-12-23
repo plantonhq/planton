@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurebackupcontainerstorageaccount
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageRegistration
+              reach: target
+            - key: ProtectStorageAccount
+              reach: target
+            - key: ReadStorageAccount
+              reach: target
+          granted_permissions:
+            - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/delete
+            - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/read
+            - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/write
+            - Microsoft.RecoveryServices/Vaults/backupOperations/read
+            - Microsoft.Storage/storageAccounts/read
+            - Microsoft.Storage/storageAccounts/write
+          import:
+            attributes_supplied:
+                - backup_container_id
+            recipe_digest: bcd1311422a648fbcbb48e80c394401ee4dcdf48b508856205921f3bdbc9f780
+            result: round_tripped
+          module_digest: 52287b59fca657a010234744ea9b4240868bd9b2a1fa5513e6555d8d7f6bb209
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T02:48:39Z

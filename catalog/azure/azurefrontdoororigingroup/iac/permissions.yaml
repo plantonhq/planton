@@ -15,6 +15,6 @@ spec:
           - Microsoft.Cdn/profiles/origingroups/read
           - Microsoft.Cdn/profiles/origingroups/write
           - Microsoft.Cdn/profiles/origingroups/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_cdn_frontdoor_origin_group -- create, read/refresh, in-place load-balancing/probe/affinity updates, and destroy. The parent profile is addressed by its ARM ID parsed from the profile_id reference, and the module performs no other API calls. Held via CDN Profile Contributor, Contributor, or narrower custom roles.

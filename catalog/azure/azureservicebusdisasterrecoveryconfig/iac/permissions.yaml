@@ -10,6 +10,12 @@ metadata:
 spec:
   azure:
     groups:
+      - purpose: ChangePartnerNamespace
+        actions:
+          - Microsoft.ServiceBus/namespaces/write
+        provenance: derived
+        privilege: ordinary
+        notes: Azure lets a principal pair a namespace only if it may change that namespace, so it checks this action on the PARTNER namespace's own scope when the pairing is written (service-side), as it does for an Event Hubs pairing. A partner in another resource group or subscription needs it there.
       - purpose: ManageDisasterRecoveryConfig
         actions:
           - Microsoft.ServiceBus/namespaces/disasterRecoveryConfigs/read
@@ -22,6 +28,7 @@ spec:
         actions:
           - Microsoft.ServiceBus/namespaces/disasterRecoveryConfigs/breakPairing/action
           - Microsoft.ServiceBus/namespaces/disasterrecoveryconfigs/checkNameAvailability/action
+          - Microsoft.ServiceBus/namespaces/disasterRecoveryConfigs/action
         provenance: derived
         privilege: ordinary
         notes: The provider's lifecycle choreography beyond plain CRUD -- changing partner_namespace_id break-pairs before re-pairing, destroy break-pairs before deleting, and after deletion the provider polls the namespace-scoped name-availability check until Azure releases the alias name. Spellings match Azure's operation inventory (lowercase disasterrecoveryconfigs on the name-availability action).

@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuredatafactorypipeline
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManagePipeline
+              reach: target
+          granted_permissions:
+            - Microsoft.DataFactory/factories/pipelines/delete
+            - Microsoft.DataFactory/factories/pipelines/read
+            - Microsoft.DataFactory/factories/pipelines/write
+          import:
+            attributes_supplied:
+                - pipeline_id
+            recipe_digest: a94f77021273b13171faaa93e976f81cc14527e81809de0c278a8b2b0bd52678
+            result: round_tripped
+          module_digest: dac8f06471f1ba37af41f6cee2e1b69ebf557979f76297a0ab472526ace07ca1
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T06:58:23Z

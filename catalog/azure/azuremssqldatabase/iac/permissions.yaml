@@ -16,35 +16,43 @@ spec:
           - Microsoft.Sql/servers/databases/read
           - Microsoft.Sql/servers/databases/write
           - Microsoft.Sql/servers/databases/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_mssql_database (the module's only resource) -- create, read/refresh, in-place updates, and destroy. servers/read is required because the provider resolves the parent server's properties from server_id during create and refresh before it can address the database.
+      - purpose: ReadElasticPool
+        actions:
+          - Microsoft.Sql/servers/elasticPools/read
+        provenance: proven
+        privilege: ordinary
+        notes: Exercised only when elastic_pool_id is set -- the provider reads the pool the database joins before it creates the database.
       - purpose: ManageBackupPolicies
         actions:
           - Microsoft.Sql/servers/databases/backupShortTermRetentionPolicies/read
           - Microsoft.Sql/servers/databases/backupShortTermRetentionPolicies/write
           - Microsoft.Sql/servers/databases/backupLongTermRetentionPolicies/read
           - Microsoft.Sql/servers/databases/backupLongTermRetentionPolicies/write
-        provenance: derived
+          - Microsoft.Sql/locations/shortTermRetentionPolicyAzureAsyncOperation/read
+          - Microsoft.Sql/locations/longTermRetentionPolicyAzureAsyncOperation/read
+        provenance: proven
         privilege: ordinary
-        notes: The provider orchestrates the retention ARM sub-APIs behind the resource's short_term_retention_policy and long_term_retention_policy blocks; it reads both policies on every refresh even when the blocks are unset, so the read actions are unconditional.
+        notes: The provider orchestrates the retention ARM sub-APIs behind the resource's short_term_retention_policy and long_term_retention_policy blocks; it reads both policies on every refresh even when the blocks are unset, so the read actions are unconditional. Each write is polled at the region, which is what the two AzureAsyncOperation reads are for.
       - purpose: ManageTransparentDataEncryption
         actions:
           - Microsoft.Sql/servers/databases/transparentDataEncryption/read
           - Microsoft.Sql/servers/databases/transparentDataEncryption/write
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: transparent_data_encryption_enabled and the database-scoped CMK fields ride the TDE ARM sub-API, which the provider reads on refresh and writes whenever the flags or the Key Vault key change.
       - purpose: ManageThreatDetectionPolicy
         actions:
           - Microsoft.Sql/servers/databases/securityAlertPolicies/read
           - Microsoft.Sql/servers/databases/securityAlertPolicies/write
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Required only when threat_detection_policy is set -- the provider manages the database-scoped Defender security-alert policy through this sub-API.
       - purpose: AssignUserManagedIdentities
         actions:
           - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
-        provenance: derived
+        provenance: proven
         privilege: uses_identity
         notes: Required only when user_assigned_identity_ids carries the database-scoped CMK identities -- ARM checks assign/action on every identity referenced in the database payload (service-side; the module only passes the resolved identity IDs). The identity itself needs key unwrap/wrap access on the Key Vault, which is the identity's grant, not the runner's.

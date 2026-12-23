@@ -545,6 +545,20 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `gcpservicenetworkingconnection` | 2026-12-23, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpidentityplatformtenant` | 2026-12-23, `minimal`, `oidc-provider` (asks for `tenant_id`) | provider-only settings (config-only, see the catalog rows) |
 | `gcpvertexaiendpoint` | 2026-12-23, `dedicated-endpoint`, `minimal` (asks for `endpoint_name`) | provider-only settings (config-only, see the catalog rows) |
+| `azurebackupcontainerstorageaccount` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuredatafactory` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuredatafactorydataflow` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuredatafactorypipeline` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuredataprotectionbackuppolicy` | 2026-12-23, blob-dual-store, kubernetes-nested-retention, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureexpressroutecircuit` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureexpressroutecircuitpeering` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurefrontdoorcustomdomain` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurefrontdoorendpoint` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurefrontdoororigin` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurefrontdoororigingroup` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuremssqldatabase` | 2026-12-23, minimal, pool-attach (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuremssqlfailovergroup` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurevirtualmachinescaleset` | 2026-12-23, flexible, uniform (adopted with OpenTofu, Planton's own outputs withheld) | — |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

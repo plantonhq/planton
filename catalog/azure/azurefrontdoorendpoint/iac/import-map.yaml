@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurefrontdoorendpoint
+spec:
+  # The endpoint's identity is its full ARM resource ID.
+  values:
+    - name: endpoint_id
+      derivations:
+        - from_output: endpoint_id
+      where_to_find: >-
+        `az afd endpoint show -g <rg> --profile-name <profile>
+        --endpoint-name <name> --query id`.

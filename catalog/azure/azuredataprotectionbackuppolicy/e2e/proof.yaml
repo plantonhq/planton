@@ -1,0 +1,28 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuredataprotectionbackuppolicy
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageBackupPolicy
+              reach: target
+          granted_permissions:
+            - Microsoft.DataProtection/backupVaults/backupPolicies/delete
+            - Microsoft.DataProtection/backupVaults/backupPolicies/read
+            - Microsoft.DataProtection/backupVaults/backupPolicies/write
+          import:
+            attributes_supplied:
+                - backup_policy_id
+                - backup_policy_id
+                - backup_policy_id
+            recipe_digest: 804f89bfb0ef96e0c547f4d0dd399a9c9f28613e6161837cb12b960dabbb10d7
+            result: round_tripped
+          module_digest: 89f43b329042dc635c3ba050b503c0b58ee620db2ea4e64ab6ab7e369251d12a
+          proven_on: "2026-12-23"
+          scenarios:
+            - blob-dual-store
+            - kubernetes-nested-retention
+            - minimal
+          source: e2e-prove run on 2026-12-23T06:58:23Z
