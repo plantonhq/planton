@@ -37,6 +37,7 @@ go_library(
         "//e2e/framework/provider",
         "//iac/catalogkindimportmap/v1:catalogkindimportmap",
         "//internal/manifest",
+        "//pkg/catalogbundle",
         "//pkg/catalogkindreflect",
         "//pkg/downloads/modulefiles",
         "//pkg/e2e/profile",

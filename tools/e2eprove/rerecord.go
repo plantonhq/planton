@@ -9,6 +9,8 @@ import (
 	"strings"
 
 	"sigs.k8s.io/yaml"
+
+	"github.com/plantonhq/planton/e2e/framework/runner"
 )
 
 // recordFrom records a finished run again from its folder: the lane results
@@ -23,6 +25,17 @@ func recordFrom(root, provider, runDir string, kinds []string) (string, error) {
 	results, err := readResults(filepath.Join(runDir, "results"))
 	if err != nil {
 		return "", err
+	}
+	if len(kinds) > 0 {
+		// --kinds limits the record to those kinds: no other kind's proof is
+		// touched.
+		var only []runner.ProveResult
+		for _, r := range results {
+			if contains(kinds, r.Kind) {
+				only = append(only, r)
+			}
+		}
+		results = only
 	}
 	if len(kinds) == 0 {
 		for _, o := range outcomes(results) {

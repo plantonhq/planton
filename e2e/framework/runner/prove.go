@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/plantonhq/planton/pkg/catalogbundle"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -61,6 +62,10 @@ type ProveResult struct {
 	// whose module moved under the run (another session's edit), because the
 	// proof would name bytes no lane ran.
 	ModuleDigest string `json:"moduleDigest,omitempty"`
+	// RecipeDigest is the kind's import recipe digest when the lane
+	// started: the recipe its import round-trip tested. A proof never
+	// credits an import to a recipe that changed after.
+	RecipeDigest string `json:"recipeDigest,omitempty"`
 }
 
 // ProveGrantedGroup is one group a lane's identity held, and where.
@@ -122,6 +127,7 @@ func newProveRecorder(tc *provider.KindTestContext, scenarioManifest string) *pr
 		// A digest that cannot be read leaves the field empty, which the
 		// prover reads as "unknown" and refuses to prove on.
 		r.result.ModuleDigest, _ = modulefiles.TerraformDigest(modulefiles.WorkingTree(tc.RepoRoot), ModuleDirOf(tc.Provider, tc.Kind))
+		r.result.RecipeDigest, _ = catalogbundle.ImportRecipeDigestFrom(modulefiles.WorkingTree(tc.RepoRoot), tc.Provider, tc.Kind)
 	}
 	return r
 }

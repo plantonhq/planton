@@ -30,3 +30,14 @@ func TestAResultForAScenarioTheLaneShouldNotRunIsSetAside(t *testing.T) {
 		t.Fatalf("failures %v proved %v unfinished %v skips %v", o.failures, o.proved, unfinished, skips)
 	}
 }
+
+func TestAnImportIsNotCreditedToARecipeThatChangedAfterItsRun(t *testing.T) {
+	proved := []runner.ProveResult{{Kind: "k", Scenario: "minimal", Passed: true, RecipeDigest: "old",
+		Import: runner.ProveImportResult{Result: "round_tripped", Attributes: []string{"id"}}}}
+	if got := importProof(proved, "new"); got.GetResult().String() != "not_attempted" || got.GetReason() == "" {
+		t.Fatalf("got %v", got)
+	}
+	if got := importProof(proved, "old"); got.GetResult().String() != "round_tripped" {
+		t.Fatalf("same recipe: got %v", got)
+	}
+}

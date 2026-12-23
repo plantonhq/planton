@@ -450,6 +450,14 @@ func writeProofAt(root, provider, kind, digest string, proved []runner.ProveResu
 func importProof(proved []runner.ProveResult, recipe string) *proofv1.ImportProof {
 	result := &proofv1.ImportProof{Result: proofv1.ImportResult_not_attempted, RecipeDigest: recipe}
 	for _, r := range proved {
+		if r.RecipeDigest != "" && r.RecipeDigest != recipe {
+			// The round-trip tested a recipe that has changed since: it
+			// proves nothing about the recipe the proof would name.
+			return &proofv1.ImportProof{Result: proofv1.ImportResult_not_attempted, RecipeDigest: recipe,
+				Reason: "The import recipe changed after the run that tested it; it needs a new run."}
+		}
+	}
+	for _, r := range proved {
 		switch r.Import.Result {
 		case "failed":
 			return &proofv1.ImportProof{Result: proofv1.ImportResult_failed, Reason: r.Import.Reason, RecipeDigest: recipe}
