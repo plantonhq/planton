@@ -1,5 +1,5 @@
 # The second act of http-min.yaml: the same object with one change in place:
-# the namespace's description. Not a scenario of its own: the second-act
+# the instance's stage attribute. Not a scenario of its own: the second-act
 # annotation keeps discovery from running it as a lane.
 apiVersion: aws.planton.dev/v1alpha1
 kind: AwsCloudMapNamespace
@@ -20,11 +20,11 @@ metadata:
 spec:
   region: us-west-2
   type: HTTP
-  description: Planton E2E API-only namespace, updated
+  description: Planton E2E API-only discovery namespace
   services:
   - name: workers
     instances:
     - instanceId: worker-1
       customAttributes:
-        stage: e2e
+        stage: e2e-second
         zone: usw2-az1

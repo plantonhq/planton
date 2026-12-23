@@ -43,3 +43,55 @@ spec:
         reach: target
         privilege: ordinary
         notes: Read-side during plan/refresh for each association's status, and the create-time waiter polls it to surface asynchronous delivery failures. The service reference lists no resource types for this action (non-scopable), so an ARN-scoped grant would be a runtime deny -- the wildcard is the narrowest possible scope.
+      - sid: DescribeVpcs
+        actions:
+          - ec2:DescribeVpcs
+        resources:
+          - "*"
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: vpc_ids
+        notes: "Associating a VPC has Route 53 Resolver look it up with the caller's permissions. The action supports no resource-level scoping (the service reference lists no resource types for it), so the wildcard is the narrowest possible scope."
+      - sid: LogDeliveryCloudWatch
+        actions:
+          - logs:CreateLogDelivery
+          - logs:DeleteLogDelivery
+          - logs:PutResourcePolicy
+          - logs:DescribeResourcePolicies
+          - logs:DescribeLogGroups
+        resources:
+          - "*"
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "Resolver delivers query logs through AWS's log delivery service, and sets that delivery up with the caller's permissions: without logs:CreateLogDelivery the create is refused. The resource-policy and log-group actions serve a CloudWatch log group destination. The service reference lists no resource types for any of them that the delivery setup could be scoped to, so the wildcard is the narrowest possible scope."
+      - sid: LogDeliveryS3
+        actions:
+          - s3:GetBucketPolicy
+          - s3:PutBucketPolicy
+        resources:
+          - arn:aws:s3:::*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "Needed only when destination_arn is an S3 bucket: AWS adds the log-delivery statement to the bucket's policy with the caller's permissions. Tighten it to the destination bucket."
+      - sid: LogDeliveryFirehose
+        actions:
+          - firehose:TagDeliveryStream
+        resources:
+          - arn:aws:firehose:*:*:deliverystream/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "Needed only when destination_arn is a Firehose stream: AWS tags the stream LogDeliveryEnabled with the caller's permissions. Tighten it to the destination stream."
+      - sid: CreateLogDeliveryServiceLinkedRole
+        actions:
+          - iam:CreateServiceLinkedRole
+        resources:
+          - arn:aws:iam::*:role/aws-service-role/delivery.logs.amazonaws.com/AWSServiceRoleForLogDelivery*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "The first log delivery to a Firehose stream in an account creates AWS's log-delivery role. Needed once per account, then dormant."

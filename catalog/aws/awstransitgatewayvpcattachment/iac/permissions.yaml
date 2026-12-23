@@ -53,9 +53,10 @@ spec:
           - ec2:DescribeTransitGateways
           - ec2:GetTransitGatewayRouteTableAssociations
           - ec2:GetTransitGatewayRouteTablePropagations
+          - ec2:DescribeTags
         resources:
           - "*"
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: Read-side during plan/refresh -- the attachment itself, the gateway (whose Options carry the default route table ids the provider needs to resolve pinned membership), and the default table's association/propagation state. EC2 Describe/Get APIs here support no resource-level scoping, so the wildcard is the narrowest possible scope.
+        notes: DescribeTags is read back after a tag changes. Read-side during plan/refresh -- the attachment itself, the gateway (whose Options carry the default route table ids the provider needs to resolve pinned membership), and the default table's association/propagation state. EC2 Describe/Get APIs here support no resource-level scoping, so the wildcard is the narrowest possible scope.

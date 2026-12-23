@@ -26,9 +26,10 @@ spec:
       - sid: DescribeTransitGateways
         actions:
           - ec2:DescribeTransitGateways
+          - ec2:DescribeTags
         resources:
           - "*"
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: Gateway state, options, and tags during plan/refresh, plus the create and delete wait loops (the provider polls until the gateway reaches available, and until it is deleted). EC2 Describe APIs support no resource-level scoping (the service reference lists no resource types), so the wildcard is the narrowest possible scope.
+        notes: DescribeTags is read back after a tag changes. Gateway state, options, and tags during plan/refresh, plus the create and delete wait loops (the provider polls until the gateway reaches available, and until it is deleted). EC2 Describe APIs support no resource-level scoping (the service reference lists no resource types), so the wildcard is the narrowest possible scope.

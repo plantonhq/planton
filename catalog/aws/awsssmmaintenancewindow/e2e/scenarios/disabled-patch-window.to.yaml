@@ -1,5 +1,5 @@
 # The second act of disabled-patch-window.yaml: the same object with one
-# change in place: the window's length and a target's description. Not a
+# change in place: the window's length. Not a
 # scenario of its own: the second-act annotation keeps discovery from running
 # it as a lane.
 apiVersion: aws.planton.dev/v1alpha1
@@ -33,7 +33,7 @@ spec:
     - key: tag:planton-e2e-ssm
       values:
       - never-matches
-    description: E2E tag target, updated
+    description: E2E tag target matching nothing
   tasks:
   - name: patch-scan
     taskType: RUN_COMMAND

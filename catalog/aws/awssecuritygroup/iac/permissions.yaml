@@ -44,9 +44,21 @@ spec:
         actions:
           - ec2:DescribeSecurityGroups
           - ec2:DescribeSecurityGroupVpcAssociations
+          - ec2:DescribeNetworkInterfaces
         resources:
           - "*"
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: Read-side during plan/refresh for the group with its inline rules and for the multi-VPC association state. EC2 Describe APIs support no resource-level scoping (empty Resources lists in the service reference), so the wildcard is the narrowest possible scope.
+        notes: DescribeNetworkInterfaces is needed to destroy any group, because the provider lists what still uses it first. Read-side during plan/refresh for the group with its inline rules and for the multi-VPC association state. EC2 Describe APIs support no resource-level scoping (empty Resources lists in the service reference), so the wildcard is the narrowest possible scope.
+      - sid: DeleteLeftoverNetworkInterfaces
+        actions:
+          - ec2:DetachNetworkInterface
+          - ec2:DeleteNetworkInterface
+        resources:
+          - arn:aws:ec2:*:*:network-interface/*
+          - arn:aws:ec2:*:*:instance/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "Destroying a group that Lambda, Comprehend, DMS, RDS or QuickSight used first removes the network interfaces those services leave behind in it; without this the destroy is refused for exactly those groups. The provider touches only interfaces it recognizes as one of those services'. Detaching authorizes on the interface and on the instance it was attached to."

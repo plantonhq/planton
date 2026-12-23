@@ -72,3 +72,14 @@ spec:
         reach: target
         privilege: ordinary
         notes: The rule group, each owned domain list, and each association are tagged (tags = local.aws_tags) -- tag-on-create plus reconciliation and the tag read on every refresh, scoped per the service reference.
+      - sid: DescribeVpcs
+        actions:
+          - ec2:DescribeVpcs
+        resources:
+          - "*"
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: vpc_associations
+        notes: "Associating the rule group with a VPC has Route 53 Resolver look the VPC up with the caller's permissions. The action supports no resource-level scoping (the service reference lists no resource types for it), so the wildcard is the narrowest possible scope."

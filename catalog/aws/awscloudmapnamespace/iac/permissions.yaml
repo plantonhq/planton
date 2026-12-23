@@ -87,3 +87,23 @@ spec:
         reach: target
         privilege: ordinary
         notes: Needed only for PRIVATE_DNS -- the service validates the paired vpc_id at namespace creation (also part of AWSCloudMapFullAccess). NON-SCOPABLE per the EC2 service reference.
+      - sid: CreateHealthChecks
+        actions:
+          - route53:CreateHealthCheck
+        resources:
+          - "*"
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "Registering an instance in a DNS namespace has Cloud Map create its Route 53 health check with the caller's permissions. AWS asks for it for a service with a custom health check too. The action supports no resource-level scoping (the service reference lists no resource types for it), so the wildcard is the narrowest possible scope."
+      - sid: ManageHealthChecks
+        actions:
+          - route53:GetHealthCheck
+          - route53:UpdateHealthCheck
+          - route53:DeleteHealthCheck
+        resources:
+          - arn:aws:route53:::healthcheck/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "Cloud Map reads, changes and deletes the Route 53 health checks it made with the caller's permissions, as AWS's own AWSCloudMapFullAccess policy lists."

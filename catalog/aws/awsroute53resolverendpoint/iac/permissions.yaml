@@ -59,6 +59,7 @@ spec:
           - ec2:DescribeNetworkInterfaces
           - ec2:ModifyNetworkInterfaceAttribute
           - ec2:DescribeSubnets
+          - ec2:DescribeVpcs
           - ec2:DescribeSecurityGroups
           - ec2:DescribeAvailabilityZones
         resources:
@@ -66,4 +67,4 @@ spec:
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: The Resolver service materializes one ENI per ip_addresses entry in YOUR subnets on the CALLER's authority -- AWS's own Route53ResolverFullAccess managed policy pairs exactly this EC2 set with the resolver actions. The Describe* actions are NON-SCOPABLE per the EC2 service reference, and the ENI create/delete/modify calls originate service-side against caller permissions, so the wildcard is the honest scope; narrow with conditions (e.g. aws:ResourceTag) only after live capture proves them.
+        notes: The Resolver service materializes one ENI per ip_addresses entry in YOUR subnets on the CALLER's authority -- AWS's own Route53ResolverFullAccess managed policy pairs this EC2 set with the resolver actions. The Describe* actions are NON-SCOPABLE per the EC2 service reference, and the ENI create/delete/modify calls originate service-side against caller permissions, so the wildcard is the honest scope; narrow with conditions (e.g. aws:ResourceTag) only after live capture proves them.
