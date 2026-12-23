@@ -16,7 +16,7 @@ spec:
           - firebase.clients.get
           - firebase.clients.update
           - firebase.clients.delete
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_firebase_android_app (Terraform, beta provider) / firebase.AndroidApp (Pulumi) and the google_firebase_android_app_config / firebase.GetAndroidAppConfig lookup. IAM's inventory files every Firebase app registration -- Android, iOS, web -- under the firebase.clients class -- projects.androidApps.create authorizes as clients.create, get and getConfig as clients.get, patch as clients.update, and :remove (deletion_policy DELETE, immediate) as clients.delete. ABANDON and PREVENT call no delete API. roles/firebase.admin (or roles/firebase.developAdmin) contains all four.
@@ -26,7 +26,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Required only when app_check composes at least one resource. Covers google_project_service (Terraform) / projects.Service (Pulumi) enabling firebaseappcheck.googleapis.com. Both modules pin disable_on_destroy=false, so neither engine ever calls the disable path and serviceusage.services.disable is deliberately not granted. The Firebase Management API itself is enabled by the GcpFirebaseProject the app lives in. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -34,7 +34,7 @@ spec:
         permissions:
           - firebaseappcheck.playIntegrityConfig.get
           - firebaseappcheck.playIntegrityConfig.update
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Required only when app_check composes a Play Integrity configuration (app_check.play_integrity declared and not disabled with enabled false). google_firebase_app_check_play_integrity_config / firebase.AppCheckPlayIntegrityConfig is a per-app singleton -- the provider's create and update are both a PATCH (Google authorizes as playIntegrityConfig.update), get covers refresh, and its destroy calls no API (the configuration is never deleted on Google's side). roles/firebaseappcheck.admin contains both.
@@ -42,7 +42,7 @@ spec:
         permissions:
           - firebaseappcheck.debugTokens.get
           - firebaseappcheck.debugTokens.update
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:

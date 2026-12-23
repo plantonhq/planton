@@ -25,11 +25,11 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: The kind has no import recipe yet.
-            result: not_attempted
+            recipe_digest: f056e7410d06c1cb6063a408bf7d1b7e3c94da65fe1b48aac946b8cdfaef61a8
+            result: round_tripped
           module_digest: d5201450393f82b9517c95412ff4db75bae3d44eef2e8e5e6b052faf2c97dd6c
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-23"
           scenarios:
             - minimal
             - multi-tenant-providers
-          source: e2e-prove run on 2026-12-22T04:36:24Z
+          source: e2e-prove run on 2026-12-23T01:45:48Z

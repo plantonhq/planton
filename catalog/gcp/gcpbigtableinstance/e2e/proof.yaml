@@ -1,0 +1,39 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpbigtableinstance
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableBigtableAdminApi
+              reach: target
+            - key: ManageInstance
+              reach: target
+            - key: ManageClusters
+              reach: target
+          granted_permissions:
+            - bigtable.clusters.create
+            - bigtable.clusters.delete
+            - bigtable.clusters.get
+            - bigtable.clusters.list
+            - bigtable.clusters.update
+            - bigtable.instances.create
+            - bigtable.instances.delete
+            - bigtable.instances.get
+            - bigtable.instances.list
+            - bigtable.instances.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: 'plan after blind re-import updates google_bigtable_instance.this.instance_type (changed: [deletion_protection instance_type labels terraform_labels]) -- not a declared config-only/write-normalized attribute of google_bigtable_instance nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-4154643752/terraform.tfstate.pre-roundtrip'
+            recipe_digest: acf40b339fa20ebabfd689daf09b726698072c51871f75d9ebe9919ddea8babb
+            result: failed
+          module_digest: ceabae81989d9ff6ac9b5495ceb54cab80007a6581db0dc2e48d7afc478dfe31
+          proven_on: "2026-12-23"
+          scenarios:
+            - autoscaling
+            - minimal
+          source: e2e-prove run on 2026-12-23T01:45:47Z

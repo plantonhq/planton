@@ -536,6 +536,13 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `azurestoragequeue` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azurestorageshare` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azurevpnsite` | 2026-12-22, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `gcpvpcpeering` | 2026-12-23, `consensus-dual-stack-flags`, `independent-flags`, `routes-config-existing-peering` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpfirebaseproject` | 2026-12-23, `app-check`, `default-bucket`, `minimal` (asks for `service_id`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpidentityplatformconfig` | 2026-12-23, `minimal`, `multi-tenant-providers` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpfirestorebackupschedule` | 2026-12-23, `minimal` (asks for `schedule_id`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpspannerbackupschedule` | 2026-12-23, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpserviceconnectionpolicy` | 2026-12-23, `memorystore-policy` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpservicenetworkingconnection` | 2026-12-23, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

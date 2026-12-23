@@ -1,0 +1,40 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpfirebaseandroidapp
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageAppRegistration
+              reach: target
+            - key: EnableAppCheckApi
+              reach: target
+            - key: ManagePlayIntegrityConfig
+              reach: target
+            - key: ManageAppCheckDebugTokens
+              reach: target
+          granted_permissions:
+            - firebase.clients.create
+            - firebase.clients.delete
+            - firebase.clients.get
+            - firebase.clients.update
+            - firebaseappcheck.debugTokens.get
+            - firebaseappcheck.debugTokens.update
+            - firebaseappcheck.playIntegrityConfig.get
+            - firebaseappcheck.playIntegrityConfig.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: 'Error: Import id "1:251259095399:android:50cba18200e6efc2ef07c2/planton-catalog-e2e/apps/1:251259095399:android:50cba18200e6efc2ef07c2/debugTokens/M2RiMjFmNWYtMDRjNS00NDQ0LTlkZDQtMmY1YTQ1NDE2YjQ3" doesn''t match any of the accepted formats: [^projects/(?P<project>[^/]+)/apps/(?P<app_id>[^/]+)/debugTokens/(?P<debug_token_id>[^/]+)$ ^(?P<project>[^/]+)/(?P<app_id>[^/]+)/(?P<debug_token_id>[^/]+)$ ^(?P<app_id>[^/]+)/(?P<debug_token_id>[^/]+)$]'
+            recipe_digest: c70a3f8b9e51b422bc45f1980fc51605b7111e087432720e4ce92c11a710cd9d
+            result: failed
+          module_digest: 128f491a202456b685ce4daf9696d2f59358795e9966fb58af2883a8123b33cf
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+            - play-integrity
+            - with-api-key
+          source: e2e-prove run on 2026-12-23T01:45:47Z

@@ -1,0 +1,39 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpfirebaseappleapp
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageAppRegistration
+              reach: target
+            - key: EnableAppCheckApi
+              reach: target
+            - key: ManageAppAttestConfig
+              reach: target
+            - key: ManageAppCheckDebugTokens
+              reach: target
+          granted_permissions:
+            - firebase.clients.create
+            - firebase.clients.delete
+            - firebase.clients.get
+            - firebase.clients.update
+            - firebaseappcheck.appAttestConfig.get
+            - firebaseappcheck.appAttestConfig.update
+            - firebaseappcheck.debugTokens.get
+            - firebaseappcheck.debugTokens.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: 'Error: Import id "1:251259095399:ios:0f27d46ca2c0ae79ef07c2/planton-catalog-e2e/apps/1:251259095399:ios:0f27d46ca2c0ae79ef07c2/debugTokens/ZDEwZGNlMTQtZGE5Zi00NWUzLTkxOWYtNzMwNjkwMzZmOWY4" doesn''t match any of the accepted formats: [^projects/(?P<project>[^/]+)/apps/(?P<app_id>[^/]+)/debugTokens/(?P<debug_token_id>[^/]+)$ ^(?P<project>[^/]+)/(?P<app_id>[^/]+)/(?P<debug_token_id>[^/]+)$ ^(?P<app_id>[^/]+)/(?P<debug_token_id>[^/]+)$]'
+            recipe_digest: a9f560c5aac03c8c5976ed351f080c89bd60cfa05bef4ec607257357a85b1ae3
+            result: failed
+          module_digest: a069a9460334a79976169f893f5c8a1219dcc87c8ce7456a9111b92bd022d31e
+          proven_on: "2026-12-23"
+          scenarios:
+            - app-attest
+            - minimal
+          source: e2e-prove run on 2026-12-23T01:45:47Z

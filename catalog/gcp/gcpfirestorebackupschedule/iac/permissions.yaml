@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling firestore.googleapis.com on the target project. disable_on_destroy is false in both modules, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -26,7 +26,7 @@ spec:
           - datastore.backupSchedules.delete
           - datastore.backupSchedules.get
           - datastore.backupSchedules.update
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_firestore_backup_schedule -- create with recurrence and retention; get for read/refresh; update for retention (the only mutable field); delete on destroy. Google's Firestore IAM reference maps the backupschedules API methods to exactly these permissions; the predefined roles/datastore.backupSchedulesAdmin carries them all (broader roles/datastore.owner or roles/firebase.admin also work, at more privilege than needed). The backups themselves are taken by Firestore's own service on the cadence, not by the runner -- no datastore.backups.* permission is exercised by the modules. The committed action-inventory snapshot (pkg/iac/actioninventory/gcp.yaml) carries the datastore service prefix and lists every permission here; the list was also verified against Google's Firestore IAM reference (cloud.google.com/firestore/docs/security/iam) live.

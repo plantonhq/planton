@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling spanner.googleapis.com on the target project. disable_on_destroy is false in both modules, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -27,7 +27,7 @@ spec:
           - spanner.backupSchedules.get
           - spanner.backupSchedules.update
           - spanner.databases.createBackup
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_spanner_backup_schedule -- create with cadence, retention, backup type, and encryption; get for read/refresh; update for the mutable fields (cron, retention_duration, encryption_config); delete on destroy. The backups the schedule creates are made by Spanner's own service on the cadence, not by the runner -- no spanner.backups.* permission is exercised by the modules. Google does check spanner.databases.createBackup on the database when the schedule is created (measured live).

@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling bigtableadmin.googleapis.com on the target project. disable_on_destroy is false in the module, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -27,7 +27,7 @@ spec:
           - bigtable.instances.list
           - bigtable.instances.update
           - bigtable.instances.delete
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers the instance half of google_bigtable_instance -- create, read/refresh, in-place updates (display name, labels, edition upgrade), and destroy. The provider finds an instance by listing them, so the first read needs bigtable.instances.list (measured live).
@@ -38,7 +38,7 @@ spec:
           - bigtable.clusters.list
           - bigtable.clusters.update
           - bigtable.clusters.delete
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Covers the inline cluster blocks of google_bigtable_instance. Unlike GKE node pools (which have no container.nodePools.* permissions and authorize as container.clusters.update), Bigtable clusters ARE separately authorized objects: bigtable.clusters.create/get/list/update/delete all exist in IAM's testable-permissions inventory, and adding, resizing, or removing a cluster block authorizes against them even though the clusters are declared inline on the instance resource."

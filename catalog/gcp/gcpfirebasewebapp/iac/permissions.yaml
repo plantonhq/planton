@@ -16,7 +16,7 @@ spec:
           - firebase.clients.get
           - firebase.clients.update
           - firebase.clients.delete
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_firebase_web_app (Terraform, beta provider) / firebase.WebApp (Pulumi) and the google_firebase_web_app_config / firebase.GetWebAppConfig lookup. IAM's inventory files every Firebase app registration -- Android, iOS, web -- under the firebase.clients class -- projects.webApps.create authorizes as clients.create, get and getConfig as clients.get, patch as clients.update, and :remove (deletion_policy DELETE, immediate) as clients.delete. ABANDON and PREVENT call no delete API. roles/firebase.admin (or roles/firebase.developAdmin) contains all four.
@@ -50,7 +50,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
@@ -80,7 +80,7 @@ spec:
         permissions:
           - firebaseappcheck.debugTokens.get
           - firebaseappcheck.debugTokens.update
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:

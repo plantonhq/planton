@@ -1,0 +1,36 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpserviceconnectionpolicy
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableApis
+              reach: target
+            - key: ManagePolicy
+              reach: target
+            - key: UseNetworkAndSubnetworks
+              reach: target
+          granted_permissions:
+            - compute.networks.get
+            - compute.networks.use
+            - compute.subnetworks.get
+            - compute.subnetworks.use
+            - networkconnectivity.operations.get
+            - networkconnectivity.serviceConnectionPolicies.create
+            - networkconnectivity.serviceConnectionPolicies.delete
+            - networkconnectivity.serviceConnectionPolicies.get
+            - networkconnectivity.serviceConnectionPolicies.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            recipe_digest: c202da3d6d158328054b3295c518aca726cec97f0e9883458ac6e667ff13f958
+            result: round_tripped
+          module_digest: 469363577097129e31641522c220ebc4158b3258638b855aaa25c5b05cd1ea22
+          proven_on: "2026-12-23"
+          scenarios:
+            - memorystore-policy
+          source: e2e-prove run on 2026-12-23T01:45:48Z

@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpfirestorebackupschedule
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableFirestoreApi
+              reach: target
+            - key: ManageBackupSchedule
+              reach: target
+          granted_permissions:
+            - datastore.backupSchedules.create
+            - datastore.backupSchedules.delete
+            - datastore.backupSchedules.get
+            - datastore.backupSchedules.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            attributes_supplied:
+                - schedule_id
+            recipe_digest: c32b09c2de1a19c9aa02353a2b95aa00d8d35757bc73b48f7abde64946ed6e13
+            result: round_tripped
+          module_digest: 570a7ebecd15b18c88b4e7716ccf66962405abe45bbfd4332813545c333f6631
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T01:45:47Z

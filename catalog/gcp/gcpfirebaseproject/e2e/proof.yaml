@@ -31,12 +31,14 @@ spec:
             - storage.buckets.get
             - storage.objects.list
           import:
-            reason: The kind has no import recipe yet.
-            result: not_attempted
+            attributes_supplied:
+                - service_id
+            recipe_digest: d9932a300bfd4ed85bc08925b7bbf6c19b2afeaf3a92c91ea9b1d0c4aaaab6bf
+            result: round_tripped
           module_digest: 471de55b47cfc5f709a71bcd45cce0aee8cc1c418ea214ea28e17eb830733a26
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-23"
           scenarios:
             - app-check
             - default-bucket
             - minimal
-          source: e2e-prove run on 2026-12-22T04:59:54Z
+          source: e2e-prove run on 2026-12-23T01:45:47Z

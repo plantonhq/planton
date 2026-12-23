@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling redis.googleapis.com on the target project. disable_on_destroy is false in the module, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -27,7 +27,7 @@ spec:
           - redis.instances.update
           - redis.instances.delete
           - redis.operations.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_redis_instance -- create, read/refresh, in-place updates (size, replicas, persistence, maintenance), and destroy, plus polling the long-running operation every mutation returns.
@@ -35,7 +35,7 @@ spec:
         permissions:
           - redis.instances.updateAuth
           - redis.instances.getAuthString
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:

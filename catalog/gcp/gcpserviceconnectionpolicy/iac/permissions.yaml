@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers the module's two google_project_service resources enabling networkconnectivity.googleapis.com (the control plane that owns the policy) and compute.googleapis.com (where the referenced network and subnets live). disable_on_destroy is false on both, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -27,7 +27,7 @@ spec:
           - networkconnectivity.serviceConnectionPolicies.update
           - networkconnectivity.serviceConnectionPolicies.delete
           - networkconnectivity.operations.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_network_connectivity_service_connection_policy -- create, read/refresh, in-place updates (psc_config contents, description, labels; location, network, service_class, and name are ForceNew), and destroy. Network Connectivity mutations return long-running operations the provider polls under networkconnectivity.operations.get. All five permissions verified present in IAM's testable-permissions inventory. The subnets and network are passed as resource paths, never mutated -- the endpoints later created in them are the connectivity automation's doing under Google-managed service agents, not this principal.
@@ -37,7 +37,7 @@ spec:
           - compute.networks.use
           - compute.subnetworks.get
           - compute.subnetworks.use
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Creating a policy checks that the caller may use the VPC network and each subnetwork the policy names (Google's setup page for service connection policies lists these four; the refusal without compute.networks.get was measured live).
