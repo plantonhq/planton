@@ -231,6 +231,10 @@ var migratedKinds = []string{
 	"KubernetesGoFeatureFlag",
 	"KubernetesLangfuse",
 	"KubernetesOtelCollector",
+	// OpenFGA model and tuple, migrated off hand-written contracts that
+	// declared references as objects and refused every deploy.
+	"OpenFgaAuthorizationModel",
+	"OpenFgaRelationshipTuple",
 }
 
 // enrolledKinds returns every kind the guard owns: the individually enrolled

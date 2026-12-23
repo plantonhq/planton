@@ -11,7 +11,7 @@
 # Reference: https://registry.terraform.io/providers/openfga/openfga/latest/docs/resources/relationship_tuple
 
 resource "openfga_relationship_tuple" "this" {
-  store_id               = local.store_id
+  store_id               = var.spec.store_id
   authorization_model_id = local.authorization_model_id
   user                   = local.user
   relation               = local.relation

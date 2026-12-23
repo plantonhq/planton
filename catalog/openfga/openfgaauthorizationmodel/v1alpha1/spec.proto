@@ -25,6 +25,12 @@ import "shared/foreignkey/v1/foreign_key.proto";
 // - OpenFGA Docs: https://openfga.dev/docs/concepts#what-is-an-authorization-model
 // - OpenFGA DSL: https://openfga.dev/docs/configuration-language
 message OpenFgaAuthorizationModelSpec {
+  option (buf.validate.message).cel = {
+    id: "exactly_one_model_format"
+    message: "exactly one of model_dsl or model_json must be specified"
+    expression: "(this.model_dsl != '') != (this.model_json != '')"
+  };
+
   // store_id is the unique identifier of the OpenFGA store where this model will be created.
   //
   // This can be either:

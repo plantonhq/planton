@@ -15,7 +15,7 @@ An **authorization model** in OpenFGA defines the types, relations, and access r
 
 **OpenTofu or Terraform**: OpenFGA only has a Terraform provider, so this kind runs on OpenTofu or Terraform. Set `planton.dev/provisioner: tofu` (or `terraform`) on the manifest, or leave it unset and the CLI asks between the two; Pulumi is refused before anything runs.
 
-**Immutable Models**: Authorization models in OpenFGA are immutable. Each change to `modelJson` creates a new model version with a new ID. The previous model version is retained.
+**Immutable Models**: Authorization models in OpenFGA are immutable. Each change to the model creates a new model version with a new ID. The previous model version is retained.
 
 ## Quick Start
 
@@ -44,7 +44,8 @@ metadata:
   org: my-org
   env: production
 spec:
-  storeId: "01HXYZ..."  # ID from the OpenFgaStore deployment
+  storeId:
+    value: "01HXYZ..."  # ID from the OpenFgaStore deployment
   modelJson: |
     {
       "schema_version": "1.1",
@@ -88,8 +89,9 @@ planton apply --manifest authorization-model.yaml \
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `storeId` | string | Yes | The ID of the OpenFGA store where this model will be created |
-| `modelJson` | string | Yes | The authorization model definition in JSON format |
+| `storeId` | value or reference | Yes | The OpenFGA store this model is created in |
+| `modelDsl` | string | One of the two | The authorization model in the OpenFGA language (recommended) |
+| `modelJson` | string | One of the two | The authorization model in JSON format |
 
 ## Outputs
 

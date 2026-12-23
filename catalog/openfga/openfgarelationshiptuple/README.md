@@ -40,7 +40,8 @@ kind: OpenFgaAuthorizationModel
 metadata:
   name: my-model
 spec:
-  storeId: "01HXYZ..."  # From store deployment
+  storeId:
+    value: "01HXYZ..."  # From store deployment
   modelJson: |
     {
       "schema_version": "1.1",
@@ -61,10 +62,17 @@ metadata:
   org: my-org
   env: production
 spec:
-  storeId: "01HXYZ..."  # From store deployment
-  user: "user:anne"
+  storeId:
+    value: "01HXYZ..."  # From store deployment
+  user:
+    type: user
+    id:
+      value: anne
   relation: "viewer"
-  object: "document:budget-2024"
+  object:
+    type: document
+    id:
+      value: budget-2024
 ```
 
 ### 3. Deploy with CLI
@@ -86,11 +94,11 @@ planton apply --manifest relationship-tuple.yaml \
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `storeId` | string | Yes | The ID of the OpenFGA store |
-| `authorizationModelId` | string | No | The ID of the authorization model (uses latest if not specified) |
-| `user` | string | Yes | The subject being granted access |
+| `storeId` | value or reference | Yes | The ID of the OpenFGA store |
+| `authorizationModelId` | value or reference | No | The ID of the authorization model (uses latest if not specified) |
+| `user` | object | Yes | The subject being granted access: `type`, `id` (value or reference) and an optional `relation` |
 | `relation` | string | Yes | The relationship type |
-| `object` | string | Yes | The resource being accessed |
+| `object` | object | Yes | The resource being accessed: `type` and `id` (value or reference) |
 | `condition` | object | No | Optional condition for dynamic access |
 
 ### Condition Fields
@@ -110,7 +118,7 @@ planton apply --manifest relationship-tuple.yaml \
 
 ## User Format
 
-The user field supports several formats:
+The module joins `type`, `id` and `relation` into the form OpenFGA stores, which is also what the outputs show:
 
 | Format | Description | Example |
 |--------|-------------|---------|
@@ -126,10 +134,17 @@ Grant a user viewer access to a document:
 
 ```yaml
 spec:
-  storeId: "01HXYZ..."
-  user: "user:anne"
+  storeId:
+    value: "01HXYZ..."
+  user:
+    type: user
+    id:
+      value: anne
   relation: "viewer"
-  object: "document:budget-2024"
+  object:
+    type: document
+    id:
+      value: budget-2024
 ```
 
 ### Group Access
@@ -138,10 +153,18 @@ Grant all members of a group access:
 
 ```yaml
 spec:
-  storeId: "01HXYZ..."
-  user: "group:engineering#member"
+  storeId:
+    value: "01HXYZ..."
+  user:
+    type: group
+    id:
+      value: engineering
+    relation: member
   relation: "editor"
-  object: "project:acme-corp"
+  object:
+    type: project
+    id:
+      value: acme-corp
 ```
 
 ### Public Access
@@ -150,10 +173,17 @@ Grant all users access (wildcard):
 
 ```yaml
 spec:
-  storeId: "01HXYZ..."
-  user: "user:*"
+  storeId:
+    value: "01HXYZ..."
+  user:
+    type: user
+    id:
+      value: "*"
   relation: "viewer"
-  object: "document:public-announcement"
+  object:
+    type: document
+    id:
+      value: public-announcement
 ```
 
 ### Conditional Access
@@ -162,10 +192,17 @@ Grant access with a condition:
 
 ```yaml
 spec:
-  storeId: "01HXYZ..."
-  user: "user:anne"
+  storeId:
+    value: "01HXYZ..."
+  user:
+    type: user
+    id:
+      value: anne
   relation: "viewer"
-  object: "document:sensitive-report"
+  object:
+    type: document
+    id:
+      value: sensitive-report
   condition:
     name: "in_allowed_ip_range"
     contextJson: |

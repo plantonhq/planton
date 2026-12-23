@@ -177,12 +177,13 @@ var File_catalog_openfga_openfgaauthorizationmodel_v1alpha1_spec_proto protorefl
 
 const file_catalog_openfga_openfgaauthorizationmodel_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"=catalog/openfga/openfgaauthorizationmodel/v1alpha1/spec.proto\x126dev.planton.openfga.openfgaauthorizationmodel.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xcc\x01\n" +
+	"=catalog/openfga/openfgaauthorizationmodel/v1alpha1/spec.proto\x126dev.planton.openfga.openfgaauthorizationmodel.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xdd\x02\n" +
 	"\x1dOpenFgaAuthorizationModelSpec\x12o\n" +
 	"\bstore_id\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB \xbaH\x03\xc8\x01\x01\x88\xd4a\xa8F\x92\xd4a\x11status.outputs.idR\astoreId\x12\x1b\n" +
 	"\tmodel_dsl\x18\x02 \x01(\tR\bmodelDsl\x12\x1d\n" +
 	"\n" +
-	"model_json\x18\x03 \x01(\tR\tmodelJsonB\xb7\x03\n" +
+	"model_json\x18\x03 \x01(\tR\tmodelJson:\x8e\x01\xbaH\x8a\x01\x1a\x87\x01\n" +
+	"\x18exactly_one_model_format\x128exactly one of model_dsl or model_json must be specified\x1a1(this.model_dsl != '') != (this.model_json != '')B\xb7\x03\n" +
 	":com.dev.planton.openfga.openfgaauthorizationmodel.v1alpha1B\tSpecProtoP\x01Zqgithub.com/plantonhq/planton/catalog/openfga/openfgaauthorizationmodel/v1alpha1;openfgaauthorizationmodelv1alpha1\xa2\x02\x04DPOO\xaa\x026Dev.Planton.Openfga.Openfgaauthorizationmodel.V1alpha1\xca\x026Dev\\Planton\\Openfga\\Openfgaauthorizationmodel\\V1alpha1\xe2\x02BDev\\Planton\\Openfga\\Openfgaauthorizationmodel\\V1alpha1\\GPBMetadata\xea\x02:Dev::Planton::Openfga::Openfgaauthorizationmodel::V1alpha1b\x06proto3"
 
 var (

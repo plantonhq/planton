@@ -205,6 +205,10 @@ Example:
   ]
 }
 
+## Validation Rules
+
+- `exactly_one_model_format`: exactly one of model_dsl or model_json must be specified
+
 ## Outputs
 
 Reference an output from another manifest as `valueFrom: {kind: OpenFgaAuthorizationModel, name: <resource-name>, fieldPath: status.outputs.<output>}`.

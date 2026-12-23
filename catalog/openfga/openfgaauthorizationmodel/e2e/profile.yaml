@@ -4,9 +4,7 @@ metadata:
   name: openfgaauthorizationmodel
 spec:
   tier: 2
-  status: deferred
-  deferred_reason: >-
-    The kind can't be deployed yet: its OpenTofu module refuses the values
-    Planton gives it for its store id ("object required, but have
-    string"), measured live on 2026-12-22.
+  # The module refused every deploy until 2026-12-23. Deploy, re-plan, import
+  # and destroy pass by hand on a local OpenFGA server; the lane has not run.
+  status: pending_proof
   timeout_minutes: 5
