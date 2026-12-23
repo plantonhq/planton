@@ -35,6 +35,17 @@ login needs to exist where you run:
 - **Cloud reads**: the VPC/subnet/security-group/cluster listing tools and
   the Kubernetes object reads (tools named `list_*`, `get_*`, `find_*`)
   cover the exploration above through the org's stored connections.
+- **Look into a cluster through a workload**: name the infra component
+  (its environment, kind and slug) and read its pods, logs and objects.
+  Looking through the bare cluster connection takes the right to change that
+  connection, which most people and their agents do not hold.
+- **What an agent may not do in a cluster, whatever the person's role**:
+  delete an object, open a shell, read a Secret's value, or change anything
+  in a protected environment. Restarting a pod its controller recreates
+  counts as a change. The refusal says so; do not look for another way in.
+  Say what the person can run themselves, signed in as themselves.
+- **Secret values are hidden**: a Secret shows its key names and `<hidden>`.
+  Saving a Secret that still says `<hidden>` is refused and changes nothing.
 - **Platform lookups**: charts, Infra Stacks, pipelines, Infra Jobs, and
   connections each have list/get tools mirroring the `planton` commands in
   `craft.planton-cli.md` — the same four-step failed-deploy diagnosis works
