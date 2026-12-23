@@ -58,7 +58,7 @@ func TestAnAdoptionReadsAValueWithNoOutputFromTheDeployedResource(t *testing.T) 
 	if err != nil || adoption.Supplied["association_id"] != "assoc-8" {
 		t.Fatalf("an attribute of the same name must serve: %v %v", err, adoption.Supplied)
 	}
-	_, _, err = adoptionContext(m, "{bucket}/{association_id}", []string{"bucket", "association_id"}, full, map[string]interface{}{"id": "x"})
+	_, _, err = adoptionContext(m, "{bucket}/{association_id}", []string{"bucket", "association_id"}, full, map[string]interface{}{"arn": "x"})
 	if err == nil || !strings.Contains(err.Error(), "have a where_to_find") {
 		t.Fatalf("an unreadable value with a where_to_find must say so, got %v", err)
 	}
@@ -97,5 +97,19 @@ func TestAFailedImportsReasonIsItsErrorLine(t *testing.T) {
 	got := errorReason(text, 4)
 	if !strings.HasPrefix(got, "Error: Cannot import non-existent remote object") || strings.Contains(got, "\x1b") {
 		t.Fatalf("got %q", got)
+	}
+}
+
+func TestAnAdoptionReadsTheOneUnreadValueFromTheResourcesID(t *testing.T) {
+	m := &kindv1.CatalogKindImportMap{Spec: &kindv1.CatalogKindImportMapSpec{Values: []*kindv1.ImportValue{
+		{Name: "domain_name", Derivations: []*kindv1.ImportValueDerivation{
+			{Source: &kindv1.ImportValueDerivation_FromMetadataName{FromMetadataName: true}}}},
+		{Name: "api_mapping_id", WhereToFind: "API Gateway console -> Custom domain names -> API mappings", Derivations: []*kindv1.ImportValueDerivation{
+			{Source: &kindv1.ImportValueDerivation_FromOutput{FromOutput: "api_mapping_id"}}}},
+	}}}
+	format := "{api_mapping_id}/{domain_name}"
+	adoption, _, err := adoptionContext(m, format, importmap.Placeholders(format), importmap.ResolveContext{MetadataName: "api.example.com"}, map[string]interface{}{"id": "abc123"})
+	if err != nil || adoption.Supplied["api_mapping_id"] != "abc123" {
+		t.Fatalf("the one unread value comes from the resource's id: %v %v", err, adoption.Supplied)
 	}
 }

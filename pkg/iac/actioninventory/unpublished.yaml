@@ -1,0 +1,18 @@
+# AUTHORED -- edit by hand, never generated.
+#
+# Actions AWS refuses by name although its service reference does not list
+# them. The reference is the gate's source of truth for which actions exist
+# (conformance_test.go refuses an action it lacks as invented), so an action
+# AWS really checks but never published goes here, and the gate accepts
+# exactly these.
+#
+# Add an entry only with the evidence: AWS's refusal naming the action, for an
+# identity that held every published action of the call, with the date seen.
+aws:
+  - action: apigateway:TagResource
+    refusal: >-
+      Seen 2026-12-23 creating an HTTP API stage and an HTTP API VPC link with every published API
+      Gateway action (GET, POST, PUT, PATCH, DELETE) held on their paths: "not authorized to perform:
+      apigateway:TagResource on resource: arn:aws:apigateway:us-west-2::/apis/<id>/stages" and the same
+      "on resource: arn:aws:apigateway:us-west-2::/vpclinks". The reference maps tagging to the HTTP verbs
+      and lists no TagResource.

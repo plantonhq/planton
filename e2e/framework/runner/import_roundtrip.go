@@ -701,6 +701,22 @@ func adoptionContext(m *kindv1.CatalogKindImportMap, idFormat string, names []st
 		required[name] = true
 	}
 	fromCloud := cloudValues(idFormat, deployed)
+	// A provider may keep the one value a person reads under `id` alone (an
+	// API Gateway mapping's id is the mapping id, while it imports as
+	// "{api_mapping_id}/{domain_name}"). When exactly one required value is
+	// still unread and the resource's id is not the whole import id, that
+	// value is the id. A wrong guess fails the import, never passes it.
+	if id, ok := deployed["id"].(string); ok && id != "" && importmap.ParseID(idFormat, id) == nil {
+		var unread []string
+		for _, name := range unresolved {
+			if required[name] && whereToFind[name] && withOutputs[name] == "" && fromCloud[name] == "" {
+				unread = append(unread, name)
+			}
+		}
+		if len(unread) == 1 {
+			fromCloud[unread[0]] = id
+		}
+	}
 	adoption.Supplied = map[string]string{}
 	var attributes, needsOutput, unreadable []string
 	for _, name := range unresolved {

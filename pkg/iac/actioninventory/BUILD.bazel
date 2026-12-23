@@ -8,6 +8,7 @@ go_library(
         "checked_on_star.go",
         "dependent.go",
         "privileged.go",
+        "unpublished.go",
     ],
     importpath = "github.com/plantonhq/planton/pkg/iac/actioninventory",
     visibility = ["//visibility:public"],

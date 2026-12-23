@@ -57,6 +57,10 @@ func TestAwsActionsExist(t *testing.T) {
 	if err != nil {
 		t.Fatalf("loading %s: %v", CheckedOnStarFileName, err)
 	}
+	unpublished, err := LoadUnpublished(packageDir(t))
+	if err != nil {
+		t.Fatalf("loading %s: %v", UnpublishedFileName, err)
+	}
 
 	discovered, err := permissions.Discover(root)
 	if err != nil {
@@ -97,6 +101,11 @@ func TestAwsActionsExist(t *testing.T) {
 					if svc == nil {
 						t.Errorf("%s/%s: action %q names service %q which the inventory snapshot does not cover -- run `make generate-action-inventory`", provider, kind, action, prefix)
 						allResolved = false
+						continue
+					}
+					if unpublished.Has(action) {
+						// AWS checks it by name without publishing it; the
+						// authored list carries the refusal that proves it.
 						continue
 					}
 					total := MatchAction(svc.Actions, name)
