@@ -70,5 +70,5 @@ spec:
         reach: target
         privilege: uses_identity
         condition:
-          spec_field_set: sns_topic_name
+          spec_field_set: cloudwatch_logs
         notes: "A trail that also writes to a CloudWatch log group is given the role CloudTrail assumes to write there, and creating or updating the trail passes it. Tighten it to that role's ARN."
