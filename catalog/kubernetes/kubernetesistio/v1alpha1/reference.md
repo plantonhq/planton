@@ -208,7 +208,8 @@ resource.
 
 When true, the namespace is created (with the standard Planton governance
 labels) before installing and deleted with the resource. When false, the
-namespace must already exist.
+namespace must already exist: use that on a cluster that already has
+istio-system.
 
 ### spec.version
 
@@ -265,10 +266,10 @@ CRD note: the module applies the Istio CRDs (DestinationRule,
 AuthorizationPolicy, ...) itself via server-side apply, OUTSIDE the Helm
 release — never Helm-owned. Helm-owned CRDs cannot be adopted from an
 existing install, so a cluster running the CRDs-only
-KubernetesIstioBaseCrds could never upgrade to the full mesh; module-
-owned CRDs are co-ownable by both kinds, making that migration a plain
-redeploy. Destroying this component removes the CRDs with everything
-else (standard engine semantics — mesh configuration objects cascade).
+KubernetesIstioBaseCrds could never upgrade to the full mesh. This
+module takes over CRDs that are already there; destroy the CRDs-only
+component afterwards, its CRDs stay. Destroying THIS component removes
+the CRDs with everything else, and all mesh configuration with them.
 
 - rule: replicas and autoscale cannot both be set — the HPA owns the replica count when autoscaling is enabled
 

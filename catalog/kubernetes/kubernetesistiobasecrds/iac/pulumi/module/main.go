@@ -13,8 +13,10 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetesistiobasecrdsv1alpha1.Ku
 	// Initialize locals with computed values
 	locals := initializeLocals(ctx, iacInput)
 
-	// Set up kubernetes provider from the supplied cluster credential
-	kubernetesProvider, err := pulumikubernetesprovider.GetWithKubernetesProviderConfig(
+	// The upsert provider takes over CRDs the cluster already carries instead
+	// of failing "already exists": an earlier install of this kind leaves them
+	// behind by design, and KubernetesIstio applies the same bundle.
+	kubernetesProvider, err := pulumikubernetesprovider.GetWithKubernetesProviderConfigUpsert(
 		ctx, iacInput.ProviderConfig, "kubernetes")
 	if err != nil {
 		return errors.Wrap(err, "failed to set up kubernetes provider")
@@ -29,15 +31,25 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetesistiobasecrdsv1alpha1.Ku
 	// version is pinned (vars.IstioRelease) to the crd2pulumi SDK ref so the CRD
 	// schema matches the typed custom resources.
 	//
-	// NOTE: Istio CRDs are large; if a real apply hits the client-side
-	// last-applied-configuration annotation size limit, switch the kubernetes
-	// provider to server-side apply.
+	// A destroy KEEPS the CRDs: deleting one deletes every object of that kind
+	// in the cluster, and once KubernetesIstio is installed over them they are
+	// the running mesh's CRDs. Twin of apply_only in the Terraform module.
 	// --------------------------------------------------------------------
 	crds, err := pulumiyaml.NewConfigFile(ctx, locals.ResourceName,
 		&pulumiyaml.ConfigFileArgs{
 			File: locals.ManifestURL,
 		},
-		pulumi.Provider(kubernetesProvider))
+		pulumi.Provider(kubernetesProvider),
+		// A transformation, because the option set on a ConfigFile doesn't
+		// reach the CRDs inside it.
+		pulumi.Transformations([]pulumi.ResourceTransformation{
+			func(args *pulumi.ResourceTransformationArgs) *pulumi.ResourceTransformationResult {
+				return &pulumi.ResourceTransformationResult{
+					Props: args.Props,
+					Opts:  append(args.Opts, pulumi.RetainOnDelete(true)),
+				}
+			},
+		}))
 	if err != nil {
 		return errors.Wrap(err, "failed to apply istio base CRDs")
 	}

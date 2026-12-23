@@ -5,9 +5,8 @@ Kubernetes cluster — **CRDs only, no istiod and no controller**.
 
 ## When NOT to Use This
 
-**If you want a running mesh, use KubernetesIstio instead.** That component owns
-everything, CRDs included — deploying both on one cluster is unnecessary (though safe:
-both apply the CRDs via server-side apply, so they co-own rather than conflict).
+**If you want a running mesh, use KubernetesIstio instead.** That component installs the
+same CRDs itself, so a cluster needs only one of the two.
 
 ## When to Use This
 
@@ -29,10 +28,27 @@ family.
 
 ## Upgrade Path to a Full Mesh
 
-When a mesh is later wanted on a CRDs-only cluster, deploy `KubernetesIstio` — a plain
-redeploy. Both kinds apply the CRDs via **server-side apply** (never Helm-owned), so the
-full-mesh install reconciles the existing CRDs in place instead of fighting over
-ownership. From that point `KubernetesIstio` owns everything, CRDs included.
+When a mesh is later wanted on a CRDs-only cluster:
+
+1. Deploy `KubernetesIstio`. It takes over the CRDs that are already there, on both
+   engines, and owns them from then on.
+2. Destroy this component. Its CRDs stay on the cluster, so the mesh keeps running.
+
+Don't redeploy this component while a newer mesh runs: it would put the CRDs back to its
+own pinned version.
+
+If you destroy the mesh, its CRDs go with it. A cluster that still needs them needs this
+component deployed again.
+
+## Destroying Keeps the CRDs
+
+Destroying this component leaves the CRDs on the cluster. Deleting a CRD deletes every
+object of that kind in the whole cluster, whoever created it. When you are sure nothing
+uses them, remove them by hand:
+
+```sh
+kubectl get crd -o name | grep 'istio\.io$' | xargs kubectl delete
+```
 
 ## Why There Is No `version` Field
 
@@ -65,9 +81,10 @@ CustomResourceDefinitions.
 
 ## IaC
 
-- **Pulumi**: applies the bundle via `yaml.NewConfigFile`.
+- **Pulumi**: applies the bundle via `yaml.NewConfigFile`, taking over CRDs that already
+  exist and keeping them on destroy.
 - **Terraform**: fetches the bundle via `http` and applies it with `kubectl_manifest`
-  (server-side apply).
+  (server-side apply), with the same behavior.
 
 Outputs: `installed_release`, `installed_manifest_url`.
 

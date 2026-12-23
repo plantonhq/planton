@@ -24,7 +24,7 @@ import (
 // adopt CRDs that already exist without ITS ownership metadata, so a cluster
 // running the CRDs-only KubernetesIstioBaseCrds kind could never upgrade to
 // the full mesh if the chart owned them — server-side-applied CRDs are
-// co-ownable by both kinds, making that migration a plain redeploy.
+// taken over by whichever kind applies them, so that move just works.
 //
 // The typed spec renders into per-chart values (values.go); each release's
 // helm_values escape hatch merges last with Helm -f semantics — the exact
@@ -52,11 +52,22 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetesistiov1alpha1.Kubernetes
 	// Module-owned (never Helm-owned — see the function comment). The bundle
 	// version is pinned to spec.version so the installed CRD schema matches
 	// the control plane and the typed Istio kinds' generated SDK.
+	//
+	// Applied through the upsert provider, so CRDs already on the cluster
+	// (KubernetesIstioBaseCrds, an earlier install) are taken over instead of
+	// failing "already exists": the twin of the Terraform module's
+	// kubectl_manifest with force_conflicts. A destroy still removes them.
+	crdProvider, err := pulumikubernetesprovider.GetWithKubernetesProviderConfigUpsert(ctx,
+		iacInput.ProviderConfig, "istio-crds")
+	if err != nil {
+		return errors.Wrap(err, "failed to create the kubernetes provider for the istio CRDs")
+	}
+
 	crds, err := pulumiyaml.NewConfigFile(ctx, "istio-crds",
 		&pulumiyaml.ConfigFileArgs{
 			File: fmt.Sprintf(vars.CrdBundleURLTemplate, locals.Version),
 		},
-		pulumi.Provider(kubernetesProvider))
+		pulumi.Provider(crdProvider))
 	if err != nil {
 		return errors.Wrap(err, "failed to apply istio CRDs")
 	}

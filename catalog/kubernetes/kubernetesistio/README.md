@@ -4,7 +4,7 @@
 
 **If you need a gateway, do not look for it here.** This component deploys NO gateways and NO ingress. istiod implements the Kubernetes Gateway API natively, so north-south exposure composes from the Gateway API kinds: a KubernetesGateway with `gateway_class_name: istio` makes istiod provision and program the gateway deployment automatically (named `<gateway>-istio`), and route kinds (KubernetesHttpRoute, ...) attach to it.
 
-**If your cluster only uses the typed Istio policy/config kinds without running a mesh**, you do not need a control plane at all — KubernetesIstioBaseCrds installs just the Istio CRD bundle. When a mesh is later wanted, deploying KubernetesIstio on that cluster is a plain redeploy: both kinds co-own the CRDs.
+**If your cluster only uses the typed Istio policy/config kinds without running a mesh**, you do not need a control plane at all — KubernetesIstioBaseCrds installs just the Istio CRD bundle. When a mesh is later wanted, deploy KubernetesIstio on that cluster: it takes over the CRDs. Then destroy KubernetesIstioBaseCrds; its CRDs stay, and the mesh keeps running.
 
 **One KubernetesIstio per cluster.** The CRDs and the validation-webhook plumbing are cluster singletons; a second installation would fight the first over them.
 
@@ -14,7 +14,7 @@
 
 **Key design points:**
 
-- **The CRDs are module-owned**, applied via server-side apply OUTSIDE the Helm release (the `base` release excludes the whole bundle). Helm cannot adopt CRDs that already exist without its ownership metadata, so Helm-owned CRDs would make a CRDs-only cluster (KubernetesIstioBaseCrds) permanently unable to upgrade to the full mesh. Module-owned CRDs are co-ownable by both kinds — that upgrade is a plain redeploy. Destroying this component removes the CRDs with everything else, and mesh configuration objects cascade with them.
+- **The CRDs are module-owned**, applied via server-side apply OUTSIDE the Helm release (the `base` release excludes the whole bundle). Helm cannot adopt CRDs that already exist without its ownership metadata, so Helm-owned CRDs would make a CRDs-only cluster (KubernetesIstioBaseCrds) permanently unable to upgrade to the full mesh. This module takes over CRDs that are already on the cluster, on both engines. Destroying this component removes the CRDs with everything else, and mesh configuration objects cascade with them.
 - **Data plane choice is first-class**: `dataplane_mode: sidecar` (the default — namespaces opt in to injection via the `istio-injection=enabled` label) or `ambient` (no sidecars — a per-node ztunnel DaemonSet carries mTLS/L4, waypoint proxies add L7 where needed; enrollment via the `istio.io/dataplane-mode=ambient` label). Choose at install time — switching modes later is a workload-by-workload migration, not a flag flip.
 - **Upgrades are sequential and single-minor.** Istio supports stepping one minor at a time; skipping minors in place is unsupported. `revision` names the control plane (`istiod-<revision>`, workload selection via `istio.io/rev`) for organizations that always run revisioned control planes — side-by-side canary control planes are deliberately not modeled.
 - **`helm_values` is a per-release escape hatch** (`base`/`istiod`/`cni`/`ztunnel` YAML documents, merged last with Helm `-f` semantics, identical on both engines) — a safety valve on top of the fully modeled spec, never the primary interface.
@@ -41,7 +41,7 @@ A per-Gateway override of the service type also exists via the Gateway's `infras
 
 ### Common
 
-- **`spec.create_namespace`**: create (and own) the namespace with the resource
+- **`spec.create_namespace`**: create (and own) the namespace with the resource. Leave it false when the namespace already exists, as `istio-system` does on a cluster that ran Istio before
 - **`spec.version`**: Helm chart version for every release (Istio versions its charts in lockstep with the product; default `1.30.3`) — pin deliberately, upgrade one minor at a time
 - **`spec.dataplane_mode`**: `sidecar` (default) or `ambient`
 - **`spec.revision`**: control-plane revision name; empty runs the unnamed default revision (the standard posture)

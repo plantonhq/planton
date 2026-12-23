@@ -32,9 +32,10 @@ half-deployed mesh.
 Helm refuses to adopt CRDs that already exist without its ownership metadata.
 If the `base` release owned the CRDs, a cluster running the CRDs-only
 KubernetesIstioBaseCrds kind could never upgrade to the full mesh.
-Server-side-applied CRDs are co-ownable by both kinds, making that migration
-a plain redeploy. Destroying the module removes the CRDs with everything
-else — mesh configuration objects cascade.
+Applied by the module, CRDs that already exist are taken over instead.
+Destroying the module removes the CRDs with everything else, and all mesh
+configuration with them. KubernetesIstioBaseCrds keeps its CRDs on destroy, so
+deleting that leftover component never touches a running mesh.
 
 ## Values Rendering (per-release documents)
 

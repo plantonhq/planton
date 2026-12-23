@@ -38,7 +38,13 @@ data "http" "istio_base_crds" {
 #
 # Applied with kubectl_manifest (server-side
 # apply) which handles multi-document YAML and
-# the large CRD schemas Istio ships.
+# the large CRD schemas Istio ships. It takes over
+# CRDs the cluster already carries.
+#
+# A destroy KEEPS the CRDs (apply_only): deleting one
+# deletes every object of that kind in the cluster,
+# and once KubernetesIstio is installed over them
+# they are the running mesh's CRDs.
 ##############################################
 resource "kubectl_manifest" "istio_base_crds" {
   # Keyed by each CRD's OWN NAME (never the split index): the name is the
@@ -56,4 +62,5 @@ resource "kubectl_manifest" "istio_base_crds" {
   server_side_apply = true
   field_manager     = "planton"
   force_conflicts   = true
+  apply_only        = true
 }

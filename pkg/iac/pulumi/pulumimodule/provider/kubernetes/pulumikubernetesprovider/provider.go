@@ -27,7 +27,6 @@ func GetWithKubernetesProviderConfig(ctx *pulumi.Context,
 		return nil, err
 	}
 
-
 	if kubernetesProviderConfig == nil {
 		kubeContext := os.Getenv(kubeconfig.KubeContextEnvVar)
 
@@ -70,19 +69,18 @@ func GetWithKubernetesProviderConfig(ctx *pulumi.Context,
 // GetWithKubernetesProviderConfigUpsert is GetWithKubernetesProviderConfig
 // with upsertExistingObjects enabled: server-side apply ADOPTS an existing
 // object on create instead of failing AlreadyExists. The seam for
-// MODULE-OWNED, retained-on-destroy resources (kept CRDs above all): a
-// destroy leaves them on the cluster by design, so the next install of the
-// same module must re-adopt them — the exact semantic twin of Terraform's
-// kubectl_manifest server-side apply. Scope providers built here to ONLY
-// those resources; ordinary resources keep the default create-conflict
-// semantics through the plain provider.
+// MODULE-OWNED resources that may already be on the cluster by design: CRDs
+// a destroy keeps, which the next install must re-adopt, and a CRD bundle two
+// kinds both apply (KubernetesIstioBaseCrds, then KubernetesIstio). It is the
+// exact semantic twin of Terraform's kubectl_manifest server-side apply.
+// Scope providers built here to ONLY those resources; ordinary resources keep
+// the default create-conflict semantics through the plain provider.
 func GetWithKubernetesProviderConfigUpsert(ctx *pulumi.Context,
 	kubernetesProviderConfig *kubernetesprovider.KubernetesProviderConfig,
 	providerName string) (*kubernetes.Provider, error) {
 	if err := registerFieldManager(ctx); err != nil {
 		return nil, err
 	}
-
 
 	if kubernetesProviderConfig == nil {
 		kubeContext := os.Getenv(kubeconfig.KubeContextEnvVar)
@@ -139,7 +137,6 @@ func GetWithKubernetesProviderConfigAndNamespace(ctx *pulumi.Context,
 	if err := registerFieldManager(ctx); err != nil {
 		return nil, err
 	}
-
 
 	if kubernetesProviderConfig == nil {
 		kubeContext := os.Getenv(kubeconfig.KubeContextEnvVar)

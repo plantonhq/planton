@@ -90,8 +90,9 @@ var crdInstallKinds = map[string][]string{
 		"referencegrants.gateway.networking.k8s.io",
 		"backendtlspolicies.gateway.networking.k8s.io",
 	},
-	// KubernetesIstioBaseCrds installs the istio/base CRD bundle (no istiod). Verify the
-	// CRDs backing the seven typed Istio kinds are present.
+	// KubernetesIstioBaseCrds installs the istio/base CRD bundle (no istiod): the CRDs
+	// backing the seven typed Istio kinds, then the rest of the bundle, so the cleanup
+	// after its destroy leaves none behind.
 	"kubernetesistiobasecrds": {
 		"destinationrules.networking.istio.io",
 		"serviceentries.networking.istio.io",
@@ -100,7 +101,23 @@ var crdInstallKinds = map[string][]string{
 		"requestauthentications.security.istio.io",
 		"authorizationpolicies.security.istio.io",
 		"telemetries.telemetry.istio.io",
+		"gateways.networking.istio.io",
+		"proxyconfigs.networking.istio.io",
+		"sidecars.networking.istio.io",
+		"trafficextensions.extensions.istio.io",
+		"virtualservices.networking.istio.io",
+		"wasmplugins.extensions.istio.io",
+		"workloadentries.networking.istio.io",
+		"workloadgroups.networking.istio.io",
 	},
+}
+
+// crdKeptOnDestroyKinds are the crdInstallKinds whose destroy leaves the CRDs
+// on the cluster by design.
+var crdKeptOnDestroyKinds = map[string]bool{
+	// Deleting these CRDs would delete the configuration of a mesh installed
+	// over them later.
+	"kubernetesistiobasecrds": true,
 }
 
 // gatewayApiCustomResource describes how to verify a Gateway API custom resource
@@ -1806,6 +1823,7 @@ func GetVerifierFromManifest(manifestPath string) (ResourceVerifier, error) {
 			return &CRDInstallVerifier{
 				ComponentName: info.Name,
 				CRDNames:      crdNames,
+				KeptOnDestroy: crdKeptOnDestroyKinds[kind],
 			}, nil
 		}
 		// HTTPRoute: scenarios that install a real Gateway API implementation

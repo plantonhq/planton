@@ -6,7 +6,7 @@ Installs the Istio base Custom Resource Definitions (the istio/base CRD bundle) 
 
 When you deploy this Infra Component, the IaC module provisions:
 
-- **Istio CRDs** — cluster-scoped Custom Resource Definitions applied from the official Istio release manifest. They register the Istio API types so the cluster can accept Istio resources; no pods, services, or workloads are created.
+- **Istio CRDs** — cluster-scoped Custom Resource Definitions applied from the official Istio release manifest. They register the Istio API types so the cluster can accept Istio resources; no pods, services, or workloads are created. Destroying this component keeps them on the cluster, because deleting a CRD deletes every resource of that type cluster-wide.
 - **Kubernetes Labels** — resource metadata labels (resource name, kind, organization, environment) applied automatically for tracking.
 
 ## Before You Deploy
@@ -49,7 +49,7 @@ This installs the Istio base CRDs cluster-wide. No namespace is required since C
 
 ## Key Configuration
 
-There is nothing to configure — the spec is deliberately empty. The Istio CRD set is pinned to the Istio release that the typed Istio resources were built against, so the API schema on the cluster always matches the resources you create. A user-selectable version would risk a mismatch that silently drops or rejects fields, so it is intentionally fixed. The one real decision is WHETHER to use this kind at all: a cluster that will run the full mesh should deploy **Istio** directly (its module co-owns the same CRDs, so upgrading from CRDs-only to the full mesh later is a plain redeploy).
+There is nothing to configure — the spec is deliberately empty. The Istio CRD set is pinned to the Istio release that the typed Istio resources were built against, so the API schema on the cluster always matches the resources you create. A user-selectable version would risk a mismatch that silently drops or rejects fields, so it is intentionally fixed. The one real decision is WHETHER to use this kind at all: a cluster that will run the full mesh should deploy **Istio** directly. A cluster that starts with only the CRDs can move to the full mesh later: deploy **Istio**, which takes over the CRDs, then destroy this component. The CRDs stay and the mesh keeps running. If you destroy the mesh, its CRDs go with it, so deploy this component again if you still need them.
 
 ## Outputs and Dependencies
 
@@ -77,4 +77,4 @@ Browse the [Presets](#presets) tab for a ready-to-deploy configuration.
 - [**Istio Destination Rule**](/infra-catalog/kubernetes-destination-rule) and [**Istio Service Entry**](/infra-catalog/kubernetes-service-entry) — the traffic-management resources these CRDs unlock.
 - [**Istio Peer Authentication**](/infra-catalog/kubernetes-peer-authentication), [**Istio Request Authentication**](/infra-catalog/kubernetes-request-authentication), and [**Istio Authorization Policy**](/infra-catalog/kubernetes-authorization-policy) — the security policy resources.
 - [**Istio Telemetry**](/infra-catalog/kubernetes-telemetry) and [**Istio Envoy Filter**](/infra-catalog/kubernetes-envoy-filter) — observability and extensibility.
-- [**Istio**](/infra-catalog/kubernetes-istio) — the full mesh (control plane and data plane); its module co-owns these CRDs, so a CRDs-only cluster upgrades with a plain redeploy.
+- [**Istio**](/infra-catalog/kubernetes-istio) — the full mesh (control plane and data plane); it takes over these CRDs, so a CRDs-only cluster moves to the mesh by deploying it.

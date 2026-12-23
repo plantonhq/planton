@@ -56,7 +56,7 @@ spec:
       notes: CRDs live in the cluster control plane's own storage; their availability is the API server's availability. There is no footprint to replicate.
     - control_id: deletion-protection
       status: not_applicable
-      notes: Kubernetes offers no deletion-protection flag on CustomResourceDefinitions -- and deleting a CRD cascades deletion of EVERY custom resource of that kind cluster-wide, which makes operational protection (cluster RBAC, change review) genuinely load-bearing for this component.
+      notes: Kubernetes offers no deletion-protection flag on CustomResourceDefinitions, and deleting a CRD deletes every custom resource of that kind cluster-wide. Destroying this component therefore keeps the CRDs on the cluster, on both engines. Against a direct kubectl delete, protection is operational (cluster RBAC, change review).
     - control_id: managed-patching
       status: not_applicable
       notes: Nothing runs here to patch. The installed CRD schema is pinned to the Istio release the typed SDK was generated against -- the spec deliberately has no version field, so schema updates arrive only through module upgrades, never through user drift.

@@ -13,7 +13,7 @@
 # adopt CRDs that already exist without ITS ownership metadata, so a cluster
 # running the CRDs-only KubernetesIstioBaseCrds kind could never upgrade to
 # the full mesh if the chart owned them — server-side-applied CRDs are
-# co-ownable by both kinds, making that migration a plain redeploy.
+# taken over by whichever kind applies them, so that move just works.
 #
 # The typed spec renders into per-chart values (locals.*_typed_values); each
 # release's helm_values escape hatch is passed as a SECOND values document,

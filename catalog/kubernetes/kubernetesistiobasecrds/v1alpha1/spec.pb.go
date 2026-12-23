@@ -39,6 +39,10 @@ const (
 // custom resources are frozen to the SDK version, so a mismatched CRD set would silently
 // prune or reject fields. (This intentionally avoids the gateway family's footgun, where
 // KubernetesGatewayApiCrds.version defaults below its typed SDK version.)
+//
+// Destroying this component keeps the CRDs on the cluster: deleting one deletes every
+// object of that kind, cluster-wide. To move to a full mesh, deploy KubernetesIstio,
+// which takes the CRDs over, then destroy this component.
 type KubernetesIstioBaseCrdsSpec struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields

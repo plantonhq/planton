@@ -6,12 +6,12 @@ Deploys the Istio service mesh control plane on a Kubernetes cluster: istiod, th
 
 When you deploy this Infra Component, the IaC module provisions:
 
-- **Istio CRDs** — applied by the module itself via server-side apply, outside any Helm release. Module-owned CRDs are co-ownable with the CRDs-only Istio Base CRDs component, so a cluster running just the CRDs upgrades to the full mesh with a plain redeploy.
+- **Istio CRDs** — applied by the module itself via server-side apply, outside any Helm release. CRDs already on the cluster are taken over, so a cluster running just the Istio Base CRDs component moves to the full mesh by deploying this one. After that, destroy the CRDs-only component: its CRDs stay. Destroying this component removes the CRDs, and all mesh configuration with them.
 - **base Helm Release** — the validation-webhook plumbing and cluster-wide resources istiod requires.
 - **istiod Helm Release** — the control plane, with your capacity, autoscaling, mesh configuration, proxy defaults, and scheduling choices rendered as chart values.
 - **cni Helm Release** — the istio-cni node agent. Always installed in ambient mode (it is how traffic reaches ztunnel); opt-in in sidecar mode, where it replaces the injected privileged init-container.
 - **ztunnel Helm Release** — the ambient L4 node proxy. Installed in ambient mode only.
-- **Kubernetes Namespace** — created only when `createNamespace` is `true`; hosts everything above.
+- **Kubernetes Namespace** — created only when `createNamespace` is `true`; hosts everything above. Leave it `false` when the namespace already exists.
 - **Kubernetes Labels** — resource metadata labels (resource name, kind, organization, environment) applied automatically for tracking.
 
 ## Before You Deploy
@@ -138,4 +138,4 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 - [**Istio Peer Authentication**](/infra-catalog/kubernetes-peer-authentication), [**Istio Request Authentication**](/infra-catalog/kubernetes-request-authentication), and [**Istio Authorization Policy**](/infra-catalog/kubernetes-authorization-policy) — mesh security policy.
 - [**Istio Telemetry**](/infra-catalog/kubernetes-telemetry) — observability configuration; [**Istio Envoy Filter**](/infra-catalog/kubernetes-envoy-filter) — the extensibility escape hatch.
 - [**Kubernetes Gateway**](/infra-catalog/kubernetes-gateway) — Gateways using the exported `gateway_class_name` are provisioned by this control plane, with [**Kubernetes HTTPRoute**](/infra-catalog/kubernetes-http-route) and its siblings attaching to them.
-- [**Istio Base CRDs**](/infra-catalog/kubernetes-istio-base-crds) — the CRDs-only alternative for clusters that need the API types without the mesh runtime; upgrading to this full mesh later is a plain redeploy.
+- [**Istio Base CRDs**](/infra-catalog/kubernetes-istio-base-crds) — the CRDs-only alternative for clusters that need the API types without the mesh runtime; deploying this full mesh later takes them over.
