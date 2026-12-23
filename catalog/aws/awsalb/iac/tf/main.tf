@@ -8,8 +8,11 @@ resource "aws_lb" "this" {
   name               = local.alb_name
   load_balancer_type = "application"
   subnets            = var.spec.subnets
-  security_groups    = var.spec.security_groups
   internal           = var.spec.internal
+
+  # Left out when the spec names none: AWS then attaches the VPC's default
+  # group, and an empty list would ask to take it away on the next plan.
+  security_groups = length(var.spec.security_groups) > 0 ? var.spec.security_groups : null
 
   enable_deletion_protection = var.spec.delete_protection_enabled
 

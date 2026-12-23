@@ -52,6 +52,10 @@ type AwsAlbSpec struct {
 	// AWS attaches the VPC's default security group -- fine for a first boot,
 	// wrong for production; attach explicit groups that open exactly the
 	// listener ports.
+	//
+	// Leaving this empty means "whatever is attached": removing every group
+	// from the manifest later keeps the ones the load balancer already has. To
+	// change them, name the groups you want.
 	SecurityGroups []*v1.StringValueOrRef `protobuf:"bytes,3,rep,name=security_groups,json=securityGroups,proto3" json:"security_groups,omitempty"`
 	// When true, the ALB is internal (reachable only inside the VPC); when
 	// false (default), it is internet-facing with public DNS. Immutable:

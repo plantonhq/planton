@@ -27,10 +27,15 @@ func alb(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) (*lb.LoadB
 		Name:                     pulumi.String(albName),
 		LoadBalancerType:         pulumi.String("application"),
 		Subnets:                  pulumi.ToStringArray(valuefrom.ToStringArray(spec.Subnets)),
-		SecurityGroups:           pulumi.ToStringArray(valuefrom.ToStringArray(spec.SecurityGroups)),
 		Internal:                 pulumi.Bool(spec.Internal),
 		EnableDeletionProtection: pulumi.Bool(spec.DeleteProtectionEnabled),
 		Tags:                     pulumi.ToStringMap(locals.AwsTags),
+	}
+
+	// Left out when the spec names none: AWS then attaches the VPC's default
+	// group, and an empty list would ask to take it away on the next plan.
+	if len(spec.SecurityGroups) > 0 {
+		args.SecurityGroups = pulumi.ToStringArray(valuefrom.ToStringArray(spec.SecurityGroups))
 	}
 
 	// Only explicitly set attributes are sent, so AWS keeps its own defaults

@@ -28,6 +28,10 @@ variable "spec" {
     # AWS attaches the VPC's default security group -- fine for a first boot,
     # wrong for production; attach explicit groups that open exactly the
     # listener ports.
+    #
+    # Leaving this empty means "whatever is attached": removing every group
+    # from the manifest later keeps the ones the load balancer already has. To
+    # change them, name the groups you want.
     # Accepts a literal value or a reference in the manifest; the CLI resolves it to a plain string before the module runs.
     security_groups = optional(list(string), [])
 
