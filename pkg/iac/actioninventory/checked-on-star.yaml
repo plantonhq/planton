@@ -20,3 +20,10 @@ aws:
       the action on "*". Seen 2026-12-20: a connection holding it on arn:aws:bedrock:*:*:guardrail/* reads
       it as not held in AWS's policy simulator for the create.
     source: https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-permissions.html
+  - action: lambda:GetEventSourceMapping
+    why: >-
+      Scopes to a mapping's ARN while the mapping exists. Deleting one is followed by reads until it is
+      gone, and AWS checks the read of a mapping that no longer exists on "*". Seen 2026-12-23: a user
+      holding it on arn:aws:lambda:*:*:event-source-mapping:* was refused at the end of a destroy, "not
+      authorized to perform: lambda:GetEventSourceMapping on resource: *".
+    source: https://docs.aws.amazon.com/lambda/latest/api/API_GetEventSourceMapping.html

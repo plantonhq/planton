@@ -8,7 +8,7 @@
 services:
   - prefix: account
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/account/account.json
-    source_modified: "2026-12-22"
+    source_modified: "2026-12-23"
     retrieved_on: "2026-12-23"
     actions:
       - "DeleteAlternateContact"
@@ -692,7 +692,7 @@ services:
   - prefix: appsync
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/appsync/appsync.json
     source_modified: "2026-12-15"
-    retrieved_on: "2026-12-22"
+    retrieved_on: "2026-12-23"
     actions:
       - "AssociateApi"
       - "AssociateMergedGraphqlApi"
@@ -706,7 +706,6 @@ services:
       - "CreateFunction"
       - "CreateGraphqlApi"
       - "CreateResolver"
-      - "CreateType"
       - "DeleteApi"
       - "DeleteApiCache"
       - "DeleteApiKey"
@@ -716,7 +715,6 @@ services:
       - "DeleteFunction"
       - "DeleteGraphqlApi"
       - "DeleteResolver"
-      - "DeleteType"
       - "DisassociateApi"
       - "DisassociateSourceGraphqlApi"
       - "GetApi"
@@ -730,7 +728,6 @@ services:
       - "GetResolver"
       - "GetSchemaCreationStatus"
       - "GetSourceApiAssociation"
-      - "GetType"
       - "ListApiKeys"
       - "ListTagsForResource"
       - "StartSchemaCreation"
@@ -746,7 +743,6 @@ services:
       - "UpdateGraphqlApi"
       - "UpdateResolver"
       - "UpdateSourceApiAssociation"
-      - "UpdateType"
     resource_types:
       - name: "api"
         arn_formats:
@@ -812,17 +808,14 @@ services:
           - "CreateApiCache"
           - "CreateApiKey"
           - "CreateResolver"
-          - "CreateType"
           - "DeleteApiCache"
           - "DeleteApiKey"
           - "DeleteGraphqlApi"
           - "DeleteResolver"
-          - "DeleteType"
           - "GetApiCache"
           - "GetGraphqlApi"
           - "GetResolver"
           - "GetSchemaCreationStatus"
-          - "GetType"
           - "ListApiKeys"
           - "ListTagsForResource"
           - "StartSchemaCreation"
@@ -832,7 +825,6 @@ services:
           - "UpdateApiKey"
           - "UpdateGraphqlApi"
           - "UpdateResolver"
-          - "UpdateType"
       - name: "sourceApiAssociation"
         arn_formats:
           - "arn:${Partition}:appsync:${Region}:${Account}:apis/${MergedGraphQLAPIId}/sourceApiAssociations/${Associationid}"
@@ -2917,6 +2909,7 @@ services:
       - "CreateVpc"
       - "CreateVpcEncryptionControl"
       - "CreateVpcEndpoint"
+      - "CreateVpcEndpointServiceConfiguration"
       - "CreateVpcPeeringConnection"
       - "DeleteClientVpnEndpoint"
       - "DeleteClientVpnRoute"
@@ -2942,6 +2935,7 @@ services:
       - "DeleteVolume"
       - "DeleteVpc"
       - "DeleteVpcEncryptionControl"
+      - "DeleteVpcEndpointServiceConfigurations"
       - "DeleteVpcEndpoints"
       - "DeleteVpcPeeringConnection"
       - "DescribeAddresses"
@@ -2989,6 +2983,7 @@ services:
       - "DescribeVolumesModifications"
       - "DescribeVpcAttribute"
       - "DescribeVpcEncryptionControls"
+      - "DescribeVpcEndpointServiceConfigurations"
       - "DescribeVpcEndpoints"
       - "DescribeVpcPeeringConnections"
       - "DescribeVpcs"
@@ -3034,6 +3029,7 @@ services:
       - "ModifyVpcAttribute"
       - "ModifyVpcEncryptionControl"
       - "ModifyVpcEndpoint"
+      - "ModifyVpcEndpointServicePermissions"
       - "ModifyVpcPeeringConnectionOptions"
       - "MonitorInstances"
       - "ReleaseAddress"
@@ -3909,7 +3905,10 @@ services:
           - "arn:${Partition}:ec2:${Region}:${Account}:vpc-endpoint-service/${VpcEndpointServiceId}"
         actions:
           - "CreateTags"
+          - "CreateVpcEndpointServiceConfiguration"
           - "DeleteTags"
+          - "DeleteVpcEndpointServiceConfigurations"
+          - "ModifyVpcEndpointServicePermissions"
       - name: "vpc-endpoint-service-permission"
         arn_formats:
           - "arn:${Partition}:ec2:${Region}:${Account}:vpc-endpoint-service-permission/${VpcEndpointServicePermissionId}"

@@ -1,7 +1,6 @@
 # The second act of standard-vault-full.yaml: the same object with one change
-# in place: the notified events and the lock's maximum retention. Not a
-# scenario of its own: the second-act annotation keeps discovery from running
-# it as a lane.
+# in place: the access policy's statement. Not a scenario of its own: the
+# second-act annotation keeps discovery from running it as a lane.
 apiVersion: aws.planton.dev/v1alpha1
 kind: AwsBackupVault
 metadata:
@@ -24,11 +23,11 @@ spec:
   standard:
     lock:
       minRetentionDays: 1
-      maxRetentionDays: 180
+      maxRetentionDays: 365
     policy:
       Version: '2012-10-17'
       Statement:
-      - Sid: DenyCopyIntoFromOutside
+      - Sid: DenyEveryCopyInto
         Effect: Deny
         Principal: '*'
         Action: backup:CopyIntoBackupVault
@@ -41,3 +40,4 @@ spec:
           fieldPath: status.outputs.topic_arn
       events:
       - BACKUP_JOB_FAILED
+      - RESTORE_JOB_FAILED

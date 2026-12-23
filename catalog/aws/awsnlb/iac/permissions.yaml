@@ -51,3 +51,12 @@ spec:
         reach: target
         privilege: ordinary
         notes: Covers aws_route53_record -- the optional alias records created when spec.dns is enabled. GetChange polls propagation status on the change id.
+      - sid: DescribeSubnets
+        actions:
+          - ec2:DescribeSubnets
+        resources:
+          - "*"
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "Changing a network load balancer's attributes, which its creation does too, has Elastic Load Balancing look its subnets up with the caller's permissions. The action supports no resource-level scoping (the service reference lists no resource types for it), so the wildcard is the narrowest possible scope."

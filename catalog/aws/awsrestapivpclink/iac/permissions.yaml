@@ -34,3 +34,24 @@ spec:
         reach: target
         privilege: ordinary
         notes: AWS auto-creates the AWSServiceRoleForAPIGateway service-linked role (which manages the link's connection to the NLB) when the first API, custom domain name, or VPC link is created in an account. Only the account's first such creation exercises this permission.
+      - sid: ManageEndpointService
+        actions:
+          - ec2:CreateVpcEndpointServiceConfiguration
+          - ec2:DeleteVpcEndpointServiceConfigurations
+          - ec2:ModifyVpcEndpointServicePermissions
+        resources:
+          - arn:aws:ec2:*:*:vpc-endpoint-service/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "API Gateway reaches the network load balancer through a VPC endpoint service it creates in your account with the caller's permissions, and removes with the link. Without them the link is accepted and then fails: 'User does not have sufficient permissions to create VPC endpoint services'."
+      - sid: DescribeEndpointServiceAndLoadBalancer
+        actions:
+          - ec2:DescribeVpcEndpointServiceConfigurations
+          - elasticloadbalancing:DescribeLoadBalancers
+        resources:
+          - "*"
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "API Gateway looks up the load balancer and the endpoint service it made. Neither action supports resource-level scoping (the service reference lists no resource types for either), so the wildcard is the narrowest possible scope."

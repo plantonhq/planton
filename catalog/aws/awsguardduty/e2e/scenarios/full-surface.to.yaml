@@ -30,7 +30,7 @@ spec:
       enabled: false
   filters:
   - name: planton-e2e-archive-low
-    description: Planton E2E filter, updated
+    description: Planton E2E filter - updated
     action: ARCHIVE
     rank: 1
     criteria:

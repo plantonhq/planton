@@ -72,3 +72,14 @@ spec:
         reach: target
         privilege: ordinary
         notes: WAFv2 association with an ALB additionally requires elasticloadbalancing:SetWebAcl. The service reference lists NO resource types for it (unlike the Describe and lifecycle actions, which scope), so IAM evaluates it against Resource "*" -- an ARN-scoped grant never matches and would deny the association at runtime. The wildcard is the narrowest possible scope.
+      - sid: ReadAssociatedWebAcl
+        actions:
+          - wafv2:GetWebACL
+        resources:
+          - arn:aws:wafv2:*:*:regional/webacl/*/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: web_acl_arn
+        notes: "Reading which web ACL protects the load balancer, on every plan and refresh, also reads that web ACL with the caller's permissions."

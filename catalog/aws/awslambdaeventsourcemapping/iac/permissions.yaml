@@ -12,7 +12,6 @@ spec:
     statements:
       - sid: ManageEventSourceMapping
         actions:
-          - lambda:GetEventSourceMapping
           - lambda:UpdateEventSourceMapping
           - lambda:DeleteEventSourceMapping
           - lambda:TagResource
@@ -24,17 +23,18 @@ spec:
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: The module is a single aws_lambda_event_source_mapping resource. Get/update/delete/tag act on the mapping ARN; the function ARN rides the same statement because updates authorize against it as well. Create and List cannot be resource-scoped and live in their own statement.
+        notes: The module is a single aws_lambda_event_source_mapping resource. Update/delete/tag act on the mapping ARN; the function ARN rides the same statement because updates authorize against it as well. Create and List cannot be resource-scoped and live in their own statement.
       - sid: CreateAndListEventSourceMappings
         actions:
           - lambda:CreateEventSourceMapping
           - lambda:ListEventSourceMappings
+          - lambda:GetEventSourceMapping
         resources:
           - "*"
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: The service reference lists NO resource types for CreateEventSourceMapping (the mapping UUID does not exist until the call returns) or ListEventSourceMappings, so IAM evaluates both against Resource "*" -- ARN-scoped grants never match and would deny provisioning and plan/refresh at runtime. The wildcard is the narrowest possible scope.
+        notes: "GetEventSourceMapping serves every refresh and also waits out a delete. Once the mapping is gone AWS checks that read against Resource \"*\" ('not authorized to perform: lambda:GetEventSourceMapping on resource: *'), so a grant on the mapping's ARN stops the destroy at its last step. The service reference lists NO resource types for CreateEventSourceMapping (the mapping UUID does not exist until the call returns) or ListEventSourceMappings, so IAM evaluates both against Resource \"*\" -- ARN-scoped grants never match and would deny provisioning and plan/refresh at runtime. The wildcard is the narrowest possible scope."
       - sid: UseCustomerManagedKey
         actions:
           - kms:DescribeKey

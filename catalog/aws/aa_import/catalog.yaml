@@ -2932,6 +2932,9 @@ spec:
     - terraform_type: aws_lb_listener
       pulumi_type: aws:lb/listener:Listener
       id_format: "{listener_arn}"
+      # AWS reports a forward to one target group in both of its forms; the
+      # module writes the short one, target_group_arn, which still counts.
+      write_normalized_attributes: [default_action.forward]
     - terraform_type: aws_lb_listener_certificate
       pulumi_type: aws:lb/listenerCertificate:ListenerCertificate
       id_format: "{listener_arn}_{certificate_arn}"
@@ -2940,6 +2943,9 @@ spec:
     - terraform_type: aws_lb_listener_rule
       pulumi_type: aws:lb/listenerRule:ListenerRule
       id_format: "{listener_rule_arn}"
+      # An import reads a forward to one target group as a forward block only;
+      # the module writes the short form too. The forward block still counts.
+      write_normalized_attributes: [action.target_group_arn]
     - terraform_type: aws_lb_target_group
       pulumi_type: aws:lb/targetGroup:TargetGroup
       id_format: "{target_group_arn}"

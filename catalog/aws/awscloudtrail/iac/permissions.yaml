@@ -61,3 +61,14 @@ spec:
         condition:
           spec_field_set: organization_delegated_admin_account_id
         notes: Covers aws_cloudtrail_organization_delegated_admin_account / cloudtrail.OrganizationDelegatedAdminAccount -- created only when organization_delegated_admin_account_id is set. The registration state has no CloudTrail read API, so the provider reads it back through Organizations' delegated-administrator listing. None of the three actions takes resource-level scoping (the service reference lists no resource types for them), so the wildcard is the narrowest possible scope. The call only succeeds from the organization's management account with CloudTrail trusted access enabled; CloudTrail performs the Organizations-side delegation itself, so organization policies denying delegated-administrator changes still block it.
+      - sid: PassLogDeliveryRole
+        actions:
+          - iam:PassRole
+        resources:
+          - arn:aws:iam::*:role/*
+        provenance: derived
+        reach: target
+        privilege: uses_identity
+        condition:
+          spec_field_set: sns_topic_name
+        notes: "A trail that also writes to a CloudWatch log group is given the role CloudTrail assumes to write there, and creating or updating the trail passes it. Tighten it to that role's ARN."
