@@ -14,5 +14,4 @@ const (
 	OpApiKeyIds               = "api_key_ids"
 	OpChannelNamespaceArns    = "channel_namespace_arns"
 	OpSourceApiAssociationIds = "source_api_association_ids"
-	OpTypeFormats             = "type_formats"
 )

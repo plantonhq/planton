@@ -2,8 +2,7 @@
 # plus an AWS_IAM additional provider (the multi-auth surface), an SDL
 # schema, an HTTP data source (any HTTPS endpoint - no fixture) and a
 # local NONE data source, one APPSYNC_JS pipeline function, a pipeline
-# resolver and a unit resolver, one individually managed schema type
-# (the type resource's colon-composite import), an API key, and the
+# resolver and a unit resolver, an API key, and the
 # query-depth/resolver-count limits. AppSync APIs bill per request -
 # an idle API costs nothing.
 apiVersion: aws.planton.dev/v1alpha1
@@ -34,6 +33,10 @@ spec:
         id: ID!
         total: Float
       }
+      type AuditNote {
+        id: ID!
+        message: String
+      }
       type Query {
         getOrder(id: ID!): Order
       }
@@ -47,14 +50,6 @@ spec:
     queryDepthLimit: "10"
     resolverCountLimit: "100"
     xrayEnabled: true
-    types:
-      - name: AuditNote
-        format: SDL
-        definition: |
-          type AuditNote {
-            id: ID!
-            message: String
-          }
     functions:
       - name: fetch_order
         dataSourceName: orders_backend

@@ -193,16 +193,6 @@ resources:
       - arg: relational_database_config.source_type
         reason: one-value vocabulary -- RDS_HTTP_ENDPOINT is the only source type AWS supports; the modules pin it
 
-  aws_appsync_type:
-    mappings:
-      - arg: definition
-        spec: spec.graphql.types.definition
-      - arg: format
-        spec: spec.graphql.types.format
-    exclusions:
-      - arg: api_id
-        reason: wired by the module to the folded API's own id -- a type always belongs to THIS API
-
   aws_appsync_function:
     mappings:
       - arg: name
@@ -371,8 +361,6 @@ resources:
 specExclusions:
   - field: spec.api_keys.name
     reason: the for_each key on both engines and the api_key_ids output-map key -- module bookkeeping, no provider argument carries it (AWS keys have no name)
-  - field: spec.graphql.types.name
-    reason: the for_each key on both engines, mirroring the name AWS derives from the definition -- part of the type's import ID, no provider argument carries it
   - field: spec.graphql.merged.source_apis.name
     reason: the for_each key on both engines and the source_api_association_ids output-map key -- module bookkeeping, no provider argument carries it
   - field: spec.graphql.additional_auth_providers.user_pool.default_action

@@ -1,6 +1,6 @@
 # AwsAppSyncApi — OpenTofu module
 
-Manages one AppSync API — `aws_appsync_graphql_api` XOR `aws_appsync_api` (Events) — with its satellites: `aws_appsync_datasource`, `aws_appsync_type`, `aws_appsync_function`, `aws_appsync_resolver`, `aws_appsync_api_cache`, `aws_appsync_api_key`, `aws_appsync_channel_namespace`, `aws_appsync_domain_name` + its API association, `aws_appsync_source_api_association` (MERGED), and `aws_wafv2_web_acl_association`.
+Manages one AppSync API — `aws_appsync_graphql_api` XOR `aws_appsync_api` (Events) — with its satellites: `aws_appsync_datasource`, `aws_appsync_function`, `aws_appsync_resolver`, `aws_appsync_api_cache`, `aws_appsync_api_key`, `aws_appsync_channel_namespace`, `aws_appsync_domain_name` + its API association, `aws_appsync_source_api_association` (MERGED), and `aws_wafv2_web_acl_association`.
 
 Module facts worth knowing before editing:
 
@@ -12,4 +12,4 @@ Module facts worth knowing before editing:
 - **The EventBridge data source is replace-to-change** — the provider's update path drops its config upstream (recorded in the import catalog and _inbox); rename the entry instead of editing it.
 - **The api key secret is never an output** — the provider degrades the `key` attribute to the key ID on read; the `api_key_ids` map is honest about carrying IDs.
 
-Outputs mirror the Pulumi module key-for-key: `api_id` (import ID), `api_arn`, `graphql_url`, `realtime_url`, `events_http_endpoint`, `events_realtime_endpoint`, `appsync_domain_name`, `domain_hosted_zone_id`, `datasource_arns`, `function_ids`, `api_key_ids`, `channel_namespace_arns`, `source_api_association_ids`, `type_formats`.
+Outputs mirror the Pulumi module key-for-key: `api_id` (import ID), `api_arn`, `graphql_url`, `realtime_url`, `events_http_endpoint`, `events_realtime_endpoint`, `appsync_domain_name`, `domain_hosted_zone_id`, `datasource_arns`, `function_ids`, `api_key_ids`, `channel_namespace_arns`, `source_api_association_ids`.

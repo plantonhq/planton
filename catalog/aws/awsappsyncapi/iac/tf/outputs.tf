@@ -64,8 +64,3 @@ output "source_api_association_ids" {
   description = "Source API association ids keyed by spec entry name (MERGED APIs) - part of each association's composite import ID."
   value       = { for name, s in aws_appsync_source_api_association.this : name => s.association_id }
 }
-
-output "type_formats" {
-  description = "Import-derivation echo map: each managed type's format keyed by type name (part of the type's composite import ID)."
-  value       = local.is_graphql ? { for t in var.spec.graphql.types : t.name => t.format } : {}
-}

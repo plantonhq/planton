@@ -63,12 +63,8 @@ type AwsAppSyncApiOutputs struct {
 	// Source API association ids keyed by spec source-API entry name
 	// (MERGED APIs) - part of each association's composite import ID.
 	SourceApiAssociationIds map[string]string `protobuf:"bytes,13,rep,name=source_api_association_ids,json=sourceApiAssociationIds,proto3" json:"source_api_association_ids,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// Import-derivation echo map: each managed type's format (SDL/JSON)
-	// keyed by type name - part of the type's composite import ID
-	// ("{api_id}:{format}:{name}").
-	TypeFormats   map[string]string `protobuf:"bytes,14,rep,name=type_formats,json=typeFormats,proto3" json:"type_formats,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *AwsAppSyncApiOutputs) Reset() {
@@ -192,18 +188,12 @@ func (x *AwsAppSyncApiOutputs) GetSourceApiAssociationIds() map[string]string {
 	return nil
 }
 
-func (x *AwsAppSyncApiOutputs) GetTypeFormats() map[string]string {
-	if x != nil {
-		return x.TypeFormats
-	}
-	return nil
-}
-
 var File_catalog_aws_awsappsyncapi_v1alpha1_outputs_proto protoreflect.FileDescriptor
 
 const file_catalog_aws_awsappsyncapi_v1alpha1_outputs_proto_rawDesc = "" +
 	"\n" +
-	"0catalog/aws/awsappsyncapi/v1alpha1/outputs.proto\x12&dev.planton.aws.awsappsyncapi.v1alpha1\"\xe3\v\n" +
+	"0catalog/aws/awsappsyncapi/v1alpha1/outputs.proto\x12&dev.planton.aws.awsappsyncapi.v1alpha1\"\xb1\n" +
+	"\n" +
 	"\x14AwsAppSyncApiOutputs\x12\x15\n" +
 	"\x06api_id\x18\x01 \x01(\tR\x05apiId\x12\x17\n" +
 	"\aapi_arn\x18\x02 \x01(\tR\x06apiArn\x12\x1f\n" +
@@ -219,8 +209,7 @@ const file_catalog_aws_awsappsyncapi_v1alpha1_outputs_proto_rawDesc = "" +
 	" \x03(\v2M.dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiOutputs.FunctionIdsEntryR\vfunctionIds\x12k\n" +
 	"\vapi_key_ids\x18\v \x03(\v2K.dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiOutputs.ApiKeyIdsEntryR\tapiKeyIds\x12\x8c\x01\n" +
 	"\x16channel_namespace_arns\x18\f \x03(\v2V.dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiOutputs.ChannelNamespaceArnsEntryR\x14channelNamespaceArns\x12\x96\x01\n" +
-	"\x1asource_api_association_ids\x18\r \x03(\v2Y.dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiOutputs.SourceApiAssociationIdsEntryR\x17sourceApiAssociationIds\x12p\n" +
-	"\ftype_formats\x18\x0e \x03(\v2M.dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiOutputs.TypeFormatsEntryR\vtypeFormats\x1aA\n" +
+	"\x1asource_api_association_ids\x18\r \x03(\v2Y.dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiOutputs.SourceApiAssociationIdsEntryR\x17sourceApiAssociationIds\x1aA\n" +
 	"\x13DatasourceArnsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a>\n" +
@@ -234,9 +223,6 @@ const file_catalog_aws_awsappsyncapi_v1alpha1_outputs_proto_rawDesc = "" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aJ\n" +
 	"\x1cSourceApiAssociationIdsEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a>\n" +
-	"\x10TypeFormatsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\xce\x02\n" +
 	"*com.dev.planton.aws.awsappsyncapi.v1alpha1B\fOutputsProtoP\x01ZUgithub.com/plantonhq/planton/catalog/aws/awsappsyncapi/v1alpha1;awsappsyncapiv1alpha1\xa2\x02\x04DPAA\xaa\x02&Dev.Planton.Aws.Awsappsyncapi.V1alpha1\xca\x02&Dev\\Planton\\Aws\\Awsappsyncapi\\V1alpha1\xe2\x022Dev\\Planton\\Aws\\Awsappsyncapi\\V1alpha1\\GPBMetadata\xea\x02*Dev::Planton::Aws::Awsappsyncapi::V1alpha1b\x06proto3"
@@ -253,7 +239,7 @@ func file_catalog_aws_awsappsyncapi_v1alpha1_outputs_proto_rawDescGZIP() []byte 
 	return file_catalog_aws_awsappsyncapi_v1alpha1_outputs_proto_rawDescData
 }
 
-var file_catalog_aws_awsappsyncapi_v1alpha1_outputs_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_catalog_aws_awsappsyncapi_v1alpha1_outputs_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_catalog_aws_awsappsyncapi_v1alpha1_outputs_proto_goTypes = []any{
 	(*AwsAppSyncApiOutputs)(nil), // 0: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiOutputs
 	nil,                          // 1: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiOutputs.DatasourceArnsEntry
@@ -261,7 +247,6 @@ var file_catalog_aws_awsappsyncapi_v1alpha1_outputs_proto_goTypes = []any{
 	nil,                          // 3: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiOutputs.ApiKeyIdsEntry
 	nil,                          // 4: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiOutputs.ChannelNamespaceArnsEntry
 	nil,                          // 5: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiOutputs.SourceApiAssociationIdsEntry
-	nil,                          // 6: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiOutputs.TypeFormatsEntry
 }
 var file_catalog_aws_awsappsyncapi_v1alpha1_outputs_proto_depIdxs = []int32{
 	1, // 0: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiOutputs.datasource_arns:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiOutputs.DatasourceArnsEntry
@@ -269,12 +254,11 @@ var file_catalog_aws_awsappsyncapi_v1alpha1_outputs_proto_depIdxs = []int32{
 	3, // 2: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiOutputs.api_key_ids:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiOutputs.ApiKeyIdsEntry
 	4, // 3: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiOutputs.channel_namespace_arns:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiOutputs.ChannelNamespaceArnsEntry
 	5, // 4: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiOutputs.source_api_association_ids:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiOutputs.SourceApiAssociationIdsEntry
-	6, // 5: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiOutputs.type_formats:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiOutputs.TypeFormatsEntry
-	6, // [6:6] is the sub-list for method output_type
-	6, // [6:6] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	5, // [5:5] is the sub-list for method output_type
+	5, // [5:5] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_catalog_aws_awsappsyncapi_v1alpha1_outputs_proto_init() }
@@ -288,7 +272,7 @@ func file_catalog_aws_awsappsyncapi_v1alpha1_outputs_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_aws_awsappsyncapi_v1alpha1_outputs_proto_rawDesc), len(file_catalog_aws_awsappsyncapi_v1alpha1_outputs_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

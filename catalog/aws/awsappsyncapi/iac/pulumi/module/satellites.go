@@ -9,15 +9,13 @@ import (
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
-// satellites creates the arm satellites (types, functions, resolvers,
+// satellites creates the arm satellites (functions, resolvers,
 // channel namespaces), the shared surfaces (API keys, the custom
 // domain), and MERGED source-API associations, then exports outputs.
 //
 // Lifecycle facts the renders depend on:
 //   - resolver mutations on one API serialize behind the provider's
 //     per-API mutex (bulk changes apply one at a time);
-//   - aws_appsync_type ignores format changes on update (a perpetual
-//     diff) - replace the entry to change format;
 //   - the api key's SECRET is returned only at creation - the output
 //     map carries key IDs, never secrets;
 //   - the domain association is 1:1 with the domain (its AWS id IS
@@ -44,31 +42,8 @@ func satellites(ctx *pulumi.Context, locals *Locals, provider *aws.Provider,
 
 	functionIds := pulumi.StringMap{}
 	createdFunctions := map[string]*appsync.Function{}
-	// Import-derivation echo map (the type's composite import ID
-	// carries its format, which no output of the resource itself
-	// echoes).
-	typeFormats := pulumi.StringMap{}
 
 	if graphql := locals.Spec.GetGraphql(); graphql != nil {
-		for _, entry := range graphql.Types {
-			typeFormats[entry.Name] = pulumi.String(entry.Format).ToStringOutput()
-			// AWS rewrites the SDL definition text server-side
-			// (indentation stripped, braces re-placed, blank lines
-			// injected -- live-caught), and the provider reads the
-			// rewritten form back with no diff suppression: without
-			// the ignore, every preview proposes a textual update that
-			// never converges. Body edits therefore join this kind's
-			// replace-to-change class (taught on the spec field).
-			if _, err := appsync.NewType(ctx, fmt.Sprintf("type-%s", entry.Name),
-				&appsync.TypeArgs{
-					ApiId:      api.ApiId,
-					Definition: pulumi.String(entry.Definition),
-					Format:     pulumi.String(entry.Format),
-				}, pulumi.Provider(provider), pulumi.IgnoreChanges([]string{"definition"})); err != nil {
-				return errors.Wrapf(err, "create type %s", entry.Name)
-			}
-		}
-
 		for _, function := range graphql.Functions {
 			functionArgs := &appsync.FunctionArgs{
 				ApiId:      api.ApiId,
@@ -373,7 +348,6 @@ func satellites(ctx *pulumi.Context, locals *Locals, provider *aws.Provider,
 	ctx.Export(OpApiKeyIds, apiKeyIds)
 	ctx.Export(OpChannelNamespaceArns, channelNamespaceArns)
 	ctx.Export(OpSourceApiAssociationIds, sourceApiAssociationIds)
-	ctx.Export(OpTypeFormats, typeFormats)
 	return nil
 }
 

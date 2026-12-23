@@ -55,9 +55,4 @@ message AwsAppSyncApiOutputs {
   // Source API association ids keyed by spec source-API entry name
   // (MERGED APIs) - part of each association's composite import ID.
   map<string, string> source_api_association_ids = 13;
-
-  // Import-derivation echo map: each managed type's format (SDL/JSON)
-  // keyed by type name - part of the type's composite import ID
-  // ("{api_id}:{format}:{name}").
-  map<string, string> type_formats = 14;
 }

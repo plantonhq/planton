@@ -70,16 +70,12 @@ spec:
           - appsync:GetResolver
           - appsync:UpdateResolver
           - appsync:DeleteResolver
-          - appsync:CreateType
-          - appsync:GetType
-          - appsync:UpdateType
-          - appsync:DeleteType
         resources:
           - arn:aws:appsync:*:*:apis/*
         provenance: proven
         reach: target
         privilege: ordinary
-        notes: Covers aws_appsync_datasource / appsync.DataSource (spec.datasources, either arm), aws_appsync_function / appsync.Function (graphql.functions), aws_appsync_resolver / appsync.Resolver (graphql.resolvers), and aws_appsync_type / appsync.Type (graphql.types). Every one of these sixteen actions scopes to a format under the API's own ARN per the service reference -- datasource (apis/${GraphQLAPIId}/datasources/${DatasourceName}), function (apis/${GraphQLAPIId}/functions/${FunctionId}), and graphqlapi for resolvers and types -- so apis/* covers exactly the APIs and their children.
+        notes: Covers aws_appsync_datasource / appsync.DataSource (spec.datasources, either arm), aws_appsync_function / appsync.Function (graphql.functions), and aws_appsync_resolver / appsync.Resolver (graphql.resolvers). Every one of these twelve actions scopes to a format under the API's own ARN per the service reference -- datasource (apis/${GraphQLAPIId}/datasources/${DatasourceName}), function (apis/${GraphQLAPIId}/functions/${FunctionId}), and graphqlapi for resolvers -- so apis/* covers exactly the APIs and their children.
       - sid: ManageCacheAndApiKeys
         actions:
           - appsync:CreateApiCache

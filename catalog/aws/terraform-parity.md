@@ -29,8 +29,8 @@ how far that has progressed.
 |---|---|
 | Provider schema (parity baseline) | `aws@6.69.1` |
 | Kinds in the catalog | 202 |
-| Distinct provider resources consumed | 518 |
-| Spec fields authored across all kinds | 7455 |
+| Distinct provider resources consumed | 517 |
+| Spec fields authored across all kinds | 7452 |
 | Module pins on `aws` | `~> 6.58` × 202 |
 | Module pins on `time` | `~> 0.13` × 1 |
 
@@ -65,14 +65,14 @@ excluded with a recorded reason -- and every spec field must reach provider
 surface. **Accounted** means both directions hold with zero unexplained
 gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind runs on.
 
-**179 of 202 kinds are at total accounting; 178 proven live.**
+**179 of 202 kinds are at total accounting; 181 proven live.**
 
 | Kind | Provider args | Matched | Mapped | Excluded | Open gaps | Accounted | Proven |
 |---|---|---|---|---|---|---|---|
 | AwsAlb | 71 | 17 | 12 | 42 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsApiGatewayAccountSettings | 2 | 1 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| AwsAppSyncApi | 168 | 13 | 131 | 24 | 0 | ✅ | ✅ pulumi, terraform |
-| AwsAthenaWorkgroup | 37 | 4 | 30 | 3 | 0 | ✅ | partial: pulumi, terraform |
+| AwsAppSyncApi | 164 | 12 | 129 | 23 | 0 | ✅ | ✅ pulumi, terraform |
+| AwsAthenaWorkgroup | 37 | 4 | 30 | 3 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsAuroraDsql | 11 | 5 | 3 | 3 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsAutoScalingGroup | 217 | 54 | 146 | 17 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsBackupFramework | 11 | 1 | 8 | 2 | 0 | ✅ | ✅ pulumi, terraform |
@@ -120,7 +120,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | AwsCloudwatchSynthetics | 37 | 18 | 11 | 7 | 2 | ❌ | ✅ pulumi, terraform |
 | AwsCodeBuildProject | 115 | 96 | 12 | 7 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsCodePipeline | 84 | 4 | 75 | 5 | 0 | ✅ | ✅ pulumi, terraform |
-| AwsCognitoIdentityProvider | 7 | 6 | 1 | 0 | 0 | ✅ | partial: pulumi, terraform |
+| AwsCognitoIdentityProvider | 7 | 6 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsCognitoResourceServer | 6 | 4 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsCognitoUserPool | 122 | 59 | 52 | 11 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsCognitoUserPoolClient | 56 | 30 | 23 | 3 | 0 | ✅ | ✅ pulumi, terraform |
@@ -226,7 +226,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | AwsRestApiUsagePlan | 24 | 7 | 12 | 5 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsRestApiVpcLink | 6 | 1 | 2 | 3 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsRoute53DnsRecord | 25 | 7 | 18 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| AwsRoute53HealthCheck | 23 | 17 | 2 | 4 | 0 | ✅ | partial: pulumi, terraform |
+| AwsRoute53HealthCheck | 23 | 17 | 2 | 4 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsRoute53ResolverEndpoint | 28 | 5 | 15 | 8 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsRoute53ResolverFirewall | 31 | 0 | 21 | 10 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsRoute53ResolverQueryLog | 8 | 1 | 3 | 4 | 0 | ✅ | ✅ pulumi, terraform |
@@ -278,10 +278,10 @@ All resources of `aws@6.69.1` land in exactly one class:
 
 | Disposition | Resources | Meaning |
 |---|---|---|
-| Modeled | 517 | consumed by a kind's Terraform module today |
+| Modeled | 516 | consumed by a kind's Terraform module today |
 | IAM-covered | 0 | authoritative per-resource IAM forms (binding, policy) of a resource a kind already grants on additively; deliberately not modeled |
 | IAM not offered per resource | 0 | per-resource IAM triplets for resources no kind grants on yet; access goes through a grant at a broader scope (the project or account) |
-| Composed | 34 | capability covered through an existing kind's surface rather than a kind of its own |
+| Composed | 35 | capability covered through an existing kind's surface rather than a kind of its own |
 | Planned | 459 | judged to be covered by a planned kind or planned composition, not built yet |
 | Deferred | 543 | deliberately not offered, each with the recorded reason |
 | Excluded as deprecated | 138 | deprecated or superseded provider surface |
@@ -293,7 +293,7 @@ All resources of `aws@6.69.1` land in exactly one class:
 The full per-resource record, so the accounting above is verifiable
 rather than trusted.
 
-### Modeled (517)
+### Modeled (516)
 
 | Resource | Consuming kinds |
 |---|---|
@@ -355,7 +355,6 @@ rather than trusted.
 | `aws_appsync_graphql_api` | consumed by AwsAppSyncApi |
 | `aws_appsync_resolver` | consumed by AwsAppSyncApi |
 | `aws_appsync_source_api_association` | consumed by AwsAppSyncApi |
-| `aws_appsync_type` | consumed by AwsAppSyncApi |
 | `aws_athena_workgroup` | consumed by AwsAthenaWorkgroup |
 | `aws_autoscaling_group` | consumed by AwsAutoScalingGroup |
 | `aws_autoscaling_lifecycle_hook` | consumed by AwsAutoScalingGroup |
@@ -815,11 +814,12 @@ rather than trusted.
 | `aws_wafv2_web_acl_association` | consumed by AwsAlb, AwsAppSyncApi |
 | `aws_wafv2_web_acl_logging_configuration` | consumed by AwsWafWebAcl |
 
-### Composed (34)
+### Composed (35)
 
 | Resource | Recorded reason |
 |---|---|
 | `aws_api_gateway_rest_api_put` | the aws_api_gateway_rest_api resource already owns this capability through its body argument (Create -> PutRestApi -> reconcile choreography in the provider source); AwsRestApiGateway's OpenAPI arm is the surface -- re-judged 2026-08-14 from model-planned: a second one-shot put resource would be duplicate machinery over the same API call |
+| `aws_appsync_type` | one type of a GraphQL schema, which AwsAppSyncApi models whole in graphql.schema; AWS replaces the whole schema each time it is sent, so a type managed on its own is dropped by the next schema change |
 | `aws_autoscaling_attachment` | covered by AwsAutoScalingGroup: target_groups registers ALB/NLB target groups and traffic_sources covers Classic ELBs -- the standalone attachment is the imperative pattern for a group that owns its attachments |
 | `aws_autoscaling_traffic_source_attachment` | covered by AwsAutoScalingGroup.traffic_sources -- the standalone attachment is the imperative pattern for a group that owns its traffic sources |
 | `aws_cloudwatch_event_permission` | per-statement delivery (PutPermission with a StatementId) of the same bus policy AwsEventBridgeBus.spec.resource_policy models as one whole document via aws_cloudwatch_event_bus_policy -- mixing them fights over one policy (the bus-policy delete issues RemoveAllPermissions, wiping permission-managed statements) |

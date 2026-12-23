@@ -81,11 +81,6 @@ variable "spec" {
         at_rest_encryption_enabled = optional(bool, false)
         transit_encryption_enabled = optional(bool, false)
       }))
-      types = optional(list(object({
-        name = string
-        definition = string
-        format = optional(string, "")
-      })), [])
       functions = optional(list(object({
         name = string
         data_source_name = string

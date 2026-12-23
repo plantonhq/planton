@@ -23,7 +23,6 @@ locals {
   # engines and the output maps share).
   datasources = { for d in var.spec.datasources : d.name => d }
   api_keys    = { for k in var.spec.api_keys : k.name => k }
-  types       = local.is_graphql ? { for t in var.spec.graphql.types : t.name => t } : {}
   functions   = local.is_graphql ? { for f in var.spec.graphql.functions : f.name => f } : {}
   # "type//field" - the "//" separator is the import bridge's
   # address-key segment convention (segment 0 = type, 1 = field).

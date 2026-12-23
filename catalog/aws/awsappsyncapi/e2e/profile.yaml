@@ -5,17 +5,14 @@ metadata:
 spec:
   # Two fixture-free scenarios, one per arm. graphql-core: API_KEY +
   # AWS_IAM multi-auth, schema, HTTP + NONE data sources, a pipeline
-  # function, two APPSYNC_JS resolvers, one managed type, one API key.
+  # function, two APPSYNC_JS resolvers, one API key.
   # events-core: per-phase auth modes, one channel namespace with
   # inline code handlers, one API key on the Events pivot. Cost ~$0 -
   # AppSync bills per request/event and the lanes never invoke.
   # Watch: the async StartSchemaCreation settling before resolvers
   # attach (both engines order resolvers after the API - the provider
-  # waits out schema creation internally); the managed type's name
-  # matching its SDL-declared name (a mismatch is a perpetual diff);
-  # the resolver mutations serializing behind the provider's per-API
+  # waits out schema creation internally); the resolver mutations serializing behind the provider's per-API
   # mutex (bulk changes apply one at a time - slow, not stuck); the
-  # {api_id}:{format}:{name} type composite and the
   # {merged_api_id},{association_id} class first live.
   #
   # Deliberately not exercised live (recorded deferrals, unblocks in

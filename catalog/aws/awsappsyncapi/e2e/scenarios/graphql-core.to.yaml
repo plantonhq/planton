@@ -1,6 +1,6 @@
 # The second act of graphql-core.yaml: the same object with one change in
-# place: the query depth limit and the descriptions of the key, data source
-# and function. Not a scenario of its own: the second-act annotation keeps
+# place: the query depth limit, one more field on a schema type, and the
+# descriptions of the key, data source and function. Not a scenario of its own: the second-act annotation keeps
 # discovery from running it as a lane.
 apiVersion: aws.planton.dev/v1alpha1
 kind: AwsAppSyncApi
@@ -31,6 +31,11 @@ spec:
         id: ID!
         total: Float
       }
+      type AuditNote {
+        id: ID!
+        message: String
+        author: String
+      }
       type Query {
         getOrder(id: ID!): Order
       }
@@ -44,14 +49,6 @@ spec:
     queryDepthLimit: '12'
     resolverCountLimit: '100'
     xrayEnabled: true
-    types:
-    - name: AuditNote
-      format: SDL
-      definition: |
-        type AuditNote {
-          id: ID!
-          message: String
-        }
     functions:
     - name: fetch_order
       dataSourceName: orders_backend

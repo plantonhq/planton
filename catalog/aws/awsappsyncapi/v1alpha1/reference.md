@@ -10,7 +10,7 @@
 
 AwsAppSyncApiSpec defines one AWS AppSync API - AWS's managed API
 service - with everything that belongs to the API managed in-line:
-data sources, resolvers, functions, schema types, caching, API keys,
+data sources, resolvers, functions, caching, API keys,
 channel namespaces, and a custom domain.
 
 AppSync ships two API models, and this spec pivots on exactly one:
@@ -173,10 +173,6 @@ spec:
 | `spec.graphql.cache.type` | `string` |  |  |  |
 | `spec.graphql.cache.atRestEncryptionEnabled` | `bool` |  |  |  |
 | `spec.graphql.cache.transitEncryptionEnabled` | `bool` |  |  |  |
-| `spec.graphql.types` | `[]AwsAppSyncGraphqlType` |  |  |  |
-| `spec.graphql.types[].name` | `string` | yes |  |  |
-| `spec.graphql.types[].definition` | `string` | yes |  |  |
-| `spec.graphql.types[].format` | `string` |  |  |  |
 | `spec.graphql.functions` | `[]AwsAppSyncGraphqlFunction` |  |  |  |
 | `spec.graphql.functions[].name` | `string` | yes |  |  |
 | `spec.graphql.functions[].dataSourceName` | `string` | yes |  |  |
@@ -317,10 +313,9 @@ sources, optional caching, and the MERGED federation variant.
 - rule: each additional auth provider's config must match its type - user_pool with AMAZON_COGNITO_USER_POOLS, openid_connect with OPENID_CONNECT, lambda with AWS_LAMBDA, and none of the three with API_KEY or AWS_IAM
 - rule: default_action applies only to the primary auth provider - remove it from additional providers' user_pool blocks
 - rule: each authorization type may appear at most once across the primary and additional auth providers
-- rule: a MERGED API merges its source APIs' schemas - remove schema, types, functions, resolvers, and cache (they belong on the source APIs)
+- rule: a MERGED API merges its source APIs' schemas - remove schema, functions, resolvers, and cache (they belong on the source APIs)
 - rule: function names must be unique within the API
 - rule: resolvers must be unique per type.field position
-- rule: type names must be unique within the API
 
 ### spec.graphql.apiName
 
@@ -795,50 +790,6 @@ changing it REPLACES the cache (a cold cache, not an outage).
 `bool`
 
 Encrypt cache traffic in transit. Also replace-on-change.
-
-### spec.graphql.types
-
-`[]AwsAppSyncGraphqlType`
-
-Schema types managed individually (outside the schema document),
-keyed by their declared name.
-
-### spec.graphql.types[].name
-
-`string` · required
-
-The type's name as declared inside definition - the for_each key
-on both engines and part of the import ID. AWS derives the real
-name from the definition; keep this field in sync with it (a
-mismatch surfaces as a perpetual diff).
-
-- rule: {"string":{"minLen":"1","pattern":"^[A-Za-z_][0-9A-Za-z_]*$"}}
-
-### spec.graphql.types[].definition
-
-`string` · required
-
-The type definition - SDL (format SDL) or introspection JSON
-(format JSON). The text is CREATE-TIME: AWS rewrites it
-server-side into its own whitespace form (indentation stripped,
-braces re-placed, blank lines injected), so both engines ignore
-the textual echo to keep plans converging. Editing the definition
-body in place therefore does NOT propagate - to change a managed
-type's definition, remove the entry, apply, and re-add it with
-the new text (the same replace-the-entry choreography the format
-field requires).
-
-- rule: {"string":{"minLen":"1"}}
-
-### spec.graphql.types[].format
-
-`string`
-
-The definition's format. Fixed for life at AWS: the provider
-ignores format changes on update (a perpetual-diff trap) -
-replace the type entry instead.
-
-- rule: {"string":{"in":["SDL","JSON"]}}
 
 ### spec.graphql.functions
 
@@ -1896,7 +1847,6 @@ Reference an output from another manifest as `valueFrom: {kind: AwsAppSyncApi, n
 | `status.outputs.api_key_ids` | `map<string, string>` | API key ids keyed by spec key name - part of each key's composite import ID. NOTE: these are the key IDs, not the secrets; AWS returns a key's secret only at creation (fetch it from the console/CLI). |
 | `status.outputs.channel_namespace_arns` | `map<string, string>` | Channel namespace ARNs keyed by namespace name (Events arm). |
 | `status.outputs.source_api_association_ids` | `map<string, string>` | Source API association ids keyed by spec source-API entry name (MERGED APIs) - part of each association's composite import ID. |
-| `status.outputs.type_formats` | `map<string, string>` | Import-derivation echo map: each managed type's format (SDL/JSON) keyed by type name - part of the type's composite import ID ("{api_id}:{format}:{name}"). |
 
 ## References
 

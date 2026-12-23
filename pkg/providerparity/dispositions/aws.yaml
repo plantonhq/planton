@@ -260,6 +260,9 @@ resources:
   - resource: aws_auditmanager_organization_admin_account_registration
     disposition: deferred
     reason: "compliance-audit vertical (Audit Manager); deferred pending demand"
+  - resource: aws_appsync_type
+    disposition: composed
+    reason: "one type of a GraphQL schema, which AwsAppSyncApi models whole in graphql.schema; AWS replaces the whole schema each time it is sent, so a type managed on its own is dropped by the next schema change"
   - resource: aws_autoscaling_attachment
     disposition: composed
     reason: "covered by AwsAutoScalingGroup: target_groups registers ALB/NLB target groups and traffic_sources covers Classic ELBs -- the standalone attachment is the imperative pattern for a group that owns its attachments"

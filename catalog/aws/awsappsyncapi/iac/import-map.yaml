@@ -44,18 +44,6 @@ spec:
         `aws appsync list-functions --api-id <id>` (functionId) - the
         cloud-generated id of the function whose name is the address
         key.
-    - name: type_name
-      derivations:
-        - from_address_key_segment: 0
-      where_to_find: >-
-        `aws appsync list-types --api-id <id> --format SDL` (name) -
-        the spec types entry's name.
-    - name: type_format
-      derivations:
-        - from_output_keyed_by_address: type_formats
-      where_to_find: >-
-        The spec types entry's format (SDL or JSON) - echoed by the
-        type_formats output keyed by type name.
     - name: api_key_id
       derivations:
         - from_output_keyed_by_address: api_key_ids

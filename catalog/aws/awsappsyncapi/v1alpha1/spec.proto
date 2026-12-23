@@ -7,7 +7,7 @@ import "shared/foreignkey/v1/foreign_key.proto";
 
 // AwsAppSyncApiSpec defines one AWS AppSync API - AWS's managed API
 // service - with everything that belongs to the API managed in-line:
-// data sources, resolvers, functions, schema types, caching, API keys,
+// data sources, resolvers, functions, caching, API keys,
 // channel namespaces, and a custom domain.
 //
 // AppSync ships two API models, and this spec pivots on exactly one:
@@ -123,8 +123,8 @@ message AwsAppSyncGraphqlApi {
   // AWS forbids defining them on the merged API itself.
   option (buf.validate.message).cel = {
     id: "graphql.merged_owns_no_schema_or_resolvers"
-    message: "a MERGED API merges its source APIs' schemas - remove schema, types, functions, resolvers, and cache (they belong on the source APIs)"
-    expression: "!has(this.merged) || (this.schema == '' && this.types.size() == 0 && this.functions.size() == 0 && this.resolvers.size() == 0 && !has(this.cache))"
+    message: "a MERGED API merges its source APIs' schemas - remove schema, functions, resolvers, and cache (they belong on the source APIs)"
+    expression: "!has(this.merged) || (this.schema == '' && this.functions.size() == 0 && this.resolvers.size() == 0 && !has(this.cache))"
   };
   // Function names key the for_each, the function_ids output map, and
   // resolver pipeline references.
@@ -138,12 +138,6 @@ message AwsAppSyncGraphqlApi {
     id: "graphql.resolver_positions_unique"
     message: "resolvers must be unique per type.field position"
     expression: "this.resolvers.map(r, r.type + '.' + r.field).unique()"
-  };
-  // Type entries key the for_each by their declared name.
-  option (buf.validate.message).cel = {
-    id: "graphql.type_names_unique"
-    message: "type names must be unique within the API"
-    expression: "this.types.map(t, t.name).unique()"
   };
 
   // The API's name in AWS - an explicit field rather than
@@ -229,23 +223,19 @@ message AwsAppSyncGraphqlApi {
   // model: the cache's identity IS the API).
   AwsAppSyncGraphqlCache cache = 13;
 
-  // Schema types managed individually (outside the schema document),
-  // keyed by their declared name.
-  repeated AwsAppSyncGraphqlType types = 14;
-
   // Pipeline functions, keyed by name - reusable units of resolver
   // logic bound to a data source. Resolvers reference them by name in
   // pipeline_functions (the modules join names to AWS function ids).
-  repeated AwsAppSyncGraphqlFunction functions = 15;
+  repeated AwsAppSyncGraphqlFunction functions = 14;
 
   // Resolvers mapping schema fields to data source operations, keyed
   // by their type.field position.
-  repeated AwsAppSyncGraphqlResolver resolvers = 16;
+  repeated AwsAppSyncGraphqlResolver resolvers = 15;
 
   // Makes this a MERGED API - a federation surface serving the merged
   // schemas of its source APIs. Set at create, for life (changing the
   // API type replaces the API).
-  AwsAppSyncGraphqlMerged merged = 17;
+  AwsAppSyncGraphqlMerged merged = 16;
 }
 
 // AwsAppSyncGraphqlAuthProvider is one authorization provider - the
@@ -466,39 +456,6 @@ message AwsAppSyncGraphqlCache {
 
   // Encrypt cache traffic in transit. Also replace-on-change.
   bool transit_encryption_enabled = 5;
-}
-
-// AwsAppSyncGraphqlType is one schema type managed individually.
-message AwsAppSyncGraphqlType {
-  // The type's name as declared inside definition - the for_each key
-  // on both engines and part of the import ID. AWS derives the real
-  // name from the definition; keep this field in sync with it (a
-  // mismatch surfaces as a perpetual diff).
-  string name = 1 [(buf.validate.field).string = {
-    min_len: 1
-    pattern: "^[A-Za-z_][0-9A-Za-z_]*$"
-  }];
-
-  // The type definition - SDL (format SDL) or introspection JSON
-  // (format JSON). The text is CREATE-TIME: AWS rewrites it
-  // server-side into its own whitespace form (indentation stripped,
-  // braces re-placed, blank lines injected), so both engines ignore
-  // the textual echo to keep plans converging. Editing the definition
-  // body in place therefore does NOT propagate - to change a managed
-  // type's definition, remove the entry, apply, and re-add it with
-  // the new text (the same replace-the-entry choreography the format
-  // field requires).
-  string definition = 2 [(buf.validate.field).string.min_len = 1];
-
-  // The definition's format. Fixed for life at AWS: the provider
-  // ignores format changes on update (a perpetual-diff trap) -
-  // replace the type entry instead.
-  string format = 3 [(buf.validate.field).string = {
-    in: [
-      "SDL",
-      "JSON"
-    ]
-  }];
 }
 
 // AwsAppSyncGraphqlFunction is one pipeline function - a reusable

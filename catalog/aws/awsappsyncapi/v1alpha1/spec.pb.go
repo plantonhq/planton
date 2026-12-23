@@ -25,7 +25,7 @@ const (
 
 // AwsAppSyncApiSpec defines one AWS AppSync API - AWS's managed API
 // service - with everything that belongs to the API managed in-line:
-// data sources, resolvers, functions, schema types, caching, API keys,
+// data sources, resolvers, functions, caching, API keys,
 // channel namespaces, and a custom domain.
 //
 // AppSync ships two API models, and this spec pivots on exactly one:
@@ -197,20 +197,17 @@ type AwsAppSyncGraphqlApi struct {
 	// Server-side response caching - one cache per API (AWS's own
 	// model: the cache's identity IS the API).
 	Cache *AwsAppSyncGraphqlCache `protobuf:"bytes,13,opt,name=cache,proto3" json:"cache,omitempty"`
-	// Schema types managed individually (outside the schema document),
-	// keyed by their declared name.
-	Types []*AwsAppSyncGraphqlType `protobuf:"bytes,14,rep,name=types,proto3" json:"types,omitempty"`
 	// Pipeline functions, keyed by name - reusable units of resolver
 	// logic bound to a data source. Resolvers reference them by name in
 	// pipeline_functions (the modules join names to AWS function ids).
-	Functions []*AwsAppSyncGraphqlFunction `protobuf:"bytes,15,rep,name=functions,proto3" json:"functions,omitempty"`
+	Functions []*AwsAppSyncGraphqlFunction `protobuf:"bytes,14,rep,name=functions,proto3" json:"functions,omitempty"`
 	// Resolvers mapping schema fields to data source operations, keyed
 	// by their type.field position.
-	Resolvers []*AwsAppSyncGraphqlResolver `protobuf:"bytes,16,rep,name=resolvers,proto3" json:"resolvers,omitempty"`
+	Resolvers []*AwsAppSyncGraphqlResolver `protobuf:"bytes,15,rep,name=resolvers,proto3" json:"resolvers,omitempty"`
 	// Makes this a MERGED API - a federation surface serving the merged
 	// schemas of its source APIs. Set at create, for life (changing the
 	// API type replaces the API).
-	Merged        *AwsAppSyncGraphqlMerged `protobuf:"bytes,17,opt,name=merged,proto3" json:"merged,omitempty"`
+	Merged        *AwsAppSyncGraphqlMerged `protobuf:"bytes,16,opt,name=merged,proto3" json:"merged,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -332,13 +329,6 @@ func (x *AwsAppSyncGraphqlApi) GetWebAclArn() *v1.StringValueOrRef {
 func (x *AwsAppSyncGraphqlApi) GetCache() *AwsAppSyncGraphqlCache {
 	if x != nil {
 		return x.Cache
-	}
-	return nil
-}
-
-func (x *AwsAppSyncGraphqlApi) GetTypes() []*AwsAppSyncGraphqlType {
-	if x != nil {
-		return x.Types
 	}
 	return nil
 }
@@ -897,83 +887,6 @@ func (x *AwsAppSyncGraphqlCache) GetTransitEncryptionEnabled() bool {
 	return false
 }
 
-// AwsAppSyncGraphqlType is one schema type managed individually.
-type AwsAppSyncGraphqlType struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The type's name as declared inside definition - the for_each key
-	// on both engines and part of the import ID. AWS derives the real
-	// name from the definition; keep this field in sync with it (a
-	// mismatch surfaces as a perpetual diff).
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// The type definition - SDL (format SDL) or introspection JSON
-	// (format JSON). The text is CREATE-TIME: AWS rewrites it
-	// server-side into its own whitespace form (indentation stripped,
-	// braces re-placed, blank lines injected), so both engines ignore
-	// the textual echo to keep plans converging. Editing the definition
-	// body in place therefore does NOT propagate - to change a managed
-	// type's definition, remove the entry, apply, and re-add it with
-	// the new text (the same replace-the-entry choreography the format
-	// field requires).
-	Definition string `protobuf:"bytes,2,opt,name=definition,proto3" json:"definition,omitempty"`
-	// The definition's format. Fixed for life at AWS: the provider
-	// ignores format changes on update (a perpetual-diff trap) -
-	// replace the type entry instead.
-	Format        string `protobuf:"bytes,3,opt,name=format,proto3" json:"format,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AwsAppSyncGraphqlType) Reset() {
-	*x = AwsAppSyncGraphqlType{}
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[9]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AwsAppSyncGraphqlType) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AwsAppSyncGraphqlType) ProtoMessage() {}
-
-func (x *AwsAppSyncGraphqlType) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[9]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AwsAppSyncGraphqlType.ProtoReflect.Descriptor instead.
-func (*AwsAppSyncGraphqlType) Descriptor() ([]byte, []int) {
-	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{9}
-}
-
-func (x *AwsAppSyncGraphqlType) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *AwsAppSyncGraphqlType) GetDefinition() string {
-	if x != nil {
-		return x.Definition
-	}
-	return ""
-}
-
-func (x *AwsAppSyncGraphqlType) GetFormat() string {
-	if x != nil {
-		return x.Format
-	}
-	return ""
-}
-
 // AwsAppSyncGraphqlFunction is one pipeline function - a reusable
 // unit of resolver logic bound to a data source.
 type AwsAppSyncGraphqlFunction struct {
@@ -1012,7 +925,7 @@ type AwsAppSyncGraphqlFunction struct {
 
 func (x *AwsAppSyncGraphqlFunction) Reset() {
 	*x = AwsAppSyncGraphqlFunction{}
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[10]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1024,7 +937,7 @@ func (x *AwsAppSyncGraphqlFunction) String() string {
 func (*AwsAppSyncGraphqlFunction) ProtoMessage() {}
 
 func (x *AwsAppSyncGraphqlFunction) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[10]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1037,7 +950,7 @@ func (x *AwsAppSyncGraphqlFunction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsAppSyncGraphqlFunction.ProtoReflect.Descriptor instead.
 func (*AwsAppSyncGraphqlFunction) Descriptor() ([]byte, []int) {
-	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{10}
+	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *AwsAppSyncGraphqlFunction) GetName() string {
@@ -1141,7 +1054,7 @@ type AwsAppSyncGraphqlResolver struct {
 
 func (x *AwsAppSyncGraphqlResolver) Reset() {
 	*x = AwsAppSyncGraphqlResolver{}
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[11]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1153,7 +1066,7 @@ func (x *AwsAppSyncGraphqlResolver) String() string {
 func (*AwsAppSyncGraphqlResolver) ProtoMessage() {}
 
 func (x *AwsAppSyncGraphqlResolver) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[11]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1166,7 +1079,7 @@ func (x *AwsAppSyncGraphqlResolver) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsAppSyncGraphqlResolver.ProtoReflect.Descriptor instead.
 func (*AwsAppSyncGraphqlResolver) Descriptor() ([]byte, []int) {
-	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{11}
+	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *AwsAppSyncGraphqlResolver) GetType() string {
@@ -1261,7 +1174,7 @@ type AwsAppSyncResolverCaching struct {
 
 func (x *AwsAppSyncResolverCaching) Reset() {
 	*x = AwsAppSyncResolverCaching{}
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[12]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1273,7 +1186,7 @@ func (x *AwsAppSyncResolverCaching) String() string {
 func (*AwsAppSyncResolverCaching) ProtoMessage() {}
 
 func (x *AwsAppSyncResolverCaching) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[12]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1286,7 +1199,7 @@ func (x *AwsAppSyncResolverCaching) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsAppSyncResolverCaching.ProtoReflect.Descriptor instead.
 func (*AwsAppSyncResolverCaching) Descriptor() ([]byte, []int) {
-	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{12}
+	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *AwsAppSyncResolverCaching) GetCachingKeys() []string {
@@ -1323,7 +1236,7 @@ type AwsAppSyncSyncConfig struct {
 
 func (x *AwsAppSyncSyncConfig) Reset() {
 	*x = AwsAppSyncSyncConfig{}
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[13]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1335,7 +1248,7 @@ func (x *AwsAppSyncSyncConfig) String() string {
 func (*AwsAppSyncSyncConfig) ProtoMessage() {}
 
 func (x *AwsAppSyncSyncConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[13]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1348,7 +1261,7 @@ func (x *AwsAppSyncSyncConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsAppSyncSyncConfig.ProtoReflect.Descriptor instead.
 func (*AwsAppSyncSyncConfig) Descriptor() ([]byte, []int) {
-	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{13}
+	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *AwsAppSyncSyncConfig) GetConflictDetection() string {
@@ -1387,7 +1300,7 @@ type AwsAppSyncGraphqlMerged struct {
 
 func (x *AwsAppSyncGraphqlMerged) Reset() {
 	*x = AwsAppSyncGraphqlMerged{}
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[14]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1399,7 +1312,7 @@ func (x *AwsAppSyncGraphqlMerged) String() string {
 func (*AwsAppSyncGraphqlMerged) ProtoMessage() {}
 
 func (x *AwsAppSyncGraphqlMerged) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[14]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1412,7 +1325,7 @@ func (x *AwsAppSyncGraphqlMerged) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsAppSyncGraphqlMerged.ProtoReflect.Descriptor instead.
 func (*AwsAppSyncGraphqlMerged) Descriptor() ([]byte, []int) {
-	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{14}
+	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *AwsAppSyncGraphqlMerged) GetExecutionRoleArn() *v1.StringValueOrRef {
@@ -1451,7 +1364,7 @@ type AwsAppSyncSourceApi struct {
 
 func (x *AwsAppSyncSourceApi) Reset() {
 	*x = AwsAppSyncSourceApi{}
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[15]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1463,7 +1376,7 @@ func (x *AwsAppSyncSourceApi) String() string {
 func (*AwsAppSyncSourceApi) ProtoMessage() {}
 
 func (x *AwsAppSyncSourceApi) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[15]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1476,7 +1389,7 @@ func (x *AwsAppSyncSourceApi) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsAppSyncSourceApi.ProtoReflect.Descriptor instead.
 func (*AwsAppSyncSourceApi) Descriptor() ([]byte, []int) {
-	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{15}
+	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *AwsAppSyncSourceApi) GetName() string {
@@ -1538,7 +1451,7 @@ type AwsAppSyncEventsApi struct {
 
 func (x *AwsAppSyncEventsApi) Reset() {
 	*x = AwsAppSyncEventsApi{}
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[16]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1550,7 +1463,7 @@ func (x *AwsAppSyncEventsApi) String() string {
 func (*AwsAppSyncEventsApi) ProtoMessage() {}
 
 func (x *AwsAppSyncEventsApi) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[16]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1563,7 +1476,7 @@ func (x *AwsAppSyncEventsApi) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsAppSyncEventsApi.ProtoReflect.Descriptor instead.
 func (*AwsAppSyncEventsApi) Descriptor() ([]byte, []int) {
-	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{16}
+	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *AwsAppSyncEventsApi) GetOwnerContact() string {
@@ -1632,7 +1545,7 @@ type AwsAppSyncEventsAuthProvider struct {
 
 func (x *AwsAppSyncEventsAuthProvider) Reset() {
 	*x = AwsAppSyncEventsAuthProvider{}
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[17]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1644,7 +1557,7 @@ func (x *AwsAppSyncEventsAuthProvider) String() string {
 func (*AwsAppSyncEventsAuthProvider) ProtoMessage() {}
 
 func (x *AwsAppSyncEventsAuthProvider) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[17]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1657,7 +1570,7 @@ func (x *AwsAppSyncEventsAuthProvider) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsAppSyncEventsAuthProvider.ProtoReflect.Descriptor instead.
 func (*AwsAppSyncEventsAuthProvider) Descriptor() ([]byte, []int) {
-	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{17}
+	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *AwsAppSyncEventsAuthProvider) GetType() string {
@@ -1711,7 +1624,7 @@ type AwsAppSyncEventsCognitoAuth struct {
 
 func (x *AwsAppSyncEventsCognitoAuth) Reset() {
 	*x = AwsAppSyncEventsCognitoAuth{}
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[18]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1723,7 +1636,7 @@ func (x *AwsAppSyncEventsCognitoAuth) String() string {
 func (*AwsAppSyncEventsCognitoAuth) ProtoMessage() {}
 
 func (x *AwsAppSyncEventsCognitoAuth) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[18]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1736,7 +1649,7 @@ func (x *AwsAppSyncEventsCognitoAuth) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsAppSyncEventsCognitoAuth.ProtoReflect.Descriptor instead.
 func (*AwsAppSyncEventsCognitoAuth) Descriptor() ([]byte, []int) {
-	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{18}
+	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *AwsAppSyncEventsCognitoAuth) GetUserPoolId() *v1.StringValueOrRef {
@@ -1774,7 +1687,7 @@ type AwsAppSyncEventsLogConfig struct {
 
 func (x *AwsAppSyncEventsLogConfig) Reset() {
 	*x = AwsAppSyncEventsLogConfig{}
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[19]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1786,7 +1699,7 @@ func (x *AwsAppSyncEventsLogConfig) String() string {
 func (*AwsAppSyncEventsLogConfig) ProtoMessage() {}
 
 func (x *AwsAppSyncEventsLogConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[19]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1799,7 +1712,7 @@ func (x *AwsAppSyncEventsLogConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsAppSyncEventsLogConfig.ProtoReflect.Descriptor instead.
 func (*AwsAppSyncEventsLogConfig) Descriptor() ([]byte, []int) {
-	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{19}
+	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *AwsAppSyncEventsLogConfig) GetCloudwatchLogsRoleArn() *v1.StringValueOrRef {
@@ -1845,7 +1758,7 @@ type AwsAppSyncChannelNamespace struct {
 
 func (x *AwsAppSyncChannelNamespace) Reset() {
 	*x = AwsAppSyncChannelNamespace{}
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[20]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1857,7 +1770,7 @@ func (x *AwsAppSyncChannelNamespace) String() string {
 func (*AwsAppSyncChannelNamespace) ProtoMessage() {}
 
 func (x *AwsAppSyncChannelNamespace) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[20]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1870,7 +1783,7 @@ func (x *AwsAppSyncChannelNamespace) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsAppSyncChannelNamespace.ProtoReflect.Descriptor instead.
 func (*AwsAppSyncChannelNamespace) Descriptor() ([]byte, []int) {
-	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{20}
+	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *AwsAppSyncChannelNamespace) GetName() string {
@@ -1922,7 +1835,7 @@ type AwsAppSyncChannelHandlerConfigs struct {
 
 func (x *AwsAppSyncChannelHandlerConfigs) Reset() {
 	*x = AwsAppSyncChannelHandlerConfigs{}
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[21]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1934,7 +1847,7 @@ func (x *AwsAppSyncChannelHandlerConfigs) String() string {
 func (*AwsAppSyncChannelHandlerConfigs) ProtoMessage() {}
 
 func (x *AwsAppSyncChannelHandlerConfigs) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[21]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1947,7 +1860,7 @@ func (x *AwsAppSyncChannelHandlerConfigs) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsAppSyncChannelHandlerConfigs.ProtoReflect.Descriptor instead.
 func (*AwsAppSyncChannelHandlerConfigs) Descriptor() ([]byte, []int) {
-	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{21}
+	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *AwsAppSyncChannelHandlerConfigs) GetOnPublish() *AwsAppSyncChannelHandler {
@@ -1984,7 +1897,7 @@ type AwsAppSyncChannelHandler struct {
 
 func (x *AwsAppSyncChannelHandler) Reset() {
 	*x = AwsAppSyncChannelHandler{}
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[22]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1996,7 +1909,7 @@ func (x *AwsAppSyncChannelHandler) String() string {
 func (*AwsAppSyncChannelHandler) ProtoMessage() {}
 
 func (x *AwsAppSyncChannelHandler) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[22]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2009,7 +1922,7 @@ func (x *AwsAppSyncChannelHandler) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsAppSyncChannelHandler.ProtoReflect.Descriptor instead.
 func (*AwsAppSyncChannelHandler) Descriptor() ([]byte, []int) {
-	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{22}
+	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *AwsAppSyncChannelHandler) GetBehavior() string {
@@ -2077,7 +1990,7 @@ type AwsAppSyncDatasource struct {
 
 func (x *AwsAppSyncDatasource) Reset() {
 	*x = AwsAppSyncDatasource{}
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[23]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2089,7 +2002,7 @@ func (x *AwsAppSyncDatasource) String() string {
 func (*AwsAppSyncDatasource) ProtoMessage() {}
 
 func (x *AwsAppSyncDatasource) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[23]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2102,7 +2015,7 @@ func (x *AwsAppSyncDatasource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsAppSyncDatasource.ProtoReflect.Descriptor instead.
 func (*AwsAppSyncDatasource) Descriptor() ([]byte, []int) {
-	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{23}
+	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *AwsAppSyncDatasource) GetName() string {
@@ -2205,7 +2118,7 @@ type AwsAppSyncDatasourceDynamodb struct {
 
 func (x *AwsAppSyncDatasourceDynamodb) Reset() {
 	*x = AwsAppSyncDatasourceDynamodb{}
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[24]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2217,7 +2130,7 @@ func (x *AwsAppSyncDatasourceDynamodb) String() string {
 func (*AwsAppSyncDatasourceDynamodb) ProtoMessage() {}
 
 func (x *AwsAppSyncDatasourceDynamodb) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[24]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2230,7 +2143,7 @@ func (x *AwsAppSyncDatasourceDynamodb) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsAppSyncDatasourceDynamodb.ProtoReflect.Descriptor instead.
 func (*AwsAppSyncDatasourceDynamodb) Descriptor() ([]byte, []int) {
-	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{24}
+	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *AwsAppSyncDatasourceDynamodb) GetTableName() *v1.StringValueOrRef {
@@ -2284,7 +2197,7 @@ type AwsAppSyncDatasourceDeltaSync struct {
 
 func (x *AwsAppSyncDatasourceDeltaSync) Reset() {
 	*x = AwsAppSyncDatasourceDeltaSync{}
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[25]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2296,7 +2209,7 @@ func (x *AwsAppSyncDatasourceDeltaSync) String() string {
 func (*AwsAppSyncDatasourceDeltaSync) ProtoMessage() {}
 
 func (x *AwsAppSyncDatasourceDeltaSync) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[25]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2309,7 +2222,7 @@ func (x *AwsAppSyncDatasourceDeltaSync) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsAppSyncDatasourceDeltaSync.ProtoReflect.Descriptor instead.
 func (*AwsAppSyncDatasourceDeltaSync) Descriptor() ([]byte, []int) {
-	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{25}
+	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *AwsAppSyncDatasourceDeltaSync) GetDeltaSyncTableName() string {
@@ -2345,7 +2258,7 @@ type AwsAppSyncDatasourceLambda struct {
 
 func (x *AwsAppSyncDatasourceLambda) Reset() {
 	*x = AwsAppSyncDatasourceLambda{}
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[26]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2357,7 +2270,7 @@ func (x *AwsAppSyncDatasourceLambda) String() string {
 func (*AwsAppSyncDatasourceLambda) ProtoMessage() {}
 
 func (x *AwsAppSyncDatasourceLambda) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[26]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2370,7 +2283,7 @@ func (x *AwsAppSyncDatasourceLambda) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsAppSyncDatasourceLambda.ProtoReflect.Descriptor instead.
 func (*AwsAppSyncDatasourceLambda) Descriptor() ([]byte, []int) {
-	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{26}
+	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *AwsAppSyncDatasourceLambda) GetFunctionArn() *v1.StringValueOrRef {
@@ -2395,7 +2308,7 @@ type AwsAppSyncDatasourceHttp struct {
 
 func (x *AwsAppSyncDatasourceHttp) Reset() {
 	*x = AwsAppSyncDatasourceHttp{}
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[27]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2407,7 +2320,7 @@ func (x *AwsAppSyncDatasourceHttp) String() string {
 func (*AwsAppSyncDatasourceHttp) ProtoMessage() {}
 
 func (x *AwsAppSyncDatasourceHttp) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[27]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2420,7 +2333,7 @@ func (x *AwsAppSyncDatasourceHttp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsAppSyncDatasourceHttp.ProtoReflect.Descriptor instead.
 func (*AwsAppSyncDatasourceHttp) Descriptor() ([]byte, []int) {
-	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{27}
+	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *AwsAppSyncDatasourceHttp) GetEndpoint() string {
@@ -2451,7 +2364,7 @@ type AwsAppSyncDatasourceHttpSigning struct {
 
 func (x *AwsAppSyncDatasourceHttpSigning) Reset() {
 	*x = AwsAppSyncDatasourceHttpSigning{}
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[28]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2463,7 +2376,7 @@ func (x *AwsAppSyncDatasourceHttpSigning) String() string {
 func (*AwsAppSyncDatasourceHttpSigning) ProtoMessage() {}
 
 func (x *AwsAppSyncDatasourceHttpSigning) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[28]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2476,7 +2389,7 @@ func (x *AwsAppSyncDatasourceHttpSigning) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsAppSyncDatasourceHttpSigning.ProtoReflect.Descriptor instead.
 func (*AwsAppSyncDatasourceHttpSigning) Descriptor() ([]byte, []int) {
-	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{28}
+	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *AwsAppSyncDatasourceHttpSigning) GetSigningRegion() string {
@@ -2509,7 +2422,7 @@ type AwsAppSyncDatasourceOpensearch struct {
 
 func (x *AwsAppSyncDatasourceOpensearch) Reset() {
 	*x = AwsAppSyncDatasourceOpensearch{}
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[29]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2521,7 +2434,7 @@ func (x *AwsAppSyncDatasourceOpensearch) String() string {
 func (*AwsAppSyncDatasourceOpensearch) ProtoMessage() {}
 
 func (x *AwsAppSyncDatasourceOpensearch) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[29]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2534,7 +2447,7 @@ func (x *AwsAppSyncDatasourceOpensearch) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsAppSyncDatasourceOpensearch.ProtoReflect.Descriptor instead.
 func (*AwsAppSyncDatasourceOpensearch) Descriptor() ([]byte, []int) {
-	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{29}
+	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *AwsAppSyncDatasourceOpensearch) GetEndpoint() *v1.StringValueOrRef {
@@ -2566,7 +2479,7 @@ type AwsAppSyncDatasourceElasticsearch struct {
 
 func (x *AwsAppSyncDatasourceElasticsearch) Reset() {
 	*x = AwsAppSyncDatasourceElasticsearch{}
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[30]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2578,7 +2491,7 @@ func (x *AwsAppSyncDatasourceElasticsearch) String() string {
 func (*AwsAppSyncDatasourceElasticsearch) ProtoMessage() {}
 
 func (x *AwsAppSyncDatasourceElasticsearch) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[30]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2591,7 +2504,7 @@ func (x *AwsAppSyncDatasourceElasticsearch) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use AwsAppSyncDatasourceElasticsearch.ProtoReflect.Descriptor instead.
 func (*AwsAppSyncDatasourceElasticsearch) Descriptor() ([]byte, []int) {
-	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{30}
+	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *AwsAppSyncDatasourceElasticsearch) GetEndpoint() string {
@@ -2625,7 +2538,7 @@ type AwsAppSyncDatasourceEventbridge struct {
 
 func (x *AwsAppSyncDatasourceEventbridge) Reset() {
 	*x = AwsAppSyncDatasourceEventbridge{}
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[31]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2637,7 +2550,7 @@ func (x *AwsAppSyncDatasourceEventbridge) String() string {
 func (*AwsAppSyncDatasourceEventbridge) ProtoMessage() {}
 
 func (x *AwsAppSyncDatasourceEventbridge) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[31]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2650,7 +2563,7 @@ func (x *AwsAppSyncDatasourceEventbridge) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsAppSyncDatasourceEventbridge.ProtoReflect.Descriptor instead.
 func (*AwsAppSyncDatasourceEventbridge) Descriptor() ([]byte, []int) {
-	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{31}
+	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *AwsAppSyncDatasourceEventbridge) GetEventBusArn() *v1.StringValueOrRef {
@@ -2684,7 +2597,7 @@ type AwsAppSyncDatasourceRelationalDatabase struct {
 
 func (x *AwsAppSyncDatasourceRelationalDatabase) Reset() {
 	*x = AwsAppSyncDatasourceRelationalDatabase{}
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[32]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2696,7 +2609,7 @@ func (x *AwsAppSyncDatasourceRelationalDatabase) String() string {
 func (*AwsAppSyncDatasourceRelationalDatabase) ProtoMessage() {}
 
 func (x *AwsAppSyncDatasourceRelationalDatabase) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[32]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2709,7 +2622,7 @@ func (x *AwsAppSyncDatasourceRelationalDatabase) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use AwsAppSyncDatasourceRelationalDatabase.ProtoReflect.Descriptor instead.
 func (*AwsAppSyncDatasourceRelationalDatabase) Descriptor() ([]byte, []int) {
-	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{32}
+	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *AwsAppSyncDatasourceRelationalDatabase) GetDbClusterIdentifier() *v1.StringValueOrRef {
@@ -2768,7 +2681,7 @@ type AwsAppSyncApiKey struct {
 
 func (x *AwsAppSyncApiKey) Reset() {
 	*x = AwsAppSyncApiKey{}
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[33]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2780,7 +2693,7 @@ func (x *AwsAppSyncApiKey) String() string {
 func (*AwsAppSyncApiKey) ProtoMessage() {}
 
 func (x *AwsAppSyncApiKey) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[33]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2793,7 +2706,7 @@ func (x *AwsAppSyncApiKey) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsAppSyncApiKey.ProtoReflect.Descriptor instead.
 func (*AwsAppSyncApiKey) Descriptor() ([]byte, []int) {
-	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{33}
+	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *AwsAppSyncApiKey) GetName() string {
@@ -2837,7 +2750,7 @@ type AwsAppSyncCustomDomain struct {
 
 func (x *AwsAppSyncCustomDomain) Reset() {
 	*x = AwsAppSyncCustomDomain{}
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[34]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2849,7 +2762,7 @@ func (x *AwsAppSyncCustomDomain) String() string {
 func (*AwsAppSyncCustomDomain) ProtoMessage() {}
 
 func (x *AwsAppSyncCustomDomain) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[34]
+	mi := &file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2862,7 +2775,7 @@ func (x *AwsAppSyncCustomDomain) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsAppSyncCustomDomain.ProtoReflect.Descriptor instead.
 func (*AwsAppSyncCustomDomain) Descriptor() ([]byte, []int) {
-	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{34}
+	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *AwsAppSyncCustomDomain) GetDomainName() string {
@@ -2900,7 +2813,7 @@ const file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDesc = "" +
 	"\rcustom_domain\x18\x06 \x01(\v2>.dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncCustomDomainR\fcustomDomain:\x95\x03\xbaH\x91\x03\x1a\xa2\x01\n" +
 	"\x18spec.exactly_one_api_arm\x12_set exactly one of graphql and events - an AppSync API is either a GraphQL API or an Events API\x1a%has(this.graphql) != has(this.events)\x1ay\n" +
 	"\x1cspec.datasource_names_unique\x12/data source names must be unique within the API\x1a(this.datasources.map(d, d.name).unique()\x1ao\n" +
-	"\x19spec.api_key_names_unique\x12+api key names must be unique within the API\x1a%this.api_keys.map(k, k.name).unique()\"\x84 \n" +
+	"\x19spec.api_key_names_unique\x12+api key names must be unique within the API\x1a%this.api_keys.map(k, k.name).unique()\"\xa1\x1e\n" +
 	"\x14AwsAppSyncGraphqlApi\x12<\n" +
 	"\bapi_name\x18\x01 \x01(\tB!\xbaH\x1er\x1c\x10\x012\x18^[A-Za-z_][0-9A-Za-z_]*$R\aapiName\x12a\n" +
 	"\x04auth\x18\x02 \x01(\v2E.dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlAuthProviderB\x06\xbaH\x03\xc8\x01\x01R\x04auth\x12\x81\x01\n" +
@@ -2920,20 +2833,18 @@ const file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDesc = "" +
 	" \x01(\v2B.dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlLogConfigR\tlogConfig\x12s\n" +
 	"\x10enhanced_metrics\x18\v \x01(\v2H.dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlEnhancedMetricsR\x0fenhancedMetrics\x12w\n" +
 	"\vweb_acl_arn\x18\f \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB#\x88\xd4a\xcd\b\x92\xd4a\x1astatus.outputs.web_acl_arnR\twebAclArn\x12T\n" +
-	"\x05cache\x18\r \x01(\v2>.dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlCacheR\x05cache\x12S\n" +
-	"\x05types\x18\x0e \x03(\v2=.dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlTypeR\x05types\x12_\n" +
-	"\tfunctions\x18\x0f \x03(\v2A.dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlFunctionR\tfunctions\x12_\n" +
-	"\tresolvers\x18\x10 \x03(\v2A.dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlResolverR\tresolvers\x12W\n" +
-	"\x06merged\x18\x11 \x01(\v2?.dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlMergedR\x06merged:\xf6\x12\xbaH\xf2\x12\x1a\x90\x04\n" +
+	"\x05cache\x18\r \x01(\v2>.dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlCacheR\x05cache\x12_\n" +
+	"\tfunctions\x18\x0e \x03(\v2A.dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlFunctionR\tfunctions\x12_\n" +
+	"\tresolvers\x18\x0f \x03(\v2A.dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlResolverR\tresolvers\x12W\n" +
+	"\x06merged\x18\x10 \x01(\v2?.dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlMergedR\x06merged:\xe8\x11\xbaH\xe4\x11\x1a\x90\x04\n" +
 	" graphql.auth_config_matches_type\x12\xc4\x01the auth provider's config must match its type - user_pool with AMAZON_COGNITO_USER_POOLS, openid_connect with OPENID_CONNECT, lambda with AWS_LAMBDA, and none of the three with API_KEY or AWS_IAM\x1a\xa4\x02(this.auth.type == 'AMAZON_COGNITO_USER_POOLS' ? has(this.auth.user_pool) : !has(this.auth.user_pool)) && (this.auth.type == 'OPENID_CONNECT' ? has(this.auth.openid_connect) : !has(this.auth.openid_connect)) && (this.auth.type == 'AWS_LAMBDA' ? has(this.auth.lambda) : !has(this.auth.lambda))\x1a\xc7\x01\n" +
 	"/graphql.primary_cognito_requires_default_action\x12Mthe primary auth provider's user_pool requires default_action (ALLOW or DENY)\x1aE!has(this.auth.user_pool) || this.auth.user_pool.default_action != ''\x1a\x86\x04\n" +
 	"+graphql.additional_auth_config_matches_type\x12\xd0\x01each additional auth provider's config must match its type - user_pool with AMAZON_COGNITO_USER_POOLS, openid_connect with OPENID_CONNECT, lambda with AWS_LAMBDA, and none of the three with API_KEY or AWS_IAM\x1a\x83\x02this.additional_auth_providers.all(p, (p.type == 'AMAZON_COGNITO_USER_POOLS' ? has(p.user_pool) : !has(p.user_pool)) && (p.type == 'OPENID_CONNECT' ? has(p.openid_connect) : !has(p.openid_connect)) && (p.type == 'AWS_LAMBDA' ? has(p.lambda) : !has(p.lambda)))\x1a\xfe\x01\n" +
 	",graphql.additional_cognito_no_default_action\x12pdefault_action applies only to the primary auth provider - remove it from additional providers' user_pool blocks\x1a\\this.additional_auth_providers.all(p, !has(p.user_pool) || p.user_pool.default_action == '')\x1a\xca\x01\n" +
-	"\x19graphql.auth_types_unique\x12`each authorization type may appear at most once across the primary and additional auth providers\x1aK(this.additional_auth_providers.map(p, p.type) + [this.auth.type]).unique()\x1a\xc9\x02\n" +
-	"*graphql.merged_owns_no_schema_or_resolvers\x12\x85\x01a MERGED API merges its source APIs' schemas - remove schema, types, functions, resolvers, and cache (they belong on the source APIs)\x1a\x92\x01!has(this.merged) || (this.schema == '' && this.types.size() == 0 && this.functions.size() == 0 && this.resolvers.size() == 0 && !has(this.cache))\x1au\n" +
+	"\x19graphql.auth_types_unique\x12`each authorization type may appear at most once across the primary and additional auth providers\x1aK(this.additional_auth_providers.map(p, p.type) + [this.auth.type]).unique()\x1a\xa6\x02\n" +
+	"*graphql.merged_owns_no_schema_or_resolvers\x12~a MERGED API merges its source APIs' schemas - remove schema, functions, resolvers, and cache (they belong on the source APIs)\x1ax!has(this.merged) || (this.schema == '' && this.functions.size() == 0 && this.resolvers.size() == 0 && !has(this.cache))\x1au\n" +
 	"\x1dgraphql.function_names_unique\x12,function names must be unique within the API\x1a&this.functions.map(f, f.name).unique()\x1a\x8d\x01\n" +
-	"!graphql.resolver_positions_unique\x120resolvers must be unique per type.field position\x1a6this.resolvers.map(r, r.type + '.' + r.field).unique()\x1ai\n" +
-	"\x19graphql.type_names_unique\x12(type names must be unique within the API\x1a\"this.types.map(t, t.name).unique()\"\xa9\x03\n" +
+	"!graphql.resolver_positions_unique\x120resolvers must be unique per type.field position\x1a6this.resolvers.map(r, r.type + '.' + r.field).unique()\"\xa9\x03\n" +
 	"\x1dAwsAppSyncGraphqlAuthProvider\x12b\n" +
 	"\x04type\x18\x01 \x01(\tBN\xbaHKrIR\aAPI_KEYR\aAWS_IAMR\x19AMAZON_COGNITO_USER_POOLSR\x0eOPENID_CONNECTR\n" +
 	"AWS_LAMBDAR\x04type\x12b\n" +
@@ -2974,13 +2885,7 @@ const file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDesc = "" +
 	"R4_4XLARGER\n" +
 	"R4_8XLARGER\x04type\x12;\n" +
 	"\x1aat_rest_encryption_enabled\x18\x04 \x01(\bR\x17atRestEncryptionEnabled\x12<\n" +
-	"\x1atransit_encryption_enabled\x18\x05 \x01(\bR\x18transitEncryptionEnabled\"\xa1\x01\n" +
-	"\x15AwsAppSyncGraphqlType\x125\n" +
-	"\x04name\x18\x01 \x01(\tB!\xbaH\x1er\x1c\x10\x012\x18^[A-Za-z_][0-9A-Za-z_]*$R\x04name\x12'\n" +
-	"\n" +
-	"definition\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\n" +
-	"definition\x12(\n" +
-	"\x06format\x18\x03 \x01(\tB\x10\xbaH\rr\vR\x03SDLR\x04JSONR\x06format\"\x9c\a\n" +
+	"\x1atransit_encryption_enabled\x18\x05 \x01(\bR\x18transitEncryptionEnabled\"\x9c\a\n" +
 	"\x19AwsAppSyncGraphqlFunction\x125\n" +
 	"\x04name\x18\x01 \x01(\tB!\xbaH\x1er\x1c\x10\x012\x18^[A-Za-z_][0-9A-Za-z_]*$R\x04name\x121\n" +
 	"\x10data_source_name\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x0edataSourceName\x12(\n" +
@@ -3159,7 +3064,7 @@ func file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescGZIP() []byte {
 	return file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDescData
 }
 
-var file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 35)
+var file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
 var file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_goTypes = []any{
 	(*AwsAppSyncApiSpec)(nil),                      // 0: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiSpec
 	(*AwsAppSyncGraphqlApi)(nil),                   // 1: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlApi
@@ -3170,96 +3075,94 @@ var file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_goTypes = []any{
 	(*AwsAppSyncGraphqlLogConfig)(nil),             // 6: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlLogConfig
 	(*AwsAppSyncGraphqlEnhancedMetrics)(nil),       // 7: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlEnhancedMetrics
 	(*AwsAppSyncGraphqlCache)(nil),                 // 8: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlCache
-	(*AwsAppSyncGraphqlType)(nil),                  // 9: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlType
-	(*AwsAppSyncGraphqlFunction)(nil),              // 10: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlFunction
-	(*AwsAppSyncGraphqlResolver)(nil),              // 11: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlResolver
-	(*AwsAppSyncResolverCaching)(nil),              // 12: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncResolverCaching
-	(*AwsAppSyncSyncConfig)(nil),                   // 13: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncSyncConfig
-	(*AwsAppSyncGraphqlMerged)(nil),                // 14: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlMerged
-	(*AwsAppSyncSourceApi)(nil),                    // 15: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncSourceApi
-	(*AwsAppSyncEventsApi)(nil),                    // 16: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsApi
-	(*AwsAppSyncEventsAuthProvider)(nil),           // 17: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsAuthProvider
-	(*AwsAppSyncEventsCognitoAuth)(nil),            // 18: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsCognitoAuth
-	(*AwsAppSyncEventsLogConfig)(nil),              // 19: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsLogConfig
-	(*AwsAppSyncChannelNamespace)(nil),             // 20: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncChannelNamespace
-	(*AwsAppSyncChannelHandlerConfigs)(nil),        // 21: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncChannelHandlerConfigs
-	(*AwsAppSyncChannelHandler)(nil),               // 22: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncChannelHandler
-	(*AwsAppSyncDatasource)(nil),                   // 23: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasource
-	(*AwsAppSyncDatasourceDynamodb)(nil),           // 24: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceDynamodb
-	(*AwsAppSyncDatasourceDeltaSync)(nil),          // 25: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceDeltaSync
-	(*AwsAppSyncDatasourceLambda)(nil),             // 26: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceLambda
-	(*AwsAppSyncDatasourceHttp)(nil),               // 27: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceHttp
-	(*AwsAppSyncDatasourceHttpSigning)(nil),        // 28: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceHttpSigning
-	(*AwsAppSyncDatasourceOpensearch)(nil),         // 29: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceOpensearch
-	(*AwsAppSyncDatasourceElasticsearch)(nil),      // 30: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceElasticsearch
-	(*AwsAppSyncDatasourceEventbridge)(nil),        // 31: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceEventbridge
-	(*AwsAppSyncDatasourceRelationalDatabase)(nil), // 32: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceRelationalDatabase
-	(*AwsAppSyncApiKey)(nil),                       // 33: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiKey
-	(*AwsAppSyncCustomDomain)(nil),                 // 34: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncCustomDomain
-	(*v1.StringValueOrRef)(nil),                    // 35: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*AwsAppSyncGraphqlFunction)(nil),              // 9: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlFunction
+	(*AwsAppSyncGraphqlResolver)(nil),              // 10: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlResolver
+	(*AwsAppSyncResolverCaching)(nil),              // 11: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncResolverCaching
+	(*AwsAppSyncSyncConfig)(nil),                   // 12: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncSyncConfig
+	(*AwsAppSyncGraphqlMerged)(nil),                // 13: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlMerged
+	(*AwsAppSyncSourceApi)(nil),                    // 14: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncSourceApi
+	(*AwsAppSyncEventsApi)(nil),                    // 15: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsApi
+	(*AwsAppSyncEventsAuthProvider)(nil),           // 16: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsAuthProvider
+	(*AwsAppSyncEventsCognitoAuth)(nil),            // 17: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsCognitoAuth
+	(*AwsAppSyncEventsLogConfig)(nil),              // 18: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsLogConfig
+	(*AwsAppSyncChannelNamespace)(nil),             // 19: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncChannelNamespace
+	(*AwsAppSyncChannelHandlerConfigs)(nil),        // 20: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncChannelHandlerConfigs
+	(*AwsAppSyncChannelHandler)(nil),               // 21: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncChannelHandler
+	(*AwsAppSyncDatasource)(nil),                   // 22: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasource
+	(*AwsAppSyncDatasourceDynamodb)(nil),           // 23: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceDynamodb
+	(*AwsAppSyncDatasourceDeltaSync)(nil),          // 24: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceDeltaSync
+	(*AwsAppSyncDatasourceLambda)(nil),             // 25: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceLambda
+	(*AwsAppSyncDatasourceHttp)(nil),               // 26: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceHttp
+	(*AwsAppSyncDatasourceHttpSigning)(nil),        // 27: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceHttpSigning
+	(*AwsAppSyncDatasourceOpensearch)(nil),         // 28: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceOpensearch
+	(*AwsAppSyncDatasourceElasticsearch)(nil),      // 29: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceElasticsearch
+	(*AwsAppSyncDatasourceEventbridge)(nil),        // 30: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceEventbridge
+	(*AwsAppSyncDatasourceRelationalDatabase)(nil), // 31: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceRelationalDatabase
+	(*AwsAppSyncApiKey)(nil),                       // 32: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiKey
+	(*AwsAppSyncCustomDomain)(nil),                 // 33: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncCustomDomain
+	(*v1.StringValueOrRef)(nil),                    // 34: dev.planton.shared.foreignkey.v1.StringValueOrRef
 }
 var file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_depIdxs = []int32{
 	1,  // 0: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiSpec.graphql:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlApi
-	16, // 1: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiSpec.events:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsApi
-	23, // 2: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiSpec.datasources:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasource
-	33, // 3: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiSpec.api_keys:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiKey
-	34, // 4: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiSpec.custom_domain:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncCustomDomain
+	15, // 1: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiSpec.events:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsApi
+	22, // 2: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiSpec.datasources:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasource
+	32, // 3: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiSpec.api_keys:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiKey
+	33, // 4: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncApiSpec.custom_domain:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncCustomDomain
 	2,  // 5: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlApi.auth:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlAuthProvider
 	2,  // 6: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlApi.additional_auth_providers:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlAuthProvider
 	6,  // 7: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlApi.log_config:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlLogConfig
 	7,  // 8: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlApi.enhanced_metrics:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlEnhancedMetrics
-	35, // 9: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlApi.web_acl_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	34, // 9: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlApi.web_acl_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	8,  // 10: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlApi.cache:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlCache
-	9,  // 11: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlApi.types:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlType
-	10, // 12: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlApi.functions:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlFunction
-	11, // 13: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlApi.resolvers:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlResolver
-	14, // 14: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlApi.merged:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlMerged
-	3,  // 15: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlAuthProvider.user_pool:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncCognitoUserPoolAuth
-	4,  // 16: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlAuthProvider.openid_connect:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncOpenidConnectAuth
-	5,  // 17: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlAuthProvider.lambda:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncLambdaAuth
-	35, // 18: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncCognitoUserPoolAuth.user_pool_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	35, // 19: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncLambdaAuth.authorizer_uri:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	35, // 20: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlLogConfig.cloudwatch_logs_role_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	13, // 21: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlFunction.sync_config:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncSyncConfig
-	12, // 22: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlResolver.caching:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncResolverCaching
-	13, // 23: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlResolver.sync_config:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncSyncConfig
-	35, // 24: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncSyncConfig.lambda_conflict_handler_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	35, // 25: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlMerged.execution_role_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	15, // 26: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlMerged.source_apis:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncSourceApi
-	35, // 27: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncSourceApi.source_api_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	17, // 28: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsApi.auth_providers:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsAuthProvider
-	19, // 29: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsApi.log_config:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsLogConfig
-	20, // 30: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsApi.channel_namespaces:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncChannelNamespace
-	18, // 31: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsAuthProvider.cognito:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsCognitoAuth
-	4,  // 32: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsAuthProvider.openid_connect:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncOpenidConnectAuth
-	5,  // 33: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsAuthProvider.lambda:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncLambdaAuth
-	35, // 34: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsCognitoAuth.user_pool_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	35, // 35: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsLogConfig.cloudwatch_logs_role_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	21, // 36: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncChannelNamespace.handler_configs:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncChannelHandlerConfigs
-	22, // 37: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncChannelHandlerConfigs.on_publish:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncChannelHandler
-	22, // 38: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncChannelHandlerConfigs.on_subscribe:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncChannelHandler
-	35, // 39: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasource.service_role_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	24, // 40: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasource.dynamodb:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceDynamodb
-	26, // 41: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasource.lambda:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceLambda
-	27, // 42: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasource.http:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceHttp
-	29, // 43: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasource.opensearch:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceOpensearch
-	30, // 44: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasource.elasticsearch:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceElasticsearch
-	31, // 45: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasource.eventbridge:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceEventbridge
-	32, // 46: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasource.relational_database:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceRelationalDatabase
-	35, // 47: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceDynamodb.table_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	25, // 48: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceDynamodb.delta_sync:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceDeltaSync
-	35, // 49: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceLambda.function_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	28, // 50: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceHttp.sigv4:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceHttpSigning
-	35, // 51: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceOpensearch.endpoint:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	35, // 52: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceEventbridge.event_bus_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	35, // 53: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceRelationalDatabase.db_cluster_identifier:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	35, // 54: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceRelationalDatabase.aws_secret_store_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	35, // 55: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncCustomDomain.certificate_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	56, // [56:56] is the sub-list for method output_type
-	56, // [56:56] is the sub-list for method input_type
-	56, // [56:56] is the sub-list for extension type_name
-	56, // [56:56] is the sub-list for extension extendee
-	0,  // [0:56] is the sub-list for field type_name
+	9,  // 11: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlApi.functions:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlFunction
+	10, // 12: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlApi.resolvers:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlResolver
+	13, // 13: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlApi.merged:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlMerged
+	3,  // 14: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlAuthProvider.user_pool:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncCognitoUserPoolAuth
+	4,  // 15: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlAuthProvider.openid_connect:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncOpenidConnectAuth
+	5,  // 16: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlAuthProvider.lambda:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncLambdaAuth
+	34, // 17: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncCognitoUserPoolAuth.user_pool_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	34, // 18: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncLambdaAuth.authorizer_uri:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	34, // 19: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlLogConfig.cloudwatch_logs_role_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	12, // 20: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlFunction.sync_config:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncSyncConfig
+	11, // 21: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlResolver.caching:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncResolverCaching
+	12, // 22: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlResolver.sync_config:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncSyncConfig
+	34, // 23: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncSyncConfig.lambda_conflict_handler_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	34, // 24: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlMerged.execution_role_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	14, // 25: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncGraphqlMerged.source_apis:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncSourceApi
+	34, // 26: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncSourceApi.source_api_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	16, // 27: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsApi.auth_providers:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsAuthProvider
+	18, // 28: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsApi.log_config:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsLogConfig
+	19, // 29: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsApi.channel_namespaces:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncChannelNamespace
+	17, // 30: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsAuthProvider.cognito:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsCognitoAuth
+	4,  // 31: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsAuthProvider.openid_connect:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncOpenidConnectAuth
+	5,  // 32: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsAuthProvider.lambda:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncLambdaAuth
+	34, // 33: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsCognitoAuth.user_pool_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	34, // 34: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsLogConfig.cloudwatch_logs_role_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	20, // 35: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncChannelNamespace.handler_configs:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncChannelHandlerConfigs
+	21, // 36: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncChannelHandlerConfigs.on_publish:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncChannelHandler
+	21, // 37: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncChannelHandlerConfigs.on_subscribe:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncChannelHandler
+	34, // 38: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasource.service_role_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	23, // 39: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasource.dynamodb:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceDynamodb
+	25, // 40: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasource.lambda:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceLambda
+	26, // 41: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasource.http:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceHttp
+	28, // 42: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasource.opensearch:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceOpensearch
+	29, // 43: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasource.elasticsearch:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceElasticsearch
+	30, // 44: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasource.eventbridge:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceEventbridge
+	31, // 45: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasource.relational_database:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceRelationalDatabase
+	34, // 46: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceDynamodb.table_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	24, // 47: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceDynamodb.delta_sync:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceDeltaSync
+	34, // 48: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceLambda.function_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	27, // 49: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceHttp.sigv4:type_name -> dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceHttpSigning
+	34, // 50: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceOpensearch.endpoint:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	34, // 51: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceEventbridge.event_bus_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	34, // 52: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceRelationalDatabase.db_cluster_identifier:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	34, // 53: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceRelationalDatabase.aws_secret_store_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	34, // 54: dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncCustomDomain.certificate_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	55, // [55:55] is the sub-list for method output_type
+	55, // [55:55] is the sub-list for method input_type
+	55, // [55:55] is the sub-list for extension type_name
+	55, // [55:55] is the sub-list for extension extendee
+	0,  // [0:55] is the sub-list for field type_name
 }
 
 func init() { file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_init() }
@@ -3273,7 +3176,7 @@ func file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDesc), len(file_catalog_aws_awsappsyncapi_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   35,
+			NumMessages:   34,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

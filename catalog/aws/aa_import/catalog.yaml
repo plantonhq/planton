@@ -2249,13 +2249,6 @@ spec:
         Hyphen-joined API id and data source name; the parser splits on
         the FIRST hyphen only, and data source names are hyphen-free by
         AWS's own charset.
-    - terraform_type: aws_appsync_type
-      pulumi_type: aws:appsync/type:Type
-      id_format: "{api_id}:{type_format}:{type_name}"
-      notes: >-
-        Colon-joined API id, format (SDL/JSON), and the type's name as
-        AWS derives it from the definition (`aws appsync list-types
-        --api-id <id> --format SDL`).
     - terraform_type: aws_appsync_function
       pulumi_type: aws:appsync/function:Function
       id_format: "{api_id}-{function_id}"
@@ -2524,7 +2517,6 @@ spec:
     - terraform_type: aws_cognito_user_pool_client
       pulumi_type: aws:cognito/userPoolClient:UserPoolClient
       id_format: "{user_pool_id}/{client_id}"
-      config_only_attributes: [generate_secret]
     - terraform_type: aws_cognito_user_pool_domain
       pulumi_type: aws:cognito/userPoolDomain:UserPoolDomain
       id_format: "{user_pool_domain}"

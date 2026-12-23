@@ -1,6 +1,5 @@
 # One AppSync API - the GraphQL arm XOR the Events arm - with every
-# satellite AWS attaches to it managed in-line: data sources, schema
-# types, functions, resolvers, the cache singleton, API keys, channel
+# satellite AWS attaches to it managed in-line: data sources, functions, resolvers, the cache singleton, API keys, channel
 # namespaces, the custom domain, and (for MERGED APIs) source-API
 # associations.
 #
@@ -21,8 +20,6 @@
 #     config (an upstream defect at the pin, recorded in _inbox):
 #     treat EventBridge data sources as replace-to-change by renaming
 #     the entry;
-#   - aws_appsync_type ignores format changes on update (a perpetual
-#     diff) - replace the type entry to change its format;
 #   - the domain association's create/delete wait up to 60 minutes
 #     upstream; the domain itself lives in the API's region but its
 #     ACM certificate must be in us-east-1 (the CloudFront class);
@@ -337,27 +334,8 @@ resource "aws_appsync_datasource" "this" {
 }
 
 # ---------------------------------------------------------------------------
-# GraphQL satellites: types, functions, resolvers, cache.
+# GraphQL satellites: functions, resolvers, cache.
 # ---------------------------------------------------------------------------
-
-resource "aws_appsync_type" "this" {
-  for_each = local.types
-
-  api_id     = local.api_id
-  definition = each.value.definition
-  format     = each.value.format
-
-  # AWS rewrites the SDL definition text server-side (indentation
-  # stripped, braces re-placed, blank lines injected -- live-caught),
-  # and the provider reads the rewritten form back with no diff
-  # suppression: without this ignore, every plan proposes a textual
-  # update that never converges. Body edits therefore join this kind's
-  # replace-to-change class: apply with the entry removed, then re-add
-  # it with the new definition (taught on the spec field).
-  lifecycle {
-    ignore_changes = [definition]
-  }
-}
 
 resource "aws_appsync_function" "this" {
   for_each = local.functions

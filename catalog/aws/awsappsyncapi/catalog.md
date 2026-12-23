@@ -1,6 +1,6 @@
 # AWS AppSync API
 
-Deploys an AWS AppSync API — a GraphQL API that resolves fields straight out of DynamoDB, Lambda, OpenSearch, EventBridge, Aurora, or any HTTPS endpoint, or an Events API giving browsers and mobile apps real-time pub/sub over WebSockets with nothing to operate. Everything that belongs to the API is managed in-line: data sources, resolvers and functions, schema types, caching, API keys, channel namespaces, and a custom domain. The spec pivots on exactly one of the two AppSync models — an API is GraphQL or Events for life.
+Deploys an AWS AppSync API — a GraphQL API that resolves fields straight out of DynamoDB, Lambda, OpenSearch, EventBridge, Aurora, or any HTTPS endpoint, or an Events API giving browsers and mobile apps real-time pub/sub over WebSockets with nothing to operate. Everything that belongs to the API is managed in-line: data sources, resolvers and functions, caching, API keys, channel namespaces, and a custom domain. The spec pivots on exactly one of the two AppSync models — an API is GraphQL or Events for life.
 
 ## What Gets Created
 
@@ -155,7 +155,7 @@ These are the most important decisions when configuring an AppSync API. Explore 
 
 **EventBridge data sources: replace, don't edit** — At this provider pin, updating an EventBridge data source in place silently drops its bus configuration (an upstream defect). Rename the entry to force recreation instead of editing it. Other data source types update in place.
 
-**MERGED APIs own nothing** — A merged API serves its source APIs' schemas; defining schema, types, functions, or resolvers on the merged surface is rejected at validation before AWS rejects it. AUTO_MERGE propagates source changes automatically; MANUAL_MERGE waits for you. The execution role needs `appsync:SourceGraphQL` plus start-merge permissions on the sources.
+**MERGED APIs own nothing** — A merged API serves its source APIs' schemas; defining a schema, functions, or resolvers on the merged surface is rejected at validation before AWS rejects it. AUTO_MERGE propagates source changes automatically; MANUAL_MERGE waits for you. The execution role needs `appsync:SourceGraphQL` plus start-merge permissions on the sources.
 
 ## Outputs and Dependencies
 
@@ -189,7 +189,7 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 | `appsync_domain_name` | The AppSync-managed domain to point DNS at (custom domain) | The CNAME target or Route53 alias for your domain record |
 | `domain_hosted_zone_id` | The hosted zone id for Route53 alias records (custom domain) | Route53 alias record configuration |
 
-The map outputs (`datasource_arns`, `function_ids`, `api_key_ids`, `channel_namespace_arns`, `source_api_association_ids`, `type_formats`) exist for import-ID derivation and audit rather than composition — and `api_key_ids` carries key IDs, never key secrets.
+The map outputs (`datasource_arns`, `function_ids`, `api_key_ids`, `channel_namespace_arns`, `source_api_association_ids`) exist for import-ID derivation and audit rather than composition — and `api_key_ids` carries key IDs, never key secrets.
 
 ## Common Patterns
 
