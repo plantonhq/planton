@@ -73,9 +73,19 @@ and are re-verified by machine.
   kinds deliberately ship no estimate because their rate lives on a
   referenced resource — their cost.yaml notes say where the honest estimate
   happens. Relay that honesty instead of papering over it.
-- **Usage-based kinds with a $0 committed estimate are good news to
-  state precisely**: "nothing charges while idle; the meters that bill are
-  named in the estimate's exclusions."
+- **Say the most it can cost, when the estimate knows it.**
+  `total_at_most_cost` is the bill with everything the manifest allows
+  running, such as an autoscaler at its ceiling: "about $30 a month now, at
+  most about $960 if both limits are reached." When
+  `at_most_unknown_reason` is there instead, say that no maximum is known
+  and why. Never drop it silently.
+- **Kinds billed only by use: say it is free while idle, then quote the
+  rate.** The estimate's `rates` give a price per unit ("$0.023 for each GB
+  stored"). A rate is never added into a total. Estimate a monthly figure
+  from it only with a volume the user gave, and show the multiplication.
+- **Never quote a price by the hour alone.** Say what it comes to for the
+  rest of this month (the hours left x the price) and for a full month (730
+  hours). A rate per GB or per request needs neither.
 
 ## Saving recommendations
 
