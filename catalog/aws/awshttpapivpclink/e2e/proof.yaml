@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awshttpapivpclink
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageVpcLink
+              reach: target
+            - key: CreateApiGatewayServiceLinkedRole
+              reach: target
+          granted_permissions:
+            - apigateway:DELETE
+            - apigateway:GET
+            - apigateway:PATCH
+            - apigateway:POST
+            - apigateway:PUT
+            - apigateway:TagResource
+            - iam:CreateServiceLinkedRole
+          import:
+            attributes_supplied:
+                - vpc_link_id
+            recipe_digest: 9b7bb9da880b73b4a75fbb5cee6c738c1f7c56ac987aa58e0c80a24bf1d80a21
+            result: round_tripped
+          module_digest: e318f08cf9d0fb86412007077c6dcc1ea43130ee92ff3edf8fec4711b5c47d5a
+          proven_on: "2026-12-23"
+          scenarios:
+            - two-az-link
+          source: e2e-prove run on 2026-12-23T16:06:48Z

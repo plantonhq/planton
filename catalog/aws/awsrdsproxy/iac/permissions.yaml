@@ -10,7 +10,7 @@ spec:
           - rds:CreateDBProxy
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: NON-SCOPABLE per the service reference (the proxy's ARN does not exist until the call returns), so the wildcard is the narrowest possible scope. One aws_db_proxy per manifest.
@@ -21,7 +21,7 @@ spec:
           - rds:DeleteDBProxy
         resources:
           - arn:aws:rds:*:*:db-proxy:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: DescribeDBProxies serves every plan/refresh; ModifyDBProxy applies auth, require_tls, idle_client_timeout, and debug_logging changes; DeleteDBProxy tears down.
@@ -34,7 +34,7 @@ spec:
         resources:
           - arn:aws:rds:*:*:db-proxy:*
           - arn:aws:rds:*:*:db-proxy-endpoint:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Exercised only when endpoints entries exist (aws_db_proxy_endpoint for_each). CreateDBProxyEndpoint and DescribeDBProxyEndpoints authorize against BOTH the proxy and proxy-endpoint ARNs per the service reference.
@@ -50,7 +50,7 @@ spec:
           - arn:aws:rds:*:*:target-group:*
           - arn:aws:rds:*:*:db:*
           - arn:aws:rds:*:*:cluster:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: aws_db_proxy_default_target_group applies the connection_pool settings (ModifyDBProxyTargetGroup on the target-group ARN); aws_db_proxy_target registers the fronted database -- RegisterDBProxyTargets authorizes against the db/target-group ARNs and DeregisterDBProxyTargets additionally against cluster and proxy, so all four resource shapes are in scope.
@@ -62,7 +62,7 @@ spec:
         resources:
           - arn:aws:rds:*:*:db-proxy:*
           - arn:aws:rds:*:*:db-proxy-endpoint:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The proxy and each endpoint are tagged (tags = local.aws_tags); the tag actions scope to the resource carrying the tags.
@@ -71,7 +71,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: CreateDBProxy/ModifyDBProxy hand role_arn to the RDS service so the proxy can read the auth secrets -- iam:PassRole on that role is mandatory. The role ARN is a manifest value (often a foreign-key reference), so the honest static scope is the wildcard; platforms that template per-deployment policies should substitute the concrete role ARN.

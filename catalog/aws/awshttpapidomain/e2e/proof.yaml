@@ -25,11 +25,12 @@ spec:
             - apigateway:UpdateRoutingRule
             - iam:CreateServiceLinkedRole
           import:
-            reason: 'address aws_apigatewayv2_api_mapping.this["(root)"]: values [api_mapping_id] have a where_to_find, but the lane could read them neither from an output nor from the deployed resource (its import ID did not match the id_format, and it has no attribute of that name)'
+            attributes_supplied:
+                - api_mapping_id
             recipe_digest: 1a2f3a43d116183618635ce06982bc28ab4f60b1918cd47636a18c71fc944c82
-            result: failed
+            result: round_tripped
           module_digest: b7b0f9150d3172dfe8d7ddc0674e9254913b22bd050c9a615a8f7bfdd0e5bac4
           proven_on: "2026-12-23"
           scenarios:
             - mapped-domain
-          source: e2e-prove run on 2026-12-23T03:42:30Z
+          source: e2e-prove run on 2026-12-23T16:06:47Z

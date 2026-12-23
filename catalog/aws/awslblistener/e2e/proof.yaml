@@ -26,11 +26,12 @@ spec:
             - elasticloadbalancing:RemoveListenerCertificates
             - elasticloadbalancing:RemoveTags
           import:
-            reason: 'plan after blind re-import updates aws_lb_listener.this.default_action (changed: [default_action]) -- not a declared config-only/write-normalized attribute of aws_lb_listener nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-3126466384/terraform.tfstate.pre-roundtrip'
-            recipe_digest: c899ddc82a6247f384124c54c9cc90eb19b17cd4d9e6622dd0f7408e935443b1
-            result: failed
+            attributes_supplied:
+                - listener_arn
+            recipe_digest: d9fd72d4af798149e38ebd297a690576f15453c9c04bdd7fb64bc9fe391e8f99
+            result: round_tripped
           module_digest: f166704ce77a23d954181d10b2bdf8ee37b7b703d9db217d005a9c9450701975
           proven_on: "2026-12-23"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-23T03:42:30Z
+          source: e2e-prove run on 2026-12-23T16:06:48Z

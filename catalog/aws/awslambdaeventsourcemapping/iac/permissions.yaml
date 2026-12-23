@@ -20,7 +20,7 @@ spec:
         resources:
           - arn:aws:lambda:*:*:event-source-mapping:*
           - arn:aws:lambda:*:*:function:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The module is a single aws_lambda_event_source_mapping resource. Update/delete/tag act on the mapping ARN; the function ARN rides the same statement because updates authorize against it as well. Create and List cannot be resource-scoped and live in their own statement.
@@ -31,7 +31,7 @@ spec:
           - lambda:GetEventSourceMapping
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "GetEventSourceMapping serves every refresh and also waits out a delete. Once the mapping is gone AWS checks that read against Resource \"*\" ('not authorized to perform: lambda:GetEventSourceMapping on resource: *'), so a grant on the mapping's ARN stops the destroy at its last step. The service reference lists NO resource types for CreateEventSourceMapping (the mapping UUID does not exist until the call returns) or ListEventSourceMappings, so IAM evaluates both against Resource \"*\" -- ARN-scoped grants never match and would deny provisioning and plan/refresh at runtime. The wildcard is the narrowest possible scope."
@@ -41,7 +41,7 @@ spec:
           - kms:CreateGrant
         resources:
           - arn:aws:kms:*:*:key/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Required only when kms_key_arn references a customer-managed key for filter-criteria encryption -- Lambda grants itself decrypt access through the configuring principal. Scope to the actual key ARN in a hardened deployment.

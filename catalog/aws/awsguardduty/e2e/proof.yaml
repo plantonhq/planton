@@ -1,0 +1,87 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsguardduty
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: CreateDetector
+              reach: target
+            - key: ManageDetector
+              reach: target
+            - key: ManageFilters
+              reach: target
+            - key: CreateListsAndDestination
+              reach: target
+            - key: ManageLists
+              reach: target
+            - key: LetGuardDutyReadIpSets
+              reach: target
+            - key: LetGuardDutyReadThreatIntelSets
+              reach: target
+            - key: ManagePublishingDestination
+              reach: target
+            - key: TagResources
+              reach: target
+            - key: ManageOrganizationSurface
+              reach: target
+            - key: ManageMembers
+              reach: target
+            - key: AcceptInvitation
+              reach: target
+          granted_permissions:
+            - guardduty:AcceptAdministratorInvitation
+            - guardduty:CreateDetector
+            - guardduty:CreateFilter
+            - guardduty:CreateIPSet
+            - guardduty:CreateMembers
+            - guardduty:CreatePublishingDestination
+            - guardduty:CreateThreatIntelSet
+            - guardduty:DeleteDetector
+            - guardduty:DeleteFilter
+            - guardduty:DeleteIPSet
+            - guardduty:DeleteMembers
+            - guardduty:DeletePublishingDestination
+            - guardduty:DeleteThreatIntelSet
+            - guardduty:DescribeOrganizationConfiguration
+            - guardduty:DescribePublishingDestination
+            - guardduty:DisableOrganizationAdminAccount
+            - guardduty:DisassociateFromAdministratorAccount
+            - guardduty:DisassociateMembers
+            - guardduty:EnableOrganizationAdminAccount
+            - guardduty:GetAdministratorAccount
+            - guardduty:GetDetector
+            - guardduty:GetFilter
+            - guardduty:GetIPSet
+            - guardduty:GetMemberDetectors
+            - guardduty:GetMembers
+            - guardduty:GetThreatIntelSet
+            - guardduty:InviteMembers
+            - guardduty:ListInvitations
+            - guardduty:ListOrganizationAdminAccounts
+            - guardduty:ListTagsForResource
+            - guardduty:TagResource
+            - guardduty:UntagResource
+            - guardduty:UpdateDetector
+            - guardduty:UpdateFilter
+            - guardduty:UpdateIPSet
+            - guardduty:UpdateMemberDetectors
+            - guardduty:UpdateOrganizationConfiguration
+            - guardduty:UpdatePublishingDestination
+            - guardduty:UpdateThreatIntelSet
+            - iam:DeleteRolePolicy
+            - iam:PutRolePolicy
+          import:
+            attributes_supplied:
+                - detector_id
+                - ip_set_id
+                - destination_id
+                - threat_intel_set_id
+            recipe_digest: ed39a5bb4be0f9862fd6b6dbf0731e55d8c9c5f5ebd6261d91d23f57f7988bd8
+            result: round_tripped
+          module_digest: 563d79ec91e97143dc5ee4850e71754ff001241e4424347ed3038313b09daf60
+          proven_on: "2026-12-23"
+          scenarios:
+            - full-surface
+          source: e2e-prove run on 2026-12-23T16:06:47Z

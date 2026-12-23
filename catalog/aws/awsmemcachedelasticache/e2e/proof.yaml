@@ -1,0 +1,48 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsmemcachedelasticache
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageCacheCluster
+              reach: target
+            - key: ManageSubnetGroup
+              reach: target
+            - key: ManageParameterGroup
+              reach: target
+            - key: DescribeVpcContext
+              reach: target
+            - key: CreateServiceLinkedRole
+              reach: target
+          granted_permissions:
+            - ec2:DescribeSecurityGroups
+            - ec2:DescribeSubnets
+            - ec2:DescribeVpcs
+            - elasticache:AddTagsToResource
+            - elasticache:CreateCacheCluster
+            - elasticache:CreateCacheParameterGroup
+            - elasticache:CreateCacheSubnetGroup
+            - elasticache:DeleteCacheCluster
+            - elasticache:DeleteCacheParameterGroup
+            - elasticache:DeleteCacheSubnetGroup
+            - elasticache:DescribeCacheClusters
+            - elasticache:DescribeCacheParameterGroups
+            - elasticache:DescribeCacheParameters
+            - elasticache:DescribeCacheSubnetGroups
+            - elasticache:ListTagsForResource
+            - elasticache:ModifyCacheCluster
+            - elasticache:ModifyCacheParameterGroup
+            - elasticache:ModifyCacheSubnetGroup
+            - elasticache:RemoveTagsFromResource
+            - elasticache:ResetCacheParameterGroup
+            - iam:CreateServiceLinkedRole
+          import:
+            recipe_digest: f0838ac230f6bb628b7111838ce0e4c6c1a3277a0c79b32be1b5de95b53b0f43
+            result: round_tripped
+          module_digest: a351db3a4bdaaa9460ae0952dbeb71e0a589e28c3d7acc6615f03403b99eb3e1
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T16:06:48Z

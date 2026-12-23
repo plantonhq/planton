@@ -1,0 +1,32 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awshttpapigateway
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageApiResources
+              reach: target
+            - key: PassIntegrationCredentials
+              reach: target
+          granted_permissions:
+            - apigateway:DELETE
+            - apigateway:GET
+            - apigateway:PATCH
+            - apigateway:POST
+            - apigateway:PUT
+            - apigateway:TagResource
+            - iam:PassRole
+          import:
+            attributes_supplied:
+                - api_id
+                - integration_id
+                - route_id
+            recipe_digest: 4ed6522f30c59d2baef75c883b30d671aaba0846752e4eefb3fd8fef1d3f886d
+            result: round_tripped
+          module_digest: 0f41404f67f8ef3b4e968d3406be85821e1ce116a503b936b9b41d866c38dda5
+          proven_on: "2026-12-23"
+          scenarios:
+            - lambda-and-proxy-routes
+          source: e2e-prove run on 2026-12-23T16:06:48Z

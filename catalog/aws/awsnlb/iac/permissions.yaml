@@ -23,7 +23,7 @@ spec:
           - elasticloadbalancing:RemoveTags
         resources:
           - arn:aws:elasticloadbalancing:*:*:loadbalancer/net/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_lb with load_balancer_type "network" -- creation with subnet mappings (including Elastic IP allocation ids), attribute updates (cross-zone distribution, deletion protection, zonal shift, IPv6 source-NAT prefix, logging attributes), capacity reservation, and tagging. Every action authorizes on the loadbalancer/net/ ARN format per the service reference; the module touches no other load balancer type.
@@ -35,7 +35,7 @@ spec:
           - elasticloadbalancing:DescribeTags
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Read-side of aws_lb during plan/refresh. Elastic Load Balancing Describe APIs support no resource-level scoping (empty Resources lists in the service reference), so the wildcard is the narrowest possible scope.
@@ -47,7 +47,7 @@ spec:
         resources:
           - arn:aws:route53:::hostedzone/*
           - arn:aws:route53:::change/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_route53_record -- the optional alias records created when spec.dns is enabled. GetChange polls propagation status on the change id.
@@ -56,7 +56,7 @@ spec:
           - ec2:DescribeSubnets
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Changing a network load balancer's attributes, which its creation does too, has Elastic Load Balancing look its subnets up with the caller's permissions. The action supports no resource-level scoping (the service reference lists no resource types for it), so the wildcard is the narrowest possible scope."

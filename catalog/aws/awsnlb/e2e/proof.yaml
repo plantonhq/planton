@@ -1,0 +1,44 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsnlb
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageLoadBalancer
+              reach: target
+            - key: DescribeLoadBalancers
+              reach: target
+            - key: ManageDnsAliases
+              reach: target
+            - key: DescribeSubnets
+              reach: target
+          granted_permissions:
+            - ec2:DescribeSubnets
+            - elasticloadbalancing:AddTags
+            - elasticloadbalancing:CreateLoadBalancer
+            - elasticloadbalancing:DeleteLoadBalancer
+            - elasticloadbalancing:DescribeCapacityReservation
+            - elasticloadbalancing:DescribeLoadBalancerAttributes
+            - elasticloadbalancing:DescribeLoadBalancers
+            - elasticloadbalancing:DescribeTags
+            - elasticloadbalancing:ModifyCapacityReservation
+            - elasticloadbalancing:ModifyLoadBalancerAttributes
+            - elasticloadbalancing:RemoveTags
+            - elasticloadbalancing:SetIpAddressType
+            - elasticloadbalancing:SetSecurityGroups
+            - elasticloadbalancing:SetSubnets
+            - route53:ChangeResourceRecordSets
+            - route53:GetChange
+            - route53:ListResourceRecordSets
+          import:
+            attributes_supplied:
+                - load_balancer_arn
+            recipe_digest: a1069645453e9f2736b6d6b6cec8046293954be29252965241a8927900121770
+            result: round_tripped
+          module_digest: 7abc306d9a44f6c7b493d2fbdcc4d8cfd8f1a539316ee156023f47e94a7040f2
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T16:06:49Z

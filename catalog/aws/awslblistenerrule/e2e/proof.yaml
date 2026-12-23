@@ -26,11 +26,12 @@ spec:
             - elasticloadbalancing:RemoveTags
             - elasticloadbalancing:SetRulePriorities
           import:
-            reason: 'plan after blind re-import updates aws_lb_listener_rule.this.action (changed: [action]) -- not a declared config-only/write-normalized attribute of aws_lb_listener_rule nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-2334620939/terraform.tfstate.pre-roundtrip'
-            recipe_digest: 3c59a251740b4bf19eabc19af8102c7de3e7bef62221c6f81f3a3a2d40359f8a
-            result: failed
+            attributes_supplied:
+                - listener_rule_arn
+            recipe_digest: 214bc5bf8314f96401b90e08602bb62888be58d7c0077d945899a9a6f499f52b
+            result: round_tripped
           module_digest: f228ad841a46a089ed0a06b241dc6837b74e20c72f85486482bd62ec45e4dd9a
           proven_on: "2026-12-23"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-23T03:42:30Z
+          source: e2e-prove run on 2026-12-23T16:06:48Z

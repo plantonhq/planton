@@ -1,0 +1,35 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awslambdaeventsourcemapping
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageEventSourceMapping
+              reach: target
+            - key: CreateAndListEventSourceMappings
+              reach: target
+            - key: UseCustomerManagedKey
+              reach: target
+          granted_permissions:
+            - kms:CreateGrant
+            - kms:DescribeKey
+            - lambda:CreateEventSourceMapping
+            - lambda:DeleteEventSourceMapping
+            - lambda:GetEventSourceMapping
+            - lambda:ListEventSourceMappings
+            - lambda:ListTags
+            - lambda:TagResource
+            - lambda:UntagResource
+            - lambda:UpdateEventSourceMapping
+          import:
+            attributes_supplied:
+                - event_source_mapping_uuid
+            recipe_digest: 4deea3e811125d878bc1c79084b849ceacd32cf256087bc85d4daf105759fc39
+            result: round_tripped
+          module_digest: f9fade2fffc0bdbbf54bd94046ab9c747f0c2ceebba76792e5d15c755efb0dd7
+          proven_on: "2026-12-23"
+          scenarios:
+            - sqs-worker
+          source: e2e-prove run on 2026-12-23T16:06:48Z

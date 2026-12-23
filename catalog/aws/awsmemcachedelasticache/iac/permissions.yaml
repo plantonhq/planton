@@ -23,7 +23,7 @@ spec:
           - arn:aws:elasticache:*:*:cluster:*
           - arn:aws:elasticache:*:*:subnetgroup:*
           - arn:aws:elasticache:*:*:parametergroup:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_elasticache_cluster across create, in-place modifications (node count, engine version, windows, notifications, per apply_immediately), tagging, and teardown. CreateCacheCluster and ModifyCacheCluster authorize against the referenced subnet group and parameter group as well as the cluster itself, so those ARN classes ride the same statement.
@@ -35,7 +35,7 @@ spec:
           - elasticache:DeleteCacheSubnetGroup
         resources:
           - arn:aws:elasticache:*:*:subnetgroup:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers the conditional aws_elasticache_subnet_group -- created only when the spec provides subnet_ids inline; the bring-your-own subnet_group_name arm passes through untouched.
@@ -49,7 +49,7 @@ spec:
           - elasticache:DeleteCacheParameterGroup
         resources:
           - arn:aws:elasticache:*:*:parametergroup:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers the conditional aws_elasticache_parameter_group -- created only for inline parameters with a declared family; the bring-your-own parameter_group_name arm passes through untouched.
@@ -60,7 +60,7 @@ spec:
           - ec2:DescribeVpcs
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Subnet-group creation and security-group attachment validate their references. EC2 Describe APIs support no resource-level scoping, so the wildcard is the narrowest possible scope.
@@ -69,7 +69,7 @@ spec:
           - iam:CreateServiceLinkedRole
         resources:
           - arn:aws:iam::*:role/aws-service-role/elasticache.amazonaws.com/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The first ElastiCache cluster in an account creates the ElastiCache service-linked role automatically (it manages the cache-node network interfaces); scoped to exactly that role path.
