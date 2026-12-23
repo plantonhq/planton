@@ -13,10 +13,6 @@ metadata:
     e2e-catalog-kind: gcpworkflow
   annotations:
     planton.dev/e2e: "true"
-    planton.dev/e2e-import-roundtrip-skip: >-
-      Google's provider ships no importer for a workflow, so the round trip
-      could only try to create it again, which Google refuses because the name
-      is taken
     planton.dev/e2e-identity: declared # the kind runs as exactly what its permissions manifest grants
     planton.dev/e2e-upgrade-manifest: minimal.to.yaml # the in-place update: the description
   tags:

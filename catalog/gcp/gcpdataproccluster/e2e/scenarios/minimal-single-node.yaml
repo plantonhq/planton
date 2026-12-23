@@ -19,10 +19,6 @@ metadata:
     e2e-catalog-kind: gcpdataproccluster
   annotations:
     planton.dev/e2e: "true"
-    planton.dev/e2e-import-roundtrip-skip: >-
-      Google's provider ships no importer for a Dataproc cluster, so the round
-      trip could only try to create it again, which Google refuses because the
-      name is taken
     planton.dev/e2e-identity: declared # the kind runs as exactly what its permissions manifest grants
     planton.dev/e2e-exclusive: gcp-project-vcpus # the lane project holds few vCPUs across all regions (read CPUS_ALL_REGIONS live), so VM-running kinds never run side by side
     planton.dev/e2e-upgrade-manifest: minimal-single-node.to.yaml # the in-place update: a label value

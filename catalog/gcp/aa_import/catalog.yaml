@@ -1230,7 +1230,8 @@ spec:
       not_importable_upstream_reason: >-
         Google's provider ships no importer for a Vertex AI dataset (8.7.0),
         and Google assigns the ID, so an apply would make a second, empty
-        dataset beside the existing one.
+        dataset beside the existing one. Deploy a new dataset and import the
+        data into it, then delete the old one.
     - terraform_type: google_vertex_ai_endpoint
       pulumi_type: gcp:vertex/aiEndpoint:AiEndpoint
       id_format: "{location}/{endpoint_name}"
