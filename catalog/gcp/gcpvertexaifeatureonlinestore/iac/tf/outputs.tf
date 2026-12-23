@@ -26,7 +26,7 @@ output "service_attachment" {
 # Manifest order, so the list reads the same on both engines.
 output "feature_view_names" {
   description = "Full resource names of the declared feature views, in manifest order"
-  value       = [for view in var.spec.feature_views : google_vertex_ai_feature_online_store_featureview.this[view.feature_view_id].id]
+  value       = [for view in var.spec.feature_views : google_vertex_ai_feature_online_store_featureview.this[view.feature_view_id].id if contains(keys(google_vertex_ai_feature_online_store_featureview.this), view.feature_view_id)]
 }
 
 output "state" {

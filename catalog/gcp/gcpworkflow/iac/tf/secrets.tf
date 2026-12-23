@@ -32,10 +32,11 @@ locals {
   )
 
   # What the workflow receives as its environment: the literals, plus each
-  # stored secret's version resource name under its variable.
+  # stored secret's version resource name under its variable. An import brings
+  # the secrets in one at a time; one not in the state yet is left out.
   user_env_vars = merge(
     var.spec.user_env_vars,
-    { for name, secret in local.env_secrets : name => google_secret_manager_secret_version.env[name].name },
+    { for name, secret in local.env_secrets : name => google_secret_manager_secret_version.env[name].name if contains(keys(google_secret_manager_secret_version.env), name) },
   )
 }
 

@@ -55,12 +55,12 @@ output "db_cluster_parameter_group_name" {
 
 output "instance_endpoints" {
   description = "Per-instance endpoints of the folded instances, in spec order. Empty for Aurora Serverless v1 and Multi-AZ RDS clusters, where AWS owns the compute."
-  value       = [for instance in var.spec.instances : aws_rds_cluster_instance.this[instance.name].endpoint]
+  value       = [for instance in var.spec.instances : aws_rds_cluster_instance.this[instance.name].endpoint if contains(keys(aws_rds_cluster_instance.this), instance.name)]
 }
 
 output "custom_endpoints" {
   description = "The custom cluster endpoints, in spec order -- each entry's name and the DNS endpoint AWS assigned it, for charts to wire into consumers."
-  value       = [for endpoint in var.spec.custom_endpoints : { name = endpoint.name, endpoint = aws_rds_cluster_endpoint.this[endpoint.name].endpoint }]
+  value       = [for endpoint in var.spec.custom_endpoints : { name = endpoint.name, endpoint = aws_rds_cluster_endpoint.this[endpoint.name].endpoint } if contains(keys(aws_rds_cluster_endpoint.this), endpoint.name)]
 }
 
 output "activity_stream_kinesis_stream_name" {

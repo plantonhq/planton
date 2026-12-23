@@ -16,7 +16,7 @@ output "location" {
 # Manifest order, so the list reads the same on both engines.
 output "index_names" {
   description = "Full resource names of the indexes declared on the collection, in manifest order"
-  value       = [for index in var.spec.indexes : google_vector_search_index.this[index.index_id].name]
+  value       = [for index in var.spec.indexes : google_vector_search_index.this[index.index_id].name if contains(keys(google_vector_search_index.this), index.index_id)]
 }
 
 output "index_count" {

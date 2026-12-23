@@ -16,5 +16,5 @@ output "location" {
 # Manifest order, so the list reads the same on both engines.
 output "feature_names" {
   description = "Full resource names of the registered features, in manifest order"
-  value       = [for feature in var.spec.features : google_vertex_ai_feature_group_feature.this[feature.feature_id].id]
+  value       = [for feature in var.spec.features : google_vertex_ai_feature_group_feature.this[feature.feature_id].id if contains(keys(google_vertex_ai_feature_group_feature.this), feature.feature_id)]
 }

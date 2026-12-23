@@ -2,22 +2,22 @@
 
 output "tunnel_self_links" {
   description = "The tunnels' self links, in spec order"
-  value       = [for name in local.tunnel_order : google_compute_vpn_tunnel.this[name].self_link]
+  value       = [for name in local.tunnel_order : google_compute_vpn_tunnel.this[name].self_link if contains(keys(google_compute_vpn_tunnel.this), name)]
 }
 
 output "tunnel_names" {
   description = "The tunnels' names in GCP, in spec order"
-  value       = [for name in local.tunnel_order : google_compute_vpn_tunnel.this[name].name]
+  value       = [for name in local.tunnel_order : google_compute_vpn_tunnel.this[name].name if contains(keys(google_compute_vpn_tunnel.this), name)]
 }
 
 output "router_interface_names" {
   description = "The Cloud Router interfaces' names, in spec order"
-  value       = [for name in local.tunnel_order : google_compute_router_interface.this[name].name]
+  value       = [for name in local.tunnel_order : google_compute_router_interface.this[name].name if contains(keys(google_compute_router_interface.this), name)]
 }
 
 output "bgp_peer_names" {
   description = "The BGP peers' names, in spec order"
-  value       = [for name in local.tunnel_order : google_compute_router_peer.this[name].name]
+  value       = [for name in local.tunnel_order : google_compute_router_peer.this[name].name if contains(keys(google_compute_router_peer.this), name)]
 }
 
 # The external VPN gateway's self link when the peer is an external device;

@@ -48,10 +48,10 @@ output "dialogflow_agent" {
 # Manifest order, so the lists read the same on both engines.
 output "control_names" {
   description = "Full resource names of the controls, in manifest order"
-  value       = [for control in var.spec.controls : google_discovery_engine_control.this[control.control_id].name]
+  value       = [for control in var.spec.controls : google_discovery_engine_control.this[control.control_id].name if contains(keys(google_discovery_engine_control.this), control.control_id)]
 }
 
 output "assistant_names" {
   description = "Full resource names of the assistants, in manifest order"
-  value       = [for assistant in var.spec.assistants : google_discovery_engine_assistant.this[assistant.assistant_id].name]
+  value       = [for assistant in var.spec.assistants : google_discovery_engine_assistant.this[assistant.assistant_id].name if contains(keys(google_discovery_engine_assistant.this), assistant.assistant_id)]
 }

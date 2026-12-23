@@ -21,12 +21,14 @@ locals {
 
   # In the order the variables were written, as the Pulumi module renders
   # them (a map's own order is its keys').
+  # An import brings the secrets in one at a time, so a variable whose secret
+  # isn't in the state yet is left out until it is.
   kept_secrets = [
     for variable in local.container.environment : {
       name       = variable.name
       value_from = "${aws_secretsmanager_secret.env[variable.name].arn}:::${aws_secretsmanager_secret_version.env[variable.name].version_id}"
     }
-    if variable.secret_value != ""
+    if variable.secret_value != "" && contains(keys(aws_secretsmanager_secret.env), variable.name) && contains(keys(aws_secretsmanager_secret_version.env), variable.name)
   ]
 }
 

@@ -15,5 +15,5 @@ output "location" {
 
 output "assignment_names" {
   description = "The assignments' full resource names, in the order they are declared"
-  value       = [for k in local.assignment_keys : google_bigquery_reservation_assignment.this[k].id]
+  value       = [for k in local.assignment_keys : google_bigquery_reservation_assignment.this[k].id if contains(keys(google_bigquery_reservation_assignment.this), k)]
 }

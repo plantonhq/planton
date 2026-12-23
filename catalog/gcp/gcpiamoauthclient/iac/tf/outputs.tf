@@ -26,7 +26,7 @@ output "state" {
 output "client_secret" {
   description = "The client secret of the first credential (empty when no credentials are defined)"
   value = (
-    length(var.spec.credentials) > 0
+    contains(keys(google_iam_oauth_client_credential.this), try(var.spec.credentials[0].credential_id, ""))
     ? google_iam_oauth_client_credential.this[var.spec.credentials[0].credential_id].client_secret
     : ""
   )

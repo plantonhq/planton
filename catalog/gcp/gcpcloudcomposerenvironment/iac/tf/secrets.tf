@@ -33,10 +33,11 @@ locals {
   )
 
   # What Airflow receives as its environment: the literals, plus each stored
-  # secret's version resource name under its variable.
+  # secret's version resource name under its variable. An import brings
+  # the secrets in one at a time; one not in the state yet is left out.
   env_variables = merge(
     try(var.spec.software_config.env_variables, {}),
-    { for name, secret in local.env_secrets : name => google_secret_manager_secret_version.env[name].name },
+    { for name, secret in local.env_secrets : name => google_secret_manager_secret_version.env[name].name if contains(keys(google_secret_manager_secret_version.env), name) },
   )
 }
 

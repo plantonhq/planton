@@ -50,7 +50,7 @@ output "neptune_cluster_parameter_group_name" {
 
 output "instance_endpoints" {
   description = "Per-instance endpoints of the folded instances, in spec order. Empty for headless shapes (restores, replicas, and global-cluster members created without instances)."
-  value       = [for instance in var.spec.instances : aws_neptune_cluster_instance.this[instance.name].endpoint]
+  value       = [for instance in var.spec.instances : aws_neptune_cluster_instance.this[instance.name].endpoint if contains(keys(aws_neptune_cluster_instance.this), instance.name)]
 }
 
 output "custom_endpoint_addresses" {

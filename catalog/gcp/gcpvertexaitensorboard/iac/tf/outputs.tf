@@ -21,7 +21,7 @@ output "blob_storage_path_prefix" {
 # Manifest order, so the lists read the same on both engines.
 output "experiment_names" {
   description = "Full resource names of the declared experiments, in manifest order"
-  value       = [for experiment in var.spec.experiments : google_vertex_ai_tensorboard_experiment.this[experiment.experiment_id].id]
+  value       = [for experiment in var.spec.experiments : google_vertex_ai_tensorboard_experiment.this[experiment.experiment_id].id if contains(keys(google_vertex_ai_tensorboard_experiment.this), experiment.experiment_id)]
 }
 
 output "run_names" {
@@ -29,6 +29,7 @@ output "run_names" {
   value = flatten([
     for experiment in var.spec.experiments : [
       for run in experiment.runs : google_vertex_ai_tensorboard_run.this["${experiment.experiment_id}/${run.run_id}"].id
+      if contains(keys(google_vertex_ai_tensorboard_run.this), "${experiment.experiment_id}/${run.run_id}")
     ]
   ])
 }

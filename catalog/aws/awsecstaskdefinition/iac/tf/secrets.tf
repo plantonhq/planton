@@ -26,10 +26,13 @@ locals {
 
   # Per container, name -> pinned valueFrom, merged over the author's own
   # secrets map when the container definitions are rendered.
+  # An import brings the secrets in one at a time, so a variable whose secret
+  # isn't in the state yet is left out until it is.
   stored_secret_value_from = {
     for container in var.spec.containers : container.name => {
       for name, value in container.secret_environment :
       name => "${aws_secretsmanager_secret.env["${container.name}/${name}"].arn}:::${aws_secretsmanager_secret_version.env["${container.name}/${name}"].version_id}"
+      if contains(keys(aws_secretsmanager_secret.env), "${container.name}/${name}") && contains(keys(aws_secretsmanager_secret_version.env), "${container.name}/${name}")
     }
   }
 }

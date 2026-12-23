@@ -30,10 +30,10 @@ output "schema_name" {
 # Manifest order, so the lists read the same on both engines.
 output "target_site_names" {
   description = "Full resource names of the target sites, in manifest order"
-  value       = [for site in var.spec.target_sites : google_discovery_engine_target_site.this[site.provided_uri_pattern].name]
+  value       = [for site in var.spec.target_sites : google_discovery_engine_target_site.this[site.provided_uri_pattern].name if contains(keys(google_discovery_engine_target_site.this), site.provided_uri_pattern)]
 }
 
 output "sitemap_names" {
   description = "Full resource names of the sitemaps, in manifest order"
-  value       = [for uri in var.spec.sitemap_uris : google_discovery_engine_sitemap.this[uri].name]
+  value       = [for uri in var.spec.sitemap_uris : google_discovery_engine_sitemap.this[uri].name if contains(keys(google_discovery_engine_sitemap.this), uri)]
 }
