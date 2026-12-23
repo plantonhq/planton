@@ -306,7 +306,7 @@ spec:
     - terraform_type: google_bigtable_instance
       pulumi_type: gcp:bigtable/instance:Instance
       id_format: "{instance_name}"
-      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection]
+      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection, instance_type]
     - terraform_type: google_bigtable_table
       pulumi_type: gcp:bigtable/table:Table
       id_format: "{instance_name}/{table_name}"
@@ -812,7 +812,7 @@ spec:
       id_format: "{app_id}"
     - terraform_type: google_firebase_app_check_debug_token
       pulumi_type: gcp:firebase/appCheckDebugToken:AppCheckDebugToken
-      id_format: "{app_id}/{debug_token_id}"
+      id_format: "projects/{project_id}/apps/{app_id}/debugTokens/{debug_token_id}"
       config_only_attributes: [deletion_policy]
     - terraform_type: google_firebase_app_check_device_check_config
       pulumi_type: gcp:firebase/appCheckDeviceCheckConfig:AppCheckDeviceCheckConfig

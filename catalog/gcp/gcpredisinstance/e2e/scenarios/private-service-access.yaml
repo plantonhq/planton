@@ -15,6 +15,10 @@ metadata:
     e2e-catalog-kind: gcpredisinstance
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-import-roundtrip-skip: >-
+      Google's provider never reads back which allocated range an instance was
+      given and a change to it replaces the instance, so an import plans a
+      replacement; an adopted instance's manifest leaves reservedIpRange empty
   tags:
     - planton-e2e
 spec:
