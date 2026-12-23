@@ -1,0 +1,327 @@
+# Cost derivation: a Redis or Valkey replication group bills every node,
+# primary or replica, by its size each hour. Its shards come in three
+# layouts: one shard, a number of equal shards, or a list with a replica
+# count for each. Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsrediselasticache
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  refusals:
+    - when:
+        - field_path: global_replication_group_id
+          op: is_set
+      reason: a member of a global datastore takes its node size and engine from the primary group, which this manifest does not show
+  lines:
+    - sku_meter: cache node hours
+      applies_when:
+        - field_path: num_node_groups
+          op: equals
+          value: "0"
+        - field_path: node_group_configurations
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: num_cache_clusters
+            default_when_unset: "1"
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon ElastiCache
+        pricing_unit: hours
+        attributes:
+          - key: node_type
+            from_field: node_type
+          - key: engine
+            from_field: engine
+            assumption_when_unset: redis
+      basis: one shard of num_cache_clusters nodes (1 when unset) x 730 hours
+    - sku_meter: synchronous durability
+      applies_when:
+        - field_path: num_node_groups
+          op: equals
+          value: "0"
+        - field_path: node_group_configurations
+          op: is_unset
+        - field_path: durability
+          op: equals
+          value: sync
+      quantity:
+        - field_value:
+            field_path: num_cache_clusters
+            default_when_unset: "1"
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon ElastiCache
+        pricing_unit: hours
+        attributes:
+          - key: node_type
+            from_field: node_type
+          - key: engine
+            constant: valkey
+          - key: durability
+            constant: sync
+      basis: one shard of num_cache_clusters nodes (1 when unset) x 730 hours, for writes confirmed by every replica (durability sync)
+    - sku_meter: cache node hours
+      applies_when:
+        - field_path: num_node_groups
+          op: not_equals
+          value: "0"
+        - field_path: node_group_configurations
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: num_node_groups
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon ElastiCache
+        pricing_unit: hours
+        attributes:
+          - key: node_type
+            from_field: node_type
+          - key: engine
+            from_field: engine
+            assumption_when_unset: redis
+      basis: each shard's primary node x 730 hours
+    - sku_meter: synchronous durability
+      applies_when:
+        - field_path: num_node_groups
+          op: not_equals
+          value: "0"
+        - field_path: node_group_configurations
+          op: is_unset
+        - field_path: durability
+          op: equals
+          value: sync
+      quantity:
+        - field_value:
+            field_path: num_node_groups
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon ElastiCache
+        pricing_unit: hours
+        attributes:
+          - key: node_type
+            from_field: node_type
+          - key: engine
+            constant: valkey
+          - key: durability
+            constant: sync
+      basis: each shard's primary node x 730 hours, for writes confirmed by every replica (durability sync)
+    - sku_meter: cache node hours
+      applies_when:
+        - field_path: num_node_groups
+          op: not_equals
+          value: "0"
+        - field_path: node_group_configurations
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: num_node_groups
+        - field_value:
+            field_path: replicas_per_node_group
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon ElastiCache
+        pricing_unit: hours
+        attributes:
+          - key: node_type
+            from_field: node_type
+          - key: engine
+            from_field: engine
+            assumption_when_unset: redis
+      basis: each shard's replicas (replicas_per_node_group) x 730 hours
+    - sku_meter: synchronous durability
+      applies_when:
+        - field_path: num_node_groups
+          op: not_equals
+          value: "0"
+        - field_path: node_group_configurations
+          op: is_unset
+        - field_path: durability
+          op: equals
+          value: sync
+      quantity:
+        - field_value:
+            field_path: num_node_groups
+        - field_value:
+            field_path: replicas_per_node_group
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon ElastiCache
+        pricing_unit: hours
+        attributes:
+          - key: node_type
+            from_field: node_type
+          - key: engine
+            constant: valkey
+          - key: durability
+            constant: sync
+      basis: each shard's replicas (replicas_per_node_group) x 730 hours, for writes confirmed by every replica (durability sync)
+    - sku_meter: cache node hours
+      applies_when:
+        - field_path: node_group_configurations
+          op: is_set
+      expand_over: node_group_configurations
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon ElastiCache
+        pricing_unit: hours
+        attributes:
+          - key: node_type
+            from_field: $root.node_type
+          - key: engine
+            from_field: $root.engine
+            assumption_when_unset: redis
+      basis: each listed shard's primary node x 730 hours
+    - sku_meter: synchronous durability
+      applies_when:
+        - field_path: node_group_configurations
+          op: is_set
+        - field_path: durability
+          op: equals
+          value: sync
+      expand_over: node_group_configurations
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon ElastiCache
+        pricing_unit: hours
+        attributes:
+          - key: node_type
+            from_field: $root.node_type
+          - key: engine
+            constant: valkey
+          - key: durability
+            constant: sync
+      basis: each listed shard's primary node x 730 hours, for writes confirmed by every replica (durability sync)
+    - sku_meter: cache node hours
+      applies_when:
+        - field_path: node_group_configurations
+          op: is_set
+      expand_over: node_group_configurations
+      element_applies_when:
+        - field_path: replica_count
+          op: not_equals
+          value: "0"
+      quantity:
+        - field_value:
+            field_path: replica_count
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon ElastiCache
+        pricing_unit: hours
+        attributes:
+          - key: node_type
+            from_field: $root.node_type
+          - key: engine
+            from_field: $root.engine
+            assumption_when_unset: redis
+      basis: each listed shard's own replicas (replica_count) x 730 hours
+    - sku_meter: synchronous durability
+      applies_when:
+        - field_path: node_group_configurations
+          op: is_set
+        - field_path: durability
+          op: equals
+          value: sync
+      expand_over: node_group_configurations
+      element_applies_when:
+        - field_path: replica_count
+          op: not_equals
+          value: "0"
+      quantity:
+        - field_value:
+            field_path: replica_count
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon ElastiCache
+        pricing_unit: hours
+        attributes:
+          - key: node_type
+            from_field: $root.node_type
+          - key: engine
+            constant: valkey
+          - key: durability
+            constant: sync
+      basis: each listed shard's own replicas (replica_count) x 730 hours, for writes confirmed by every replica (durability sync)
+    - sku_meter: cache node hours
+      applies_when:
+        - field_path: node_group_configurations
+          op: is_set
+      expand_over: node_group_configurations
+      element_applies_when:
+        - field_path: replica_count
+          op: equals
+          value: "0"
+      quantity:
+        - field_value:
+            field_path: $root.replicas_per_node_group
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon ElastiCache
+        pricing_unit: hours
+        attributes:
+          - key: node_type
+            from_field: $root.node_type
+          - key: engine
+            from_field: $root.engine
+            assumption_when_unset: redis
+      basis: the group's replicas_per_node_group for a listed shard that states no count of its own x 730 hours
+    - sku_meter: synchronous durability
+      applies_when:
+        - field_path: node_group_configurations
+          op: is_set
+        - field_path: durability
+          op: equals
+          value: sync
+      expand_over: node_group_configurations
+      element_applies_when:
+        - field_path: replica_count
+          op: equals
+          value: "0"
+      quantity:
+        - field_value:
+            field_path: $root.replicas_per_node_group
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon ElastiCache
+        pricing_unit: hours
+        attributes:
+          - key: node_type
+            from_field: $root.node_type
+          - key: engine
+            constant: valkey
+          - key: durability
+            constant: sync
+      basis: the group's replicas_per_node_group for a listed shard that states no count of its own x 730 hours, for writes confirmed by every replica (durability sync)
+  rates:
+    - sku_meter: snapshot storage
+      applies_when:
+        - field_path: snapshot_retention_limit
+          op: not_equals
+          value: "0"
+      price_slug: elasticache-backup-storage
+      basis: every GB of snapshots kept beyond the free one
+    - sku_meter: log delivery ingestion
+      applies_when:
+        - field_path: destination_type
+          op: equals
+          value: cloudwatch-logs
+          any_element_of: log_delivery_configurations
+      price_slug: cloudwatch-logs-ingestion
+      basis: every GB of engine or slow log sent to CloudWatch Logs
+  exclusions:
+    - text: an engine version past its standard support adds a surcharge to every node hour, from a date AWS sets
+    - text: data between zones, when a client sits in another zone than its node, follows traffic
+    - text: reserved nodes cost less and are bought outside this manifest
+    - applies_when:
+        - field_path: durability
+          op: equals
+          value: default
+      text: durability 'default' lets AWS choose. If it chooses synchronous writes, each node adds a charge

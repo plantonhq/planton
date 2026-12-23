@@ -49,6 +49,10 @@ spec:
       sku_meter: log delivery ingestion
       pricing_unit: GB
       impact: Slow-log and engine-log delivery bill CloudWatch Logs or Kinesis Firehose ingestion.
+    - field_path: durability
+      sku_meter: synchronous durability
+      pricing_unit: hours
+      impact: Writes confirmed by every replica (durability sync, on Valkey) add a second charge to every node hour.
   estimate_exclusions:
     - snapshot storage beyond the free allowance grows with dataset size and retention
     - cross-region replication transfer for global datastores is write-volume-dependent

@@ -1769,3 +1769,49 @@
   region: Global
   rates:
   - eventgrid-global-source-operations
+- name: shards with replica counts of their own
+  kind: awsrediselasticache
+  spec:
+    region: eu-central-1
+    engine: valkey
+    node_type: cache.r7g.large
+    replicas_per_node_group: 1
+    node_group_configurations:
+    - {replica_count: 3}
+    - {}
+    - {replica_count: 2}
+  region: eu-central-1
+  lines:
+  - elasticache-valkey-cache-r7g-large x 6570
+- name: Valkey that waits for its replicas
+  kind: awsrediselasticache
+  spec:
+    region: us-east-1
+    engine: valkey
+    node_type: cache.r7g.large
+    num_cache_clusters: 2
+    durability: sync
+  region: us-east-1
+  lines:
+  - elasticache-valkey-cache-r7g-large x 1460
+  - elasticache-valkey-sync-durability-cache-r7g-large x 1460
+- name: a member of a global datastore
+  kind: awsrediselasticache
+  spec:
+    region: us-east-1
+    engine: redis
+    global_replication_group_id: ldgnf-orders
+  refused: global
+- name: a Multi-AZ PostgreSQL database in Mumbai
+  kind: awsrdsinstance
+  spec:
+    region: ap-south-1
+    engine: postgres
+    instance_class: db.m7g.large
+    allocated_storage_gb: 100
+    storage_type: gp3
+    multi_az: true
+  region: ap-south-1
+  lines:
+  - rds-postgres-multi-az-db-m7g-large x 730
+  - rds-gp3-storage-multi-az x 100
