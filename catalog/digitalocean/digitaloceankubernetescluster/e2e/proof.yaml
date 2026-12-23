@@ -1,0 +1,45 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: digitaloceankubernetescluster
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageCluster
+              reach: target
+            - key: FetchKubeconfig
+              reach: target
+            - key: IntegrateRegistry
+              reach: target
+            - key: MaterializeTags
+              reach: target
+            - key: ReadNetwork
+              reach: target
+            - key: IssueToken
+              reach: target
+          granted_permissions:
+            - actions:read
+            - kubernetes:access_cluster
+            - kubernetes:create
+            - kubernetes:delete
+            - kubernetes:read
+            - kubernetes:update
+            - regions:read
+            - registry:read
+            - sizes:read
+            - tag:create
+            - tag:read
+            - vpc:read
+          import:
+            attributes_supplied:
+                - cluster_id
+                - cluster_id
+            recipe_digest: 04647260980f5687777c8fd9321f5937c3b4a2a8e63fa5e3f897ec10af43a50e
+            result: round_tripped
+          module_digest: 2a187289043930885327ab52f68cbd0be4832d4f1a1ba5522925005d03de1c89
+          proven_on: "2026-12-23"
+          scenarios:
+            - hardened
+            - minimal
+          source: e2e-prove run on 2026-12-23T02:04:09Z

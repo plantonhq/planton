@@ -17,33 +17,33 @@ spec:
           - kubernetes:read
           - kubernetes:update
           - kubernetes:delete
-        provenance: derived
+        provenance: proven
         notes: Covers digitalocean_kubernetes_cluster's create/read/update/delete/import paths (waiters and kubeconfig fetch included) in both the Terraform and Pulumi modules -- create the cluster via POST /v2/kubernetes/clusters with version, VPC, HA, subnets, addon toggles, and the inline default node pool all riding the create body (kubernetes:create), read the cluster via GET /v2/kubernetes/clusters/{id} on refresh/import and while the create waiter polls for running status (kubernetes:read), in-place changes (auto/surge upgrade, maintenance policy, control-plane firewall, SSO, autoscaler tuning, addon toggles, default pool count/labels/taints/tags) via PUT /v2/kubernetes/clusters/{id} and the node-pool endpoints beneath it (kubernetes:update), and destroy via DELETE /v2/kubernetes/clusters/{id} where destroy_all_associated_resources uses the destroy_with_associated_resources/dangerous variant that also sweeps cluster-created load balancers, volumes, and snapshots (kubernetes:delete). Scope names per https://docs.digitalocean.com/reference/api/scopes/, read 2026-08-22. A full-access token also works; it is never least-privilege.
       - purpose: FetchKubeconfig
         scopes:
           - kubernetes:access_cluster
-        provenance: derived
+        provenance: proven
         notes: Both modules export the raw kubeconfig output, which the provider fetches from GET /v2/kubernetes/clusters/{id}/kubeconfig on every read.
       - purpose: IntegrateRegistry
         scopes:
           - registry:read
-        provenance: derived
+        provenance: proven
         notes: "Needed only when registry_integration is true: the provider associates the account's container registry with the cluster via the /v2/kubernetes/registry endpoint."
       - purpose: MaterializeTags
         scopes:
           - tag:create
           - tag:read
-        provenance: derived
+        provenance: proven
         notes: Both modules always apply the Planton label tags (plus spec and pool tags); assigning a tag name the account has never used materializes it.
       - purpose: ReadNetwork
         scopes:
           - vpc:read
-        provenance: derived
+        provenance: proven
         notes: "DigitalOcean returns the cluster's vpc_uuid empty, with no error, to a token that cannot read networks. The provider then sees the network as removed and the next plan replaces the whole cluster (live, 2026-12-22)."
       - purpose: IssueToken
         scopes:
           - actions:read
           - regions:read
           - sizes:read
-        provenance: derived
+        provenance: proven
         notes: DigitalOcean issues no token holding the scopes above without these. Its token form lists them as required and adds them before it generates the token (https://cloud.digitalocean.com/account/api/tokens/new, 2026-12-22).
