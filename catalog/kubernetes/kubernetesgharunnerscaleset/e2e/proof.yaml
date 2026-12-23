@@ -1,0 +1,83 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesgharunnerscaleset
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: apps/deployments:list
+              reach: target
+            - key: apps/replicasets:list
+              reach: target
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:create,delete,get,patch,update
+              reach: target
+            - key: /serviceaccounts:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: rbac.authorization.k8s.io/rolebindings,roles:bind,create,delete,escalate,get,list,patch,update,watch
+              reach: target
+            - key: actions.github.com/autoscalingrunnersets:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: /secrets:list,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - /serviceaccounts:create
+            - /serviceaccounts:delete
+            - /serviceaccounts:get
+            - /serviceaccounts:list
+            - /serviceaccounts:patch
+            - /serviceaccounts:update
+            - /serviceaccounts:watch
+            - actions.github.com/autoscalingrunnersets:create
+            - actions.github.com/autoscalingrunnersets:delete
+            - actions.github.com/autoscalingrunnersets:get
+            - actions.github.com/autoscalingrunnersets:list
+            - actions.github.com/autoscalingrunnersets:patch
+            - actions.github.com/autoscalingrunnersets:update
+            - actions.github.com/autoscalingrunnersets:watch
+            - apps/deployments:list
+            - apps/replicasets:list
+            - rbac.authorization.k8s.io/rolebindings:bind
+            - rbac.authorization.k8s.io/rolebindings:create
+            - rbac.authorization.k8s.io/rolebindings:delete
+            - rbac.authorization.k8s.io/rolebindings:escalate
+            - rbac.authorization.k8s.io/rolebindings:get
+            - rbac.authorization.k8s.io/rolebindings:list
+            - rbac.authorization.k8s.io/rolebindings:patch
+            - rbac.authorization.k8s.io/rolebindings:update
+            - rbac.authorization.k8s.io/rolebindings:watch
+            - rbac.authorization.k8s.io/roles:bind
+            - rbac.authorization.k8s.io/roles:create
+            - rbac.authorization.k8s.io/roles:delete
+            - rbac.authorization.k8s.io/roles:escalate
+            - rbac.authorization.k8s.io/roles:get
+            - rbac.authorization.k8s.io/roles:list
+            - rbac.authorization.k8s.io/roles:patch
+            - rbac.authorization.k8s.io/roles:update
+            - rbac.authorization.k8s.io/roles:watch
+          import:
+            recipe_digest: 117b86a2a577943e8c321bc4a31f6cc9fa390581d48d6e568d4791051ce715df
+            result: round_tripped
+          module_digest: 02a901d43f78e30841e5d63afd1209db48bb8d48e81204dcd7372d05a97a84da
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T10:03:32Z

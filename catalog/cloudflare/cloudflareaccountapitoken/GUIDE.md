@@ -6,9 +6,9 @@ The judgment this guide protects you from: the token IS the credential, you get 
 
 Cloudflare returns the token's secret in the create response and never again. No read, no refresh, and no import recovers it: an imported token arrives with configuration only and an empty value. So there is no such thing as "recovering" a lost token -- the recovery procedure IS rotation (delete and recreate, or roll it in the dashboard), followed by updating every consumer. Capture the value into a managed secret on the first apply and let consumers read it from there.
 
-## Adopting an existing token does not work today
+## Adopting an existing token keeps its value where it already is
 
-Importing a token made elsewhere fails with "Invalid function argument ... argument must not be null" (measured live): the module derives the R2 secret key from the token's value, and Cloudflare never returns the value of an existing token. The import changes nothing in Cloudflare. Until this is fixed, create a new token with this kind, move its consumers over, then delete the old one.
+You can adopt a token made elsewhere with its account ID and token ID. Planton then manages its name, policies, status and expiry. Its value, and the R2 secret key derived from that value, stay empty in Planton's outputs, because Cloudflare never returns an existing token's value. Consumers keep the value they already hold. If Planton must hand the value to something new, roll the token in the dashboard and store the new value yourself, or create a new token with this kind.
 
 ## Deleting the token is an immediate outage for its consumers
 

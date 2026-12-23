@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -453,7 +454,11 @@ func importProof(proved []runner.ProveResult, recipe string) *proofv1.ImportProo
 			return &proofv1.ImportProof{Result: proofv1.ImportResult_failed, Reason: r.Import.Reason, RecipeDigest: recipe}
 		case "round_tripped":
 			result.Result = proofv1.ImportResult_round_tripped
-			result.AttributesSupplied = append(result.AttributesSupplied, r.Import.Attributes...)
+			for _, attribute := range r.Import.Attributes {
+				if !slices.Contains(result.AttributesSupplied, attribute) {
+					result.AttributesSupplied = append(result.AttributesSupplied, attribute)
+				}
+			}
 		case "skipped":
 			if result.Result == proofv1.ImportResult_not_attempted {
 				result.Result, result.Reason = proofv1.ImportResult_skipped, r.Import.Reason

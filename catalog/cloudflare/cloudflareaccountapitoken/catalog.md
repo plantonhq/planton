@@ -20,7 +20,7 @@ Destroying the resource is a real delete: the credential stops working the same 
 ### Cloudflare Account
 
 - **The account ID** (32-character hex) for `accountId` — the account that will own the token.
-- **A new token, not an existing one** — adopting a token made elsewhere fails today, because Cloudflare never returns an existing token's value. See the guide.
+- **To adopt an existing token, its token ID** — an adopted token's value stays empty in Planton, because Cloudflare never returns it; its consumers keep the value they hold. See the guide.
 - **Permission-group UUIDs** for `policies[].permissionGroupIds` — Cloudflare identifies permission groups by UUID, not name. Fetch them with `GET /accounts/{account_id}/tokens/permission_groups` (filterable by name and scope) and pin the UUIDs you need.
 
 ## Deploy
