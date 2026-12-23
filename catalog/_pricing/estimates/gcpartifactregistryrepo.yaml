@@ -25,14 +25,14 @@ spec:
           pricing_unit: GiB-months
           list_unit_price: "0.1"
           price_source: https://cloudbilling.googleapis.com/v1/services/149C-F9EC-3994/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GiB stored for a month, past the 0.5 GiB a month the whole billing account shares for free
         - sku_meter: vulnerability scanning
           service_name: Artifact Analysis
           pricing_unit: scans
           list_unit_price: "0.26"
           price_source: https://cloudbilling.googleapis.com/v1/services/82AF-DE7A-51D0/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: each new image digest pushed or cached, once, and only when the project has the Container Scanning API enabled
       exclusions:
         - data transfer bills per GiB delivered when pulls cross locations; pulls from the same location are free
@@ -48,14 +48,14 @@ spec:
           pricing_unit: GiB-months
           list_unit_price: "0.1"
           price_source: https://cloudbilling.googleapis.com/v1/services/149C-F9EC-3994/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GiB stored for a month, past the 0.5 GiB a month the whole billing account shares for free
         - sku_meter: vulnerability scanning
           service_name: Artifact Analysis
           pricing_unit: scans
           list_unit_price: "0.26"
           price_source: https://cloudbilling.googleapis.com/v1/services/82AF-DE7A-51D0/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: each new image digest pushed or cached, once, and only when the project has the Container Scanning API enabled
       exclusions:
         - data transfer bills per GiB delivered when pulls cross locations; pulls from the same location are free

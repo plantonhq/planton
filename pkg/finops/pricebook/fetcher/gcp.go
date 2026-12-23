@@ -23,12 +23,14 @@ import (
 	"net/url"
 	"os"
 	"os/exec"
+	"slices"
 	"strconv"
 	"strings"
 
 	"github.com/pkg/errors"
 
 	pricebookv1 "github.com/plantonhq/planton/finops/pricebook/v1"
+	"github.com/plantonhq/planton/pkg/finops/pricebook"
 )
 
 // cloudBillingBaseURL is the Cloud Billing Catalog API endpoint.
@@ -48,7 +50,11 @@ type gcpSku struct {
 	SkuID          string   `json:"skuId"`
 	Description    string   `json:"description"`
 	ServiceRegions []string `json:"serviceRegions"`
-	PricingInfo    []struct {
+	GeoTaxonomy    struct {
+		Type    string   `json:"type"`
+		Regions []string `json:"regions"`
+	} `json:"geoTaxonomy"`
+	PricingInfo []struct {
 		PricingExpression struct {
 			UsageUnit   string `json:"usageUnit"`
 			TieredRates []struct {
@@ -164,15 +170,7 @@ func refreshGcpPrice(catalog *gcpCatalog, currency string, regional *pricebookv1
 	}
 
 	region := regional.GetRegion()
-	catalogRegion := gcpCatalogRegion(region)
-	regionServed := false
-	for _, served := range matched.ServiceRegions {
-		if served == catalogRegion {
-			regionServed = true
-			break
-		}
-	}
-	if !regionServed {
+	if !matched.serves(region) {
 		return errors.Errorf("SKU %s (%q) does not serve region %q (serves %v)",
 			selector.GetSkuId(), matched.Description, region, matched.ServiceRegions)
 	}
@@ -207,6 +205,35 @@ func refreshGcpPrice(catalog *gcpCatalog, currency string, regional *pricebookv1
 	regional.PriceSource = fmt.Sprintf("%s/services/%s/skus", cloudBillingBaseURL, selector.GetServiceId())
 	regional.RetrievedOn = today
 	return nil
+}
+
+// gcpMultiRegions are the multi-regions Firestore names in a manifest and
+// the Catalog API names only by the regions they span.
+var gcpMultiRegions = map[string][]string{
+	"nam5": {"us-central1", "us-central2", "us-east1"},
+	"nam7": {"us-central1", "us-central2", "us-east4"},
+	"eur3": {"europe-north1", "europe-west1", "europe-west4"},
+}
+
+// serves reports whether the SKU is the price a book region pays. Most SKUs
+// list their regions in serviceRegions. Some regional SKUs (Bigtable,
+// Firestore) say only "global" there and carry the real regions in their
+// geoTaxonomy, and one price sold everywhere (Cloud Logging) lists regions
+// there and says GLOBAL in its geoTaxonomy.
+func (sku *gcpSku) serves(region string) bool {
+	if slices.Contains(sku.ServiceRegions, gcpCatalogRegion(region)) {
+		return true
+	}
+	if region == pricebook.GlobalRegion {
+		return sku.GeoTaxonomy.Type == "GLOBAL"
+	}
+	if !slices.Contains(sku.ServiceRegions, pricebook.GlobalRegion) {
+		return false
+	}
+	if spans, ok := gcpMultiRegions[region]; ok {
+		return slices.Equal(slices.Sorted(slices.Values(sku.GeoTaxonomy.Regions)), spans)
+	}
+	return slices.Contains(sku.GeoTaxonomy.Regions, region)
 }
 
 // gcpCatalogRegion translates a book region into the Catalog API's own code

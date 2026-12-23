@@ -10,7 +10,7 @@ spec:
   cost_drivers:
     - field_path: source_contents
       sku_meter: workflow steps
-      pricing_unit: steps per 1,000
+      pricing_unit: steps
       impact: The source IS the meter -- every executed step bills, in increments of 1,000. Internal steps (googleapis.com calls, *.run.app calls, variable assignments, conditionals, connector polling) bill $0.01 per 1,000 past the first 5,000 free each month; external steps (external APIs, Google Cloud resources behind CUSTOM domains, callback waits) bill $0.025 per 1,000 past the first 2,000 free. Retries in the source count -- each retry attempt is a fresh billed step.
     - field_path: call_log_level
       sku_meter: Cloud Logging ingestion
@@ -22,6 +22,10 @@ spec:
     - field_path: crypto_key
       sku_meter: Cloud KMS key operations
       impact: CMEK routes every encrypt/decrypt of workflow definitions and execution data through the named key -- key-version storage and per-operation charges bill on the GcpKmsKey component's project.
+    - field_path: source_contents
+      sku_meter: external workflow steps
+      pricing_unit: external-steps
+      impact: A step that calls an address outside Google Cloud bills more than an internal one.
   estimate_exclusions:
     - a deployed workflow bills nothing at rest -- steps accrue only when executions run, and Google meters executed steps only (internal and external tallied separately, each in 1,000-step increments past its monthly free allotment)
     - whatever the steps invoke -- Cloud Run services, BigQuery jobs, Pub/Sub topics -- bills on those components

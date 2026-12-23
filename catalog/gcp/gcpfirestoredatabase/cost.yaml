@@ -31,6 +31,30 @@ spec:
     - field_path: kms_key_name
       sku_meter: Cloud KMS key usage
       impact: CMEK itself adds no Firestore charge; the key's version storage and per-operation charges bill on the GcpKmsKey component protecting the database.
+    - field_path: location_id
+      sku_meter: stored data
+      pricing_unit: GiB-months
+      impact: Everything the database stores bills for the month, indexes included -- a multi-region location costs more for each GiB.
+    - field_path: location_id
+      sku_meter: document reads
+      pricing_unit: operations
+      impact: STANDARD bills each document read.
+    - field_path: location_id
+      sku_meter: document writes
+      pricing_unit: operations
+      impact: STANDARD bills each document written, the dearest of the three operations.
+    - field_path: location_id
+      sku_meter: document deletes
+      pricing_unit: operations
+      impact: STANDARD bills each document deleted.
+    - field_path: database_edition
+      sku_meter: read units
+      pricing_unit: read-units
+      impact: ENTERPRISE bills reads by the size of the data read, not by the document.
+    - field_path: database_edition
+      sku_meter: write units
+      pricing_unit: write-units
+      impact: ENTERPRISE bills writes by the size of the data written, not by the document.
   estimate_exclusions:
     - an empty database bills nothing -- document reads, writes, and deletes accrue per operation (STANDARD) or per data-sized unit (ENTERPRISE) as applications use it, and stored data bills per GiB-month including index and metadata overhead
     - TTL deletes bill like ordinary deletes and have no free quota

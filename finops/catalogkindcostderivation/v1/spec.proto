@@ -250,6 +250,26 @@ message RegionBinding {
   // available. For a kind that states its own region and also inherits one
   // (a node pool's "location", then "$cluster.location").
   repeated string else_from_fields = 5;
+
+  // The region every element of a list agrees on, for a kind whose only
+  // locations are inside a list (each Bigtable cluster names its own
+  // zone). Set instead of from_field, from_table and else_from_fields, and
+  // without an assumption: what the list does not say is never assumed.
+  RegionFromList from_list = 6;
+}
+
+// RegionFromList reads one region out of a repeated field. Each element's
+// text is read first, then zone_to_region applies to it, then the regions
+// are compared. The estimate is refused when the list is empty, when any
+// element's location is unset, a placeholder or a reference to another
+// resource, and when the elements are in different regions, because an
+// estimate is priced in one region.
+message RegionFromList {
+  // Spec-relative path to the repeated message field ("clusters").
+  string list = 1;
+
+  // Element-relative path to the location ("zone").
+  string field_path = 2;
 }
 
 // RefusalRule names one configuration shape whose committed cost is
@@ -465,7 +485,34 @@ message QuantityFactor {
     // The elements of several repeated fields together, less what the
     // provider includes.
     SumOfCounts sum_of_counts = 8;
+
+    // A number written inside a name (the 4 in "db-custom-4-15360").
+    NamePart name_part = 9;
   }
+}
+
+// NamePart reads a number out of a setting whose name spells its size
+// ("db-custom-4-15360" is 4 vCPUs and 15360 MB). The prefix is taken off,
+// the rest is split at every delimiter, and the part at position is read
+// as a plain decimal. The figure is refused, never an error, when the
+// field is unset or refers to another resource, when the name does not
+// begin with the prefix, when it has no part at that position, and when
+// the part is not a plain number. The number is used as written: a rule
+// converts its unit with a constant beside it (MB to GiB is
+// "0.0009765625").
+message NamePart {
+  // Path to the field carrying the name (element-relative inside an
+  // expanded rule).
+  string field_path = 1;
+
+  // What the name must begin with, e.g. "db-custom-".
+  string prefix = 2;
+
+  // What separates the parts, e.g. "-".
+  string delimiter = 3;
+
+  // Which part to read, counted from 1.
+  int32 position = 4;
 }
 
 // ZoneCount says how many zones a resource sized per zone runs in: the

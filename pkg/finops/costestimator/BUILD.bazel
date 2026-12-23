@@ -25,6 +25,7 @@ go_test(
         "atmost_test.go",
         "costestimator_test.go",
         "links_test.go",
+        "names_and_lists_test.go",
     ],
     embed = [":costestimator"],
     deps = [
@@ -39,6 +40,8 @@ go_test(
         "//catalog/azure/azureaksnodepool/v1alpha1",
         "//catalog/azure/azurecontainerapp/v1alpha1",
         "//catalog/azure/azureloadbalancer/v1alpha1",
+        "//catalog/gcp/gcpbigtableinstance/v1alpha1",
+        "//catalog/gcp/gcpcloudsql/v1alpha1",
         "//catalog/gcp/gcpgkecluster/v1alpha1",
         "//catalog/gcp/gcpgkenodepool/v1alpha1",
         "//finops/catalogkindcostderivation/v1:catalogkindcostderivation",

@@ -134,6 +134,12 @@ func TestCostDerivationConformance(t *testing.T) {
 				} else if len(region.GetElseFromFields()) > 0 {
 					t.Error("region carries else_from_fields without from_field")
 				}
+				if read := region.GetFromList(); read != nil {
+					if region.GetFromField() != "" || region.GetFromTable() != nil || region.GetAssumption() != "" {
+						t.Error("region carries from_list beside from_field, from_table or an assumption")
+					}
+					checkMessageList(t, "region from_list", specDescriptor, read.GetList(), read.GetFieldPath())
+				}
 				for _, path := range region.GetElseFromFields() {
 					if _, err := specDescriptor.terminal(path); err != nil {
 						t.Errorf("region else_from_fields: %v", err)
@@ -301,6 +307,15 @@ func checkLineRule(
 			}
 			for _, zones := range f.ZoneCount.GetLists() {
 				checkList(t, meter, scopeDescriptor, zones.GetFieldPath())
+			}
+		case *derivationv1.QuantityFactor_NamePart:
+			if f.NamePart.GetPrefix() == "" || f.NamePart.GetDelimiter() == "" || f.NamePart.GetPosition() < 1 {
+				t.Errorf("line %q: name_part needs a prefix, a delimiter and a position counted from 1", meter)
+			}
+			if terminal, err := scopeDescriptor.terminal(f.NamePart.GetFieldPath()); err != nil {
+				t.Errorf("line %q: name_part: %v", meter, err)
+			} else if terminal.IsList() || terminal.IsMap() {
+				t.Errorf("line %q: name_part %q is not a scalar", meter, f.NamePart.GetFieldPath())
 			}
 		case *derivationv1.QuantityFactor_SumOfCounts:
 			if len(f.SumOfCounts.GetCountOf()) == 0 {
@@ -526,6 +541,23 @@ func checkTableValue(t *testing.T, where string, scope paths, spec *derivationv1
 		return
 	}
 	t.Errorf("%s: no table is named %q", where, read.GetTable())
+}
+
+// checkMessageList verifies a repeated message field and a path inside its
+// elements.
+func checkMessageList(t *testing.T, where string, scope paths, list, field string) {
+	t.Helper()
+	terminal, err := scope.terminal(list)
+	switch {
+	case err != nil:
+		t.Errorf("%s: %v", where, err)
+	case !terminal.IsList() || terminal.Message() == nil:
+		t.Errorf("%s: %q is not a repeated message field", where, list)
+	default:
+		if _, err := scope.at(terminal.Message()).terminal(field); err != nil {
+			t.Errorf("%s: %v", where, err)
+		}
+	}
 }
 
 func checkList(t *testing.T, meter string, scope paths, path string) {

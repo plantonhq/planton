@@ -1,0 +1,93 @@
+# Cost derivation: a Firestore database costs nothing until it is used. It
+# then bills what it stores and each read, write and delete, at the rate of
+# its location and edition.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: gcpfirestoredatabase
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: location_id
+    assumption: us-central1
+  rates:
+    - sku_meter: stored data
+      applies_when:
+        - field_path: database_edition
+          op: not_equals
+          value: ENTERPRISE
+      price_slug: firestore-storage
+      basis: every GiB stored for a month, indexes included
+    - sku_meter: document reads
+      applies_when:
+        - field_path: database_edition
+          op: not_equals
+          value: ENTERPRISE
+      price_slug: firestore-reads
+      basis: every document read
+    - sku_meter: document writes
+      applies_when:
+        - field_path: database_edition
+          op: not_equals
+          value: ENTERPRISE
+      price_slug: firestore-writes
+      basis: every document written
+    - sku_meter: document deletes
+      applies_when:
+        - field_path: database_edition
+          op: not_equals
+          value: ENTERPRISE
+      price_slug: firestore-deletes
+      basis: every document deleted
+    - sku_meter: PITR data
+      applies_when:
+        - field_path: database_edition
+          op: not_equals
+          value: ENTERPRISE
+        - field_path: point_in_time_recovery_enablement
+          op: equals
+          value: POINT_IN_TIME_RECOVERY_ENABLED
+      price_slug: firestore-pitr
+      basis: every GiB kept for a month for point-in-time recovery, about as much as the database itself
+    - sku_meter: stored data
+      applies_when:
+        - field_path: database_edition
+          op: equals
+          value: ENTERPRISE
+      price_slug: firestore-enterprise-storage
+      basis: every GiB stored for a month, indexes included
+    - sku_meter: read units
+      applies_when:
+        - field_path: database_edition
+          op: equals
+          value: ENTERPRISE
+      price_slug: firestore-enterprise-read-units
+      basis: every read unit, 4 KiB of data read
+    - sku_meter: write units
+      applies_when:
+        - field_path: database_edition
+          op: equals
+          value: ENTERPRISE
+      price_slug: firestore-enterprise-write-units
+      basis: every write unit, 1 KiB of data written
+    - sku_meter: PITR data
+      applies_when:
+        - field_path: database_edition
+          op: equals
+          value: ENTERPRISE
+        - field_path: point_in_time_recovery_enablement
+          op: equals
+          value: POINT_IN_TIME_RECOVERY_ENABLED
+      price_slug: firestore-enterprise-pitr
+      basis: every GiB kept for a month for point-in-time recovery, about as much as the database itself
+  exclusions:
+    - text: one database in each project gets a free daily allowance (1 GiB stored and a number of operations), which is not taken off
+    - applies_when:
+        - field_path: database_edition
+          op: equals
+          value: ENTERPRISE
+      text: real-time listeners bill for each update they receive
+    - text: scheduled backups bill on the backup schedule
+    - text: network egress follows what the clients read

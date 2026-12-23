@@ -1,0 +1,141 @@
+# Cost derivation: a function that scales to zero bills only for its use. Each
+# instance it keeps warm (min_instance_count) bills its CPU and memory at the
+# idle rate all month. Everything else is a rate, because traffic decides it.
+# Rates and the 0.167 vCPU example: cloud.google.com/run/pricing, read
+# 2026-12-24.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: gcpcloudfunction
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-central1
+  refusals:
+    - when:
+        - field_path: service_config.scaling.min_instance_count
+          op: not_equals
+          value: '0'
+        - field_path: service_config.available_cpu
+          op: is_unset
+        - field_path: service_config.available_memory
+          op: is_set
+        - field_path: service_config.available_memory
+          op: not_equals
+          value: 256M
+        - field_path: service_config.available_memory
+          op: not_equals
+          value: 256Mi
+      reason: available_cpu is unset, and Google does not publish how much CPU it gives a function of this memory -- set available_cpu to see a price
+  lines:
+    - sku_meter: min-instance idle vCPU
+      applies_when:
+        - field_path: service_config.scaling.min_instance_count
+          op: not_equals
+          value: '0'
+        - field_path: service_config.available_cpu
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: service_config.scaling.min_instance_count
+        - field_value:
+            field_path: service_config.available_cpu
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrunfunctions-idle-min-instance-vcpu
+      basis: min_instance_count warm instances x available_cpu x 2,628,000 seconds a month (730 hours) at the idle rate
+    - sku_meter: min-instance idle vCPU
+      applies_when:
+        - field_path: service_config.scaling.min_instance_count
+          op: not_equals
+          value: '0'
+        - field_path: service_config.available_cpu
+          op: is_unset
+        - field_path: service_config.available_memory
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: service_config.scaling.min_instance_count
+        - constant: '0.167'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrunfunctions-idle-min-instance-vcpu
+      basis: min_instance_count warm instances x 0.167 vCPU, what Google's own pricing example gives a 256 MiB function that states no CPU x 2,628,000 seconds a month (730 hours) at the idle rate
+    - sku_meter: min-instance idle vCPU
+      applies_when:
+        - field_path: service_config.scaling.min_instance_count
+          op: not_equals
+          value: '0'
+        - field_path: service_config.available_cpu
+          op: is_unset
+        - field_path: service_config.available_memory
+          op: equals
+          value: 256M
+      quantity:
+        - field_value:
+            field_path: service_config.scaling.min_instance_count
+        - constant: '0.167'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrunfunctions-idle-min-instance-vcpu
+      basis: min_instance_count warm instances x 0.167 vCPU, what Google's own pricing example gives a 256 MiB function that states no CPU x 2,628,000 seconds a month (730 hours) at the idle rate
+    - sku_meter: min-instance idle vCPU
+      applies_when:
+        - field_path: service_config.scaling.min_instance_count
+          op: not_equals
+          value: '0'
+        - field_path: service_config.available_cpu
+          op: is_unset
+        - field_path: service_config.available_memory
+          op: equals
+          value: 256Mi
+      quantity:
+        - field_value:
+            field_path: service_config.scaling.min_instance_count
+        - constant: '0.167'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrunfunctions-idle-min-instance-vcpu
+      basis: min_instance_count warm instances x 0.167 vCPU, what Google's own pricing example gives a 256 MiB function that states no CPU x 2,628,000 seconds a month (730 hours) at the idle rate
+    - sku_meter: min-instance idle memory
+      applies_when:
+        - field_path: service_config.scaling.min_instance_count
+          op: not_equals
+          value: '0'
+      quantity:
+        - field_value:
+            field_path: service_config.scaling.min_instance_count
+        - field_value:
+            field_path: service_config.available_memory
+            default_when_unset: '0.2384185791015625'
+            size_unit: memory_gib
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrunfunctions-idle-min-instance-memory
+      basis: min_instance_count warm instances x available_memory in GiB (Google's default of 256M, 0.238 GiB, when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
+  at_most_refusals:
+    - when:
+        - field_path: region
+          op: is_set
+      reason: the function's cost follows the traffic it serves
+  rates:
+    - sku_meter: active vCPU
+      price_slug: cloudrunfunctions-active-vcpu
+      basis: every vCPU-second an instance spends starting or serving requests, in place of the idle rate
+    - sku_meter: active memory
+      price_slug: cloudrunfunctions-active-memory
+      basis: every GiB-second an instance spends starting or serving requests, in place of the idle rate
+    - sku_meter: invocations
+      price_slug: cloudrunfunctions-invocations
+      basis: every invocation past the 2 million a month the billing account gets free
+  exclusions:
+    - text: Google's monthly free allowance per billing account (180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests) is not taken off
+    - text: every deploy builds the source on Cloud Build and stores the image in Artifact Registry, which bill there
+    - applies_when:
+        - field_path: service_config.vpc_connector
+          op: is_set
+      text: the VPC connector's own machines bill on the connector
+    - text: network egress follows what the function talks to

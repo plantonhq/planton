@@ -1,0 +1,157 @@
+# Cost derivation: a Redis instance bills its provisioned memory by the hour,
+# at the rate of the size band it falls in. High availability has its own
+# rate, which includes the failover copy. With read replicas on, every node
+# bills the full memory at a per-node rate. Bands and the replica default
+# (2): cloud.google.com/memorystore/docs/redis/pricing and the instances API
+# reference, read 2026-12-24.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: gcpredisinstance
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-central1
+  tables:
+    - name: capacity_band
+      rows:
+        - {up_to: '4', values: {band: M1}}
+        - {up_to: '10', values: {band: M2}}
+        - {up_to: '35', values: {band: M3}}
+        - {up_to: '100', values: {band: M4}}
+        - {up_to: '300', values: {band: M5}}
+  refusals:
+    - when:
+        - field_path: read_replicas_mode
+          op: equals
+          value: READ_REPLICAS_ENABLED
+        - field_path: memory_size_gb
+          op: equals
+          value: '1'
+      reason: Google offers read replicas from 5 GiB of memory -- raise memory_size_gb to 5 or more
+    - when:
+        - field_path: read_replicas_mode
+          op: equals
+          value: READ_REPLICAS_ENABLED
+        - field_path: memory_size_gb
+          op: equals
+          value: '2'
+      reason: Google offers read replicas from 5 GiB of memory -- raise memory_size_gb to 5 or more
+    - when:
+        - field_path: read_replicas_mode
+          op: equals
+          value: READ_REPLICAS_ENABLED
+        - field_path: memory_size_gb
+          op: equals
+          value: '3'
+      reason: Google offers read replicas from 5 GiB of memory -- raise memory_size_gb to 5 or more
+    - when:
+        - field_path: read_replicas_mode
+          op: equals
+          value: READ_REPLICAS_ENABLED
+        - field_path: memory_size_gb
+          op: equals
+          value: '4'
+      reason: Google offers read replicas from 5 GiB of memory -- raise memory_size_gb to 5 or more
+  lines:
+    - sku_meter: provisioned capacity
+      applies_when:
+        - field_path: tier
+          op: equals
+          value: BASIC
+      quantity:
+        - field_value:
+            field_path: memory_size_gb
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud Memorystore for Redis
+        pricing_unit: GiB-hours
+        attributes:
+          - key: band
+            from_table:
+              table: capacity_band
+              column: band
+              field_path: memory_size_gb
+          - key: tier
+            constant: BASIC
+      basis: memory_size_gb x 730 hours at the Basic rate for its size band
+    - sku_meter: provisioned capacity
+      applies_when:
+        - field_path: tier
+          op: equals
+          value: STANDARD_HA
+        - field_path: read_replicas_mode
+          op: not_equals
+          value: READ_REPLICAS_ENABLED
+      quantity:
+        - field_value:
+            field_path: memory_size_gb
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud Memorystore for Redis
+        pricing_unit: GiB-hours
+        attributes:
+          - key: band
+            from_table:
+              table: capacity_band
+              column: band
+              field_path: memory_size_gb
+          - key: tier
+            constant: STANDARD_HA
+      basis: memory_size_gb x 730 hours at the high-availability rate for its size band, which includes the failover copy
+    - sku_meter: provisioned capacity
+      applies_when:
+        - field_path: tier
+          op: equals
+          value: STANDARD_HA
+        - field_path: read_replicas_mode
+          op: equals
+          value: READ_REPLICAS_ENABLED
+      quantity:
+        - field_value:
+            field_path: memory_size_gb
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud Memorystore for Redis
+        pricing_unit: GiB-hours
+        attributes:
+          - key: band
+            from_table:
+              table: capacity_band
+              column: band
+              field_path: memory_size_gb
+          - key: tier
+            constant: READ_REPLICAS_NODE
+      basis: 'the primary: memory_size_gb x 730 hours at the per-node rate for its size band'
+    - sku_meter: provisioned capacity
+      applies_when:
+        - field_path: tier
+          op: equals
+          value: STANDARD_HA
+        - field_path: read_replicas_mode
+          op: equals
+          value: READ_REPLICAS_ENABLED
+      quantity:
+        - field_value:
+            field_path: memory_size_gb
+        - field_value:
+            field_path: replica_count
+            default_when_unset: '2'
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud Memorystore for Redis
+        pricing_unit: GiB-hours
+        attributes:
+          - key: band
+            from_table:
+              table: capacity_band
+              column: band
+              field_path: memory_size_gb
+          - key: tier
+            constant: READ_REPLICAS_NODE
+      basis: each read replica (2 when replica_count is unset) holds the full memory x 730 hours at the per-node rate
+  exclusions:
+    - text: network egress follows where the clients are; traffic inside the region is free

@@ -26,7 +26,7 @@ spec:
           quantity_basis: the autoscaler's committed floor of min_replicas instances x e2-small's documented 0.5 fractional vCPU x 730 hours at the E2 per-vCPU rate
           list_unit_price: "0.02181159"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "15.9224607"
           at_most_quantity: "3650"
           at_most_basis: the autoscaler's ceiling of max_replicas instances x e2-small's documented 0.5 fractional vCPU x 730 hours at the E2 per-vCPU rate
@@ -38,7 +38,7 @@ spec:
           quantity_basis: the autoscaler's committed floor of min_replicas instances x e2-small's 2 GB of memory x 730 hours at the E2 per-GiB rate
           list_unit_price: "0.00292353"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "8.5367076"
           at_most_quantity: "14600"
           at_most_basis: the autoscaler's ceiling of max_replicas instances x e2-small's 2 GB of memory x 730 hours at the E2 per-GiB rate
@@ -63,7 +63,7 @@ spec:
           quantity_basis: target_size instances x e2-medium's documented 1.0 fractional vCPU (2 vCPUs exposed to the guest) x 730 hours at the E2 per-vCPU rate
           list_unit_price: "0.02181159"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "95.5347642"
         - service_name: Compute Engine
           sku_meter: fleet instance memory
@@ -72,7 +72,7 @@ spec:
           quantity_basis: target_size instances x e2-medium's 4 GB of memory x 730 hours at the E2 per-GiB rate
           list_unit_price: "0.00292353"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "51.2202456"
       total_list_cost: "146.7550098"
       exclusions:
@@ -93,7 +93,7 @@ spec:
           quantity_basis: target_size instances x e2-medium's documented 1.0 fractional vCPU (2 vCPUs exposed to the guest) x 730 hours at the E2 per-vCPU rate
           list_unit_price: "0.02181159"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "47.7673821"
         - service_name: Compute Engine
           sku_meter: fleet instance memory
@@ -102,7 +102,7 @@ spec:
           quantity_basis: target_size instances x e2-medium's 4 GB of memory x 730 hours at the E2 per-GiB rate
           list_unit_price: "0.00292353"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "25.6101228"
       total_list_cost: "73.3775049"
       exclusions:

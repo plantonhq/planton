@@ -26,7 +26,7 @@ spec:
           quantity_basis: e2-standard-4 carries 4 vCPUs x 730 hours at the E2 Workbench passthrough per-vCPU rate
           list_unit_price: "0.026173908"
           price_source: https://cloudbilling.googleapis.com/v1/services/D73B-5EEA-8215/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "76.42781136"
         - service_name: Notebooks
           sku_meter: instance memory
@@ -35,7 +35,7 @@ spec:
           quantity_basis: e2-standard-4 carries 16 GB of memory x 730 hours at the E2 Workbench passthrough per-GiB rate
           list_unit_price: "0.003508236"
           price_source: https://cloudbilling.googleapis.com/v1/services/D73B-5EEA-8215/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "40.97619648"
         - service_name: Notebooks
           sku_meter: boot disk storage
@@ -44,7 +44,7 @@ spec:
           quantity_basis: the boot disk's provisioned GiB (boot_disk.disk_size_gb, defaulting to GCP's documented 150 GB) at the disk type's Workbench passthrough capacity rate (an unset type defaults to PD_SSD), billing full or empty and continuing while the instance is stopped
           list_unit_price: "0.204"
           price_source: https://cloudbilling.googleapis.com/v1/services/D73B-5EEA-8215/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "40.8000"
         - service_name: Notebooks
           sku_meter: vCPU management fee
@@ -53,7 +53,7 @@ spec:
           quantity_basis: the Workbench management fee on the same 4 vCPUs x 730 hours at the E2 per-vCPU fee rate
           list_unit_price: "0.004362318"
           price_source: https://cloudbilling.googleapis.com/v1/services/D73B-5EEA-8215/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "12.73796856"
         - service_name: Notebooks
           sku_meter: memory management fee
@@ -62,7 +62,7 @@ spec:
           quantity_basis: the Workbench management fee on the same 16 GB x 730 hours at the E2 per-GiB fee rate
           list_unit_price: "0.000584706"
           price_source: https://cloudbilling.googleapis.com/v1/services/D73B-5EEA-8215/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "6.82936608"
         - service_name: Notebooks
           sku_meter: boot disk management fee
@@ -71,7 +71,7 @@ spec:
           quantity_basis: the Workbench management fee on the same boot-disk GiB at the disk type's per-GiB-month fee rate
           list_unit_price: "0.034"
           price_source: https://cloudbilling.googleapis.com/v1/services/D73B-5EEA-8215/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "6.8000"
         - service_name: Notebooks
           sku_meter: data disk storage
@@ -80,7 +80,7 @@ spec:
           quantity_basis: the data disk's provisioned GiB (data_disk.disk_size_gb, defaulting to GCP's documented 100 GB -- the service attaches the data disk even when the manifest omits the block) at the disk type's Workbench passthrough capacity rate (an unset type defaults to PD_STANDARD)
           list_unit_price: "0.048"
           price_source: https://cloudbilling.googleapis.com/v1/services/D73B-5EEA-8215/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "4.8000"
         - service_name: Notebooks
           sku_meter: data disk management fee
@@ -89,7 +89,7 @@ spec:
           quantity_basis: the Workbench management fee on the same data-disk GiB at the disk type's per-GiB-month fee rate
           list_unit_price: "0.008"
           price_source: https://cloudbilling.googleapis.com/v1/services/D73B-5EEA-8215/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "0.8000"
       total_list_cost: "190.17134248"
       exclusions:
@@ -108,7 +108,7 @@ spec:
           quantity_basis: accelerator_config.core_count T4 GPUs x 730 hours at the T4 Workbench passthrough hourly rate
           list_unit_price: "0.42"
           price_source: https://cloudbilling.googleapis.com/v1/services/D73B-5EEA-8215/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "306.6000"
         - service_name: Notebooks
           sku_meter: instance vCPU
@@ -117,7 +117,7 @@ spec:
           quantity_basis: n1-standard-8 carries 8 vCPUs x 730 hours at the N1 Workbench passthrough per-vCPU rate
           list_unit_price: "0.0379332"
           price_source: https://cloudbilling.googleapis.com/v1/services/D73B-5EEA-8215/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "221.529888"
         - service_name: Notebooks
           sku_meter: instance memory
@@ -126,7 +126,7 @@ spec:
           quantity_basis: n1-standard-8 carries 30 GB of memory (the N1 standard 3.75 GB-per-vCPU ratio) x 730 hours at the N1 Workbench passthrough per-GiB rate
           list_unit_price: "0.0050844"
           price_source: https://cloudbilling.googleapis.com/v1/services/D73B-5EEA-8215/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "111.34836"
         - service_name: Notebooks
           sku_meter: data disk storage
@@ -135,7 +135,7 @@ spec:
           quantity_basis: the data disk's provisioned GiB (data_disk.disk_size_gb, defaulting to GCP's documented 100 GB -- the service attaches the data disk even when the manifest omits the block) at the disk type's Workbench passthrough capacity rate (an unset type defaults to PD_STANDARD)
           list_unit_price: "0.204"
           price_source: https://cloudbilling.googleapis.com/v1/services/D73B-5EEA-8215/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "102.0000"
         - service_name: Notebooks
           sku_meter: accelerator management fee
@@ -144,7 +144,7 @@ spec:
           quantity_basis: the Workbench management fee on the same GPU count x 730 hours at the T4 per-GPU fee rate
           list_unit_price: "0.07"
           price_source: https://cloudbilling.googleapis.com/v1/services/D73B-5EEA-8215/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "51.1000"
         - service_name: Notebooks
           sku_meter: boot disk storage
@@ -153,7 +153,7 @@ spec:
           quantity_basis: the boot disk's provisioned GiB (boot_disk.disk_size_gb, defaulting to GCP's documented 150 GB) at the disk type's Workbench passthrough capacity rate (an unset type defaults to PD_SSD), billing full or empty and continuing while the instance is stopped
           list_unit_price: "0.204"
           price_source: https://cloudbilling.googleapis.com/v1/services/D73B-5EEA-8215/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "40.8000"
         - service_name: Notebooks
           sku_meter: vCPU management fee
@@ -162,7 +162,7 @@ spec:
           quantity_basis: the Workbench management fee on the same 8 vCPUs x 730 hours at the N1 per-vCPU fee rate
           list_unit_price: "0.0063222"
           price_source: https://cloudbilling.googleapis.com/v1/services/D73B-5EEA-8215/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "36.921648"
         - service_name: Notebooks
           sku_meter: memory management fee
@@ -171,7 +171,7 @@ spec:
           quantity_basis: the Workbench management fee on the same 30 GB x 730 hours at the N1 per-GiB fee rate
           list_unit_price: "0.0008474"
           price_source: https://cloudbilling.googleapis.com/v1/services/D73B-5EEA-8215/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "18.55806"
         - service_name: Notebooks
           sku_meter: data disk management fee
@@ -180,7 +180,7 @@ spec:
           quantity_basis: the Workbench management fee on the same data-disk GiB at the disk type's per-GiB-month fee rate
           list_unit_price: "0.034"
           price_source: https://cloudbilling.googleapis.com/v1/services/D73B-5EEA-8215/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "17.0000"
         - service_name: Notebooks
           sku_meter: boot disk management fee
@@ -189,7 +189,7 @@ spec:
           quantity_basis: the Workbench management fee on the same boot-disk GiB at the disk type's per-GiB-month fee rate
           list_unit_price: "0.034"
           price_source: https://cloudbilling.googleapis.com/v1/services/D73B-5EEA-8215/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "6.8000"
       total_list_cost: "912.657956"
       exclusions:
@@ -209,7 +209,7 @@ spec:
           quantity_basis: n2d-standard-4 carries 4 vCPUs x 730 hours at the N2D Workbench passthrough per-vCPU rate
           list_unit_price: "0.0330024"
           price_source: https://cloudbilling.googleapis.com/v1/services/D73B-5EEA-8215/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "96.367008"
         - service_name: Notebooks
           sku_meter: data disk storage
@@ -218,7 +218,7 @@ spec:
           quantity_basis: the data disk's provisioned GiB (data_disk.disk_size_gb, defaulting to GCP's documented 100 GB -- the service attaches the data disk even when the manifest omits the block) at the disk type's Workbench passthrough capacity rate (an unset type defaults to PD_STANDARD)
           list_unit_price: "0.12"
           price_source: https://cloudbilling.googleapis.com/v1/services/D73B-5EEA-8215/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "60.0000"
         - service_name: Notebooks
           sku_meter: instance memory
@@ -227,7 +227,7 @@ spec:
           quantity_basis: n2d-standard-4 carries 16 GB of memory x 730 hours at the N2D Workbench passthrough per-GiB rate
           list_unit_price: "0.0044232"
           price_source: https://cloudbilling.googleapis.com/v1/services/D73B-5EEA-8215/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "51.662976"
         - service_name: Notebooks
           sku_meter: boot disk storage
@@ -236,7 +236,7 @@ spec:
           quantity_basis: the boot disk's provisioned GiB (boot_disk.disk_size_gb, defaulting to GCP's documented 150 GB) at the disk type's Workbench passthrough capacity rate (an unset type defaults to PD_SSD), billing full or empty and continuing while the instance is stopped
           list_unit_price: "0.204"
           price_source: https://cloudbilling.googleapis.com/v1/services/D73B-5EEA-8215/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "40.8000"
         - service_name: Notebooks
           sku_meter: vCPU management fee
@@ -245,7 +245,7 @@ spec:
           quantity_basis: the Workbench management fee on the same 4 vCPUs x 730 hours at the N2D per-vCPU fee rate
           list_unit_price: "0.0055004"
           price_source: https://cloudbilling.googleapis.com/v1/services/D73B-5EEA-8215/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "16.061168"
         - service_name: Notebooks
           sku_meter: data disk management fee
@@ -254,7 +254,7 @@ spec:
           quantity_basis: the Workbench management fee on the same data-disk GiB at the disk type's per-GiB-month fee rate
           list_unit_price: "0.02"
           price_source: https://cloudbilling.googleapis.com/v1/services/D73B-5EEA-8215/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "10.0000"
         - service_name: Notebooks
           sku_meter: memory management fee
@@ -263,7 +263,7 @@ spec:
           quantity_basis: the Workbench management fee on the same 16 GB x 730 hours at the N2D per-GiB fee rate
           list_unit_price: "0.0007372"
           price_source: https://cloudbilling.googleapis.com/v1/services/D73B-5EEA-8215/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "8.610496"
         - service_name: Notebooks
           sku_meter: boot disk management fee
@@ -272,7 +272,7 @@ spec:
           quantity_basis: the Workbench management fee on the same boot-disk GiB at the disk type's per-GiB-month fee rate
           list_unit_price: "0.034"
           price_source: https://cloudbilling.googleapis.com/v1/services/D73B-5EEA-8215/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "6.8000"
       total_list_cost: "290.301648"
       exclusions:

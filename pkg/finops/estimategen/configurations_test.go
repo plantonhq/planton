@@ -111,7 +111,7 @@ func priceConfiguration(t *testing.T, root string, book *pricebook.Book, c confi
 		t.Fatal(err)
 	}
 	for name, parent := range links {
-		if c.ParentRegion == "" {
+		if c.ParentRegion == "" && len(c.ParentSpec) == 0 {
 			delete(links, name)
 			continue
 		}
@@ -123,6 +123,9 @@ func priceConfiguration(t *testing.T, root string, book *pricebook.Book, c confi
 			if err := protobufyaml.LoadYamlBytes(stated, parent.Interface()); err != nil {
 				t.Fatal(err)
 			}
+		}
+		if c.ParentRegion == "" {
+			continue
 		}
 		region := parent.Descriptor().Fields().ByName("region")
 		if region == nil {

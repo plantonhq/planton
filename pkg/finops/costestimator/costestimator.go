@@ -686,6 +686,13 @@ func factorValue(
 		}
 		return big.NewRat(int64(count), 1), nil
 
+	case *derivationv1.QuantityFactor_NamePart:
+		number, err := sc.namePart(f.NamePart)
+		if err != nil {
+			return nil, fmt.Errorf("line %q: %w", rule.GetSkuMeter(), err)
+		}
+		return number, nil
+
 	case *derivationv1.QuantityFactor_HoursInMonth:
 		if !f.HoursInMonth {
 			return nil, fmt.Errorf("line %q: hours_in_month must be true when used", rule.GetSkuMeter())
@@ -882,6 +889,9 @@ func resolveRegion(sc scope, binding *derivationv1.RegionBinding) (string, error
 	}
 	if read := binding.GetFromTable(); read != nil {
 		return sc.tableValue(read)
+	}
+	if read := binding.GetFromList(); read != nil {
+		return sc.regionFromList(read, binding.GetZoneToRegion())
 	}
 	if binding.GetFromField() == "" {
 		return binding.GetAssumption(), nil

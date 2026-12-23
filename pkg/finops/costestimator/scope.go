@@ -279,6 +279,62 @@ func (s scope) zoneCount(count *derivationv1.ZoneCount) (*big.Rat, error) {
 	return zones, nil
 }
 
+// namePart reads a number written inside a name.
+func (s scope) namePart(read *derivationv1.NamePart) (*big.Rat, error) {
+	name, err := s.knownText(read.GetFieldPath())
+	if err != nil {
+		return nil, err
+	}
+	if name == "" {
+		return nil, refuse("%q is unset, so the size it names can't be known", read.GetFieldPath())
+	}
+	rest, found := strings.CutPrefix(name, read.GetPrefix())
+	parts := strings.Split(rest, read.GetDelimiter())
+	if position := int(read.GetPosition()); found && position >= 1 && position <= len(parts) {
+		if number, ok := parseDecimal(parts[position-1]); ok {
+			return number, nil
+		}
+	}
+	return nil, refuse("no price is known for %q set to %s", read.GetFieldPath(), name)
+}
+
+// regionFromList reads the one region every element of a list is in.
+func (s scope) regionFromList(read *derivationv1.RegionFromList, zoneNames bool) (string, error) {
+	resolved, err := s.resolve(read.GetList())
+	if err != nil {
+		return "", err
+	}
+	if !resolved.Field.IsList() || resolved.Field.Kind() != protoreflect.MessageKind {
+		return "", fmt.Errorf("%q is not a repeated message field", read.GetList())
+	}
+	region := ""
+	if resolved.Value.IsValid() {
+		list := resolved.Value.List()
+		for i := 0; i < list.Len(); i++ {
+			element := s
+			element.current = list.Get(i).Message()
+			text, err := element.knownText(read.GetFieldPath())
+			if err != nil {
+				return "", err
+			}
+			if text == "" {
+				return "", refuse("%q is unset in %q, so the region that sets the price can't be known", read.GetFieldPath(), read.GetList())
+			}
+			if zoneNames {
+				text = zoneToRegion(text)
+			}
+			if region != "" && region != text {
+				return "", refuse("%q are in different regions (%s and %s), and each region has its own prices", read.GetList(), region, text)
+			}
+			region = text
+		}
+	}
+	if region == "" {
+		return "", refuse("%q is empty, so the region that sets the price can't be known", read.GetList())
+	}
+	return region, nil
+}
+
 // sumOfCounts adds up several lists less the included allotment.
 func (s scope) sumOfCounts(sum *derivationv1.SumOfCounts) (*big.Rat, error) {
 	total := new(big.Rat)

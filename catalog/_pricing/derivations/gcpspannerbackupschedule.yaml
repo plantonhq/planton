@@ -1,0 +1,119 @@
+# Cost derivation: the schedule is free. Each backup it takes bills per GiB for
+# as long as it is kept, at the rate of the instance's configuration.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: gcpspannerbackupschedule
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_table:
+      table: config
+      column: region
+      field_path: $instance.config
+  links:
+    - name: instance
+      via_field: instance
+      kind: GcpSpannerInstance
+      preset_spec:
+        config: regional-us-central1
+  tables:
+    - name: config
+      rows:
+        - {match: [regional-us-central1], values: {region: us-central1, storage: regional, backup: regional}}
+        - {match: [regional-africa-south1], values: {region: africa-south1, storage: regional, backup: regional}}
+        - {match: [regional-asia-east1], values: {region: asia-east1, storage: regional, backup: regional}}
+        - {match: [regional-asia-east2], values: {region: asia-east2, storage: regional, backup: regional}}
+        - {match: [regional-asia-northeast1], values: {region: asia-northeast1, storage: regional, backup: regional}}
+        - {match: [regional-asia-northeast2], values: {region: asia-northeast2, storage: regional, backup: regional}}
+        - {match: [regional-asia-northeast3], values: {region: asia-northeast3, storage: regional, backup: regional}}
+        - {match: [regional-asia-south1], values: {region: asia-south1, storage: regional, backup: regional}}
+        - {match: [regional-asia-south2], values: {region: asia-south2, storage: regional, backup: regional}}
+        - {match: [regional-asia-southeast1], values: {region: asia-southeast1, storage: regional, backup: regional}}
+        - {match: [regional-asia-southeast2], values: {region: asia-southeast2, storage: regional, backup: regional}}
+        - {match: [regional-asia-southeast3], values: {region: asia-southeast3, storage: regional, backup: regional}}
+        - {match: [regional-asia-southeast4], values: {region: asia-southeast4, storage: regional, backup: regional}}
+        - {match: [regional-australia-southeast1], values: {region: australia-southeast1, storage: regional, backup: regional}}
+        - {match: [regional-australia-southeast2], values: {region: australia-southeast2, storage: regional, backup: regional}}
+        - {match: [regional-europe-central2], values: {region: europe-central2, storage: regional, backup: regional}}
+        - {match: [regional-europe-north1], values: {region: europe-north1, storage: regional, backup: regional}}
+        - {match: [regional-europe-north2], values: {region: europe-north2, storage: regional, backup: regional}}
+        - {match: [regional-europe-southwest1], values: {region: europe-southwest1, storage: regional, backup: regional}}
+        - {match: [regional-europe-west1], values: {region: europe-west1, storage: regional, backup: regional}}
+        - {match: [regional-europe-west10], values: {region: europe-west10, storage: regional, backup: regional}}
+        - {match: [regional-europe-west12], values: {region: europe-west12, storage: regional, backup: regional}}
+        - {match: [regional-europe-west2], values: {region: europe-west2, storage: regional, backup: regional}}
+        - {match: [regional-europe-west3], values: {region: europe-west3, storage: regional, backup: regional}}
+        - {match: [regional-europe-west4], values: {region: europe-west4, storage: regional, backup: regional}}
+        - {match: [regional-europe-west6], values: {region: europe-west6, storage: regional, backup: regional}}
+        - {match: [regional-europe-west8], values: {region: europe-west8, storage: regional, backup: regional}}
+        - {match: [regional-europe-west9], values: {region: europe-west9, storage: regional, backup: regional}}
+        - {match: [regional-me-central1], values: {region: me-central1, storage: regional, backup: regional}}
+        - {match: [regional-me-central2], values: {region: me-central2, storage: regional, backup: regional}}
+        - {match: [regional-me-west1], values: {region: me-west1, storage: regional, backup: regional}}
+        - {match: [regional-northamerica-northeast1], values: {region: northamerica-northeast1, storage: regional, backup: regional}}
+        - {match: [regional-northamerica-northeast2], values: {region: northamerica-northeast2, storage: regional, backup: regional}}
+        - {match: [regional-northamerica-south1], values: {region: northamerica-south1, storage: regional, backup: regional}}
+        - {match: [regional-southamerica-east1], values: {region: southamerica-east1, storage: regional, backup: regional}}
+        - {match: [regional-southamerica-west1], values: {region: southamerica-west1, storage: regional, backup: regional}}
+        - {match: [regional-us-central2], values: {region: us-central2, storage: regional, backup: regional}}
+        - {match: [regional-us-east1], values: {region: us-east1, storage: regional, backup: regional}}
+        - {match: [regional-us-east4], values: {region: us-east4, storage: regional, backup: regional}}
+        - {match: [regional-us-east5], values: {region: us-east5, storage: regional, backup: regional}}
+        - {match: [regional-us-east7], values: {region: us-east7, storage: regional, backup: regional}}
+        - {match: [regional-us-south1], values: {region: us-south1, storage: regional, backup: regional}}
+        - {match: [regional-us-west1], values: {region: us-west1, storage: regional, backup: regional}}
+        - {match: [regional-us-west2], values: {region: us-west2, storage: regional, backup: regional}}
+        - {match: [regional-us-west3], values: {region: us-west3, storage: regional, backup: regional}}
+        - {match: [regional-us-west4], values: {region: us-west4, storage: regional, backup: regional}}
+        - {match: [regional-us-west8], values: {region: us-west8, storage: regional, backup: regional}}
+        - {match: [asia1], values: {region: global, storage: asia1, backup: multi-region}}
+        - {match: [australia1, dual-region-australia1], values: {region: global, storage: australia1, backup: multi-region}}
+        - {match: [canada1, dual-region-canada1], values: {region: global, storage: canada1, backup: multi-region}}
+        - {match: [eur3], values: {region: global, storage: eur3, backup: multi-region}}
+        - {match: [eur5], values: {region: global, storage: eur5, backup: multi-region}}
+        - {match: [eur6], values: {region: global, storage: eur6, backup: multi-region}}
+        - {match: [eur7], values: {region: global, storage: eur7, backup: multi-region}}
+        - {match: [germany1, dual-region-germany1], values: {region: global, storage: germany1, backup: multi-region}}
+        - {match: [india1, dual-region-india1], values: {region: global, storage: india1, backup: multi-region}}
+        - {match: [japan1, dual-region-japan1], values: {region: global, storage: japan1, backup: multi-region}}
+        - {match: [nam-eur-asia1], values: {region: global, storage: nam-eur-asia1, backup: multi-region}}
+        - {match: [nam-eur-asia3], values: {region: global, storage: nam-eur-asia3, backup: multi-region}}
+        - {match: [nam10], values: {region: global, storage: nam10, backup: multi-region}}
+        - {match: [nam11], values: {region: global, storage: nam11, backup: multi-region}}
+        - {match: [nam12], values: {region: global, storage: nam12, backup: multi-region}}
+        - {match: [nam13], values: {region: global, storage: nam13, backup: multi-region}}
+        - {match: [nam14], values: {region: global, storage: nam14, backup: multi-region}}
+        - {match: [nam15], values: {region: global, storage: nam15, backup: multi-region}}
+        - {match: [nam16], values: {region: global, storage: nam16, backup: multi-region}}
+        - {match: [nam22], values: {region: US, storage: nam22, backup: multi-region}}
+        - {match: [nam23], values: {region: US, storage: nam23, backup: multi-region}}
+        - {match: [nam24], values: {region: US, storage: nam24, backup: multi-region}}
+        - {match: [nam3], values: {region: US, storage: nam3, backup: multi-region}}
+        - {match: [nam6], values: {region: global, storage: nam6, backup: multi-region}}
+        - {match: [nam7], values: {region: global, storage: nam7, backup: multi-region}}
+        - {match: [nam8], values: {region: global, storage: nam8, backup: multi-region}}
+        - {match: [nam9], values: {region: global, storage: nam9, backup: multi-region}}
+  rates:
+    - sku_meter: backup storage
+      applies_when:
+        - field_path: $instance.instance_type
+          op: not_equals
+          value: FREE_INSTANCE
+      price_lookup:
+        service_name: Cloud Spanner
+        pricing_unit: GiB-months
+        attributes:
+          - key: config
+            from_table:
+              table: config
+              column: backup
+              field_path: $instance.config
+          - key: stores
+            constant: backup
+      basis: every GiB of backup kept for a month, for at least 24 hours each
+  exclusions:
+    - text: the database's storage and the instance's compute bill on their own components
+    - text: a restore creates a new database, which bills as one

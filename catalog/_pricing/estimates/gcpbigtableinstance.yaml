@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -20,16 +23,23 @@ spec:
           sku_meter: provisioned nodes
           pricing_unit: node-hours
           pricing_quantity: "730"
-          quantity_basis: one cluster with a fixed num_nodes of 1 -- one node billed every hour of the month at the ENTERPRISE edition rate (edition unset means GCP's ENTERPRISE default)
+          quantity_basis: this cluster's num_nodes x 730 hours
           list_unit_price: "0.65"
           price_source: https://cloudbilling.googleapis.com/v1/services/C3BE-24A5-0975/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "474.5000"
       total_list_cost: "474.5000"
+      rates:
+        - sku_meter: data storage
+          service_name: Cloud Bigtable
+          pricing_unit: GiB-months
+          list_unit_price: "0.17"
+          price_source: https://cloudbilling.googleapis.com/v1/services/C3BE-24A5-0975/skus
+          retrieved_on: "2026-12-24"
+          basis: every GiB stored for a month, in each SSD cluster that holds a copy
       exclusions:
-        - data storage bills per GiB-month actually stored (SSD on this cluster, the unset default) and grows with the tables
-        - network egress follows client placement; in-region ingress is free
-      notes: The single-node, single-cluster shape is the smallest footprint that behaves like production -- no replication, one zone of failure, one node-hour meter.
+        - table backups bill per GiB held
+        - network egress, and copying writes between clusters in different regions, follow the traffic
     - preset: 02-ha-production
       region_assumption: us-central1
       currency: USD
@@ -39,17 +49,27 @@ spec:
           sku_meter: provisioned nodes
           pricing_unit: node-hours
           pricing_quantity: "4380"
-          quantity_basis: two autoscaling clusters, each with a documented floor of min_nodes 3 the autoscaler never drops below -- 6 floor nodes x 730 hours, at the ENTERPRISE edition rate (edition unset means GCP's ENTERPRISE default); this is the committed floor, not the ceiling
+          quantity_basis: this cluster's autoscaling floor (min_nodes) x 730 hours
           list_unit_price: "0.65"
           price_source: https://cloudbilling.googleapis.com/v1/services/C3BE-24A5-0975/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "2847.0000"
+          at_most_quantity: "43800"
+          at_most_basis: this cluster's autoscaling ceiling (max_nodes) x 730 hours
+          at_most_cost: "28470.0000"
       total_list_cost: "2847.0000"
+      total_at_most_cost: "28470.0000"
+      rates:
+        - sku_meter: data storage
+          service_name: Cloud Bigtable
+          pricing_unit: GiB-months
+          list_unit_price: "0.17"
+          price_source: https://cloudbilling.googleapis.com/v1/services/C3BE-24A5-0975/skus
+          retrieved_on: "2026-12-24"
+          basis: every GiB stored for a month, in each SSD cluster that holds a copy
       exclusions:
-        - autoscaling can raise each cluster toward max_nodes 30 on CPU above the 65% target -- up to 60 nodes total, ten times the floor priced here
-        - data storage bills per GiB-month, stored in full in BOTH clusters (replication doubles stored GiB)
-        - inter-cluster replication traffic and network egress follow write volume and client placement
-      notes: "Priced at the autoscaling floor: min_nodes is the committed spend, and every node above it is traffic-driven. The two clusters replicate automatically and fail over client-side."
+        - table backups bill per GiB held
+        - network egress, and copying writes between clusters in different regions, follow the traffic
     - preset: 03-enterprise-encrypted
       region_assumption: us-central1
       currency: USD
@@ -59,15 +79,24 @@ spec:
           sku_meter: provisioned nodes
           pricing_unit: node-hours
           pricing_quantity: "7300"
-          quantity_basis: two CMEK-encrypted autoscaling clusters, each with a documented floor of min_nodes 5 -- 10 floor nodes x 730 hours at the ENTERPRISE edition rate (edition unset means GCP's ENTERPRISE default); this is the committed floor, not the ceiling
+          quantity_basis: this cluster's autoscaling floor (min_nodes) x 730 hours
           list_unit_price: "0.65"
           price_source: https://cloudbilling.googleapis.com/v1/services/C3BE-24A5-0975/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "4745.0000"
+          at_most_quantity: "73000"
+          at_most_basis: this cluster's autoscaling ceiling (max_nodes) x 730 hours
+          at_most_cost: "47450.0000"
       total_list_cost: "4745.0000"
+      total_at_most_cost: "47450.0000"
+      rates:
+        - sku_meter: data storage
+          service_name: Cloud Bigtable
+          pricing_unit: GiB-months
+          list_unit_price: "0.17"
+          price_source: https://cloudbilling.googleapis.com/v1/services/C3BE-24A5-0975/skus
+          retrieved_on: "2026-12-24"
+          basis: every GiB stored for a month, in each SSD cluster that holds a copy
       exclusions:
-        - autoscaling can raise each cluster toward max_nodes 50 -- up to 100 nodes total at peak
-        - data storage bills per GiB-month, stored in full in both clusters; the 4096-GB storage_target also adds nodes when storage per node crosses it
-        - the Cloud KMS key bills on its own GcpKmsKey resource, not here
-        - inter-cluster replication traffic and network egress follow write volume and client placement
-      notes: "Priced at the autoscaling floor: min_nodes is the committed spend. CMEK changes posture, not the node price -- the ENTERPRISE node rate reads the same with customer-managed keys."
+        - table backups bill per GiB held
+        - network egress, and copying writes between clusters in different regions, follow the traffic

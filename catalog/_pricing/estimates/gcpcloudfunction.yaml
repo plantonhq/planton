@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,24 +19,65 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      at_most_unknown_reason: the function's cost follows the traffic it serves
+      rates:
+        - sku_meter: active vCPU
+          service_name: Cloud Run Functions
+          pricing_unit: vCPU-seconds
+          list_unit_price: "0.000024"
+          price_source: https://cloudbilling.googleapis.com/v1/services/29E7-DA93-CA13/skus
+          retrieved_on: "2026-12-24"
+          basis: every vCPU-second an instance spends starting or serving requests, in place of the idle rate
+        - sku_meter: active memory
+          service_name: Cloud Run Functions
+          pricing_unit: GiB-seconds
+          list_unit_price: "0.0000025"
+          price_source: https://cloudbilling.googleapis.com/v1/services/29E7-DA93-CA13/skus
+          retrieved_on: "2026-12-24"
+          basis: every GiB-second an instance spends starting or serving requests, in place of the idle rate
+        - sku_meter: invocations
+          service_name: Cloud Run Functions
+          pricing_unit: invocations
+          list_unit_price: "0.0000004"
+          price_source: https://cloudbilling.googleapis.com/v1/services/29E7-DA93-CA13/skus
+          retrieved_on: "2026-12-24"
+          basis: every invocation past the 2 million a month the billing account gets free
       exclusions:
-        - "the function scales to zero (minInstanceCount: 0) -- active vCPU bills $0.000024 per vCPU-second and active memory $0.0000025 per GiB-second (256M per instance, request-based billing, us-central1) only while requests are in flight"
-        - invocations bill $0.40 per million beyond the free 2 million per month
-        - Google's monthly free tier (first 180,000 vCPU-seconds and 360,000 GiB-seconds of active time per billing account) absorbs light traffic before the compute meters bill at all
-        - each deploy runs a Cloud Build build of the source archive and stores the image in Artifact Registry -- both bill on those services beyond their free tiers
-        - network egress follows Google Cloud networking pricing
-      notes: Zero committed at creation -- a scale-to-zero HTTP function bills nothing while idle, and every charge follows requests actually served.
+        - Google's monthly free allowance per billing account (180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests) is not taken off
+        - every deploy builds the source on Cloud Build and stores the image in Artifact Registry, which bill there
+        - network egress follows what the function talks to
     - preset: 02-pubsub-event
       region_assumption: us-central1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      at_most_unknown_reason: the function's cost follows the traffic it serves
+      rates:
+        - sku_meter: active vCPU
+          service_name: Cloud Run Functions
+          pricing_unit: vCPU-seconds
+          list_unit_price: "0.000024"
+          price_source: https://cloudbilling.googleapis.com/v1/services/29E7-DA93-CA13/skus
+          retrieved_on: "2026-12-24"
+          basis: every vCPU-second an instance spends starting or serving requests, in place of the idle rate
+        - sku_meter: active memory
+          service_name: Cloud Run Functions
+          pricing_unit: GiB-seconds
+          list_unit_price: "0.0000025"
+          price_source: https://cloudbilling.googleapis.com/v1/services/29E7-DA93-CA13/skus
+          retrieved_on: "2026-12-24"
+          basis: every GiB-second an instance spends starting or serving requests, in place of the idle rate
+        - sku_meter: invocations
+          service_name: Cloud Run Functions
+          pricing_unit: invocations
+          list_unit_price: "0.0000004"
+          price_source: https://cloudbilling.googleapis.com/v1/services/29E7-DA93-CA13/skus
+          retrieved_on: "2026-12-24"
+          basis: every invocation past the 2 million a month the billing account gets free
       exclusions:
-        - no scaling floor is set, so the function scales to zero -- active vCPU and memory (512M per instance) bill per vCPU-second and GiB-second only while Pub/Sub deliveries are being processed, and invocations bill $0.40 per million beyond the free 2 million
-        - "retryPolicy: RETRY_POLICY_RETRY redelivers failed events with backoff -- each redelivery is a fresh billed invocation and fresh active seconds"
-        - Eventarc delivery and Pub/Sub message charges bill on those services; the orders topic is a separate resource with its own estimate
-        - each deploy's Cloud Build build and Artifact Registry image storage bill on those services
-      notes: Zero committed at creation -- an event-driven function is a rate card waiting for messages; maxInstanceCount 50 bounds the worst-case burst, not a standing cost.
+        - Google's monthly free allowance per billing account (180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests) is not taken off
+        - every deploy builds the source on Cloud Build and stores the image in Artifact Registry, which bill there
+        - network egress follows what the function talks to
     - preset: 03-private-vpc-egress
       region_assumption: us-central1
       currency: USD
@@ -42,26 +86,47 @@ spec:
         - service_name: Cloud Run Functions
           sku_meter: min-instance idle memory
           pricing_unit: GiB-seconds
-          pricing_quantity: "657000"
-          quantity_basis: 1 warm instance x 0.25 GiB x 2,628,000 seconds (730 hours x 3,600), assuming the instance idles the whole month. availableMemory is unset, so the API default applies -- 256 MiB per Google's memory-limits documentation (docs.cloud.google.com/run/docs/configuring/services/memory-limits, read 2026-08-22), exactly 0.25 GiB
+          pricing_quantity: "626564.02587890625"
+          quantity_basis: min_instance_count warm instances x available_memory in GiB (Google's default of 256M, 0.238 GiB, when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
           list_unit_price: "0.0000025"
           price_source: https://cloudbilling.googleapis.com/v1/services/29E7-DA93-CA13/skus
-          retrieved_on: "2026-12-23"
-          list_cost: "1.6425"
+          retrieved_on: "2026-12-24"
+          list_cost: "1.566410064697265625"
         - service_name: Cloud Run Functions
           sku_meter: min-instance idle vCPU
           pricing_unit: vCPU-seconds
           pricing_quantity: "438876"
-          quantity_basis: "1 warm instance (scaling.minInstanceCount: 1) x 0.167 vCPU x 2,628,000 seconds (730 hours x 3,600), assuming the instance idles the whole month. STATED ASSUMPTION: availableCpu is unset, so GCP derives the allocation from memory; Google no longer publishes the derivation table, and its own pricing page (Example 4, read 2026-08-22) pairs the 256 MiB default with 0.167 vCPU -- that pairing is assumed here and labeled, not measured"
+          quantity_basis: min_instance_count warm instances x 0.167 vCPU, what Google's own pricing example gives a 256 MiB function that states no CPU x 2,628,000 seconds a month (730 hours) at the idle rate
           list_unit_price: "0.0000025"
           price_source: https://cloudbilling.googleapis.com/v1/services/29E7-DA93-CA13/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "1.09719"
-      total_list_cost: "2.73969"
+      total_list_cost: "2.663600064697265625"
+      at_most_unknown_reason: the function's cost follows the traffic it serves
+      rates:
+        - sku_meter: active vCPU
+          service_name: Cloud Run Functions
+          pricing_unit: vCPU-seconds
+          list_unit_price: "0.000024"
+          price_source: https://cloudbilling.googleapis.com/v1/services/29E7-DA93-CA13/skus
+          retrieved_on: "2026-12-24"
+          basis: every vCPU-second an instance spends starting or serving requests, in place of the idle rate
+        - sku_meter: active memory
+          service_name: Cloud Run Functions
+          pricing_unit: GiB-seconds
+          list_unit_price: "0.0000025"
+          price_source: https://cloudbilling.googleapis.com/v1/services/29E7-DA93-CA13/skus
+          retrieved_on: "2026-12-24"
+          basis: every GiB-second an instance spends starting or serving requests, in place of the idle rate
+        - sku_meter: invocations
+          service_name: Cloud Run Functions
+          pricing_unit: invocations
+          list_unit_price: "0.0000004"
+          price_source: https://cloudbilling.googleapis.com/v1/services/29E7-DA93-CA13/skus
+          retrieved_on: "2026-12-24"
+          basis: every invocation past the 2 million a month the billing account gets free
       exclusions:
-        - every second the warm instance actually serves swaps the $0.0000025 idle vCPU rate for the $0.000024 active rate (and idle memory for active at the same $0.0000025), so real traffic bills above this floor; instances scaled past the floor (up to maxInstanceCount 20) bill active rates only
-        - invocations bill $0.40 per million beyond the free 2 million per month
-        - the referenced GcpServerlessVpcConnector bills its own instances around the clock on that component -- the standing cost of the VPC path lives there, not here
-        - the referenced GcpServiceAccount is free; Secret Manager access operations for the DATABASE_PASSWORD reference bill on the secret's project
-        - each deploy's Cloud Build build and Artifact Registry image storage bill on those services
-      notes: "The committed floor is the one warm instance's idle allocation: 438,876 vCPU-seconds x $0.0000025 = $1.09719 plus 657,000 GiB-seconds x $0.0000025 = $1.6425, about $2.74 a month at list before any request arrives. The vCPU half rides the labeled 0.167-vCPU assumption above; the memory half is exact."
+        - Google's monthly free allowance per billing account (180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests) is not taken off
+        - every deploy builds the source on Cloud Build and stores the image in Artifact Registry, which bill there
+        - the VPC connector's own machines bill on the connector
+        - network egress follows what the function talks to

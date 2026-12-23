@@ -26,7 +26,7 @@ spec:
           quantity_basis: min_instances forwarding instances (GCP defaults to 2 when unset) x e2-micro's documented 0.25 fractional vCPU x 730 hours at the E2 per-vCPU rate
           list_unit_price: "0.02181159"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "7.96123035"
           at_most_quantity: "730"
           at_most_basis: max_instances forwarding instances (GCP defaults to 10 when unset) at the same rate -- the fleet never scales in on its own, so after a burst it stays there
@@ -38,7 +38,7 @@ spec:
           quantity_basis: min_instances forwarding instances x e2-micro's 1 GB of memory x 730 hours at the E2 per-GiB rate
           list_unit_price: "0.00292353"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "4.2683538"
           at_most_quantity: "2920"
           at_most_basis: max_instances forwarding instances (GCP defaults to 10 when unset) at the same rate -- the fleet never scales in on its own, so after a burst it stays there
@@ -60,7 +60,7 @@ spec:
           quantity_basis: min_instances forwarding instances x e2-standard-4's 4 vCPUs x 730 hours at the E2 per-vCPU rate
           list_unit_price: "0.02181159"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "191.0695284"
           at_most_quantity: "29200"
           at_most_basis: max_instances forwarding instances (GCP defaults to 10 when unset) at the same rate -- the fleet never scales in on its own, so after a burst it stays there
@@ -72,7 +72,7 @@ spec:
           quantity_basis: min_instances forwarding instances x e2-standard-4's 16 GB of memory x 730 hours at the E2 per-GiB rate
           list_unit_price: "0.00292353"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "102.4404912"
           at_most_quantity: "116800"
           at_most_basis: max_instances forwarding instances (GCP defaults to 10 when unset) at the same rate -- the fleet never scales in on its own, so after a burst it stays there
@@ -94,7 +94,7 @@ spec:
           quantity_basis: min_instances forwarding instances (GCP defaults to 2 when unset) x e2-micro's documented 0.25 fractional vCPU x 730 hours at the E2 per-vCPU rate
           list_unit_price: "0.02181159"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "7.96123035"
           at_most_quantity: "730"
           at_most_basis: max_instances forwarding instances (GCP defaults to 10 when unset) at the same rate -- the fleet never scales in on its own, so after a burst it stays there
@@ -106,7 +106,7 @@ spec:
           quantity_basis: min_instances forwarding instances x e2-micro's 1 GB of memory x 730 hours at the E2 per-GiB rate
           list_unit_price: "0.00292353"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "4.2683538"
           at_most_quantity: "2920"
           at_most_basis: max_instances forwarding instances (GCP defaults to 10 when unset) at the same rate -- the fleet never scales in on its own, so after a burst it stays there

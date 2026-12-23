@@ -1,0 +1,87 @@
+# Cost derivation: every node of every Bigtable cluster bills by the hour,
+# busy or idle, at the instance edition's rate. A cluster names only its
+# zone, so the region is read from the clusters when they agree.
+# cloud.google.com/bigtable/pricing, read 2026-12-24.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: gcpbigtableinstance
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_list:
+      list: clusters
+      field_path: zone
+    zone_to_region: true
+  refusals:
+    - when:
+        - any_element_of: clusters
+          field_path: num_nodes
+          op: equals
+          value: '0'
+        - any_element_of: clusters
+          field_path: autoscaling_config
+          op: is_unset
+      reason: a cluster sets neither num_nodes nor autoscaling_config, so Google picks its size -- or some clusters are fixed and others autoscale, which can't be told apart from that. Size every cluster the same way to see a price
+  lines:
+    - sku_meter: provisioned nodes
+      expand_over: clusters
+      element_applies_when:
+        - field_path: autoscaling_config
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: num_nodes
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud Bigtable
+        pricing_unit: node-hours
+        attributes:
+          - key: edition
+            from_field: $root.edition
+            assumption_when_unset: ENTERPRISE
+      basis: this cluster's num_nodes x 730 hours
+    - sku_meter: provisioned nodes
+      expand_over: clusters
+      element_applies_when:
+        - field_path: autoscaling_config
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: autoscaling_config.min_nodes
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud Bigtable
+        pricing_unit: node-hours
+        attributes:
+          - key: edition
+            from_field: $root.edition
+            assumption_when_unset: ENTERPRISE
+      basis: this cluster's autoscaling floor (min_nodes) x 730 hours
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling_config.max_nodes
+        - hours_in_month: true
+      at_most_basis: this cluster's autoscaling ceiling (max_nodes) x 730 hours
+  rates:
+    - sku_meter: data storage
+      applies_when:
+        - any_element_of: clusters
+          field_path: storage_type
+          op: not_equals
+          value: HDD
+      price_slug: bigtable-ssd-storage
+      basis: every GiB stored for a month, in each SSD cluster that holds a copy
+    - sku_meter: data storage
+      applies_when:
+        - any_element_of: clusters
+          field_path: storage_type
+          op: equals
+          value: HDD
+      price_slug: bigtable-hdd-storage
+      basis: every GiB stored for a month, in each HDD cluster that holds a copy
+  exclusions:
+    - text: table backups bill per GiB held
+    - text: network egress, and copying writes between clusters in different regions, follow the traffic

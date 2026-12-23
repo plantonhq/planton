@@ -25,7 +25,7 @@ spec:
           pricing_unit: TiB
           list_unit_price: "40"
           price_source: https://cloudbilling.googleapis.com/v1/services/A1E8-BE35-7EBC/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every TiB published to the topic, past the 10 GiB a month the billing account gets free; each request counts as at least 1 KB
       exclusions:
         - delivery to subscribers and any backlog bill on the subscription components
@@ -41,7 +41,7 @@ spec:
           pricing_unit: TiB
           list_unit_price: "40"
           price_source: https://cloudbilling.googleapis.com/v1/services/A1E8-BE35-7EBC/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every TiB published to the topic, past the 10 GiB a month the billing account gets free; each request counts as at least 1 KB
       exclusions:
         - delivery to subscribers and any backlog bill on the subscription components
@@ -59,14 +59,14 @@ spec:
           pricing_unit: TiB
           list_unit_price: "40"
           price_source: https://cloudbilling.googleapis.com/v1/services/A1E8-BE35-7EBC/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every TiB published to the topic, past the 10 GiB a month the billing account gets free; each request counts as at least 1 KB
         - sku_meter: message storage
           service_name: Cloud Pub/Sub
           pricing_unit: GiB-months
           list_unit_price: "0.27"
           price_source: https://cloudbilling.googleapis.com/v1/services/A1E8-BE35-7EBC/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GiB of published messages held for a month within the configured retention window
       exclusions:
         - delivery to subscribers and any backlog bill on the subscription components
@@ -82,7 +82,7 @@ spec:
           pricing_unit: TiB
           list_unit_price: "80"
           price_source: https://cloudbilling.googleapis.com/v1/services/A1E8-BE35-7EBC/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every TiB imported from Cloud Storage; the free 10 GiB a month does not apply to imports
       exclusions:
         - delivery to subscribers and any backlog bill on the subscription components
@@ -99,7 +99,7 @@ spec:
           pricing_unit: TiB
           list_unit_price: "40"
           price_source: https://cloudbilling.googleapis.com/v1/services/A1E8-BE35-7EBC/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every TiB published to the topic, past the 10 GiB a month the billing account gets free; each request counts as at least 1 KB
       exclusions:
         - delivery to subscribers and any backlog bill on the subscription components

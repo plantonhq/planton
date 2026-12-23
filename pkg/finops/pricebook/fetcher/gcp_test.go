@@ -57,6 +57,36 @@ func TestRefreshGcpPriceRejectsAnotherRegion(t *testing.T) {
 	}
 }
 
+// Some SKUs say "global" and keep their real regions in the geoTaxonomy.
+// Each is the price of those regions only, never of the whole world.
+func TestGcpSkuServes(t *testing.T) {
+	sku := func(kind string, served, regions []string) *gcpSku {
+		s := &gcpSku{ServiceRegions: served}
+		s.GeoTaxonomy.Type, s.GeoTaxonomy.Regions = kind, regions
+		return s
+	}
+	global := []string{"global"}
+	bigtable := sku("MULTI_REGIONAL", global, []string{"asia-east1", "us-central1"})
+	firestore := sku("MULTI_REGIONAL", global, []string{"us-central1", "us-central2", "us-east1"})
+	everywhere := sku("GLOBAL", []string{"us-central1", "us-east1"}, nil)
+	for _, test := range []struct {
+		name   string
+		sku    *gcpSku
+		region string
+		want   bool
+	}{
+		{"a region it lists", bigtable, "us-central1", true},
+		{"a region it does not list", bigtable, "asia-south1", false},
+		{"the multi-region it spans", firestore, "nam5", true},
+		{"another multi-region", firestore, "nam7", false},
+		{"one price sold everywhere", everywhere, "global", true},
+	} {
+		if got := test.sku.serves(test.region); got != test.want {
+			t.Errorf("%s: serves(%q) = %v, want %v", test.name, test.region, got, test.want)
+		}
+	}
+}
+
 func TestGcpCatalogRegion(t *testing.T) {
 	for region, want := range map[string]string{
 		"US": "us", "EU": "europe", "ASIA": "asia", "NAM4": "nam4", "us-central1": "us-central1", "global": "global",

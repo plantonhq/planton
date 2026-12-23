@@ -26,7 +26,7 @@ spec:
           quantity_basis: every provisioned GiB (size_gb) bills monthly at the disk type's own capacity rate from creation -- full or empty, attached or not
           list_unit_price: "0.1"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "10.0000"
       total_list_cost: "10.0000"
       exclusions:
@@ -44,7 +44,7 @@ spec:
           quantity_basis: every provisioned GiB (size_gb) bills monthly at the disk type's own capacity rate from creation -- full or empty, attached or not
           list_unit_price: "0.17"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "85.0000"
       total_list_cost: "85.0000"
       exclusions:
@@ -63,7 +63,7 @@ spec:
           quantity_basis: every provisioned GiB (size_gb) bills monthly at the disk type's own capacity rate from creation -- full or empty, attached or not
           list_unit_price: "0.08"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "80.0000"
         - service_name: Compute Engine
           sku_meter: provisioned IOPS
@@ -72,7 +72,7 @@ spec:
           quantity_basis: hyperdisk-balanced includes a 3,000-IOPS baseline free -- only the excess over it (provisioned_iops minus 3,000) bills monthly
           list_unit_price: "0.005"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "15.0000"
         - service_name: Compute Engine
           sku_meter: provisioned throughput
@@ -81,7 +81,7 @@ spec:
           quantity_basis: hyperdisk-balanced includes a 140-MBps baseline free -- only the excess over it (provisioned_throughput minus 140) bills monthly
           list_unit_price: "0.04"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "6.0000"
       total_list_cost: "101.0000"
       exclusions:

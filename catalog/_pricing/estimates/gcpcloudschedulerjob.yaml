@@ -26,7 +26,7 @@ spec:
           quantity_basis: one job existing every day of the month -- 31 job-days, the SKU's own displayed monthly quantity (31 x the per-job-day rate is Google's published $0.10 per job per month) -- billed regardless of how many times the schedule fires
           list_unit_price: "0.003225806"
           price_source: https://cloudbilling.googleapis.com/v1/services/1F14-4801-0E16/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "0.099999986"
       total_list_cost: "0.099999986"
       exclusions:
@@ -45,7 +45,7 @@ spec:
           quantity_basis: one job existing every day of the month -- 31 job-days, the SKU's own displayed monthly quantity (31 x the per-job-day rate is Google's published $0.10 per job per month) -- billed regardless of how many times the schedule fires
           list_unit_price: "0.003225806"
           price_source: https://cloudbilling.googleapis.com/v1/services/1F14-4801-0E16/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "0.099999986"
       total_list_cost: "0.099999986"
       exclusions:
@@ -64,7 +64,7 @@ spec:
           quantity_basis: one job existing every day of the month -- 31 job-days, the SKU's own displayed monthly quantity (31 x the per-job-day rate is Google's published $0.10 per job per month) -- billed regardless of how many times the schedule fires
           list_unit_price: "0.003225806"
           price_source: https://cloudbilling.googleapis.com/v1/services/1F14-4801-0E16/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "0.099999986"
       total_list_cost: "0.099999986"
       exclusions:

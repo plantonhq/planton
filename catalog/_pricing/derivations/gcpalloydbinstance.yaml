@@ -3,11 +3,10 @@
 # price choices. A read pool is pure compute multiplication: node_count
 # nodes, each of cpu_count vCPUs at the N2 rate plus the N2 highmem
 # memory shape of 8 GiB per vCPU (Google's documented shape for
-# cpu_count-only instances). The spec carries no location field -- the
-# instance lives wherever its parent cluster does -- so the region is a
-# stated assumption. PRIMARY and SECONDARY standalone instances refuse
-# honestly rather than guess their node math. Schema:
-# finops/catalogkindcostderivation/v1.
+# cpu_count-only instances). The instance names no location of its own, so
+# the region is read from the cluster it belongs to. PRIMARY and SECONDARY
+# standalone instances refuse honestly rather than guess their node math.
+# Schema: finops/catalogkindcostderivation/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostDerivation
 metadata:
@@ -16,7 +15,13 @@ spec:
   currency: USD
   hours_per_month: 730
   region:
-    assumption: us-central1
+    from_field: $cluster.location
+  links:
+    - name: cluster
+      via_field: cluster
+      kind: GcpAlloydbCluster
+      preset_spec:
+        location: us-central1
   refusals:
     - when:
         - field_path: machine_type
@@ -63,7 +68,7 @@ spec:
             field_path: cpu_count
         - hours_in_month: true
       price_slug: alloydb-instance-vcpu
-      basis: node_count read-pool nodes, each of cpu_count vCPUs, billed every hour of the month at the N2 rate; the region is assumed us-central1 because the instance lives in its parent cluster's region, which this manifest does not carry
+      basis: node_count read-pool nodes, each of cpu_count vCPUs, billed every hour of the month at the N2 rate of the region its cluster is in
     - sku_meter: instance memory
       applies_when:
         - field_path: instance_type

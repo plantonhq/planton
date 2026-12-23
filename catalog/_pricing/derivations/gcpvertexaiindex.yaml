@@ -1,0 +1,27 @@
+# Cost derivation: an index with no data costs nothing. Building it and
+# streaming into it bill per GiB, at one price in every region. Serving bills
+# on the deployed index.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: gcpvertexaiindex
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    assumption: global
+  rates:
+    - sku_meter: index building
+      price_slug: vertex-vector-search-index-building
+      basis: every GiB processed each time the index is built, rebuilt or compacted
+    - sku_meter: streaming update ingestion
+      applies_when:
+        - field_path: index_update_method
+          op: equals
+          value: STREAM_UPDATE
+      price_slug: vertex-vector-search-streaming-update
+      basis: every GiB streamed into the index
+  exclusions:
+    - text: serving the index bills by machine-hour on the component that deploys it
+    - text: the files it is built from bill as Cloud Storage

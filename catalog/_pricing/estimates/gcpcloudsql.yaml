@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -20,34 +23,37 @@ spec:
           sku_meter: instance vCPU
           pricing_unit: vCPU-hours
           pricing_quantity: "2920"
-          quantity_basis: db-custom-4-15360 is 4 vCPUs x 730 hours at the REGIONAL rate, which already includes the synchronized standby (regional SKUs bill exactly double the zonal rate)
+          quantity_basis: the vCPUs named in the tier (db-custom-VCPUS-MEMORY) x 730 hours at the zonal rate, or the regional one, which already includes the standby
           list_unit_price: "0.0826"
           price_source: https://cloudbilling.googleapis.com/v1/services/9662-B51E-5089/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "241.1920"
         - service_name: Cloud SQL
           sku_meter: instance memory
           pricing_unit: GiB-hours
           pricing_quantity: "10950"
-          quantity_basis: 15360 MB in the tier string is exactly 15 GiB x 730 hours at the REGIONAL rate, standby included
+          quantity_basis: the memory named in the tier, in MB, divided by 1,024 x 730 hours at the zonal rate, or the regional one, which already includes the standby
           list_unit_price: "0.014"
           price_source: https://cloudbilling.googleapis.com/v1/services/9662-B51E-5089/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "153.3000"
         - service_name: Cloud SQL
           sku_meter: instance storage
           pricing_unit: GiB-months
           pricing_quantity: "100"
-          quantity_basis: 100 GiB provisioned PD_SSD at the REGIONAL storage rate (standby storage included); auto-resize can grow it toward the 500 GiB limit
+          quantity_basis: the disk's size (10 GiB when unset) for the month, used or empty, at its type's rate (SSD when unset)
           list_unit_price: "0.34"
           price_source: https://cloudbilling.googleapis.com/v1/services/9662-B51E-5089/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "34.0000"
+          at_most_quantity: "500"
+          at_most_basis: the size disk.auto_resize_limit lets the disk grow to
+          at_most_cost: "170.0000"
       total_list_cost: "428.4920"
+      total_at_most_cost: "564.4920"
       exclusions:
-        - backup storage for the 30 retained backups and the 7-day point-in-time log window bills per GiB and follows database churn
-        - network egress follows client placement
-      notes: The regional SKUs are the HA price -- Google bills the standby through doubled rates rather than a second instance, so this estimate is the complete committed compute-and-storage spend.
+        - backups and the logs kept for point-in-time recovery bill per GiB held, which follows how much data changes
+        - network egress follows where the clients are
     - preset: 02-mysql-high-availability
       region_assumption: us-central1
       currency: USD
@@ -57,34 +63,34 @@ spec:
           sku_meter: instance vCPU
           pricing_unit: vCPU-hours
           pricing_quantity: "1460"
-          quantity_basis: db-custom-2-7680 is 2 vCPUs x 730 hours at the REGIONAL rate, standby included
+          quantity_basis: the vCPUs named in the tier (db-custom-VCPUS-MEMORY) x 730 hours at the zonal rate, or the regional one, which already includes the standby
           list_unit_price: "0.0826"
           price_source: https://cloudbilling.googleapis.com/v1/services/9662-B51E-5089/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "120.5960"
         - service_name: Cloud SQL
           sku_meter: instance memory
           pricing_unit: GiB-hours
           pricing_quantity: "5475"
-          quantity_basis: 7680 MB in the tier string is exactly 7.5 GiB x 730 hours at the REGIONAL rate
+          quantity_basis: the memory named in the tier, in MB, divided by 1,024 x 730 hours at the zonal rate, or the regional one, which already includes the standby
           list_unit_price: "0.014"
           price_source: https://cloudbilling.googleapis.com/v1/services/9662-B51E-5089/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "76.6500"
         - service_name: Cloud SQL
           sku_meter: instance storage
           pricing_unit: GiB-months
           pricing_quantity: "50"
-          quantity_basis: 50 GiB provisioned disk at the REGIONAL rate; disk.type is unset so the PD_SSD default applies, and auto-resize can grow it without a declared limit
+          quantity_basis: the disk's size (10 GiB when unset) for the month, used or empty, at its type's rate (SSD when unset)
           list_unit_price: "0.34"
           price_source: https://cloudbilling.googleapis.com/v1/services/9662-B51E-5089/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "17.0000"
       total_list_cost: "214.2460"
+      at_most_unknown_reason: the disk grows by itself as data arrives and no limit is set -- disk.auto_resize_limit caps it
       exclusions:
-        - backup storage for the 14 retained backups and binary logs bills per GiB and follows write volume
-        - network egress -- this preset serves over a public IP, so client-side egress rates apply to reads
-      notes: MySQL and PostgreSQL share the same machine rates in this region; the regional SKUs carry the standby exactly as in the PostgreSQL preset.
+        - backups and the logs kept for point-in-time recovery bill per GiB held, which follows how much data changes
+        - network egress follows where the clients are
     - preset: 03-postgres-read-replica
       region_assumption: us-central1
       currency: USD
@@ -94,31 +100,32 @@ spec:
           sku_meter: instance vCPU
           pricing_unit: vCPU-hours
           pricing_quantity: "1460"
-          quantity_basis: the replica is its own billable instance -- db-custom-2-7680 is 2 vCPUs x 730 hours at the ZONAL rate (availability_type defaults to ZONAL on replicas)
+          quantity_basis: the vCPUs named in the tier (db-custom-VCPUS-MEMORY) x 730 hours at the zonal rate, or the regional one, which already includes the standby
           list_unit_price: "0.0413"
           price_source: https://cloudbilling.googleapis.com/v1/services/9662-B51E-5089/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "60.2980"
         - service_name: Cloud SQL
           sku_meter: instance memory
           pricing_unit: GiB-hours
           pricing_quantity: "5475"
-          quantity_basis: 7680 MB is 7.5 GiB x 730 hours at the ZONAL rate
+          quantity_basis: the memory named in the tier, in MB, divided by 1,024 x 730 hours at the zonal rate, or the regional one, which already includes the standby
           list_unit_price: "0.007"
           price_source: https://cloudbilling.googleapis.com/v1/services/9662-B51E-5089/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "38.3250"
         - service_name: Cloud SQL
           sku_meter: instance storage
           pricing_unit: GiB-months
           pricing_quantity: "10"
-          quantity_basis: the disk block is unset, so the replica provisions the 10 GiB PD_SSD default; auto-resize grows it to track the primary's data set
+          quantity_basis: the disk's size (10 GiB when unset) for the month, used or empty, at its type's rate (SSD when unset)
           list_unit_price: "0.17"
           price_source: https://cloudbilling.googleapis.com/v1/services/9662-B51E-5089/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "1.7000"
       total_list_cost: "100.3230"
+      at_most_unknown_reason: the disk grows by itself as data arrives and no limit is set -- disk.auto_resize_limit caps it
       exclusions:
-        - the primary it replicates (master_instance_name) is a separate component with its own estimate
-        - replication traffic within the region is free; cross-region replicas would bill egress
-      notes: A read replica bills like a zonal instance of its own tier -- the estimate is the replica alone, never the primary it references.
+        - backups and the logs kept for point-in-time recovery bill per GiB held, which follows how much data changes
+        - network egress follows where the clients are
+        - the primary this instance replicates bills on its own component

@@ -1,6 +1,6 @@
 # High-Availability MySQL (Auth Proxy Access)
 
-This preset deploys a MySQL 8.0 instance with regional high availability and binary logging, exposed through a public IP that has **zero authorized networks** — so the only way in is the IAM-authenticated Cloud SQL Auth Proxy or a Cloud SQL connector.
+This preset deploys a MySQL 8.4 instance with regional high availability and binary logging, exposed through a public IP that has **zero authorized networks** — so the only way in is the IAM-authenticated Cloud SQL Auth Proxy or a Cloud SQL connector.
 
 ## When to Use
 

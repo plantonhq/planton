@@ -1,0 +1,33 @@
+# Cost derivation: an empty dataset costs nothing. What its tables store bills
+# per GiB, at the rate of the location and billing model.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: gcpbigquerydataset
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: location
+    assumption: us-central1
+  rates:
+    - sku_meter: dataset storage
+      applies_when:
+        - field_path: external_dataset_reference
+          op: is_unset
+      price_lookup:
+        service_name: BigQuery
+        pricing_unit: GiB-months
+        attributes:
+          - key: storage_model
+            from_field: storage_billing_model
+            assumption_when_unset: LOGICAL
+      basis: every GiB stored for a month and changed in the last 90 days, past the 10 GiB a month the billing account gets free; data left alone for 90 days bills about half
+  exclusions:
+    - text: queries bill the project that runs them, per TiB they read or per slot
+    - text: loading by streaming, and reading through the Storage API, bill by volume
+    - applies_when:
+        - field_path: external_dataset_reference
+          op: is_set
+      text: the data of an external dataset stays in its own source, and bills there

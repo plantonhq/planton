@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -12,32 +15,57 @@ metadata:
 spec:
   presets:
     - preset: 01-streaming-tree-ah
-      region_assumption: us-central1
+      region_assumption: global
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: index building
+          service_name: Vertex AI
+          pricing_unit: GiB processed
+          list_unit_price: "3"
+          price_source: https://cloudbilling.googleapis.com/v1/services/C7E2-9256-1C43/skus
+          retrieved_on: "2026-12-24"
+          basis: every GiB processed each time the index is built, rebuilt or compacted
+        - sku_meter: streaming update ingestion
+          service_name: Vertex AI
+          pricing_unit: GiB ingested
+          list_unit_price: "0.45"
+          price_source: https://cloudbilling.googleapis.com/v1/services/C7E2-9256-1C43/skus
+          retrieved_on: "2026-12-24"
+          basis: every GiB streamed into the index
       exclusions:
-        - streaming upserts bill $0.45 per GiB ingested as workloads write vectors -- the index is created empty, so nothing is ingested at creation
-        - the background compactions streaming triggers rebuild the index at the batch rate of $3.00 per GiB of data processed
-        - serving bills per node-hour and starts only when a GcpVertexAiDeployedIndex places this index onto an endpoint
-      notes: An empty streaming index commits nothing -- both meters (ingestion and compaction) start with the first upserted vector, and the zero is commitment-absence, not freeness.
+        - serving the index bills by machine-hour on the component that deploys it
+        - the files it is built from bill as Cloud Storage
     - preset: 02-batch-from-gcs
-      region_assumption: us-central1
+      region_assumption: global
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: index building
+          service_name: Vertex AI
+          pricing_unit: GiB processed
+          list_unit_price: "3"
+          price_source: https://cloudbilling.googleapis.com/v1/services/C7E2-9256-1C43/skus
+          retrieved_on: "2026-12-24"
+          basis: every GiB processed each time the index is built, rebuilt or compacted
       exclusions:
-        - the create triggers a batch build of whatever lives at gs://ml-embeddings/catalog/ at $3.00 per GiB of data processed -- the volume is the corpus's, not the manifest's, so the charge cannot be committed here
-        - every later rebuild (a contents_delta_uri change) bills the same per-GiB rate, the full corpus when is_complete_overwrite is true and only the delta files otherwise
-        - the embedding files bill as Cloud Storage on their bucket; serving node-hours start on the GcpVertexAiIndexEndpoint and deployed-index components
-      notes: Zero committed because the manifest names a directory, not a data volume -- a 768-dimension corpus stores roughly 3 KiB per vector (4 bytes per dimension), about 3 GiB per million vectors, and the bill follows what the pipeline actually puts at the URI.
+        - serving the index bills by machine-hour on the component that deploys it
+        - the files it is built from bill as Cloud Storage
     - preset: 03-brute-force-eval
-      region_assumption: us-central1
+      region_assumption: global
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: index building
+          service_name: Vertex AI
+          pricing_unit: GiB processed
+          list_unit_price: "3"
+          price_source: https://cloudbilling.googleapis.com/v1/services/C7E2-9256-1C43/skus
+          retrieved_on: "2026-12-24"
+          basis: every GiB processed each time the index is built, rebuilt or compacted
       exclusions:
-        - the create batch-builds the evaluation sample at gs://ml-embeddings/eval-sample/ at $3.00 per GiB of data processed -- brute-force is a geometry choice, not a separate meter, and a small eval corpus builds for cents
-        - rebuilds on later data loads bill the same per-GiB rate
-        - serving this yardstick index (per node-hour, linear query cost) starts on the GcpVertexAiIndexEndpoint and deployed-index components
-      notes: Zero committed for the same reason as the batch preset -- the manifest commits no data volume; an eval sample is deliberately small, but the meter is the corpus's to start.
+        - serving the index bills by machine-hour on the component that deploys it
+        - the files it is built from bill as Cloud Storage

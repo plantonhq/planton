@@ -5,11 +5,13 @@
 # price refresh cannot break them.
 #
 #   spec             the manifest's spec
-#   parent_region    the region of the resource the kind inherits it from;
-#                    absent means the parent is not at hand. It fills the
-#                    parent's region field, or its location when it has none
+#   parent_region    the region of the resource the kind inherits it from. It
+#                    fills the parent's region field, or its location when it
+#                    has none
 #   parent_spec      that resource's other settings, in place of the ones the
-#                    rule's preset_spec states
+#                    rule's preset_spec states. With neither, the parent is not
+#                    at hand; on its own, it is the whole parent, for one with
+#                    no region field (a Spanner instance states its config)
 #   region           the region it is priced in
 #   lines            "slug x quantity", in rule order; "up to n" is the most,
 #                    "at slug" the most's own price
@@ -1581,6 +1583,597 @@
     node_selector:
       accelerator: nvidia-rtx-pro-6000
   refused: only the NVIDIA L4
+- name: a highly available Cloud SQL database in Mumbai with a disk that may grow to a limit
+  kind: gcpcloudsql
+  spec:
+    region: asia-south1
+    instance_name: db
+    database_engine: POSTGRESQL
+    database_version: POSTGRES_16
+    tier: db-custom-4-15360
+    availability_type: REGIONAL
+    disk:
+      size_gb: 100
+      auto_resize_limit: 500
+  region: asia-south1
+  lines:
+  - cloudsql-postgres-regional-vcpu x 2920
+  - cloudsql-postgres-regional-ram x 10950
+  - cloudsql-postgres-regional-ssd x 100 up to 500
+- name: a Cloud SQL size no preset shows is read from its name
+  kind: gcpcloudsql
+  spec:
+    region: us-central1
+    instance_name: db
+    database_engine: POSTGRESQL
+    database_version: POSTGRES_16
+    tier: db-custom-2-4096
+    disk:
+      size_gb: 100
+      auto_resize: false
+  region: us-central1
+  lines:
+  - cloudsql-postgres-zonal-vcpu x 1460
+  - cloudsql-postgres-zonal-ram x 2920
+  - cloudsql-postgres-zonal-ssd x 100
+- name: a Cloud SQL disk that grows without a limit has no maximum
+  kind: gcpcloudsql
+  spec:
+    region: us-central1
+    instance_name: db
+    database_engine: POSTGRESQL
+    database_version: POSTGRES_16
+    tier: db-custom-4-15360
+  region: us-central1
+  lines:
+  - cloudsql-postgres-zonal-vcpu x 2920
+  - cloudsql-postgres-zonal-ram x 10950
+  - cloudsql-postgres-zonal-ssd x 10
+  maximum_unknown: true
+- name: an old PostgreSQL version adds extended support
+  kind: gcpcloudsql
+  spec:
+    region: us-central1
+    instance_name: db
+    database_engine: POSTGRESQL
+    database_version: POSTGRES_13
+    tier: db-custom-4-15360
+    availability_type: REGIONAL
+    disk:
+      size_gb: 100
+      auto_resize: false
+  region: us-central1
+  lines:
+  - cloudsql-postgres-regional-vcpu x 2920
+  - cloudsql-postgres-regional-ram x 10950
+  - cloudsql-extended-support-regional-vcpu x 2920
+  - cloudsql-postgres-regional-ssd x 100
+- name: a MySQL 8.0 minor version adds extended support and 8.4 does not
+  kind: gcpcloudsql
+  spec:
+    region: us-central1
+    instance_name: db
+    database_engine: MYSQL
+    database_version: MYSQL_8_0_39
+    tier: db-custom-2-7680
+    disk:
+      size_gb: 100
+      auto_resize: false
+  region: us-central1
+  lines:
+  - cloudsql-mysql-zonal-vcpu x 1460
+  - cloudsql-mysql-zonal-ram x 5475
+  - cloudsql-extended-support-zonal-vcpu x 1460
+  - cloudsql-mysql-zonal-ssd x 100
+- name: a MySQL 8.4 database carries no extended support
+  kind: gcpcloudsql
+  spec:
+    region: us-central1
+    instance_name: db
+    database_engine: MYSQL
+    database_version: MYSQL_8_4
+    tier: db-custom-2-7680
+    disk:
+      size_gb: 100
+      auto_resize: false
+      type: PD_HDD
+  region: us-central1
+  lines:
+  - cloudsql-mysql-zonal-vcpu x 1460
+  - cloudsql-mysql-zonal-ram x 5475
+  - cloudsql-mysql-zonal-hdd x 100
+- name: a shared-core Cloud SQL instance on an old version
+  kind: gcpcloudsql
+  spec:
+    region: us-central1
+    instance_name: db
+    database_engine: POSTGRESQL
+    database_version: POSTGRES_12
+    tier: db-g1-small
+    disk:
+      size_gb: 100
+      auto_resize: false
+  region: us-central1
+  lines:
+  - cloudsql-postgres-zonal-g1-small x 730
+  - cloudsql-extended-support-zonal-g1-small x 730
+  - cloudsql-postgres-zonal-ssd x 100
+- name: a stopped Cloud SQL database bills its disk and its address
+  kind: gcpcloudsql
+  spec:
+    region: us-central1
+    instance_name: db
+    database_engine: POSTGRESQL
+    database_version: POSTGRES_16
+    tier: db-custom-4-15360
+    activation_policy: NEVER
+    disk:
+      size_gb: 100
+      auto_resize: false
+    network:
+      ipv4_enabled: true
+  region: us-central1
+  lines:
+  - cloudsql-postgres-zonal-ssd x 100
+  - cloudsql-idle-ip x 730
+- name: an Enterprise Plus database with its data cache
+  kind: gcpcloudsql
+  spec:
+    region: us-central1
+    instance_name: db
+    database_engine: POSTGRESQL
+    database_version: POSTGRES_16
+    tier: db-perf-optimized-N-4
+    edition: ENTERPRISE_PLUS
+    data_cache_enabled: true
+    disk:
+      size_gb: 100
+      auto_resize: false
+  region: us-central1
+  lines:
+  - cloudsql-postgres-zonal-plus-vcpu x 2920
+  - cloudsql-postgres-zonal-plus-ram x 23360
+  - cloudsql-postgres-zonal-ssd x 100
+  - cloudsql-postgres-zonal-data-cache x 375
+- name: an Enterprise Plus database that does not say if it wants the data cache
+  kind: gcpcloudsql
+  spec:
+    region: us-central1
+    instance_name: db
+    database_engine: POSTGRESQL
+    database_version: POSTGRES_16
+    tier: db-perf-optimized-N-128
+    edition: ENTERPRISE_PLUS
+    disk:
+      size_gb: 100
+      auto_resize: false
+  region: us-central1
+  lines:
+  - cloudsql-postgres-zonal-plus-vcpu x 93440
+  - cloudsql-postgres-zonal-plus-ram x 630720
+  - cloudsql-postgres-zonal-ssd x 100
+  - cloudsql-postgres-zonal-data-cache x 0 up to 9000
+- name: an Enterprise Plus machine the rules do not list
+  kind: gcpcloudsql
+  spec:
+    region: us-central1
+    instance_name: db
+    database_engine: POSTGRESQL
+    database_version: POSTGRES_16
+    tier: db-perf-optimized-C4-8
+    edition: ENTERPRISE_PLUS
+    disk:
+      size_gb: 100
+      auto_resize: false
+  refused: db-perf-optimized-C4-8
+- name: a Cloud SQL tier whose name holds no size
+  kind: gcpcloudsql
+  spec:
+    region: us-central1
+    instance_name: db
+    database_engine: POSTGRESQL
+    database_version: POSTGRES_16
+    tier: db-n1-standard-4
+    disk:
+      size_gb: 100
+      auto_resize: false
+  refused: db-n1-standard-4
+- name: a Cloud SQL tier that is missing its memory
+  kind: gcpcloudsql
+  spec:
+    region: us-central1
+    instance_name: db
+    database_engine: POSTGRESQL
+    database_version: POSTGRES_16
+    tier: db-custom-4
+    disk:
+      size_gb: 100
+      auto_resize: false
+  refused: db-custom-4
+- name: a SQL Server instance
+  kind: gcpcloudsql
+  spec:
+    region: us-central1
+    instance_name: db
+    database_engine: SQLSERVER
+    database_version: SQLSERVER_2022_STANDARD
+    tier: db-custom-4-15360
+  refused: license
+- name: a Cloud SQL read pool
+  kind: gcpcloudsql
+  spec:
+    region: us-central1
+    instance_name: db
+    database_engine: POSTGRESQL
+    database_version: POSTGRES_16
+    tier: db-perf-optimized-N-4
+    edition: ENTERPRISE_PLUS
+    instance_type: READ_POOL_INSTANCE
+    node_count: 2
+  refused: read pool
+- name: a Cloud SQL instance that stands for a server outside Google
+  kind: gcpcloudsql
+  spec:
+    region: us-central1
+    instance_name: db
+    database_engine: POSTGRESQL
+    database_version: POSTGRES_16
+    tier: db-custom-4-15360
+    instance_type: ON_PREMISES_INSTANCE
+  refused: outside Google
+- name: a Cloud SQL instance on Hyperdisk
+  kind: gcpcloudsql
+  spec:
+    region: us-central1
+    instance_name: db
+    database_engine: POSTGRESQL
+    database_version: POSTGRES_16
+    tier: db-custom-4-15360
+    disk:
+      type: HYPERDISK_BALANCED
+      size_gb: 100
+  refused: Hyperdisk
+- name: a Basic Redis of 4 GiB is in band M1
+  kind: gcpredisinstance
+  spec:
+    instance_name: cache
+    region: us-central1
+    tier: BASIC
+    memory_size_gb: 4
+  region: us-central1
+  lines:
+  - redis-basic-m1 x 2920
+- name: a Basic Redis of 5 GiB is in band M2
+  kind: gcpredisinstance
+  spec:
+    instance_name: cache
+    region: us-central1
+    tier: BASIC
+    memory_size_gb: 5
+  region: us-central1
+  lines:
+  - redis-basic-m2 x 3650
+- name: a Basic Redis of 10 GiB is in band M2
+  kind: gcpredisinstance
+  spec:
+    instance_name: cache
+    region: us-central1
+    tier: BASIC
+    memory_size_gb: 10
+  region: us-central1
+  lines:
+  - redis-basic-m2 x 7300
+- name: a Basic Redis of 11 GiB is in band M3
+  kind: gcpredisinstance
+  spec:
+    instance_name: cache
+    region: us-central1
+    tier: BASIC
+    memory_size_gb: 11
+  region: us-central1
+  lines:
+  - redis-basic-m3 x 8030
+- name: a Basic Redis of 35 GiB is in band M3
+  kind: gcpredisinstance
+  spec:
+    instance_name: cache
+    region: us-central1
+    tier: BASIC
+    memory_size_gb: 35
+  region: us-central1
+  lines:
+  - redis-basic-m3 x 25550
+- name: a Basic Redis of 36 GiB is in band M4
+  kind: gcpredisinstance
+  spec:
+    instance_name: cache
+    region: us-central1
+    tier: BASIC
+    memory_size_gb: 36
+  region: us-central1
+  lines:
+  - redis-basic-m4 x 26280
+- name: a Basic Redis of 100 GiB is in band M4
+  kind: gcpredisinstance
+  spec:
+    instance_name: cache
+    region: us-central1
+    tier: BASIC
+    memory_size_gb: 100
+  region: us-central1
+  lines:
+  - redis-basic-m4 x 73000
+- name: a Basic Redis of 101 GiB is in band M5
+  kind: gcpredisinstance
+  spec:
+    instance_name: cache
+    region: us-central1
+    tier: BASIC
+    memory_size_gb: 101
+  region: us-central1
+  lines:
+  - redis-basic-m5 x 73730
+- name: a highly available Redis in Mumbai
+  kind: gcpredisinstance
+  spec:
+    instance_name: cache
+    region: asia-south1
+    tier: STANDARD_HA
+    memory_size_gb: 5
+  region: asia-south1
+  lines:
+  - redis-standard-m2 x 3650
+- name: a Redis with read replicas that leaves the count out runs two
+  kind: gcpredisinstance
+  spec:
+    instance_name: cache
+    region: us-central1
+    tier: STANDARD_HA
+    memory_size_gb: 5
+    read_replicas_mode: READ_REPLICAS_ENABLED
+  region: us-central1
+  lines:
+  - redis-standard-node-m2 x 10950
+- name: a Redis with one read replica
+  kind: gcpredisinstance
+  spec:
+    instance_name: cache
+    region: us-central1
+    tier: STANDARD_HA
+    memory_size_gb: 36
+    read_replicas_mode: READ_REPLICAS_ENABLED
+    replica_count: 1
+  region: us-central1
+  lines:
+  - redis-standard-node-m4 x 52560
+- name: a Redis too small for read replicas
+  kind: gcpredisinstance
+  spec:
+    instance_name: cache
+    region: us-central1
+    tier: STANDARD_HA
+    memory_size_gb: 2
+    read_replicas_mode: READ_REPLICAS_ENABLED
+  refused: from 5 GiB
+- name: Bigtable clusters in two zones of London are priced in London
+  kind: gcpbigtableinstance
+  spec:
+    instance_name: bt
+    clusters:
+    - cluster_id: cluster-1
+      zone: europe-west2-a
+      autoscaling_config:
+        min_nodes: 3
+        max_nodes: 30
+        cpu_target: 60
+    - cluster_id: cluster-2
+      zone: europe-west2-b
+      autoscaling_config:
+        min_nodes: 3
+        max_nodes: 30
+        cpu_target: 60
+  region: europe-west2
+  lines:
+  - bigtable-node x 4380 up to 43800
+  rates:
+  - bigtable-ssd-storage
+- name: a Bigtable Enterprise Plus cluster on HDD
+  kind: gcpbigtableinstance
+  spec:
+    instance_name: bt
+    edition: ENTERPRISE_PLUS
+    clusters:
+    - cluster_id: cluster-1
+      zone: us-central1-a
+      num_nodes: 3
+      storage_type: HDD
+  region: us-central1
+  lines:
+  - bigtable-node-plus x 2190
+  rates:
+  - bigtable-hdd-storage
+- name: Bigtable clusters in two regions have no one price
+  kind: gcpbigtableinstance
+  spec:
+    instance_name: bt
+    clusters:
+    - cluster_id: cluster-1
+      zone: us-central1-a
+      num_nodes: 3
+    - cluster_id: cluster-2
+      zone: europe-west1-b
+      num_nodes: 3
+  refused: different regions
+- name: a Bigtable cluster that leaves its size to Google
+  kind: gcpbigtableinstance
+  spec:
+    instance_name: bt
+    clusters:
+    - cluster_id: cluster-1
+      zone: us-central1-a
+  refused: Google picks its size
+- name: a function that scales to zero has only rates
+  kind: gcpcloudfunction
+  spec:
+    region: us-central1
+    function_name: f
+    service_config:
+      scaling:
+        max_instance_count: 10
+  region: us-central1
+  lines: []
+  rates:
+  - cloudrunfunctions-active-vcpu
+  - cloudrunfunctions-active-memory
+  - cloudrunfunctions-invocations
+  maximum_unknown: true
+- name: a warm function in Mumbai that states its CPU
+  kind: gcpcloudfunction
+  spec:
+    region: asia-south1
+    function_name: f
+    service_config:
+      available_cpu: '1'
+      available_memory: 1Gi
+      scaling:
+        min_instance_count: 1
+        max_instance_count: 10
+  region: asia-south1
+  lines:
+  - cloudrunfunctions-idle-min-instance-vcpu x 2628000
+  - cloudrunfunctions-idle-min-instance-memory x 2628000
+  rates:
+  - cloudrunfunctions-active-vcpu
+  - cloudrunfunctions-active-memory
+  - cloudrunfunctions-invocations
+  maximum_unknown: true
+- name: a warm function that states neither CPU nor memory
+  kind: gcpcloudfunction
+  spec:
+    region: us-central1
+    function_name: f
+    service_config:
+      scaling:
+        min_instance_count: 1
+        max_instance_count: 10
+  region: us-central1
+  lines:
+  - cloudrunfunctions-idle-min-instance-vcpu x 438876
+  - cloudrunfunctions-idle-min-instance-memory x 626564.02587890625
+  rates:
+  - cloudrunfunctions-active-vcpu
+  - cloudrunfunctions-active-memory
+  - cloudrunfunctions-invocations
+  maximum_unknown: true
+- name: a warm function whose CPU Google derives and does not publish
+  kind: gcpcloudfunction
+  spec:
+    region: us-central1
+    function_name: f
+    service_config:
+      available_memory: 1Gi
+      scaling:
+        min_instance_count: 1
+        max_instance_count: 10
+  refused: does not publish
+- name: an AlloyDB read pool is priced where its cluster is
+  kind: gcpalloydbinstance
+  parent_region: europe-west2
+  spec:
+    cluster:
+      value_from:
+        kind: GcpAlloydbCluster
+        name: c
+        field_path: status.outputs.cluster_id
+    instance_id: pool
+    cpu_count: 2
+    read_pool_config:
+      node_count: 1
+  region: europe-west2
+  lines:
+  - alloydb-instance-vcpu x 1460
+  - alloydb-instance-ram x 11680
+- name: an AlloyDB read pool whose cluster is not at hand
+  kind: gcpalloydbinstance
+  spec:
+    cluster:
+      value_from:
+        kind: GcpAlloydbCluster
+        name: c
+        field_path: status.outputs.cluster_id
+    instance_id: pool
+    cpu_count: 2
+    read_pool_config:
+      node_count: 1
+  refused: cluster
+- name: a Cloud Run job with a GPU
+  kind: gcpcloudrunjob
+  spec:
+    region: us-central1
+    template:
+      containers:
+      - image: x
+      node_selector:
+        accelerator: nvidia-l4
+  region: us-central1
+  lines: []
+  rates:
+  - cloudrun-job-vcpu
+  - cloudrun-job-memory
+  - cloudrun-l4-gpu-zonal-redundancy
+- name: a BigQuery dataset in the EU billed by physical bytes
+  kind: gcpbigquerydataset
+  spec:
+    dataset_id: d
+    location: EU
+    storage_billing_model: PHYSICAL
+  region: EU
+  lines: []
+  rates:
+  - bigquery-active-physical-storage
+- name: a Firestore database in the European multi-region
+  kind: gcpfirestoredatabase
+  spec:
+    database_name: d
+    location_id: eur3
+    type: FIRESTORE_NATIVE
+  region: eur3
+  lines: []
+  rates:
+  - firestore-storage
+  - firestore-reads
+  - firestore-writes
+  - firestore-deletes
+- name: a Spanner database on a Mumbai instance
+  kind: gcpspannerdatabase
+  parent_spec:
+    config: regional-asia-south1
+  spec:
+    instance:
+      value_from:
+        kind: GcpSpannerInstance
+        name: i
+        field_path: status.outputs.instance_name
+    database_name: orders
+  region: asia-south1
+  lines: []
+  rates:
+  - spanner-regional-storage
+- name: a Spanner database on a multi-region instance
+  kind: gcpspannerdatabase
+  parent_spec:
+    config: nam6
+  spec:
+    instance:
+      value_from:
+        kind: GcpSpannerInstance
+        name: i
+        field_path: status.outputs.instance_name
+    database_name: orders
+  region: global
+  lines: []
+  rates:
+  - spanner-nam6-storage
 - name: a Hyperscale database has no license fee and states its storage rate
   kind: azuremssqldatabase
   parent_region: westeurope

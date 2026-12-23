@@ -10,15 +10,15 @@ spec:
   cost_drivers:
     - field_path: google_api_sources
       sku_meter: bus publishing
-      pricing_unit: events per million
+      pricing_unit: events
       impact: Every event a source publishes into the bus bills the Eventarc Advanced bus-publishing meter -- $1.00 per 1,000,000 count -- and a Google API source turns entire Google-service event streams (audit logs, direct events) into publishers. Events larger than 16 KiB bill per 16 KiB portion, so a 1 MiB event counts as 64.
     - field_path: enrollments
       sku_meter: pipeline messages
-      pricing_unit: messages per million
+      pricing_unit: events
       impact: Each message an enrollment routes into a pipeline bills $0.50 per 1,000,000 count on top of its bus publishing -- and enrollments multiply, not split, the meter; a broad celMatch of "true" routes 100% of published events, and two overlapping matches deliver the same event twice.
     - field_path: pipelines
       sku_meter: pipeline transformations
-      pricing_unit: operations per million
+      pricing_unit: operations
       impact: A pipeline that applies a mediation transformation or converts payload formats (Avro/JSON/Protobuf) bills $0.40 per 1,000,000 count per operation; pipelines that pass payloads through untouched skip this meter entirely.
     - field_path: log_severity
       sku_meter: Cloud Logging ingestion

@@ -24,7 +24,7 @@ spec:
     - field_path: service_config.available_memory
       sku_meter: active memory
       pricing_unit: GiB-seconds
-      impact: The instance's memory allocation multiplies every billed second -- $0.0000025 per GiB-second active in us-central1 -- and multiplies the idle floor when min instances are set. Unset defaults to 256 MiB, and when available_cpu is also unset GCP derives the CPU allocation from this value, so memory moves both meters.
+      impact: The instance's memory allocation multiplies every billed second -- $0.0000025 per GiB-second active in us-central1 -- and multiplies the idle floor when min instances are set. Unset defaults to 256M, and when available_cpu is also unset GCP derives the CPU allocation from this value, so memory moves both meters.
     - field_path: service_config.available_cpu
       sku_meter: active vCPU
       pricing_unit: vCPU-seconds
@@ -44,6 +44,10 @@ spec:
     - field_path: build_config
       sku_meter: function build
       impact: Every deploy runs a Cloud Build build of the source archive and stores the image in Artifact Registry -- both bill on their own services per deploy, beyond their free tiers, even when the function's own usage stays free.
+    - field_path: service_config.scaling.max_instance_count
+      sku_meter: invocations
+      pricing_unit: invocations
+      impact: Every invocation bills past the monthly free allowance; the instance limit caps how many run at once, not how many arrive in a month.
   free_tier: Google zero-rates the first 2,000,000 invocations plus the first 180,000 vCPU-seconds and 360,000 GiB-seconds of active time each month, aggregated per billing account, applied as a spend-based discount at Tier 1 pricing per cloud.google.com/run/pricing (read 2026-08-22). Estimates state list prices and never net the free tier out.
   estimate_exclusions:
     - invocations -- $0.40 per million beyond the free 2 million; volume is the workload's, not the manifest's
@@ -52,4 +56,4 @@ spec:
     - Eventarc delivery and Pub/Sub message charges for event-triggered functions bill on those services, and retries redeliver at the same rates
     - network egress follows Google Cloud networking pricing; connector-routed traffic adds the GcpServerlessVpcConnector's own standing cost on that component
     - Secret Manager access operations for secret env vars and volumes bill on the secret's project
-  notes: "A Gen 2 function IS a Cloud Run service under request-based billing -- the bill shows Cloud Run Functions SKUs at Cloud Run's rates. The manifest commits exactly one thing: the min-instance idle floor, min_instance_count x (derived vCPU x idle vCPU rate + memory GiB x idle memory rate) x seconds in the month. Everything else follows invocations. When available_cpu and available_memory are both unset, the floor prices GCP's documented 256 MiB default with its derived fractional vCPU."
+  notes: "A Gen 2 function IS a Cloud Run service under request-based billing -- the bill shows Cloud Run Functions SKUs at Cloud Run's rates. The manifest commits exactly one thing: the min-instance idle floor, min_instance_count x (derived vCPU x idle vCPU rate + memory GiB x idle memory rate) x seconds in the month. Everything else follows invocations. When available_cpu and available_memory are both unset, the floor prices GCP's documented 256M default with its derived fractional vCPU."

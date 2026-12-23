@@ -26,7 +26,7 @@ spec:
           quantity_basis: one active key version -- the STATED assumption is the single initial version the key is created with; an unset purpose is assumed ENCRYPT_DECRYPT and an unset protection level SOFTWARE, the documented GCP defaults. Cloud KMS version rates are location-independent, one list price across locations.
           list_unit_price: "0.06"
           price_source: https://cloudbilling.googleapis.com/v1/services/EE2F-D110-890C/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "0.0600"
       total_list_cost: "0.0600"
       at_most_unknown_reason: each rotation adds a key version that keeps billing until it is destroyed, so the number of versions has no limit
@@ -36,7 +36,7 @@ spec:
           pricing_unit: operations
           list_unit_price: "0.000003"
           price_source: https://cloudbilling.googleapis.com/v1/services/EE2F-D110-890C/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every encrypt, decrypt, sign, verify, or MAC call made with the key
       exclusions:
         - versions created or imported after provisioning -- each one is another active version billing monthly at the key's protection-level rate
@@ -53,7 +53,7 @@ spec:
           quantity_basis: one active key version -- the STATED assumption is the single initial version the key is created with; an unset purpose is assumed ENCRYPT_DECRYPT and an unset protection level SOFTWARE, the documented GCP defaults. Cloud KMS version rates are location-independent, one list price across locations.
           list_unit_price: "1"
           price_source: https://cloudbilling.googleapis.com/v1/services/EE2F-D110-890C/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "1.0000"
       total_list_cost: "1.0000"
       at_most_unknown_reason: each rotation adds a key version that keeps billing until it is destroyed, so the number of versions has no limit
@@ -63,7 +63,7 @@ spec:
           pricing_unit: operations
           list_unit_price: "0.000003"
           price_source: https://cloudbilling.googleapis.com/v1/services/EE2F-D110-890C/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every encrypt, decrypt, sign, verify, or MAC call made with the key
       exclusions:
         - versions created or imported after provisioning -- each one is another active version billing monthly at the key's protection-level rate
@@ -80,7 +80,7 @@ spec:
           quantity_basis: one active key version -- the STATED assumption is the single initial version the key is created with; an unset purpose is assumed ENCRYPT_DECRYPT and an unset protection level SOFTWARE, the documented GCP defaults. Cloud KMS version rates are location-independent, one list price across locations.
           list_unit_price: "0.06"
           price_source: https://cloudbilling.googleapis.com/v1/services/EE2F-D110-890C/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "0.0600"
       total_list_cost: "0.0600"
       rates:
@@ -89,7 +89,7 @@ spec:
           pricing_unit: operations
           list_unit_price: "0.000003"
           price_source: https://cloudbilling.googleapis.com/v1/services/EE2F-D110-890C/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every encrypt, decrypt, sign, verify, or MAC call made with the key
       exclusions:
         - versions created or imported after provisioning -- each one is another active version billing monthly at the key's protection-level rate
@@ -106,7 +106,7 @@ spec:
           pricing_unit: operations
           list_unit_price: "0.000003"
           price_source: https://cloudbilling.googleapis.com/v1/services/EE2F-D110-890C/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every encrypt, decrypt, sign, verify, or MAC call made with the key
       exclusions:
         - versions created or imported after provisioning -- each one is another active version billing monthly at the key's protection-level rate

@@ -65,6 +65,22 @@ spec:
       sku_meter: read pool nodes
       pricing_unit: vCPU-hours
       impact: A READ_POOL_INSTANCE multiplies the tier's machine cost by its node count; read_pool_auto_scale turns the count into a floor-to-ceiling range.
+    - field_path: tier
+      sku_meter: shared-core instance
+      pricing_unit: instance-hours
+      impact: db-f1-micro and db-g1-small bill one price for the whole small machine, not per vCPU and GiB.
+    - field_path: database_version
+      sku_meter: extended support
+      pricing_unit: vCPU-hours
+      impact: A version past its end of life adds a charge for every vCPU, at the same rate for every edition and double for REGIONAL -- moving to a supported version removes it.
+    - field_path: database_version
+      sku_meter: shared-core extended support
+      pricing_unit: instance-hours
+      impact: The same charge on a shared-core machine, billed for the machine.
+    - field_path: network.ipv4_enabled
+      sku_meter: public IP address while stopped
+      pricing_unit: IP-hours
+      impact: The public address is free while the instance runs and bills by the hour once activation_policy is NEVER.
   estimate_exclusions:
     - backup storage bills per retained GiB and grows with database churn and retention settings
     - network egress from the instance follows client placement

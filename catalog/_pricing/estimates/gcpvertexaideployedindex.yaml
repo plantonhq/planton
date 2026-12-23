@@ -26,7 +26,7 @@ spec:
           quantity_basis: "min_replica_count serving nodes of the pinned machine type, every hour of the month, at the regional Vector Search node-hour rate. STATED assumption: a single-shard index -- replicas run per index shard, and the shard count is a property of the referenced GcpVertexAiIndex, invisible here; a multi-shard index multiplies this line by its shard count."
           list_unit_price: "0.7504672"
           price_source: https://cloudbilling.googleapis.com/v1/services/C7E2-9256-1C43/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "1095.682112"
           at_most_quantity: "7300"
           at_most_basis: max_replica_count serving nodes (the same as the minimum when unset), every hour of the month at the same rate, on the same single-shard assumption.
@@ -49,7 +49,7 @@ spec:
           quantity_basis: "min_replica_count serving nodes of the pinned machine type, every hour of the month, at the regional Vector Search node-hour rate. STATED assumption: a single-shard index -- replicas run per index shard, and the shard count is a property of the referenced GcpVertexAiIndex, invisible here; a multi-shard index multiplies this line by its shard count."
           list_unit_price: "0.7504672"
           price_source: https://cloudbilling.googleapis.com/v1/services/C7E2-9256-1C43/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "1095.682112"
           at_most_quantity: "3650"
           at_most_basis: max_replica_count serving nodes (the same as the minimum when unset), every hour of the month at the same rate, on the same single-shard assumption.

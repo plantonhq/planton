@@ -26,21 +26,21 @@ spec:
           pricing_unit: VM-hours
           list_unit_price: "0.0014"
           price_source: https://cloudbilling.googleapis.com/v1/services/E505-1604-58F8/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every hour for each VM using the gateway, up to 32 VMs; Google charges nothing more per VM beyond that
         - sku_meter: NAT external IP usage
           service_name: Networking
           pricing_unit: IP-hours
           list_unit_price: "0.005"
           price_source: https://cloudbilling.googleapis.com/v1/services/E505-1604-58F8/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every hour for each address Google allocates to the gateway, a number that grows with the VMs behind it
         - sku_meter: NAT data processed
           service_name: Networking
           pricing_unit: GiB
           list_unit_price: "0.045"
           price_source: https://cloudbilling.googleapis.com/v1/services/E505-1604-58F8/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GiB the gateway translates, in either direction
       exclusions:
         - network egress of the translated traffic bills at the network's own rates
@@ -57,7 +57,7 @@ spec:
           quantity_basis: each manually attached static address bills every hour it is assigned to the gateway, regardless of traffic
           list_unit_price: "0.005"
           price_source: https://cloudbilling.googleapis.com/v1/services/E505-1604-58F8/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "7.3000"
       total_list_cost: "7.3000"
       at_most_unknown_reason: a public gateway bills for every VM that uses it and every GiB it translates, and neither is set in this manifest
@@ -67,14 +67,14 @@ spec:
           pricing_unit: VM-hours
           list_unit_price: "0.0014"
           price_source: https://cloudbilling.googleapis.com/v1/services/E505-1604-58F8/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every hour for each VM using the gateway, up to 32 VMs; Google charges nothing more per VM beyond that
         - sku_meter: NAT data processed
           service_name: Networking
           pricing_unit: GiB
           list_unit_price: "0.045"
           price_source: https://cloudbilling.googleapis.com/v1/services/E505-1604-58F8/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GiB the gateway translates, in either direction
       exclusions:
         - network egress of the translated traffic bills at the network's own rates
@@ -92,7 +92,7 @@ spec:
           quantity_basis: one PRIVATE gateway billed a flat rate every hour of the month from creation, idle or busy
           list_unit_price: "0.045"
           price_source: https://cloudbilling.googleapis.com/v1/services/E505-1604-58F8/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "32.8500"
       total_list_cost: "32.8500"
       rates:
@@ -101,7 +101,7 @@ spec:
           pricing_unit: GiB
           list_unit_price: "0.045"
           price_source: https://cloudbilling.googleapis.com/v1/services/E505-1604-58F8/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every GiB translated between the private networks, in either direction
       exclusions:
         - network egress of the translated traffic bills at the network's own rates

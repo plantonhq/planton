@@ -1,0 +1,22 @@
+# Cost derivation: a workflow costs nothing until it runs. Each step it runs
+# bills, at one price in every region.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: gcpworkflow
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    assumption: global
+  rates:
+    - sku_meter: workflow steps
+      price_slug: workflows-internal-step
+      basis: every internal step (assignments, conditions, calls to Google's own services), past the 5,000 a month the billing account gets free
+    - sku_meter: external workflow steps
+      price_slug: workflows-external-step
+      basis: every step that calls an address outside Google Cloud, past the 2,000 a month the billing account gets free
+  exclusions:
+    - text: what the steps call bills on its own component
+    - text: call logs bill on Cloud Logging

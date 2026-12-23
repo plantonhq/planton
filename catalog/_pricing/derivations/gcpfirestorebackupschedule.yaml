@@ -1,0 +1,36 @@
+# Cost derivation: the schedule is free. Each backup it takes bills per GiB for
+# as long as it is kept, at the rate of the database's location.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: gcpfirestorebackupschedule
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: $database.location_id
+  links:
+    - name: database
+      via_field: database
+      kind: GcpFirestoreDatabase
+      preset_spec:
+        location_id: us-central1
+  rates:
+    - sku_meter: backup data
+      applies_when:
+        - field_path: $database.database_edition
+          op: not_equals
+          value: ENTERPRISE
+      price_slug: firestore-backup
+      basis: every GiB of backup kept for a month; each backup is as large as the database was when it was taken
+    - sku_meter: backup data
+      applies_when:
+        - field_path: $database.database_edition
+          op: equals
+          value: ENTERPRISE
+      price_slug: firestore-enterprise-backup
+      basis: every GiB of backup kept for a month; each backup is as large as the database was when it was taken
+  exclusions:
+    - text: the database's own storage and operations bill on the database
+    - text: a restore bills per GiB when it runs

@@ -147,7 +147,7 @@ func (x Condition_Op) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Condition_Op.Descriptor instead.
 func (Condition_Op) EnumDescriptor() ([]byte, []int) {
-	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{9, 0}
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{10, 0}
 }
 
 // CatalogKindCostDerivationSpec holds one kind's machine-executable
@@ -797,8 +797,13 @@ type RegionBinding struct {
 	// available. For a kind that states its own region and also inherits one
 	// (a node pool's "location", then "$cluster.location").
 	ElseFromFields []string `protobuf:"bytes,5,rep,name=else_from_fields,json=elseFromFields,proto3" json:"else_from_fields,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// The region every element of a list agrees on, for a kind whose only
+	// locations are inside a list (each Bigtable cluster names its own
+	// zone). Set instead of from_field, from_table and else_from_fields, and
+	// without an assumption: what the list does not say is never assumed.
+	FromList      *RegionFromList `protobuf:"bytes,6,opt,name=from_list,json=fromList,proto3" json:"from_list,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RegionBinding) Reset() {
@@ -866,6 +871,73 @@ func (x *RegionBinding) GetElseFromFields() []string {
 	return nil
 }
 
+func (x *RegionBinding) GetFromList() *RegionFromList {
+	if x != nil {
+		return x.FromList
+	}
+	return nil
+}
+
+// RegionFromList reads one region out of a repeated field. Each element's
+// text is read first, then zone_to_region applies to it, then the regions
+// are compared. The estimate is refused when the list is empty, when any
+// element's location is unset, a placeholder or a reference to another
+// resource, and when the elements are in different regions, because an
+// estimate is priced in one region.
+type RegionFromList struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Spec-relative path to the repeated message field ("clusters").
+	List string `protobuf:"bytes,1,opt,name=list,proto3" json:"list,omitempty"`
+	// Element-relative path to the location ("zone").
+	FieldPath     string `protobuf:"bytes,2,opt,name=field_path,json=fieldPath,proto3" json:"field_path,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RegionFromList) Reset() {
+	*x = RegionFromList{}
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RegionFromList) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RegionFromList) ProtoMessage() {}
+
+func (x *RegionFromList) ProtoReflect() protoreflect.Message {
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RegionFromList.ProtoReflect.Descriptor instead.
+func (*RegionFromList) Descriptor() ([]byte, []int) {
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *RegionFromList) GetList() string {
+	if x != nil {
+		return x.List
+	}
+	return ""
+}
+
+func (x *RegionFromList) GetFieldPath() string {
+	if x != nil {
+		return x.FieldPath
+	}
+	return ""
+}
+
 // RefusalRule names one configuration shape whose committed cost is
 // unknowable, and why.
 type RefusalRule struct {
@@ -884,7 +956,7 @@ type RefusalRule struct {
 
 func (x *RefusalRule) Reset() {
 	*x = RefusalRule{}
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[7]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -896,7 +968,7 @@ func (x *RefusalRule) String() string {
 func (*RefusalRule) ProtoMessage() {}
 
 func (x *RefusalRule) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[7]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -909,7 +981,7 @@ func (x *RefusalRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RefusalRule.ProtoReflect.Descriptor instead.
 func (*RefusalRule) Descriptor() ([]byte, []int) {
-	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{7}
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *RefusalRule) GetWhen() []*Condition {
@@ -1018,7 +1090,7 @@ type LineRule struct {
 
 func (x *LineRule) Reset() {
 	*x = LineRule{}
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[8]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1030,7 +1102,7 @@ func (x *LineRule) String() string {
 func (*LineRule) ProtoMessage() {}
 
 func (x *LineRule) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[8]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1043,7 +1115,7 @@ func (x *LineRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LineRule.ProtoReflect.Descriptor instead.
 func (*LineRule) Descriptor() ([]byte, []int) {
-	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{8}
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *LineRule) GetSkuMeter() string {
@@ -1228,7 +1300,7 @@ type Condition struct {
 
 func (x *Condition) Reset() {
 	*x = Condition{}
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[9]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1240,7 +1312,7 @@ func (x *Condition) String() string {
 func (*Condition) ProtoMessage() {}
 
 func (x *Condition) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[9]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1253,7 +1325,7 @@ func (x *Condition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Condition.ProtoReflect.Descriptor instead.
 func (*Condition) Descriptor() ([]byte, []int) {
-	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{9}
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *Condition) GetFieldPath() string {
@@ -1297,6 +1369,7 @@ type QuantityFactor struct {
 	//	*QuantityFactor_FromTable
 	//	*QuantityFactor_ZoneCount
 	//	*QuantityFactor_SumOfCounts
+	//	*QuantityFactor_NamePart
 	Factor        isQuantityFactor_Factor `protobuf_oneof:"factor"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1304,7 +1377,7 @@ type QuantityFactor struct {
 
 func (x *QuantityFactor) Reset() {
 	*x = QuantityFactor{}
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[10]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1316,7 +1389,7 @@ func (x *QuantityFactor) String() string {
 func (*QuantityFactor) ProtoMessage() {}
 
 func (x *QuantityFactor) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[10]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1329,7 +1402,7 @@ func (x *QuantityFactor) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuantityFactor.ProtoReflect.Descriptor instead.
 func (*QuantityFactor) Descriptor() ([]byte, []int) {
-	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{10}
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *QuantityFactor) GetFactor() isQuantityFactor_Factor {
@@ -1411,6 +1484,15 @@ func (x *QuantityFactor) GetSumOfCounts() *SumOfCounts {
 	return nil
 }
 
+func (x *QuantityFactor) GetNamePart() *NamePart {
+	if x != nil {
+		if x, ok := x.Factor.(*QuantityFactor_NamePart); ok {
+			return x.NamePart
+		}
+	}
+	return nil
+}
+
 type isQuantityFactor_Factor interface {
 	isQuantityFactor_Factor()
 }
@@ -1467,6 +1549,11 @@ type QuantityFactor_SumOfCounts struct {
 	SumOfCounts *SumOfCounts `protobuf:"bytes,8,opt,name=sum_of_counts,json=sumOfCounts,proto3,oneof"`
 }
 
+type QuantityFactor_NamePart struct {
+	// A number written inside a name (the 4 in "db-custom-4-15360").
+	NamePart *NamePart `protobuf:"bytes,9,opt,name=name_part,json=namePart,proto3,oneof"`
+}
+
 func (*QuantityFactor_Constant) isQuantityFactor_Factor() {}
 
 func (*QuantityFactor_FieldValue) isQuantityFactor_Factor() {}
@@ -1482,6 +1569,90 @@ func (*QuantityFactor_FromTable) isQuantityFactor_Factor() {}
 func (*QuantityFactor_ZoneCount) isQuantityFactor_Factor() {}
 
 func (*QuantityFactor_SumOfCounts) isQuantityFactor_Factor() {}
+
+func (*QuantityFactor_NamePart) isQuantityFactor_Factor() {}
+
+// NamePart reads a number out of a setting whose name spells its size
+// ("db-custom-4-15360" is 4 vCPUs and 15360 MB). The prefix is taken off,
+// the rest is split at every delimiter, and the part at position is read
+// as a plain decimal. The figure is refused, never an error, when the
+// field is unset or refers to another resource, when the name does not
+// begin with the prefix, when it has no part at that position, and when
+// the part is not a plain number. The number is used as written: a rule
+// converts its unit with a constant beside it (MB to GiB is
+// "0.0009765625").
+type NamePart struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Path to the field carrying the name (element-relative inside an
+	// expanded rule).
+	FieldPath string `protobuf:"bytes,1,opt,name=field_path,json=fieldPath,proto3" json:"field_path,omitempty"`
+	// What the name must begin with, e.g. "db-custom-".
+	Prefix string `protobuf:"bytes,2,opt,name=prefix,proto3" json:"prefix,omitempty"`
+	// What separates the parts, e.g. "-".
+	Delimiter string `protobuf:"bytes,3,opt,name=delimiter,proto3" json:"delimiter,omitempty"`
+	// Which part to read, counted from 1.
+	Position      int32 `protobuf:"varint,4,opt,name=position,proto3" json:"position,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NamePart) Reset() {
+	*x = NamePart{}
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NamePart) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NamePart) ProtoMessage() {}
+
+func (x *NamePart) ProtoReflect() protoreflect.Message {
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NamePart.ProtoReflect.Descriptor instead.
+func (*NamePart) Descriptor() ([]byte, []int) {
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *NamePart) GetFieldPath() string {
+	if x != nil {
+		return x.FieldPath
+	}
+	return ""
+}
+
+func (x *NamePart) GetPrefix() string {
+	if x != nil {
+		return x.Prefix
+	}
+	return ""
+}
+
+func (x *NamePart) GetDelimiter() string {
+	if x != nil {
+		return x.Delimiter
+	}
+	return ""
+}
+
+func (x *NamePart) GetPosition() int32 {
+	if x != nil {
+		return x.Position
+	}
+	return 0
+}
 
 // ZoneCount says how many zones a resource sized per zone runs in: the
 // first list that names any zones is counted; when none does, a zonal
@@ -1502,7 +1673,7 @@ type ZoneCount struct {
 
 func (x *ZoneCount) Reset() {
 	*x = ZoneCount{}
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[11]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1514,7 +1685,7 @@ func (x *ZoneCount) String() string {
 func (*ZoneCount) ProtoMessage() {}
 
 func (x *ZoneCount) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[11]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1527,7 +1698,7 @@ func (x *ZoneCount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZoneCount.ProtoReflect.Descriptor instead.
 func (*ZoneCount) Descriptor() ([]byte, []int) {
-	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{11}
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ZoneCount) GetLists() []*ZoneList {
@@ -1565,7 +1736,7 @@ type ZoneList struct {
 
 func (x *ZoneList) Reset() {
 	*x = ZoneList{}
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[12]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1577,7 +1748,7 @@ func (x *ZoneList) String() string {
 func (*ZoneList) ProtoMessage() {}
 
 func (x *ZoneList) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[12]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1590,7 +1761,7 @@ func (x *ZoneList) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZoneList.ProtoReflect.Descriptor instead.
 func (*ZoneList) Descriptor() ([]byte, []int) {
-	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{12}
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ZoneList) GetFieldPath() string {
@@ -1622,7 +1793,7 @@ type SumOfCounts struct {
 
 func (x *SumOfCounts) Reset() {
 	*x = SumOfCounts{}
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[13]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1634,7 +1805,7 @@ func (x *SumOfCounts) String() string {
 func (*SumOfCounts) ProtoMessage() {}
 
 func (x *SumOfCounts) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[13]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1647,7 +1818,7 @@ func (x *SumOfCounts) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SumOfCounts.ProtoReflect.Descriptor instead.
 func (*SumOfCounts) Descriptor() ([]byte, []int) {
-	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{13}
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *SumOfCounts) GetCountOf() []string {
@@ -1684,7 +1855,7 @@ type SubtractBaseline struct {
 
 func (x *SubtractBaseline) Reset() {
 	*x = SubtractBaseline{}
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[14]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1696,7 +1867,7 @@ func (x *SubtractBaseline) String() string {
 func (*SubtractBaseline) ProtoMessage() {}
 
 func (x *SubtractBaseline) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[14]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1709,7 +1880,7 @@ func (x *SubtractBaseline) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubtractBaseline.ProtoReflect.Descriptor instead.
 func (*SubtractBaseline) Descriptor() ([]byte, []int) {
-	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{14}
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *SubtractBaseline) GetFieldPath() string {
@@ -1748,7 +1919,7 @@ type FieldValue struct {
 
 func (x *FieldValue) Reset() {
 	*x = FieldValue{}
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[15]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1760,7 +1931,7 @@ func (x *FieldValue) String() string {
 func (*FieldValue) ProtoMessage() {}
 
 func (x *FieldValue) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[15]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1773,7 +1944,7 @@ func (x *FieldValue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FieldValue.ProtoReflect.Descriptor instead.
 func (*FieldValue) Descriptor() ([]byte, []int) {
-	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{15}
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *FieldValue) GetFieldPath() string {
@@ -1819,7 +1990,7 @@ type PriceLookup struct {
 
 func (x *PriceLookup) Reset() {
 	*x = PriceLookup{}
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[16]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1831,7 +2002,7 @@ func (x *PriceLookup) String() string {
 func (*PriceLookup) ProtoMessage() {}
 
 func (x *PriceLookup) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[16]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1844,7 +2015,7 @@ func (x *PriceLookup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PriceLookup.ProtoReflect.Descriptor instead.
 func (*PriceLookup) Descriptor() ([]byte, []int) {
-	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{16}
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *PriceLookup) GetServiceName() string {
@@ -1895,7 +2066,7 @@ type AttributeBinding struct {
 
 func (x *AttributeBinding) Reset() {
 	*x = AttributeBinding{}
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[17]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1907,7 +2078,7 @@ func (x *AttributeBinding) String() string {
 func (*AttributeBinding) ProtoMessage() {}
 
 func (x *AttributeBinding) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[17]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1920,7 +2091,7 @@ func (x *AttributeBinding) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AttributeBinding.ProtoReflect.Descriptor instead.
 func (*AttributeBinding) Descriptor() ([]byte, []int) {
-	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{17}
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *AttributeBinding) GetKey() string {
@@ -2018,7 +2189,7 @@ type ConditionalText struct {
 
 func (x *ConditionalText) Reset() {
 	*x = ConditionalText{}
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[18]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2030,7 +2201,7 @@ func (x *ConditionalText) String() string {
 func (*ConditionalText) ProtoMessage() {}
 
 func (x *ConditionalText) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[18]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2043,7 +2214,7 @@ func (x *ConditionalText) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConditionalText.ProtoReflect.Descriptor instead.
 func (*ConditionalText) Descriptor() ([]byte, []int) {
-	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{18}
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ConditionalText) GetAppliesWhen() []*Condition {
@@ -2112,7 +2283,7 @@ const file_finops_catalogkindcostderivation_v1_spec_proto_rawDesc = "" +
 	"price_slug\x18\x03 \x01(\tH\x00R\tpriceSlug\x12a\n" +
 	"\fprice_lookup\x18\x04 \x01(\v2<.dev.planton.finops.catalogkindcostderivation.v1.PriceLookupH\x00R\vpriceLookup\x12\x14\n" +
 	"\x05basis\x18\x05 \x01(\tR\x05basisB\a\n" +
-	"\x05price\"\xfa\x01\n" +
+	"\x05price\"\xd8\x02\n" +
 	"\rRegionBinding\x12\x1d\n" +
 	"\n" +
 	"from_field\x18\x01 \x01(\tR\tfromField\x12\x1e\n" +
@@ -2122,7 +2293,12 @@ const file_finops_catalogkindcostderivation_v1_spec_proto_rawDesc = "" +
 	"\x0ezone_to_region\x18\x03 \x01(\bR\fzoneToRegion\x12Z\n" +
 	"\n" +
 	"from_table\x18\x04 \x01(\v2;.dev.planton.finops.catalogkindcostderivation.v1.TableValueR\tfromTable\x12(\n" +
-	"\x10else_from_fields\x18\x05 \x03(\tR\x0eelseFromFields\"u\n" +
+	"\x10else_from_fields\x18\x05 \x03(\tR\x0eelseFromFields\x12\\\n" +
+	"\tfrom_list\x18\x06 \x01(\v2?.dev.planton.finops.catalogkindcostderivation.v1.RegionFromListR\bfromList\"C\n" +
+	"\x0eRegionFromList\x12\x12\n" +
+	"\x04list\x18\x01 \x01(\tR\x04list\x12\x1d\n" +
+	"\n" +
+	"field_path\x18\x02 \x01(\tR\tfieldPath\"u\n" +
 	"\vRefusalRule\x12N\n" +
 	"\x04when\x18\x01 \x03(\v2:.dev.planton.finops.catalogkindcostderivation.v1.ConditionR\x04when\x12\x16\n" +
 	"\x06reason\x18\x02 \x01(\tR\x06reason\"\xd5\x06\n" +
@@ -2159,7 +2335,7 @@ const file_finops_catalogkindcostderivation_v1_spec_proto_rawDesc = "" +
 	"\n" +
 	"\x06is_set\x10\x03\x12\f\n" +
 	"\bis_unset\x10\x04\x12\x0f\n" +
-	"\vstarts_with\x10\x05\"\xee\x04\n" +
+	"\vstarts_with\x10\x05\"\xc8\x05\n" +
 	"\x0eQuantityFactor\x12\x1c\n" +
 	"\bconstant\x18\x01 \x01(\tH\x00R\bconstant\x12^\n" +
 	"\vfield_value\x18\x02 \x01(\v2;.dev.planton.finops.catalogkindcostderivation.v1.FieldValueH\x00R\n" +
@@ -2171,8 +2347,15 @@ const file_finops_catalogkindcostderivation_v1_spec_proto_rawDesc = "" +
 	"from_table\x18\x06 \x01(\v2;.dev.planton.finops.catalogkindcostderivation.v1.TableValueH\x00R\tfromTable\x12[\n" +
 	"\n" +
 	"zone_count\x18\a \x01(\v2:.dev.planton.finops.catalogkindcostderivation.v1.ZoneCountH\x00R\tzoneCount\x12b\n" +
-	"\rsum_of_counts\x18\b \x01(\v2<.dev.planton.finops.catalogkindcostderivation.v1.SumOfCountsH\x00R\vsumOfCountsB\b\n" +
-	"\x06factor\"\xae\x01\n" +
+	"\rsum_of_counts\x18\b \x01(\v2<.dev.planton.finops.catalogkindcostderivation.v1.SumOfCountsH\x00R\vsumOfCounts\x12X\n" +
+	"\tname_part\x18\t \x01(\v29.dev.planton.finops.catalogkindcostderivation.v1.NamePartH\x00R\bnamePartB\b\n" +
+	"\x06factor\"{\n" +
+	"\bNamePart\x12\x1d\n" +
+	"\n" +
+	"field_path\x18\x01 \x01(\tR\tfieldPath\x12\x16\n" +
+	"\x06prefix\x18\x02 \x01(\tR\x06prefix\x12\x1c\n" +
+	"\tdelimiter\x18\x03 \x01(\tR\tdelimiter\x12\x1a\n" +
+	"\bposition\x18\x04 \x01(\x05R\bposition\"\xae\x01\n" +
 	"\tZoneCount\x12O\n" +
 	"\x05lists\x18\x01 \x03(\v29.dev.planton.finops.catalogkindcostderivation.v1.ZoneListR\x05lists\x12%\n" +
 	"\x0elocation_field\x18\x02 \x01(\tR\rlocationField\x12)\n" +
@@ -2232,7 +2415,7 @@ func file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP() []byte {
 }
 
 var file_finops_catalogkindcostderivation_v1_spec_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
+var file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_finops_catalogkindcostderivation_v1_spec_proto_goTypes = []any{
 	(SizeUnit)(0),                         // 0: dev.planton.finops.catalogkindcostderivation.v1.SizeUnit
 	(Condition_Op)(0),                     // 1: dev.planton.finops.catalogkindcostderivation.v1.Condition.Op
@@ -2243,61 +2426,65 @@ var file_finops_catalogkindcostderivation_v1_spec_proto_goTypes = []any{
 	(*TableValue)(nil),                    // 6: dev.planton.finops.catalogkindcostderivation.v1.TableValue
 	(*RateRule)(nil),                      // 7: dev.planton.finops.catalogkindcostderivation.v1.RateRule
 	(*RegionBinding)(nil),                 // 8: dev.planton.finops.catalogkindcostderivation.v1.RegionBinding
-	(*RefusalRule)(nil),                   // 9: dev.planton.finops.catalogkindcostderivation.v1.RefusalRule
-	(*LineRule)(nil),                      // 10: dev.planton.finops.catalogkindcostderivation.v1.LineRule
-	(*Condition)(nil),                     // 11: dev.planton.finops.catalogkindcostderivation.v1.Condition
-	(*QuantityFactor)(nil),                // 12: dev.planton.finops.catalogkindcostderivation.v1.QuantityFactor
-	(*ZoneCount)(nil),                     // 13: dev.planton.finops.catalogkindcostderivation.v1.ZoneCount
-	(*ZoneList)(nil),                      // 14: dev.planton.finops.catalogkindcostderivation.v1.ZoneList
-	(*SumOfCounts)(nil),                   // 15: dev.planton.finops.catalogkindcostderivation.v1.SumOfCounts
-	(*SubtractBaseline)(nil),              // 16: dev.planton.finops.catalogkindcostderivation.v1.SubtractBaseline
-	(*FieldValue)(nil),                    // 17: dev.planton.finops.catalogkindcostderivation.v1.FieldValue
-	(*PriceLookup)(nil),                   // 18: dev.planton.finops.catalogkindcostderivation.v1.PriceLookup
-	(*AttributeBinding)(nil),              // 19: dev.planton.finops.catalogkindcostderivation.v1.AttributeBinding
-	(*ConditionalText)(nil),               // 20: dev.planton.finops.catalogkindcostderivation.v1.ConditionalText
-	nil,                                   // 21: dev.planton.finops.catalogkindcostderivation.v1.ValueRow.ValuesEntry
-	(*structpb.Struct)(nil),               // 22: google.protobuf.Struct
+	(*RegionFromList)(nil),                // 9: dev.planton.finops.catalogkindcostderivation.v1.RegionFromList
+	(*RefusalRule)(nil),                   // 10: dev.planton.finops.catalogkindcostderivation.v1.RefusalRule
+	(*LineRule)(nil),                      // 11: dev.planton.finops.catalogkindcostderivation.v1.LineRule
+	(*Condition)(nil),                     // 12: dev.planton.finops.catalogkindcostderivation.v1.Condition
+	(*QuantityFactor)(nil),                // 13: dev.planton.finops.catalogkindcostderivation.v1.QuantityFactor
+	(*NamePart)(nil),                      // 14: dev.planton.finops.catalogkindcostderivation.v1.NamePart
+	(*ZoneCount)(nil),                     // 15: dev.planton.finops.catalogkindcostderivation.v1.ZoneCount
+	(*ZoneList)(nil),                      // 16: dev.planton.finops.catalogkindcostderivation.v1.ZoneList
+	(*SumOfCounts)(nil),                   // 17: dev.planton.finops.catalogkindcostderivation.v1.SumOfCounts
+	(*SubtractBaseline)(nil),              // 18: dev.planton.finops.catalogkindcostderivation.v1.SubtractBaseline
+	(*FieldValue)(nil),                    // 19: dev.planton.finops.catalogkindcostderivation.v1.FieldValue
+	(*PriceLookup)(nil),                   // 20: dev.planton.finops.catalogkindcostderivation.v1.PriceLookup
+	(*AttributeBinding)(nil),              // 21: dev.planton.finops.catalogkindcostderivation.v1.AttributeBinding
+	(*ConditionalText)(nil),               // 22: dev.planton.finops.catalogkindcostderivation.v1.ConditionalText
+	nil,                                   // 23: dev.planton.finops.catalogkindcostderivation.v1.ValueRow.ValuesEntry
+	(*structpb.Struct)(nil),               // 24: google.protobuf.Struct
 }
 var file_finops_catalogkindcostderivation_v1_spec_proto_depIdxs = []int32{
 	8,  // 0: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec.region:type_name -> dev.planton.finops.catalogkindcostderivation.v1.RegionBinding
-	9,  // 1: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec.refusals:type_name -> dev.planton.finops.catalogkindcostderivation.v1.RefusalRule
-	10, // 2: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec.lines:type_name -> dev.planton.finops.catalogkindcostderivation.v1.LineRule
-	20, // 3: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec.exclusions:type_name -> dev.planton.finops.catalogkindcostderivation.v1.ConditionalText
-	20, // 4: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec.notes:type_name -> dev.planton.finops.catalogkindcostderivation.v1.ConditionalText
-	9,  // 5: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec.at_most_refusals:type_name -> dev.planton.finops.catalogkindcostderivation.v1.RefusalRule
+	10, // 1: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec.refusals:type_name -> dev.planton.finops.catalogkindcostderivation.v1.RefusalRule
+	11, // 2: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec.lines:type_name -> dev.planton.finops.catalogkindcostderivation.v1.LineRule
+	22, // 3: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec.exclusions:type_name -> dev.planton.finops.catalogkindcostderivation.v1.ConditionalText
+	22, // 4: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec.notes:type_name -> dev.planton.finops.catalogkindcostderivation.v1.ConditionalText
+	10, // 5: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec.at_most_refusals:type_name -> dev.planton.finops.catalogkindcostderivation.v1.RefusalRule
 	7,  // 6: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec.rates:type_name -> dev.planton.finops.catalogkindcostderivation.v1.RateRule
 	3,  // 7: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec.links:type_name -> dev.planton.finops.catalogkindcostderivation.v1.Link
 	4,  // 8: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec.tables:type_name -> dev.planton.finops.catalogkindcostderivation.v1.ValueTable
-	22, // 9: dev.planton.finops.catalogkindcostderivation.v1.Link.preset_spec:type_name -> google.protobuf.Struct
+	24, // 9: dev.planton.finops.catalogkindcostderivation.v1.Link.preset_spec:type_name -> google.protobuf.Struct
 	5,  // 10: dev.planton.finops.catalogkindcostderivation.v1.ValueTable.rows:type_name -> dev.planton.finops.catalogkindcostderivation.v1.ValueRow
-	21, // 11: dev.planton.finops.catalogkindcostderivation.v1.ValueRow.values:type_name -> dev.planton.finops.catalogkindcostderivation.v1.ValueRow.ValuesEntry
+	23, // 11: dev.planton.finops.catalogkindcostderivation.v1.ValueRow.values:type_name -> dev.planton.finops.catalogkindcostderivation.v1.ValueRow.ValuesEntry
 	0,  // 12: dev.planton.finops.catalogkindcostderivation.v1.TableValue.size_unit:type_name -> dev.planton.finops.catalogkindcostderivation.v1.SizeUnit
-	11, // 13: dev.planton.finops.catalogkindcostderivation.v1.RateRule.applies_when:type_name -> dev.planton.finops.catalogkindcostderivation.v1.Condition
-	18, // 14: dev.planton.finops.catalogkindcostderivation.v1.RateRule.price_lookup:type_name -> dev.planton.finops.catalogkindcostderivation.v1.PriceLookup
+	12, // 13: dev.planton.finops.catalogkindcostderivation.v1.RateRule.applies_when:type_name -> dev.planton.finops.catalogkindcostderivation.v1.Condition
+	20, // 14: dev.planton.finops.catalogkindcostderivation.v1.RateRule.price_lookup:type_name -> dev.planton.finops.catalogkindcostderivation.v1.PriceLookup
 	6,  // 15: dev.planton.finops.catalogkindcostderivation.v1.RegionBinding.from_table:type_name -> dev.planton.finops.catalogkindcostderivation.v1.TableValue
-	11, // 16: dev.planton.finops.catalogkindcostderivation.v1.RefusalRule.when:type_name -> dev.planton.finops.catalogkindcostderivation.v1.Condition
-	11, // 17: dev.planton.finops.catalogkindcostderivation.v1.LineRule.applies_when:type_name -> dev.planton.finops.catalogkindcostderivation.v1.Condition
-	12, // 18: dev.planton.finops.catalogkindcostderivation.v1.LineRule.quantity:type_name -> dev.planton.finops.catalogkindcostderivation.v1.QuantityFactor
-	18, // 19: dev.planton.finops.catalogkindcostderivation.v1.LineRule.price_lookup:type_name -> dev.planton.finops.catalogkindcostderivation.v1.PriceLookup
-	11, // 20: dev.planton.finops.catalogkindcostderivation.v1.LineRule.element_applies_when:type_name -> dev.planton.finops.catalogkindcostderivation.v1.Condition
-	12, // 21: dev.planton.finops.catalogkindcostderivation.v1.LineRule.at_most_quantity:type_name -> dev.planton.finops.catalogkindcostderivation.v1.QuantityFactor
-	18, // 22: dev.planton.finops.catalogkindcostderivation.v1.LineRule.at_most_price_lookup:type_name -> dev.planton.finops.catalogkindcostderivation.v1.PriceLookup
-	1,  // 23: dev.planton.finops.catalogkindcostderivation.v1.Condition.op:type_name -> dev.planton.finops.catalogkindcostderivation.v1.Condition.Op
-	17, // 24: dev.planton.finops.catalogkindcostderivation.v1.QuantityFactor.field_value:type_name -> dev.planton.finops.catalogkindcostderivation.v1.FieldValue
-	16, // 25: dev.planton.finops.catalogkindcostderivation.v1.QuantityFactor.subtract_baseline:type_name -> dev.planton.finops.catalogkindcostderivation.v1.SubtractBaseline
-	6,  // 26: dev.planton.finops.catalogkindcostderivation.v1.QuantityFactor.from_table:type_name -> dev.planton.finops.catalogkindcostderivation.v1.TableValue
-	13, // 27: dev.planton.finops.catalogkindcostderivation.v1.QuantityFactor.zone_count:type_name -> dev.planton.finops.catalogkindcostderivation.v1.ZoneCount
-	15, // 28: dev.planton.finops.catalogkindcostderivation.v1.QuantityFactor.sum_of_counts:type_name -> dev.planton.finops.catalogkindcostderivation.v1.SumOfCounts
-	14, // 29: dev.planton.finops.catalogkindcostderivation.v1.ZoneCount.lists:type_name -> dev.planton.finops.catalogkindcostderivation.v1.ZoneList
-	0,  // 30: dev.planton.finops.catalogkindcostderivation.v1.FieldValue.size_unit:type_name -> dev.planton.finops.catalogkindcostderivation.v1.SizeUnit
-	19, // 31: dev.planton.finops.catalogkindcostderivation.v1.PriceLookup.attributes:type_name -> dev.planton.finops.catalogkindcostderivation.v1.AttributeBinding
-	6,  // 32: dev.planton.finops.catalogkindcostderivation.v1.AttributeBinding.from_table:type_name -> dev.planton.finops.catalogkindcostderivation.v1.TableValue
-	11, // 33: dev.planton.finops.catalogkindcostderivation.v1.ConditionalText.applies_when:type_name -> dev.planton.finops.catalogkindcostderivation.v1.Condition
-	34, // [34:34] is the sub-list for method output_type
-	34, // [34:34] is the sub-list for method input_type
-	34, // [34:34] is the sub-list for extension type_name
-	34, // [34:34] is the sub-list for extension extendee
-	0,  // [0:34] is the sub-list for field type_name
+	9,  // 16: dev.planton.finops.catalogkindcostderivation.v1.RegionBinding.from_list:type_name -> dev.planton.finops.catalogkindcostderivation.v1.RegionFromList
+	12, // 17: dev.planton.finops.catalogkindcostderivation.v1.RefusalRule.when:type_name -> dev.planton.finops.catalogkindcostderivation.v1.Condition
+	12, // 18: dev.planton.finops.catalogkindcostderivation.v1.LineRule.applies_when:type_name -> dev.planton.finops.catalogkindcostderivation.v1.Condition
+	13, // 19: dev.planton.finops.catalogkindcostderivation.v1.LineRule.quantity:type_name -> dev.planton.finops.catalogkindcostderivation.v1.QuantityFactor
+	20, // 20: dev.planton.finops.catalogkindcostderivation.v1.LineRule.price_lookup:type_name -> dev.planton.finops.catalogkindcostderivation.v1.PriceLookup
+	12, // 21: dev.planton.finops.catalogkindcostderivation.v1.LineRule.element_applies_when:type_name -> dev.planton.finops.catalogkindcostderivation.v1.Condition
+	13, // 22: dev.planton.finops.catalogkindcostderivation.v1.LineRule.at_most_quantity:type_name -> dev.planton.finops.catalogkindcostderivation.v1.QuantityFactor
+	20, // 23: dev.planton.finops.catalogkindcostderivation.v1.LineRule.at_most_price_lookup:type_name -> dev.planton.finops.catalogkindcostderivation.v1.PriceLookup
+	1,  // 24: dev.planton.finops.catalogkindcostderivation.v1.Condition.op:type_name -> dev.planton.finops.catalogkindcostderivation.v1.Condition.Op
+	19, // 25: dev.planton.finops.catalogkindcostderivation.v1.QuantityFactor.field_value:type_name -> dev.planton.finops.catalogkindcostderivation.v1.FieldValue
+	18, // 26: dev.planton.finops.catalogkindcostderivation.v1.QuantityFactor.subtract_baseline:type_name -> dev.planton.finops.catalogkindcostderivation.v1.SubtractBaseline
+	6,  // 27: dev.planton.finops.catalogkindcostderivation.v1.QuantityFactor.from_table:type_name -> dev.planton.finops.catalogkindcostderivation.v1.TableValue
+	15, // 28: dev.planton.finops.catalogkindcostderivation.v1.QuantityFactor.zone_count:type_name -> dev.planton.finops.catalogkindcostderivation.v1.ZoneCount
+	17, // 29: dev.planton.finops.catalogkindcostderivation.v1.QuantityFactor.sum_of_counts:type_name -> dev.planton.finops.catalogkindcostderivation.v1.SumOfCounts
+	14, // 30: dev.planton.finops.catalogkindcostderivation.v1.QuantityFactor.name_part:type_name -> dev.planton.finops.catalogkindcostderivation.v1.NamePart
+	16, // 31: dev.planton.finops.catalogkindcostderivation.v1.ZoneCount.lists:type_name -> dev.planton.finops.catalogkindcostderivation.v1.ZoneList
+	0,  // 32: dev.planton.finops.catalogkindcostderivation.v1.FieldValue.size_unit:type_name -> dev.planton.finops.catalogkindcostderivation.v1.SizeUnit
+	21, // 33: dev.planton.finops.catalogkindcostderivation.v1.PriceLookup.attributes:type_name -> dev.planton.finops.catalogkindcostderivation.v1.AttributeBinding
+	6,  // 34: dev.planton.finops.catalogkindcostderivation.v1.AttributeBinding.from_table:type_name -> dev.planton.finops.catalogkindcostderivation.v1.TableValue
+	12, // 35: dev.planton.finops.catalogkindcostderivation.v1.ConditionalText.applies_when:type_name -> dev.planton.finops.catalogkindcostderivation.v1.Condition
+	36, // [36:36] is the sub-list for method output_type
+	36, // [36:36] is the sub-list for method input_type
+	36, // [36:36] is the sub-list for extension type_name
+	36, // [36:36] is the sub-list for extension extendee
+	0,  // [0:36] is the sub-list for field type_name
 }
 
 func init() { file_finops_catalogkindcostderivation_v1_spec_proto_init() }
@@ -2309,13 +2496,13 @@ func file_finops_catalogkindcostderivation_v1_spec_proto_init() {
 		(*RateRule_PriceSlug)(nil),
 		(*RateRule_PriceLookup)(nil),
 	}
-	file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[8].OneofWrappers = []any{
+	file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[9].OneofWrappers = []any{
 		(*LineRule_PriceSlug)(nil),
 		(*LineRule_PriceLookup)(nil),
 		(*LineRule_AtMostPriceSlug)(nil),
 		(*LineRule_AtMostPriceLookup)(nil),
 	}
-	file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[10].OneofWrappers = []any{
+	file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[11].OneofWrappers = []any{
 		(*QuantityFactor_Constant)(nil),
 		(*QuantityFactor_FieldValue)(nil),
 		(*QuantityFactor_CountOf)(nil),
@@ -2324,8 +2511,9 @@ func file_finops_catalogkindcostderivation_v1_spec_proto_init() {
 		(*QuantityFactor_FromTable)(nil),
 		(*QuantityFactor_ZoneCount)(nil),
 		(*QuantityFactor_SumOfCounts)(nil),
+		(*QuantityFactor_NamePart)(nil),
 	}
-	file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[17].OneofWrappers = []any{
+	file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[19].OneofWrappers = []any{
 		(*AttributeBinding_Constant)(nil),
 		(*AttributeBinding_FromField)(nil),
 		(*AttributeBinding_FromTable)(nil),
@@ -2336,7 +2524,7 @@ func file_finops_catalogkindcostderivation_v1_spec_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_finops_catalogkindcostderivation_v1_spec_proto_rawDesc), len(file_finops_catalogkindcostderivation_v1_spec_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   20,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

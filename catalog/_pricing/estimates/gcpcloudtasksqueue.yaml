@@ -25,7 +25,7 @@ spec:
           pricing_unit: operations
           list_unit_price: "0.0000004"
           price_source: https://cloudbilling.googleapis.com/v1/services/F3A6-D7B7-9BDA/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every API call and every delivery attempt, counted in 32 KB chunks, past the first million a month the billing account gets free
       exclusions:
         - whatever compute serves the dispatched requests bills on its own component, and network costs apply to HTTP target dispatches
@@ -41,7 +41,7 @@ spec:
           pricing_unit: operations
           list_unit_price: "0.0000004"
           price_source: https://cloudbilling.googleapis.com/v1/services/F3A6-D7B7-9BDA/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every API call and every delivery attempt, counted in 32 KB chunks, past the first million a month the billing account gets free
       exclusions:
         - whatever compute serves the dispatched requests bills on its own component, and network costs apply to HTTP target dispatches
@@ -58,7 +58,7 @@ spec:
           pricing_unit: operations
           list_unit_price: "0.0000004"
           price_source: https://cloudbilling.googleapis.com/v1/services/F3A6-D7B7-9BDA/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every API call and every delivery attempt, counted in 32 KB chunks, past the first million a month the billing account gets free
       exclusions:
         - whatever compute serves the dispatched requests bills on its own component, and network costs apply to HTTP target dispatches

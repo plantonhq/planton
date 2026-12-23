@@ -26,7 +26,7 @@ spec:
           quantity_basis: one managed zone billed per month at the first-25-zones list rate (the rate steps down from the 26th zone in the billing account); public and private zones pay the same fee
           list_unit_price: "0.2"
           price_source: https://cloudbilling.googleapis.com/v1/services/FA26-5236-B8B5/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "0.2000"
       total_list_cost: "0.2000"
       rates:
@@ -35,7 +35,7 @@ spec:
           pricing_unit: queries
           list_unit_price: "0.0000004"
           price_source: https://cloudbilling.googleapis.com/v1/services/FA26-5236-B8B5/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every query the zone answers, at the rate for the first billion a month
       exclusions:
         - queries answered through a routing policy bill a higher rate, and those policies' health checks bill on their own
@@ -52,7 +52,7 @@ spec:
           quantity_basis: one managed zone billed per month at the first-25-zones list rate (the rate steps down from the 26th zone in the billing account); public and private zones pay the same fee
           list_unit_price: "0.2"
           price_source: https://cloudbilling.googleapis.com/v1/services/FA26-5236-B8B5/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "0.2000"
       total_list_cost: "0.2000"
       rates:
@@ -61,7 +61,7 @@ spec:
           pricing_unit: queries
           list_unit_price: "0.0000004"
           price_source: https://cloudbilling.googleapis.com/v1/services/FA26-5236-B8B5/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every query the zone answers, at the rate for the first billion a month
       exclusions:
         - queries answered through a routing policy bill a higher rate, and those policies' health checks bill on their own
@@ -78,7 +78,7 @@ spec:
           quantity_basis: one managed zone billed per month at the first-25-zones list rate (the rate steps down from the 26th zone in the billing account); public and private zones pay the same fee
           list_unit_price: "0.2"
           price_source: https://cloudbilling.googleapis.com/v1/services/FA26-5236-B8B5/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "0.2000"
       total_list_cost: "0.2000"
       rates:
@@ -87,7 +87,7 @@ spec:
           pricing_unit: queries
           list_unit_price: "0.0000004"
           price_source: https://cloudbilling.googleapis.com/v1/services/FA26-5236-B8B5/skus
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every query the zone answers, at the rate for the first billion a month
       exclusions:
         - queries answered through a routing policy bill a higher rate, and those policies' health checks bill on their own

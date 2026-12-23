@@ -1,0 +1,30 @@
+# Cost derivation: an empty log bucket costs nothing. Logs bill once when they
+# arrive and again for each month past the first 30 days, at one price in every
+# location.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: gcplogbucket
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    assumption: global
+  rates:
+    - sku_meter: log storage
+      price_slug: logging-storage
+      basis: every GiB of logs that arrives, past the 50 GiB a month each project gets free
+    - sku_meter: log retention
+      applies_when:
+        - field_path: retention_days
+          op: not_equals
+          value: '30'
+        - field_path: retention_days
+          op: not_equals
+          value: '0'
+      price_slug: logging-retention
+      basis: every GiB kept for a month past its first 30 days
+  exclusions:
+    - text: an entry sent to several buckets bills in each of them
+    - text: network logs Google writes itself bill at a lower rate, with no free part

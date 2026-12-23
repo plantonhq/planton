@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,27 +19,120 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: stored data
+          service_name: Cloud Firestore
+          pricing_unit: GiB-months
+          list_unit_price: "0.18"
+          price_source: https://cloudbilling.googleapis.com/v1/services/EE2C-7FAC-5E08/skus
+          retrieved_on: "2026-12-24"
+          basis: every GiB stored for a month, indexes included
+        - sku_meter: document reads
+          service_name: Cloud Firestore
+          pricing_unit: operations
+          list_unit_price: "0.0000006"
+          price_source: https://cloudbilling.googleapis.com/v1/services/EE2C-7FAC-5E08/skus
+          retrieved_on: "2026-12-24"
+          basis: every document read
+        - sku_meter: document writes
+          service_name: Cloud Firestore
+          pricing_unit: operations
+          list_unit_price: "0.0000018"
+          price_source: https://cloudbilling.googleapis.com/v1/services/EE2C-7FAC-5E08/skus
+          retrieved_on: "2026-12-24"
+          basis: every document written
+        - sku_meter: document deletes
+          service_name: Cloud Firestore
+          pricing_unit: operations
+          list_unit_price: "0.0000002"
+          price_source: https://cloudbilling.googleapis.com/v1/services/EE2C-7FAC-5E08/skus
+          retrieved_on: "2026-12-24"
+          basis: every document deleted
       exclusions:
-        - the "(default)" database is the one database per project eligible for Google's free tier -- 1 GiB stored, 50,000 reads, 20,000 writes, and 20,000 deletes per day, 10 GiB egress per month; beyond it, operations and storage bill at nam5 multi-region rates
-        - document operations and stored bytes (index and metadata overhead included) follow application traffic
-      notes: Creation is free and this preset can run entirely inside the free tier -- the zero is commitment-absence, and light workloads may genuinely stay at zero.
+        - one database in each project gets a free daily allowance (1 GiB stored and a number of operations), which is not taken off
+        - scheduled backups bill on the backup schedule
+        - network egress follows what the clients read
     - preset: 02-named-native-pitr
       region_assumption: us-east1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: stored data
+          service_name: Cloud Firestore
+          pricing_unit: GiB-months
+          list_unit_price: "0.18"
+          price_source: https://cloudbilling.googleapis.com/v1/services/EE2C-7FAC-5E08/skus
+          retrieved_on: "2026-12-24"
+          basis: every GiB stored for a month, indexes included
+        - sku_meter: document reads
+          service_name: Cloud Firestore
+          pricing_unit: operations
+          list_unit_price: "0.0000006"
+          price_source: https://cloudbilling.googleapis.com/v1/services/EE2C-7FAC-5E08/skus
+          retrieved_on: "2026-12-24"
+          basis: every document read
+        - sku_meter: document writes
+          service_name: Cloud Firestore
+          pricing_unit: operations
+          list_unit_price: "0.0000018"
+          price_source: https://cloudbilling.googleapis.com/v1/services/EE2C-7FAC-5E08/skus
+          retrieved_on: "2026-12-24"
+          basis: every document written
+        - sku_meter: document deletes
+          service_name: Cloud Firestore
+          pricing_unit: operations
+          list_unit_price: "0.0000002"
+          price_source: https://cloudbilling.googleapis.com/v1/services/EE2C-7FAC-5E08/skus
+          retrieved_on: "2026-12-24"
+          basis: every document deleted
+        - sku_meter: PITR data
+          service_name: Cloud Firestore
+          pricing_unit: GiB-months
+          list_unit_price: "0.18"
+          price_source: https://cloudbilling.googleapis.com/v1/services/EE2C-7FAC-5E08/skus
+          retrieved_on: "2026-12-24"
+          basis: every GiB kept for a month for point-in-time recovery, about as much as the database itself
       exclusions:
-        - named databases get NO free quota (Google grants free tier to exactly one database per project) -- reads, writes, deletes, and stored bytes bill from the first operation at us-east1 rates
-        - PITR bills a second storage meter, roughly doubling the storage cost of whatever the database grows to hold -- and it has no free usage
-        - egress beyond the free monthly allowance follows read traffic
-      notes: Zero committed at creation -- PITR and delete protection are armed by the manifest, but both meters scale with data that does not exist yet.
+        - one database in each project gets a free daily allowance (1 GiB stored and a number of operations), which is not taken off
+        - scheduled backups bill on the backup schedule
+        - network egress follows what the clients read
     - preset: 03-enterprise-cmek
       region_assumption: nam5
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: stored data
+          service_name: Cloud Firestore
+          pricing_unit: GiB-months
+          list_unit_price: "0.32"
+          price_source: https://cloudbilling.googleapis.com/v1/services/EE2C-7FAC-5E08/skus
+          retrieved_on: "2026-12-24"
+          basis: every GiB stored for a month, indexes included
+        - sku_meter: read units
+          service_name: Cloud Firestore
+          pricing_unit: read-units
+          list_unit_price: "0.0000001"
+          price_source: https://cloudbilling.googleapis.com/v1/services/EE2C-7FAC-5E08/skus
+          retrieved_on: "2026-12-24"
+          basis: every read unit, 4 KiB of data read
+        - sku_meter: write units
+          service_name: Cloud Firestore
+          pricing_unit: write-units
+          list_unit_price: "0.00000052"
+          price_source: https://cloudbilling.googleapis.com/v1/services/EE2C-7FAC-5E08/skus
+          retrieved_on: "2026-12-24"
+          basis: every write unit, 1 KiB of data written
+        - sku_meter: PITR data
+          service_name: Cloud Firestore
+          pricing_unit: GiB-months
+          list_unit_price: "0.2"
+          price_source: https://cloudbilling.googleapis.com/v1/services/EE2C-7FAC-5E08/skus
+          retrieved_on: "2026-12-24"
+          basis: every GiB kept for a month for point-in-time recovery, about as much as the database itself
       exclusions:
-        - ENTERPRISE bills by data-sized units -- read units per 4 KiB, write units per 1 KiB -- and stores data at the higher enterprise rate per GiB-month at nam5, with PITR adding its own storage meter
-        - the CMEK key's version storage and per-operation charges bill on the referenced GcpKmsKey component
-        - real-time updates and change-stream events bill their own per-million-unit meters if the application enables those ENTERPRISE surfaces
-      notes: Zero committed at creation -- the enterprise meter family is pricier per byte processed, but every meter still starts at the first document.
+        - one database in each project gets a free daily allowance (1 GiB stored and a number of operations), which is not taken off
+        - real-time listeners bill for each update they receive
+        - scheduled backups bill on the backup schedule
+        - network egress follows what the clients read

@@ -1,0 +1,57 @@
+# Cost derivation: a job costs nothing between runs. While a task runs it bills
+# its CPU, memory and GPU by the second, stated as rates.
+# cloud.google.com/run/pricing.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: gcpcloudrunjob
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-central1
+  rates:
+    - sku_meter: job compute
+      price_slug: cloudrun-job-vcpu
+      basis: every second a task runs, for each vCPU its containers ask for (at least a minute for each task)
+    - sku_meter: job memory
+      price_slug: cloudrun-job-memory
+      basis: every second a task runs, for each GiB of memory its containers ask for (at least a minute for each task)
+    - sku_meter: job GPU
+      applies_when:
+        - field_path: template.node_selector.accelerator
+          op: equals
+          value: nvidia-l4
+        - field_path: gpu_zonal_redundancy_disabled
+          op: equals
+          value: 'true'
+      price_slug: cloudrun-l4-gpu
+      basis: every second a task runs with its NVIDIA L4 GPU
+    - sku_meter: job GPU
+      applies_when:
+        - field_path: template.node_selector.accelerator
+          op: equals
+          value: nvidia-l4
+        - field_path: gpu_zonal_redundancy_disabled
+          op: not_equals
+          value: 'true'
+      price_slug: cloudrun-l4-gpu-zonal-redundancy
+      basis: every second a task runs with its NVIDIA L4 GPU, held in a second zone too
+  exclusions:
+    - text: how often the job runs, for how long and with how many tasks is decided when it runs, so what it adds up to is not in the total
+    - applies_when:
+        - field_path: template.node_selector.accelerator
+          op: is_set
+        - field_path: template.node_selector.accelerator
+          op: not_equals
+          value: nvidia-l4
+      text: this GPU's rate is not in the price book yet, and the GPU is usually the largest part of a run
+    - text: Google's monthly free allowance per billing account (240,000 vCPU-seconds and 450,000 GiB-seconds) is not taken off
+    - text: each variable set through secret_value keeps one Secret Manager version, which bills there
+    - applies_when:
+        - field_path: template.vpc_access.connector
+          op: is_set
+      text: the VPC connector's own machines bill on the connector
+    - text: network egress follows what the tasks talk to

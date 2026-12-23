@@ -1,0 +1,32 @@
+# Cost derivation: an idle bus costs nothing. Events bill as they are
+# published, sent through a pipeline and transformed, at one price in every
+# region.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: gcpeventarcmessagebus
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    assumption: global
+  rates:
+    - sku_meter: bus publishing
+      price_slug: eventarc-bus-event
+      basis: every event published to the bus, counted in 16 KiB pieces
+    - sku_meter: pipeline messages
+      applies_when:
+        - field_path: pipelines
+          op: is_set
+      price_slug: eventarc-pipeline-event
+      basis: every event an enrollment sends into a pipeline, counted in 16 KiB pieces
+    - sku_meter: pipeline transformations
+      applies_when:
+        - field_path: pipelines
+          op: is_set
+      price_slug: eventarc-pipeline-transformation
+      basis: every event a pipeline transforms or converts to another format
+  exclusions:
+    - text: what the pipelines deliver to bills on its own component
+    - text: logs bill on Cloud Logging

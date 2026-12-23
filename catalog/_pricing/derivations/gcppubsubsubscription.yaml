@@ -1,0 +1,55 @@
+# Cost derivation: an idle subscription costs nothing. Delivery bills by
+# volume, at one price in every region, and more when it writes straight to
+# BigQuery or Cloud Storage.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: gcppubsubsubscription
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    assumption: global
+  rates:
+    - sku_meter: message delivery
+      applies_when:
+        - field_path: bigquery_config
+          op: is_unset
+        - field_path: cloud_storage_config
+          op: is_unset
+      price_slug: pubsub-message-delivery
+      basis: every TiB delivered, past the 10 GiB a month the billing account gets free; each request counts as at least 1 KB
+    - sku_meter: BigQuery subscription throughput
+      applies_when:
+        - field_path: bigquery_config
+          op: is_set
+      price_slug: pubsub-export-to-bigquery
+      basis: every TiB written to BigQuery
+    - sku_meter: Cloud Storage subscription throughput
+      applies_when:
+        - field_path: cloud_storage_config
+          op: is_set
+      price_slug: pubsub-export-to-cloud-storage
+      basis: every TiB written to Cloud Storage
+    - sku_meter: message storage
+      price_slug: pubsub-subscription-retained-messages
+      basis: 'every GiB held for a month: messages waiting more than a day, and delivered ones when retain_acked_messages is on'
+    - sku_meter: single message transform data processing
+      applies_when:
+        - any_element_of: message_transforms
+          field_path: javascript_udf
+          op: is_set
+      price_slug: pubsub-message-transform
+      basis: every TiB a JavaScript transform processes, on the larger of what goes in and what comes out
+  exclusions:
+    - text: publishing bills on the topic
+    - applies_when:
+        - field_path: bigquery_config
+          op: is_set
+      text: the table or bucket the messages are written to bills on its own component
+    - applies_when:
+        - field_path: cloud_storage_config
+          op: is_set
+      text: the table or bucket the messages are written to bills on its own component
+    - text: delivery to another region or to the internet adds data transfer

@@ -1,0 +1,1320 @@
+# Cost derivation: a Cloud SQL instance bills its vCPUs, memory and disk.
+# The tier name carries its own size (db-custom-4-15360 is 4 vCPUs and
+# 15,360 MB); Enterprise Plus tiers read theirs from the table. High
+# availability has its own rates, already double. A version past its end of
+# life adds extended support. Tier shapes and the data cache:
+# docs.cloud.google.com/sql/docs/postgres/machine-series-overview, read
+# 2026-12-24. Extended support dates and rates: cloud.google.com/sql/pricing
+# and docs.cloud.google.com/sql/docs/postgres/db-versions, read 2026-12-24.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: gcpcloudsql
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-central1
+  tables:
+    - name: performance_tier
+      rows:
+        - {match: [db-perf-optimized-N-2], values: {vcpus: '2', memory_gib: '16', cache_gib: '375'}}
+        - {match: [db-perf-optimized-N-4], values: {vcpus: '4', memory_gib: '32', cache_gib: '375'}}
+        - {match: [db-perf-optimized-N-8], values: {vcpus: '8', memory_gib: '64', cache_gib: '375'}}
+        - {match: [db-perf-optimized-N-16], values: {vcpus: '16', memory_gib: '128', cache_gib: '750'}}
+        - {match: [db-perf-optimized-N-32], values: {vcpus: '32', memory_gib: '256', cache_gib: '1500'}}
+        - {match: [db-perf-optimized-N-48], values: {vcpus: '48', memory_gib: '384', cache_gib: '3000'}}
+        - {match: [db-perf-optimized-N-64], values: {vcpus: '64', memory_gib: '512', cache_gib: '6000'}}
+        - {match: [db-perf-optimized-N-80], values: {vcpus: '80', memory_gib: '640', cache_gib: '6000'}}
+        - {match: [db-perf-optimized-N-96], values: {vcpus: '96', memory_gib: '768', cache_gib: '6000'}}
+        - {match: [db-perf-optimized-N-128], values: {vcpus: '128', memory_gib: '864', cache_gib: '9000'}}
+  refusals:
+    - when:
+        - field_path: database_engine
+          op: equals
+          value: SQLSERVER
+      reason: SQL Server adds a license charge for every core, and those rates are not in the price book yet
+    - when:
+        - field_path: instance_type
+          op: equals
+          value: ON_PREMISES_INSTANCE
+      reason: this instance only stands for a database server outside Google, which Google does not bill as an instance
+    - when:
+        - field_path: instance_type
+          op: equals
+          value: READ_POOL_INSTANCE
+      reason: Google does not publish how a read pool bills the storage of its nodes, so a price would be a guess
+    - when:
+        - field_path: disk.type
+          op: equals
+          value: HYPERDISK_BALANCED
+      reason: a Hyperdisk Balanced disk also bills its IOPS and throughput, and those rates are not in the price book yet
+  lines:
+    - sku_meter: instance vCPU
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: not_equals
+          value: db-f1-micro
+        - field_path: tier
+          op: not_equals
+          value: db-g1-small
+      quantity:
+        - name_part:
+            field_path: tier
+            prefix: db-custom-
+            delimiter: '-'
+            position: 1
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: engine
+            from_field: database_engine
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: edition
+            from_field: edition
+            assumption_when_unset: ENTERPRISE
+      basis: the vCPUs named in the tier (db-custom-VCPUS-MEMORY) x 730 hours at the zonal rate, or the regional one, which already includes the standby
+    - sku_meter: instance memory
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: not_equals
+          value: db-f1-micro
+        - field_path: tier
+          op: not_equals
+          value: db-g1-small
+      quantity:
+        - name_part:
+            field_path: tier
+            prefix: db-custom-
+            delimiter: '-'
+            position: 2
+        - constant: '0.0009765625'
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: GiB-hours
+        attributes:
+          - key: engine
+            from_field: database_engine
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: edition
+            from_field: edition
+            assumption_when_unset: ENTERPRISE
+      basis: the memory named in the tier, in MB, divided by 1,024 x 730 hours at the zonal rate, or the regional one, which already includes the standby
+    - sku_meter: instance vCPU
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: edition
+          op: equals
+          value: ENTERPRISE_PLUS
+      quantity:
+        - from_table:
+            table: performance_tier
+            column: vcpus
+            field_path: tier
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: engine
+            from_field: database_engine
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: edition
+            from_field: edition
+            assumption_when_unset: ENTERPRISE
+      basis: the Enterprise Plus tier's vCPUs x 730 hours at the zonal rate, or the regional one, which already includes the standby
+    - sku_meter: instance memory
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: edition
+          op: equals
+          value: ENTERPRISE_PLUS
+      quantity:
+        - from_table:
+            table: performance_tier
+            column: memory_gib
+            field_path: tier
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: GiB-hours
+        attributes:
+          - key: engine
+            from_field: database_engine
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: edition
+            from_field: edition
+            assumption_when_unset: ENTERPRISE
+      basis: the Enterprise Plus tier's memory in GiB x 730 hours at the zonal rate, or the regional one, which already includes the standby
+    - sku_meter: shared-core instance
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: equals
+          value: db-f1-micro
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: instance-hours
+        attributes:
+          - key: engine
+            from_field: database_engine
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: tier
+            from_field: tier
+      basis: one shared-core machine x 730 hours, a single price for its CPU and memory at the zonal rate, or the regional one, which already includes the standby
+    - sku_meter: shared-core instance
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: equals
+          value: db-g1-small
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: instance-hours
+        attributes:
+          - key: engine
+            from_field: database_engine
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: tier
+            from_field: tier
+      basis: one shared-core machine x 730 hours, a single price for its CPU and memory at the zonal rate, or the regional one, which already includes the standby
+    - sku_meter: extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: MYSQL_5_6
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: not_equals
+          value: db-f1-micro
+        - field_path: tier
+          op: not_equals
+          value: db-g1-small
+      quantity:
+        - name_part:
+            field_path: tier
+            prefix: db-custom-
+            delimiter: '-'
+            position: 1
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+      basis: 'Google''s charge for a version past its end of life: the tier''s vCPUs x 730 hours'
+    - sku_meter: shared-core extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: MYSQL_5_6
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: equals
+          value: db-f1-micro
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: instance-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+          - key: tier
+            from_field: tier
+      basis: 'Google''s charge for a version past its end of life: one shared-core machine x 730 hours'
+    - sku_meter: shared-core extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: MYSQL_5_6
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: equals
+          value: db-g1-small
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: instance-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+          - key: tier
+            from_field: tier
+      basis: 'Google''s charge for a version past its end of life: one shared-core machine x 730 hours'
+    - sku_meter: extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: MYSQL_5_7
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: not_equals
+          value: db-f1-micro
+        - field_path: tier
+          op: not_equals
+          value: db-g1-small
+      quantity:
+        - name_part:
+            field_path: tier
+            prefix: db-custom-
+            delimiter: '-'
+            position: 1
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+      basis: 'Google''s charge for a version past its end of life: the tier''s vCPUs x 730 hours'
+    - sku_meter: shared-core extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: MYSQL_5_7
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: equals
+          value: db-f1-micro
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: instance-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+          - key: tier
+            from_field: tier
+      basis: 'Google''s charge for a version past its end of life: one shared-core machine x 730 hours'
+    - sku_meter: shared-core extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: MYSQL_5_7
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: equals
+          value: db-g1-small
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: instance-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+          - key: tier
+            from_field: tier
+      basis: 'Google''s charge for a version past its end of life: one shared-core machine x 730 hours'
+    - sku_meter: extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: MYSQL_8_0
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: not_equals
+          value: db-f1-micro
+        - field_path: tier
+          op: not_equals
+          value: db-g1-small
+      quantity:
+        - name_part:
+            field_path: tier
+            prefix: db-custom-
+            delimiter: '-'
+            position: 1
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+      basis: 'Google''s charge for a version past its end of life: the tier''s vCPUs x 730 hours'
+    - sku_meter: shared-core extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: MYSQL_8_0
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: equals
+          value: db-f1-micro
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: instance-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+          - key: tier
+            from_field: tier
+      basis: 'Google''s charge for a version past its end of life: one shared-core machine x 730 hours'
+    - sku_meter: shared-core extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: MYSQL_8_0
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: equals
+          value: db-g1-small
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: instance-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+          - key: tier
+            from_field: tier
+      basis: 'Google''s charge for a version past its end of life: one shared-core machine x 730 hours'
+    - sku_meter: extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: MYSQL_8_0
+        - field_path: edition
+          op: equals
+          value: ENTERPRISE_PLUS
+      quantity:
+        - from_table:
+            table: performance_tier
+            column: vcpus
+            field_path: tier
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+      basis: 'Google''s charge for a version past its end of life: the tier''s vCPUs x 730 hours'
+    - sku_meter: extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: POSTGRES_9_6
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: not_equals
+          value: db-f1-micro
+        - field_path: tier
+          op: not_equals
+          value: db-g1-small
+      quantity:
+        - name_part:
+            field_path: tier
+            prefix: db-custom-
+            delimiter: '-'
+            position: 1
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+      basis: 'Google''s charge for a version past its end of life: the tier''s vCPUs x 730 hours'
+    - sku_meter: shared-core extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: POSTGRES_9_6
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: equals
+          value: db-f1-micro
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: instance-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+          - key: tier
+            from_field: tier
+      basis: 'Google''s charge for a version past its end of life: one shared-core machine x 730 hours'
+    - sku_meter: shared-core extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: POSTGRES_9_6
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: equals
+          value: db-g1-small
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: instance-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+          - key: tier
+            from_field: tier
+      basis: 'Google''s charge for a version past its end of life: one shared-core machine x 730 hours'
+    - sku_meter: extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: POSTGRES_10
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: not_equals
+          value: db-f1-micro
+        - field_path: tier
+          op: not_equals
+          value: db-g1-small
+      quantity:
+        - name_part:
+            field_path: tier
+            prefix: db-custom-
+            delimiter: '-'
+            position: 1
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+      basis: 'Google''s charge for a version past its end of life: the tier''s vCPUs x 730 hours'
+    - sku_meter: shared-core extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: POSTGRES_10
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: equals
+          value: db-f1-micro
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: instance-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+          - key: tier
+            from_field: tier
+      basis: 'Google''s charge for a version past its end of life: one shared-core machine x 730 hours'
+    - sku_meter: shared-core extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: POSTGRES_10
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: equals
+          value: db-g1-small
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: instance-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+          - key: tier
+            from_field: tier
+      basis: 'Google''s charge for a version past its end of life: one shared-core machine x 730 hours'
+    - sku_meter: extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: POSTGRES_11
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: not_equals
+          value: db-f1-micro
+        - field_path: tier
+          op: not_equals
+          value: db-g1-small
+      quantity:
+        - name_part:
+            field_path: tier
+            prefix: db-custom-
+            delimiter: '-'
+            position: 1
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+      basis: 'Google''s charge for a version past its end of life: the tier''s vCPUs x 730 hours'
+    - sku_meter: shared-core extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: POSTGRES_11
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: equals
+          value: db-f1-micro
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: instance-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+          - key: tier
+            from_field: tier
+      basis: 'Google''s charge for a version past its end of life: one shared-core machine x 730 hours'
+    - sku_meter: shared-core extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: POSTGRES_11
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: equals
+          value: db-g1-small
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: instance-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+          - key: tier
+            from_field: tier
+      basis: 'Google''s charge for a version past its end of life: one shared-core machine x 730 hours'
+    - sku_meter: extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: POSTGRES_12
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: not_equals
+          value: db-f1-micro
+        - field_path: tier
+          op: not_equals
+          value: db-g1-small
+      quantity:
+        - name_part:
+            field_path: tier
+            prefix: db-custom-
+            delimiter: '-'
+            position: 1
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+      basis: 'Google''s charge for a version past its end of life: the tier''s vCPUs x 730 hours'
+    - sku_meter: shared-core extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: POSTGRES_12
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: equals
+          value: db-f1-micro
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: instance-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+          - key: tier
+            from_field: tier
+      basis: 'Google''s charge for a version past its end of life: one shared-core machine x 730 hours'
+    - sku_meter: shared-core extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: POSTGRES_12
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: equals
+          value: db-g1-small
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: instance-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+          - key: tier
+            from_field: tier
+      basis: 'Google''s charge for a version past its end of life: one shared-core machine x 730 hours'
+    - sku_meter: extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: POSTGRES_12
+        - field_path: edition
+          op: equals
+          value: ENTERPRISE_PLUS
+      quantity:
+        - from_table:
+            table: performance_tier
+            column: vcpus
+            field_path: tier
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+      basis: 'Google''s charge for a version past its end of life: the tier''s vCPUs x 730 hours'
+    - sku_meter: extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: POSTGRES_13
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: not_equals
+          value: db-f1-micro
+        - field_path: tier
+          op: not_equals
+          value: db-g1-small
+      quantity:
+        - name_part:
+            field_path: tier
+            prefix: db-custom-
+            delimiter: '-'
+            position: 1
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+      basis: 'Google''s charge for a version past its end of life: the tier''s vCPUs x 730 hours'
+    - sku_meter: shared-core extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: POSTGRES_13
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: equals
+          value: db-f1-micro
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: instance-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+          - key: tier
+            from_field: tier
+      basis: 'Google''s charge for a version past its end of life: one shared-core machine x 730 hours'
+    - sku_meter: shared-core extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: POSTGRES_13
+        - field_path: edition
+          op: not_equals
+          value: ENTERPRISE_PLUS
+        - field_path: tier
+          op: equals
+          value: db-g1-small
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: instance-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+          - key: tier
+            from_field: tier
+      basis: 'Google''s charge for a version past its end of life: one shared-core machine x 730 hours'
+    - sku_meter: extended support
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: POSTGRES_13
+        - field_path: edition
+          op: equals
+          value: ENTERPRISE_PLUS
+      quantity:
+        - from_table:
+            table: performance_tier
+            column: vcpus
+            field_path: tier
+        - hours_in_month: true
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: support
+            constant: extended
+      basis: 'Google''s charge for a version past its end of life: the tier''s vCPUs x 730 hours'
+    - sku_meter: instance storage
+      applies_when:
+        - field_path: disk.auto_resize
+          op: is_set
+        - field_path: disk.auto_resize
+          op: equals
+          value: 'false'
+      quantity:
+        - field_value:
+            field_path: disk.size_gb
+            default_when_unset: '10'
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: GiB-months
+        attributes:
+          - key: engine
+            from_field: database_engine
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: disk_type
+            from_field: disk.type
+            assumption_when_unset: PD_SSD
+      basis: the disk's size (10 GiB when unset) for the month, used or empty, at its type's rate (SSD when unset)
+    - sku_meter: instance storage
+      applies_when:
+        - field_path: disk.auto_resize
+          op: is_unset
+        - field_path: disk.auto_resize_limit
+          op: not_equals
+          value: '0'
+      quantity:
+        - field_value:
+            field_path: disk.size_gb
+            default_when_unset: '10'
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: GiB-months
+        attributes:
+          - key: engine
+            from_field: database_engine
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: disk_type
+            from_field: disk.type
+            assumption_when_unset: PD_SSD
+      basis: the disk's size (10 GiB when unset) for the month, used or empty, at its type's rate (SSD when unset)
+      at_most_quantity:
+        - field_value:
+            field_path: disk.auto_resize_limit
+      at_most_basis: the size disk.auto_resize_limit lets the disk grow to
+    - sku_meter: instance storage
+      applies_when:
+        - field_path: disk.auto_resize
+          op: is_unset
+        - field_path: disk.auto_resize_limit
+          op: equals
+          value: '0'
+      quantity:
+        - field_value:
+            field_path: disk.size_gb
+            default_when_unset: '10'
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: GiB-months
+        attributes:
+          - key: engine
+            from_field: database_engine
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: disk_type
+            from_field: disk.type
+            assumption_when_unset: PD_SSD
+      basis: the disk's size (10 GiB when unset) for the month, used or empty, at its type's rate (SSD when unset)
+    - sku_meter: instance storage
+      applies_when:
+        - field_path: disk.auto_resize
+          op: equals
+          value: 'true'
+        - field_path: disk.auto_resize_limit
+          op: not_equals
+          value: '0'
+      quantity:
+        - field_value:
+            field_path: disk.size_gb
+            default_when_unset: '10'
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: GiB-months
+        attributes:
+          - key: engine
+            from_field: database_engine
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: disk_type
+            from_field: disk.type
+            assumption_when_unset: PD_SSD
+      basis: the disk's size (10 GiB when unset) for the month, used or empty, at its type's rate (SSD when unset)
+      at_most_quantity:
+        - field_value:
+            field_path: disk.auto_resize_limit
+      at_most_basis: the size disk.auto_resize_limit lets the disk grow to
+    - sku_meter: instance storage
+      applies_when:
+        - field_path: disk.auto_resize
+          op: equals
+          value: 'true'
+        - field_path: disk.auto_resize_limit
+          op: equals
+          value: '0'
+      quantity:
+        - field_value:
+            field_path: disk.size_gb
+            default_when_unset: '10'
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: GiB-months
+        attributes:
+          - key: engine
+            from_field: database_engine
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: disk_type
+            from_field: disk.type
+            assumption_when_unset: PD_SSD
+      basis: the disk's size (10 GiB when unset) for the month, used or empty, at its type's rate (SSD when unset)
+    - sku_meter: data cache storage
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: edition
+          op: equals
+          value: ENTERPRISE_PLUS
+        - field_path: data_cache_enabled
+          op: equals
+          value: 'true'
+      quantity:
+        - from_table:
+            table: performance_tier
+            column: cache_gib
+            field_path: tier
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: GiB-months
+        attributes:
+          - key: engine
+            from_field: database_engine
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: disk_type
+            constant: data-cache
+      basis: the local SSD Google gives this tier's data cache, for the month
+    - sku_meter: data cache storage
+      applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: edition
+          op: equals
+          value: ENTERPRISE_PLUS
+        - field_path: data_cache_enabled
+          op: not_equals
+          value: 'true'
+      price_lookup:
+        service_name: Cloud SQL
+        pricing_unit: GiB-months
+        attributes:
+          - key: engine
+            from_field: database_engine
+          - key: availability
+            from_field: availability_type
+            assumption_when_unset: ZONAL
+          - key: disk_type
+            constant: data-cache
+      basis: data_cache_enabled is not set, so the cache is not in the figure for now
+      at_most_quantity:
+        - from_table:
+            table: performance_tier
+            column: cache_gib
+            field_path: tier
+      at_most_basis: the tier's data cache, which Google turns on by itself for a new Enterprise Plus instance unless told not to
+    - sku_meter: public IP address while stopped
+      applies_when:
+        - field_path: activation_policy
+          op: equals
+          value: NEVER
+        - field_path: network.ipv4_enabled
+          op: equals
+          value: 'true'
+      quantity:
+        - hours_in_month: true
+      price_slug: cloudsql-idle-ip
+      basis: the reserved public address x 730 hours, which bills only while the instance is stopped
+  at_most_refusals:
+    - when:
+        - field_path: disk.auto_resize
+          op: is_unset
+        - field_path: disk.auto_resize_limit
+          op: equals
+          value: '0'
+      reason: the disk grows by itself as data arrives and no limit is set -- disk.auto_resize_limit caps it
+    - when:
+        - field_path: disk.auto_resize
+          op: equals
+          value: 'true'
+        - field_path: disk.auto_resize_limit
+          op: equals
+          value: '0'
+      reason: the disk grows by itself as data arrives and no limit is set -- disk.auto_resize_limit caps it
+  exclusions:
+    - text: backups and the logs kept for point-in-time recovery bill per GiB held, which follows how much data changes
+    - text: network egress follows where the clients are
+    - applies_when:
+        - field_path: master_instance_name
+          op: is_set
+      text: the primary this instance replicates bills on its own component
+  notes:
+    - applies_when:
+        - field_path: activation_policy
+          op: equals
+          value: NEVER
+      text: 'The instance is stopped: its vCPUs and memory bill nothing until activation_policy is ALWAYS again.'
+    - applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: MYSQL_8_0
+      text: MySQL 8.0 reaches the end of its support on January 1, 2027, when Google starts the extended support charge. It is counted here from the start. MySQL 8.4 does not carry it.
+    - applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: POSTGRES_14
+      text: PostgreSQL 14 starts to carry Google's extended support charge on February 1, 2027, on top of this price. PostgreSQL 15 and later do not.
+    - applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: MYSQL_5_6
+      text: Google doubles the extended support charge in its third year, which starts on February 1, 2027 for this version.
+    - applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: MYSQL_5_7
+      text: Google doubles the extended support charge in its third year, which starts on February 1, 2027 for this version.
+    - applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: POSTGRES_9_6
+      text: Google doubles the extended support charge in its third year, which starts on February 1, 2027 for this version.
+    - applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: POSTGRES_10
+      text: Google doubles the extended support charge in its third year, which starts on February 1, 2027 for this version.
+    - applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: POSTGRES_11
+      text: Google doubles the extended support charge in its third year, which starts on February 1, 2027 for this version.
+    - applies_when:
+        - field_path: activation_policy
+          op: not_equals
+          value: NEVER
+        - field_path: database_version
+          op: starts_with
+          value: POSTGRES_12
+      text: Google doubles the extended support charge in its third year, which starts on February 1, 2027 for this version.
