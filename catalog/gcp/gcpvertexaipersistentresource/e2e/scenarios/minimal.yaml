@@ -15,6 +15,9 @@ metadata:
     e2e-catalog-kind: gcpvertexaipersistentresource
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-import-roundtrip-skip: >-
+      Google's provider sends its updates in a form Google answers with 404,
+      so the first deploy after an import, which sends the labels again, fails
     planton.dev/e2e-identity: declared # the kind runs as exactly what its permissions manifest grants
     planton.dev/e2e-upgrade-manifest: minimal.to.yaml # the update: a new display name, which replaces the resource
   tags:

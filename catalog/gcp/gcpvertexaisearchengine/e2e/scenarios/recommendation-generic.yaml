@@ -18,6 +18,10 @@ metadata:
   annotations:
     planton.dev/e2e-identity: declared # the kind runs as exactly what its permissions manifest grants
     planton.dev/e2e: "true"
+    planton.dev/e2e-import-roundtrip-skip: >-
+      Google's provider never reads back a recommendation engine's
+      common_config or industry_vertical and a change to either replaces the
+      engine, so an import plans a replacement
     planton.dev/e2e-prerequisites: "catalog/gcp/gcpvertexaisearchengine/e2e/prerequisites/gcpvsds-recommendation.yaml"
   tags:
     - planton-e2e

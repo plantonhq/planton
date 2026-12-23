@@ -54,3 +54,8 @@ spec:
       where_to_find: >-
         The environment's ID, which Google assigns: the last part of its name
         in the agent's environments.
+    - name: language_code
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The language the settings are for, such as en.

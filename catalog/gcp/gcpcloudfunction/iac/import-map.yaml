@@ -75,8 +75,6 @@ spec:
         The secret's name, from `gcloud secrets list`. Planton names it from
         the kind, the region, the resource and the variable, joined by
         underscores.
-    - name: secret_version_name
+    - name: secret_version
       where_to_find: >-
-        The version's full resource name, projects/<project
-        number>/secrets/<secret>/versions/<number>, from `gcloud secrets
-        versions list <secret> --uri`.
+        The version's number, from `gcloud secrets versions list <secret>`.

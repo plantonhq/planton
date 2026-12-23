@@ -53,11 +53,17 @@ spec:
         - from_spec_field: region
       where_to_find: >-
         The location the secret is in, from `gcloud secrets list`.
-    - name: secret_version_name
+    - name: secret_id
+      tofu_resource_name: initial
+      derivations:
+        - from_spec_field: secret_id
+        - from_metadata_name: true
+        - from_output: secret_id
       where_to_find: >-
-        The version's full resource name, projects/<project
-        number>/secrets/<secret>/versions/<number>, from `gcloud secrets
-        versions list <secret> --uri`.
+        The secret's name, from `gcloud secrets list`.
+    - name: secret_version
+      where_to_find: >-
+        The version's number, from `gcloud secrets versions list <secret>`.
     - name: role
       derivations:
         - from_address_key_pattern: {pattern: '^(?P<role>(?:roles|projects/[^/]+/roles|organizations/[^/]+/roles)/[^/|]+)[/|](?P<member>.+)$', group: role}

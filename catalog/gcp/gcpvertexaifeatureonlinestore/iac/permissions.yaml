@@ -36,7 +36,9 @@ spec:
           - aiplatform.featureViews.get
           - aiplatform.featureViews.update
           - aiplatform.featureViews.delete
+          - aiplatform.featureGroups.get
+          - aiplatform.features.get
         provenance: proven
         reach: target
         privilege: ordinary
-        notes: Covers google_vertex_ai_feature_online_store_featureview (Pulumi vertex.AiFeatureOnlineStoreFeatureview) for every declared view. Creating a registry-sourced view reads the referenced feature groups (aiplatform.featureGroups.get, in roles/aiplatform.admin with everything above). Proven 2026-11-20 -- an identity holding only this manifest deployed, updated and destroyed the kind on both engines.
+        notes: Covers google_vertex_ai_feature_online_store_featureview (Pulumi vertex.AiFeatureOnlineStoreFeatureview) for every declared view. Creating a registry-sourced view reads the referenced feature groups and their features (aiplatform.featureGroups.get and aiplatform.features.get, both named by Google in a live refusal; roles/aiplatform.admin holds all of these). Proven 2026-11-20 -- an identity holding only this manifest deployed, updated and destroyed the kind on both engines.

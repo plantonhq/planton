@@ -290,7 +290,7 @@ spec:
       config_only_attributes: [deletion_policy, labels, terraform_labels]
     - terraform_type: google_bigquery_reservation_assignment
       pulumi_type: gcp:bigquery/reservationAssignment:ReservationAssignment
-      id_format: "{location}/{reservation_name}/{assignment_name}"
+      id_format: "projects/{project_id}/locations/{location}/reservations/{reservation_name}/assignments/{assignment_name}"
       config_only_attributes: [deletion_policy, labels, terraform_labels]
     - terraform_type: google_bigquery_reservation_group
       pulumi_type: gcp:bigquery/reservationGroup:ReservationGroup
@@ -375,7 +375,7 @@ spec:
     - terraform_type: google_cloud_run_v2_worker_pool
       pulumi_type: gcp:cloudrunv2/workerPool:WorkerPool
       id_format: "{location}/{worker_pool_name}"
-      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection, annotations]
+      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection, annotations, scaling.scaling_mode]
     - terraform_type: google_cloud_scheduler_job
       pulumi_type: gcp:cloudscheduler/job:Job
       id_format: "{region}/{job_name}"
@@ -556,7 +556,7 @@ spec:
       config_only_attributes: [deletion_policy]
     - terraform_type: google_compute_region_instance_template
       pulumi_type: gcp:compute/regionInstanceTemplate:RegionInstanceTemplate
-      id_format: "{region}/{template_name}"
+      id_format: "projects/{project_id}/regions/{region}/instanceTemplates/{template_name}"
       config_only_attributes: [deletion_policy, labels, terraform_labels]
     - terraform_type: google_compute_region_network_endpoint_group
       pulumi_type: gcp:compute/regionNetworkEndpointGroup:RegionNetworkEndpointGroup
@@ -686,14 +686,14 @@ spec:
     - terraform_type: google_dialogflow_cx_agent
       pulumi_type: gcp:diagflow/cxAgent:CxAgent
       id_format: "{location}/{agent_id}"
-      config_only_attributes: [deletion_policy]
+      config_only_attributes: [deletion_policy, advanced_settings.logging_settings]
     - terraform_type: google_dialogflow_cx_environment
       pulumi_type: gcp:diagflow/cxEnvironment:CxEnvironment
       id_format: "{agent_name}/environments/{environment_id}"
       config_only_attributes: [deletion_policy]
     - terraform_type: google_dialogflow_cx_generative_settings
       pulumi_type: gcp:diagflow/cxGenerativeSettings:CxGenerativeSettings
-      id_format: "{agent_name}/generativeSettings"
+      id_format: "{agent_name}/generativeSettings?languageCode={language_code}"
     - terraform_type: google_dialogflow_cx_security_settings
       pulumi_type: gcp:diagflow/cxSecuritySettings:CxSecuritySettings
       id_format: "{location}/{security_settings_id}"
@@ -1141,7 +1141,7 @@ spec:
       id_format: "{location}/{secret_id} {role} {member}[ {condition_title}]"
     - terraform_type: google_secret_manager_regional_secret_version
       pulumi_type: gcp:secretmanager/regionalSecretVersion:RegionalSecretVersion
-      id_format: "{secret_version_name}"
+      id_format: "projects/{project_id}/locations/{location}/secrets/{secret_id}/versions/{secret_version}"
       config_only_attributes: [deletion_policy]
     - terraform_type: google_secret_manager_secret
       pulumi_type: gcp:secretmanager/secret:Secret
@@ -1150,9 +1150,11 @@ spec:
     - terraform_type: google_secret_manager_secret_iam_member
       pulumi_type: gcp:secretmanager/secretIamMember:SecretIamMember
       id_format: "{secret_id} {role} {member}[ {condition_title}]"
+    # The version's own name carries the project's number, which reads as another
+    # secret and replaces the version. The project's ID keeps it.
     - terraform_type: google_secret_manager_secret_version
       pulumi_type: gcp:secretmanager/secretVersion:SecretVersion
-      id_format: "{secret_version_name}"
+      id_format: "projects/{project_id}/secrets/{secret_id}/versions/{secret_version}"
       config_only_attributes: [deletion_policy]
     - terraform_type: google_service_account
       pulumi_type: gcp:serviceaccount/account:Account

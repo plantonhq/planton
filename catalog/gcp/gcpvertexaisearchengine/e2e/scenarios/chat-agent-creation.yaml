@@ -17,6 +17,9 @@ metadata:
   annotations:
     planton.dev/e2e-identity: declared # the kind runs as exactly what its permissions manifest grants
     planton.dev/e2e: "true"
+    planton.dev/e2e-import-roundtrip-skip: >-
+      Google's provider never reads back chat_engine_config and a change to it
+      replaces the engine, so every import of a chat engine plans a replacement
     planton.dev/e2e-release-dependents: chat-engine-agent # the Dialogflow agent Google created for the engine outlives it
     planton.dev/e2e-prerequisites: "catalog/gcp/gcpvertexaisearchengine/e2e/prerequisites/gcpvsds-chat.yaml"
   tags:
