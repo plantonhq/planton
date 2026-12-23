@@ -1,0 +1,37 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awslambdalayer
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: PublishLayerVersion
+              reach: target
+            - key: ReadAndDeleteLayerVersion
+              reach: target
+            - key: ManageShareGrants
+              reach: target
+            - key: ReadArchiveFromS3
+              reach: target
+          granted_permissions:
+            - lambda:AddLayerVersionPermission
+            - lambda:DeleteLayerVersion
+            - lambda:GetLayerVersion
+            - lambda:GetLayerVersionPolicy
+            - lambda:PublishLayerVersion
+            - lambda:RemoveLayerVersionPermission
+            - s3:GetObject
+            - s3:GetObjectVersion
+          import:
+            attributes_supplied:
+                - layer_version_arn
+                - layer_arn
+                - layer_version
+            recipe_digest: 1196f5eb7c866c93f5d5bb3c44af72a57113ed785c714c23c5dbb3cfddad277d
+            result: round_tripped
+          module_digest: be746600adcc03c80bbcbe59d899ce8c9bba6d455039a29233b1b26199ee56d8
+          proven_on: "2026-12-23"
+          scenarios:
+            - shared-utils
+          source: e2e-prove run on 2026-12-23T03:42:30Z

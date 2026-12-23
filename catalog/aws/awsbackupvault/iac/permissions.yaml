@@ -18,7 +18,7 @@ spec:
           - backup:DeleteBackupVault
         resources:
           - arn:aws:backup:*:*:backup-vault:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_backup_vault AND aws_backup_logically_air_gapped_vault (the spec's exactly-one union) -- both vault types share the backup-vault ARN format per the service reference, and Describe/Delete serve both arms. Describe runs on every plan/refresh; Delete only succeeds on an EMPTY vault (see DrainRecoveryPoints), and a compliance-locked vault cannot be deleted at all until its points age out.
@@ -27,7 +27,7 @@ spec:
           - backup-storage:MountCapsule
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Dependent action of CreateBackupVault -- it associates the encryption key with the new vault's storage capsule, and AWS's own vault-creation policy example grants it on "*" (the backup-storage service publishes no ARN format for it). Create fails with AccessDenied without it.
@@ -40,7 +40,7 @@ spec:
           - kms:DescribeKey
         resources:
           - arn:aws:kms:*:*:key/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The KMS quintet AWS documents as required by CreateBackupVault -- Backup takes grants on the vault key (custom key via standard.kms_key_arn / air_gapped.encryption_key_arn, or the service default) to encrypt recovery points. Tighten the resource to the specific key ARN when the key is pinned.
@@ -50,7 +50,7 @@ spec:
           - backup:DeleteBackupVaultLockConfiguration
         resources:
           - arn:aws:backup:*:*:backup-vault:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_backup_vault_lock_configuration (rendered only when standard.lock is set). Delete removes a governance-mode lock at destroy; a compliance-mode lock past its cooling-off window makes this call fail BY DESIGN -- no permission can undo it.
@@ -61,7 +61,7 @@ spec:
           - backup:DeleteBackupVaultAccessPolicy
         resources:
           - arn:aws:backup:*:*:backup-vault:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_backup_vault_policy (rendered only when standard.policy is set). Get serves every plan/refresh of the policy satellite; Put writes on create and update; Delete detaches at destroy.
@@ -72,7 +72,7 @@ spec:
           - backup:DeleteBackupVaultNotifications
         resources:
           - arn:aws:backup:*:*:backup-vault:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_backup_vault_notifications (rendered only when standard.notifications is set). The SNS side needs no grant here -- the topic's own access policy must allow backup.amazonaws.com to publish, which lives on the AwsSnsTopic component.
@@ -112,7 +112,7 @@ spec:
           - backup:ListTags
         resources:
           - arn:aws:backup:*:*:backup-vault:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Both vault resources tag with the platform's standard tags; ListTags serves every plan/refresh read-back. All three actions scope to the backup-vault ARN per the service reference.

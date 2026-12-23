@@ -1,0 +1,45 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsrestapigateway
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageRestApiTree
+              reach: target
+            - key: ManageRestApiPolicy
+              reach: target
+            - key: ManageClientCertificates
+              reach: target
+            - key: PassAuthorizerAndIntegrationRoles
+              reach: target
+          granted_permissions:
+            - apigateway:DELETE
+            - apigateway:GET
+            - apigateway:PATCH
+            - apigateway:POST
+            - apigateway:PUT
+            - apigateway:UpdateRestApiPolicy
+            - iam:PassRole
+          import:
+            attributes_supplied:
+                - rest_api_id
+                - authorizer_id
+                - resource_id
+                - http_method
+                - status_code
+                - stage_name
+                - rest_api_id
+                - resource_id
+                - http_method
+                - status_code
+                - stage_name
+            recipe_digest: 889c1269114b5e869626d18c337ad389107d95c75b7a656c69a93be8ec9d90f0
+            result: round_tripped
+          module_digest: bbcaf5bb9553b35e6dee37278c57703736205b61bac298628ec22584db41326f
+          proven_on: "2026-12-23"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-23T03:42:30Z

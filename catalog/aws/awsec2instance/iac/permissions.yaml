@@ -31,7 +31,7 @@ spec:
           - ec2:DescribeTags
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_instance across its lifecycle -- launch, the stop-update-start cycles in-place changes require (instance type, user data), protection/metadata/monitoring/credit modifications, tagging, and teardown. RunInstances authorizes against image, subnet, security-group, network-interface, volume, and instance ARNs simultaneously, so the statement stays unscoped here; narrow to account/region ARN patterns in a hardened deployment.
@@ -50,7 +50,7 @@ spec:
           - ec2:DescribeIamInstanceProfileAssociations
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The provider reads the AMI's block-device mapping, the referenced launch template and its versions (spec.launch_template), network context, attached volumes, and the profile association to reconcile state. EC2 Describe APIs support no resource-level scoping, so the wildcard is the narrowest possible scope.
@@ -63,7 +63,7 @@ spec:
           - ec2:UnassignIpv6Addresses
         resources:
           - arn:aws:ec2:*:*:network-interface/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: In-place updates the spec allows on the primary interface -- security_group_ids, source_dest_check, secondary_private_ips, and the IPv6 address fields all edit the ENI without replacing the instance.
@@ -72,7 +72,7 @@ spec:
           - ec2:ModifyVolume
         resources:
           - arn:aws:ec2:*:*:volume/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: root_block_device size/type/IOPS/throughput changes apply in place through EBS volume modification.
@@ -85,7 +85,7 @@ spec:
         resources:
           - arn:aws:ec2:*:*:instance/*
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: spec.instance_profile attaches and replaces in place on a running instance; attaching a profile passes its role to EC2. Narrow the role ARN in a hardened deployment.
@@ -95,7 +95,7 @@ spec:
           - ec2:CancelSpotInstanceRequests
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Required only for the spot market shapes (spec.spot_options / market_type "spot") -- the provider reads the request behind the instance and cancels persistent requests on destroy. Spot request APIs support no resource-level scoping.
@@ -105,7 +105,7 @@ spec:
           - kms:CreateGrant
         resources:
           - arn:aws:kms:*:*:key/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Required only when root_block_device.kms_key_id or an ebs_block_devices entry's kms_key_id selects a customer-managed key -- EC2 creates grants against the key to attach the encrypted volumes.

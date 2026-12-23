@@ -1,0 +1,53 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsbackupvault
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageVault
+              reach: target
+            - key: MountVaultCapsule
+              reach: target
+            - key: VaultEncryptionKeyGrants
+              reach: target
+            - key: ManageVaultLock
+              reach: target
+            - key: ManageVaultPolicy
+              reach: target
+            - key: ManageVaultNotifications
+              reach: target
+            - key: TagVault
+              reach: target
+          granted_permissions:
+            - backup-storage:MountCapsule
+            - backup:CreateBackupVault
+            - backup:CreateLogicallyAirGappedBackupVault
+            - backup:DeleteBackupVault
+            - backup:DeleteBackupVaultAccessPolicy
+            - backup:DeleteBackupVaultLockConfiguration
+            - backup:DeleteBackupVaultNotifications
+            - backup:DescribeBackupVault
+            - backup:GetBackupVaultAccessPolicy
+            - backup:GetBackupVaultNotifications
+            - backup:ListTags
+            - backup:PutBackupVaultAccessPolicy
+            - backup:PutBackupVaultLockConfiguration
+            - backup:PutBackupVaultNotifications
+            - backup:TagResource
+            - backup:UntagResource
+            - kms:CreateGrant
+            - kms:Decrypt
+            - kms:DescribeKey
+            - kms:GenerateDataKey
+            - kms:RetireGrant
+          import:
+            recipe_digest: 9e3079dbc26e0e9ac6723de0b0b3ea4587cc04d4256af2abb6b05517caeb165e
+            result: round_tripped
+          module_digest: 6121b636b69c6dc4bf55c1267869b07fab4e56b668951f025369e183991e7c09
+          proven_on: "2026-12-23"
+          scenarios:
+            - air-gapped-minimal
+            - standard-vault-full
+          source: e2e-prove run on 2026-12-23T03:42:29Z

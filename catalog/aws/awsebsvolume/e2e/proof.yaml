@@ -1,0 +1,52 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsebsvolume
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageVolume
+              reach: target
+            - key: ReadVolumeState
+              reach: target
+            - key: TagVolume
+              reach: target
+            - key: ManageAttachments
+              reach: target
+            - key: StopInstanceBeforeDetach
+              reach: target
+            - key: FinalSnapshotOnDestroy
+              reach: target
+            - key: KmsForCustomerManagedKey
+              reach: target
+          granted_permissions:
+            - ec2:AttachVolume
+            - ec2:CreateSnapshot
+            - ec2:CreateTags
+            - ec2:CreateVolume
+            - ec2:DeleteTags
+            - ec2:DeleteVolume
+            - ec2:DescribeInstances
+            - ec2:DescribeSnapshots
+            - ec2:DescribeVolumes
+            - ec2:DescribeVolumesModifications
+            - ec2:DetachVolume
+            - ec2:ModifyVolume
+            - ec2:StopInstances
+            - kms:CreateGrant
+            - kms:Decrypt
+            - kms:DescribeKey
+            - kms:GenerateDataKeyWithoutPlaintext
+            - kms:ReEncryptFrom
+            - kms:ReEncryptTo
+          import:
+            attributes_supplied:
+                - volume_id
+            recipe_digest: fac65707330961867203a6ab1c660eedd72030f78b8cd138898971d4cb5d1e76
+            result: round_tripped
+          module_digest: 7f28e4caaf30de4c3e572f942aaac0a0f2bb41830e482b34203998a6ac7d6118
+          proven_on: "2026-12-23"
+          scenarios:
+            - attached-data-volume
+          source: e2e-prove run on 2026-12-23T03:42:30Z

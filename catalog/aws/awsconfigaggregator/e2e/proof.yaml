@@ -1,0 +1,37 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsconfigaggregator
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageAggregator
+              reach: target
+            - key: ManageAggregationGrants
+              reach: target
+            - key: ReadAggregationState
+              reach: target
+            - key: PassOrganizationCollectionRole
+              reach: target
+            - key: TagAggregationResources
+              reach: target
+          granted_permissions:
+            - config:DeleteAggregationAuthorization
+            - config:DeleteConfigurationAggregator
+            - config:DescribeAggregationAuthorizations
+            - config:DescribeConfigurationAggregators
+            - config:ListTagsForResource
+            - config:PutAggregationAuthorization
+            - config:PutConfigurationAggregator
+            - config:TagResource
+            - config:UntagResource
+            - iam:PassRole
+          import:
+            recipe_digest: bd98c88097636b7abb9964fb21a9ed6337c097d6dab8c44db33fcfd9964f553b
+            result: round_tripped
+          module_digest: bd331298052a28aba10e389ed92b17a9ccf1ba668f21a6c854a3377c801276e3
+          proven_on: "2026-12-23"
+          scenarios:
+            - both-arms
+          source: e2e-prove run on 2026-12-23T03:42:29Z

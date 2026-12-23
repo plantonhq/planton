@@ -64,7 +64,7 @@ spec:
         resources:
           - arn:aws:lambda:*:*:function:*
           - arn:aws:lambda:*:*:function:*:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers the per-feature satellites -- aws_lambda_alias, aws_lambda_provisioned_concurrency_config, aws_lambda_function_scaling_config, aws_lambda_function_url, aws_lambda_permission, aws_lambda_function_event_invoke_config -- each created only when its spec block is set. The qualified-function ARN form covers alias- and version-scoped calls; no DeleteFunctionScalingConfig action exists in the service reference (scaling configs are removed by re-put).
@@ -97,7 +97,7 @@ spec:
           - kms:Decrypt
         resources:
           - arn:aws:kms:*:*:key/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Required only when kms_key_arn or source_kms_key_arn references a customer-managed key -- configuring the function encrypts environment variables and packages under it. Scope to the actual key ARN in a hardened deployment.

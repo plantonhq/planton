@@ -8,44 +8,72 @@ spec:
           granted:
             - key: ManageFunction
               reach: target
+            - key: ManageInvocationSatellites
+              reach: target
             - key: PassExecutionRole
               reach: target
             - key: FetchCodeArtifacts
+              reach: target
+            - key: UseCustomerManagedKey
               reach: target
           granted_permissions:
             - ecr:BatchGetImage
             - ecr:GetDownloadUrlForLayer
             - iam:PassRole
+            - kms:CreateGrant
+            - kms:Decrypt
+            - kms:DescribeKey
+            - kms:GenerateDataKey
+            - lambda:AddPermission
+            - lambda:CreateAlias
             - lambda:CreateFunction
+            - lambda:CreateFunctionUrlConfig
+            - lambda:DeleteAlias
             - lambda:DeleteFunction
             - lambda:DeleteFunctionCodeSigningConfig
             - lambda:DeleteFunctionConcurrency
+            - lambda:DeleteFunctionEventInvokeConfig
+            - lambda:DeleteFunctionUrlConfig
+            - lambda:DeleteProvisionedConcurrencyConfig
+            - lambda:GetAlias
             - lambda:GetFunction
             - lambda:GetFunctionCodeSigningConfig
             - lambda:GetFunctionConcurrency
             - lambda:GetFunctionConfiguration
+            - lambda:GetFunctionEventInvokeConfig
             - lambda:GetFunctionRecursionConfig
+            - lambda:GetFunctionScalingConfig
+            - lambda:GetFunctionUrlConfig
+            - lambda:GetPolicy
+            - lambda:GetProvisionedConcurrencyConfig
             - lambda:GetRuntimeManagementConfig
             - lambda:ListTags
             - lambda:ListVersionsByFunction
             - lambda:PublishVersion
             - lambda:PutFunctionCodeSigningConfig
             - lambda:PutFunctionConcurrency
+            - lambda:PutFunctionEventInvokeConfig
             - lambda:PutFunctionRecursionConfig
+            - lambda:PutFunctionScalingConfig
+            - lambda:PutProvisionedConcurrencyConfig
             - lambda:PutRuntimeManagementConfig
+            - lambda:RemovePermission
             - lambda:TagResource
             - lambda:UntagResource
+            - lambda:UpdateAlias
             - lambda:UpdateFunctionCode
             - lambda:UpdateFunctionConfiguration
+            - lambda:UpdateFunctionEventInvokeConfig
+            - lambda:UpdateFunctionUrlConfig
             - s3:GetObject
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            recipe_digest: 9001c46074064b4d38fec35f991d84685ab0cb6603c2411e26684a3a71ff56f9
+            result: round_tripped
           module_digest: 26a22585eb47e39a20f4530d44f180f17944bafea5290af360d097210f0dc4cc
-          proven_on: "2026-10-21"
+          proven_on: "2026-12-23"
           scenarios:
             - minimal
-          source: backfill from commit 94ee047f0c
+          source: e2e-prove run on 2026-12-23T03:42:30Z
         - engine: pulumi
           granted:
             - key: ManageFunction

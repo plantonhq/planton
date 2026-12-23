@@ -28,11 +28,12 @@ spec:
             - codebuild:UpdateWebhook
             - iam:PassRole
           import:
-            reason: "\e[31m│\e[0m \e[0m\e[0m\n\e[31m╵\e[0m\e[0m\n}"
-            recipe_digest: fbf8b64d89a05e4c76725cf8d440c8909287b9a524711eec0a6f291d41eb2223
-            result: failed
+            attributes_supplied:
+                - resource_arn
+            recipe_digest: cc8dc18b57d2b8bc0db0fec9c96fdaf9ebab1c8f337dd1ac5021cf289fd795a6
+            result: round_tripped
           module_digest: c09ff54c7e32082769b428c7eb30b431252045112056029236d7403b2043f3de
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-23"
           scenarios:
             - full-surface
-          source: e2e-prove run on 2026-12-22T21:06:49Z
+          source: e2e-prove run on 2026-12-23T03:42:29Z

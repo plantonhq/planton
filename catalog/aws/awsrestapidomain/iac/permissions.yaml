@@ -22,7 +22,7 @@ spec:
           - arn:aws:apigateway:*::/domainnames/*
           - arn:aws:apigateway:*:*:/domainnames/*
           - arn:aws:apigateway:*::/tags/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_api_gateway_domain_name and aws_api_gateway_base_path_mapping (tf) / apigateway.DomainName and apigateway.BasePathMapping (pulumi). API Gateway authorizes by HTTP verb against resource paths -- POST on /domainnames creates, GET/PATCH/DELETE act on /domainnames/{domain} and its /basepathmappings children. Public domain ARNs carry no account-id segment, but PRIVATE domains (and their base path mappings) use account-qualified ARNs of the form arn:aws:apigateway:region:account:/domainnames/{domain}+{domainIdentifier}, per the service reference -- both patterns are required. The Tags resource authorizes GET/PUT/DELETE; PUT serves only tagging here.
@@ -34,7 +34,7 @@ spec:
         resources:
           - arn:aws:apigateway:*:*:/domainnameaccessassociations
           - arn:aws:apigateway:*:*:/domainnameaccessassociations/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_api_gateway_domain_name_access_association (tf) / apigateway.DomainNameAccessAssociation (pulumi), created when the spec's access_associations grant VPC endpoints access to a PRIVATE domain. POST on the collection creates, DELETE removes; no PATCH exists -- associations are replace-only, matching the modules. These ARNs are account-qualified per the service reference.
@@ -43,7 +43,7 @@ spec:
           - iam:CreateServiceLinkedRole
         resources:
           - arn:aws:iam::*:role/aws-service-role/ops.apigateway.amazonaws.com/AWSServiceRoleForAPIGateway
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: AWS auto-creates the AWSServiceRoleForAPIGateway service-linked role (used, among other things, to read the referenced ACM certificate) when the first API, custom domain name, or VPC link is created in an account. Only the account's first such creation exercises this permission.

@@ -1,0 +1,28 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsrestapiusageplan
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageUsagePlanAndKeys
+              reach: target
+          granted_permissions:
+            - apigateway:DELETE
+            - apigateway:GET
+            - apigateway:PATCH
+            - apigateway:POST
+            - apigateway:PUT
+          import:
+            attributes_supplied:
+                - api_key_id
+                - usage_plan_id
+                - usage_plan_key_id
+            recipe_digest: d91f16aff31ebe423fdce9f8a7b627727b2de70b8923be0340b3e920f95caa2a
+            result: round_tripped
+          module_digest: 98815f48fcd4f3ab3d5319b7cf17df5bba1279505cd74b639d3435278fe83d21
+          proven_on: "2026-12-23"
+          scenarios:
+            - full-surface
+          source: e2e-prove run on 2026-12-23T03:42:30Z

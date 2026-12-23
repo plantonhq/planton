@@ -1,0 +1,75 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsec2instance
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageInstanceLifecycle
+              reach: target
+            - key: ReadLaunchContext
+              reach: target
+            - key: ManageNetworkInterfaceAttributes
+              reach: target
+            - key: ModifyRootVolume
+              reach: target
+            - key: ManageInstanceProfileAssociation
+              reach: target
+            - key: ManageSpotRequests
+              reach: target
+            - key: UseCustomerManagedKeys
+              reach: target
+          granted_permissions:
+            - ec2:AssignIpv6Addresses
+            - ec2:AssignPrivateIpAddresses
+            - ec2:AssociateIamInstanceProfile
+            - ec2:CancelSpotInstanceRequests
+            - ec2:CreateTags
+            - ec2:DeleteTags
+            - ec2:DescribeIamInstanceProfileAssociations
+            - ec2:DescribeImages
+            - ec2:DescribeInstanceAttribute
+            - ec2:DescribeInstanceCreditSpecifications
+            - ec2:DescribeInstanceStatus
+            - ec2:DescribeInstanceTypes
+            - ec2:DescribeInstances
+            - ec2:DescribeLaunchTemplateVersions
+            - ec2:DescribeLaunchTemplates
+            - ec2:DescribeNetworkInterfaces
+            - ec2:DescribeSecurityGroups
+            - ec2:DescribeSpotInstanceRequests
+            - ec2:DescribeSubnets
+            - ec2:DescribeTags
+            - ec2:DescribeVolumes
+            - ec2:DescribeVolumesModifications
+            - ec2:DescribeVpcs
+            - ec2:DisassociateIamInstanceProfile
+            - ec2:ModifyInstanceAttribute
+            - ec2:ModifyInstanceCreditSpecification
+            - ec2:ModifyInstanceMaintenanceOptions
+            - ec2:ModifyInstanceMetadataOptions
+            - ec2:ModifyNetworkInterfaceAttribute
+            - ec2:ModifyVolume
+            - ec2:MonitorInstances
+            - ec2:ReplaceIamInstanceProfileAssociation
+            - ec2:RunInstances
+            - ec2:StartInstances
+            - ec2:StopInstances
+            - ec2:TerminateInstances
+            - ec2:UnassignIpv6Addresses
+            - ec2:UnassignPrivateIpAddresses
+            - ec2:UnmonitorInstances
+            - iam:PassRole
+            - kms:CreateGrant
+            - kms:DescribeKey
+          import:
+            attributes_supplied:
+                - instance_id
+            recipe_digest: 4b3461e6198eceae3d614ed5534620d525992b861be4b25a24a49aed566e42de
+            result: round_tripped
+          module_digest: c7a01a6a68ba7b7a31a54250f02a0407a2c719bb5896df549ef70fa6c2f6908c
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T03:42:30Z

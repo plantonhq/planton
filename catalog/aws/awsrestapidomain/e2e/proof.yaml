@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsrestapidomain
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageDomainAndMappings
+              reach: target
+            - key: ManageDomainAccessAssociations
+              reach: target
+            - key: CreateApiGatewayServiceLinkedRole
+              reach: target
+          granted_permissions:
+            - apigateway:DELETE
+            - apigateway:GET
+            - apigateway:PATCH
+            - apigateway:POST
+            - apigateway:PUT
+            - iam:CreateServiceLinkedRole
+          import:
+            attributes_supplied:
+                - domain_name
+            recipe_digest: 15e3357238a98f3bc1cdd90049c059691474f762d74439fde2f42ee906470bf9
+            result: round_tripped
+          module_digest: a2cba85fd10d4d8b08459396c183374d569cab04986afd613e7baf8e47d7b1fc
+          proven_on: "2026-12-23"
+          scenarios:
+            - mapped-domain
+          source: e2e-prove run on 2026-12-23T03:42:30Z

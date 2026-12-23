@@ -1,0 +1,74 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsautoscalinggroup
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageGroup
+              reach: target
+            - key: ManageTrafficAttachment
+              reach: target
+            - key: ManageFleetOperations
+              reach: target
+            - key: ManageFoldedSubresources
+              reach: target
+            - key: DescribeAutoScalingResources
+              reach: target
+            - key: PassRolesToAutoScaling
+              reach: target
+            - key: CreateAutoScalingServiceLinkedRole
+              reach: target
+            - key: ValidateLaunchTemplateUse
+              reach: target
+          granted_permissions:
+            - autoscaling:AttachLoadBalancerTargetGroups
+            - autoscaling:AttachTrafficSources
+            - autoscaling:CancelInstanceRefresh
+            - autoscaling:CreateAutoScalingGroup
+            - autoscaling:CreateOrUpdateTags
+            - autoscaling:DeleteAutoScalingGroup
+            - autoscaling:DeleteLifecycleHook
+            - autoscaling:DeleteNotificationConfiguration
+            - autoscaling:DeletePolicy
+            - autoscaling:DeleteScheduledAction
+            - autoscaling:DeleteTags
+            - autoscaling:DeleteWarmPool
+            - autoscaling:DescribeAutoScalingGroups
+            - autoscaling:DescribeInstanceRefreshes
+            - autoscaling:DescribeLifecycleHooks
+            - autoscaling:DescribeLoadBalancerTargetGroups
+            - autoscaling:DescribeNotificationConfigurations
+            - autoscaling:DescribePolicies
+            - autoscaling:DescribeScalingActivities
+            - autoscaling:DescribeScheduledActions
+            - autoscaling:DescribeTags
+            - autoscaling:DescribeTrafficSources
+            - autoscaling:DescribeWarmPool
+            - autoscaling:DetachLoadBalancerTargetGroups
+            - autoscaling:DetachTrafficSources
+            - autoscaling:DisableMetricsCollection
+            - autoscaling:EnableMetricsCollection
+            - autoscaling:PutLifecycleHook
+            - autoscaling:PutNotificationConfiguration
+            - autoscaling:PutScalingPolicy
+            - autoscaling:PutScheduledUpdateGroupAction
+            - autoscaling:PutWarmPool
+            - autoscaling:ResumeProcesses
+            - autoscaling:StartInstanceRefresh
+            - autoscaling:SuspendProcesses
+            - autoscaling:UpdateAutoScalingGroup
+            - ec2:CreateTags
+            - ec2:RunInstances
+            - iam:CreateServiceLinkedRole
+            - iam:PassRole
+          import:
+            reason: plan after blind re-import proposes [delete create] on aws_autoscaling_group.this -- the recipes imported the wrong resource or missed one; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-2165942925/terraform.tfstate.pre-roundtrip
+            recipe_digest: 9269623f5fd527cdb7109437ab74b6f7197b0bf81a9dd7654e21201b97e9829a
+            result: failed
+          module_digest: f9de74dc7e7c0b8c601776457ffb87acb09b42c4267d32cb5ef78d662592e077
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T03:42:29Z

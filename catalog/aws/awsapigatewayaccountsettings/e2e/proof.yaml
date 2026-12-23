@@ -1,0 +1,26 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsapigatewayaccountsettings
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageAccountSettings
+              reach: target
+            - key: PassCloudWatchRoleToApiGateway
+              reach: target
+          granted_permissions:
+            - apigateway:GET
+            - apigateway:PATCH
+            - iam:PassRole
+          import:
+            attributes_supplied:
+                - account_id
+            recipe_digest: 7f8bed810ec1a6d6f63f4a4435f7e7b636e67447082bfe728fd4872ac68407f4
+            result: round_tripped
+          module_digest: 03989baf2a063e50e4b969062cf7a12d4779a38711aef8ab76a2a0eb98ce4b11
+          proven_on: "2026-12-23"
+          scenarios:
+            - logging-role
+          source: e2e-prove run on 2026-12-23T03:42:29Z

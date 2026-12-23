@@ -20,7 +20,7 @@ spec:
           - ec2:DeleteTags
         resources:
           - arn:aws:ec2:*:*:launch-template/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_launch_template with update_default_version = true -- creation of the template and its first version; every spec change producing a new immutable version (CreateLaunchTemplateVersion) which ModifyLaunchTemplate promotes to $Default; tagging of the template resource; and deletion. All five template actions authorize on the launch-template ARN format in the EC2 service reference, so one resource pattern covers the full lifecycle. CreateTags/DeleteTags are scoped to the same format (EC2 tag actions authorize on the tagged resource's ARN).
@@ -31,7 +31,7 @@ spec:
           - ec2:DescribeTags
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Read-side of aws_launch_template during plan/refresh (the provider reads the template, its default version's full data, and tags). EC2 Describe APIs support no resource-level scoping (empty Resources lists in the service reference), so the wildcard is the narrowest possible scope.

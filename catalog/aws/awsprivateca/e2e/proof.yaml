@@ -1,0 +1,49 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsprivateca
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: CreateCertificateAuthority
+              reach: target
+            - key: ManageCertificateAuthority
+              reach: target
+            - key: ActivateAndIssue
+              reach: target
+            - key: AcmRenewalPermission
+              reach: target
+            - key: ResourcePolicy
+              reach: target
+          granted_permissions:
+            - acm-pca:CreateCertificateAuthority
+            - acm-pca:CreatePermission
+            - acm-pca:DeleteCertificateAuthority
+            - acm-pca:DeletePermission
+            - acm-pca:DeletePolicy
+            - acm-pca:DescribeCertificateAuthority
+            - acm-pca:GetCertificate
+            - acm-pca:GetCertificateAuthorityCertificate
+            - acm-pca:GetCertificateAuthorityCsr
+            - acm-pca:GetPolicy
+            - acm-pca:ImportCertificateAuthorityCertificate
+            - acm-pca:IssueCertificate
+            - acm-pca:ListPermissions
+            - acm-pca:ListTags
+            - acm-pca:PutPolicy
+            - acm-pca:RevokeCertificate
+            - acm-pca:TagCertificateAuthority
+            - acm-pca:UntagCertificateAuthority
+            - acm-pca:UpdateCertificateAuthority
+          import:
+            attributes_supplied:
+                - issued_certificate_arn
+                - certificate_authority_arn
+            recipe_digest: dba135096fb011085aabbb397852ab08560774a166893e743a70d21b04e3a1e6
+            result: round_tripped
+          module_digest: 01ecd1fbdec949781b3f3c3a75b58cad9441a240cfe08c8592828179b5a32286
+          proven_on: "2026-12-23"
+          scenarios:
+            - short-lived-root
+          source: e2e-prove run on 2026-12-23T03:42:30Z

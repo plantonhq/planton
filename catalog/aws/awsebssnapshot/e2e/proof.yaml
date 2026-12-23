@@ -1,0 +1,56 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsebssnapshot
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageSnapshot
+              reach: target
+            - key: ManageSnapshotTierAndRestore
+              reach: target
+            - key: ManageFastSnapshotRestore
+              reach: target
+            - key: ManageCreateVolumePermissionGrants
+              reach: target
+            - key: ReadSnapshotState
+              reach: target
+            - key: TagSnapshot
+              reach: target
+            - key: KmsForCustomerManagedKey
+              reach: target
+          granted_permissions:
+            - ec2:CopySnapshot
+            - ec2:CreateSnapshot
+            - ec2:CreateTags
+            - ec2:DeleteSnapshot
+            - ec2:DeleteTags
+            - ec2:DescribeFastSnapshotRestores
+            - ec2:DescribeImportSnapshotTasks
+            - ec2:DescribeSnapshotAttribute
+            - ec2:DescribeSnapshotTierStatus
+            - ec2:DescribeSnapshots
+            - ec2:DisableFastSnapshotRestores
+            - ec2:EnableFastSnapshotRestores
+            - ec2:ImportSnapshot
+            - ec2:ModifySnapshotAttribute
+            - ec2:ModifySnapshotTier
+            - ec2:ResetSnapshotAttribute
+            - ec2:RestoreSnapshotTier
+            - kms:CreateGrant
+            - kms:Decrypt
+            - kms:DescribeKey
+            - kms:GenerateDataKeyWithoutPlaintext
+            - kms:ReEncryptFrom
+            - kms:ReEncryptTo
+          import:
+            attributes_supplied:
+                - snapshot_id
+            recipe_digest: 3a0c3c9424a319e1203a66d55902920f5dafc1cd0cf5dad81fd53856f60d8eb1
+            result: round_tripped
+          module_digest: 57aa9092c9fd22a76398e0e3dab170879e996fd96d5226f3e2fc9651f1c20055
+          proven_on: "2026-12-23"
+          scenarios:
+            - volume-snapshot
+          source: e2e-prove run on 2026-12-23T03:42:30Z

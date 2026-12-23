@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsbackupsettings
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageGlobalSettings
+              reach: target
+            - key: ManageRegionSettings
+              reach: target
+          granted_permissions:
+            - backup:DescribeGlobalSettings
+            - backup:DescribeRegionSettings
+            - backup:UpdateGlobalSettings
+            - backup:UpdateRegionSettings
+          import:
+            attributes_supplied:
+                - region
+            recipe_digest: 2363adbfec0de6b79aabedf2f403a7c19bc0a187a2a1ec42b91d009ac979e7c9
+            result: round_tripped
+          module_digest: 4a6a9eeec5e81e1a3c6814cc2e7b960d058064630d6af3efbf49c531d65dc363
+          proven_on: "2026-12-23"
+          scenarios:
+            - region-opt-ins
+          source: e2e-prove run on 2026-12-23T03:42:29Z

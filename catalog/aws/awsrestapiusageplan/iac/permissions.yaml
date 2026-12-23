@@ -23,7 +23,7 @@ spec:
           - arn:aws:apigateway:*::/apikeys
           - arn:aws:apigateway:*::/apikeys/*
           - arn:aws:apigateway:*::/tags/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_api_gateway_usage_plan, aws_api_gateway_api_key, and aws_api_gateway_usage_plan_key (tf) / apigateway.UsagePlan, apigateway.ApiKey, and apigateway.UsagePlanKey (pulumi). API Gateway authorizes by HTTP verb against resource paths -- POST on /usageplans and /apikeys creates, PATCH updates plans and keys in place, and plan memberships are POST/DELETE on /usageplans/{id}/keys (covered by the /usageplans/* pattern). The Tags resource authorizes GET/PUT/DELETE; PUT serves only tagging here.
