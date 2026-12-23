@@ -2,6 +2,7 @@ package catalogbundle
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 
 	permissionsv1 "github.com/plantonhq/planton/iac/catalogkindpermissions/v1"
@@ -214,7 +215,14 @@ func importVerdict(in verdictInputs) *CatalogEntryImportVerdict {
 		}
 		return &CatalogEntryImportVerdict{State: ImportRecipeUnproven, Reason: reason}
 	}
-	verdict := &CatalogEntryImportVerdict{State: ImportVerified, Attributes: result.GetAttributesSupplied()}
+	var attributes []string
+	for _, attribute := range result.GetAttributesSupplied() {
+		// A proof lists each scenario's attributes; a person gives each once.
+		if !slices.Contains(attributes, attribute) {
+			attributes = append(attributes, attribute)
+		}
+	}
+	verdict := &CatalogEntryImportVerdict{State: ImportVerified, Attributes: attributes}
 	if result.GetRecipeDigest() != in.importRecipeDigest || proof.GetModuleDigest() != in.terraformDigest {
 		verdict.State = ImportVerifiedStale
 		verdict.Reason = fmt.Sprintf("Round-tripped on %s, but the module or the import recipe has changed since; it needs a new run.", proof.GetProvenOn())
