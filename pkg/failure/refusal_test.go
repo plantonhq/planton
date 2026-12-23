@@ -300,6 +300,19 @@ func TestGcpRefusedPermissionsAreReadInIamSpelling(t *testing.T) {
 		{"googleapi: Error 403: Permission 'firebasestorage.googleapis.com/defaultBucket.create' denied on resource '//cloudresourcemanager.googleapis.com/projects/acme-sandbox-123' (or it may not exist).", []string{"firebasestorage.defaultBucket.create"}},
 		{"googleapi: Error 403: IAM permission 'dialogflow.tools.get' on 'projects/p/locations/global/agents/a/tools/t' denied.", []string{"dialogflow.tools.get"}},
 		{"reason = IAM_PERMISSION_DENIED domain = cloudkms.googleapis.com metadata = map[permission:cloudkms.cryptoKeyVersions.useToDecrypt]", []string{"cloudkms.cryptoKeyVersions.useToDecrypt"}},
+		{`Error: Error when reading or editing PubsubSchema "projects/p/schemas/s": googleapi: Error 403: User not authorized to perform this action.
+Details:
+[
+  {
+    "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+    "domain": "iam.googleapis.com",
+    "metadata": {
+      "permission": "pubsub.schemas.get",
+      "resource": "projects/251259095399/schemas/s@e15744ff"
+    },
+    "reason": "IAM_PERMISSION_DENIED"
+  }
+]`, []string{"pubsub.schemas.get"}},
 		{"Permission 'a.b.create' denied on resource 'x'. Permission 'a.b.create' denied on resource 'y'. Permission 'iam.serviceAccounts.getAccessToken' denied on resource (or it may not exist).", []string{"a.b.create", "iam.serviceAccounts.getAccessToken"}},
 		{"googleapi: Error 403: The caller does not have permission, forbidden", nil},
 	}

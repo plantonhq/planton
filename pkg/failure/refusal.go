@@ -87,8 +87,12 @@ var (
 	// Permission 'firebasestorage.googleapis.com/defaultBucket.create' denied on resource ...
 	// IAM permission 'iam.serviceAccounts.actAs' on 'projects/-/serviceAccounts/x' denied
 	// reason = IAM_PERMISSION_DENIED ... metadata = map[permission:cloudkms.cryptoKeyVersions.useToDecrypt]
-	gcpPermissionDeniedPattern   = regexp.MustCompile(`(?:IAM )?[Pp]ermission '((?:[\w-]+\.googleapis\.com/)?[\w.]+)'(?: on '([^']+)')? denied`)
-	gcpIamPermissionDeniedMeta   = regexp.MustCompile(`IAM_PERMISSION_DENIED.{0,300}?permission:((?:[\w-]+\.googleapis\.com/)?[\w.]+)`)
+	gcpPermissionDeniedPattern = regexp.MustCompile(`(?:IAM )?[Pp]ermission '((?:[\w-]+\.googleapis\.com/)?[\w.]+)'(?: on '([^']+)')? denied`)
+	gcpIamPermissionDeniedMeta = regexp.MustCompile(`IAM_PERMISSION_DENIED.{0,300}?permission:((?:[\w-]+\.googleapis\.com/)?[\w.]+)`)
+	// Error 403: User not authorized to perform this action. Details: [ { "@type": "type.googleapis.com/google.rpc.ErrorInfo", "domain": "iam.googleapis.com", "metadata": { "permission": "pubsub.schemas.get", "resource": "projects/1/schemas/s" }, "reason": "IAM_PERMISSION_DENIED" } ]
+	// The JSON form of the same ErrorInfo names the permission before the
+	// reason, so the plain-text pattern above never reaches it.
+	gcpErrorInfoPermissionDenied = regexp.MustCompile(`"permission":\s*"((?:[\w-]+\.googleapis\.com/)?[\w.]+)"(?:,\s*"resource":\s*"([^"]+)")?[^{}]*\}\s*,\s*"reason":\s*"IAM_PERMISSION_DENIED"`)
 	gcpCallerNoPermissionPattern = regexp.MustCompile(`The caller does not have permission`)
 	// Error 403: The principal (user or service account) lacks IAM permission "cloudtasks.queues.create" for the resource "projects/p/locations/l" (or the resource may not exist).
 	gcpLacksPermissionPattern = regexp.MustCompile(`lacks IAM permission "((?:[\w-]+\.googleapis\.com/)?[\w.]+)"(?: for the resource "([^"]+)")?`)
@@ -193,6 +197,9 @@ func gcpRefusals(text string) []gcpRefusal {
 	}
 	for _, m := range gcpIamPermissionDeniedMeta.FindAllStringSubmatch(text, -1) {
 		refusals = append(refusals, gcpRefusal{permission: gcpIamPermission(m[1]), raw: m[0]})
+	}
+	for _, m := range gcpErrorInfoPermissionDenied.FindAllStringSubmatch(text, -1) {
+		refusals = append(refusals, gcpRefusal{permission: gcpIamPermission(m[1]), resource: m[2], raw: m[0]})
 	}
 	for _, m := range gcpLacksPermissionPattern.FindAllStringSubmatch(text, -1) {
 		refusals = append(refusals, gcpRefusal{permission: gcpIamPermission(m[1]), resource: m[2], raw: m[0]})
