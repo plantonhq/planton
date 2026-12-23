@@ -10,52 +10,79 @@ spec:
               reach: target
             - key: ManageAccessPosture
               reach: target
+            - key: ManageDataConfiguration
+              reach: target
             - key: ManageInsightConfigurations
+              reach: target
+            - key: PassReplicationRole
               reach: target
             - key: PurgeObjectsOnForceDestroy
               reach: target
           granted_permissions:
+            - iam:PassRole
             - s3:CreateBucket
             - s3:CreateBucketMetadataTableConfiguration
             - s3:DeleteBucket
             - s3:DeleteBucketMetadataTableConfiguration
             - s3:DeleteBucketPolicy
+            - s3:DeleteBucketWebsite
             - s3:DeleteObject
             - s3:DeleteObjectVersion
+            - s3:GetAccelerateConfiguration
             - s3:GetAnalyticsConfiguration
             - s3:GetBucketAbac
             - s3:GetBucketAcl
+            - s3:GetBucketCORS
+            - s3:GetBucketLocation
+            - s3:GetBucketLogging
             - s3:GetBucketMetadataTableConfiguration
+            - s3:GetBucketNotification
             - s3:GetBucketObjectLockConfiguration
             - s3:GetBucketOwnershipControls
             - s3:GetBucketPolicy
             - s3:GetBucketPublicAccessBlock
+            - s3:GetBucketRequestPayment
             - s3:GetBucketTagging
+            - s3:GetBucketVersioning
+            - s3:GetBucketWebsite
+            - s3:GetEncryptionConfiguration
             - s3:GetIntelligentTieringConfiguration
             - s3:GetInventoryConfiguration
+            - s3:GetLifecycleConfiguration
             - s3:GetMetricsConfiguration
+            - s3:GetReplicationConfiguration
             - s3:ListBucket
             - s3:ListBucketVersions
+            - s3:PutAccelerateConfiguration
             - s3:PutAnalyticsConfiguration
             - s3:PutBucketAbac
             - s3:PutBucketAcl
+            - s3:PutBucketCORS
+            - s3:PutBucketLogging
+            - s3:PutBucketNotification
             - s3:PutBucketObjectLockConfiguration
             - s3:PutBucketOwnershipControls
             - s3:PutBucketPolicy
             - s3:PutBucketPublicAccessBlock
+            - s3:PutBucketRequestPayment
             - s3:PutBucketTagging
+            - s3:PutBucketVersioning
+            - s3:PutBucketWebsite
+            - s3:PutEncryptionConfiguration
             - s3:PutIntelligentTieringConfiguration
             - s3:PutInventoryConfiguration
+            - s3:PutLifecycleConfiguration
             - s3:PutMetricsConfiguration
+            - s3:PutReplicationConfiguration
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            recipe_digest: 0c58fa0af5f28ba90b9158efe97df6a8059e4445058602e6fc70d0f06a7e8e16
+            result: round_tripped
           module_digest: df390758c5ad5e4b580a97758441a80c2c98a4f11160f11f1f870b0624b7e546
-          proven_on: "2026-10-20"
+          proven_on: "2026-12-23"
           scenarios:
             - full-surface
             - minimal
-          source: backfill from commit b1b9911de9
+          source: e2e-prove run on 2026-12-23T09:38:30Z
         - engine: pulumi
           granted:
             - key: ManageBucket

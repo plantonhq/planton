@@ -17,7 +17,7 @@ spec:
           - servicediscovery:CreatePublicDnsNamespace
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: All three namespace create actions are NON-SCOPABLE per the service reference, so the wildcard is the narrowest possible scope. Exactly one fires per manifest -- the type picks between aws_service_discovery_http_namespace, aws_service_discovery_private_dns_namespace, and aws_service_discovery_public_dns_namespace.
@@ -32,7 +32,7 @@ spec:
         resources:
           - arn:aws:servicediscovery:*:*:namespace/*
           - arn:aws:servicediscovery:*:*:service/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: GetNamespace serves every plan/refresh; the Update* actions apply description changes on DNS namespaces (an HTTP namespace's description change REPLACES it at the provider despite UpdateHttpNamespace existing); DeleteNamespace tears down. GetOperation polls Cloud Map's async operations (namespace and instance mutations return operation ids) and scopes to both resource types.
@@ -49,7 +49,7 @@ spec:
         resources:
           - arn:aws:servicediscovery:*:*:namespace/*
           - arn:aws:servicediscovery:*:*:service/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_service_discovery_service (one per services entry; CreateService authorizes against the namespace AND service per the service reference) and aws_service_discovery_instance (one per static instances entry -- RegisterInstance/DeregisterInstance/GetInstance/ListInstances all scope to the service ARN).
@@ -60,7 +60,7 @@ spec:
           - servicediscovery:ListTagsForResource
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The namespace and each service are tagged (tags = local.aws_tags). All three tag actions are NON-SCOPABLE per the service reference -- an ARN-scoped grant would be a runtime DENY -- so the wildcard is the narrowest possible scope.
@@ -74,7 +74,7 @@ spec:
           - route53:ListHostedZonesByName
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Needed only for PRIVATE_DNS / PUBLIC_DNS types -- Cloud Map creates, populates, and deletes the namespace's Route 53 hosted zone ON THE CALLER'S AUTHORITY (AWS's own AWSCloudMapFullAccess managed policy pairs exactly this Route 53 set with the servicediscovery actions). Zone ids are cloud-generated and ListHostedZonesByName/GetChange are unscopable in practice, so the wildcard is the honest scope; HTTP namespaces never exercise this statement.
@@ -83,7 +83,7 @@ spec:
           - ec2:DescribeVpcs
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Needed only for PRIVATE_DNS -- the service validates the paired vpc_id at namespace creation (also part of AWSCloudMapFullAccess). NON-SCOPABLE per the EC2 service reference.
@@ -92,7 +92,7 @@ spec:
           - route53:CreateHealthCheck
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Registering an instance in a DNS namespace has Cloud Map create its Route 53 health check with the caller's permissions. AWS asks for it for a service with a custom health check too. The action supports no resource-level scoping (the service reference lists no resource types for it), so the wildcard is the narrowest possible scope."
@@ -103,7 +103,7 @@ spec:
           - route53:DeleteHealthCheck
         resources:
           - arn:aws:route53:::healthcheck/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Cloud Map reads, changes and deletes the Route 53 health checks it made with the caller's permissions, as AWS's own AWSCloudMapFullAccess policy lists."

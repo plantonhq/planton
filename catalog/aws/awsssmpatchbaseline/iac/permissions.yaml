@@ -15,7 +15,7 @@ spec:
           - ssm:CreatePatchBaseline
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_ssm_patch_baseline / ssm.PatchBaseline creation. The service reference publishes NO resource types for CreatePatchBaseline (the pb- ID does not exist yet at authorization time), so an ARN-scoped grant would be a runtime DENY -- the wildcard is the narrowest possible scope for this one action.
@@ -26,7 +26,7 @@ spec:
           - ssm:DeletePatchBaseline
         resources:
           - arn:aws:ssm:*:*:patchbaseline/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers the rest of aws_ssm_patch_baseline / ssm.PatchBaseline -- GetPatchBaseline serves every plan/refresh, Update reconciles rules/filters/lists/sources in place, Delete tears down. All three scope to the baseline ARN per the service reference.
@@ -36,7 +36,7 @@ spec:
           - ssm:DeregisterPatchBaselineForPatchGroup
         resources:
           - arn:aws:ssm:*:*:patchbaseline/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_ssm_patch_group / ssm.PatchGroup -- one registration per patch_groups entry, folded into this component. Both actions scope to the baseline ARN per the service reference.
@@ -46,7 +46,7 @@ spec:
           - ssm:DescribePatchBaselines
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: DescribePatchBaselines finds the AWS-owned baseline a destroy hands the default back to. The patch-group registration has no per-group read API -- the provider refreshes each aws_ssm_patch_group by listing the account's registrations through DescribePatchGroups, for which the service reference publishes no resource types; the wildcard is the narrowest possible scope.
@@ -56,7 +56,7 @@ spec:
         resources:
           - arn:aws:ssm:*:*:patchbaseline/*
           - arn:aws:ssm:*::patchbaseline/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Covers aws_ssm_default_patch_baseline / ssm.DefaultPatchBaseline -- created only when set_as_default_baseline is true. GetDefaultPatchBaseline records the OS's current default before the claim and serves every refresh; destroy REVERTS the designation by re-registering AWS's own predefined default baseline, whose ARN carries an EMPTY account field (arn:aws:ssm:*::patchbaseline/*) -- omitting that second format breaks the revert. Both actions scope to the baseline ARN per the service reference."
@@ -67,7 +67,7 @@ spec:
           - ssm:ListTagsForResource
         resources:
           - arn:aws:ssm:*:*:patchbaseline/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Tag-on-create plus later tag reconciliation and the tag read on every refresh of the baseline resource. The service reference scopes all three tagging actions to many SSM resource types; only the patchbaseline ARN format is needed here.
@@ -76,7 +76,7 @@ spec:
           - ssm:GetDefaultPatchBaseline
         resources:
           - arn:aws:ssm:*:*:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Reads which baseline is the operating system's default, before claiming it and on every refresh. AWS evaluates this read against every Systems Manager resource in the region, not against a baseline, so a grant scoped to patchbaseline/* is refused."

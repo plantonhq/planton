@@ -21,7 +21,7 @@ spec:
           - route53resolver:DisassociateResolverEndpointIpAddress
         resources:
           - arn:aws:route53resolver:*:*:resolver-endpoint/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_route53_resolver_endpoint -- create/read/update/delete plus the ip-address association pair the provider uses to reconcile ip_addresses entries in place (adding or removing an entry associates or disassociates an ENI rather than replacing the endpoint). All scope to the resolver-endpoint ARN per the service reference.
@@ -36,7 +36,7 @@ spec:
           - route53resolver:GetResolverRuleAssociation
         resources:
           - arn:aws:route53resolver:*:*:resolver-rule/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Needed only when rules are configured -- covers aws_route53_resolver_rule (one per rules entry) and aws_route53_resolver_rule_association (one per rule per vpc_ids entry). Rule CRUD and the associate/disassociate pair scope to the resolver-rule ARN; GetResolverRuleAssociation reads each association back on refresh.
@@ -48,7 +48,7 @@ spec:
         resources:
           - arn:aws:route53resolver:*:*:resolver-endpoint/*
           - arn:aws:route53resolver:*:*:resolver-rule/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The endpoint and each rule are tagged (tags = local.aws_tags) -- tag-on-create plus reconciliation and the tag read on every refresh, scoped per the service reference.
@@ -64,7 +64,7 @@ spec:
           - ec2:DescribeAvailabilityZones
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The Resolver service materializes one ENI per ip_addresses entry in YOUR subnets on the CALLER's authority -- AWS's own Route53ResolverFullAccess managed policy pairs this EC2 set with the resolver actions. The Describe* actions are NON-SCOPABLE per the EC2 service reference, and the ENI create/delete/modify calls originate service-side against caller permissions, so the wildcard is the honest scope; narrow with conditions (e.g. aws:ResourceTag) only after live capture proves them.

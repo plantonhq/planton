@@ -20,7 +20,7 @@ spec:
           - arn:aws:ec2:*:*:transit-gateway/*
           - arn:aws:ec2:*:*:vpc/*
           - arn:aws:ec2:*:*:subnet/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_ec2_transit_gateway_vpc_attachment -- creation, in-place subnet and option updates, and teardown. CreateTransitGatewayVpcAttachment authorizes against ALL FOUR resource types per the service reference (the attachment, the gateway, the VPC, and every subnet); Modify additionally authorizes on subnets when AZs are added or removed; Delete authorizes on the attachment alone.
@@ -30,7 +30,7 @@ spec:
           - ec2:DeleteTags
         resources:
           - arn:aws:ec2:*:*:transit-gateway-attachment/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Tag-on-create rides the attachment's tag specification; later tag updates call CreateTags/DeleteTags directly. Scoped to the transit-gateway-attachment ARN -- the only resource type the module tags.
@@ -43,7 +43,7 @@ spec:
         resources:
           - arn:aws:ec2:*:*:transit-gateway-attachment/*
           - arn:aws:ec2:*:*:transit-gateway-route-table/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Exercised only when spec.default_route_table_association or spec.default_route_table_propagation is pinned -- the provider looks up the gateway's default route table and associates/propagates the attachment against it to match the pinned value. Each action authorizes against both the attachment and the route table per the service reference.
@@ -56,7 +56,7 @@ spec:
           - ec2:DescribeTags
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: DescribeTags is read back after a tag changes. Read-side during plan/refresh -- the attachment itself, the gateway (whose Options carry the default route table ids the provider needs to resolve pinned membership), and the default table's association/propagation state. EC2 Describe/Get APIs here support no resource-level scoping, so the wildcard is the narrowest possible scope.

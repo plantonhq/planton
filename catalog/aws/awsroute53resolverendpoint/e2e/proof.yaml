@@ -1,0 +1,56 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsroute53resolverendpoint
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageResolverEndpoint
+              reach: target
+            - key: ManageResolverRulesAndAssociations
+              reach: target
+            - key: TagResolverResources
+              reach: target
+            - key: ManageEndpointNetworkInterfaces
+              reach: target
+          granted_permissions:
+            - ec2:CreateNetworkInterface
+            - ec2:DeleteNetworkInterface
+            - ec2:DescribeAvailabilityZones
+            - ec2:DescribeNetworkInterfaces
+            - ec2:DescribeSecurityGroups
+            - ec2:DescribeSubnets
+            - ec2:DescribeVpcs
+            - ec2:ModifyNetworkInterfaceAttribute
+            - route53resolver:AssociateResolverEndpointIpAddress
+            - route53resolver:AssociateResolverRule
+            - route53resolver:CreateResolverEndpoint
+            - route53resolver:CreateResolverRule
+            - route53resolver:DeleteResolverEndpoint
+            - route53resolver:DeleteResolverRule
+            - route53resolver:DisassociateResolverEndpointIpAddress
+            - route53resolver:DisassociateResolverRule
+            - route53resolver:GetResolverEndpoint
+            - route53resolver:GetResolverRule
+            - route53resolver:GetResolverRuleAssociation
+            - route53resolver:ListResolverEndpointIpAddresses
+            - route53resolver:ListTagsForResource
+            - route53resolver:TagResource
+            - route53resolver:UntagResource
+            - route53resolver:UpdateResolverEndpoint
+            - route53resolver:UpdateResolverRule
+          import:
+            attributes_supplied:
+                - endpoint_id
+                - endpoint_id
+                - rule_id
+                - rule_association_id
+            recipe_digest: 8d2b9c88cae5d090bebaecb5403e1eadc8fa3b6654010cb17f305d3737973fa3
+            result: round_tripped
+          module_digest: 839fb9ef862d3c7be2c47563bfc2fba41f0d210b591a7ffedab922c875508b93
+          proven_on: "2026-12-23"
+          scenarios:
+            - inbound-min
+            - outbound-forward-full
+          source: e2e-prove run on 2026-12-23T09:38:30Z

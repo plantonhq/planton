@@ -68,7 +68,7 @@ spec:
           - s3:PutBucketRequestPayment
         resources:
           - arn:aws:s3:::*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers the conditional per-feature satellites (versioning, encryption, lifecycle, replication, website, logging, CORS, notification, acceleration, request payment) -- each created only when its spec block is set, but update paths need both Get and Put.
@@ -98,7 +98,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: Required only when spec.replication is set -- S3 assumes the referenced replication role, and configuring replication passes it. Narrow to the actual role ARN in a hardened deployment.

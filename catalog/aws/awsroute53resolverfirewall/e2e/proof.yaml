@@ -1,0 +1,54 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsroute53resolverfirewall
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageFirewallRuleGroup
+              reach: target
+            - key: ManageFirewallDomainLists
+              reach: target
+            - key: ManageFirewallRules
+              reach: target
+            - key: ManageVpcAssociations
+              reach: target
+            - key: TagFirewallResources
+              reach: target
+            - key: DescribeVpcs
+              reach: target
+          granted_permissions:
+            - ec2:DescribeVpcs
+            - route53resolver:AssociateFirewallRuleGroup
+            - route53resolver:CreateFirewallDomainList
+            - route53resolver:CreateFirewallRule
+            - route53resolver:CreateFirewallRuleGroup
+            - route53resolver:DeleteFirewallDomainList
+            - route53resolver:DeleteFirewallRule
+            - route53resolver:DeleteFirewallRuleGroup
+            - route53resolver:DisassociateFirewallRuleGroup
+            - route53resolver:GetFirewallDomainList
+            - route53resolver:GetFirewallRuleGroup
+            - route53resolver:GetFirewallRuleGroupAssociation
+            - route53resolver:ListFirewallDomains
+            - route53resolver:ListFirewallRules
+            - route53resolver:ListTagsForResource
+            - route53resolver:TagResource
+            - route53resolver:UntagResource
+            - route53resolver:UpdateFirewallDomains
+            - route53resolver:UpdateFirewallRule
+            - route53resolver:UpdateFirewallRuleGroupAssociation
+          import:
+            attributes_supplied:
+                - domain_list_id
+                - rule_group_id
+                - rule_match_id
+                - firewall_association_id
+            recipe_digest: d0b4cfd95100859b6cdeadd4b3c716af6e5cdc15d5e676a27d16be2665d1c436
+            result: round_tripped
+          module_digest: c68e461f2b6433b68340f6f8972302b6fe66cb81f08b9d9a29a838483249c02e
+          proven_on: "2026-12-23"
+          scenarios:
+            - full-surface
+          source: e2e-prove run on 2026-12-23T09:38:30Z

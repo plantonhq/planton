@@ -21,11 +21,12 @@ spec:
             - cognito-idp:UpdateUserPoolClient
             - iam:PassRole
           import:
-            reason: plan after blind re-import proposes [delete create] on aws_cognito_user_pool_client.this -- the recipes imported the wrong resource or missed one; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-3108765852/terraform.tfstate.pre-roundtrip
-            recipe_digest: 6a5f411e634f6f1e7cb5f8f8afa965a739126fe0e66715b6fa07b3662a8e40e1
-            result: failed
-          module_digest: f6a49e10dfc658bbb9bf11cf596e78da210c1c3e56dceaca4f3a59e08b3b01cd
-          proven_on: "2026-12-22"
+            attributes_supplied:
+                - client_id
+            recipe_digest: e5b554675bcfba5f87b5afd99d0002fbb5a6274a5fb3e0ac5b4332d21af6bf3c
+            result: round_tripped
+          module_digest: 10a587e83e3ff28642bf84ff5f1163ba7801662c42b6af081b6c2ef478a3f816
+          proven_on: "2026-12-23"
           scenarios:
             - oauth-web-client
-          source: e2e-prove run on 2026-12-22T17:47:33Z
+          source: e2e-prove run on 2026-12-23T09:38:30Z

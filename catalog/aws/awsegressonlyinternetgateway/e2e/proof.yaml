@@ -1,0 +1,28 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsegressonlyinternetgateway
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageEgressOnlyInternetGateway
+              reach: target
+            - key: DescribeEgressOnlyInternetGateways
+              reach: target
+          granted_permissions:
+            - ec2:CreateEgressOnlyInternetGateway
+            - ec2:CreateTags
+            - ec2:DeleteEgressOnlyInternetGateway
+            - ec2:DeleteTags
+            - ec2:DescribeEgressOnlyInternetGateways
+          import:
+            attributes_supplied:
+                - egress_only_internet_gateway_id
+            recipe_digest: 2e615b5bf346ef0f9c71d03c8d202f4a40afc3aea5384c33a3131f880f036b81
+            result: round_tripped
+          module_digest: e3b3e4602bbb0e29a5acc8e48f041e4532e166fc97a88f77d3e4a3ee78d17560
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T09:38:30Z

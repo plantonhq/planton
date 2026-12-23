@@ -1,0 +1,26 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsmemorydbacl
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageAcl
+              reach: target
+          granted_permissions:
+            - memorydb:CreateAcl
+            - memorydb:DeleteAcl
+            - memorydb:DescribeAcls
+            - memorydb:ListTags
+            - memorydb:TagResource
+            - memorydb:UntagResource
+            - memorydb:UpdateAcl
+          import:
+            recipe_digest: 04efc9ab22ecb6284473e5b5055e4e868d141d61f8095c3497365a6edb64f937
+            result: round_tripped
+          module_digest: ae74204e83a323d258cd97aadf9bac7b4c29e20d98db3e45bb45436924a6b04e
+          proven_on: "2026-12-23"
+          scenarios:
+            - user-membership
+          source: e2e-prove run on 2026-12-23T09:38:30Z

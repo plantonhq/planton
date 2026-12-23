@@ -75,7 +75,7 @@ spec:
         resources:
           - arn:aws:ec2:*:*:network-interface/*
           - arn:aws:ec2:*:*:instance/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Destroying a subnet that Lambda, Comprehend, DMS, RDS or QuickSight used first removes the network interfaces those services leave behind in it; without this the destroy is refused for exactly those subnets. The provider touches only interfaces it recognizes as one of those services'. Detaching authorizes on the interface and on the instance it was attached to."

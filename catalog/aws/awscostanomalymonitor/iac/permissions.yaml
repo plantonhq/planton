@@ -17,7 +17,7 @@ spec:
           - ce:CreateAnomalySubscription
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "NON-SCOPABLE: the service reference lists no resource type for either create action -- the monitor/subscription identifiers do not exist until the calls return, so both require '*'. Both honor aws:RequestTag/${TagKey} and aws:TagKeys condition keys for tag-on-create governance; the module tags both resource kinds with the platform's standard tag set. Create permissions are exercised on routine UPDATES too: the monitor's shape arms (monitor_type, monitor_dimension, monitor_specification) are create-only and force replacement."
@@ -28,7 +28,7 @@ spec:
           - ce:DeleteAnomalyMonitor
         resources:
           - "arn:aws:ce::*:anomalymonitor/*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Read, rename (the display name is the only in-place update), and delete, scoped to the anomalymonitor resource type. Cost Explorer ARNs carry NO region segment -- the service is account-global -- and identifiers are service-generated UUIDs, hence the wildcard within the account. All three actions honor aws:ResourceTag condition keys if tag-fenced (ABAC) runner policies are wanted."
@@ -39,7 +39,7 @@ spec:
           - ce:DeleteAnomalySubscription
         resources:
           - "arn:aws:ce::*:anomalysubscription/*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "The folded subscriptions are separate CE resources with their own ARNs -- one aws_ce_anomaly_subscription per spec entry, each bound to the monitor's ARN. Frequency, subscribers, and threshold_expression all update in place; monitor replacement cascades a rebind. Same region-less, service-generated ARN shape as the monitor."
@@ -51,7 +51,7 @@ spec:
         resources:
           - "arn:aws:ce::*:anomalymonitor/*"
           - "arn:aws:ce::*:anomalysubscription/*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "The module maintains the platform's standard tags (resource ID, org, env) on both the monitor and every subscription across updates; the service reference scopes all three actions to both resource types."

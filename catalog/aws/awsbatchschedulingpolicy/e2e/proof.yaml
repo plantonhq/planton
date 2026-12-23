@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsbatchschedulingpolicy
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageSchedulingPolicy
+              reach: target
+            - key: DescribeSchedulingPolicies
+              reach: target
+          granted_permissions:
+            - batch:CreateSchedulingPolicy
+            - batch:DeleteSchedulingPolicy
+            - batch:DescribeSchedulingPolicies
+            - batch:ListTagsForResource
+            - batch:TagResource
+            - batch:UntagResource
+            - batch:UpdateSchedulingPolicy
+          import:
+            attributes_supplied:
+                - scheduling_policy_arn
+            recipe_digest: e0f205f75cc7c534b1303cad0b4a8226bd7a83a54836870096207b16d303e04f
+            result: round_tripped
+          module_digest: 7ffbb9c1aab8f62f33fed53439032e5fa2e7f0984eed07d35b17c69e91c23502
+          proven_on: "2026-12-23"
+          scenarios:
+            - fair-share
+          source: e2e-prove run on 2026-12-23T09:38:30Z

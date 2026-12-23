@@ -18,7 +18,7 @@ spec:
           - cognito-idp:DescribeIdentityProvider
         resources:
           - arn:aws:cognito-idp:*:*:userpool/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_cognito_identity_provider, the only AWS resource either module registers (the Pulumi module drives the same provider through the pulumi-aws bridge; the OpenTofu module also keeps a terraform_data tracker, which calls no AWS API). Create attaches the provider to the referenced pool; Update handles in-place changes to provider details, attribute mappings, and identifiers (identity fields are ForceNew and replace via Delete+Create, and so does a new Apple private key); Describe serves plan/refresh. Cognito identity providers are sub-resources of the pool with no ARN of their own -- the service reference authorizes all four actions on the userpool ARN format, so the pool pattern is the exact scope. The resource carries no tags, so no tagging actions are needed.

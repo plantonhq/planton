@@ -20,7 +20,7 @@ spec:
           - ecs:ListTagsForResource
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_ecs_task_definition. RegisterTaskDefinition supports no resource-level ARN (the revision does not exist until the call returns), so ECS documents it against '*'; describe/deregister act on the family:revision ARN, kept in the same statement for one honest surface.
@@ -34,7 +34,7 @@ spec:
           - logs:ListTagsForResource
         resources:
           - arn:aws:logs:*:*:log-group:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers the module's aws_cloudwatch_log_group, created only when logging is enabled and no existing group is referenced (defaults to /ecs/<family> with 30-day retention).
@@ -43,7 +43,7 @@ spec:
           - logs:DescribeLogGroups
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Read-side of the log group during plan/refresh. The CloudWatch Logs API reference states DescribeLogGroups supports no resource type and requires Resource "*" (the other log-group actions scope to the log-group ARN), so an ARN-scoped grant never matches -- the wildcard is the narrowest possible scope.
@@ -52,7 +52,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: RegisterTaskDefinition passes the referenced execution_role and task_role to ECS. Scope to the actual role ARNs in a hardened deployment.
@@ -71,7 +71,7 @@ spec:
           - secretsmanager:UpdateSecretVersionStage
         resources:
           - arn:aws:secretsmanager:*:*:secret:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:

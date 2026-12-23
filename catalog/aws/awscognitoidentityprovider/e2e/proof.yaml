@@ -1,0 +1,26 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awscognitoidentityprovider
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageIdentityProvider
+              reach: target
+          granted_permissions:
+            - cognito-idp:CreateIdentityProvider
+            - cognito-idp:DeleteIdentityProvider
+            - cognito-idp:DescribeIdentityProvider
+            - cognito-idp:UpdateIdentityProvider
+          import:
+            recipe_digest: c70b1fbb5015e2414923bc1aecbdf849dbecc54371ce6e60d29f7b7d67ad9d85
+            result: round_tripped
+          module_digest: 8c3544547ba7ebc91e9a620d84353db298215cd3b406663e94eee170f086fb62
+          proven_on: "2026-12-23"
+          scenarios:
+            - apple-login
+            - google-social-login
+            - oidc-login
+            - saml-login
+          source: e2e-prove run on 2026-12-23T09:38:30Z

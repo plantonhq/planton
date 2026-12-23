@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsefsaccesspoint
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageAccessPoint
+              reach: target
+          granted_permissions:
+            - elasticfilesystem:CreateAccessPoint
+            - elasticfilesystem:DeleteAccessPoint
+            - elasticfilesystem:DescribeAccessPoints
+            - elasticfilesystem:ListTagsForResource
+            - elasticfilesystem:TagResource
+            - elasticfilesystem:UntagResource
+          import:
+            attributes_supplied:
+                - access_point_id
+            recipe_digest: 5ceace11ae436e6f78fe68d0d320e13bce8229828addf7c0889f6162867338ab
+            result: round_tripped
+          module_digest: 3b61d1363cdcf49a09ca90f190ef8fddf8d73bc5b494b0c51832853b83f51193
+          proven_on: "2026-12-23"
+          scenarios:
+            - app-data
+          source: e2e-prove run on 2026-12-23T09:38:30Z

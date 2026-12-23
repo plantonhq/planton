@@ -14,6 +14,8 @@ spec:
               reach: target
             - key: DescribeSubnetsAndRouteTables
               reach: target
+            - key: DeleteLeftoverNetworkInterfaces
+              reach: target
           granted_permissions:
             - ec2:AssociateRouteTable
             - ec2:AssociateSubnetCidrBlock
@@ -21,6 +23,7 @@ spec:
             - ec2:CreateRouteTable
             - ec2:CreateSubnet
             - ec2:CreateTags
+            - ec2:DeleteNetworkInterface
             - ec2:DeleteRoute
             - ec2:DeleteRouteTable
             - ec2:DeleteSubnet
@@ -28,6 +31,7 @@ spec:
             - ec2:DescribeNetworkInterfaces
             - ec2:DescribeRouteTables
             - ec2:DescribeSubnets
+            - ec2:DetachNetworkInterface
             - ec2:DisableVgwRoutePropagation
             - ec2:DisassociateRouteTable
             - ec2:DisassociateSubnetCidrBlock
@@ -43,8 +47,8 @@ spec:
             recipe_digest: edb7c1e56cce026f0d0b73c03560a497ee6904daa4a04e17889413c9b321f3c6
             result: round_tripped
           module_digest: 9041b6d6a173ba175cb3424a351688bc10989400e5a6ad1ae1db67b92221556a
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-23"
           scenarios:
             - minimal
             - routed
-          source: e2e-prove run on 2026-12-22T23:59:02Z
+          source: e2e-prove run on 2026-12-23T09:38:31Z

@@ -19,7 +19,7 @@ spec:
         resources:
           - arn:aws:ec2:*:*:egress-only-internet-gateway/*
           - arn:aws:ec2:*:*:vpc/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Creating the gateway authorizes on the gateway and on the VPC it joins. Covers aws_egress_only_internet_gateway / ec2.EgressOnlyInternetGateway, the only resource either module manages. Creation binds the VPC in the same call -- AWS provides no separate attach or detach API for this gateway kind, which is why vpc_id is ForceNew (a VPC change is delete-plus-create under these same grants). CreateTags rides the create call and later tag reconciliation on the gateway ARN. All lifecycle actions authorize on the egress-only-internet-gateway ARN format alone.
@@ -28,7 +28,7 @@ spec:
           - ec2:DescribeEgressOnlyInternetGateways
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Read-side during plan/refresh. EC2 Describe APIs support no resource-level scoping (empty Resources lists in the service reference), so the wildcard is the narrowest possible scope.

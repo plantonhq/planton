@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awstransitgateway
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageTransitGateway
+              reach: target
+            - key: DescribeTransitGateways
+              reach: target
+          granted_permissions:
+            - ec2:CreateTags
+            - ec2:CreateTransitGateway
+            - ec2:DeleteTags
+            - ec2:DeleteTransitGateway
+            - ec2:DescribeTags
+            - ec2:DescribeTransitGateways
+            - ec2:ModifyTransitGateway
+          import:
+            attributes_supplied:
+                - transit_gateway_id
+            recipe_digest: 352e79ae2c03f4db6f4bb81d8a0e01206821f71b08d2541d0f80ac942b50e6b8
+            result: round_tripped
+          module_digest: 5f5fec3b941ad7d3a8378100c888d2bbd4feb782e7af3352c012e3cc4007432c
+          proven_on: "2026-12-23"
+          scenarios:
+            - full-dial-hub
+          source: e2e-prove run on 2026-12-23T09:38:31Z

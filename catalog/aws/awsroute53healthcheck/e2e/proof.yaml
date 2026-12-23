@@ -1,0 +1,35 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsroute53healthcheck
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: CreateHealthCheck
+              reach: target
+            - key: ManageHealthCheck
+              reach: target
+            - key: TagHealthCheck
+              reach: target
+          granted_permissions:
+            - route53:ChangeTagsForResource
+            - route53:CreateHealthCheck
+            - route53:DeleteHealthCheck
+            - route53:GetHealthCheck
+            - route53:ListTagsForResource
+            - route53:UpdateHealthCheck
+          import:
+            attributes_supplied:
+                - health_check_id
+                - health_check_id
+                - health_check_id
+            recipe_digest: f3942282b00a0d03bcb71b79efa46e1655f277f6c23cdb9309333c4a9363dfd3
+            result: round_tripped
+          module_digest: 9a3f73faa4e727b1e61a1e4a7147983e769f99be605dedfb79e4e10076768fb6
+          proven_on: "2026-12-23"
+          scenarios:
+            - calculated-aggregate
+            - http-default-port
+            - https-endpoint
+          source: e2e-prove run on 2026-12-23T09:38:30Z

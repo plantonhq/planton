@@ -1,0 +1,58 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsecstaskdefinition
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageTaskDefinition
+              reach: target
+            - key: ManageLogGroup
+              reach: target
+            - key: DescribeLogGroups
+              reach: target
+            - key: PassTaskRoles
+              reach: target
+            - key: ManageSecretEnvironment
+              reach: target
+          granted_permissions:
+            - ecs:DeregisterTaskDefinition
+            - ecs:DescribeTaskDefinition
+            - ecs:ListTagsForResource
+            - ecs:RegisterTaskDefinition
+            - ecs:TagResource
+            - ecs:UntagResource
+            - iam:PassRole
+            - logs:CreateLogGroup
+            - logs:DeleteLogGroup
+            - logs:DescribeLogGroups
+            - logs:ListTagsForResource
+            - logs:PutRetentionPolicy
+            - logs:TagResource
+            - logs:UntagResource
+            - secretsmanager:CreateSecret
+            - secretsmanager:DeleteResourcePolicy
+            - secretsmanager:DeleteSecret
+            - secretsmanager:DescribeSecret
+            - secretsmanager:GetResourcePolicy
+            - secretsmanager:GetSecretValue
+            - secretsmanager:PutResourcePolicy
+            - secretsmanager:PutSecretValue
+            - secretsmanager:TagResource
+            - secretsmanager:UntagResource
+            - secretsmanager:UpdateSecretVersionStage
+          import:
+            attributes_supplied:
+                - task_definition_arn
+                - task_definition_arn
+                - secret_arn
+                - version_id
+            recipe_digest: 49231fceab72cdcbab3da4634117938809da3497795c89e4c5bdd1e4d5f69234
+            result: round_tripped
+          module_digest: 32a87df3185259f72b205c01f7ddced9054081f3df9dd5627a36e2f4f1c171cd
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+            - with-secret-env
+          source: e2e-prove run on 2026-12-23T09:38:30Z

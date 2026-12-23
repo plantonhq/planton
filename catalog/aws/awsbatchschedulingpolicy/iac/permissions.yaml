@@ -20,7 +20,7 @@ spec:
           - batch:ListTagsForResource
         resources:
           - arn:aws:batch:*:*:scheduling-policy/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_batch_scheduling_policy, the only resource either module registers (the Pulumi module drives the same provider through the pulumi-aws bridge). Create registers the policy with its always-present fair-share block and the platform's identity tags; every dial (compute_reservation, share_decay_seconds, share_distributions) updates in place via UpdateSchedulingPolicy; Tag/Untag reconcile tags; Delete removes the policy. The service reference authorizes all six actions on the scheduling-policy ARN format.
@@ -29,7 +29,7 @@ spec:
           - batch:DescribeSchedulingPolicies
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Read-side of aws_batch_scheduling_policy during plan/refresh. Batch Describe APIs support no resource-level scoping (empty Resources list in the service reference), so the wildcard is the narrowest possible scope.

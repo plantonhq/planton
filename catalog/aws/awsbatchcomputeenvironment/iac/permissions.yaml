@@ -20,7 +20,7 @@ spec:
           - batch:ListTagsForResource
         resources:
           - arn:aws:batch:*:*:compute-environment/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_batch_compute_environment / batch.ComputeEnvironment, the module's single resource. Unlike many creates, CreateComputeEnvironment IS scopable -- the ARN embeds the caller-chosen environment name, so even creation authorizes against the compute-environment ARN pattern. In-place updates flow through UpdateComputeEnvironment only inside AWS's update envelope (service-linked role plus a progressive/capacity-optimized allocation strategy); outside it the provider replaces the environment, exercising delete-and-create.
@@ -29,7 +29,7 @@ spec:
           - batch:DescribeComputeEnvironments
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Plan/refresh reads. The service reference lists NO resource type for DescribeComputeEnvironments, so IAM evaluates it against Resource "*" -- an ARN-scoped grant never matches and would deny refresh at runtime. The wildcard is the narrowest possible scope.
@@ -38,7 +38,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: Creating or updating the environment passes every role the manifest references -- service_role when a custom one is set, the role inside the required instance_role profile for EC2/SPOT environments (passing an instance profile authorizes as PassRole on its contained role), and spot_iam_fleet_role for BEST_FIT Spot environments. Add an iam:PassedToService condition (batch.amazonaws.com; ec2.amazonaws.com for the instance role, spotfleet.amazonaws.com for the fleet role) and narrow to the actual role ARNs in a hardened deployment.
@@ -47,7 +47,7 @@ spec:
           - iam:CreateServiceLinkedRole
         resources:
           - arn:aws:iam::*:role/aws-service-role/batch.amazonaws.com/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The recommended manifest shape leaves service_role unset, and the first such environment in an account makes AWS create the AWSServiceRoleForBatch service-linked role on the caller's behalf -- a one-time act per account. Scoped to Batch's service-linked-role path; drop this statement once the role exists (or when every environment pins a custom service_role).

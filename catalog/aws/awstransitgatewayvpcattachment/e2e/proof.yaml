@@ -1,0 +1,41 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awstransitgatewayvpcattachment
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageAttachment
+              reach: target
+            - key: TagAttachment
+              reach: target
+            - key: ManageDefaultRouteTableMembership
+              reach: target
+            - key: DescribeAttachments
+              reach: target
+          granted_permissions:
+            - ec2:AssociateTransitGatewayRouteTable
+            - ec2:CreateTags
+            - ec2:CreateTransitGatewayVpcAttachment
+            - ec2:DeleteTags
+            - ec2:DeleteTransitGatewayVpcAttachment
+            - ec2:DescribeTags
+            - ec2:DescribeTransitGatewayVpcAttachments
+            - ec2:DescribeTransitGateways
+            - ec2:DisableTransitGatewayRouteTablePropagation
+            - ec2:DisassociateTransitGatewayRouteTable
+            - ec2:EnableTransitGatewayRouteTablePropagation
+            - ec2:GetTransitGatewayRouteTableAssociations
+            - ec2:GetTransitGatewayRouteTablePropagations
+            - ec2:ModifyTransitGatewayVpcAttachment
+          import:
+            attributes_supplied:
+                - transit_gateway_attachment_id
+            recipe_digest: a4b9f2f4ccb158d3c5dd96ea8362489ecab5e75742b86d1ee15ffc8dbdd4a56b
+            result: round_tripped
+          module_digest: 411b590e86e78e9ac0b842874a66cbe8ab527350c09180a093a222d9a9ae9d2f
+          proven_on: "2026-12-23"
+          scenarios:
+            - two-az-attachment
+          source: e2e-prove run on 2026-12-23T09:38:31Z

@@ -1,0 +1,55 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsroute53resolverquerylog
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageQueryLogConfig
+              reach: target
+            - key: AssociateVpcs
+              reach: target
+            - key: ReadAssociations
+              reach: target
+            - key: DescribeVpcs
+              reach: target
+            - key: LogDeliveryCloudWatch
+              reach: target
+            - key: LogDeliveryS3
+              reach: target
+            - key: LogDeliveryFirehose
+              reach: target
+            - key: CreateLogDeliveryServiceLinkedRole
+              reach: target
+          granted_permissions:
+            - ec2:DescribeVpcs
+            - firehose:TagDeliveryStream
+            - iam:CreateServiceLinkedRole
+            - logs:CreateLogDelivery
+            - logs:DeleteLogDelivery
+            - logs:DescribeLogGroups
+            - logs:DescribeResourcePolicies
+            - logs:PutResourcePolicy
+            - route53resolver:AssociateResolverQueryLogConfig
+            - route53resolver:CreateResolverQueryLogConfig
+            - route53resolver:DeleteResolverQueryLogConfig
+            - route53resolver:DisassociateResolverQueryLogConfig
+            - route53resolver:GetResolverQueryLogConfig
+            - route53resolver:GetResolverQueryLogConfigAssociation
+            - route53resolver:ListTagsForResource
+            - route53resolver:TagResource
+            - route53resolver:UntagResource
+            - s3:GetBucketPolicy
+            - s3:PutBucketPolicy
+          import:
+            attributes_supplied:
+                - query_log_config_id
+                - query_log_association_id
+            recipe_digest: ecd31f10acbd0facdb7220020eec135f7e87ee2462832b8d96003c96c0191e87
+            result: round_tripped
+          module_digest: 258556d98cd2f23a06a168d6c19108d1059f9969c0045a565f6f40ee2bc83240
+          proven_on: "2026-12-23"
+          scenarios:
+            - cloudwatch-destination
+          source: e2e-prove run on 2026-12-23T09:38:30Z

@@ -20,7 +20,7 @@ spec:
           - route53resolver:ListTagsForResource
         resources:
           - arn:aws:route53resolver:*:*:resolver-query-log-config/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_route53_resolver_query_log_config / route53.ResolverQueryLogConfig. GetResolverQueryLogConfig and ListTagsForResource run on every plan/refresh; TagResource serves tag-on-create and UntagResource later reconciliation (tags are the config's ONLY mutable attribute -- name and destination are ForceNew). All six actions take resource-level scoping on the resolver-query-log-config ARN per the service reference. The runner needs no logs or s3 grants for destination wiring -- delivery rides the delivery.logs.amazonaws.com service principal, a same-account S3 destination's bucket policy is updated automatically at create per the Route 53 developer guide, and a destination the resolver cannot write to fails ASYNCHRONOUSLY after a clean apply (the provider's waiter surfaces the association error), proving the API never demands destination permissions from the caller; AWS's own AmazonRoute53ResolverFullAccess managed policy carries no logs or s3 actions either. Destination writability is the referenced destination component's contract.
@@ -30,7 +30,7 @@ spec:
           - route53resolver:DisassociateResolverQueryLogConfig
         resources:
           - arn:aws:route53resolver:*:*:resolver-query-log-config/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_route53_resolver_query_log_config_association / route53.ResolverQueryLogConfigAssociation -- one join per vpc_ids entry, every argument ForceNew (an association changes only by replacement). Both actions scope to the resolver-query-log-config ARN per the service reference.
@@ -39,7 +39,7 @@ spec:
           - route53resolver:GetResolverQueryLogConfigAssociation
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Read-side during plan/refresh for each association's status, and the create-time waiter polls it to surface asynchronous delivery failures. The service reference lists no resource types for this action (non-scopable), so an ARN-scoped grant would be a runtime deny -- the wildcard is the narrowest possible scope.
@@ -48,7 +48,7 @@ spec:
           - ec2:DescribeVpcs
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
@@ -63,7 +63,7 @@ spec:
           - logs:DescribeLogGroups
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Resolver delivers query logs through AWS's log delivery service, and sets that delivery up with the caller's permissions: without logs:CreateLogDelivery the create is refused. The resource-policy and log-group actions serve a CloudWatch log group destination. The service reference lists no resource types for any of them that the delivery setup could be scoped to, so the wildcard is the narrowest possible scope."
@@ -73,7 +73,7 @@ spec:
           - s3:PutBucketPolicy
         resources:
           - arn:aws:s3:::*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Needed only when destination_arn is an S3 bucket: AWS adds the log-delivery statement to the bucket's policy with the caller's permissions. Tighten it to the destination bucket."
@@ -82,7 +82,7 @@ spec:
           - firehose:TagDeliveryStream
         resources:
           - arn:aws:firehose:*:*:deliverystream/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Needed only when destination_arn is a Firehose stream: AWS tags the stream LogDeliveryEnabled with the caller's permissions. Tighten it to the destination stream."
@@ -91,7 +91,7 @@ spec:
           - iam:CreateServiceLinkedRole
         resources:
           - arn:aws:iam::*:role/aws-service-role/delivery.logs.amazonaws.com/AWSServiceRoleForLogDelivery*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "The first log delivery to a Firehose stream in an account creates AWS's log-delivery role. Needed once per account, then dormant."
