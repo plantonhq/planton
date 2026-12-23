@@ -951,6 +951,10 @@ spec:
         Delete are both empty -- the resource records a one-shot POST that
         Cloudflare keeps forever. Its own plan warning says it "cannot be
         destroyed from Terraform" and destroying it only drops it from state.
+        Each create writes a new challenge file to the destination. Adopt the
+        job with generate_ownership_challenge off; turn it on only to have a
+        new challenge written when a destination needs proving again.
+      cloud_assigns_id: true
     # --- Notifications ----------------------------------------------------------
     - terraform_type: cloudflare_notification_policy
       pulumi_type: cloudflare:index/notificationPolicy:NotificationPolicy

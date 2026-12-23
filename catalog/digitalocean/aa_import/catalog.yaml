@@ -418,13 +418,16 @@ spec:
       # requires registry_name from state (which passthrough never sets)
       # before it can even look the registry up, and the provider docs carry
       # no Import section for it. Even a fixed importer could not recover
-      # write/expiry_seconds (the API never returns them). The create path is
-      # upsert-convergent -- it mints a fresh credential from configuration --
-      # so an adopter's first apply re-puts it, which is the honest reconcile.
+      # write/expiry_seconds (the API never returns them). Every create mints
+      # a new registry token, and delete revokes only the token in state, so
+      # re-creating leaves the first token live beside a second one.
       not_importable_upstream_reason: >-
-        Passthrough importer whose Read requires registry_name from prior
-        state at v2.99.1 -- import always fails; the resource re-mints from
-        configuration on the adopter's first apply.
+        Docker credentials can't be adopted: the provider can't read them back
+        at v2.99.1, and every create mints a new registry token while the old
+        one stays live. Adopt the registry with docker credentials off, then
+        turn them on to get a new token, and revoke old ones under Container
+        Registry -> Settings in DigitalOcean's control panel.
+      cloud_assigns_id: true
 
     # --- App Platform ----------------------------------------------------------
     - terraform_type: digitalocean_app
