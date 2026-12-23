@@ -21,14 +21,11 @@ spec:
   # Proven live 2026-12-10 with Cloudflare for SaaS active: both engines ran
   # minimal through the full lifecycle on a run-scoped pending fixture zone,
   # plus the blind import round-trip on the Terraform (tofu) lane with no
-  # proposed change; no 1456 refusal and no token 403 fired. Watch: the
-  # first Terraform run failed the apply-idempotency re-plan on outputs
-  # alone ("Changes to Outputs: ~ updated_at"), because Cloudflare bumps
-  # updated_at about a second after create as the origin's status moves
-  # (it reads pending_deployment with "DNS records are not setup correctly.
-  # Origin should be a proxied A/AAAA/CNAME dns record"); the re-run passed.
-  # The module exports that volatile timestamp, which is the output-only
-  # drift class in e2e/README.md.
+  # proposed change; no 1456 refusal and no token 403 fired. Cloudflare
+  # bumps updated_at about a second after create as the origin's status
+  # moves (it reads pending_deployment with "DNS records are not setup
+  # correctly. Origin should be a proxied A/AAAA/CNAME dns record"), so the
+  # module does not export it: the output-only drift class in e2e/README.md.
   status: green
   validated_provisioners: [pulumi, terraform]
   timeout_minutes: 10

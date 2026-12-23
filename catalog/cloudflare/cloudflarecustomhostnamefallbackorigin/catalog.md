@@ -97,7 +97,6 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 | Output | Description | Common Downstream Use |
 |--------|-------------|----------------------|
 | `created_at` | RFC3339 creation timestamp | Auditing |
-| `updated_at` | RFC3339 last-updated timestamp | Auditing |
 | `zone_id` | The zone this singleton belongs to | The only API handle the fallback origin has — verification and import tooling consume it |
 
 Deployment status and the deployment-errors list are deliberately not outputs — both transition asynchronously server-side; read them from the Cloudflare API or dashboard.

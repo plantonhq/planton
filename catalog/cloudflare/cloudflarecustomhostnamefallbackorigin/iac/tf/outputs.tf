@@ -8,10 +8,9 @@ output "created_at" {
   value       = cloudflare_custom_hostname_fallback_origin.main.created_at
 }
 
-output "updated_at" {
-  description = "RFC3339 timestamp of when the fallback origin was last updated"
-  value       = cloudflare_custom_hostname_fallback_origin.main.updated_at
-}
+# No updated_at output: Cloudflare moves it about a second after the create,
+# as the deployment status moves (measured live 2026-12-22), so a plan run in
+# that moment would show a change nobody made.
 
 # No errors output: like the sibling custom hostname's verification_errors
 # (measured live 2026-08-29), the server populates and clears this list

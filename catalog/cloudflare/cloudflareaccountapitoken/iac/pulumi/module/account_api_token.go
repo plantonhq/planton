@@ -98,6 +98,11 @@ func accountApiToken(
 	// one in every SDK path.
 	ctx.Export(OpR2AccessKeyId, createdToken.ID().ToStringOutput())
 	ctx.Export(OpR2SecretAccessKey, pulumi.ToSecret(createdToken.Value.ApplyT(func(v string) string {
+		// Cloudflare hands the value over once, on create, so an adopted
+		// token has none, and there is no key to derive.
+		if v == "" {
+			return ""
+		}
 		return r2.S3SecretAccessKey(v)
 	}).(pulumi.StringOutput)))
 

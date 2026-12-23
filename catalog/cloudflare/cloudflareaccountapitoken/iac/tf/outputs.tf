@@ -22,6 +22,8 @@ output "r2_access_key_id" {
 
 output "r2_secret_access_key" {
   description = "The token as an S3 secret access key for R2's S3 API (SHA-256 of the token's value); shares the value's once-on-create lifecycle"
-  value       = sha256(cloudflare_account_token.main.value)
-  sensitive   = true
+  # Null-safe: Cloudflare hands the value over once, on create, so an adopted
+  # token has none, and there is no key to derive.
+  value     = try(cloudflare_account_token.main.value, null) == null ? "" : sha256(cloudflare_account_token.main.value)
+  sensitive = true
 }

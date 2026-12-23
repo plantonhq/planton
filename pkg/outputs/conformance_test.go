@@ -7217,16 +7217,15 @@ func TestOutputsConformance(t *testing.T) {
 		},
 		{
 			// CloudflareCustomHostnameFallbackOrigin: both engines emit
-			// timestamps and the zone this singleton belongs to (the fallback
-			// origin has no resource id; its API identity IS the zone).
-			// Deployment status and the server-appended errors list are async
-			// values that move without a config change, so they are not
-			// outputs.
+			// the creation time and the zone this singleton belongs to (the
+			// fallback origin has no resource id; its API identity IS the zone).
+			// Deployment status, the update time and the server-appended
+			// errors list are async values that move without a config change,
+			// so they are not outputs.
 			name: "CloudflareCustomHostnameFallbackOrigin",
 			kind: catalogkind.CatalogKind_CloudflareCustomHostnameFallbackOrigin,
 			rawOutputs: map[string]interface{}{
 				"created_at": "2026-06-25T00:00:00Z",
-				"updated_at": "2026-06-25T00:00:00Z",
 				"zone_id":    "023e105f4ecef8ad9ca31a8372d0c353",
 			},
 			mustPopulate: []string{"created_at", "zone_id"},
