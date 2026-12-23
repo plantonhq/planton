@@ -31,7 +31,8 @@ spec:
   resourceGroup:
     valueFrom:
       name: planton-oss-e2e-azure-fixture-rg
-  name: planton-oss-e2e-aif-smoke
+  # A soft-deleted hub holds its name, so every run gets a fresh one.
+  name: pe2e-aif-${E2E_RUN_ID}
   keyVaultId:
     valueFrom:
       name: planton-oss-e2e-azure-fixture-kv

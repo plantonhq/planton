@@ -1,0 +1,25 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuremachinelearningonlineendpoint
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageOnlineEndpoint
+              reach: target
+          granted_permissions:
+            - Microsoft.MachineLearningServices/workspaces/metadata/secrets/write
+            - Microsoft.MachineLearningServices/workspaces/onlineEndpoints/delete
+            - Microsoft.MachineLearningServices/workspaces/onlineEndpoints/read
+            - Microsoft.MachineLearningServices/workspaces/onlineEndpoints/write
+          import:
+            attributes_supplied:
+                - arm_resource_id
+            recipe_digest: 9a0a275d9d822301e9d84e23c77d8d037434bc6cef3963af264d10841096fabb
+            result: round_tripped
+          module_digest: e7c51a2dd6e82a3b9facff676b97b32f7cb4310530c5e45d51201630020847c0
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T22:40:15Z

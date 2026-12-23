@@ -590,6 +590,10 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `gcpgkefleetmembership` | 2026-12-24, `register-gke-cluster` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpgkefleetscope` | 2026-12-24, `bind-fleet-registered-cluster`, `team-namespaces-and-access` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpvectorsearchcollection` | 2026-12-24, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `azureaifoundry` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurefrontdoorsecuritypolicy` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuremachinelearningcomputecluster` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuremachinelearningonlineendpoint` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

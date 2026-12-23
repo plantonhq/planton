@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurefrontdoorsecuritypolicy
+spec:
+  # The security policy's identity is its full ARM resource ID.
+  values:
+    - name: security_policy_id
+      derivations:
+        - from_output: security_policy_id
+      where_to_find: >-
+        `az afd security-policy show -g <rg> --profile-name <profile>
+        --security-policy-name <name> --query id`.

@@ -10,10 +10,17 @@ metadata:
 spec:
   azure:
     groups:
+      - purpose: AttachToDomains
+        actions:
+          - Microsoft.Cdn/profiles/afdEndpoints/write
+          - Microsoft.Cdn/profiles/customDomains/write
+        provenance: proven
+        privilege: ordinary
+        notes: Azure lets a principal protect a domain only if it may change it, so it checks the matching action on each domain's own scope when the security policy is written (service-side; the module never writes the domains). A Front Door endpoint needs afdEndpoints/write, a custom domain needs customDomains/write. The custom domain was confirmed by hand on 2026-12-24; the live test protects an endpoint.
       - purpose: ReadFirewallPolicy
         actions:
           - Microsoft.Network/frontDoorWebApplicationFirewallPolicies/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Azure checks this action on the firewall policy's own scope when the security policy is written (service-side). A policy in another resource group needs it there.
       - purpose: ManageSecurityPolicy
@@ -22,6 +29,6 @@ spec:
           - Microsoft.Cdn/profiles/securitypolicies/write
           - Microsoft.Cdn/profiles/securitypolicies/delete
           - Microsoft.Cdn/profiles/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_cdn_frontdoor_security_policy -- create, read/refresh, in-place domain-list updates, and destroy. The WAF policy and every protected domain are addressed by ARM IDs carried in the request payload, but the provider does call one other API -- it Gets the parent profile to read its sku_name (the policy payload is expanded and validated differently for Standard vs Premium profiles) before writing the policy, which is what profiles/read covers. Held via CDN Profile Contributor, Contributor, or narrower custom roles.

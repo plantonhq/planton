@@ -1,0 +1,32 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurefrontdoorsecuritypolicy
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: AttachToDomains
+              reach: target
+            - key: ReadFirewallPolicy
+              reach: target
+            - key: ManageSecurityPolicy
+              reach: target
+          granted_permissions:
+            - Microsoft.Cdn/profiles/afdEndpoints/write
+            - Microsoft.Cdn/profiles/customDomains/write
+            - Microsoft.Cdn/profiles/read
+            - Microsoft.Cdn/profiles/securitypolicies/delete
+            - Microsoft.Cdn/profiles/securitypolicies/read
+            - Microsoft.Cdn/profiles/securitypolicies/write
+            - Microsoft.Network/frontDoorWebApplicationFirewallPolicies/read
+          import:
+            attributes_supplied:
+                - security_policy_id
+            recipe_digest: 1a0dcd0eb178428bc1ef71d467f9e9a9ec740928324025974a7d903f0ffcd436
+            result: round_tripped
+          module_digest: 1d2205744737dd36f4924a84ffda4406f743912872ac3768db5d9d0cdfd56281
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T22:40:15Z

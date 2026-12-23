@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuremachinelearningcomputecluster
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageComputeCluster
+              reach: target
+            - key: AttachUserAssignedIdentities
+              reach: target
+            - key: JoinSubnet
+              reach: target
+          granted_permissions:
+            - Microsoft.MachineLearningServices/workspaces/computes/delete
+            - Microsoft.MachineLearningServices/workspaces/computes/read
+            - Microsoft.MachineLearningServices/workspaces/computes/write
+            - Microsoft.MachineLearningServices/workspaces/read
+            - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+            - Microsoft.Network/virtualNetworks/subnets/join/action
+          import:
+            attributes_supplied:
+                - machine_learning_compute_cluster_id
+            recipe_digest: ff2ecca45521e2365b3589c691e21df545fe6ad0f6d24effbaae8cece5eba9f1
+            result: round_tripped
+          module_digest: 8aeffa5b517b06b8741612f4298937ec60ba7389d334442670819525f1c930f7
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T22:40:15Z
