@@ -1416,3 +1416,11 @@ spec:
     - terraform_type: azurerm_web_application_firewall_policy
       pulumi_type: azure:waf/policy:Policy
       id_format: "{policy_id}"
+
+    # --- Waits a module makes for itself -------------------------------------
+    - terraform_type: time_sleep
+      pulumi_type: time:index/sleep:Sleep
+      not_importable_upstream_reason: >-
+        a wait the module makes for itself, with no Azure resource
+        behind it; an adopter's first apply creates it again and
+        touches nothing in Azure.

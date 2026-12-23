@@ -61,6 +61,9 @@ resource "azurerm_search_service" "main" {
 # name (uniqueness is spec CEL). Each link sits "Pending" until the
 # target resource's owner approves it -- creating the link never
 # requires the target side's consent.
+#
+# Azure keeps refusing the service's delete for a while after a link is gone,
+# so on a destroy the wait below sits between the two.
 resource "azurerm_search_shared_private_link_service" "links" {
   for_each = { for link in var.spec.shared_private_link_services : link.name => link }
 
@@ -69,4 +72,19 @@ resource "azurerm_search_shared_private_link_service" "links" {
   subresource_name   = each.value.subresource_name
   target_resource_id = each.value.target_resource_id
   request_message    = each.value.request_message != "" ? each.value.request_message : null
+
+  depends_on = [time_sleep.links_removed]
+}
+
+# On a destroy: the links go first, then this wait, then the service. The
+# provider's delete of a link returns before Azure has finished, and Azure then
+# refuses the service with "LockedSPLResourceFound", naming a management lock
+# that isn't there. Tied to the service's id, so replacing the service waits
+# too. Only its destroy_duration is set, so a deploy is never delayed; removing
+# the last link waits once.
+resource "time_sleep" "links_removed" {
+  count = length(var.spec.shared_private_link_services) > 0 ? 1 : 0
+
+  destroy_duration = "120s"
+  triggers         = { search_service_id = azurerm_search_service.main.id }
 }

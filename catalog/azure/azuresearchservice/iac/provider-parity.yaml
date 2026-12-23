@@ -17,6 +17,9 @@ resources:
       - spec: spec.resource_group
         arg: resource_group_name
 
+  time_sleep:
+    internal: a wait from the hashicorp/time provider between deleting the shared private links and the service, because Azure refuses the service until its links are fully gone -- no Azure surface
+
   azurerm_search_shared_private_link_service:
     # Instantiated per spec.shared_private_link_services entry (the
     # service's composed shared private links, keyed by name into the

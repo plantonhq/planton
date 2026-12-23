@@ -1,6 +1,8 @@
 package module
 
 import (
+	"time"
+
 	"github.com/pkg/errors"
 	azuresearchservicev1alpha1 "github.com/plantonhq/planton/catalog/azure/azuresearchservice/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/azure/pulumiazureprovider"
@@ -127,6 +129,13 @@ func Resources(ctx *pulumi.Context, iacInput *azuresearchservicev1alpha1.AzureSe
 	// keyed by name (uniqueness is spec CEL). Each link sits
 	// "Pending" until the target resource's owner approves it --
 	// creating the link never requires the target side's consent.
+	var linksRemovedHook *pulumi.ResourceHook
+	if len(spec.SharedPrivateLinkServices) > 0 {
+		linksRemovedHook, err = registerLinksRemovedHook(ctx)
+		if err != nil {
+			return err
+		}
+	}
 	sharedPrivateLinkServiceIds := pulumi.Map{}
 	for _, link := range spec.SharedPrivateLinkServices {
 		linkArgs := &search.SharedPrivateLinkServiceArgs{
@@ -142,7 +151,10 @@ func Resources(ctx *pulumi.Context, iacInput *azuresearchservicev1alpha1.AzureSe
 			spec.Name+"-"+link.Name,
 			linkArgs,
 			pulumi.Provider(azureProvider),
-			pulumi.Parent(createdService))
+			pulumi.Parent(createdService),
+			pulumi.ResourceHooks(&pulumi.ResourceHookBinding{
+				AfterDelete: []*pulumi.ResourceHook{linksRemovedHook},
+			}))
 		if err != nil {
 			return errors.Wrapf(err, "failed to create shared private link %s", link.Name)
 		}
@@ -166,4 +178,21 @@ func Resources(ctx *pulumi.Context, iacInput *azuresearchservicev1alpha1.AzureSe
 	ctx.Export(OpSharedPrivateLinkServiceIds, sharedPrivateLinkServiceIds)
 
 	return nil
+}
+
+// linksRemovedWait is how long Azure gets to finish removing a link before the
+// service is deleted. Terraform twin: time_sleep.links_removed.
+const linksRemovedWait = 120 * time.Second
+
+// registerLinksRemovedHook waits after a shared private link is deleted. The
+// provider's delete of a link returns before Azure has finished, and Azure
+// then refuses the service with "LockedSPLResourceFound", naming a management
+// lock that isn't there. Links are deleted side by side, so several wait
+// together. It never runs on a deploy that keeps its links.
+func registerLinksRemovedHook(ctx *pulumi.Context) (*pulumi.ResourceHook, error) {
+	hook, err := ctx.RegisterResourceHook("shared-private-links-removed", func(*pulumi.ResourceHookArgs) error {
+		time.Sleep(linksRemovedWait)
+		return nil
+	}, nil)
+	return hook, errors.Wrap(err, "registering the wait for removed shared private links")
 }

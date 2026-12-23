@@ -25,9 +25,6 @@ metadata:
     e2e-catalog-kind: azuresearchservice
   annotations:
     planton.dev/e2e: "true"
-    # The provider deletes the service seconds before Azure has finished
-    # removing its private link, and Azure refuses. A later destroy works.
-    planton.dev/e2e-destroy-retry: "Azure refuses the service's delete until its private link is fully gone, and the provider does not wait for that"
     planton.dev/e2e-prerequisites: "AzureStorageAccount"
   tags:
     - planton-e2e
