@@ -74,7 +74,7 @@ locals {
   # chain would trip HCL's "inconsistent conditional result types" because
   # each arm carries a different attribute set (the exact class this file's
   # header warns about; caught by the offline plan proof).
-  tls_type = try(var.spec.tls.type, "self_signed")
+  tls_type = coalesce(try(var.spec.tls.type, null), "self_signed")
   tls_values_raw = {
     type = (
       local.tls_type == "helm" ? "helm" :

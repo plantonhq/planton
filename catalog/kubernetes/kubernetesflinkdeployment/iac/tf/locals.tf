@@ -120,17 +120,17 @@ locals {
   jm_resource = merge(
     {
       cpu    = try(var.spec.job_manager.resources.cpu, null) != null ? var.spec.job_manager.resources.cpu : 1.0
-      memory = try(var.spec.job_manager.resources.memory, "") != "" ? var.spec.job_manager.resources.memory : "2Gi"
+      memory = coalesce(try(var.spec.job_manager.resources.memory, null), "2Gi")
     },
-    try(var.spec.job_manager.resources.ephemeral_storage, "") != "" ? { ephemeralStorage = var.spec.job_manager.resources.ephemeral_storage } : {}
+    try(coalesce(var.spec.job_manager.resources.ephemeral_storage, ""), "") != "" ? { ephemeralStorage = var.spec.job_manager.resources.ephemeral_storage } : {}
   )
 
   tm_resource = merge(
     {
       cpu    = try(var.spec.task_manager.resources.cpu, null) != null ? var.spec.task_manager.resources.cpu : 1.0
-      memory = try(var.spec.task_manager.resources.memory, "") != "" ? var.spec.task_manager.resources.memory : "2Gi"
+      memory = coalesce(try(var.spec.task_manager.resources.memory, null), "2Gi")
     },
-    try(var.spec.task_manager.resources.ephemeral_storage, "") != "" ? { ephemeralStorage = var.spec.task_manager.resources.ephemeral_storage } : {}
+    try(coalesce(var.spec.task_manager.resources.ephemeral_storage, ""), "") != "" ? { ephemeralStorage = var.spec.task_manager.resources.ephemeral_storage } : {}
   )
 
   # JobManager replicas render only past 1 (standbys — the spec-level

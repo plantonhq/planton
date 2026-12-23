@@ -136,7 +136,7 @@ locals {
   # self-generates certificates and patches the APIService caBundle; nothing
   # to render. With cert_manager and no issuer reference the chart generates
   # its own self-signed CA + Issuer chain — the issuer block stays absent.
-  certificates_type = try(var.spec.certificates.type, "operator")
+  certificates_type = coalesce(try(var.spec.certificates.type, null), "operator")
   cert_manager_values = {
     for k, v in {
       enabled = true

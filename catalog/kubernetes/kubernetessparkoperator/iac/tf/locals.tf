@@ -71,7 +71,7 @@ locals {
   # replica count beyond 1 REQUIRES it (the chart's own contract), so the
   # property renders exactly when replicas > 1 — never a spec knob that
   # could drift from the replica count.
-  leader_election_needed = try(var.spec.replicas, 1) > 1
+  leader_election_needed = coalesce(var.spec.replicas, 1) > 1
   operator_properties = merge(
     try(var.spec.operator_properties, {}),
     local.leader_election_needed ? { "spark.kubernetes.operator.leaderElection.enabled" = "true" } : {}

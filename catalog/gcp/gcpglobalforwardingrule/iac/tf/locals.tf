@@ -62,7 +62,7 @@ locals {
   load_balancing_scheme = (
     var.spec.load_balancing_scheme == "NONE"
     ? ""
-    : (var.spec.load_balancing_scheme != "" ? var.spec.load_balancing_scheme : "EXTERNAL")
+    : coalesce(var.spec.load_balancing_scheme, "EXTERNAL")
   )
 
   # The three port forms are mutually exclusive (spec CEL); each is sent

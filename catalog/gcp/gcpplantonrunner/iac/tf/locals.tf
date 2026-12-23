@@ -19,6 +19,12 @@ locals {
   # contract every GCP kind honors.
   project_id = try(var.spec.project_id, "") != "" ? var.spec.project_id : null
 
+  # The spec's documented defaults applied when unset, so a module run on
+  # its own (where nothing fills them in first) deploys the same runner.
+  image  = "${coalesce(var.spec.image_repository, "ghcr.io/plantonhq/planton/runner")}:${coalesce(var.spec.runner_version, "latest")}"
+  cpu    = coalesce(var.spec.cpu, "1")
+  memory = coalesce(var.spec.memory, "512Mi")
+
   # Resource-identity labels, matching the Pulumi module key-for-key
   # (the gcplabelkeys constants; lowercased kind — GCP label values must
   # be lowercase).

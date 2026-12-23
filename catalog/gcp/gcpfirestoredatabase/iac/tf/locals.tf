@@ -21,6 +21,6 @@ locals {
 
   # DELETE is the Planton default (the spec contract): the provider's own
   # default is ABANDON, which would leave the database running unmanaged
-  # after a destroy. An empty value therefore becomes DELETE, never null.
-  deletion_policy = var.spec.deletion_policy != "" ? var.spec.deletion_policy : "DELETE"
+  # after a destroy. An unset value therefore becomes DELETE, never null.
+  deletion_policy = coalesce(var.spec.deletion_policy, "DELETE")
 }

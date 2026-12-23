@@ -57,7 +57,7 @@ resource "azurerm_container_app" "runner" {
 
     container {
       name   = "planton-runner"
-      image  = "${var.spec.image_repository}:${var.spec.runner_version}"
+      image  = local.image
       cpu    = local.cpu
       memory = local.memory
 

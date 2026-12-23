@@ -39,7 +39,7 @@ locals {
     try(local.service_account.workload_identity.gke.service_account_email, "") != "" ? { "iam.gke.io/gcp-service-account" = local.service_account.workload_identity.gke.service_account_email } : {},
     try(local.service_account.workload_identity.eks.role_arn, "") != "" ? { "eks.amazonaws.com/role-arn" = local.service_account.workload_identity.eks.role_arn } : {},
     try(local.service_account.workload_identity.aks.client_id, "") != "" ? { "azure.workload.identity/client-id" = local.service_account.workload_identity.aks.client_id } : {},
-    try(local.service_account.workload_identity.aks.tenant_id, "") != "" ? { "azure.workload.identity/tenant-id" = local.service_account.workload_identity.aks.tenant_id } : {},
+    try(coalesce(local.service_account.workload_identity.aks.tenant_id, ""), "") != "" ? { "azure.workload.identity/tenant-id" = local.service_account.workload_identity.aks.tenant_id } : {},
   )
   automount_token = try(local.service_account.automount_token, null) == null ? true : local.service_account.automount_token
   # One object filtered by null, never a choice between two object shapes

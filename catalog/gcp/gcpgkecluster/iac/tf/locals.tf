@@ -1,4 +1,8 @@
 locals {
+  # On unless the spec turns it off: the spec's documented default, applied
+  # here because null reads as false in a condition.
+  workload_identity_enabled = coalesce(var.spec.workload_identity_enabled, true)
+
   # Honor the spec contract: an empty project_id falls back to the provider's
   # default project. Passing null (instead of "") lets the google provider
   # resolve its own project from configuration or the GOOGLE_PROJECT /

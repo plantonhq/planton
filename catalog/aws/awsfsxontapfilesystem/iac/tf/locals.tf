@@ -15,9 +15,12 @@ locals {
     "planton.ai/resource-id"   = var.metadata.id
   }
 
+  # The spec's documented default, applied when unset.
+  deployment_type = coalesce(var.spec.deployment_type, "SINGLE_AZ_2")
+
   # Whether this is a multi-AZ deployment — drives the preferred-subnet
   # derivation and the multi-AZ-only argument gating below.
-  is_multi_az = contains(["MULTI_AZ_1", "MULTI_AZ_2"], var.spec.deployment_type)
+  is_multi_az = contains(["MULTI_AZ_1", "MULTI_AZ_2"], local.deployment_type)
 
   # The provider marks preferred_subnet_id Required for EVERY deployment type,
   # while the decision only exists for multi-AZ (single-AZ has one subnet).

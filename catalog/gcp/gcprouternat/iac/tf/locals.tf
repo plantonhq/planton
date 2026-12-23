@@ -51,6 +51,7 @@ locals {
   # Logging: the DISABLED sentinel turns logging off; every other filter
   # value enables it. The filter must still be a valid value when disabled,
   # so ERRORS_ONLY is sent as a placeholder the API ignores.
-  enable_logging = var.spec.log_filter != "DISABLED"
-  log_filter     = var.spec.log_filter != "DISABLED" ? var.spec.log_filter : "ERRORS_ONLY"
+  # Unset is ERRORS_ONLY too, the spec's default.
+  enable_logging = coalesce(var.spec.log_filter, "ERRORS_ONLY") != "DISABLED"
+  log_filter     = local.enable_logging ? coalesce(var.spec.log_filter, "ERRORS_ONLY") : "ERRORS_ONLY"
 }

@@ -98,7 +98,7 @@ resource "google_container_cluster" "this" {
     services_secondary_range_name = try(var.spec.ip_allocation.services_secondary_range_name, "") != "" ? var.spec.ip_allocation.services_secondary_range_name : null
     cluster_ipv4_cidr_block       = try(var.spec.ip_allocation.cluster_ipv4_cidr_block, "") != "" ? var.spec.ip_allocation.cluster_ipv4_cidr_block : null
     services_ipv4_cidr_block      = try(var.spec.ip_allocation.services_ipv4_cidr_block, "") != "" ? var.spec.ip_allocation.services_ipv4_cidr_block : null
-    stack_type                    = try(var.spec.ip_allocation.stack_type, "IPV4")
+    stack_type                    = coalesce(try(var.spec.ip_allocation.stack_type, null), "IPV4")
 
     dynamic "additional_pod_ranges_config" {
       for_each = length(try(var.spec.ip_allocation.additional_pod_range_names, [])) > 0 ? [1] : []
@@ -638,7 +638,7 @@ resource "google_container_cluster" "this" {
   # to PROJECT_ID.svc.id.goog. Autopilot clusters have it always on — the
   # block is suppressed there to avoid a permanent diff.
   dynamic "workload_identity_config" {
-    for_each = var.spec.workload_identity_enabled && !local.is_autopilot ? [1] : []
+    for_each = local.workload_identity_enabled && !local.is_autopilot ? [1] : []
     content {
       workload_pool = local.workload_pool
     }
@@ -826,15 +826,15 @@ resource "google_container_cluster" "this" {
       }
 
       http_load_balancing {
-        disabled = !try(var.spec.addons.http_load_balancing_enabled, true)
+        disabled = !coalesce(try(var.spec.addons.http_load_balancing_enabled, null), true)
       }
 
       horizontal_pod_autoscaling {
-        disabled = !try(var.spec.addons.horizontal_pod_autoscaling_enabled, true)
+        disabled = !coalesce(try(var.spec.addons.horizontal_pod_autoscaling_enabled, null), true)
       }
 
       gce_persistent_disk_csi_driver_config {
-        enabled = try(var.spec.addons.gce_persistent_disk_csi_driver_enabled, true)
+        enabled = coalesce(try(var.spec.addons.gce_persistent_disk_csi_driver_enabled, null), true)
       }
 
       dynamic "gcp_filestore_csi_driver_config" {

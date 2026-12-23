@@ -31,5 +31,5 @@ locals {
 
   description = var.spec.description != "" ? var.spec.description : "managed-zone for ${var.metadata.name}"
 
-  visibility = var.spec.visibility != "" ? var.spec.visibility : "public"
+  visibility = coalesce(var.spec.visibility, "public")
 }

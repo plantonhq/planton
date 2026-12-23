@@ -65,7 +65,7 @@ locals {
     "cluster_ip"    = "ClusterIP"
   }
   # LoadBalancer is both the spec default and the chart default.
-  service_type     = lookup(local.service_type_map, try(var.spec.service.type, "load_balancer"), "LoadBalancer")
+  service_type     = lookup(local.service_type_map, coalesce(try(var.spec.service.type, null), "load_balancer"), "LoadBalancer")
   is_load_balancer = local.service_type == "LoadBalancer"
 
   autoscaling_enabled = try(var.spec.autoscaling.enabled, false)

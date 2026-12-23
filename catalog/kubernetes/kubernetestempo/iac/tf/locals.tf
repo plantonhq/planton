@@ -158,7 +158,7 @@ locals {
         http = { endpoint = "0.0.0.0:4318" }
       } }
     },
-    try(var.spec.jaeger_receivers_enabled, false) ? {
+    coalesce(var.spec.jaeger_receivers_enabled, false) ? {
       jaeger = { protocols = {
         grpc           = { endpoint = "0.0.0.0:14250" }
         thrift_binary  = { endpoint = "0.0.0.0:6832" }
@@ -189,7 +189,7 @@ locals {
   # ---- the tempo block ---------------------------------------------------
   tempo_block = { for k, v in {
     retention           = coalesce(var.spec.retention, "24h")
-    reportingEnabled    = try(var.spec.usage_reporting, false) ? null : false
+    reportingEnabled    = coalesce(var.spec.usage_reporting, false) ? null : false
     multitenancyEnabled = var.spec.multi_tenancy_enabled ? true : null
     receivers           = local.receivers
     storage             = { trace = local.trace_block }

@@ -57,7 +57,7 @@ locals {
   # the scheme empty, on BOTH scopes (the manifest defaults applier normally
   # fills it first; this guard covers every path that bypasses the applier).
   # The Pulumi module makes the same choice.
-  load_balancing_scheme = var.spec.load_balancing_scheme != "" ? var.spec.load_balancing_scheme : "EXTERNAL"
+  load_balancing_scheme = coalesce(var.spec.load_balancing_scheme, "EXTERNAL")
 
   # Regional-only: the VPC network of a passthrough Network Load Balancer.
   network = var.spec.network != "" ? var.spec.network : null
@@ -240,8 +240,8 @@ locals {
   # match Google's, so they are sent explicitly (a re-plan stays clean);
   # idle_timeout_sec is Optional+Computed on the API and sent only when set.
   connection_tracking_policy = var.spec.connection_tracking_policy == null ? null : {
-    tracking_mode                                = try(var.spec.connection_tracking_policy.tracking_mode, "") != "" ? var.spec.connection_tracking_policy.tracking_mode : "PER_CONNECTION"
-    connection_persistence_on_unhealthy_backends = try(var.spec.connection_tracking_policy.connection_persistence_on_unhealthy_backends, "") != "" ? var.spec.connection_tracking_policy.connection_persistence_on_unhealthy_backends : "DEFAULT_FOR_PROTOCOL"
+    tracking_mode                                = coalesce(var.spec.connection_tracking_policy.tracking_mode, "PER_CONNECTION")
+    connection_persistence_on_unhealthy_backends = coalesce(var.spec.connection_tracking_policy.connection_persistence_on_unhealthy_backends, "DEFAULT_FOR_PROTOCOL")
     idle_timeout_sec                             = try(var.spec.connection_tracking_policy.idle_timeout_sec, null)
     enable_strong_affinity                       = try(var.spec.connection_tracking_policy.enable_strong_affinity, false) ? true : null
   }
@@ -259,7 +259,7 @@ locals {
   # Zonal affinity: the mode carries a spec default matching Google's and
   # is sent explicitly; the ratio is sent only when set.
   zonal_affinity = var.spec.network_pass_through_lb_traffic_policy == null || var.spec.network_pass_through_lb_traffic_policy.zonal_affinity == null ? null : {
-    spillover       = try(var.spec.network_pass_through_lb_traffic_policy.zonal_affinity.spillover, "") != "" ? var.spec.network_pass_through_lb_traffic_policy.zonal_affinity.spillover : "ZONAL_AFFINITY_DISABLED"
+    spillover       = coalesce(var.spec.network_pass_through_lb_traffic_policy.zonal_affinity.spillover, "ZONAL_AFFINITY_DISABLED")
     spillover_ratio = try(var.spec.network_pass_through_lb_traffic_policy.zonal_affinity.spillover_ratio, null)
   }
 }

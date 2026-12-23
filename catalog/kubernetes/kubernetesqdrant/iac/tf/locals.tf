@@ -76,7 +76,7 @@ locals {
   # jsonencode makes every branch a string and jsondecode restores the
   # dynamic value at the use site.
   api_key_existing = try(var.spec.api_key.existing_secret, null)
-  api_key_generate = try(var.spec.api_key.generate, false)
+  api_key_generate = coalesce(try(var.spec.api_key.generate, null), false)
   api_key_value_json = local.api_key_existing != null ? jsonencode({
     valueFrom = {
       secretKeyRef = {
@@ -87,7 +87,7 @@ locals {
   }) : (local.api_key_generate ? jsonencode(true) : null)
 
   read_only_api_key_existing = try(var.spec.read_only_api_key.existing_secret, null)
-  read_only_api_key_generate = try(var.spec.read_only_api_key.generate, false)
+  read_only_api_key_generate = coalesce(try(var.spec.read_only_api_key.generate, null), false)
   read_only_api_key_value_json = local.read_only_api_key_existing != null ? jsonencode({
     valueFrom = {
       secretKeyRef = {

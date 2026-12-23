@@ -29,7 +29,10 @@ locals {
   # applied when unset, so the tfvars path (which prunes unset fields)
   # lands on the same values the Pulumi module resolves.
   cpu    = try(var.spec.cpu, null) != null ? var.spec.cpu : 0.5
-  memory = try(var.spec.memory, "") != "" ? var.spec.memory : "1Gi"
+  memory = coalesce(var.spec.memory, "1Gi")
+
+  # The runner image, with the spec's documented defaults applied when unset.
+  image = "${coalesce(var.spec.image_repository, "ghcr.io/plantonhq/planton/runner")}:${coalesce(var.spec.runner_version, "latest")}"
 
   # Resource-identity tags, matching the Pulumi module key-for-key.
   azure_tags = merge(

@@ -69,8 +69,8 @@ resource "google_container_node_pool" "this" {
   # Auto-repair/auto-upgrade both default true — GKE's own defaults — so an
   # omitted management block and GKE's behavior agree.
   management {
-    auto_repair  = try(var.spec.management.auto_repair, true)
-    auto_upgrade = try(var.spec.management.auto_upgrade, true)
+    auto_repair  = coalesce(try(var.spec.management.auto_repair, null), true)
+    auto_upgrade = coalesce(try(var.spec.management.auto_upgrade, null), true)
   }
 
   # Emitted only when the spec configures it: GKE's default surge settings

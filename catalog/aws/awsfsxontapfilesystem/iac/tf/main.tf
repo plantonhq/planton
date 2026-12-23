@@ -18,7 +18,7 @@
 resource "aws_fsx_ontap_file_system" "this" {
   # Core shape. deployment_type is always sent — the spec default
   # (SINGLE_AZ_2) is materialized before the module runs.
-  deployment_type = var.spec.deployment_type
+  deployment_type = local.deployment_type
 
   # ONTAP file systems are SSD-only (the spec enforces it); sent explicitly
   # so the plan states the storage class rather than relying on provider

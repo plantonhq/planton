@@ -25,9 +25,9 @@ locals {
   # Empty optional strings become null so the provider omits them from the
   # API payload instead of sending empty values it would reject or diff on.
   version           = var.spec.version != "" ? var.spec.version : null
-  machine_type      = try(local.nc.machine_type, "e2-medium")
+  machine_type      = coalesce(try(local.nc.machine_type, null), "e2-medium")
   disk_type         = try(local.nc.disk_type, "") != "" ? local.nc.disk_type : null
-  image_type        = try(local.nc.image_type, "COS_CONTAINERD")
+  image_type        = coalesce(try(local.nc.image_type, null), "COS_CONTAINERD")
   service_account   = try(local.nc.service_account, "") != "" ? local.nc.service_account : null
   min_cpu_platform  = try(local.nc.min_cpu_platform, "") != "" ? local.nc.min_cpu_platform : null
   boot_disk_kms_key = try(local.nc.boot_disk_kms_key, "") != "" ? local.nc.boot_disk_kms_key : null

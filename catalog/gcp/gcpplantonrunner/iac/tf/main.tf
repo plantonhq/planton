@@ -149,7 +149,7 @@ resource "google_cloud_run_v2_service" "runner" {
     }
 
     containers {
-      image = "${var.spec.image_repository}:${var.spec.runner_version}"
+      image = local.image
       # args, NEVER command: Cloud Run's `command` REPLACES the image
       # entrypoint (the runner binary), so command=["start"] makes the
       # platform exec a binary literally named "start" -- the instance dies
@@ -209,8 +209,8 @@ resource "google_cloud_run_v2_service" "runner" {
 
       resources {
         limits = {
-          cpu    = var.spec.cpu
-          memory = var.spec.memory
+          cpu    = local.cpu
+          memory = local.memory
         }
         # CPU stays allocated between requests: the runner is a PULL-based
         # worker -- it polls its work queue and executes long-running IaC

@@ -10,7 +10,7 @@ locals {
 
   release_name  = var.metadata.name
   namespace     = var.spec.namespace
-  chart_version = try(var.spec.chart_version, "") != "" ? var.spec.chart_version : "4.4.0"
+  chart_version = try(coalesce(var.spec.chart_version, "4.4.0"), "4.4.0")
 
   # Resource-identity labels stamped on the module-created satellites
   # (namespace + module-owned Secrets — never injected into the chart's
@@ -42,16 +42,16 @@ locals {
 
   db_url = local.db_type == "postgres" ? format(
     "postgresql+psycopg2://%s@%s:%d/%s",
-    try(local.hub_postgres.username, "") != "" ? local.hub_postgres.username : "jupyterhub",
+    coalesce(local.hub_postgres.username, "jupyterhub"),
     local.hub_postgres.host,
     local.db_port_postgres,
-    try(local.hub_postgres.database_name, "") != "" ? local.hub_postgres.database_name : "jupyterhub"
+    coalesce(local.hub_postgres.database_name, "jupyterhub")
     ) : (local.db_type == "mysql" ? format(
       "mysql+pymysql://%s@%s:%d/%s",
-      try(local.hub_mysql.username, "") != "" ? local.hub_mysql.username : "jupyterhub",
+      coalesce(local.hub_mysql.username, "jupyterhub"),
       local.hub_mysql.host,
       local.db_port_mysql,
-      try(local.hub_mysql.database_name, "") != "" ? local.hub_mysql.database_name : "jupyterhub"
+      coalesce(local.hub_mysql.database_name, "jupyterhub")
   ) : "")
 
   db_password_secret = local.db_type == "postgres" ? local.hub_postgres.password_secret.secret_name : (

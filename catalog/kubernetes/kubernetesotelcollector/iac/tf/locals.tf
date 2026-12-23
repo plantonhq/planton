@@ -33,7 +33,7 @@ locals {
   # mode to deployment — the resolution here exists only for the
   # mode-dependent rendering rules below, the CR carries mode only when
   # the spec declares one.
-  effective_mode = try(var.spec.mode, "") != "" ? var.spec.mode : "deployment"
+  effective_mode = coalesce(var.spec.mode, "deployment")
 
   # replicas/autoscaler apply only to the workload modes. In
   # daemonset/sidecar modes the (possibly middleware-defaulted) replicas

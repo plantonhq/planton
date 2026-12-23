@@ -323,7 +323,7 @@ locals {
         }
       ]
     }
-    analytics     = try(var.spec.usage_reporting, false) ? null : { reporting_enabled = false }
+    analytics     = coalesce(var.spec.usage_reporting, false) ? null : { reporting_enabled = false }
     storage       = local.storage_block
     limits_config = length(local.limits_config) > 0 ? local.limits_config : null
     compactor     = local.compactor_block

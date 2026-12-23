@@ -10,7 +10,7 @@ output "cluster_ca_certificate" {
 
 output "workload_identity_pool" {
   description = "Workload Identity pool for this cluster (PROJECT_ID.svc.id.goog); empty when Workload Identity is disabled on a Standard cluster"
-  value       = (var.spec.workload_identity_enabled || var.spec.enable_autopilot) ? local.workload_pool : ""
+  value       = (local.workload_identity_enabled || var.spec.enable_autopilot) ? local.workload_pool : ""
 }
 
 output "cluster_id" {
