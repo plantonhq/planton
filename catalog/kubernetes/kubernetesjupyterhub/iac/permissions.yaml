@@ -21,7 +21,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart renders PodDisruptionBudgets for the hub and the user placeholders, which Helm creates, updates and deletes with the release. A live run was refused get on it.
       - api_groups:
           - apps
@@ -30,7 +30,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.jupyterhub installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - ""
@@ -43,7 +43,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.jupyterhub -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces (and deleting it deletes every user's home PVC living in it).
       - api_groups:
           - ""
@@ -56,7 +56,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the module-owned Secrets composed BEFORE the release -- kubernetes_secret_v1.shared_password (the generated sign-in password, only on the shared-password arm without a BYO Secret) and kubernetes_secret_v1.hub_secret (the hub.db.password existing-secret, only on the postgres/mysql arms) -- plus read access for the referenced database credential (data.kubernetes_secret_v1.db_password). The chart manages its own hub Secret (proxy token, cookie secret, crypt keys) inside the release.
       - api_groups:
           - ""
@@ -74,7 +74,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_config_map_v1.read_anchor (the module's marker ConfigMap deferring credential reads to apply time, rendered on the external database arms) and the release-owned core objects the jupyterhub chart manages through helm_release.jupyterhub -- the hub, proxy-api, and proxy-public Services (chart-fixed bare names), component ConfigMaps and ServiceAccounts, and the hub-db-dir PVC on the default sqlite arm. Per-user claim-<username> PVCs are created by the HUB at runtime under the hub's own ServiceAccount, not by the runner.
       - api_groups:
           - ""
@@ -89,7 +89,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Read access supports the modules' wait/atomic install (helm_release.jupyterhub, timeout 1200s, covering the pre-puller hook). The write verbs exist because of Kubernetes RBAC escalation prevention -- the chart's hub Role grants pod and PVC create/delete (KubeSpawner spawns one pod per user at login) and events read, and a principal can only create a Role granting permissions it already holds (or carries the escalate verb).
       - api_groups:
           - apps
@@ -106,7 +106,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the chart's workloads inside helm_release.jupyterhub -- the hub, proxy, and user-scheduler Deployments; the user-placeholder StatefulSet (rendered when scheduling.user_placeholder_replicas is above 0); and the image-puller DaemonSets (the hook puller during install/upgrade and the continuous puller, both on by default via spec.pre_puller).
       - api_groups:
           - batch
@@ -121,7 +121,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the chart's image-awaiter hook Job -- the release waits on it while the hook image-puller DaemonSet lands the notebook image on every node (spec.pre_puller.hook_enabled defaults true).
       - api_groups:
           - rbac.authorization.k8s.io
@@ -139,7 +139,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the chart's namespaced RBAC -- the hub's Role and RoleBinding granting KubeSpawner its pod/PVC/events permissions (see the pods rule for the escalation-prevention consequence), and the image-awaiter's read access. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -155,7 +155,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers the user-scheduler's cluster-scoped RBAC -- it runs a kube-scheduler binary that must read nodes cluster-wide, which no namespaced Role can grant; rendered while scheduling.user_scheduler_enabled holds (the spec default is true). Escalation prevention applies here too -- the runner must hold the node/pod read permissions that ClusterRole grants. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - scheduling.k8s.io
@@ -168,7 +168,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers the chart's pod-priority machinery -- PriorityClasses rendered only when scheduling.user_placeholder_replicas is above 0 (the modules enable the chart's podPriority exactly then, so real users can evict placeholder pods).
       - api_groups:
           - networking.k8s.io
@@ -183,7 +183,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the chart's NetworkPolicies for the hub, proxy, and user pods -- rendered while spec.network_policy_enabled holds (the default is true; the modules render explicit disables only on false). The helm_values overlay can extend the chart's object surface beyond these rules (egress shaping, extra services) -- grants for such extensions ride the operator's review of the overlay, not this manifest.
       - api_groups:
           - ""
@@ -193,7 +193,7 @@ spec:
           - list
           - watch
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Secret in secrets.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing. Listing or watching Secrets returns their data, not only their names, so this grants read of every Secret in the namespace. Pulumi's delete wait cannot watch a deleted Secret without it.
       - api_groups:
           - ""
@@ -203,5 +203,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

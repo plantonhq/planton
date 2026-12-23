@@ -17,7 +17,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.keda installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - ""
@@ -30,7 +30,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.keda -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces.
       - api_groups:
           - ""
@@ -46,7 +46,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Chart-rendered objects applied by helm_release.keda -- the metrics-API, webhook, and telemetry ClusterIP Services and the per-component ServiceAccounts (the operator SA carries the pod_identity annotations the modules render). Secrets cover Helm's own release-state Secret; KEDA's internal TLS Secrets are generated and rotated at RUNTIME by the operator (certificates.type "operator", the default) or issued by cert-manager on the cert_manager arm.
       - api_groups:
           - apps
@@ -60,7 +60,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart's three Deployments -- the operator, the external-metrics API server, and the admission webhooks (rendered while webhooks.enabled, the default).
       - api_groups:
           - rbac.authorization.k8s.io
@@ -76,7 +76,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The chart's ClusterRoles and bindings -- the operator reads scale targets and drives HPAs cluster-wide (or fenced by watch_namespace), the metrics server binds the aggregation-layer auth-delegation roles, and the operator patches the APIService caBundle on the default certificate path. The runner must be able to grant everything these roles contain. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -92,7 +92,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Namespaced RBAC the chart renders -- leader-election and certificate-secret access in the installation namespace, plus the metrics server's extension-apiserver-authentication read in kube-system (the runner touches THAT namespace's RoleBinding, not just the installation one). escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - admissionregistration.k8s.io
@@ -105,7 +105,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The chart registers the ScaledObject validation webhook cluster-wide while webhooks.enabled, the default; the failure policy is spec.webhooks.failure_policy (chart default Ignore).
       - api_groups:
           - apiregistration.k8s.io
@@ -118,7 +118,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The v1beta1.external.metrics.k8s.io APIService -- the cluster-wide singleton that makes KEDA the cluster's external metrics provider (the reason one installation per cluster). The operator patches its caBundle at runtime under its own RBAC.
       - api_groups:
           - apiextensions.k8s.io
@@ -131,7 +131,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The KEDA CRDs (ScaledObject, ScaledJob, TriggerAuthentication, ...) -- installed with the release while crds.install is true (the default). The modules stamp helm.sh/resource-policy=keep while crds.keep_on_uninstall is true (the default), so delete is exercised only when keeping is explicitly disabled.
       - api_groups:
           - cert-manager.io
@@ -146,7 +146,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Rendered only when certificates.type is cert_manager -- the chart's Certificate resources for KEDA's internal TLS, plus the chart-generated self-signed CA + Issuer chain when no cert_manager_issuer is referenced. Requires cert-manager (KubernetesCertManager) on the cluster.
       - api_groups:
           - monitoring.coreos.com
@@ -160,7 +160,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Rendered only when spec.prometheus.service_monitor is true -- requires the Prometheus operator CRDs on the cluster (the release fails to install without them).
       - api_groups:
           - ""
@@ -170,5 +170,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

@@ -97,9 +97,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: false
         provenance: derived
-        notes: The manifest's single namespaced Role/RoleBinding pair in the tekton-operator namespace (v0.81.5 document census). The webhook's admission registrations are NOT manifest documents -- the knative-style webhook creates and maintains them at RUNTIME under the operator's own identity, so the runner needs no admissionregistration permissions.
+        notes: The manifest's single namespaced Role/RoleBinding pair in the tekton-operator namespace (v0.81.5 document census). The webhook's admission registrations are NOT manifest documents -- the knative-style webhook creates and maintains them at RUNTIME under the operator's own identity, so the runner needs no admissionregistration permissions. A live run was refused roles escalate, so escalate and bind are granted.
       - api_groups:
           - operator.tekton.dev
         resources:

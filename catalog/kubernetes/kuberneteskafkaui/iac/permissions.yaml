@@ -17,7 +17,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.kafka_ui installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - ""
@@ -30,7 +30,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.kafka_ui -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces.
       - api_groups:
           - ""
@@ -43,7 +43,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_secret_v1.console -- the module-materialized console login Secret (<name>-secrets, key console-user-password), created only when spec.auth is declared. Referenced credential Secrets (sasl / schema registry / Connect passwords) are read by the CONSOLE pods at runtime, not by the runner.
       - api_groups:
           - ""
@@ -58,7 +58,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the objects the kafka-ui Helm chart renders inside helm_release.kafka_ui -- the console Service (pinned to the resource name via fullnameOverride), the chart's default service account, and the ConfigMap carrying yamlApplicationConfig (the app configuration with env-var placeholders in every password position).
       - api_groups:
           - apps
@@ -71,7 +71,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: "Covers the console Deployment the kafka-ui Helm chart renders inside helm_release.kafka_ui. Plainly: the chart's full object surface is broader than the default rendering -- values enabled through spec.helm_values (ingress, autoscaling, network policy) render additional objects needing their own permissions."
       - api_groups:
           - ""
@@ -81,7 +81,7 @@ spec:
           - list
           - watch
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Secret in secret.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing. Listing or watching Secrets returns their data, not only their names, so this grants read of every Secret in the namespace. Pulumi's delete wait cannot watch a deleted Secret without it.
       - api_groups:
           - ""
@@ -91,5 +91,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

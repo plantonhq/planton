@@ -16,10 +16,13 @@ spec:
           - jobs
         verbs:
           - get
+          - create
+          - update
+          - patch
           - delete
         cluster_scoped: false
         provenance: derived
-        notes: Removing the release deletes the Jobs the chart's hooks leave behind. A live run was refused delete on a Job.
+        notes: The chart's hooks run Jobs, which Helm creates with the release and deletes when it is removed. Live runs were refused delete, then create.
       - api_groups:
           - apps
         resources:

@@ -30,11 +30,10 @@ spec:
             - cert-manager.io/clusterissuers:update
             - cert-manager.io/clusterissuers:watch
           import:
-            reason: 'address kubectl_manifest.cluster_issuer: values [namespace] need a Planton output: nobody adopting a resource made elsewhere could give them (add a where_to_find, or a derivation from the name or spec)'
             recipe_digest: aded4de947e44530005305a5d7a1d1a6d1817f24b3d09a69cc62650522b6f5d0
-            result: failed
-          module_digest: 738e72d7cd1a9b68ea658f6140dbecea3bde24d548b304ab4976b9e1f3ff7c1e
-          proven_on: "2026-12-21"
+            result: round_tripped
+          module_digest: 6e6ea402c3e324aec7926c153709f85dee4f68fcfddfb1a76cf460c9249799cd
+          proven_on: "2026-12-23"
           scenarios:
             - self-signed
-          source: e2e-prove run on 2026-12-21T14:42:00Z
+          source: e2e-prove run on 2026-12-23T01:00:51Z

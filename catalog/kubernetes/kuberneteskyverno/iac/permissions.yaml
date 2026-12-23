@@ -21,7 +21,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart renders a PodDisruptionBudget for each Kyverno controller, which Helm creates, updates and deletes with the release. A live run was refused get on it.
       - api_groups:
           - apps
@@ -30,7 +30,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.kyverno installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - ""
@@ -43,7 +43,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.kyverno -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces.
       - api_groups:
           - ""
@@ -60,7 +60,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The module's own webhook-GC sentinel ConfigMap (kubernetes_config_map_v1.webhook_gc -- the destroy-ordered anchor for the post-release webhook cleanup) plus chart-rendered objects applied by helm_release.kyverno -- the engine's runtime ConfigMap (resource filters, webhook selectors), per-controller ServiceAccounts, and the webhook/metrics ClusterIP Services. Secrets cover Helm's own release-state Secret; the webhook serving-certificate Secrets are generated and rotated at RUNTIME by Kyverno itself unless certificates.cert_manager delegates them.
       - api_groups:
           - apps
@@ -74,7 +74,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart's four controller Deployments -- admission (always installed) and the background/cleanup/reports controllers, each rendered while its enabled flag holds (all chart defaults true).
       - api_groups:
           - batch
@@ -88,7 +88,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart's hook Jobs -- the pre-delete webhook cleanup (spec.webhooks_cleanup_enabled, default on) and the post-upgrade CRD migration kyverno-cli Job (crds.migration_enabled, default on; its image pulls from reg.kyverno.io unless image_registry reroutes it).
       - api_groups:
           - rbac.authorization.k8s.io
@@ -104,7 +104,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The chart's per-controller ClusterRoles and bindings -- the admission and background controllers' breadth (reading, mutating, and generating what policies match, cluster-wide) is the engine's nature; the chart also ships aggregation roles that fold user-defined policy permissions in. The runner must be able to grant everything these roles contain. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -120,7 +120,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Namespaced RBAC the chart renders in the installation namespace (leader-election leases, certificate-secret management). escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - admissionregistration.k8s.io
@@ -132,7 +132,7 @@ spec:
           - list
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: "The chart templates NO webhook configurations -- the admission controller REGISTERS them at runtime under its own RBAC. The runner needs delete anyway: the module's destroy-time webhook GC (the webhook_gc ConfigMap's provisioner) deletes kyverno-* configurations by the webhook.kyverno.io/managed-by=kyverno label after the release is gone, because the pinned chart's own delete-webhooks helper deletes the wrong API and validating configs would otherwise strand fail-closed."
       - api_groups:
           - apiextensions.k8s.io
@@ -145,7 +145,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The ~23 policy CRDs (kyverno.io, policies.kyverno.io, reports.kyverno.io, wgpolicyk8s.io) templated by the chart's crds subchart -- release-owned, installed while crds.install is true (the default) and DELETED with the release unless crds.keep_on_uninstall adds the keep annotation.
       - api_groups:
           - autoscaling
@@ -159,7 +159,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The admission controller's HPA -- rendered only when spec.admission_controller.autoscaling is declared (the HPA then owns the replica count).
       - api_groups:
           - monitoring.coreos.com
@@ -173,7 +173,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Rendered only when spec.metrics.service_monitor is true -- one ServiceMonitor per enabled controller; requires the Prometheus operator CRDs on the cluster.
       - api_groups:
           - ""
@@ -182,7 +182,7 @@ spec:
         verbs:
           - watch
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the ConfigMap in webhook_gc.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.
       - api_groups:
           - ""
@@ -192,5 +192,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

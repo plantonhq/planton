@@ -63,9 +63,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: false
         provenance: derived
-        notes: The manifest's namespaced RBAC in rabbitmq-system (leader election and namespace-local rights), applied verbatim.
+        notes: The manifest's namespaced RBAC in rabbitmq-system (leader election and namespace-local rights), applied verbatim. A live run was refused roles escalate, so escalate and bind are granted.
       - api_groups:
           - rbac.authorization.k8s.io
         resources:

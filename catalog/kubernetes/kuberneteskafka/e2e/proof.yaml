@@ -1,0 +1,59 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kuberneteskafka
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /configmaps:create,delete,get,patch,update
+              reach: target
+            - key: kafka.strimzi.io/kafkanodepools,kafkas:create,delete,get,patch,update
+              reach: target
+            - key: kafka.strimzi.io/kafkanodepools,kafkas:list,watch
+              reach: target
+            - key: /configmaps:list,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /configmaps:create
+            - /configmaps:delete
+            - /configmaps:get
+            - /configmaps:list
+            - /configmaps:patch
+            - /configmaps:update
+            - /configmaps:watch
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - kafka.strimzi.io/kafkanodepools:create
+            - kafka.strimzi.io/kafkanodepools:delete
+            - kafka.strimzi.io/kafkanodepools:get
+            - kafka.strimzi.io/kafkanodepools:list
+            - kafka.strimzi.io/kafkanodepools:patch
+            - kafka.strimzi.io/kafkanodepools:update
+            - kafka.strimzi.io/kafkanodepools:watch
+            - kafka.strimzi.io/kafkas:create
+            - kafka.strimzi.io/kafkas:delete
+            - kafka.strimzi.io/kafkas:get
+            - kafka.strimzi.io/kafkas:list
+            - kafka.strimzi.io/kafkas:patch
+            - kafka.strimzi.io/kafkas:update
+            - kafka.strimzi.io/kafkas:watch
+          import:
+            recipe_digest: 9ff80c3d541af6dc0e829cd126794bed6ed68e289730f20a6609d279c9f9a911
+            result: round_tripped
+          module_digest: 2e11baca3a03c273c48cf7dc9e840997b22c41749ef1a8e649477e64f232f444
+          proven_on: "2026-12-23"
+          scenarios:
+            - behavioral-durability
+            - minimal
+            - with-auth-full
+          source: e2e-prove run on 2026-12-23T01:00:52Z

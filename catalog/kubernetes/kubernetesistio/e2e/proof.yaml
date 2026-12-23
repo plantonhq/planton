@@ -1,0 +1,179 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesistio
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /secrets:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: apiextensions.k8s.io/customresourcedefinitions:create,delete,get,patch,update
+              reach: target
+            - key: admissionregistration.k8s.io/mutatingwebhookconfigurations,validatingwebhookconfigurations:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: /configmaps,serviceaccounts,services:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: apps/daemonsets,deployments:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: rbac.authorization.k8s.io/clusterrolebindings,clusterroles:bind,create,delete,escalate,get,list,patch,update,watch
+              reach: target
+            - key: rbac.authorization.k8s.io/rolebindings,roles:bind,create,delete,escalate,get,list,patch,update,watch
+              reach: target
+            - key: autoscaling/horizontalpodautoscalers:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: policy/poddisruptionbudgets:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: apiextensions.k8s.io/customresourcedefinitions:list,watch
+              reach: target
+            - key: apps/replicasets:list,watch
+              reach: target
+            - key: /endpoints,events,persistentvolumeclaims,pods:list,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /configmaps:create
+            - /configmaps:delete
+            - /configmaps:get
+            - /configmaps:list
+            - /configmaps:patch
+            - /configmaps:update
+            - /configmaps:watch
+            - /endpoints:list
+            - /endpoints:watch
+            - /events:list
+            - /events:watch
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /persistentvolumeclaims:list
+            - /persistentvolumeclaims:watch
+            - /pods:list
+            - /pods:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - /serviceaccounts:create
+            - /serviceaccounts:delete
+            - /serviceaccounts:get
+            - /serviceaccounts:list
+            - /serviceaccounts:patch
+            - /serviceaccounts:update
+            - /serviceaccounts:watch
+            - /services:create
+            - /services:delete
+            - /services:get
+            - /services:list
+            - /services:patch
+            - /services:update
+            - /services:watch
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:create
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:delete
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:get
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:list
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:patch
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:update
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:watch
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:create
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:delete
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:get
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:list
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:patch
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:update
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:watch
+            - apiextensions.k8s.io/customresourcedefinitions:create
+            - apiextensions.k8s.io/customresourcedefinitions:delete
+            - apiextensions.k8s.io/customresourcedefinitions:get
+            - apiextensions.k8s.io/customresourcedefinitions:list
+            - apiextensions.k8s.io/customresourcedefinitions:patch
+            - apiextensions.k8s.io/customresourcedefinitions:update
+            - apiextensions.k8s.io/customresourcedefinitions:watch
+            - apps/daemonsets:create
+            - apps/daemonsets:delete
+            - apps/daemonsets:get
+            - apps/daemonsets:list
+            - apps/daemonsets:patch
+            - apps/daemonsets:update
+            - apps/daemonsets:watch
+            - apps/deployments:create
+            - apps/deployments:delete
+            - apps/deployments:get
+            - apps/deployments:list
+            - apps/deployments:patch
+            - apps/deployments:update
+            - apps/deployments:watch
+            - apps/replicasets:list
+            - apps/replicasets:watch
+            - autoscaling/horizontalpodautoscalers:create
+            - autoscaling/horizontalpodautoscalers:delete
+            - autoscaling/horizontalpodautoscalers:get
+            - autoscaling/horizontalpodautoscalers:list
+            - autoscaling/horizontalpodautoscalers:patch
+            - autoscaling/horizontalpodautoscalers:update
+            - autoscaling/horizontalpodautoscalers:watch
+            - policy/poddisruptionbudgets:create
+            - policy/poddisruptionbudgets:delete
+            - policy/poddisruptionbudgets:get
+            - policy/poddisruptionbudgets:list
+            - policy/poddisruptionbudgets:patch
+            - policy/poddisruptionbudgets:update
+            - policy/poddisruptionbudgets:watch
+            - rbac.authorization.k8s.io/clusterrolebindings:bind
+            - rbac.authorization.k8s.io/clusterrolebindings:create
+            - rbac.authorization.k8s.io/clusterrolebindings:delete
+            - rbac.authorization.k8s.io/clusterrolebindings:escalate
+            - rbac.authorization.k8s.io/clusterrolebindings:get
+            - rbac.authorization.k8s.io/clusterrolebindings:list
+            - rbac.authorization.k8s.io/clusterrolebindings:patch
+            - rbac.authorization.k8s.io/clusterrolebindings:update
+            - rbac.authorization.k8s.io/clusterrolebindings:watch
+            - rbac.authorization.k8s.io/clusterroles:bind
+            - rbac.authorization.k8s.io/clusterroles:create
+            - rbac.authorization.k8s.io/clusterroles:delete
+            - rbac.authorization.k8s.io/clusterroles:escalate
+            - rbac.authorization.k8s.io/clusterroles:get
+            - rbac.authorization.k8s.io/clusterroles:list
+            - rbac.authorization.k8s.io/clusterroles:patch
+            - rbac.authorization.k8s.io/clusterroles:update
+            - rbac.authorization.k8s.io/clusterroles:watch
+            - rbac.authorization.k8s.io/rolebindings:bind
+            - rbac.authorization.k8s.io/rolebindings:create
+            - rbac.authorization.k8s.io/rolebindings:delete
+            - rbac.authorization.k8s.io/rolebindings:escalate
+            - rbac.authorization.k8s.io/rolebindings:get
+            - rbac.authorization.k8s.io/rolebindings:list
+            - rbac.authorization.k8s.io/rolebindings:patch
+            - rbac.authorization.k8s.io/rolebindings:update
+            - rbac.authorization.k8s.io/rolebindings:watch
+            - rbac.authorization.k8s.io/roles:bind
+            - rbac.authorization.k8s.io/roles:create
+            - rbac.authorization.k8s.io/roles:delete
+            - rbac.authorization.k8s.io/roles:escalate
+            - rbac.authorization.k8s.io/roles:get
+            - rbac.authorization.k8s.io/roles:list
+            - rbac.authorization.k8s.io/roles:patch
+            - rbac.authorization.k8s.io/roles:update
+            - rbac.authorization.k8s.io/roles:watch
+          import:
+            attributes_supplied:
+                - release_name
+                - release_name
+            recipe_digest: 148ea542345975f3c3d03c645937ae49a3c35936a1aa34e65bea12b903f0dede
+            result: round_tripped
+          module_digest: f9d5d2b033023501b8be594c4b7607e6dd487d266e8dcd857b1a3a313d5c3481
+          proven_on: "2026-12-23"
+          scenarios:
+            - ambient
+            - minimal
+          source: e2e-prove run on 2026-12-23T01:00:52Z

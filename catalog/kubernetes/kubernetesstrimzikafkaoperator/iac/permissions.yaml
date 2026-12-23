@@ -17,7 +17,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.strimzi_kafka_operator installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - ""
@@ -31,7 +31,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's release record -- helm_release.strimzi_kafka_operator stores each revision as a Secret (sh.helm.release.v1.*) in the release namespace, and Helm lists them before every install, upgrade and uninstall. A live run found this gap in another Helm kind's manifest, as the first list Helm makes.
       - api_groups:
           - ""
@@ -44,7 +44,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.strimzi_kafka_operator -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces. Namespaces listed in watch.namespaces are NOT created by the module or the chart -- they must pre-exist (the install fails otherwise, verified live per the spec).
       - api_groups:
           - ""
@@ -59,7 +59,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Chart-rendered objects applied by helm_release.strimzi_kafka_operator -- the strimzi-cluster-operator ServiceAccount that every RBAC binding targets, and the chart's operator configuration objects in the installation namespace.
       - api_groups:
           - apps
@@ -73,7 +73,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The cluster-operator Deployment (replicas from spec.replicas) applied by helm_release.strimzi_kafka_operator.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -89,7 +89,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The chart's fixed-name ClusterRoles (the operator's global, namespaced, watched, entity-operator, and broker role families) rendered while create_global_resources is true (the default) -- an operator chart's RBAC is among the widest in the catalog, since the operator provisions StatefulSets, Services, Secrets, ConfigMaps, PVCs, NetworkPolicies, and PodDisruptionBudgets for every managed Kafka cluster. ClusterRoleBindings render for the cluster-wide watch posture (watch.any_namespace). A SECOND install in the same cluster conflicts on the fixed-name ClusterRoles unless create_global_resources is false. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -102,7 +102,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart templates RoleBindings into the installation namespace and into EVERY namespace listed in watch.namespaces (each must already exist) -- the namespace-scoped watch posture, the chart default.
       - api_groups:
           - apiextensions.k8s.io
@@ -112,7 +112,7 @@ spec:
           - get
           - create
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: "The Strimzi CRDs (Kafka, KafkaNodePool, KafkaTopic, KafkaUser, ...) ship in the chart's Helm-native crds/ directory: installed on FIRST install only, never upgraded or deleted by Helm -- hence no update/patch/delete. CRD schema updates across chart upgrades are a deliberate manual apply outside this module, per the pinned release's notes."
       - api_groups:
           - ""
@@ -122,5 +122,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

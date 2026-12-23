@@ -21,9 +21,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: true
         provenance: derived
-        notes: The chart renders a ClusterRole and ClusterRoleBinding for SeaweedFS's service account, which Helm creates, updates and deletes with the release. A live run was refused get on the ClusterRole.
+        notes: The chart renders a ClusterRole and ClusterRoleBinding for SeaweedFS's service account, which Helm creates, updates and deletes with the release. A live run was refused get on the ClusterRole. A live run was refused clusterroles escalate, so escalate and bind are granted.
       - api_groups:
           - apps
         resources:

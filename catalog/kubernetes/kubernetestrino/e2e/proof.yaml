@@ -1,0 +1,125 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetestrino
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: apps/replicasets:list
+              reach: target
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: /configmaps,serviceaccounts,services:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: /events,pods,pods/log:get,list,watch
+              reach: target
+            - key: apps/deployments:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: autoscaling/horizontalpodautoscalers:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: keda.sh/scaledobjects:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: monitoring.coreos.com/servicemonitors:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: networking.k8s.io/networkpolicies:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /configmaps:create
+            - /configmaps:delete
+            - /configmaps:get
+            - /configmaps:list
+            - /configmaps:patch
+            - /configmaps:update
+            - /configmaps:watch
+            - /events:get
+            - /events:list
+            - /events:watch
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /pods/log:get
+            - /pods/log:list
+            - /pods/log:watch
+            - /pods:get
+            - /pods:list
+            - /pods:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - /serviceaccounts:create
+            - /serviceaccounts:delete
+            - /serviceaccounts:get
+            - /serviceaccounts:list
+            - /serviceaccounts:patch
+            - /serviceaccounts:update
+            - /serviceaccounts:watch
+            - /services:create
+            - /services:delete
+            - /services:get
+            - /services:list
+            - /services:patch
+            - /services:update
+            - /services:watch
+            - apps/deployments:create
+            - apps/deployments:delete
+            - apps/deployments:get
+            - apps/deployments:list
+            - apps/deployments:patch
+            - apps/deployments:update
+            - apps/deployments:watch
+            - apps/replicasets:list
+            - autoscaling/horizontalpodautoscalers:create
+            - autoscaling/horizontalpodautoscalers:delete
+            - autoscaling/horizontalpodautoscalers:get
+            - autoscaling/horizontalpodautoscalers:list
+            - autoscaling/horizontalpodautoscalers:patch
+            - autoscaling/horizontalpodautoscalers:update
+            - autoscaling/horizontalpodautoscalers:watch
+            - keda.sh/scaledobjects:create
+            - keda.sh/scaledobjects:delete
+            - keda.sh/scaledobjects:get
+            - keda.sh/scaledobjects:list
+            - keda.sh/scaledobjects:patch
+            - keda.sh/scaledobjects:update
+            - keda.sh/scaledobjects:watch
+            - monitoring.coreos.com/servicemonitors:create
+            - monitoring.coreos.com/servicemonitors:delete
+            - monitoring.coreos.com/servicemonitors:get
+            - monitoring.coreos.com/servicemonitors:list
+            - monitoring.coreos.com/servicemonitors:patch
+            - monitoring.coreos.com/servicemonitors:update
+            - monitoring.coreos.com/servicemonitors:watch
+            - networking.k8s.io/networkpolicies:create
+            - networking.k8s.io/networkpolicies:delete
+            - networking.k8s.io/networkpolicies:get
+            - networking.k8s.io/networkpolicies:list
+            - networking.k8s.io/networkpolicies:patch
+            - networking.k8s.io/networkpolicies:update
+            - networking.k8s.io/networkpolicies:watch
+          import:
+            attributes_supplied:
+                - password_value
+                - password_value
+                - password_value
+            recipe_digest: 1ea8118efd5c2fd0a7d65567ea18e59ccd3899cf531a5a1f653249d5bb219caf
+            result: round_tripped
+          module_digest: 95efa7176528e58d905e2b57784a2c778b44f4357bd802429a84894982c68571
+          proven_on: "2026-12-23"
+          scenarios:
+            - behavioral-recovery
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-23T01:00:52Z

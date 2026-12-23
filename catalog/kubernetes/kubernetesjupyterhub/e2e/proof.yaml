@@ -1,0 +1,183 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesjupyterhub
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: policy/poddisruptionbudgets:create,delete,get,patch,update
+              reach: target
+            - key: apps/replicasets:list
+              reach: target
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:create,delete,get,patch,update
+              reach: target
+            - key: /configmaps,persistentvolumeclaims,serviceaccounts,services:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: /events,pods:create,delete,get,list,patch,watch
+              reach: target
+            - key: apps/daemonsets,deployments,statefulsets:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: batch/jobs:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: rbac.authorization.k8s.io/rolebindings,roles:bind,create,delete,escalate,get,list,patch,update,watch
+              reach: target
+            - key: rbac.authorization.k8s.io/clusterrolebindings,clusterroles:bind,create,delete,escalate,get,patch,update
+              reach: target
+            - key: scheduling.k8s.io/priorityclasses:create,delete,get,patch,update
+              reach: target
+            - key: networking.k8s.io/networkpolicies:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: /secrets:list,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /configmaps:create
+            - /configmaps:delete
+            - /configmaps:get
+            - /configmaps:list
+            - /configmaps:patch
+            - /configmaps:update
+            - /configmaps:watch
+            - /events:create
+            - /events:delete
+            - /events:get
+            - /events:list
+            - /events:patch
+            - /events:watch
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /persistentvolumeclaims:create
+            - /persistentvolumeclaims:delete
+            - /persistentvolumeclaims:get
+            - /persistentvolumeclaims:list
+            - /persistentvolumeclaims:patch
+            - /persistentvolumeclaims:update
+            - /persistentvolumeclaims:watch
+            - /pods:create
+            - /pods:delete
+            - /pods:get
+            - /pods:list
+            - /pods:patch
+            - /pods:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - /serviceaccounts:create
+            - /serviceaccounts:delete
+            - /serviceaccounts:get
+            - /serviceaccounts:list
+            - /serviceaccounts:patch
+            - /serviceaccounts:update
+            - /serviceaccounts:watch
+            - /services:create
+            - /services:delete
+            - /services:get
+            - /services:list
+            - /services:patch
+            - /services:update
+            - /services:watch
+            - apps/daemonsets:create
+            - apps/daemonsets:delete
+            - apps/daemonsets:get
+            - apps/daemonsets:list
+            - apps/daemonsets:patch
+            - apps/daemonsets:update
+            - apps/daemonsets:watch
+            - apps/deployments:create
+            - apps/deployments:delete
+            - apps/deployments:get
+            - apps/deployments:list
+            - apps/deployments:patch
+            - apps/deployments:update
+            - apps/deployments:watch
+            - apps/replicasets:list
+            - apps/statefulsets:create
+            - apps/statefulsets:delete
+            - apps/statefulsets:get
+            - apps/statefulsets:list
+            - apps/statefulsets:patch
+            - apps/statefulsets:update
+            - apps/statefulsets:watch
+            - batch/jobs:create
+            - batch/jobs:delete
+            - batch/jobs:get
+            - batch/jobs:list
+            - batch/jobs:patch
+            - batch/jobs:update
+            - batch/jobs:watch
+            - networking.k8s.io/networkpolicies:create
+            - networking.k8s.io/networkpolicies:delete
+            - networking.k8s.io/networkpolicies:get
+            - networking.k8s.io/networkpolicies:list
+            - networking.k8s.io/networkpolicies:patch
+            - networking.k8s.io/networkpolicies:update
+            - networking.k8s.io/networkpolicies:watch
+            - policy/poddisruptionbudgets:create
+            - policy/poddisruptionbudgets:delete
+            - policy/poddisruptionbudgets:get
+            - policy/poddisruptionbudgets:patch
+            - policy/poddisruptionbudgets:update
+            - rbac.authorization.k8s.io/clusterrolebindings:bind
+            - rbac.authorization.k8s.io/clusterrolebindings:create
+            - rbac.authorization.k8s.io/clusterrolebindings:delete
+            - rbac.authorization.k8s.io/clusterrolebindings:escalate
+            - rbac.authorization.k8s.io/clusterrolebindings:get
+            - rbac.authorization.k8s.io/clusterrolebindings:patch
+            - rbac.authorization.k8s.io/clusterrolebindings:update
+            - rbac.authorization.k8s.io/clusterroles:bind
+            - rbac.authorization.k8s.io/clusterroles:create
+            - rbac.authorization.k8s.io/clusterroles:delete
+            - rbac.authorization.k8s.io/clusterroles:escalate
+            - rbac.authorization.k8s.io/clusterroles:get
+            - rbac.authorization.k8s.io/clusterroles:patch
+            - rbac.authorization.k8s.io/clusterroles:update
+            - rbac.authorization.k8s.io/rolebindings:bind
+            - rbac.authorization.k8s.io/rolebindings:create
+            - rbac.authorization.k8s.io/rolebindings:delete
+            - rbac.authorization.k8s.io/rolebindings:escalate
+            - rbac.authorization.k8s.io/rolebindings:get
+            - rbac.authorization.k8s.io/rolebindings:list
+            - rbac.authorization.k8s.io/rolebindings:patch
+            - rbac.authorization.k8s.io/rolebindings:update
+            - rbac.authorization.k8s.io/rolebindings:watch
+            - rbac.authorization.k8s.io/roles:bind
+            - rbac.authorization.k8s.io/roles:create
+            - rbac.authorization.k8s.io/roles:delete
+            - rbac.authorization.k8s.io/roles:escalate
+            - rbac.authorization.k8s.io/roles:get
+            - rbac.authorization.k8s.io/roles:list
+            - rbac.authorization.k8s.io/roles:patch
+            - rbac.authorization.k8s.io/roles:update
+            - rbac.authorization.k8s.io/roles:watch
+            - scheduling.k8s.io/priorityclasses:create
+            - scheduling.k8s.io/priorityclasses:delete
+            - scheduling.k8s.io/priorityclasses:get
+            - scheduling.k8s.io/priorityclasses:patch
+            - scheduling.k8s.io/priorityclasses:update
+          import:
+            attributes_supplied:
+                - password_value
+                - password_value
+                - password_value
+            recipe_digest: a4115cc18cd148202ff411f273d5f9f609138a705ebafee8f2ceff77aae984ba
+            result: round_tripped
+          module_digest: e90c5f5a64309299a1d7b55fdf2dfa629127678a93815e253138f968680394a1
+          proven_on: "2026-12-23"
+          scenarios:
+            - behavioral-spawn
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-23T01:00:52Z

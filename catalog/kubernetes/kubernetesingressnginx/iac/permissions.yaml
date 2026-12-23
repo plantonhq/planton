@@ -17,7 +17,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.ingress_nginx installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - ""
@@ -31,7 +31,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's release record -- helm_release.ingress_nginx stores each revision as a Secret (sh.helm.release.v1.*) in the release namespace, and Helm lists them before every install, upgrade and uninstall. A live run found this gap in another Helm kind's manifest, as the first list Helm makes.
       - api_groups:
           - ""
@@ -44,7 +44,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.ingress_nginx -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces.
       - api_groups:
           - networking.k8s.io
@@ -59,7 +59,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers the IngressClass the chart renders through helm_release.ingress_nginx -- name from spec.ingress_class.name (default "nginx"), controller identifier derived per instance. IngressClasses are cluster-scoped and immutable; a name change replaces the object.
       - api_groups:
           - ""
@@ -76,7 +76,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: "Covers the chart's namespaced core objects: the controller Service (the entry point; a SECOND internal Service when service.internal.enabled; a metrics Service when metrics.enabled; the admission-webhook Service; the default-backend Service when default_backend.enabled), the controller ConfigMap carrying nginx_config plus the tcp_services/udp_services maps, and the controller/webhook/default-backend ServiceAccounts. The modules also READ the controller Service after install (data.kubernetes_service_v1.controller) to export the LB address."
       - api_groups:
           - apps
@@ -92,7 +92,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the controller workload -- a Deployment by default, a DaemonSet when spec.controller_kind is daemon_set -- and the default-backend Deployment when default_backend.enabled.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -110,7 +110,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: "Covers the chart's cluster-scoped RBAC for the controller ServiceAccount -- cluster-wide watch of Ingresses, Services, Endpoints, Secrets (TLS), and IngressClasses. Kubernetes escalation prevention requires the runner to already hold the permissions those ClusterRoles grant, or the escalate verb. A live run was refused clusterroles escalate, so escalate and bind are granted."
       - api_groups:
           - rbac.authorization.k8s.io
@@ -128,7 +128,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the chart's namespaced RBAC -- the controller's election/lease Role and the admission-webhook certgen Job's Role. The same escalation-prevention caveat as the cluster-scoped rule applies. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - admissionregistration.k8s.io
@@ -143,7 +143,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers the Ingress validation webhook (spec.admission_webhooks.enabled, chart default true) -- the cluster-scoped configuration rejecting broken NGINX config at kubectl-apply time.
       - api_groups:
           - batch
@@ -158,7 +158,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the admission-webhook certgen hook Jobs (kube-webhook-certgen) that bootstrap the webhook certificate -- the modules set wait_for_jobs so these must complete for the apply to succeed. The certificate Secret itself is created in-cluster by the Job's own ServiceAccount, not by the runner.
       - api_groups:
           - policy
@@ -173,7 +173,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart automatically guards the controller with a PodDisruptionBudget (minAvailable 1) when replicas exceeds 1 or autoscaling.min_replicas exceeds 1 -- there is no separate toggle.
       - api_groups:
           - autoscaling
@@ -188,7 +188,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Rendered only when spec.autoscaling.enabled is true -- the chart-managed HPA that owns the controller replica count between min_replicas and max_replicas.
       - api_groups:
           - monitoring.coreos.com
@@ -203,7 +203,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Rendered only when spec.metrics.service_monitor is true; requires the Prometheus operator CRDs on the cluster (the release fails to install without them). The helm_values overlay (spec.helm_values, merged last) can extend the chart's object surface beyond these rules generally; grants for such extensions ride the operator's review of the overlay, not this manifest.
       - api_groups:
           - ""
@@ -213,5 +213,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

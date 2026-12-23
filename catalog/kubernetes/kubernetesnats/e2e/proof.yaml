@@ -1,0 +1,114 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesnats
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: policy/poddisruptionbudgets:create,delete,get,patch,update
+              reach: target
+            - key: apps/replicasets:list
+              reach: target
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:create,delete,get,patch,update
+              reach: target
+            - key: /configmaps,persistentvolumeclaims,pods,serviceaccounts,services:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: apps/deployments,statefulsets:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: monitoring.coreos.com/podmonitors:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:list,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /configmaps:create
+            - /configmaps:delete
+            - /configmaps:get
+            - /configmaps:list
+            - /configmaps:patch
+            - /configmaps:update
+            - /configmaps:watch
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /persistentvolumeclaims:create
+            - /persistentvolumeclaims:delete
+            - /persistentvolumeclaims:get
+            - /persistentvolumeclaims:list
+            - /persistentvolumeclaims:patch
+            - /persistentvolumeclaims:update
+            - /persistentvolumeclaims:watch
+            - /pods:create
+            - /pods:delete
+            - /pods:get
+            - /pods:list
+            - /pods:patch
+            - /pods:update
+            - /pods:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - /serviceaccounts:create
+            - /serviceaccounts:delete
+            - /serviceaccounts:get
+            - /serviceaccounts:list
+            - /serviceaccounts:patch
+            - /serviceaccounts:update
+            - /serviceaccounts:watch
+            - /services:create
+            - /services:delete
+            - /services:get
+            - /services:list
+            - /services:patch
+            - /services:update
+            - /services:watch
+            - apps/deployments:create
+            - apps/deployments:delete
+            - apps/deployments:get
+            - apps/deployments:list
+            - apps/deployments:patch
+            - apps/deployments:update
+            - apps/deployments:watch
+            - apps/replicasets:list
+            - apps/statefulsets:create
+            - apps/statefulsets:delete
+            - apps/statefulsets:get
+            - apps/statefulsets:list
+            - apps/statefulsets:patch
+            - apps/statefulsets:update
+            - apps/statefulsets:watch
+            - monitoring.coreos.com/podmonitors:create
+            - monitoring.coreos.com/podmonitors:delete
+            - monitoring.coreos.com/podmonitors:get
+            - monitoring.coreos.com/podmonitors:patch
+            - monitoring.coreos.com/podmonitors:update
+            - policy/poddisruptionbudgets:create
+            - policy/poddisruptionbudgets:delete
+            - policy/poddisruptionbudgets:get
+            - policy/poddisruptionbudgets:patch
+            - policy/poddisruptionbudgets:update
+          import:
+            attributes_supplied:
+                - password_value
+                - password_value
+            recipe_digest: 8ab7e9c21b24dc062617416c6210c64f77c60dbb84c74236dc2d142df102e06b
+            result: round_tripped
+          module_digest: d49caca2749a8fc2da689ec4e718b19adfad7f6efe47bca7c2249ed29fd79cda
+          proven_on: "2026-12-23"
+          scenarios:
+            - behavioral-durability
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-23T01:00:52Z

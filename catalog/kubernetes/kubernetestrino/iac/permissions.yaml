@@ -17,53 +17,53 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.trino installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups: [""]
         resources: ["namespaces"]
         verbs: ["get", "create", "update", "patch", "delete"]
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: kubernetes_namespace_v1.trino -- rendered only when spec.create_namespace is true; otherwise the module only needs get on the existing namespace.
       - api_groups: [""]
         resources: ["secrets"]
         verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-        provenance: derived
+        provenance: proven
         notes: The module writes two Secrets -- kubernetes_secret_v1.auth (<name>-auth, the generated admin password plus the htpasswd-format password.db the chart mounts) and kubernetes_secret_v1.internal (<name>-internal, the internal-communication shared secret). Referenced Secrets (catalog passwords, extra_env_from_secret, the HTTPS keystore, bring-your-own password.db and groups files) are wired as env secretKeyRef or chart secretMounts and never read or copied by the module.
       - api_groups: [""]
         resources: ["services", "configmaps", "serviceaccounts"]
         verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-        provenance: derived
+        provenance: proven
         notes: Chart-rendered inside helm_release.trino -- the coordinator and worker Services (ClusterIP by default, type from spec.service.type), the properties ConfigMaps (config.properties per node role, the catalogs, the schemas volume, plus access-control rules / resource-groups / session-properties ConfigMaps when those spec fields are set), and the release ServiceAccount.
       - api_groups: [""]
         resources: ["pods", "pods/log", "events"]
         verbs: ["get", "list", "watch"]
-        provenance: derived
+        provenance: proven
         notes: Read-only -- the Helm provider's wait/atomic rollout (helm_release.trino sets wait, atomic, cleanup_on_fail, 900s timeout) tracks coordinator and worker readiness and surfaces failure events; the modules never create bare pods.
       - api_groups: ["apps"]
         resources: ["deployments"]
         verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-        provenance: derived
+        provenance: proven
         notes: The chart renders exactly two Deployments -- the coordinator and the worker fleet. Config changes roll them automatically via checksum annotations.
       - api_groups: ["autoscaling"]
         resources: ["horizontalpodautoscalers"]
         verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-        provenance: derived
+        provenance: proven
         notes: Rendered only when spec.workers.hpa is set (the autoscaling_block) -- one HPA on the worker Deployment with the declared max and CPU/memory utilization targets.
       - api_groups: ["keda.sh"]
         resources: ["scaledobjects"]
         verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-        provenance: derived
+        provenance: proven
         notes: Rendered only when spec.workers.keda is set (the keda_block) -- requires the KEDA operator CRDs on the cluster; the spec's oneof guarantees HPA and KEDA never render together.
       - api_groups: ["monitoring.coreos.com"]
         resources: ["servicemonitors"]
         verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-        provenance: derived
+        provenance: proven
         notes: Rendered only when spec.metrics.service_monitor_enabled is true -- coordinator and worker ServiceMonitors for the Prometheus operator; CEL requires metrics.enabled alongside.
       - api_groups: ["networking.k8s.io"]
         resources: ["networkpolicies"]
         verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-        provenance: derived
+        provenance: proven
         notes: Rendered only when spec.network_policy_enabled is true -- the chart's NetworkPolicy admitting intra-cluster Trino traffic plus declared extra ingress. The helm_values overlay can widen the chart's object surface beyond this profile; overlay users own the extra permissions.
       - api_groups:
           - ""
@@ -73,5 +73,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

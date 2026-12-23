@@ -17,7 +17,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.locust installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - ""
@@ -30,7 +30,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.locust (Pulumi kubernetescorev1.NewNamespace) -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces.
       - api_groups:
           - ""
@@ -45,7 +45,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the MODULE-OWNED script ConfigMaps -- kubernetes_config_map_v1.locustfile and kubernetes_config_map_v1.lib, rendered only on the inline-scripts arm (the existing-ConfigMaps arm references the user's own) -- and kubernetes_config_map_v1.web_auth_code, the login backend delivered when web_ui_auth is enabled (the default). The Helm release additionally manages the chart's own config ConfigMap, rendered unconditionally.
       - api_groups:
           - ""
@@ -60,7 +60,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_secret_v1.auth -- the module-owned `<name>-auth` login credential (username, generated password, Flask session key), created while web_ui_auth is enabled (the default) -- plus the Helm release's own state Secrets. The chart's values-rendered Secret path (environment_secret) is nulled by the modules and never renders; test-credential Secrets are EXISTING references the pods read at runtime, not the runner.
       - api_groups:
           - ""
@@ -77,7 +77,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers helm_release.locust (Pulumi helmv3.NewRelease) -- the pinned chart (0.35.0, OCI-served) renders the master Service (web UI 8089 + worker-connect ports) and a ServiceAccount each for the master and the workers. The release installs with wait, so the runner also reads pods to confirm the rollouts.
       - api_groups:
           - apps
@@ -92,7 +92,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the chart's two workloads -- the master Deployment (one replica, the chart's fixed shape) and the worker Deployment (spec.workers.replicas, or the autoscaling floor on the KEDA arm).
       - api_groups:
           - policy
@@ -105,7 +105,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the chart's master and worker PodDisruptionBudgets -- rendered only when spec.master.pdb_enabled or spec.workers.pdb_enabled is true.
       - api_groups:
           - autoscaling
@@ -118,7 +118,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the worker HPA -- rendered only on the spec.workers.hpa autoscaling arm.
       - api_groups:
           - keda.sh
@@ -131,7 +131,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the worker ScaledObject -- rendered only on the spec.workers.keda autoscaling arm (requires the KEDA operator's CRDs on the cluster; a KubernetesKeda composes naturally).
       - api_groups:
           - ""
@@ -141,5 +141,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

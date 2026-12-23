@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kuberneteskafkatopic
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: kafka.strimzi.io/kafkatopics:create,delete,get,patch,update
+              reach: target
+            - key: kafka.strimzi.io/kafkatopics:list,watch
+              reach: target
+          granted_permissions:
+            - kafka.strimzi.io/kafkatopics:create
+            - kafka.strimzi.io/kafkatopics:delete
+            - kafka.strimzi.io/kafkatopics:get
+            - kafka.strimzi.io/kafkatopics:list
+            - kafka.strimzi.io/kafkatopics:patch
+            - kafka.strimzi.io/kafkatopics:update
+            - kafka.strimzi.io/kafkatopics:watch
+          import:
+            recipe_digest: 35f72171d7b46f8132a303aabd342436ed7790c75c422ba35813a654d14a55ec
+            result: round_tripped
+          module_digest: 8c2c30d6df0e0f5d835f75085c3831fc10e6e1b48c7698945f6ea9948e8e41fa
+          proven_on: "2026-12-23"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-23T01:00:52Z

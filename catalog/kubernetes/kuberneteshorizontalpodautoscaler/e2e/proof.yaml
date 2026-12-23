@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kuberneteshorizontalpodautoscaler
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: autoscaling/horizontalpodautoscalers:create,delete,get,patch,update
+              reach: target
+            - key: autoscaling/horizontalpodautoscalers:list,watch
+              reach: target
+          granted_permissions:
+            - autoscaling/horizontalpodautoscalers:create
+            - autoscaling/horizontalpodautoscalers:delete
+            - autoscaling/horizontalpodautoscalers:get
+            - autoscaling/horizontalpodautoscalers:list
+            - autoscaling/horizontalpodautoscalers:patch
+            - autoscaling/horizontalpodautoscalers:update
+            - autoscaling/horizontalpodautoscalers:watch
+          import:
+            recipe_digest: 2c4f7a6b122e2865a7073ad05fdad710d9cd00e2ab6b9b5d557231328b0258e1
+            result: round_tripped
+          module_digest: fab9ab3d0fea8b9b56c6571b91dd31b3101373b661bea71d4c0bf48cc951f9c8
+          proven_on: "2026-12-23"
+          scenarios:
+            - behavioral-scaling
+            - composed-target
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-23T01:00:51Z

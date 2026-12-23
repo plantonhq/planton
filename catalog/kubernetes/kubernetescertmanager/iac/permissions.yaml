@@ -17,7 +17,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.cert_manager installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - ""
@@ -30,7 +30,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.cert_manager -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces.
       - api_groups:
           - ""
@@ -47,7 +47,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Chart-rendered objects applied by helm_release.cert_manager -- the controller-metrics and webhook ClusterIP Services, the controller/webhook/cainjector/startupapicheck ServiceAccounts, and configuration ConfigMaps where chart values render them. Secrets cover Helm's own release-state Secret in the installation namespace; the webhook's serving-certificate Secret is created at runtime by cert-manager itself, not by the runner.
       - api_groups:
           - apps
@@ -61,7 +61,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart's three Deployments -- controller, webhook, and cainjector (cainjector rendered while cainjector.enabled, the default).
       - api_groups:
           - batch
@@ -75,7 +75,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The startupapicheck post-install hook Job that proves the webhook serves before the release reports success -- rendered while startupapicheck.enabled, the default; both modules wait on hook Jobs (wait_for_jobs).
       - api_groups:
           - rbac.authorization.k8s.io
@@ -91,7 +91,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The chart's per-function ClusterRoles and ClusterRoleBindings -- the controller's certificate/issuer/challenge management across all namespaces, the cainjector's webhook-configuration and CRD patching, and the webhook's subjectaccessreview access. The chart's cluster RBAC surface is broad by design, and Kubernetes lets a principal create roles granting more than it holds only with escalate on the role kinds and bind on the binding's role -- the verbs a permission-granting installer is declared with.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -107,7 +107,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Namespaced RBAC the chart renders -- the webhook's dynamic-serving Role in the installation namespace and the leader-election Roles in the leader-election namespace (spec.leader_election_namespace, chart default kube-system -- the runner touches THAT namespace, not just the installation one). escalate and bind for the same reason as the cluster-scoped pair, since the Roles grant leases and secrets the installer does not hold itself.
       - api_groups:
           - admissionregistration.k8s.io
@@ -121,7 +121,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The chart registers cert-manager's admission webhook cluster-wide -- one mutating and one validating configuration, both rendered unconditionally.
       - api_groups:
           - apiextensions.k8s.io
@@ -134,7 +134,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The cert-manager CRDs (Certificate, Issuer, ClusterIssuer, CertificateRequest, Challenge, Order) -- installed with the release while crds.install is true, the Planton default. With crds.keep_on_uninstall (default true) Helm keeps them on uninstall, so delete is exercised only when keeping is explicitly disabled.
       - api_groups:
           - policy
@@ -148,7 +148,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: One PodDisruptionBudget per component (minAvailable 1) -- rendered only when spec.pod_disruption_budget is true.
       - api_groups:
           - ""
@@ -158,5 +158,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

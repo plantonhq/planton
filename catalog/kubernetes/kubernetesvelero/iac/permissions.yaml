@@ -11,6 +11,20 @@ spec:
   kubernetes:
     rules:
       - api_groups:
+          - rbac.authorization.k8s.io
+        resources:
+          - roles
+          - rolebindings
+        verbs:
+          - get
+          - create
+          - update
+          - patch
+          - delete
+        cluster_scoped: false
+        provenance: derived
+        notes: The chart renders a Role and RoleBinding for Velero's server in its namespace, which Helm creates, updates and deletes with the release. A live run was refused get on the Role.
+      - api_groups:
           - ""
         resources:
           - configmaps

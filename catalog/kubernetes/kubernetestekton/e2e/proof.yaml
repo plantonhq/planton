@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetestekton
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: operator.tekton.dev/tektonconfigs:create,delete,get,patch,update
+              reach: target
+            - key: operator.tekton.dev/tektonconfigs:list,watch
+              reach: target
+          granted_permissions:
+            - operator.tekton.dev/tektonconfigs:create
+            - operator.tekton.dev/tektonconfigs:delete
+            - operator.tekton.dev/tektonconfigs:get
+            - operator.tekton.dev/tektonconfigs:list
+            - operator.tekton.dev/tektonconfigs:patch
+            - operator.tekton.dev/tektonconfigs:update
+            - operator.tekton.dev/tektonconfigs:watch
+          import:
+            recipe_digest: a0c33e95a2eff3cb0d9b927f3a810641905f55107dcce9a545fd36b30e8d0409
+            result: round_tripped
+          module_digest: 10ede0af321106a22dda373284c249d28bc0a11ca9a9d29593bcfba5357e16ce
+          proven_on: "2026-12-23"
+          scenarios:
+            - basic-profile
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-23T01:00:52Z

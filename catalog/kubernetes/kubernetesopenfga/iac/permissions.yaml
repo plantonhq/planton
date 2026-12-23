@@ -21,9 +21,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: false
         provenance: derived
-        notes: The chart renders a Role and RoleBinding that let its migration Job's waiter read Job status (job-status-reader), which Helm creates, updates and deletes with the release. A live run was refused get on the Role.
+        notes: The chart renders a Role and RoleBinding that let its migration Job's waiter read Job status (job-status-reader), which Helm creates, updates and deletes with the release. A live run was refused get on the Role. A live run was refused roles escalate, so escalate and bind are granted.
       - api_groups:
           - apps
         resources:

@@ -1,0 +1,67 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kuberneteskafkaui
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: apps/replicasets:list
+              reach: target
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:create,delete,get,patch,update
+              reach: target
+            - key: /configmaps,serviceaccounts,services:create,delete,get,patch,update
+              reach: target
+            - key: apps/deployments:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:list,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /configmaps:create
+            - /configmaps:delete
+            - /configmaps:get
+            - /configmaps:patch
+            - /configmaps:update
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - /serviceaccounts:create
+            - /serviceaccounts:delete
+            - /serviceaccounts:get
+            - /serviceaccounts:patch
+            - /serviceaccounts:update
+            - /services:create
+            - /services:delete
+            - /services:get
+            - /services:patch
+            - /services:update
+            - apps/deployments:create
+            - apps/deployments:delete
+            - apps/deployments:get
+            - apps/deployments:patch
+            - apps/deployments:update
+            - apps/replicasets:list
+          import:
+            recipe_digest: 92c6f081443277bdcea01a17c203af4f61d671bafe46143398bd1bef05d67daa
+            result: round_tripped
+          module_digest: 9848affc11a9e2fcc3bb7252cd99d5566635b2e89b3d725e6577760dee9506b8
+          proven_on: "2026-12-23"
+          scenarios:
+            - behavioral-observe
+            - with-auth-full
+          source: e2e-prove run on 2026-12-23T01:00:52Z

@@ -63,9 +63,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: false
         provenance: derived
-        notes: The bundle's namespaced RBAC in the installation namespace; every binding's ServiceAccount subject namespace is rewritten by the module's stamping to match the install.
+        notes: The bundle's namespaced RBAC in the installation namespace; every binding's ServiceAccount subject namespace is rewritten by the module's stamping to match the install. A live run was refused roles escalate, so escalate and bind are granted.
       - api_groups:
           - rbac.authorization.k8s.io
         resources:

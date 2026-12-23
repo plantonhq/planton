@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kuberneteshttproute
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: gateway.networking.k8s.io/httproutes:create,delete,get,patch,update
+              reach: target
+            - key: gateway.networking.k8s.io/httproutes:list,watch
+              reach: target
+          granted_permissions:
+            - gateway.networking.k8s.io/httproutes:create
+            - gateway.networking.k8s.io/httproutes:delete
+            - gateway.networking.k8s.io/httproutes:get
+            - gateway.networking.k8s.io/httproutes:list
+            - gateway.networking.k8s.io/httproutes:patch
+            - gateway.networking.k8s.io/httproutes:update
+            - gateway.networking.k8s.io/httproutes:watch
+          import:
+            recipe_digest: 05a5ace014523514d646344e04c1cdf27e5979051da802181bacd70ab153df26
+            result: round_tripped
+          module_digest: 36811bce8cb942a3002d166b2f5c3f17225cc53a91982fd48a74accf3919cbc3
+          proven_on: "2026-12-23"
+          scenarios:
+            - behavioral-routing
+            - composed-chain
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-23T01:00:51Z
