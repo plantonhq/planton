@@ -42,16 +42,16 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: bce6e3488ca8d22f542936b86cf91802ccf27c93c94583bccaf46be389437aff
-          proven_on: "2026-11-19"
+            recipe_digest: 93c14f0c6e42992fb3a29f41176cad45d04ef89bf7d30748b51606238997533f
+            result: round_tripped
+          module_digest: fea730b60ce528bfb5e8866fea081b6a02ce7a81f1e5e3b5bc325c548dd6de6f
+          proven_on: "2026-12-23"
           scenarios:
             - internal-passthrough-nlb
             - minimal
             - neg-backend
             - regional-external-managed
-          source: backfill from commit 7c2eeec7ff
+          source: e2e-prove run on 2026-12-23T15:59:48Z
         - engine: pulumi
           granted:
             - key: EnableComputeApi

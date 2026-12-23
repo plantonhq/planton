@@ -30,15 +30,15 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: 17bfd4e16e9b02aeb0a1f953f7f6162dccf64cba2927a1314d3d7aee82d979fe
-          proven_on: "2026-11-18"
+            recipe_digest: 8accc59826fac580a1a98688d9c25f30f9de44b9ea38c617cdf89e1bac5ab736
+            result: round_tripped
+          module_digest: 9351bab7b49a17f6d8fd0cb5e963305c844dffab53647591db275b1df4245fe3
+          proven_on: "2026-12-23"
           scenarios:
             - goto-next-and-logging
             - regional
             - secure-tags
-          source: backfill from commit 7cd5aad691
+          source: e2e-prove run on 2026-12-23T15:59:48Z
         - engine: pulumi
           granted:
             - key: EnableComputeApi

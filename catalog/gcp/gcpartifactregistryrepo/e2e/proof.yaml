@@ -10,24 +10,28 @@ spec:
               reach: target
             - key: ManageRepository
               reach: target
+            - key: ManageRepositoryIamGrants
+              reach: target
           granted_permissions:
             - artifactregistry.repositories.create
             - artifactregistry.repositories.delete
             - artifactregistry.repositories.get
+            - artifactregistry.repositories.getIamPolicy
+            - artifactregistry.repositories.setIamPolicy
             - artifactregistry.repositories.update
             - resourcemanager.projects.get
             - serviceusage.services.enable
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: f4d6c30e78f824e39cd032fdde5c31b438429800038673ef0f292410ac373ce2
-          proven_on: "2026-10-20"
+            recipe_digest: cf0bf0cea6c8de8fc49015d2320deaff5c06c7273920d181118d601cc101b1f0
+            result: round_tripped
+          module_digest: 26bf187147912b9bc80ccd3417de4af3159c7720c1a955156a292b89bf64eddd
+          proven_on: "2026-12-23"
           scenarios:
             - docker-standard
             - remote-docker-hub
-          source: backfill from commit b1b9911de9
+          source: e2e-prove run on 2026-12-23T15:59:48Z
         - engine: pulumi
           granted:
             - key: EnableArtifactRegistryApi

@@ -10,6 +10,8 @@ spec:
               reach: target
             - key: ManagePersistentResource
               reach: target
+            - key: ResolveNetworkProjectNumber
+              reach: target
           granted_permissions:
             - aiplatform.persistentResources.create
             - aiplatform.persistentResources.delete
@@ -19,13 +21,18 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: fe020778c0d335f79b8d7a62b312ed6052180aa81664520f8a6dd1490c2476f4
-          proven_on: "2026-11-20"
+            reason: |-
+                Error: Error updating PersistentResource "projects/planton-catalog-e2e/locations/us-central1/persistentResources/pln-e2e-vpr-7fe27e5b-t": googleapi: got HTTP response code 404 with body: <!DOCTYPE html>
+                <html lang=en>
+                <meta charset=utf-8>
+                <meta name=viewport content="initial-scale=1, minimum-scale=1, width=device-width">
+            recipe_digest: 5de36dcd4684784f86e185547eedd439b33a34f26509e52a6227f4ce440ffb51
+            result: failed
+          module_digest: 2d1c6428b5b6e1d9d2df9273e8959223182deb10b573387351d2d7d9fbd24abb
+          proven_on: "2026-12-23"
           scenarios:
             - minimal
-          source: backfill from commit d0a5949bf0
+          source: e2e-prove run on 2026-12-23T15:59:48Z
         - engine: pulumi
           granted:
             - key: EnableAiplatformApi

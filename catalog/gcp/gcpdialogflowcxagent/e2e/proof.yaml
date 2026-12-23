@@ -10,13 +10,13 @@ spec:
               reach: target
             - key: ManageAgent
               reach: target
-            - key: ManageWebhooks
-              reach: target
-            - key: ManageToolsAndToolVersions
-              reach: target
             - key: ManageFlowVersions
               reach: target
             - key: ManageEnvironments
+              reach: target
+            - key: ManageWebhooks
+              reach: target
+            - key: ManageToolsAndToolVersions
               reach: target
             - key: DeleteLinkedChatEngine
               reach: target
@@ -49,16 +49,17 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: 2410c12148ffdf7e12ade7f3eb88c9116c05d759196b56c37129820e92493bfd
-          proven_on: "2026-11-19"
+            reason: 'Error: Error when reading or editing DialogflowCXGenerativeSettings "projects/planton-catalog-e2e/locations/global/agents/7be66b97-b328-45d9-a800-f1d8cf7139ad/generativeSettings?languageCode=": googleapi: Error 400: com.google.apps.framework.request.BadRequestException: Agent generative settings language code should be specified.'
+            recipe_digest: d87fd5d0d590be4b639bb63f83441cf842fcd970f129e035f955fb6a4cc18098
+            result: failed
+          module_digest: 4e605e6bd2328594e409b22838de4630ba7e920a6479af4ddb44acee4b63dddc
+          proven_on: "2026-12-23"
           scenarios:
             - minimal
             - version-and-environment
             - webhooks-and-tools
             - with-security-settings
-          source: backfill from commit 7a4eebfc18
+          source: e2e-prove run on 2026-12-23T15:59:48Z
         - engine: pulumi
           granted:
             - key: EnableDialogflowApi

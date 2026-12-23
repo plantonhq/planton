@@ -564,6 +564,12 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `gcpsubnetwork` | 2026-12-23, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpmanagedkafkaconnectcluster` | 2026-12-23, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpmanagedkafkaacl` | 2026-12-23, `topic-read-write` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpglobalforwardingrule` | 2026-12-23, `internal-passthrough-nlb`, `minimal`, `regional-external-alb` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpcomputeinstance` | 2026-12-23, `features`, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpdeliverypipeline` | 2026-12-23, `automation-set`, `cloud-run-canary`, `two-stage-promote` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpartifactregistryrepo` | 2026-12-23, `docker-standard`, `remote-docker-hub` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpbackendservice` | 2026-12-23, `internal-passthrough-nlb`, `minimal`, `neg-backend`, `regional-external-managed` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpnetworkfirewallpolicy` | 2026-12-23, `goto-next-and-logging`, `regional`, `secure-tags` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

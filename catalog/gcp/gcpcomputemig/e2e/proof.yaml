@@ -51,14 +51,15 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: 1d737526e2145cbd4c1d11d774343e62e430703259037947d6f054c7797e0eeb
-          proven_on: "2026-11-21"
+            reason: 'plan after blind re-import updates google_compute_instance_group_manager.this[0].version (changed: [version wait_for_instances]) -- not a declared config-only/write-normalized attribute of google_compute_instance_group_manager nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-953208563/terraform.tfstate.pre-roundtrip'
+            recipe_digest: b4890d3663ed97c660701ba565be7111a21f07e8b17dc71e44979bfa5d3b0a4b
+            result: failed
+          module_digest: 71681b26cb39d9c3494b5a171591a2b7c7d740739adc1269bb09b1fd73ad9145
+          proven_on: "2026-12-23"
           scenarios:
             - minimal
             - regional-autoscaled
-          source: backfill from commit ea50eee9ed
+          source: e2e-prove run on 2026-12-23T15:59:48Z
         - engine: pulumi
           granted:
             - key: EnableComputeApi

@@ -42,16 +42,17 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: c06d1e8aab29171f08b78479c398e6c4e7110a2b30b3d92af54e2085bfed66e9
-          proven_on: "2026-11-19"
+            reason: plan after blind re-import proposes [delete create] on google_discovery_engine_chat_engine.this[0] -- the recipes imported the wrong resource or missed one; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-699711957/terraform.tfstate.pre-roundtrip
+            recipe_digest: 4b8a35e0acfc7aff69a76944b7cf26be42a60cc0b7afdf3f968742dbe139fd93
+            result: failed
+          module_digest: f8d6a223dc13bea50ffff70e7e8a0ab85ed8f9fed6b5abac99d86c1041ace53c
+          proven_on: "2026-12-23"
           scenarios:
             - chat-agent-creation
             - recommendation-generic
             - search-controls-and-widget
             - search-minimal
-          source: backfill from commit 7a4eebfc18
+          source: e2e-prove run on 2026-12-23T15:59:48Z
         - engine: pulumi
           granted:
             - key: EnableDiscoveryEngineApi

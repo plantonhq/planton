@@ -20,14 +20,15 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: 28215b20207365a8d07a02ea520464e16ae6bbcd9f4559f4490dd1eb61769c39
-          proven_on: "2026-11-20"
+            reason: 'google_vertex_ai_dataset.this cannot be adopted: Google''s provider ships no importer for a Vertex AI dataset (8.7.0), and Google assigns the ID, so an apply would make a second, empty dataset beside the existing one. Deploy a new dataset and import the data into it, then delete the old one.'
+            recipe_digest: 0ac03d260e4d0694e343fd4fb673b90d28310e204c557dc613ee7c7bc1c09602
+            result: skipped
+          module_digest: 5c3b44ba8769e02be69d6a814c708ca54d519f8fdff248eb220f10b94fec7d49
+          proven_on: "2026-12-23"
           scenarios:
             - minimal
             - tabular-labeled
-          source: backfill from commit 1ec0b5de71
+          source: e2e-prove run on 2026-12-23T15:59:48Z
         - engine: pulumi
           granted:
             - key: EnableAiplatformApi

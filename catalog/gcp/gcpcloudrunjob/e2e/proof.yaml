@@ -12,11 +12,11 @@ spec:
               reach: target
             - key: ActAsRuntimeServiceAccount
               reach: target
+            - key: ReadDeployedImage
+              reach: target
             - key: ManageEnvSecrets
               reach: target
             - key: ResolveDefaultRuntimeIdentity
-              reach: target
-            - key: ReadDeployedImage
               reach: target
           granted_permissions:
             - artifactregistry.repositories.downloadArtifacts
@@ -43,14 +43,15 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: 738fbd57406a29e7da83b5c215c2fc81a205cfe5277d645f89481102a994c393
-          proven_on: "2026-11-20"
+            reason: 'plan after blind re-import updates google_cloud_run_v2_job.main.template (changed: [deletion_protection labels template terraform_labels]) -- not a declared config-only/write-normalized attribute of google_cloud_run_v2_job nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-747535014/terraform.tfstate.pre-roundtrip'
+            recipe_digest: 6998e224f5f214e0043e2947b2b4e416d228875e5a494cc1ebd8454384872771
+            result: failed
+          module_digest: b189122ab2997d793de82026f693c5519fecc7958822162d696b68384966aa57
+          proven_on: "2026-12-23"
           scenarios:
             - minimal
             - with-secret-env
-          source: backfill from commit 5a4ce9c4b1
+          source: e2e-prove run on 2026-12-23T15:59:48Z
         - engine: pulumi
           granted:
             - key: EnableRunApi

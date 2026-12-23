@@ -34,7 +34,7 @@ spec:
         permissions:
           - artifactregistry.repositories.getIamPolicy
           - artifactregistry.repositories.setIamPolicy
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:

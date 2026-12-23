@@ -32,7 +32,7 @@ spec:
       - purpose: ResolveNetworkProjectNumber
         permissions:
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers data.google_project (Pulumi organizations.LookupProject), read only when the peered network's path carries a project ID -- Google requires the project number in it. Needed on the network's project.
