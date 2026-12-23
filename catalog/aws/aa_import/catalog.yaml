@@ -787,7 +787,8 @@ spec:
         Same composite as the method response.
     - terraform_type: aws_api_gateway_deployment
       pulumi_type: aws:apigateway/deployment:Deployment
-      cloud_assigns_id: true
+      # Not cloud_assigns_id, though AWS assigns one: deployments are a history
+      # that only grows, a second one costs nothing, and the API is adopted.
       not_importable_upstream_reason: >-
         AWS gives every deployment an ID of its own, and an import cannot
         recover the trigger hash that tells the module when to deploy again.
