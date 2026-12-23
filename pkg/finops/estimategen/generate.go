@@ -506,6 +506,12 @@ func renderKind(
 			if preset.GetAtMostUnknownReason() != "" {
 				yamlemit.WriteKV(&b, 6, "at_most_unknown_reason", preset.GetAtMostUnknownReason(), false)
 			}
+			if leftOut := preset.GetLeftOutNow(); len(leftOut) > 0 {
+				b.WriteString("      left_out_now:\n")
+				for _, what := range leftOut {
+					yamlemit.WriteListItem(&b, 8, what)
+				}
+			}
 			rates, ratesOK := priceRates(summary, kindDir, preset, book, meterUnits, meterService, referenced)
 			ok = ok && ratesOK
 			if len(rates) > 0 {

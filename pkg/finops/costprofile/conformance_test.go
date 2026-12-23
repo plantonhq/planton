@@ -98,6 +98,15 @@ func TestCostProfileConformance(t *testing.T) {
 					}
 				}
 
+				if billedOn := spec.GetBilledOn(); billedOn != "" {
+					if model != costprofilev1.BillingModel_usage_based {
+						t.Errorf("billing_model %s bills under the kind's own name, or not at all, so nothing is billed_on another resource", model)
+					}
+					if billedOn != strings.Trim(billedOn, " .") {
+						t.Errorf("billed_on %q must read on from \"billed on\"", billedOn)
+					}
+				}
+
 				for _, charge := range spec.GetBaselineCharges() {
 					if strings.TrimSpace(charge.GetServiceName()) == "" ||
 						strings.TrimSpace(charge.GetSkuMeter()) == "" ||

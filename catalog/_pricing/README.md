@@ -37,8 +37,9 @@ A product sold in many sizes is one **table**: what every size shares is written
 - **A small table** in the rule (`tables`): a setting picks a row, by exact match or by "up to" bands, and the row gives a price key or a number. It turns a disk size into the tier that holds it, or a database size into its vCores. A value no row covers is refused, so a size nobody has priced never shows as free.
 - **A number inside a name** (`name_part`), when a provider writes a size into it: the first part of `db-custom-4-15360` after `db-custom-` is 4 vCPUs. A name with another prefix, a missing part or a part that is not a number is refused, never an error.
 - **The region a list agrees on** (`region.from_list`), when only the items of a list say where they are: each Bigtable cluster names its own zone. Items in different regions are refused, because each region has its own prices.
-- **Counts**: the zones a resource spans (`zone_count`), and the items of several lists less an included allowance (`sum_of_counts`).
+- **Counts**: the zones a resource spans (`zone_count`), the items of one list or the entries of one map (`count_of`), and the items of several of either less an included allowance (`sum_of_counts`).
 - **A different price at the maximum** (`at_most_price_slug`), when a resource bills a higher rate once it is busy.
+- **What the figure for now leaves out** (`left_out_now`), on a line with only a maximum that may be billing already: `its Spot machines`. People then read "without its Spot machines" beside the figure. Leave it off a fee that has not started, such as extended support.
 
 ## The gates
 

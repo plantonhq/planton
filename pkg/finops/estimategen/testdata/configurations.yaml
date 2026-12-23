@@ -12,12 +12,16 @@
 #                    rule's preset_spec states. With neither, the parent is not
 #                    at hand; on its own, it is the whole parent, for one with
 #                    no region field (a Spanner instance states its config)
+#   parents          for a kind that links more than one resource: each one's
+#                    whole spec, by the link's name. A link it leaves out is
+#                    not at hand
 #   region           the region it is priced in
 #   lines            "slug x quantity", in rule order; "up to n" is the most,
 #                    "at slug" the most's own price
 #   rates            slugs of by-use rates that must be stated
 #   refused          a phrase of the reason, when no figure is honest
 #   maximum_unknown  something can grow that nothing in the manifest caps
+#   left_out_now     what may be running now and has no figure
 - name: an autoscaled pool outside eastus
   kind: azureaksnodepool
   parent_region: westeurope
@@ -43,6 +47,8 @@
   lines:
   - vm-standard-d4s-v5 x 0 up to 3650
   - managed-disk-p10 x 0 up to 5
+  left_out_now:
+  - its Spot machines
 - name: a Windows pool pays the Windows rate
   kind: azureaksnodepool
   parent_region: eastus
@@ -483,6 +489,8 @@
   - n2-instance-ram x 0 up to 46720
   - balanced-pd-capacity x 100 up to 200
   - spot-vm-external-ip x 730 up to 1460
+  left_out_now:
+  - its Spot machines
 - name: a preemptible GKE pool is priced like Spot
   kind: gcpgkenodepool
   parent_region: us-central1
@@ -503,6 +511,8 @@
   - n2-instance-core x 0 up to 5840
   - n2-instance-ram x 0 up to 23360
   - balanced-pd-capacity x 0 up to 100
+  left_out_now:
+  - its Spot machines
 - name: a GKE pool with no machine type gets e2-medium
   kind: gcpgkenodepool
   parent_region: us-central1
@@ -2472,6 +2482,8 @@
   region: eu-west-1
   lines:
   - ec2-m7i-large x 0 up to 3650
+  left_out_now:
+  - its Spot machines
 - name: a group that mixes machine types
   kind: awsautoscalinggroup
   parent_region: eu-west-1
@@ -2535,6 +2547,8 @@
   lines:
   - fargate-vcpu-hours x 0 up to 1460
   - fargate-memory-gb-hours x 0 up to 2920
+  left_out_now:
+  - its Fargate Spot tasks
 - name: a service split between Fargate and Fargate Spot
   kind: awsecsservice
   parent_region: us-east-1
@@ -2696,3 +2710,84 @@
     throughput_capacity: 384
     disk_iops_configuration: {mode: USER_PROVISIONED, iops: 10000}
   refused: SSD IOPS
+- name: a proxy in front of a small instance bills the two-vCPU minimum
+  kind: awsrdsproxy
+  parents:
+    instance:
+      region: us-east-1
+      engine: postgres
+      instance_class: db.t4g.micro
+  spec:
+    region: us-east-1
+    target:
+      db_instance_identifier:
+        value: orders
+  region: us-east-1
+  lines:
+  - rds-proxy-vcpu-postgres x 1460
+- name: a proxy bills every member of its cluster, and an extra endpoint in each subnet
+  kind: awsrdsproxy
+  parents:
+    cluster:
+      region: us-east-1
+      engine: aurora-mysql
+      instances:
+      - name: a
+        instance_class: db.r7g.2xlarge
+      - name: b
+        instance_class: db.r6g.large
+  spec:
+    region: us-east-1
+    target:
+      db_cluster_identifier:
+        value: orders
+    endpoints:
+    - name: readers
+      vpc_subnet_ids:
+      - value: a
+      - value: b
+  region: us-east-1
+  lines:
+  - rds-proxy-vcpu-aurora-mysql x 7300
+  - vpc-endpoint-interface-hours x 1460
+- name: a proxy bills a serverless member as eight capacity units at least
+  kind: awsrdsproxy
+  parents:
+    cluster:
+      region: us-east-1
+      engine: aurora-postgresql
+      serverless_v2_scaling:
+        min_capacity: 0.5
+        max_capacity: 32
+      instances:
+      - name: a
+        instance_class: db.serverless
+  spec:
+    region: us-east-1
+    target:
+      db_cluster_identifier:
+        value: orders
+  region: us-east-1
+  lines:
+  - rds-proxy-acu-aurora-postgresql x 5840 up to 23360
+- name: a proxy in front of a Multi-AZ cluster, whose machines the cluster does not show
+  kind: awsrdsproxy
+  parents:
+    cluster:
+      region: us-east-1
+      engine: mysql
+      db_cluster_instance_class: db.m6gd.large
+  spec:
+    region: us-east-1
+    target:
+      db_cluster_identifier:
+        value: orders
+  refused: Multi-AZ
+- name: a proxy whose cluster is not at hand
+  kind: awsrdsproxy
+  spec:
+    region: us-east-1
+    target:
+      db_cluster_identifier:
+        value: orders
+  refused: cluster

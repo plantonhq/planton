@@ -77,6 +77,11 @@ message PresetEstimate {
 
   // What use costs, per unit. Never summed into any total.
   repeated Rate rates = 12;
+
+  // What may be running now and has no figure, so total_list_cost leaves it
+  // out, as words that complete "without ..." ("its Spot machines").
+  // Surfaces must say this beside the total.
+  repeated string left_out_now = 13;
 }
 
 // Rate is the list price of one usage meter, for a charge whose quantity

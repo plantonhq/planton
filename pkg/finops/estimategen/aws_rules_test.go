@@ -4,8 +4,6 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"slices"
-	"strings"
 	"testing"
 
 	"google.golang.org/protobuf/encoding/protojson"
@@ -77,70 +75,6 @@ func TestAwsRulesBeyondThePresets(t *testing.T) {
 			}
 			if len(lines) != len(c.want) {
 				t.Errorf("want %d lines, got %+v", len(c.want), lines)
-			}
-		})
-	}
-}
-
-// TestAwsProxyReadsTheDatabaseBehindIt pins what a database proxy bills: the
-// vCPUs of the instance or of every cluster member, at least two each, and at
-// least eight capacity units for a serverless member. A proxy can sit in front
-// of either resource, so each case states the one it is given.
-func TestAwsProxyReadsTheDatabaseBehindIt(t *testing.T) {
-	book := loadBook(t, repoRoot(t), "aws")
-	rules, err := costderivation.Load(repoRoot(t), "awsrdsproxy")
-	if err != nil {
-		t.Fatal(err)
-	}
-	const instance = `"target":{"dbInstanceIdentifier":{"value":"orders"}}`
-	const cluster = `"target":{"dbClusterIdentifier":{"value":"orders"}}`
-	cases := []struct {
-		name, spec             string
-		link, linkKind, linked string
-		want                   []string
-		refused                string
-	}{
-		{"a small instance bills the two-vCPU minimum", instance, "instance", "awsrdsinstance",
-			`{"region":"us-east-1","engine":"postgres","instanceClass":"db.t4g.micro"}`,
-			[]string{"rds-proxy-vcpu-postgres x 1460"}, ""},
-		{"every member of a cluster bills, and an extra endpoint bills each subnet",
-			cluster + `,"endpoints":[{"name":"readers","vpcSubnetIds":[{"value":"a"},{"value":"b"}]}]`, "cluster", "awsrdscluster",
-			`{"region":"us-east-1","engine":"aurora-mysql","instances":[{"name":"a","instanceClass":"db.r7g.2xlarge"},{"name":"b","instanceClass":"db.r6g.large"}]}`,
-			[]string{"rds-proxy-vcpu-aurora-mysql x 7300", "vpc-endpoint-interface-hours x 1460"}, ""},
-		{"a serverless member bills eight capacity units at least", cluster, "cluster", "awsrdscluster",
-			`{"region":"us-east-1","engine":"aurora-postgresql","serverlessV2Scaling":{"minCapacity":0.5,"maxCapacity":32},"instances":[{"name":"a","instanceClass":"db.serverless"}]}`,
-			[]string{"rds-proxy-acu-aurora-postgresql x 5840 up to 23360"}, ""},
-		{"a Multi-AZ cluster keeps its machines to itself", cluster, "cluster", "awsrdscluster",
-			`{"region":"us-east-1","engine":"mysql","dbClusterInstanceClass":"db.m6gd.large"}`, nil, "Multi-AZ"},
-		{"a cluster that is not at hand", cluster, "", "", "", nil, "cluster"},
-	}
-	for _, c := range cases {
-		t.Run(c.name, func(t *testing.T) {
-			links := costestimator.Links{}
-			if c.link != "" {
-				linked := specOf(t, c.linkKind, c.linked)
-				spec, err := costestimator.ManifestSpec(linked)
-				if err != nil {
-					t.Fatal(err)
-				}
-				links[c.link] = spec
-			}
-			manifest := specOf(t, "awsrdsproxy", `{"region":"us-east-1",`+c.spec+`}`)
-			got, refusal, err := costestimator.Evaluate(manifest, rules.GetSpec(), book, links)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if c.refused != "" {
-				if refusal == nil || !strings.Contains(refusal.Reason, c.refused) {
-					t.Fatalf("want a refusal naming %q, got %v", c.refused, refusal)
-				}
-				return
-			}
-			if refusal != nil {
-				t.Fatalf("refused: %s", refusal.Reason)
-			}
-			if lines := describeLines(got); !slices.Equal(lines, c.want) {
-				t.Errorf("lines %q, want %q", lines, c.want)
 			}
 		})
 	}

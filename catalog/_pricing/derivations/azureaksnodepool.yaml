@@ -109,6 +109,7 @@ spec:
           - key: os
             from_field: os_type
             assumption_when_unset: LINUX
+      left_out_now: its Spot machines
       basis: Spot nodes have no figure for now -- Azure moves their price with spare capacity, never above the pay-as-you-go price
       at_most_quantity:
         - field_value:
@@ -133,6 +134,7 @@ spec:
           - key: os
             from_field: os_type
             assumption_when_unset: LINUX
+      left_out_now: its Spot machines
       basis: Spot nodes have no figure for now -- Azure moves their price with spare capacity, never above the pay-as-you-go price
       at_most_quantity:
         - field_value:

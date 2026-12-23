@@ -80,6 +80,8 @@ spec:
           at_most_cost: "394.2000"
       total_list_cost: "0.00"
       total_at_most_cost: "3197.4000"
+      left_out_now:
+        - its Spot machines
       exclusions:
         - nodes added during upgrades (max_surge) bill at the same per-node rates while they run
         - network egress and any data disks the workloads attach follow workload behavior

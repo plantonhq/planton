@@ -12,6 +12,7 @@ metadata:
   name: azureapplicationinsights
 spec:
   billing_model: usage_based
+  billed_on: the Log Analytics workspace it writes to
   cost_drivers:
     - field_path: workspace_id
       sku_meter: analytics logs data ingestion

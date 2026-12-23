@@ -208,3 +208,35 @@ func TestAnEntryPricesEveryRegionItCarries(t *testing.T) {
 		}
 	}
 }
+
+// Machines at a market price may be running now, so an estimate without a
+// figure for them must say so, once, whatever keeps their maximum from being
+// known. A group that can never start one leaves nothing out.
+func TestWhatNowLeavesOutIsSaidOnce(t *testing.T) {
+	const spot = "its Spot machines"
+	hours := nodeHours(false)
+	hours.LeftOutNow = spot
+	disks := &derivationv1.LineRule{
+		SkuMeter: "hours", Price: slugPrice("disk"), Basis: "a second Spot charge", LeftOutNow: spot,
+		AtMostQuantity: []*derivationv1.QuantityFactor{fieldFactor("scaling.max_size", "")}, AtMostBasis: "ceiling",
+	}
+	spec := nodeSpec(hours)
+	spec.Lines = append(spec.Lines, disks)
+
+	for name, c := range map[string]struct {
+		group *awseksnodegroupv1alpha1.AwsEksNodeGroup
+		want  string
+	}{
+		"a known maximum":           {nodeGroup(1, 3, "cheap"), spot},
+		"a machine without a price": {nodeGroup(1, 3, "unlisted"), spot},
+		"nothing that can start":    {nodeGroup(1, 0, "cheap"), ""},
+	} {
+		preset, refusal, err := Evaluate(c.group, spec, nodeEntries(), nil)
+		if err != nil || refusal != nil {
+			t.Fatalf("%s: err=%v refusal=%+v", name, err, refusal)
+		}
+		if got := strings.Join(preset.GetLeftOutNow(), "|"); got != c.want {
+			t.Errorf("%s: left out %q, want %q", name, got, c.want)
+		}
+	}
+}

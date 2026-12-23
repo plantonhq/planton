@@ -10,6 +10,7 @@ metadata:
   name: azuremachinelearningbatchdeployment
 spec:
   billing_model: usage_based
+  billed_on: the compute its jobs run on
   cost_drivers:
     - field_path: compute_id
       sku_meter: routed node VM hours

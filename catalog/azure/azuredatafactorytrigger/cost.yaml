@@ -12,6 +12,7 @@ metadata:
   name: azuredatafactorytrigger
 spec:
   billing_model: usage_based
+  billed_on: the data factory it belongs to
   cost_drivers:
     - field_path: activated
       sku_meter: orchestration activity runs

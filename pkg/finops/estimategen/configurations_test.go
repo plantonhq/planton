@@ -25,11 +25,27 @@ type configuration struct {
 	Spec           map[string]any `yaml:"spec"`
 	ParentRegion   string         `yaml:"parent_region"`
 	ParentSpec     map[string]any `yaml:"parent_spec"`
+	Parents        map[string]any `yaml:"parents"`
 	Region         string         `yaml:"region"`
 	Lines          []string       `yaml:"lines"`
 	Rates          []string       `yaml:"rates"`
 	Refused        string         `yaml:"refused"`
 	MaximumUnknown bool           `yaml:"maximum_unknown"`
+	LeftOutNow     []string       `yaml:"left_out_now"`
+}
+
+// parent is what the entry states of one linked resource, and whether that
+// resource is at hand. A nil spec at hand is the one the rules state for
+// presets.
+func (c configuration) parent(link string) (spec any, atHand bool) {
+	if len(c.Parents) > 0 {
+		spec, atHand = c.Parents[link]
+		return spec, atHand
+	}
+	if len(c.ParentSpec) > 0 {
+		return c.ParentSpec, true
+	}
+	return nil, c.ParentRegion != ""
 }
 
 func loadConfigurations(t *testing.T) []configuration {
@@ -83,6 +99,9 @@ func TestConfigurations(t *testing.T) {
 			if got := preset.GetAtMostUnknownReason() != ""; got != c.MaximumUnknown {
 				t.Errorf("maximum unknown = %v (%q), want %v", got, preset.GetAtMostUnknownReason(), c.MaximumUnknown)
 			}
+			if !slices.Equal(preset.GetLeftOutNow(), c.LeftOutNow) {
+				t.Errorf("left out now %q, want %q", preset.GetLeftOutNow(), c.LeftOutNow)
+			}
 		})
 	}
 }
@@ -110,17 +129,23 @@ func priceConfiguration(t *testing.T, root string, book *pricebook.Book, c confi
 	if err != nil {
 		t.Fatal(err)
 	}
+	for name := range c.Parents {
+		if links[name] == nil {
+			t.Fatalf("parents states %q, which is no link of %s", name, c.Kind)
+		}
+	}
 	for name, parent := range links {
-		if c.ParentRegion == "" && len(c.ParentSpec) == 0 {
+		stated, atHand := c.parent(name)
+		if !atHand {
 			delete(links, name)
 			continue
 		}
-		if len(c.ParentSpec) > 0 {
-			stated, err := yaml.Marshal(c.ParentSpec)
+		if stated != nil {
+			document, err := yaml.Marshal(stated)
 			if err != nil {
 				t.Fatal(err)
 			}
-			if err := protobufyaml.LoadYamlBytes(stated, parent.Interface()); err != nil {
+			if err := protobufyaml.LoadYamlBytes(document, parent.Interface()); err != nil {
 				t.Fatal(err)
 			}
 		}

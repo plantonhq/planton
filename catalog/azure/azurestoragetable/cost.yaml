@@ -11,6 +11,7 @@ metadata:
   name: azurestoragetable
 spec:
   billing_model: usage_based
+  billed_on: the storage account it belongs to
   cost_drivers:
     - field_path: storage_account_id
       sku_meter: table data stored

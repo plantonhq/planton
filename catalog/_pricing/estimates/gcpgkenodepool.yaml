@@ -105,6 +105,8 @@ spec:
           at_most_cost: "300.0000"
       total_list_cost: "0.00"
       total_at_most_cost: "3235.100196"
+      left_out_now:
+        - its Spot machines
       exclusions:
         - any Spot machine this pool keeps running bills Google's moving Spot price, which is not in the figure for now -- only its disk and address are
         - nodes added during upgrades (max_surge) bill at the same per-node rates while they run

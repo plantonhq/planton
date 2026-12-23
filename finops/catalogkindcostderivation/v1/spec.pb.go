@@ -1083,7 +1083,14 @@ type LineRule struct {
 	//
 	//	*LineRule_AtMostPriceSlug
 	//	*LineRule_AtMostPriceLookup
-	AtMostPrice   isLineRule_AtMostPrice `protobuf_oneof:"at_most_price"`
+	AtMostPrice isLineRule_AtMostPrice `protobuf_oneof:"at_most_price"`
+	// What this rule bills, when the figure for now leaves it out although it
+	// may be running, as words that complete "without ..." ("its Spot
+	// machines"). Only on a rule without a quantity, and only when the charge
+	// can be running now: a fee that starts later is not left out. The estimate
+	// then says so beside the figure, because a small number for now would
+	// otherwise read as the whole bill.
+	LeftOutNow    string `protobuf:"bytes,13,opt,name=left_out_now,json=leftOutNow,proto3" json:"left_out_now,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1222,6 +1229,13 @@ func (x *LineRule) GetAtMostPriceLookup() *PriceLookup {
 		}
 	}
 	return nil
+}
+
+func (x *LineRule) GetLeftOutNow() string {
+	if x != nil {
+		return x.LeftOutNow
+	}
+	return ""
 }
 
 type isLineRule_Price interface {
@@ -1509,8 +1523,9 @@ type QuantityFactor_FieldValue struct {
 }
 
 type QuantityFactor_CountOf struct {
-	// The element count of a repeated spec field (snake_case dotted
-	// path), e.g. one public IPv4 address per subnet. Counting is
+	// The element count of a repeated spec field, or the entry count of a
+	// map (snake_case dotted path), e.g. one public IPv4 address per
+	// subnet, or one secret per entry a container reads. Counting is
 	// always determinate -- placeholders in the elements do not matter.
 	CountOf string `protobuf:"bytes,3,opt,name=count_of,json=countOf,proto3,oneof"`
 }
@@ -1778,12 +1793,12 @@ func (x *ZoneList) GetAddsToLocationZone() bool {
 	return false
 }
 
-// SumOfCounts adds up the elements of several repeated fields and takes
-// off an included allotment, floored at zero (a load balancer's first five
+// SumOfCounts adds up the elements of several repeated fields and maps and
+// takes off an included allotment, floored at zero (a load balancer's first five
 // rules, of either type, are in its base price).
 type SumOfCounts struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Paths to the repeated fields.
+	// Paths to the repeated fields and maps.
 	CountOf []string `protobuf:"bytes,1,rep,name=count_of,json=countOf,proto3" json:"count_of,omitempty"`
 	// The included allotment, as a decimal string. Empty means none.
 	Included      string `protobuf:"bytes,2,opt,name=included,proto3" json:"included,omitempty"`
@@ -2301,7 +2316,7 @@ const file_finops_catalogkindcostderivation_v1_spec_proto_rawDesc = "" +
 	"field_path\x18\x02 \x01(\tR\tfieldPath\"u\n" +
 	"\vRefusalRule\x12N\n" +
 	"\x04when\x18\x01 \x03(\v2:.dev.planton.finops.catalogkindcostderivation.v1.ConditionR\x04when\x12\x16\n" +
-	"\x06reason\x18\x02 \x01(\tR\x06reason\"\xd5\x06\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\"\xf7\x06\n" +
 	"\bLineRule\x12\x1b\n" +
 	"\tsku_meter\x18\x01 \x01(\tR\bskuMeter\x12]\n" +
 	"\fapplies_when\x18\x02 \x03(\v2:.dev.planton.finops.catalogkindcostderivation.v1.ConditionR\vappliesWhen\x12[\n" +
@@ -2317,7 +2332,9 @@ const file_finops_catalogkindcostderivation_v1_spec_proto_rawDesc = "" +
 	"\rat_most_basis\x18\n" +
 	" \x01(\tR\vatMostBasis\x12-\n" +
 	"\x12at_most_price_slug\x18\v \x01(\tH\x01R\x0fatMostPriceSlug\x12o\n" +
-	"\x14at_most_price_lookup\x18\f \x01(\v2<.dev.planton.finops.catalogkindcostderivation.v1.PriceLookupH\x01R\x11atMostPriceLookupB\a\n" +
+	"\x14at_most_price_lookup\x18\f \x01(\v2<.dev.planton.finops.catalogkindcostderivation.v1.PriceLookupH\x01R\x11atMostPriceLookup\x12 \n" +
+	"\fleft_out_now\x18\r \x01(\tR\n" +
+	"leftOutNowB\a\n" +
 	"\x05priceB\x0f\n" +
 	"\rat_most_price\"\x96\x02\n" +
 	"\tCondition\x12\x1d\n" +

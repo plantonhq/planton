@@ -12,6 +12,7 @@ metadata:
   name: azurestorageobjectreplication
 spec:
   billing_model: usage_based
+  billed_on: the storage accounts it copies between
   cost_drivers:
     - field_path: rules
       sku_meter: network egress

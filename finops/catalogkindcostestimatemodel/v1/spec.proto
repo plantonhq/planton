@@ -69,6 +69,11 @@ message PresetEstimateModel {
 
   // What use costs, stated beside the estimate and never summed into it.
   repeated RateLine rates = 10;
+
+  // What may be running now and has no figure, so the total for now leaves
+  // it out ("its Spot machines"). Copied verbatim into the generated
+  // estimate, which must say it beside the total.
+  repeated string left_out_now = 11;
 }
 
 // RateLine names the pinned price of one usage meter.

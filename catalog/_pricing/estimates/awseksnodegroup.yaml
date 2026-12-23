@@ -80,6 +80,8 @@ spec:
           at_most_cost: "80.0000"
       total_list_cost: "0.00"
       total_at_most_cost: "780.8000"
+      left_out_now:
+        - its Spot machines
       exclusions:
         - Spot nodes usually cost 60 to 90% less than On-Demand and never more, but AWS can take one back with two minutes' notice
         - replacing nodes during an update runs a few extra ones for a while

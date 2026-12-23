@@ -93,6 +93,8 @@ spec:
           at_most_cost: "59.5680"
       total_list_cost: "4.0000"
       total_at_most_cost: "63.5680"
+      left_out_now:
+        - its Spot machines
       exclusions:
         - running hours bill the fluctuating Spot market rate, typically 60-90% below On-Demand and never above it -- no committed instance rate exists
         - Spot capacity can be reclaimed with two minutes' notice -- the discount's price

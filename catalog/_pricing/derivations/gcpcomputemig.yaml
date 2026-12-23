@@ -93,6 +93,7 @@ spec:
         - constant: "0.5"
         - hours_in_month: true
       price_slug: e2-instance-core
+      left_out_now: its Spot machines
       basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
       at_most_basis: target_size instances x e2-small's documented 0.5 fractional vCPU (2 vCPUs exposed to the guest) x 730 hours at the E2 per-vCPU rate, which Spot never exceeds
     - sku_meter: fleet instance memory
@@ -138,6 +139,7 @@ spec:
         - constant: "2"
         - hours_in_month: true
       price_slug: e2-instance-ram
+      left_out_now: its Spot machines
       basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
       at_most_basis: target_size instances x e2-small's 2 GB of memory x 730 hours at the E2 per-GiB rate, which Spot never exceeds
     - sku_meter: fleet instance vCPU
@@ -185,6 +187,7 @@ spec:
             field_path: autoscaler.max_replicas
         - constant: "0.5"
         - hours_in_month: true
+      left_out_now: its Spot machines
       basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
       at_most_basis: the autoscaler's ceiling of max_replicas instances x e2-small's documented 0.5 fractional vCPU x 730 hours at the E2 per-vCPU rate, which Spot never exceeds
     - sku_meter: fleet instance memory
@@ -232,6 +235,7 @@ spec:
             field_path: autoscaler.max_replicas
         - constant: "2"
         - hours_in_month: true
+      left_out_now: its Spot machines
       basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
       at_most_basis: the autoscaler's ceiling of max_replicas instances x e2-small's 2 GB of memory x 730 hours at the E2 per-GiB rate, which Spot never exceeds
     - sku_meter: fleet instance vCPU
@@ -277,6 +281,7 @@ spec:
         - constant: "1"
         - hours_in_month: true
       price_slug: e2-instance-core
+      left_out_now: its Spot machines
       basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
       at_most_basis: target_size instances x e2-medium's documented 1.0 fractional vCPU (2 vCPUs exposed to the guest) x 730 hours at the E2 per-vCPU rate, which Spot never exceeds
     - sku_meter: fleet instance memory
@@ -322,6 +327,7 @@ spec:
         - constant: "4"
         - hours_in_month: true
       price_slug: e2-instance-ram
+      left_out_now: its Spot machines
       basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
       at_most_basis: target_size instances x e2-medium's 4 GB of memory x 730 hours at the E2 per-GiB rate, which Spot never exceeds
     - sku_meter: fleet instance vCPU
@@ -369,6 +375,7 @@ spec:
             field_path: autoscaler.max_replicas
         - constant: "1"
         - hours_in_month: true
+      left_out_now: its Spot machines
       basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
       at_most_basis: the autoscaler's ceiling of max_replicas instances x e2-medium's documented 1.0 fractional vCPU x 730 hours at the E2 per-vCPU rate, which Spot never exceeds
     - sku_meter: fleet instance memory
@@ -416,6 +423,7 @@ spec:
             field_path: autoscaler.max_replicas
         - constant: "4"
         - hours_in_month: true
+      left_out_now: its Spot machines
       basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
       at_most_basis: the autoscaler's ceiling of max_replicas instances x e2-medium's 4 GB of memory x 730 hours at the E2 per-GiB rate, which Spot never exceeds
   at_most_refusals:

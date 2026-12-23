@@ -118,7 +118,11 @@ type PresetEstimateModel struct {
 	// grow. Empty when the maximum is known, or equals the price now.
 	AtMostUnknownReason string `protobuf:"bytes,9,opt,name=at_most_unknown_reason,json=atMostUnknownReason,proto3" json:"at_most_unknown_reason,omitempty"`
 	// What use costs, stated beside the estimate and never summed into it.
-	Rates         []*RateLine `protobuf:"bytes,10,rep,name=rates,proto3" json:"rates,omitempty"`
+	Rates []*RateLine `protobuf:"bytes,10,rep,name=rates,proto3" json:"rates,omitempty"`
+	// What may be running now and has no figure, so the total for now leaves
+	// it out ("its Spot machines"). Copied verbatim into the generated
+	// estimate, which must say it beside the total.
+	LeftOutNow    []string `protobuf:"bytes,11,rep,name=left_out_now,json=leftOutNow,proto3" json:"left_out_now,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -219,6 +223,13 @@ func (x *PresetEstimateModel) GetAtMostUnknownReason() string {
 func (x *PresetEstimateModel) GetRates() []*RateLine {
 	if x != nil {
 		return x.Rates
+	}
+	return nil
+}
+
+func (x *PresetEstimateModel) GetLeftOutNow() []string {
+	if x != nil {
+		return x.LeftOutNow
 	}
 	return nil
 }
@@ -417,7 +428,7 @@ const file_finops_catalogkindcostestimatemodel_v1_spec_proto_rawDesc = "" +
 	"\n" +
 	"1finops/catalogkindcostestimatemodel/v1/spec.proto\x122dev.planton.finops.catalogkindcostestimatemodel.v1\x1a,finops/catalogkindcostestimate/v1/spec.proto\"\x85\x01\n" +
 	" CatalogKindCostEstimateModelSpec\x12a\n" +
-	"\apresets\x18\x01 \x03(\v2G.dev.planton.finops.catalogkindcostestimatemodel.v1.PresetEstimateModelR\apresets\"\xb7\x04\n" +
+	"\apresets\x18\x01 \x03(\v2G.dev.planton.finops.catalogkindcostestimatemodel.v1.PresetEstimateModelR\apresets\"\xd9\x04\n" +
 	"\x13PresetEstimateModel\x12\x16\n" +
 	"\x06preset\x18\x01 \x01(\tR\x06preset\x12+\n" +
 	"\x11region_assumption\x18\x02 \x01(\tR\x10regionAssumption\x12\x1a\n" +
@@ -431,7 +442,9 @@ const file_finops_catalogkindcostestimatemodel_v1_spec_proto_rawDesc = "" +
 	"\x05notes\x18\b \x01(\tR\x05notes\x123\n" +
 	"\x16at_most_unknown_reason\x18\t \x01(\tR\x13atMostUnknownReason\x12R\n" +
 	"\x05rates\x18\n" +
-	" \x03(\v2<.dev.planton.finops.catalogkindcostestimatemodel.v1.RateLineR\x05rates\"|\n" +
+	" \x03(\v2<.dev.planton.finops.catalogkindcostestimatemodel.v1.RateLineR\x05rates\x12 \n" +
+	"\fleft_out_now\x18\v \x03(\tR\n" +
+	"leftOutNow\"|\n" +
 	"\bRateLine\x12\x1b\n" +
 	"\tsku_meter\x18\x01 \x01(\tR\bskuMeter\x12\x14\n" +
 	"\x05price\x18\x02 \x01(\tR\x05price\x12\x14\n" +

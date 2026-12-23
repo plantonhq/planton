@@ -12,6 +12,7 @@ metadata:
   name: azurekeyvaultsecret
 spec:
   billing_model: usage_based
+  billed_on: the key vault it belongs to
   cost_drivers:
     - field_path: value
       sku_meter: Key Vault operations

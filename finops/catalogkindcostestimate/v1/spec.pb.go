@@ -125,7 +125,11 @@ type PresetEstimate struct {
 	// set together with total_at_most_cost.
 	AtMostUnknownReason string `protobuf:"bytes,11,opt,name=at_most_unknown_reason,json=atMostUnknownReason,proto3" json:"at_most_unknown_reason,omitempty"`
 	// What use costs, per unit. Never summed into any total.
-	Rates         []*Rate `protobuf:"bytes,12,rep,name=rates,proto3" json:"rates,omitempty"`
+	Rates []*Rate `protobuf:"bytes,12,rep,name=rates,proto3" json:"rates,omitempty"`
+	// What may be running now and has no figure, so total_list_cost leaves it
+	// out, as words that complete "without ..." ("its Spot machines").
+	// Surfaces must say this beside the total.
+	LeftOutNow    []string `protobuf:"bytes,13,rep,name=left_out_now,json=leftOutNow,proto3" json:"left_out_now,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -240,6 +244,13 @@ func (x *PresetEstimate) GetAtMostUnknownReason() string {
 func (x *PresetEstimate) GetRates() []*Rate {
 	if x != nil {
 		return x.Rates
+	}
+	return nil
+}
+
+func (x *PresetEstimate) GetLeftOutNow() []string {
+	if x != nil {
+		return x.LeftOutNow
 	}
 	return nil
 }
@@ -651,7 +662,7 @@ const file_finops_catalogkindcostestimate_v1_spec_proto_rawDesc = "" +
 	"\n" +
 	",finops/catalogkindcostestimate/v1/spec.proto\x12-dev.planton.finops.catalogkindcostestimate.v1\"v\n" +
 	"\x1bCatalogKindCostEstimateSpec\x12W\n" +
-	"\apresets\x18\x01 \x03(\v2=.dev.planton.finops.catalogkindcostestimate.v1.PresetEstimateR\apresets\"\xed\x04\n" +
+	"\apresets\x18\x01 \x03(\v2=.dev.planton.finops.catalogkindcostestimate.v1.PresetEstimateR\apresets\"\x8f\x05\n" +
 	"\x0ePresetEstimate\x12\x16\n" +
 	"\x06preset\x18\x01 \x01(\tR\x06preset\x12+\n" +
 	"\x11region_assumption\x18\x02 \x01(\tR\x10regionAssumption\x12\x1a\n" +
@@ -668,7 +679,9 @@ const file_finops_catalogkindcostestimate_v1_spec_proto_rawDesc = "" +
 	"\x12total_at_most_cost\x18\n" +
 	" \x01(\tR\x0ftotalAtMostCost\x123\n" +
 	"\x16at_most_unknown_reason\x18\v \x01(\tR\x13atMostUnknownReason\x12I\n" +
-	"\x05rates\x18\f \x03(\v23.dev.planton.finops.catalogkindcostestimate.v1.RateR\x05rates\"\x96\x02\n" +
+	"\x05rates\x18\f \x03(\v23.dev.planton.finops.catalogkindcostestimate.v1.RateR\x05rates\x12 \n" +
+	"\fleft_out_now\x18\r \x03(\tR\n" +
+	"leftOutNow\"\x96\x02\n" +
 	"\x04Rate\x12!\n" +
 	"\fservice_name\x18\x01 \x01(\tR\vserviceName\x12\x1b\n" +
 	"\tsku_meter\x18\x02 \x01(\tR\bskuMeter\x12!\n" +

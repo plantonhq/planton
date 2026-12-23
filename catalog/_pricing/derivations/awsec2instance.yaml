@@ -182,6 +182,7 @@ spec:
         attributes:
           - key: instance_type
             from_field: instance_type
+      left_out_now: its Spot machines
       basis: a Spot instance has no figure for now -- the market sets the rate, under the On-Demand price
       at_most_quantity:
         - hours_in_month: true
@@ -201,6 +202,7 @@ spec:
         attributes:
           - key: instance_type
             from_field: instance_type
+      left_out_now: its Spot machines
       basis: a Spot instance has no figure for now -- the market sets the rate, under the On-Demand price
       at_most_quantity:
         - hours_in_month: true
@@ -243,6 +245,7 @@ spec:
         attributes:
           - key: instance_type
             from_field: $template.instance_type
+      left_out_now: its Spot machines
       basis: 'Spot machines have no figure for now: the market sets the price, under the On-Demand one'
       at_most_quantity:
         - constant: "1"
@@ -265,6 +268,7 @@ spec:
         attributes:
           - key: instance_type
             from_field: $template.instance_type
+      left_out_now: its Spot machines
       basis: 'Spot machines have no figure for now: the market sets the price, under the On-Demand one'
       at_most_quantity:
         - constant: "1"
@@ -288,6 +292,7 @@ spec:
         attributes:
           - key: instance_type
             from_field: $template.instance_type
+      left_out_now: its Spot machines
       basis: 'Spot machines have no figure for now: the market sets the price, under the On-Demand one'
       at_most_quantity:
         - constant: "1"
@@ -314,6 +319,7 @@ spec:
         attributes:
           - key: instance_type
             from_field: $template.instance_type
+      left_out_now: its Spot machines
       basis: 'Spot machines have no figure for now: the market sets the price, under the On-Demand one'
       at_most_quantity:
         - constant: "1"

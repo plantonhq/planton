@@ -109,6 +109,7 @@ spec:
         - constant: "1"
         - hours_in_month: true
       price_slug: e2-instance-core
+      left_out_now: its Spot machines
       basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
       at_most_basis: e2-medium is a shared-core type billed at its documented 1.0 fractional vCPU (2 vCPUs exposed to the guest) x 730 hours at the E2 per-vCPU rate, which Spot never exceeds
     - sku_meter: instance memory
@@ -154,6 +155,7 @@ spec:
         - constant: "4"
         - hours_in_month: true
       price_slug: e2-instance-ram
+      left_out_now: its Spot machines
       basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
       at_most_basis: e2-medium carries 4 GB of memory x 730 hours at the E2 per-GiB rate, which Spot never exceeds
     - sku_meter: instance vCPU
@@ -199,6 +201,7 @@ spec:
         - constant: "2"
         - hours_in_month: true
       price_slug: e2-instance-core
+      left_out_now: its Spot machines
       basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
       at_most_basis: e2-standard-2 carries 2 vCPUs x 730 hours at the E2 per-vCPU rate, which Spot never exceeds
     - sku_meter: instance memory
@@ -244,6 +247,7 @@ spec:
         - constant: "8"
         - hours_in_month: true
       price_slug: e2-instance-ram
+      left_out_now: its Spot machines
       basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
       at_most_basis: e2-standard-2 carries 8 GB of memory x 730 hours at the E2 per-GiB rate, which Spot never exceeds
     - sku_meter: instance vCPU
@@ -289,6 +293,7 @@ spec:
         - constant: "4"
         - hours_in_month: true
       price_slug: n2-instance-core
+      left_out_now: its Spot machines
       basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
       at_most_basis: n2-standard-4 carries 4 vCPUs x 730 hours at the N2 per-vCPU rate, which Spot never exceeds
     - sku_meter: instance memory
@@ -334,6 +339,7 @@ spec:
         - constant: "16"
         - hours_in_month: true
       price_slug: n2-instance-ram
+      left_out_now: its Spot machines
       basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
       at_most_basis: n2-standard-4 carries 16 GB of memory (the 4 GB-per-vCPU standard ratio) x 730 hours at the N2 per-GiB rate, which Spot never exceeds
     - sku_meter: boot disk storage

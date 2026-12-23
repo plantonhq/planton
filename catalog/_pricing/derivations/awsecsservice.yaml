@@ -400,6 +400,7 @@ spec:
               column: price
               field_path: $task.runtime_platform.cpu_architecture
               default_when_unset: X86_64
+      left_out_now: its Fargate Spot tasks
       basis: 'Fargate Spot tasks have no figure for now: the market sets the price, under the On-Demand one'
       at_most_quantity:
         - field_value:
@@ -437,6 +438,7 @@ spec:
               column: price
               field_path: $task.runtime_platform.cpu_architecture
               default_when_unset: X86_64
+      left_out_now: its Fargate Spot tasks
       basis: 'Fargate Spot tasks have no figure for now: the market sets the price, under the On-Demand one'
       at_most_quantity:
         - field_value:
@@ -474,6 +476,7 @@ spec:
               column: price
               field_path: $task.runtime_platform.cpu_architecture
               default_when_unset: X86_64
+      left_out_now: its Fargate Spot tasks
       basis: 'Fargate Spot tasks have no figure for now: the market sets the price, under the On-Demand one'
       at_most_quantity:
         - constant: "1"
@@ -746,6 +749,7 @@ spec:
               column: price
               field_path: $task.runtime_platform.cpu_architecture
               default_when_unset: X86_64
+      left_out_now: its Fargate Spot tasks
       basis: 'Fargate Spot tasks have no figure for now: the market sets the price, under the On-Demand one'
       at_most_quantity:
         - field_value:
@@ -783,6 +787,7 @@ spec:
               column: price
               field_path: $task.runtime_platform.cpu_architecture
               default_when_unset: X86_64
+      left_out_now: its Fargate Spot tasks
       basis: 'Fargate Spot tasks have no figure for now: the market sets the price, under the On-Demand one'
       at_most_quantity:
         - field_value:
@@ -820,6 +825,7 @@ spec:
               column: price
               field_path: $task.runtime_platform.cpu_architecture
               default_when_unset: X86_64
+      left_out_now: its Fargate Spot tasks
       basis: 'Fargate Spot tasks have no figure for now: the market sets the price, under the On-Demand one'
       at_most_quantity:
         - constant: "1"
@@ -1127,6 +1133,7 @@ spec:
         - field_path: autoscaling
           op: is_set
       price_slug: fargate-ephemeral-storage-gb-hours
+      left_out_now: its Fargate Spot tasks
       basis: 'Fargate Spot tasks have no figure for now: the market sets the price, under the On-Demand one'
       at_most_quantity:
         - field_value:
@@ -1147,6 +1154,7 @@ spec:
         - field_path: desired_count
           op: is_set
       price_slug: fargate-ephemeral-storage-gb-hours
+      left_out_now: its Fargate Spot tasks
       basis: 'Fargate Spot tasks have no figure for now: the market sets the price, under the On-Demand one'
       at_most_quantity:
         - field_value:
@@ -1167,6 +1175,7 @@ spec:
         - field_path: desired_count
           op: is_unset
       price_slug: fargate-ephemeral-storage-gb-hours
+      left_out_now: its Fargate Spot tasks
       basis: 'Fargate Spot tasks have no figure for now: the market sets the price, under the On-Demand one'
       at_most_quantity:
         - constant: "1"

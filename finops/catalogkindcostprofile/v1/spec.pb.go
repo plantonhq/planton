@@ -132,7 +132,12 @@ type CatalogKindCostProfileSpec struct {
 	EstimateExclusions []string `protobuf:"bytes,5,rep,name=estimate_exclusions,json=estimateExclusions,proto3" json:"estimate_exclusions,omitempty"`
 	// Free-form notes on cost behavior that fits no structured field
 	// (pricing cliffs, regional variance warnings, decommission costs).
-	Notes         string `protobuf:"bytes,6,opt,name=notes,proto3" json:"notes,omitempty"`
+	Notes string `protobuf:"bytes,6,opt,name=notes,proto3" json:"notes,omitempty"`
+	// The other resource whose bill carries this kind's use, in words that
+	// complete "billed on ..." ("the key vault it belongs to"). Set only when
+	// nothing is billed under this kind's own name. Empty when the kind bills
+	// for itself, or bills nothing.
+	BilledOn      string `protobuf:"bytes,7,opt,name=billed_on,json=billedOn,proto3" json:"billed_on,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -205,6 +210,13 @@ func (x *CatalogKindCostProfileSpec) GetEstimateExclusions() []string {
 func (x *CatalogKindCostProfileSpec) GetNotes() string {
 	if x != nil {
 		return x.Notes
+	}
+	return ""
+}
+
+func (x *CatalogKindCostProfileSpec) GetBilledOn() string {
+	if x != nil {
+		return x.BilledOn
 	}
 	return ""
 }
@@ -377,14 +389,15 @@ var File_finops_catalogkindcostprofile_v1_spec_proto protoreflect.FileDescriptor
 
 const file_finops_catalogkindcostprofile_v1_spec_proto_rawDesc = "" +
 	"\n" +
-	"+finops/catalogkindcostprofile/v1/spec.proto\x12,dev.planton.finops.catalogkindcostprofile.v1\"\xa7\x03\n" +
+	"+finops/catalogkindcostprofile/v1/spec.proto\x12,dev.planton.finops.catalogkindcostprofile.v1\"\xc4\x03\n" +
 	"\x1aCatalogKindCostProfileSpec\x12_\n" +
 	"\rbilling_model\x18\x01 \x01(\x0e2:.dev.planton.finops.catalogkindcostprofile.v1.BillingModelR\fbillingModel\x12g\n" +
 	"\x10baseline_charges\x18\x02 \x03(\v2<.dev.planton.finops.catalogkindcostprofile.v1.BaselineChargeR\x0fbaselineCharges\x12[\n" +
 	"\fcost_drivers\x18\x03 \x03(\v28.dev.planton.finops.catalogkindcostprofile.v1.CostDriverR\vcostDrivers\x12\x1b\n" +
 	"\tfree_tier\x18\x04 \x01(\tR\bfreeTier\x12/\n" +
 	"\x13estimate_exclusions\x18\x05 \x03(\tR\x12estimateExclusions\x12\x14\n" +
-	"\x05notes\x18\x06 \x01(\tR\x05notes\"\x95\x01\n" +
+	"\x05notes\x18\x06 \x01(\tR\x05notes\x12\x1b\n" +
+	"\tbilled_on\x18\a \x01(\tR\bbilledOn\"\x95\x01\n" +
 	"\x0eBaselineCharge\x12!\n" +
 	"\fservice_name\x18\x01 \x01(\tR\vserviceName\x12\x1b\n" +
 	"\tsku_meter\x18\x02 \x01(\tR\bskuMeter\x12!\n" +

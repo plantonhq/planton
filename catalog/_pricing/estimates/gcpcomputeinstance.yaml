@@ -45,6 +45,8 @@ spec:
           at_most_cost: "8.5367076"
       total_list_cost: "0.00"
       total_at_most_cost: "24.4591683"
+      left_out_now:
+        - its Spot machines
       exclusions:
         - the boot disk's size comes from the image or snapshot, invisible in this manifest -- its GiB-month charge is excluded
         - running hours bill the fluctuating Spot market rate below the on-demand ceiling -- no committed instance rate exists, and preemption can end the run at any time

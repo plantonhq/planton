@@ -487,6 +487,7 @@ spec:
               column: family
               field_path: node_config.machine_type
               default_when_unset: e2-medium
+      left_out_now: its Spot machines
       basis: Spot nodes have no figure for now -- Google moves their price with spare capacity, never above the on-demand price
       at_most_quantity:
         - field_value:
@@ -522,6 +523,7 @@ spec:
               column: family
               field_path: node_config.machine_type
               default_when_unset: e2-medium
+      left_out_now: its Spot machines
       basis: Spot nodes have no figure for now -- Google moves their price with spare capacity, never above the on-demand price
       at_most_quantity:
         - field_value:
@@ -550,6 +552,7 @@ spec:
               column: family
               field_path: node_config.machine_type
               default_when_unset: e2-medium
+      left_out_now: its Spot machines
       basis: Spot nodes have no figure for now -- Google moves their price with spare capacity, never above the on-demand price
       at_most_quantity:
         - field_value:
@@ -590,6 +593,7 @@ spec:
               column: family
               field_path: node_config.machine_type
               default_when_unset: e2-medium
+      left_out_now: its Spot machines
       basis: Spot nodes have no figure for now -- Google moves their price with spare capacity, never above the on-demand price
       at_most_quantity:
         - field_value:
@@ -628,6 +632,7 @@ spec:
               column: family
               field_path: node_config.machine_type
               default_when_unset: e2-medium
+      left_out_now: its Spot machines
       basis: Spot nodes have no figure for now -- Google moves their price with spare capacity, never above the on-demand price
       at_most_quantity:
         - field_value:
@@ -659,6 +664,7 @@ spec:
               column: family
               field_path: node_config.machine_type
               default_when_unset: e2-medium
+      left_out_now: its Spot machines
       basis: Spot nodes have no figure for now -- Google moves their price with spare capacity, never above the on-demand price
       at_most_quantity:
         - field_value:
@@ -829,6 +835,7 @@ spec:
               column: family
               field_path: node_config.machine_type
               default_when_unset: e2-medium
+      left_out_now: its Spot machines
       basis: Spot nodes have no figure for now -- Google moves their price with spare capacity, never above the on-demand price
       at_most_quantity:
         - field_value:
@@ -864,6 +871,7 @@ spec:
               column: family
               field_path: node_config.machine_type
               default_when_unset: e2-medium
+      left_out_now: its Spot machines
       basis: Spot nodes have no figure for now -- Google moves their price with spare capacity, never above the on-demand price
       at_most_quantity:
         - field_value:
@@ -892,6 +900,7 @@ spec:
               column: family
               field_path: node_config.machine_type
               default_when_unset: e2-medium
+      left_out_now: its Spot machines
       basis: Spot nodes have no figure for now -- Google moves their price with spare capacity, never above the on-demand price
       at_most_quantity:
         - field_value:
@@ -932,6 +941,7 @@ spec:
               column: family
               field_path: node_config.machine_type
               default_when_unset: e2-medium
+      left_out_now: its Spot machines
       basis: Spot nodes have no figure for now -- Google moves their price with spare capacity, never above the on-demand price
       at_most_quantity:
         - field_value:
@@ -970,6 +980,7 @@ spec:
               column: family
               field_path: node_config.machine_type
               default_when_unset: e2-medium
+      left_out_now: its Spot machines
       basis: Spot nodes have no figure for now -- Google moves their price with spare capacity, never above the on-demand price
       at_most_quantity:
         - field_value:
@@ -1001,6 +1012,7 @@ spec:
               column: family
               field_path: node_config.machine_type
               default_when_unset: e2-medium
+      left_out_now: its Spot machines
       basis: Spot nodes have no figure for now -- Google moves their price with spare capacity, never above the on-demand price
       at_most_quantity:
         - field_value:

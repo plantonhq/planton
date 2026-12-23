@@ -385,6 +385,14 @@ message LineRule {
     // A value-keyed lookup.
     PriceLookup at_most_price_lookup = 12;
   }
+
+  // What this rule bills, when the figure for now leaves it out although it
+  // may be running, as words that complete "without ..." ("its Spot
+  // machines"). Only on a rule without a quantity, and only when the charge
+  // can be running now: a fee that starts later is not left out. The estimate
+  // then says so beside the figure, because a small number for now would
+  // otherwise read as the whole bill.
+  string left_out_now = 13;
 }
 
 // Condition compares one spec field against a literal. Comparisons read
@@ -457,8 +465,9 @@ message QuantityFactor {
     // A numeric spec field's value.
     FieldValue field_value = 2;
 
-    // The element count of a repeated spec field (snake_case dotted
-    // path), e.g. one public IPv4 address per subnet. Counting is
+    // The element count of a repeated spec field, or the entry count of a
+    // map (snake_case dotted path), e.g. one public IPv4 address per
+    // subnet, or one secret per entry a container reads. Counting is
     // always determinate -- placeholders in the elements do not matter.
     string count_of = 3;
 
@@ -541,11 +550,11 @@ message ZoneList {
   bool adds_to_location_zone = 2;
 }
 
-// SumOfCounts adds up the elements of several repeated fields and takes
-// off an included allotment, floored at zero (a load balancer's first five
+// SumOfCounts adds up the elements of several repeated fields and maps and
+// takes off an included allotment, floored at zero (a load balancer's first five
 // rules, of either type, are in its base price).
 message SumOfCounts {
-  // Paths to the repeated fields.
+  // Paths to the repeated fields and maps.
   repeated string count_of = 1;
 
   // The included allotment, as a decimal string. Empty means none.

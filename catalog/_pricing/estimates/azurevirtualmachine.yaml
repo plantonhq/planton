@@ -79,6 +79,8 @@ spec:
           at_most_cost: "140.1600"
       total_list_cost: "0.00"
       total_at_most_cost: "140.1600"
+      left_out_now:
+        - its Spot machines
       exclusions:
         - with no os_disk.disk_size_gb the OS disk takes the image's size, and bills its own monthly fee, which this manifest does not carry
         - data disks, network interfaces and public IPs bill on their own components

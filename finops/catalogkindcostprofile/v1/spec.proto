@@ -43,6 +43,12 @@ message CatalogKindCostProfileSpec {
   // Free-form notes on cost behavior that fits no structured field
   // (pricing cliffs, regional variance warnings, decommission costs).
   string notes = 6;
+
+  // The other resource whose bill carries this kind's use, in words that
+  // complete "billed on ..." ("the key vault it belongs to"). Set only when
+  // nothing is billed under this kind's own name. Empty when the kind bills
+  // for itself, or bills nothing.
+  string billed_on = 7;
 }
 
 // BillingModel classifies how a kind's cloud cost accrues.

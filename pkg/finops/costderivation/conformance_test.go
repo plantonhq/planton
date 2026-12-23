@@ -327,6 +327,16 @@ func checkLineRule(
 		}
 	}
 
+	// "without its Spot machines" is said of a charge that has only a maximum.
+	if leftOut := rule.GetLeftOutNow(); leftOut != "" {
+		if len(rule.GetQuantity()) > 0 {
+			t.Errorf("line %q is in the figure for now, so left_out_now can't say it is missing", meter)
+		}
+		if leftOut != strings.Trim(leftOut, " .") {
+			t.Errorf("line %q: left_out_now %q must read on from \"without\"", meter, leftOut)
+		}
+	}
+
 	checkPrice(t, meter, spec, scopeDescriptor, rule, entries)
 	if rule.GetAtMostPrice() != nil {
 		if len(rule.GetAtMostQuantity()) == 0 {

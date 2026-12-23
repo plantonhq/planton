@@ -112,7 +112,7 @@ func evaluate(sc scope, book *pricebook.Book) (*estimatemodelv1.PresetEstimateMo
 	if err != nil {
 		return nil, err
 	}
-	lines, atMostUnknown, err := evaluateLines(sc, book, region)
+	bill, err := evaluateLines(sc, book, region)
 	if err != nil {
 		return nil, err
 	}
@@ -133,12 +133,21 @@ func evaluate(sc scope, book *pricebook.Book) (*estimatemodelv1.PresetEstimateMo
 		RegionAssumption:    region,
 		Currency:            spec.GetCurrency(),
 		HoursPerMonth:       spec.GetHoursPerMonth(),
-		QuantityLines:       lines,
+		QuantityLines:       bill.lines,
 		Exclusions:          exclusions,
 		Notes:               strings.Join(notes, " "),
-		AtMostUnknownReason: atMostUnknown,
+		AtMostUnknownReason: bill.atMostUnknown,
+		LeftOutNow:          bill.leftOutNow,
 		Rates:               rates,
 	}, nil
+}
+
+// bill is what a configuration owes: its lines, why it has no maximum when
+// it has none, and what may be running now that the lines give no figure.
+type bill struct {
+	lines         []*estimatemodelv1.QuantityLine
+	atMostUnknown string
+	leftOutNow    []string
 }
 
 // evaluateLines applies every line rule, merges same-meter-same-price
@@ -148,7 +157,7 @@ func evaluate(sc scope, book *pricebook.Book) (*estimatemodelv1.PresetEstimateMo
 //
 // A line's maximum never refuses the estimate. When the configuration can
 // grow in a way the rules or the book cannot price, the figure for now
-// stands, every maximum is withheld, and the second result says why --
+// stands, every maximum is withheld, and atMostUnknown says why --
 // a partial maximum would be read as a ceiling and is not one.
 //
 // A rule with expand_over evaluates once per element of the named
@@ -157,7 +166,7 @@ func evaluate(sc scope, book *pricebook.Book) (*estimatemodelv1.PresetEstimateMo
 // the scope for the rule's value-carrying paths -- elements resolving
 // to the same meter and price merge by the ordinary rule, so identical
 // instances collapse to one line whose quantity is the sum.
-func evaluateLines(sc scope, book *pricebook.Book, region string) ([]*estimatemodelv1.QuantityLine, string, error) {
+func evaluateLines(sc scope, book *pricebook.Book, region string) (*bill, error) {
 	type merged struct {
 		line        *estimatemodelv1.QuantityLine
 		now         *big.Rat
@@ -169,6 +178,7 @@ func evaluateLines(sc scope, book *pricebook.Book, region string) ([]*estimatemo
 	var ordered []*merged
 
 	atMostUnknown := ""
+	var leftOutNow []string
 	// unknownCeiling absorbs a refusal that only a maximum meets.
 	unknownCeiling := func(err error) error {
 		refusal, err := asRefusal(err)
@@ -181,11 +191,17 @@ func evaluateLines(sc scope, book *pricebook.Book, region string) ([]*estimatemo
 		return nil
 	}
 
+	leaveOut := func(rule *derivationv1.LineRule) {
+		if what := rule.GetLeftOutNow(); what != "" {
+			leftOutNow = appendOnce(leftOutNow, what)
+		}
+	}
+
 	for _, refusal := range sc.spec.GetAtMostRefusals() {
 		holds, err := sc.conditionsHold(refusal.GetWhen())
 		if err != nil {
 			if err := unknownCeiling(err); err != nil {
-				return nil, "", err
+				return nil, err
 			}
 			break
 		}
@@ -199,17 +215,17 @@ func evaluateLines(sc scope, book *pricebook.Book, region string) ([]*estimatemo
 		scopes, err := ruleScopes(sc, rule)
 		if err != nil {
 			if len(rule.GetQuantity()) > 0 {
-				return nil, "", err
+				return nil, err
 			}
 			if err := unknownCeiling(err); err != nil {
-				return nil, "", err
+				return nil, err
 			}
 			continue
 		}
 		for _, element := range scopes {
-			charge, err := evaluateCharge(element, rule, book, region, unknownCeiling)
+			charge, err := evaluateCharge(element, rule, book, region, unknownCeiling, leaveOut)
 			if err != nil {
-				return nil, "", err
+				return nil, err
 			}
 			if charge == nil {
 				continue
@@ -256,7 +272,7 @@ func evaluateLines(sc scope, book *pricebook.Book, region string) ([]*estimatemo
 		}
 		lines = append(lines, m.line)
 	}
-	return lines, atMostUnknown, nil
+	return &bill{lines: lines, atMostUnknown: atMostUnknown, leftOutNow: leftOutNow}, nil
 }
 
 // charge is what one rule bills in one scope: the quantity now and its
@@ -270,13 +286,15 @@ type charge struct {
 // evaluateCharge evaluates a rule in one scope. Nothing billed now or at
 // the ceiling is nil. The ceiling is never below what bills now, so an
 // unset maximum (0) states none. A refusal met only by the ceiling goes to
-// unknownCeiling and leaves the charge for now standing.
+// unknownCeiling and leaves the charge for now standing. A charge that can
+// bill but has no figure for now goes to leaveOut, priced ceiling or not.
 func evaluateCharge(
 	sc scope,
 	rule *derivationv1.LineRule,
 	book *pricebook.Book,
 	region string,
 	unknownCeiling func(error) error,
+	leaveOut func(*derivationv1.LineRule),
 ) (*charge, error) {
 	if len(rule.GetQuantity()) == 0 && len(rule.GetAtMostQuantity()) == 0 {
 		return nil, fmt.Errorf("line %q has no quantity factors", rule.GetSkuMeter())
@@ -295,6 +313,7 @@ func evaluateCharge(
 			if err := unknownCeiling(err); err != nil {
 				return nil, err
 			}
+			leaveOut(rule)
 		} else {
 			ceiling = grown
 		}
@@ -305,6 +324,7 @@ func evaluateCharge(
 		if ceiling.Sign() == 0 {
 			return nil, nil
 		}
+		leaveOut(rule)
 		// A line that bills nothing now has no committed rate to be
 		// indeterminate about: its ceiling takes the dearest price the
 		// provider could charge.
