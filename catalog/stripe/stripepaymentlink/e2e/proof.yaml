@@ -16,9 +16,9 @@ spec:
                 - payment_link_id
             recipe_digest: b3d79470a69b28b55081b01d8bc0cdaee37bfbf1974e7350a43b1b7ae67ea05d
             result: round_tripped
-          module_digest: b56f436aa8fa3317d6e36c446cadde15356721e2e6cef04946030cfc18fd5cc9
-          proven_on: "2026-12-22"
+          module_digest: b48152da985f3a5afffe94015d3e0bb742ab8584ac7f578a9075e19b5c7ae9a8
+          proven_on: "2026-12-23"
           scenarios:
             - minimal
             - trial-and-promo-codes
-          source: e2e-prove run on 2026-12-22T11:57:49Z
+          source: e2e-prove run on 2026-12-23T02:49:56Z

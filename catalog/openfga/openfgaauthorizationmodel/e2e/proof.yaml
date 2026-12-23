@@ -1,0 +1,17 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: openfgaauthorizationmodel
+spec:
+    engines:
+        - engine: tofu
+          import:
+            attributes_supplied:
+                - id
+            recipe_digest: e2d4ea3dbe3e993c817f2272a5abc0036967cf25b069cb7fa9e5f167a8e08e55
+            result: round_tripped
+          module_digest: 70bd12032685ce12cde62f3bce362e03cb692685cfcfc5b9f5221505327ef1d0
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T01:46:18Z

@@ -1,0 +1,21 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: openfgarelationshiptuple
+spec:
+    engines:
+        - engine: tofu
+          import:
+            attributes_supplied:
+                - user
+                - object
+                - user
+                - object
+            recipe_digest: 2d1610a39c8eced0fc135f4867d2549383964d2398c4ec4d80aa10b506f70df7
+            result: round_tripped
+          module_digest: 5b2ded1e150646f72515c9bf94d444f8d53eef15d72124daebbc1266a382eecf
+          proven_on: "2026-12-23"
+          scenarios:
+            - group-on-a-pinned-model
+            - minimal
+          source: e2e-prove run on 2026-12-23T01:46:18Z

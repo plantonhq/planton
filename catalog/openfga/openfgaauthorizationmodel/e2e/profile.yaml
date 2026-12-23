@@ -4,7 +4,7 @@ metadata:
   name: openfgaauthorizationmodel
 spec:
   tier: 2
-  # The module refused every deploy until 2026-12-23. Deploy, re-plan, import
-  # and destroy pass by hand on a local OpenFGA server; the lane has not run.
-  status: pending_proof
+  status: green
+  validated_provisioners:
+    - tofu
   timeout_minutes: 5

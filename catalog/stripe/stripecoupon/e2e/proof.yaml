@@ -18,11 +18,11 @@ spec:
                 - coupon_id
             recipe_digest: 3c1311b7312290ea7da304acfd46e7bf04bb3d1c69883e0392b5371c5a97484c
             result: round_tripped
-          module_digest: 16545071ea0a45b0b418a0731f231853db787451d2a37721f7a23530605ee746
-          proven_on: "2026-12-22"
+          module_digest: 5eb95774f2770f6e754b372b0464a2548d357af43ab692c0565c43d62dd585a2
+          proven_on: "2026-12-23"
           scenarios:
             - amount-in-currencies
             - applies-to-products
             - deleted-outside-planton
             - minimal
-          source: e2e-prove run on 2026-12-22T11:57:49Z
+          source: e2e-prove run on 2026-12-23T02:49:56Z
