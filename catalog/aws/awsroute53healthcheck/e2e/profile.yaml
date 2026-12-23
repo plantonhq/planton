@@ -8,7 +8,8 @@ spec:
   # check must report its child set) -> destroy -> verify-destroyed on both
   # provisioners. The check is a registry leaf (no prerequisites); the
   # https-endpoint scenario ships DISABLED so the global checker fleet
-  # never probes the placeholder endpoint, and the calculated-aggregate
+  # never probes the placeholder endpoint, the http-default-port scenario
+  # does the same for the other default port, and the calculated-aggregate
   # scenario composes a same-kind child fixture via the PATH-form
   # e2e-prerequisites annotation (an extra instance — the kind-name form is
   # for other kinds' install profiles) and carries an EXPLICIT-ZERO
@@ -30,11 +31,6 @@ spec:
   # rejects reserved/documentation IPs at CreateHealthCheck server-side —
   # the child fixture now places its placeholder in fqdn (see the fixture's
   # comment and the ip_address spec field comment).
-  status: deferred
-  deferred_reason: >-
-    An HTTPS check that leaves the port to its default deploys, but
-    every later plan wants to remove the port AWS filled in, 443
-    (measured live on OpenTofu on 2026-12-22). A calculated check
-    passed. It runs again once the module is fixed.
+  status: green
   validated_provisioners: [pulumi, terraform]
   timeout_minutes: 15

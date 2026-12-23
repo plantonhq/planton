@@ -200,10 +200,8 @@ Required for (and only valid with) HTTP_STR_MATCH / HTTPS_STR_MATCH.
 
 `int32` · optional (explicit presence)
 
-Seconds between probes from each checker: 10 or 30. AWS defaults to 30
-when omitted — no default is materialized here, because the field only
-exists for endpoint checks and a manufactured value would be dead
-configuration on every other type. Create-time immutable (ForceNew).
+Seconds between probes from each checker: 10 or 30. An endpoint
+check that omits it probes every 30 seconds. Create-time immutable (ForceNew).
 Fast (10s) checks cost more but detect failures ~3x sooner.
 
 - rule: {"int32":{"in":[10,30]}}

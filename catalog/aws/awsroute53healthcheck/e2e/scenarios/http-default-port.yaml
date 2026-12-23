@@ -1,0 +1,23 @@
+# HTTP AwsRoute53HealthCheck scenario: the shortest endpoint check a person
+# writes, with no port. AWS fills in 80 and reports it back, so the plan after
+# the deploy is empty only if the module sent the same default. Created
+# DISABLED, so the checker fleet never probes the placeholder domain.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsRoute53HealthCheck
+metadata:
+  name: planton-oss-e2e-awsroute53healthcheck-http
+  id: planton-oss-e2e-awsroute53healthcheck-http
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsroute53healthcheck
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  checkType: HTTP
+  fqdn: e2e-placeholder.example.com
+  disabled: true

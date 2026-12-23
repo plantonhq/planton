@@ -40,16 +40,18 @@ func Resources(ctx *pulumi.Context, iacInput *awsroute53healthcheckv1alpha1.AwsR
 	// --- Endpoint checks (HTTP / HTTPS / *_STR_MATCH / TCP) ------------------
 	// fqdn alone: Route 53 resolves and probes it (and sends it as the Host
 	// header). ip_address alone or with fqdn: the probe goes to the IP.
-	// Unset optionals stay nil so the provider applies its own defaults
-	// (port 80/443, resource path "/", all checker regions).
+	// Unset optionals stay nil so AWS applies its own defaults (resource path
+	// "/", all checker regions). The port is the exception: AWS fills it in
+	// and reports it back, so it is sent as that same default. Left out, every
+	// later plan would propose removing it.
 	if spec.Fqdn != "" {
 		args.Fqdn = pulumi.String(spec.Fqdn)
 	}
 	if spec.IpAddress != "" {
 		args.IpAddress = pulumi.String(spec.IpAddress)
 	}
-	if spec.Port != 0 {
-		args.Port = pulumi.Int(int(spec.Port))
+	if port := checkPort(spec.CheckType, spec.Port); port != 0 {
+		args.Port = pulumi.Int(int(port))
 	}
 	if spec.ResourcePath != "" {
 		args.ResourcePath = pulumi.String(spec.ResourcePath)
@@ -61,6 +63,9 @@ func Resources(ctx *pulumi.Context, iacInput *awsroute53healthcheckv1alpha1.AwsR
 	// Probe tuning only exists where probing happens (endpoint checks) —
 	// mirroring the Terraform module's type gate check-for-check.
 	if isEndpointCheck {
+		// Sent even when unset, as AWS's own default: AWS reports 30 back, and
+		// the provider replaces the check when the two differ.
+		args.RequestInterval = pulumi.Int(30)
 		if spec.RequestInterval != nil {
 			args.RequestInterval = pulumi.Int(int(spec.GetRequestInterval()))
 		}
@@ -127,4 +132,21 @@ func Resources(ctx *pulumi.Context, iacInput *awsroute53healthcheckv1alpha1.AwsR
 	ctx.Export(OpHealthCheckArn, createdHealthCheck.Arn)
 
 	return nil
+}
+
+// checkPort returns the port a check probes: the spec's own, or AWS's default
+// for the check type. Zero means no port is sent: TCP has no default (the spec
+// requires its port), and the other types probe nothing.
+func checkPort(checkType string, port int32) int32 {
+	if port != 0 {
+		return port
+	}
+	switch checkType {
+	case "HTTP", "HTTP_STR_MATCH":
+		return 80
+	case "HTTPS", "HTTPS_STR_MATCH":
+		return 443
+	default:
+		return 0
+	}
 }
