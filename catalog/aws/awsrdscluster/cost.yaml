@@ -51,7 +51,7 @@ spec:
       impact: Multi-AZ RDS clusters bill the provisioned IOPS monthly -- AWS requires the value for io1/io2/gp3 cluster storage.
     - field_path: backtrack_window_seconds
       sku_meter: backtrack change records
-      pricing_unit: change records
+      pricing_unit: change-record-hours
       impact: Aurora MySQL backtrack bills per million change records retained across the window -- a churning database with a 72-hour window accumulates real money.
     - field_path: backup_retention_period
       sku_meter: backup storage

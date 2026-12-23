@@ -19,6 +19,14 @@ spec:
     assumption: us-east-1
   refusals:
     - when:
+        - field_path: metadata_configuration.mode
+          op: equals
+          value: USER_PROVISIONED
+        - field_path: storage_type
+          op: not_equals
+          value: INTELLIGENT_TIERING
+      reason: metadata IOPS above what the storage size includes bill every month, and these rules cannot take the included part off
+    - when:
         - field_path: backup_id
           op: is_set
       reason: A file system restored from a backup inherits its storage capacity and most settings from the backup, which the manifest does not state -- the committed storage charge cannot be derived honestly
@@ -154,15 +162,6 @@ spec:
           op: is_set
       price_slug: cloudwatch-logs-ingestion
       basis: every GB of data-repository events logged
-    - sku_meter: provisioned Metadata IOPS
-      applies_when:
-        - field_path: metadata_configuration.iops
-          op: is_set
-        - field_path: storage_type
-          op: not_equals
-          value: INTELLIGENT_TIERING
-      price_slug: fsx-lustre-metadata-iops
-      basis: every metadata IOPS above what the storage size includes
   exclusions:
     - applies_when:
         - field_path: storage_type

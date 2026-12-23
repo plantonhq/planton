@@ -51,11 +51,16 @@ spec:
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
           retrieved_on: "2026-12-24"
           basis: every GB of backups kept beyond the free amount, which is the size of the cluster
+        - sku_meter: log export ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of exported database logs
       exclusions:
         - Aurora cluster storage bills per consumed GB-month and grows with data
         - storage I/O requests on standard (non-I/O-Optimized) Aurora storage are workload-dependent
-        - backup storage beyond the free allowance grows with churn across the configured retention window
-        - CloudWatch ingestion for the exported logs depends on database chatter
         - data transfer between AZs and out of the region
         - an engine version past its standard support adds a charge for every vCPU or capacity unit each hour, from a date AWS sets
       notes: Performance Insights is enabled but free at the default 7-day retention. The managed master password and deletion protection add no charge of their own.
@@ -96,12 +101,23 @@ spec:
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
           retrieved_on: "2026-12-24"
           basis: every GB of backups kept beyond the free amount, which is the size of the cluster
+        - sku_meter: backtrack change records
+          service_name: Amazon Relational Database Service
+          pricing_unit: change-record-hours
+          list_unit_price: "0.000000012"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every changed record, for each hour it is kept to rewind to
+        - sku_meter: log export ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of exported database logs
       exclusions:
         - Aurora cluster storage bills per consumed GB-month and grows with data
         - storage I/O requests on standard (non-I/O-Optimized) Aurora storage are workload-dependent
-        - backtrack change records across the configured backtrack window bill per million records and follow write churn
-        - backup storage beyond the free allowance grows with churn across the configured retention window
-        - CloudWatch ingestion for the exported logs depends on database chatter
         - data transfer between AZs and out of the region
         - an engine version past its standard support adds a charge for every vCPU or capacity unit each hour, from a date AWS sets
       notes: Performance Insights is enabled but free at the default 7-day retention. The managed master password and deletion protection add no charge of their own.
@@ -146,12 +162,17 @@ spec:
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
           retrieved_on: "2026-12-24"
           basis: every GB of backups kept beyond the free amount, which is the size of the cluster
+        - sku_meter: Data API requests
+          service_name: Amazon Relational Database Service
+          pricing_unit: requests
+          list_unit_price: "0.00000035"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every request made through the Data API. The price steps down past a billion a month
       exclusions:
         - a serverless instance bills the capacity it uses, between the two figures. With min_capacity 0 it can pause, and then bills no compute
         - Aurora cluster storage bills per consumed GB-month and grows with data (it bills even while compute is paused)
         - storage I/O requests on standard (non-I/O-Optimized) Aurora storage are workload-dependent
-        - Data API requests (enable_http_endpoint) bill per million requests past the free allowance, which covers only the first year of usage
-        - backup storage beyond the free allowance grows with churn across the configured retention window
         - data transfer between AZs and out of the region
         - an engine version past its standard support adds a charge for every vCPU or capacity unit each hour, from a date AWS sets
       notes: min_capacity 0 means no committed compute spend -- the db.serverless instances pause after 5 idle minutes and resume on the next connection. Every dollar of this preset follows usage.
@@ -192,11 +213,16 @@ spec:
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
           retrieved_on: "2026-12-24"
           basis: every GB of backups kept beyond the free amount, which is the size of the cluster
+        - sku_meter: backtrack change records
+          service_name: Amazon Relational Database Service
+          pricing_unit: change-record-hours
+          list_unit_price: "0.000000012"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every changed record, for each hour it is kept to rewind to
       exclusions:
         - Aurora cluster storage bills per consumed GB-month -- immediately material here, since the S3 restore lands the migrated dataset on day one
         - storage I/O requests on standard (non-I/O-Optimized) Aurora storage are workload-dependent
-        - backtrack change records across the configured backtrack window bill per million records and follow write churn
-        - backup storage beyond the free allowance grows with churn across the configured retention window
         - data transfer between AZs and out of the region
         - an engine version past its standard support adds a charge for every vCPU or capacity unit each hour, from a date AWS sets
       notes: The one-time S3 restore itself adds no RDS charge; S3 storage and request costs for the XtraBackup files belong to the source bucket.

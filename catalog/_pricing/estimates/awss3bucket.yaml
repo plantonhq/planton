@@ -44,7 +44,7 @@ spec:
       exclusions:
         - storage bills per GB-month by storage class and grows with the data written
         - requests and data transfer are entirely traffic-dependent
-        - configuration-attached fees (KMS requests, Intelligent-Tiering monitoring, analytics, inventory, request metrics, metadata tables) activate only once objects exist
+        - configuration-attached fees (KMS requests, request metrics, metadata tables) activate only once objects exist
       notes: An empty bucket bills nothing.
     - preset: 02-public-static-website
       region_assumption: us-east-1
@@ -76,7 +76,7 @@ spec:
       exclusions:
         - storage bills per GB-month by storage class and grows with the data written
         - requests and data transfer are entirely traffic-dependent
-        - configuration-attached fees (KMS requests, Intelligent-Tiering monitoring, analytics, inventory, request metrics, metadata tables) activate only once objects exist
+        - configuration-attached fees (KMS requests, request metrics, metadata tables) activate only once objects exist
       notes: An empty bucket bills nothing.
     - preset: 03-log-archive-lifecycle
       region_assumption: us-east-1
@@ -108,7 +108,7 @@ spec:
       exclusions:
         - storage bills per GB-month by storage class and grows with the data written
         - requests and data transfer are entirely traffic-dependent
-        - configuration-attached fees (KMS requests, Intelligent-Tiering monitoring, analytics, inventory, request metrics, metadata tables) activate only once objects exist
+        - configuration-attached fees (KMS requests, request metrics, metadata tables) activate only once objects exist
       notes: An empty bucket bills nothing.
     - preset: 04-governed-data-lake
       region_assumption: us-east-1
@@ -137,8 +137,22 @@ spec:
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
           retrieved_on: "2026-12-24"
           basis: every GET and other request
+        - sku_meter: storage class analysis
+          service_name: Amazon Simple Storage Service
+          pricing_unit: objects monitored
+          list_unit_price: "0.0000001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every object the analysis watches each month
+        - sku_meter: inventory reports
+          service_name: Amazon Simple Storage Service
+          pricing_unit: objects listed
+          list_unit_price: "0.0000000025"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every object listed in a report
       exclusions:
         - storage bills per GB-month by storage class and grows with the data written
         - requests and data transfer are entirely traffic-dependent
-        - configuration-attached fees (KMS requests, Intelligent-Tiering monitoring, analytics, inventory, request metrics, metadata tables) activate only once objects exist
+        - configuration-attached fees (KMS requests, request metrics, metadata tables) activate only once objects exist
       notes: An empty bucket bills nothing.

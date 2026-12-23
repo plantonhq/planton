@@ -18,6 +18,12 @@ spec:
   region:
     from_field: region
     assumption: us-east-1
+  refusals:
+    - when:
+        - field_path: disk_iops_configuration.mode
+          op: equals
+          value: USER_PROVISIONED
+      reason: SSD IOPS above the 3 included with each GiB bill every month, and these rules cannot take the included part off
   lines:
     - sku_meter: provisioned SSD storage
       quantity:
@@ -69,50 +75,6 @@ spec:
           value: "0"
       price_slug: fsx-ontap-backup-storage
       basis: every GB of backups kept
-    - sku_meter: provisioned SSD IOPS
-      applies_when:
-        - field_path: disk_iops_configuration.iops
-          op: is_set
-        - field_path: deployment_type
-          op: equals
-          value: SINGLE_AZ_1
-      price_slug: fsx-ontap-ssd-iops-single-az-1
-      basis: every IOPS above the 3 included with each GiB
-    - sku_meter: provisioned SSD IOPS
-      applies_when:
-        - field_path: disk_iops_configuration.iops
-          op: is_set
-        - field_path: deployment_type
-          op: equals
-          value: SINGLE_AZ_2
-      price_slug: fsx-ontap-ssd-iops-single-az-2
-      basis: every IOPS above the 3 included with each GiB
-    - sku_meter: provisioned SSD IOPS
-      applies_when:
-        - field_path: disk_iops_configuration.iops
-          op: is_set
-        - field_path: deployment_type
-          op: equals
-          value: MULTI_AZ_1
-      price_slug: fsx-ontap-ssd-iops-multi-az-1
-      basis: every IOPS above the 3 included with each GiB
-    - sku_meter: provisioned SSD IOPS
-      applies_when:
-        - field_path: disk_iops_configuration.iops
-          op: is_set
-        - field_path: deployment_type
-          op: equals
-          value: MULTI_AZ_2
-      price_slug: fsx-ontap-ssd-iops-multi-az-2
-      basis: every IOPS above the 3 included with each GiB
-    - sku_meter: provisioned SSD IOPS
-      applies_when:
-        - field_path: disk_iops_configuration.iops
-          op: is_set
-        - field_path: deployment_type
-          op: is_unset
-      price_slug: fsx-ontap-ssd-iops-single-az-2
-      basis: every IOPS above the 3 included with each GiB
   exclusions:
     - text: capacity pool storage bills per GB-month actually consumed as volumes tier cold data (a tiering_policy decision on AwsFsxOntapVolume), plus per-operation request charges whenever tiered data is accessed
     - text: data transfer when clients access the file system from an Availability Zone other than the preferred one is traffic-dependent

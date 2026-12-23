@@ -44,11 +44,23 @@ spec:
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonNeptune/20261127021623/us-west-2/index.json
           retrieved_on: "2026-12-24"
           basis: every read or write request the database makes to its storage
+        - sku_meter: backup storage
+          service_name: Amazon Neptune
+          pricing_unit: GB-months
+          list_unit_price: "0.021"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonNeptune/20261127021623/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of backups kept beyond the free amount, which is the size of the cluster
+        - sku_meter: log export ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of exported database logs
       exclusions:
         - cluster storage bills per consumed GB-month and grows with data
         - storage I/O requests on standard (non-I/O-Optimized) storage are workload-dependent
-        - backup storage beyond the free allowance grows with churn across the configured retention window
-        - CloudWatch ingestion for the exported logs depends on database activity
         - data transfer between AZs and out of the region
       notes: IAM database authentication and deletion protection add no charge of their own.
     - preset: 02-serverless
@@ -85,10 +97,16 @@ spec:
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonNeptune/20261127021623/us-west-2/index.json
           retrieved_on: "2026-12-24"
           basis: every read or write request the database makes to its storage
+        - sku_meter: backup storage
+          service_name: Amazon Neptune
+          pricing_unit: GB-months
+          list_unit_price: "0.021"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonNeptune/20261127021623/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of backups kept beyond the free amount, which is the size of the cluster
       exclusions:
         - NCU-hours above the scaling floor are demand-driven, up to the configured max_capacity ceiling per instance per hour
         - cluster storage bills per consumed GB-month and grows with data
         - storage I/O requests on standard (non-I/O-Optimized) storage are workload-dependent
-        - backup storage beyond the free allowance grows with churn across the configured retention window
         - data transfer between AZs and out of the region
       notes: Estimated at the scaling floor -- the committed always-on spend; demand may bill up to the configured max_capacity ceiling on every instance.

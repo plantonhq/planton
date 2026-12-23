@@ -255,6 +255,36 @@ spec:
           op: is_unset
       price_slug: aurora-backup-storage
       basis: every GB of backups kept beyond the free amount, which is the size of the cluster
+    - sku_meter: backtrack change records
+      applies_when:
+        - field_path: engine
+          op: equals
+          value: aurora-mysql
+        - field_path: backtrack_window_seconds
+          op: not_equals
+          value: "0"
+      price_slug: aurora-backtrack-change-records
+      basis: every changed record, for each hour it is kept to rewind to
+    - sku_meter: Data API requests
+      applies_when:
+        - field_path: enable_http_endpoint
+          op: equals
+          value: "true"
+      price_slug: aurora-data-api-requests
+      basis: every request made through the Data API. The price steps down past a billion a month
+    - sku_meter: log export ingestion
+      applies_when:
+        - field_path: enabled_cloudwatch_logs_exports
+          op: is_set
+      price_slug: cloudwatch-logs-ingestion
+      basis: every GB of exported database logs
+    - sku_meter: Enhanced Monitoring ingestion
+      applies_when:
+        - field_path: monitoring_interval
+          op: not_equals
+          value: "0"
+      price_slug: cloudwatch-logs-ingestion
+      basis: every GB of operating system metrics, more at a shorter interval
   exclusions:
     - applies_when:
         - field_path: serverless_v2_scaling
@@ -279,31 +309,7 @@ spec:
           op: not_equals
           value: aurora-iopt1
       text: storage I/O requests on standard (non-I/O-Optimized) Aurora storage are workload-dependent
-    - applies_when:
-        - field_path: enable_http_endpoint
-          op: equals
-          value: "true"
-      text: Data API requests (enable_http_endpoint) bill per million requests past the free allowance, which covers only the first year of usage
-    - applies_when:
-        - field_path: backtrack_window_seconds
-          op: not_equals
-          value: "0"
-      text: backtrack change records across the configured backtrack window bill per million records and follow write churn
-    - applies_when:
-        - field_path: backup_retention_period
-          op: not_equals
-          value: "0"
-      text: backup storage beyond the free allowance grows with churn across the configured retention window
-    - applies_when:
-        - field_path: enabled_cloudwatch_logs_exports
-          op: is_set
-      text: CloudWatch ingestion for the exported logs depends on database chatter
     - text: data transfer between AZs and out of the region
-    - applies_when:
-        - field_path: monitoring_interval
-          op: not_equals
-          value: "0"
-      text: Enhanced Monitoring writes metrics to CloudWatch Logs, billed by the GB
     - applies_when:
         - field_path: activity_stream
           op: is_set

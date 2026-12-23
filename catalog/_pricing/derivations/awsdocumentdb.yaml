@@ -126,6 +126,15 @@ spec:
           value: iopt1
       price_slug: docdb-storage-io
       basis: every read or write request the database makes to its storage
+    - sku_meter: backup storage
+      price_slug: docdb-backup-storage
+      basis: every GB of backups kept beyond the free amount, which is the size of the cluster
+    - sku_meter: log export ingestion
+      applies_when:
+        - field_path: enabled_cloudwatch_logs_exports
+          op: is_set
+      price_slug: cloudwatch-logs-ingestion
+      basis: every GB of exported database logs
   exclusions:
     - applies_when:
         - field_path: serverless_v2_scaling
@@ -137,15 +146,6 @@ spec:
           op: not_equals
           value: iopt1
       text: storage I/O requests on standard (non-I/O-Optimized) storage are workload-dependent
-    - applies_when:
-        - field_path: backup_retention_period
-          op: not_equals
-          value: "0"
-      text: backup storage beyond the free allowance grows with churn across the configured retention window
-    - applies_when:
-        - field_path: enabled_cloudwatch_logs_exports
-          op: is_set
-      text: CloudWatch ingestion for the exported logs depends on database activity
     - text: data transfer between AZs and out of the region
   notes:
     - applies_when:

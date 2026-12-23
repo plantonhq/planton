@@ -2094,3 +2094,12 @@
   - aoss-indexing-ocu x 730
   - aoss-search-ocu x 730
   maximum_unknown: true
+- name: a file system that pays for more disk speed
+  kind: awsfsxontapfilesystem
+  spec:
+    region: us-east-1
+    deployment_type: MULTI_AZ_2
+    storage_capacity_gib: 1024
+    throughput_capacity: 384
+    disk_iops_configuration: {mode: USER_PROVISIONED, iops: 10000}
+  refused: SSD IOPS
