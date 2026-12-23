@@ -2696,6 +2696,9 @@ spec:
       pulumi_type: aws:ecs/service:Service
       id_format: "{ecs_cluster_name}/{ecs_service_name}"
       config_only_attributes: [force_delete, force_new_deployment, sigint_rollback, wait_for_steady_state]
+      # An import reads the task definition as family:revision, a manifest gives
+      # its ARN: the same revision written two ways.
+      write_normalized_attributes: [task_definition]
     - terraform_type: aws_ecs_task_definition
       pulumi_type: aws:ecs/taskDefinition:TaskDefinition
       id_format: "{task_definition_arn}"
