@@ -18,6 +18,7 @@ spec:
           - rds:DeleteDBCluster
           - rds:ModifyDBCluster
           - rds:DescribeDBClusters
+          - rds:DescribeGlobalClusters
           - rds:RestoreDBClusterFromSnapshot
           - rds:AddTagsToResource
           - rds:RemoveTagsFromResource

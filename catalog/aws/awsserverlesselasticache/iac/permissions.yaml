@@ -37,6 +37,31 @@ spec:
         reach: target
         privilege: ordinary
         notes: The first ElastiCache resource in an account creates the ElastiCache service-linked role automatically (it manages the cache's VPC endpoints and network interfaces); scoped to exactly that role path.
+      - sid: CreateCacheEndpoint
+        actions:
+          - ec2:CreateVpcEndpoint
+          - ec2:CreateTags
+        resources:
+          - arn:aws:ec2:*:*:vpc-endpoint/*
+          - arn:aws:ec2:*:*:vpc/*
+          - arn:aws:ec2:*:*:subnet/*
+          - arn:aws:ec2:*:*:security-group/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "ElastiCache puts a VPC endpoint in front of a serverless cache with the permissions of the identity that deploys. Without them the cache ends in create-failed, and only CloudTrail says why."
+      - sid: DescribeVpcContext
+        actions:
+          - ec2:DescribeVpcs
+          - ec2:DescribeSubnets
+          - ec2:DescribeSecurityGroups
+          - ec2:DescribeVpcEndpoints
+        resources:
+          - "*"
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "ElastiCache checks the network it is about to use. EC2 lets no Describe action be scoped to a resource."
       - sid: UseCustomerManagedKeys
         actions:
           - kms:DescribeKey

@@ -18,6 +18,7 @@ spec:
           - rds:DeleteDBCluster
           - rds:ModifyDBCluster
           - rds:DescribeDBClusters
+          - rds:DescribeGlobalClusters
           - rds:RestoreDBClusterFromSnapshot
           - rds:RestoreDBClusterToPointInTime
           - rds:AddTagsToResource
@@ -88,6 +89,19 @@ spec:
         reach: target
         privilege: ordinary
         notes: Subnet-group creation and security-group attachment validate their references. EC2 Describe APIs support no resource-level scoping, so the wildcard is the narrowest possible scope.
+      - sid: ManageMasterUserSecret
+        actions:
+          - secretsmanager:CreateSecret
+          - secretsmanager:TagResource
+          - secretsmanager:DescribeSecret
+        resources:
+          - arn:aws:secretsmanager:*:*:secret:rds!*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: manage_master_user_password
+        notes: "With manage_master_user_password on, DocumentDB creates and tags the master user's secret with the permissions of the identity that deploys, and deletes it with the cluster. Limited to the secrets AWS names rds!."
       - sid: UseCustomerManagedKeys
         actions:
           - kms:DescribeKey

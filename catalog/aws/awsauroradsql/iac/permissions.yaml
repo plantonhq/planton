@@ -14,6 +14,7 @@ spec:
         actions:
           - dsql:CreateCluster
           - dsql:GetCluster
+          - dsql:GetVpcEndpointServiceName
           - dsql:UpdateCluster
           - dsql:DeleteCluster
         resources:

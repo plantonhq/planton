@@ -105,6 +105,7 @@ spec:
         actions:
           - ec2:DescribeSecurityGroups
           - ec2:DescribeSecurityGroupRules
+          - ec2:DescribeNetworkInterfaces
           - ec2:DescribeSubnets
           - ec2:DescribeVpcs
         resources:

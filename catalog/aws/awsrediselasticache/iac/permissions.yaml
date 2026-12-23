@@ -23,6 +23,10 @@ spec:
         resources:
           - arn:aws:elasticache:*:*:replicationgroup:*
           - arn:aws:elasticache:*:*:cluster:*
+          - arn:aws:elasticache:*:*:usergroup:*
+          - arn:aws:elasticache:*:*:snapshot:*
+          - arn:aws:elasticache:*:*:subnetgroup:*
+          - arn:aws:elasticache:*:*:parametergroup:*
         provenance: derived
         reach: target
         privilege: ordinary
@@ -38,6 +42,9 @@ spec:
           - elasticache:ModifyCacheParameterGroup
           - elasticache:DescribeCacheParameterGroups
           - elasticache:DescribeCacheParameters
+          - elasticache:AddTagsToResource
+          - elasticache:RemoveTagsFromResource
+          - elasticache:ListTagsForResource
         resources:
           - arn:aws:elasticache:*:*:subnetgroup:*
           - arn:aws:elasticache:*:*:parametergroup:*
@@ -55,6 +62,15 @@ spec:
         reach: target
         privilege: ordinary
         notes: Subnet-group creation and security-group attachment validate their references. EC2 Describe APIs support no resource-level scoping, so the wildcard is the narrowest possible scope.
+      - sid: CreateServiceLinkedRole
+        actions:
+          - iam:CreateServiceLinkedRole
+        resources:
+          - arn:aws:iam::*:role/aws-service-role/elasticache.amazonaws.com/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "The first ElastiCache cluster in an account creates ElastiCache's service-linked role. Needed once per account."
       - sid: UseCustomerManagedKey
         actions:
           - kms:DescribeKey

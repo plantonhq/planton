@@ -145,7 +145,7 @@ services:
           - "UpdateEnvironment"
   - prefix: aoss
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/aoss/aoss.json
-    source_modified: "2026-12-20"
+    source_modified: "2026-12-23"
     retrieved_on: "2026-12-23"
     actions:
       - "BatchGetCollection"
@@ -2267,6 +2267,7 @@ services:
       - "DeleteEventDataStore"
       - "DeleteTrail"
       - "DeregisterOrganizationDelegatedAdmin"
+      - "DescribeTrails"
       - "GetEventDataStore"
       - "GetEventSelectors"
       - "GetInsightSelectors"
@@ -2767,6 +2768,7 @@ services:
       - "CreateCluster"
       - "DeleteCluster"
       - "GetCluster"
+      - "GetVpcEndpointServiceName"
       - "ListTagsForResource"
       - "PutMultiRegionProperties"
       - "PutWitnessRegion"
@@ -2784,6 +2786,7 @@ services:
           - "CreateCluster"
           - "DeleteCluster"
           - "GetCluster"
+          - "GetVpcEndpointServiceName"
           - "ListTagsForResource"
           - "PutMultiRegionProperties"
           - "PutWitnessRegion"
@@ -6604,6 +6607,7 @@ services:
       - "DescribeDBProxyTargets"
       - "DescribeDBSnapshots"
       - "DescribeDBSubnetGroups"
+      - "DescribeGlobalClusters"
       - "DescribeOptionGroups"
       - "ListTagsForResource"
       - "ModifyDBCluster"
@@ -6811,6 +6815,7 @@ services:
         actions:
           - "AddTagsToResource"
           - "CreateDBCluster"
+          - "DescribeGlobalClusters"
           - "ListTagsForResource"
           - "RemoveTagsFromResource"
       - name: "integration"

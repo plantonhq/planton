@@ -50,7 +50,9 @@ spec:
     applyAtLaunch: true
   - name: drain
     lifecycleTransition: autoscaling:EC2_INSTANCE_TERMINATING
-    defaultResult: CONTINUE
+    # AWS refuses a terminating hook that continues while the group says what to
+    # do when one is abandoned.
+    defaultResult: ABANDON
     heartbeatTimeoutSeconds: 60
   enabledMetrics:
   - GroupMinSize

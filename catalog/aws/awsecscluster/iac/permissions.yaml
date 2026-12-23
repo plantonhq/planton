@@ -50,6 +50,17 @@ spec:
         reach: target
         privilege: ordinary
         notes: "Covers both aws_ecs_capacity_provider resources -- the ASG-backed providers (ec2_capacity_providers) and the managed-instances providers. The modules tag each provider, and AWS checks the tagging actions on the provider itself, not on the cluster. Proven 2026-10-20 on dev by the least-privilege lane: an identity holding exactly the kind's rendered permissions deployed, updated and destroyed it."
+      - sid: TagAutoScalingGroups
+        actions:
+          - autoscaling:CreateOrUpdateTags
+        resources:
+          - arn:aws:autoscaling:*:*:autoScalingGroup:*:autoScalingGroupName/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: ec2_capacity_providers
+        notes: "Creating a capacity provider over an Auto Scaling group makes ECS tag that group with the permissions of the identity that deploys."
       - sid: PassCapacityRoles
         actions:
           - iam:PassRole

@@ -39,8 +39,8 @@ spec:
   storageEncrypted: true
   engineLifecycleSupport: open-source-rds-extended-support-disabled
   parameters:
-  - name: rds.force_ssl
-    value: '0'
+  - name: log_min_duration_statement
+    value: '2000'
     applyMethod: immediate
   iamRoles:
   - role:

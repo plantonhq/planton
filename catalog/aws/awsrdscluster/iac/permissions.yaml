@@ -16,6 +16,7 @@ spec:
           - rds:DeleteDBCluster
           - rds:ModifyDBCluster
           - rds:DescribeDBClusters
+          - rds:DescribeGlobalClusters
           - rds:RestoreDBClusterFromSnapshot
           - rds:RestoreDBClusterToPointInTime
           - rds:RestoreDBClusterFromS3
@@ -129,6 +130,19 @@ spec:
         reach: target
         privilege: uses_identity
         notes: Covers aws_rds_cluster_role_association (spec.iam_roles, and s3_import's ingestion role) plus monitoring_role_arn for Enhanced Monitoring -- RDS assumes the referenced roles, and associating them passes them. Narrow the role ARN in a hardened deployment.
+      - sid: ManageMasterUserSecret
+        actions:
+          - secretsmanager:CreateSecret
+          - secretsmanager:TagResource
+          - secretsmanager:DescribeSecret
+        resources:
+          - arn:aws:secretsmanager:*:*:secret:rds!*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: manage_master_user_password
+        notes: "With manage_master_user_password on, RDS creates and tags the master user's secret with the permissions of the identity that deploys, and deletes it with the cluster. Limited to the secrets AWS names rds!."
       - sid: UseCustomerManagedKeys
         actions:
           - kms:DescribeKey
