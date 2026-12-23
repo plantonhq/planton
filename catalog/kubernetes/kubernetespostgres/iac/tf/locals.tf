@@ -107,9 +107,7 @@ locals {
   # falling back to the database name and then the upstream initdb default
   # ("app"), the same chain the operator itself applies.
   provided_app_username = (
-    try(local.initdb.owner, "") != "" ? local.initdb.owner :
-    try(local.initdb.database, "") != "" ? local.initdb.database :
-    "app"
+    try(coalesce(local.initdb.owner, local.initdb.database, "app"), "app")
   )
 
   # Populated only when superuser access is enabled — the operator deletes
@@ -513,7 +511,7 @@ locals {
     } : {},
     try(var.spec.workload_identity.aks, null) != null ? merge(
       { "azure.workload.identity/client-id" = var.spec.workload_identity.aks.client_id },
-      try(var.spec.workload_identity.aks.tenant_id, "") != "" ? {
+      try(coalesce(var.spec.workload_identity.aks.tenant_id, ""), "") != "" ? {
         "azure.workload.identity/tenant-id" = var.spec.workload_identity.aks.tenant_id
       } : {}
     ) : {}
