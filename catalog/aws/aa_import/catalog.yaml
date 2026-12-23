@@ -3117,6 +3117,10 @@ spec:
     - terraform_type: aws_sfn_alias
       pulumi_type: aws:sfn/alias:Alias
       id_format: "{state_machine_alias_arn}"
+      # The first apply after an adoption sends `publish` again, so the version
+      # an alias routes to is not known until then. The routing weights still
+      # count as a difference.
+      config_only_attributes: [routing_configuration.state_machine_version_arn]
     - terraform_type: aws_sfn_state_machine
       pulumi_type: aws:sfn/stateMachine:StateMachine
       id_format: "{state_machine_arn}"
@@ -3136,6 +3140,11 @@ spec:
     - terraform_type: aws_wafv2_web_acl
       pulumi_type: aws:wafv2/webAcl:WebAcl
       id_format: "{web_acl_id}/{waf_name}/{waf_scope}"
+      # The module writes the rules as one JSON document (rule_json), and an
+      # import reads them back as rule blocks. The two are never compared, so
+      # the first apply after an adoption sends the manifest's rules: check
+      # them against the live ACL before that apply.
+      config_only_attributes: [rule, rule_json]
     - terraform_type: aws_wafv2_web_acl_logging_configuration
       pulumi_type: aws:wafv2/webAclLoggingConfiguration:WebAclLoggingConfiguration
       id_format: "{web_acl_arn}"
