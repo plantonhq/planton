@@ -16,3 +16,6 @@ aws:
       apigateway:TagResource on resource: arn:aws:apigateway:us-west-2::/apis/<id>/stages" and the same
       "on resource: arn:aws:apigateway:us-west-2::/vpclinks". The reference maps tagging to the HTTP verbs
       and lists no TagResource.
+    resource_types:
+      - Stages
+      - VpcLinks

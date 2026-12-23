@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"github.com/plantonhq/planton/pkg/iac/actioninventory"
 	"net/http"
 	"os"
 	"path"
@@ -31,6 +32,12 @@ func refreshAwsResourceTypes(repoRoot string) error {
 		return fmt.Errorf("no AWS actions found in any permissions manifest -- nothing to record")
 	}
 
+	unpublished, err := actioninventory.LoadUnpublished(filepath.Join(repoRoot, "pkg", "iac", "actioninventory"))
+	if err != nil {
+		return err
+	}
+	unpublishedBy := unpublished.ResourceTypesByService()
+
 	client := &http.Client{Timeout: 60 * time.Second}
 	index, err := fetchIndex(client)
 	if err != nil {
@@ -50,7 +57,7 @@ func refreshAwsResourceTypes(repoRoot string) error {
 		if !ok {
 			return fmt.Errorf("service prefix %q (used by a permissions manifest) does not exist in the AWS service reference -- the prefix itself is wrong", prefix)
 		}
-		svc, err := fetchServiceResourceTypes(client, entry.URL, referenced[prefix])
+		svc, err := fetchServiceResourceTypes(client, entry.URL, referenced[prefix], unpublishedBy[prefix])
 		if err != nil {
 			return fmt.Errorf("service %q: %w", prefix, err)
 		}
@@ -77,7 +84,7 @@ func refreshAwsResourceTypes(repoRoot string) error {
 // keeps the actions the manifests name (each a name or an IAM wildcard
 // pattern, matched case-insensitively), the resource types those actions
 // apply to, and each type's ARN formats.
-func fetchServiceResourceTypes(client *http.Client, url string, names []string) (awsresourcetypes.Service, error) {
+func fetchServiceResourceTypes(client *http.Client, url string, names []string, unpublished map[string][]string) (awsresourcetypes.Service, error) {
 	var doc struct {
 		Actions []struct {
 			Name      string `json:"Name"`
@@ -119,7 +126,22 @@ func fetchServiceResourceTypes(client *http.Client, url string, names []string) 
 			}
 		}
 		if !matched {
-			return awsresourcetypes.Service{}, fmt.Errorf("a permissions manifest names %q, which the reference does not publish -- the action inventory's gate refuses it too", name)
+			// An action AWS checks without publishing it applies to the
+			// resource types its refusals named (unpublished.yaml).
+			resourceTypes, listed := unpublished[name]
+			if !listed {
+				return awsresourcetypes.Service{}, fmt.Errorf("a permissions manifest names %q, which the reference does not publish and unpublished.yaml does not list -- the action inventory's gate refuses it too", name)
+			}
+			kept[name] = true
+			for _, resource := range resourceTypes {
+				if len(formats[resource]) == 0 {
+					return awsresourcetypes.Service{}, fmt.Errorf("unpublished.yaml gives %s resource type %q, which the reference gives no ARN format", name, resource)
+				}
+				if actionsOf[resource] == nil {
+					actionsOf[resource] = map[string]bool{}
+				}
+				actionsOf[resource][name] = true
+			}
 		}
 	}
 

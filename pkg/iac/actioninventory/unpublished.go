@@ -28,6 +28,10 @@ type UnpublishedAction struct {
 	// Refusal is AWS's refusal naming the action, with the date it was seen:
 	// the evidence that AWS checks it.
 	Refusal string `yaml:"refusal"`
+	// ResourceTypes are the service reference's resource types the refusals
+	// named the action on (by the reference's own names), so the
+	// resource-type snapshot can say which grants cover it.
+	ResourceTypes []string `yaml:"resource_types"`
 }
 
 // LoadUnpublished reads and strictly parses the authored list: entries
@@ -44,8 +48,8 @@ func LoadUnpublished(dir string) (*Unpublished, error) {
 		return nil, fmt.Errorf("parse %s: %w", UnpublishedFileName, err)
 	}
 	for i, entry := range list.Aws {
-		if entry.Action == "" || strings.TrimSpace(entry.Refusal) == "" {
-			return nil, fmt.Errorf("%s: aws entry %d needs an action and the refusal that names it", UnpublishedFileName, i)
+		if entry.Action == "" || strings.TrimSpace(entry.Refusal) == "" || len(entry.ResourceTypes) == 0 {
+			return nil, fmt.Errorf("%s: aws entry %d needs an action, the refusal that names it, and the resource types it was refused on", UnpublishedFileName, i)
 		}
 		if i > 0 && list.Aws[i-1].Action >= entry.Action {
 			return nil, fmt.Errorf("%s: aws entries not sorted or duplicated at %q", UnpublishedFileName, entry.Action)
@@ -62,4 +66,21 @@ func (u *Unpublished) Has(action string) bool {
 		}
 	}
 	return false
+}
+
+// ResourceTypesByService returns, per service prefix, each unpublished
+// action's name and the resource types it applies to.
+func (u *Unpublished) ResourceTypesByService() map[string]map[string][]string {
+	out := map[string]map[string][]string{}
+	for _, entry := range u.Aws {
+		prefix, name, ok := strings.Cut(entry.Action, ":")
+		if !ok {
+			continue
+		}
+		if out[prefix] == nil {
+			out[prefix] = map[string][]string{}
+		}
+		out[prefix][name] = entry.ResourceTypes
+	}
+	return out
 }
