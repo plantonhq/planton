@@ -122,7 +122,7 @@ locals {
             for pk, pv in {
               create   = var.spec.keystores.pkcs12.create
               password = var.spec.keystores.pkcs12.password
-              profile  = try(var.spec.keystores.pkcs12.profile, "") != "" ? local.pkcs12_profile_map[var.spec.keystores.pkcs12.profile] : null
+              profile  = try(coalesce(var.spec.keystores.pkcs12.profile, ""), "") != "" ? local.pkcs12_profile_map[var.spec.keystores.pkcs12.profile] : null
             } : pk => pv if pv != null
           }
         } : kk => kv if kv != null
