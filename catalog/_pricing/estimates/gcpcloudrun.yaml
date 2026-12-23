@@ -34,7 +34,7 @@ spec:
           quantity_basis: "1 warm instance (scaling.minInstanceCount: 1) x 1 vCPU (the container's resources.cpu \"1\") x 2,628,000 seconds (730 hours x 3,600), assuming the instance idles the whole month"
           list_unit_price: "0.0000025"
           price_source: https://cloudbilling.googleapis.com/v1/services/152E-C115-5142/skus
-          retrieved_on: "2026-08-22"
+          retrieved_on: "2026-12-23"
           list_cost: "6.5700"
         - service_name: Cloud Run
           sku_meter: min-instance idle memory
@@ -43,7 +43,7 @@ spec:
           quantity_basis: 1 warm instance x 1 GiB (the container's resources.memory "1Gi") x 2,628,000 seconds (730 hours x 3,600), assuming the instance idles the whole month
           list_unit_price: "0.0000025"
           price_source: https://cloudbilling.googleapis.com/v1/services/152E-C115-5142/skus
-          retrieved_on: "2026-08-22"
+          retrieved_on: "2026-12-23"
           list_cost: "6.5700"
       total_list_cost: "13.1400"
       exclusions:

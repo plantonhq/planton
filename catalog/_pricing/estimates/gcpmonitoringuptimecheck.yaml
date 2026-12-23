@@ -26,7 +26,7 @@ spec:
           quantity_basis: six checker locations (the empty selected_regions default) x 12 probes per hour at the 300s cadence x 730 hours, at the per-execution list rate
           list_unit_price: "0.0003"
           price_source: https://cloudbilling.googleapis.com/v1/services/58CD-E7C3-72CA/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "15.7680"
       total_list_cost: "15.7680"
       exclusions:
@@ -44,7 +44,7 @@ spec:
           quantity_basis: six checker locations (the empty selected_regions default) x 60 probes per hour at the 60s cadence x 730 hours, at the per-execution list rate
           list_unit_price: "0.0003"
           price_source: https://cloudbilling.googleapis.com/v1/services/58CD-E7C3-72CA/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "78.8400"
       total_list_cost: "78.8400"
       exclusions:
@@ -62,7 +62,7 @@ spec:
           quantity_basis: six checker locations (the empty selected_regions default) x 12 probes per hour at the 300s cadence x 730 hours, at the per-execution list rate
           list_unit_price: "0.0003"
           price_source: https://cloudbilling.googleapis.com/v1/services/58CD-E7C3-72CA/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "15.7680"
       total_list_cost: "15.7680"
       exclusions:

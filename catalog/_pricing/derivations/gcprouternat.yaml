@@ -1,0 +1,142 @@
+# Cost derivation: the rules turning any GcpRouterNat manifest's spec values
+# into metered quantities and price choices. A PUBLIC gateway (the default)
+# bills every address assigned to it by the hour, plus a rate per VM using it
+# and per GiB translated. A PRIVATE gateway swaps the per-VM rate for a flat
+# hourly fee and has no addresses. Google never lets one address serve two
+# rules, and a draining address has left the active list, so the four address
+# lists never overlap and are simply added. Every price is the same in all
+# regions. The estimate generator replays the catalog presets through these
+# rules to emit ../estimates/gcprouternat.yaml.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: gcprouternat
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-central1
+  lines:
+    - sku_meter: private NAT gateway hours
+      applies_when:
+        - field_path: type
+          op: equals
+          value: PRIVATE
+      quantity:
+        - hours_in_month: true
+      price_slug: private-nat-gateway-uptime
+      basis: one PRIVATE gateway billed a flat rate every hour of the month from creation, idle or busy
+    - sku_meter: NAT external IP usage
+      applies_when:
+        - field_path: type
+          op: not_equals
+          value: PRIVATE
+      quantity:
+        - count_of: nat_ips
+        - hours_in_month: true
+      price_slug: nat-external-ip-usage
+      basis: each manually attached static address bills every hour it is assigned to the gateway, regardless of traffic
+    - sku_meter: NAT external IP usage
+      applies_when:
+        - field_path: type
+          op: not_equals
+          value: PRIVATE
+      quantity:
+        - count_of: drain_nat_ips
+        - hours_in_month: true
+      price_slug: nat-external-ip-usage
+      basis: an address being drained still bills every hour until it is removed from the gateway
+    - sku_meter: NAT external IP usage
+      applies_when:
+        - field_path: type
+          op: not_equals
+          value: PRIVATE
+      expand_over: rules
+      quantity:
+        - count_of: action.source_nat_active_ips
+        - hours_in_month: true
+      price_slug: nat-external-ip-usage
+      basis: each address a NAT rule uses bills every hour it is assigned
+    - sku_meter: NAT external IP usage
+      applies_when:
+        - field_path: type
+          op: not_equals
+          value: PRIVATE
+      expand_over: rules
+      quantity:
+        - count_of: action.source_nat_drain_ips
+        - hours_in_month: true
+      price_slug: nat-external-ip-usage
+      basis: an address being drained out of a NAT rule still bills every hour until it is removed
+  at_most_refusals:
+    - when:
+        - field_path: type
+          op: not_equals
+          value: PRIVATE
+      reason: a public gateway bills for every VM that uses it and every GiB it translates, and neither is set in this manifest
+  rates:
+    - sku_meter: NAT endpoint hours
+      applies_when:
+        - field_path: type
+          op: not_equals
+          value: PRIVATE
+      price_slug: nat-gateway-vm-hours
+      basis: every hour for each VM using the gateway, up to 32 VMs; Google charges nothing more per VM beyond that
+    - sku_meter: NAT external IP usage
+      applies_when:
+        - field_path: type
+          op: not_equals
+          value: PRIVATE
+        - field_path: nat_ips
+          op: is_unset
+      price_slug: nat-external-ip-usage
+      basis: every hour for each address Google allocates to the gateway, a number that grows with the VMs behind it
+    - sku_meter: NAT data processed
+      applies_when:
+        - field_path: type
+          op: not_equals
+          value: PRIVATE
+      price_slug: nat-data-processed
+      basis: every GiB the gateway translates, in either direction
+    - sku_meter: private NAT data processed
+      applies_when:
+        - field_path: type
+          op: equals
+          value: PRIVATE
+      price_slug: private-nat-data-processed
+      basis: every GiB translated between the private networks, in either direction
+  exclusions:
+    - text: network egress of the translated traffic bills at the network's own rates
+    - applies_when:
+        - field_path: nat_ips
+          op: is_set
+      text: the GcpAddress reservations bill on their own components only while unattached; assigned to this gateway, their cost is the IP-usage line above
+    - applies_when:
+        - field_path: log_filter
+          op: equals
+          value: ALL
+      text: Cloud Logging ingestion -- an entry for every connection, billed per GiB on busy gateways
+    - applies_when:
+        - field_path: log_filter
+          op: equals
+          value: TRANSLATIONS_ONLY
+      text: Cloud Logging ingestion -- an entry for every translated connection, billed per GiB on busy gateways
+  notes:
+    - applies_when:
+        - field_path: type
+          op: not_equals
+          value: PRIVATE
+        - field_path: nat_ips
+          op: is_unset
+      text: A public gateway with Google-allocated addresses costs nothing while no VM uses it -- its charges start with the first VM behind it.
+    - applies_when:
+        - field_path: nat_ips
+          op: is_set
+      text: The static egress addresses are the committed spend -- stable addresses third parties can allowlist bill by the hour.
+    - applies_when:
+        - field_path: type
+          op: equals
+          value: PRIVATE
+      text: Private NAT inverts the public cost shape -- a flat always-on gateway fee with no address or per-VM charges.

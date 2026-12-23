@@ -1,0 +1,41 @@
+# Cost derivation: the rules turning any GcpFirebaseProject manifest's spec
+# values into metered quantities and price choices. Enabling Firebase is
+# free. The one charge this kind can start is the default storage bucket's,
+# a price per GiB stored in the declared location, so these rules state a
+# rate and no monthly figure. The estimate generator replays the catalog
+# presets through these rules to emit ../estimates/gcpfirebaseproject.yaml.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: gcpfirebaseproject
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: default_storage_location
+    assumption: global
+  rates:
+    - sku_meter: Cloud Storage for Firebase default bucket
+      applies_when:
+        - field_path: default_storage_location
+          op: is_set
+      price_lookup:
+        service_name: Cloud Storage
+        pricing_unit: GiB-months
+        attributes:
+          - key: storage_class
+            constant: STANDARD
+      basis: every GiB the app's users store for a month in the default bucket, at the STANDARD class
+  exclusions:
+    - applies_when:
+        - field_path: default_storage_location
+          op: is_set
+      text: operations and network egress of the default bucket follow app usage
+    - text: Firebase products the app uses after enablement (Firestore, Authentication past its free tier, Hosting) bill on the components that create them
+  notes:
+    - text: Enabling Firebase, Cloud Messaging and App Check has no charge of its own.
+    - applies_when:
+        - field_path: default_storage_location
+          op: is_set
+      text: The default bucket needs the project on Firebase's pay-as-you-go plan. An empty bucket bills nothing.

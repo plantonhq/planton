@@ -164,9 +164,10 @@ func refreshGcpPrice(catalog *gcpCatalog, currency string, regional *pricebookv1
 	}
 
 	region := regional.GetRegion()
+	catalogRegion := gcpCatalogRegion(region)
 	regionServed := false
 	for _, served := range matched.ServiceRegions {
-		if served == region {
+		if served == catalogRegion {
 			regionServed = true
 			break
 		}
@@ -206,6 +207,18 @@ func refreshGcpPrice(catalog *gcpCatalog, currency string, regional *pricebookv1
 	regional.PriceSource = fmt.Sprintf("%s/services/%s/skus", cloudBillingBaseURL, selector.GetServiceId())
 	regional.RetrievedOn = today
 	return nil
+}
+
+// gcpCatalogRegion translates a book region into the Catalog API's own code
+// for it. The book keeps the spelling a manifest uses, because that is what
+// a rule looks a price up by. Cloud Storage writes its multi-regions and
+// predefined dual-regions in capitals (US, EU, NAM4) where the catalog says
+// us, europe, and nam4; every other region is spelled the same in both.
+func gcpCatalogRegion(region string) string {
+	if region == "EU" {
+		return "europe"
+	}
+	return strings.ToLower(region)
 }
 
 // moneyToDecimal renders a google.type.Money units+nanos pair as the exact

@@ -14,9 +14,17 @@ spec:
       description: Flat per-cluster fee for the managed control plane, accruing from creation regardless of workloads -- the same rate for zonal, regional, and Autopilot clusters.
   cost_drivers:
     - field_path: enable_autopilot
-      sku_meter: Autopilot pod resources
-      pricing_unit: vCPU-hours and GiB-hours
+      sku_meter: Autopilot pod vCPU
+      pricing_unit: mCPU-hours
       impact: Autopilot replaces node VMs with per-pod billing -- running pods bill for the vCPU, memory, and ephemeral storage they request, per second. A Standard cluster bills nothing here; its compute lives in GcpGkeNodePool resources.
+    - field_path: enable_autopilot
+      sku_meter: Autopilot pod memory
+      pricing_unit: GiB-hours
+      impact: The memory running pods request on an Autopilot cluster, billed beside their vCPU.
+    - field_path: enable_autopilot
+      sku_meter: Autopilot pod ephemeral storage
+      pricing_unit: GiB-hours
+      impact: The ephemeral storage running pods request on an Autopilot cluster, billed beside their vCPU and memory.
     - field_path: cluster_autoscaling.resource_limits
       sku_meter: auto-provisioned node compute
       impact: With node auto-provisioning enabled, GKE creates node pools billed as Compute Engine VMs; the resource limits are the cost brake -- they bound the worst-case compute spend NAP can reach.

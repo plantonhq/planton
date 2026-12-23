@@ -26,7 +26,7 @@ spec:
           quantity_basis: one cluster, billed every hour of the month at the flat per-cluster rate (identical for zonal and regional clusters)
           list_unit_price: "0.1"
           price_source: https://cloudbilling.googleapis.com/v1/services/CCD8-9BF1-090E/skus
-          retrieved_on: "2026-08-14"
+          retrieved_on: "2026-12-23"
           list_cost: "73.0000"
       total_list_cost: "73.0000"
       exclusions:
@@ -45,11 +45,33 @@ spec:
           quantity_basis: one cluster, billed every hour of the month at the flat per-cluster rate (identical for zonal and regional clusters)
           list_unit_price: "0.1"
           price_source: https://cloudbilling.googleapis.com/v1/services/CCD8-9BF1-090E/skus
-          retrieved_on: "2026-08-14"
+          retrieved_on: "2026-12-23"
           list_cost: "73.0000"
       total_list_cost: "73.0000"
+      at_most_unknown_reason: an Autopilot cluster bills for every pod that runs on it, and the pods are not in this manifest
+      rates:
+        - sku_meter: Autopilot pod vCPU
+          service_name: Google Kubernetes Engine
+          pricing_unit: mCPU-hours
+          list_unit_price: "0.0000445"
+          price_source: https://cloudbilling.googleapis.com/v1/services/CCD8-9BF1-090E/skus
+          retrieved_on: "2026-12-23"
+          basis: every hour for each thousandth of a vCPU the general-purpose pods request; other compute classes and GPUs bill their own rates
+        - sku_meter: Autopilot pod memory
+          service_name: Google Kubernetes Engine
+          pricing_unit: GiB-hours
+          list_unit_price: "0.0049225"
+          price_source: https://cloudbilling.googleapis.com/v1/services/CCD8-9BF1-090E/skus
+          retrieved_on: "2026-12-23"
+          basis: every hour for each GiB of memory the general-purpose pods request
+        - sku_meter: Autopilot pod ephemeral storage
+          service_name: Google Kubernetes Engine
+          pricing_unit: GiB-hours
+          list_unit_price: "0.0000548"
+          price_source: https://cloudbilling.googleapis.com/v1/services/CCD8-9BF1-090E/skus
+          retrieved_on: "2026-12-23"
+          basis: every hour for each GiB of ephemeral storage the general-purpose pods request
       exclusions:
-        - Autopilot pod charges -- running pods bill per second for the vCPU, memory, and ephemeral storage they request, entirely workload-dependent
         - Cloud Logging ingestion for the enabled log components, network egress, and Cloud NAT for private nodes
       notes: The GKE free tier credits $74.40 per month per billing account and applies to Autopilot clusters -- the account's first Autopilot or zonal cluster effectively pays no management fee. List total shown without the credit.
     - preset: 03-dev-zonal
@@ -64,7 +86,7 @@ spec:
           quantity_basis: one cluster, billed every hour of the month at the flat per-cluster rate (identical for zonal and regional clusters)
           list_unit_price: "0.1"
           price_source: https://cloudbilling.googleapis.com/v1/services/CCD8-9BF1-090E/skus
-          retrieved_on: "2026-08-14"
+          retrieved_on: "2026-12-23"
           list_cost: "73.0000"
       total_list_cost: "73.0000"
       exclusions:

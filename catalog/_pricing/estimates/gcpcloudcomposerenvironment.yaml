@@ -26,17 +26,20 @@ spec:
           quantity_basis: the small standard-resilience environment fee, billed every hour of the month (SMALL is also the provider default when environment_size is unset)
           list_unit_price: "0.35"
           price_source: https://cloudbilling.googleapis.com/v1/services/1992-3666-B975/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "255.5000"
         - service_name: Cloud Composer
           sku_meter: workload vCPU
           pricing_unit: mCPU-hours
           pricing_quantity: "1095000"
-          quantity_basis: scheduler vCPUs x 1000 (the meter bills per milli-vCPU) x replica count x 730 hours -- allocated capacity, billed whether or not DAGs run; web server vCPUs x 1000 (per milli-vCPU) x 730 hours -- the web server always runs exactly one instance; worker vCPUs x 1000 (per milli-vCPU) x the autoscaling floor (min_count) x 730 hours -- the committed worker capacity; scaling above the floor is usage and rides the exclusions
+          quantity_basis: scheduler vCPUs x 1000 (the meter bills per milli-vCPU) x replica count x 730 hours -- allocated capacity, billed whether or not DAGs run; web server vCPUs x 1000 (per milli-vCPU) x 730 hours -- the web server always runs exactly one instance; worker vCPUs x 1000 (per milli-vCPU) x the autoscaling floor (min_count) x 730 hours -- the committed worker capacity
           list_unit_price: "0.000045"
           price_source: https://cloudbilling.googleapis.com/v1/services/1992-3666-B975/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "49.2750"
+          at_most_quantity: "1825000"
+          at_most_basis: scheduler vCPUs x 1000 (the meter bills per milli-vCPU) x replica count x 730 hours -- allocated capacity, billed whether or not DAGs run; web server vCPUs x 1000 (per milli-vCPU) x 730 hours -- the web server always runs exactly one instance; the same allocation for max_count workers, every hour of the month
+          at_most_cost: "82.1250"
         - service_name: Cloud Composer
           sku_meter: workload memory
           pricing_unit: GiB-hours
@@ -44,8 +47,11 @@ spec:
           quantity_basis: scheduler memory GiB x replica count x 730 hours of allocated capacity; web server memory GiB x 730 hours of allocated capacity; worker memory GiB x min_count x 730 hours at the autoscaling floor
           list_unit_price: "0.005"
           price_source: https://cloudbilling.googleapis.com/v1/services/1992-3666-B975/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "21.9000"
+          at_most_quantity: "7300"
+          at_most_basis: scheduler memory GiB x replica count x 730 hours of allocated capacity; web server memory GiB x 730 hours of allocated capacity; the same allocation for max_count workers, every hour of the month
+          at_most_cost: "36.5000"
         - service_name: Cloud Composer
           sku_meter: workload storage
           pricing_unit: GiB-hours
@@ -53,11 +59,14 @@ spec:
           quantity_basis: scheduler storage GiB per replica x replica count x 730 hours of allocated capacity; web server storage GiB x 730 hours of allocated capacity; worker storage GiB x min_count x 730 hours at the autoscaling floor
           list_unit_price: "0.0002"
           price_source: https://cloudbilling.googleapis.com/v1/services/1992-3666-B975/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "0.4380"
+          at_most_quantity: "3650"
+          at_most_basis: scheduler storage GiB per replica x replica count x 730 hours of allocated capacity; web server storage GiB x 730 hours of allocated capacity; the same allocation for max_count workers, every hour of the month
+          at_most_cost: "0.7300"
       total_list_cost: "327.1130"
+      total_at_most_cost: "374.8550"
       exclusions:
-        - worker compute above the min_count floor -- workers autoscale toward max_count with queued task load, and every scaled-up worker bills its full CPU, memory, and storage allocation on the same meters while it runs
         - managed database storage grows with task history, XComs, and DAG count, billed per GiB-month
         - the DAG bucket (auto-created or referenced) bills Cloud Storage rates by actual usage
         - network egress follows traffic and destination
@@ -75,17 +84,20 @@ spec:
           quantity_basis: the medium highly-resilient environment fee, billed every hour of the month
           list_unit_price: "0.77"
           price_source: https://cloudbilling.googleapis.com/v1/services/1992-3666-B975/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "562.1000"
         - service_name: Cloud Composer
           sku_meter: workload vCPU
           pricing_unit: mCPU-hours
           pricing_quantity: "8030000"
-          quantity_basis: scheduler vCPUs x 1000 (the meter bills per milli-vCPU) x replica count x 730 hours -- allocated capacity, billed whether or not DAGs run; web server vCPUs x 1000 (per milli-vCPU) x 730 hours -- the web server always runs exactly one instance; triggerer vCPUs x 1000 (per milli-vCPU) x replica count x 730 hours; a count of 0 disables the triggerer and emits nothing; worker vCPUs x 1000 (per milli-vCPU) x the autoscaling floor (min_count) x 730 hours -- the committed worker capacity; scaling above the floor is usage and rides the exclusions
+          quantity_basis: scheduler vCPUs x 1000 (the meter bills per milli-vCPU) x replica count x 730 hours -- allocated capacity, billed whether or not DAGs run; web server vCPUs x 1000 (per milli-vCPU) x 730 hours -- the web server always runs exactly one instance; triggerer vCPUs x 1000 (per milli-vCPU) x replica count x 730 hours; a count of 0 disables the triggerer and emits nothing; worker vCPUs x 1000 (per milli-vCPU) x the autoscaling floor (min_count) x 730 hours -- the committed worker capacity
           list_unit_price: "0.000045"
           price_source: https://cloudbilling.googleapis.com/v1/services/1992-3666-B975/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "361.3500"
+          at_most_quantity: "13870000"
+          at_most_basis: scheduler vCPUs x 1000 (the meter bills per milli-vCPU) x replica count x 730 hours -- allocated capacity, billed whether or not DAGs run; web server vCPUs x 1000 (per milli-vCPU) x 730 hours -- the web server always runs exactly one instance; triggerer vCPUs x 1000 (per milli-vCPU) x replica count x 730 hours; a count of 0 disables the triggerer and emits nothing; the same allocation for max_count workers, every hour of the month
+          at_most_cost: "624.1500"
         - service_name: Cloud Composer
           sku_meter: workload memory
           pricing_unit: GiB-hours
@@ -93,8 +105,11 @@ spec:
           quantity_basis: scheduler memory GiB x replica count x 730 hours of allocated capacity; web server memory GiB x 730 hours of allocated capacity; triggerer memory GiB x replica count x 730 hours of allocated capacity; worker memory GiB x min_count x 730 hours at the autoscaling floor
           list_unit_price: "0.005"
           price_source: https://cloudbilling.googleapis.com/v1/services/1992-3666-B975/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "144.1750"
+          at_most_quantity: "50735"
+          at_most_basis: scheduler memory GiB x replica count x 730 hours of allocated capacity; web server memory GiB x 730 hours of allocated capacity; triggerer memory GiB x replica count x 730 hours of allocated capacity; the same allocation for max_count workers, every hour of the month
+          at_most_cost: "253.6750"
         - service_name: Cloud Composer
           sku_meter: workload storage
           pricing_unit: GiB-hours
@@ -102,11 +117,14 @@ spec:
           quantity_basis: scheduler storage GiB per replica x replica count x 730 hours of allocated capacity; web server storage GiB x 730 hours of allocated capacity; worker storage GiB x min_count x 730 hours at the autoscaling floor
           list_unit_price: "0.0002"
           price_source: https://cloudbilling.googleapis.com/v1/services/1992-3666-B975/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "3.6500"
+          at_most_quantity: "32850"
+          at_most_basis: scheduler storage GiB per replica x replica count x 730 hours of allocated capacity; web server storage GiB x 730 hours of allocated capacity; the same allocation for max_count workers, every hour of the month
+          at_most_cost: "6.5700"
       total_list_cost: "1071.2750"
+      total_at_most_cost: "1446.4950"
       exclusions:
-        - worker compute above the min_count floor -- workers autoscale toward max_count with queued task load, and every scaled-up worker bills its full CPU, memory, and storage allocation on the same meters while it runs
         - managed database storage grows with task history, XComs, and DAG count, billed per GiB-month
         - the DAG bucket (auto-created or referenced) bills Cloud Storage rates by actual usage
         - network egress follows traffic and destination
@@ -123,17 +141,20 @@ spec:
           quantity_basis: the large highly-resilient environment fee, billed every hour of the month
           list_unit_price: "1.19"
           price_source: https://cloudbilling.googleapis.com/v1/services/1992-3666-B975/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "868.7000"
         - service_name: Cloud Composer
           sku_meter: workload vCPU
           pricing_unit: mCPU-hours
           pricing_quantity: "18980000"
-          quantity_basis: scheduler vCPUs x 1000 (the meter bills per milli-vCPU) x replica count x 730 hours -- allocated capacity, billed whether or not DAGs run; web server vCPUs x 1000 (per milli-vCPU) x 730 hours -- the web server always runs exactly one instance; triggerer vCPUs x 1000 (per milli-vCPU) x replica count x 730 hours; a count of 0 disables the triggerer and emits nothing; worker vCPUs x 1000 (per milli-vCPU) x the autoscaling floor (min_count) x 730 hours -- the committed worker capacity; scaling above the floor is usage and rides the exclusions
+          quantity_basis: scheduler vCPUs x 1000 (the meter bills per milli-vCPU) x replica count x 730 hours -- allocated capacity, billed whether or not DAGs run; web server vCPUs x 1000 (per milli-vCPU) x 730 hours -- the web server always runs exactly one instance; triggerer vCPUs x 1000 (per milli-vCPU) x replica count x 730 hours; a count of 0 disables the triggerer and emits nothing; worker vCPUs x 1000 (per milli-vCPU) x the autoscaling floor (min_count) x 730 hours -- the committed worker capacity
           list_unit_price: "0.000045"
           price_source: https://cloudbilling.googleapis.com/v1/services/1992-3666-B975/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "854.1000"
+          at_most_quantity: "39420000"
+          at_most_basis: scheduler vCPUs x 1000 (the meter bills per milli-vCPU) x replica count x 730 hours -- allocated capacity, billed whether or not DAGs run; web server vCPUs x 1000 (per milli-vCPU) x 730 hours -- the web server always runs exactly one instance; triggerer vCPUs x 1000 (per milli-vCPU) x replica count x 730 hours; a count of 0 disables the triggerer and emits nothing; the same allocation for max_count workers, every hour of the month
+          at_most_cost: "1773.9000"
         - service_name: Cloud Composer
           sku_meter: workload memory
           pricing_unit: GiB-hours
@@ -141,8 +162,11 @@ spec:
           quantity_basis: scheduler memory GiB x replica count x 730 hours of allocated capacity; web server memory GiB x 730 hours of allocated capacity; triggerer memory GiB x replica count x 730 hours of allocated capacity; worker memory GiB x min_count x 730 hours at the autoscaling floor
           list_unit_price: "0.005"
           price_source: https://cloudbilling.googleapis.com/v1/services/1992-3666-B975/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "343.1000"
+          at_most_quantity: "145270"
+          at_most_basis: scheduler memory GiB x replica count x 730 hours of allocated capacity; web server memory GiB x 730 hours of allocated capacity; triggerer memory GiB x replica count x 730 hours of allocated capacity; the same allocation for max_count workers, every hour of the month
+          at_most_cost: "726.3500"
         - service_name: Cloud Composer
           sku_meter: workload storage
           pricing_unit: GiB-hours
@@ -150,11 +174,14 @@ spec:
           quantity_basis: scheduler storage GiB per replica x replica count x 730 hours of allocated capacity; web server storage GiB x 730 hours of allocated capacity; worker storage GiB x min_count x 730 hours at the autoscaling floor
           list_unit_price: "0.0002"
           price_source: https://cloudbilling.googleapis.com/v1/services/1992-3666-B975/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "8.7600"
+          at_most_quantity: "94900"
+          at_most_basis: scheduler storage GiB per replica x replica count x 730 hours of allocated capacity; web server storage GiB x 730 hours of allocated capacity; the same allocation for max_count workers, every hour of the month
+          at_most_cost: "18.9800"
       total_list_cost: "2074.6600"
+      total_at_most_cost: "3387.9300"
       exclusions:
-        - worker compute above the min_count floor -- workers autoscale toward max_count with queued task load, and every scaled-up worker bills its full CPU, memory, and storage allocation on the same meters while it runs
         - managed database storage grows with task history, XComs, and DAG count, billed per GiB-month
         - the DAG bucket (auto-created or referenced) bills Cloud Storage rates by actual usage
         - network egress follows traffic and destination

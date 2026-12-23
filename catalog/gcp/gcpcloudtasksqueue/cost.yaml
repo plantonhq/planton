@@ -10,11 +10,11 @@ spec:
   cost_drivers:
     - field_path: rate_limits.max_dispatches_per_second
       sku_meter: billable operations
-      pricing_unit: operations per million
+      pricing_unit: operations
       impact: The dispatch-rate ceiling is also the spend ceiling on the operations meter -- every push delivery attempt is a billable operation ($0.40 per million past the first free million, chunked at 32 KB), so 500 dispatches/second sustained is what a maxed-out meter looks like.
     - field_path: retry_config.max_attempts
       sku_meter: billable operations
-      pricing_unit: operations per million
+      pricing_unit: operations
       impact: Every retry is a fresh push delivery attempt and a fresh billable operation -- a failing target with generous retries multiplies the operation count of each task by up to max_attempts.
     - field_path: desired_state
       sku_meter: billable operations

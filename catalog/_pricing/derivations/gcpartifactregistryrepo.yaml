@@ -1,0 +1,60 @@
+# Cost derivation: the rules turning any GcpArtifactRegistryRepo manifest's
+# spec values into metered quantities and price choices. A repository has no
+# charge for existing: what is stored in it and each image scanned bill by
+# use, so these rules state rates and no monthly figure. Storage costs the
+# same in every location. The estimate generator replays the catalog presets
+# through these rules to emit ../estimates/gcpartifactregistryrepo.yaml.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: gcpartifactregistryrepo
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: location
+    assumption: us-central1
+  rates:
+    - sku_meter: artifact storage
+      applies_when:
+        - field_path: mode
+          op: not_equals
+          value: VIRTUAL_REPOSITORY
+      price_slug: artifact-registry-storage
+      basis: every GiB stored for a month, past the 0.5 GiB a month the whole billing account shares for free
+    - sku_meter: vulnerability scanning
+      applies_when:
+        - field_path: mode
+          op: not_equals
+          value: VIRTUAL_REPOSITORY
+        - field_path: format
+          op: equals
+          value: DOCKER
+        - field_path: vulnerability_scanning_enablement
+          op: not_equals
+          value: DISABLED
+      price_slug: container-image-scan
+      basis: each new image digest pushed or cached, once, and only when the project has the Container Scanning API enabled
+  exclusions:
+    - applies_when:
+        - field_path: mode
+          op: not_equals
+          value: VIRTUAL_REPOSITORY
+      text: data transfer bills per GiB delivered when pulls cross locations; pulls from the same location are free
+    - applies_when:
+        - field_path: mode
+          op: equals
+          value: REMOTE_REPOSITORY
+      text: upstream fetches are data transfer into Google Cloud, which is free
+    - applies_when:
+        - field_path: mode
+          op: equals
+          value: VIRTUAL_REPOSITORY
+      text: a virtual repository stores nothing -- storage, scanning and delivery bill on the upstream repositories it serves from
+  notes:
+    - applies_when:
+        - field_path: mode
+          op: not_equals
+          value: VIRTUAL_REPOSITORY
+      text: Creation is free, and an empty repository bills nothing. The cleanup policies are the brake on what accumulates.

@@ -26,7 +26,7 @@ spec:
           quantity_basis: cpu_count-only manifests get the N2 highmem shape of 8 GiB per vCPU (Google's documented mapping, e.g. 2 vCPUs carry 16 GB) -- one node's memory billed hourly
           list_unit_price: "0.0112"
           price_source: https://cloudbilling.googleapis.com/v1/services/C49F-B7F2-7416/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "130.8160"
         - service_name: AlloyDB
           sku_meter: instance vCPU
@@ -35,7 +35,7 @@ spec:
           quantity_basis: a ZONAL primary runs one node -- cpu_count vCPUs billed every hour of the month at the N2 rate
           list_unit_price: "0.06608"
           price_source: https://cloudbilling.googleapis.com/v1/services/C49F-B7F2-7416/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "96.4768"
       total_list_cost: "227.2928"
       exclusions:
@@ -54,7 +54,7 @@ spec:
           quantity_basis: the N2 highmem shape of 8 GiB per vCPU on both nodes of a REGIONAL primary (active plus standby), billed hourly
           list_unit_price: "0.0112"
           price_source: https://cloudbilling.googleapis.com/v1/services/C49F-B7F2-7416/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "523.2640"
         - service_name: AlloyDB
           sku_meter: instance vCPU
@@ -63,7 +63,7 @@ spec:
           quantity_basis: a REGIONAL primary (GCP's default when availability_type is unset) runs two nodes -- the active primary and its in-region standby -- so cpu_count vCPUs bill twice every hour
           list_unit_price: "0.06608"
           price_source: https://cloudbilling.googleapis.com/v1/services/C49F-B7F2-7416/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "385.9072"
       total_list_cost: "909.1712"
       exclusions:
@@ -82,7 +82,7 @@ spec:
           quantity_basis: the N2 highmem shape of 8 GiB per vCPU on both nodes of a REGIONAL primary (active plus standby), billed hourly
           list_unit_price: "0.0112"
           price_source: https://cloudbilling.googleapis.com/v1/services/C49F-B7F2-7416/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "1046.5280"
         - service_name: AlloyDB
           sku_meter: instance vCPU
@@ -91,7 +91,7 @@ spec:
           quantity_basis: a REGIONAL primary (GCP's default when availability_type is unset) runs two nodes -- the active primary and its in-region standby -- so cpu_count vCPUs bill twice every hour
           list_unit_price: "0.06608"
           price_source: https://cloudbilling.googleapis.com/v1/services/C49F-B7F2-7416/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "771.8144"
       total_list_cost: "1818.3424"
       exclusions:

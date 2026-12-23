@@ -47,6 +47,10 @@ spec:
         - field_value:
             field_path: dedicated_resources.min_replica_count
         - hours_in_month: true
+      at_most_quantity:
+        - field_value:
+            field_path: dedicated_resources.max_replica_count
+        - hours_in_month: true
       price_lookup:
         service_name: Vertex AI
         pricing_unit: hours
@@ -56,10 +60,10 @@ spec:
           - key: workload
             constant: vector-search-serving
       basis: "min_replica_count serving nodes of the pinned machine type, every hour of the month, at the regional Vector Search node-hour rate. STATED assumption: a single-shard index -- replicas run per index shard, and the shard count is a property of the referenced GcpVertexAiIndex, invisible here; a multi-shard index multiplies this line by its shard count."
+      at_most_basis: "max_replica_count serving nodes (the same as the minimum when unset), every hour of the month at the same rate, on the same single-shard assumption."
   exclusions:
-    - text: autoscaling above the min-replica floor -- under query load the node count grows toward max_replica_count, each extra node billing the same hourly rate that query traffic alone decides
     - text: shard multiplication -- a multi-shard index runs the replica set per shard, and the shard count belongs to the referenced GcpVertexAiIndex, not this manifest
-    - text: index building and update charges ($3.00 per GiB processed for batch builds, $0.45 per GiB for streaming inserts) -- they bill the GcpVertexAiIndex resource, not this deployment
+    - text: index building and update charges (per GiB processed for batch builds, and at a lower rate for streaming inserts) -- they bill the GcpVertexAiIndex resource, not this deployment
     - applies_when:
         - field_path: enable_access_logging
           op: equals

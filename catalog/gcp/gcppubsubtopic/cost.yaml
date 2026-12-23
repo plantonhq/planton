@@ -8,6 +8,10 @@ metadata:
 spec:
   billing_model: usage_based
   cost_drivers:
+    - field_path: topic_name
+      sku_meter: message delivery
+      pricing_unit: TiB
+      impact: Everything published to the topic bills by volume, whatever its settings, unless the topic imports from another system, which bills that source's own rate instead.
     - field_path: message_retention_duration
       sku_meter: message storage
       pricing_unit: GiB-months

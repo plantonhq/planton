@@ -26,8 +26,11 @@ spec:
           quantity_basis: min_instances forwarding instances (GCP defaults to 2 when unset) x e2-micro's documented 0.25 fractional vCPU x 730 hours at the E2 per-vCPU rate
           list_unit_price: "0.02181159"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "7.96123035"
+          at_most_quantity: "730"
+          at_most_basis: max_instances forwarding instances (GCP defaults to 10 when unset) at the same rate -- the fleet never scales in on its own, so after a burst it stays there
+          at_most_cost: "15.9224607"
         - service_name: Compute Engine
           sku_meter: connector instance memory
           pricing_unit: GiB-hours
@@ -35,13 +38,16 @@ spec:
           quantity_basis: min_instances forwarding instances x e2-micro's 1 GB of memory x 730 hours at the E2 per-GiB rate
           list_unit_price: "0.00292353"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "4.2683538"
+          at_most_quantity: "2920"
+          at_most_basis: max_instances forwarding instances (GCP defaults to 10 when unset) at the same rate -- the fleet never scales in on its own, so after a burst it stays there
+          at_most_cost: "8.5367076"
       total_list_cost: "12.22958415"
+      total_at_most_cost: "24.4591683"
       exclusions:
-        - scaling above the floor -- each instance beyond min_instances bills the full rate while it exists, and the connector NEVER scales in on its own, so after a burst the fleet stays at its high-water mark (up to max_instances, GCP default 10) until manually reduced, which replaces the connector
         - network egress through the connector follows the workload's traffic, at standard Compute Engine egress rates
-      notes: The estimate is the committed floor -- min_instances forwarding VMs around the clock, traffic or none. The realistic bill trends toward the high-water mark because the fleet ratchets up and never back down; the ceiling is max_instances divided by min_instances times this estimate. The connector object and its /28 range are free -- the Compute Engine instances are the entire bill, priced here at ordinary E2 on-demand rates (e2-micro bills its documented 0.25 fractional vCPU).
+      notes: The estimate is the committed floor -- min_instances forwarding VMs around the clock, traffic or none. The realistic bill trends toward the high-water mark because the fleet grows under load and never shrinks on its own; only reducing the instances by hand, which replaces the connector, brings it back. The connector object and its /28 range are free -- the Compute Engine instances are the entire bill, priced here at ordinary E2 on-demand rates (e2-micro bills its documented 0.25 fractional vCPU).
     - preset: 02-high-throughput
       region_assumption: us-central1
       currency: USD
@@ -54,8 +60,11 @@ spec:
           quantity_basis: min_instances forwarding instances x e2-standard-4's 4 vCPUs x 730 hours at the E2 per-vCPU rate
           list_unit_price: "0.02181159"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "191.0695284"
+          at_most_quantity: "29200"
+          at_most_basis: max_instances forwarding instances (GCP defaults to 10 when unset) at the same rate -- the fleet never scales in on its own, so after a burst it stays there
+          at_most_cost: "636.898428"
         - service_name: Compute Engine
           sku_meter: connector instance memory
           pricing_unit: GiB-hours
@@ -63,13 +72,16 @@ spec:
           quantity_basis: min_instances forwarding instances x e2-standard-4's 16 GB of memory x 730 hours at the E2 per-GiB rate
           list_unit_price: "0.00292353"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "102.4404912"
+          at_most_quantity: "116800"
+          at_most_basis: max_instances forwarding instances (GCP defaults to 10 when unset) at the same rate -- the fleet never scales in on its own, so after a burst it stays there
+          at_most_cost: "341.468304"
       total_list_cost: "293.5100196"
+      total_at_most_cost: "978.366732"
       exclusions:
-        - scaling above the floor -- each instance beyond min_instances bills the full rate while it exists, and the connector NEVER scales in on its own, so after a burst the fleet stays at its high-water mark (up to max_instances, GCP default 10) until manually reduced, which replaces the connector
         - network egress through the connector follows the workload's traffic, at standard Compute Engine egress rates
-      notes: The estimate is the committed floor -- min_instances forwarding VMs around the clock, traffic or none. The realistic bill trends toward the high-water mark because the fleet ratchets up and never back down; the ceiling is max_instances divided by min_instances times this estimate. The connector object and its /28 range are free -- the Compute Engine instances are the entire bill, priced here at ordinary E2 on-demand rates (e2-micro bills its documented 0.25 fractional vCPU).
+      notes: The estimate is the committed floor -- min_instances forwarding VMs around the clock, traffic or none. The realistic bill trends toward the high-water mark because the fleet grows under load and never shrinks on its own; only reducing the instances by hand, which replaces the connector, brings it back. The connector object and its /28 range are free -- the Compute Engine instances are the entire bill, priced here at ordinary E2 on-demand rates (e2-micro bills its documented 0.25 fractional vCPU).
     - preset: 03-shared-vpc-subnet
       region_assumption: us-central1
       currency: USD
@@ -82,8 +94,11 @@ spec:
           quantity_basis: min_instances forwarding instances (GCP defaults to 2 when unset) x e2-micro's documented 0.25 fractional vCPU x 730 hours at the E2 per-vCPU rate
           list_unit_price: "0.02181159"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "7.96123035"
+          at_most_quantity: "730"
+          at_most_basis: max_instances forwarding instances (GCP defaults to 10 when unset) at the same rate -- the fleet never scales in on its own, so after a burst it stays there
+          at_most_cost: "15.9224607"
         - service_name: Compute Engine
           sku_meter: connector instance memory
           pricing_unit: GiB-hours
@@ -91,10 +106,13 @@ spec:
           quantity_basis: min_instances forwarding instances x e2-micro's 1 GB of memory x 730 hours at the E2 per-GiB rate
           list_unit_price: "0.00292353"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "4.2683538"
+          at_most_quantity: "2920"
+          at_most_basis: max_instances forwarding instances (GCP defaults to 10 when unset) at the same rate -- the fleet never scales in on its own, so after a burst it stays there
+          at_most_cost: "8.5367076"
       total_list_cost: "12.22958415"
+      total_at_most_cost: "24.4591683"
       exclusions:
-        - scaling above the floor -- each instance beyond min_instances bills the full rate while it exists, and the connector NEVER scales in on its own, so after a burst the fleet stays at its high-water mark (up to max_instances, GCP default 10) until manually reduced, which replaces the connector
         - network egress through the connector follows the workload's traffic, at standard Compute Engine egress rates
-      notes: The estimate is the committed floor -- min_instances forwarding VMs around the clock, traffic or none. The realistic bill trends toward the high-water mark because the fleet ratchets up and never back down; the ceiling is max_instances divided by min_instances times this estimate. The connector object and its /28 range are free -- the Compute Engine instances are the entire bill, priced here at ordinary E2 on-demand rates (e2-micro bills its documented 0.25 fractional vCPU).
+      notes: The estimate is the committed floor -- min_instances forwarding VMs around the clock, traffic or none. The realistic bill trends toward the high-water mark because the fleet grows under load and never shrinks on its own; only reducing the instances by hand, which replaces the connector, brings it back. The connector object and its /28 range are free -- the Compute Engine instances are the entire bill, priced here at ordinary E2 on-demand rates (e2-micro bills its documented 0.25 fractional vCPU).

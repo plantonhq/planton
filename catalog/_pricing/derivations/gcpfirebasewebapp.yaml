@@ -1,0 +1,24 @@
+# Cost derivation: the rules for any GcpFirebaseWebApp manifest. Registering
+# a web app is free, so there is no monthly figure. The one charge this kind
+# can start is reCAPTCHA Enterprise, whose tiers (free, then a flat monthly
+# fee, then a price per assessment) make no single rate true, so it is named
+# without a figure. The estimate generator replays the catalog presets
+# through these rules to emit ../estimates/gcpfirebasewebapp.yaml.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: gcpfirebasewebapp
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    assumption: global
+  exclusions:
+    - applies_when:
+        - field_path: app_check.recaptcha_enterprise
+          op: is_set
+      text: reCAPTCHA Enterprise assessments -- free for the first 10,000 a month, then a flat monthly fee up to 100,000, then a price per assessment; they follow how often the site's visitors attest
+    - text: Firebase products the app uses after registration (Firestore, Authentication past its free tier, Hosting) bill on the components that create them
+  notes:
+    - text: Registering a web app and sending it push messages through Cloud Messaging has no charge.

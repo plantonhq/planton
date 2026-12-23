@@ -23,7 +23,7 @@ spec:
           quantity_basis: db-custom-4-15360 is 4 vCPUs x 730 hours at the REGIONAL rate, which already includes the synchronized standby (regional SKUs bill exactly double the zonal rate)
           list_unit_price: "0.0826"
           price_source: https://cloudbilling.googleapis.com/v1/services/9662-B51E-5089/skus
-          retrieved_on: "2026-08-14"
+          retrieved_on: "2026-12-23"
           list_cost: "241.1920"
         - service_name: Cloud SQL
           sku_meter: instance memory
@@ -32,7 +32,7 @@ spec:
           quantity_basis: 15360 MB in the tier string is exactly 15 GiB x 730 hours at the REGIONAL rate, standby included
           list_unit_price: "0.014"
           price_source: https://cloudbilling.googleapis.com/v1/services/9662-B51E-5089/skus
-          retrieved_on: "2026-08-14"
+          retrieved_on: "2026-12-23"
           list_cost: "153.3000"
         - service_name: Cloud SQL
           sku_meter: instance storage
@@ -41,7 +41,7 @@ spec:
           quantity_basis: 100 GiB provisioned PD_SSD at the REGIONAL storage rate (standby storage included); auto-resize can grow it toward the 500 GiB limit
           list_unit_price: "0.34"
           price_source: https://cloudbilling.googleapis.com/v1/services/9662-B51E-5089/skus
-          retrieved_on: "2026-08-14"
+          retrieved_on: "2026-12-23"
           list_cost: "34.0000"
       total_list_cost: "428.4920"
       exclusions:
@@ -60,7 +60,7 @@ spec:
           quantity_basis: db-custom-2-7680 is 2 vCPUs x 730 hours at the REGIONAL rate, standby included
           list_unit_price: "0.0826"
           price_source: https://cloudbilling.googleapis.com/v1/services/9662-B51E-5089/skus
-          retrieved_on: "2026-08-14"
+          retrieved_on: "2026-12-23"
           list_cost: "120.5960"
         - service_name: Cloud SQL
           sku_meter: instance memory
@@ -69,7 +69,7 @@ spec:
           quantity_basis: 7680 MB in the tier string is exactly 7.5 GiB x 730 hours at the REGIONAL rate
           list_unit_price: "0.014"
           price_source: https://cloudbilling.googleapis.com/v1/services/9662-B51E-5089/skus
-          retrieved_on: "2026-08-14"
+          retrieved_on: "2026-12-23"
           list_cost: "76.6500"
         - service_name: Cloud SQL
           sku_meter: instance storage
@@ -78,7 +78,7 @@ spec:
           quantity_basis: 50 GiB provisioned disk at the REGIONAL rate; disk.type is unset so the PD_SSD default applies, and auto-resize can grow it without a declared limit
           list_unit_price: "0.34"
           price_source: https://cloudbilling.googleapis.com/v1/services/9662-B51E-5089/skus
-          retrieved_on: "2026-08-14"
+          retrieved_on: "2026-12-23"
           list_cost: "17.0000"
       total_list_cost: "214.2460"
       exclusions:
@@ -97,7 +97,7 @@ spec:
           quantity_basis: the replica is its own billable instance -- db-custom-2-7680 is 2 vCPUs x 730 hours at the ZONAL rate (availability_type defaults to ZONAL on replicas)
           list_unit_price: "0.0413"
           price_source: https://cloudbilling.googleapis.com/v1/services/9662-B51E-5089/skus
-          retrieved_on: "2026-08-14"
+          retrieved_on: "2026-12-23"
           list_cost: "60.2980"
         - service_name: Cloud SQL
           sku_meter: instance memory
@@ -106,7 +106,7 @@ spec:
           quantity_basis: 7680 MB is 7.5 GiB x 730 hours at the ZONAL rate
           list_unit_price: "0.007"
           price_source: https://cloudbilling.googleapis.com/v1/services/9662-B51E-5089/skus
-          retrieved_on: "2026-08-14"
+          retrieved_on: "2026-12-23"
           list_cost: "38.3250"
         - service_name: Cloud SQL
           sku_meter: instance storage
@@ -115,7 +115,7 @@ spec:
           quantity_basis: the disk block is unset, so the replica provisions the 10 GiB PD_SSD default; auto-resize grows it to track the primary's data set
           list_unit_price: "0.17"
           price_source: https://cloudbilling.googleapis.com/v1/services/9662-B51E-5089/skus
-          retrieved_on: "2026-08-14"
+          retrieved_on: "2026-12-23"
           list_cost: "1.7000"
       total_list_cost: "100.3230"
       exclusions:

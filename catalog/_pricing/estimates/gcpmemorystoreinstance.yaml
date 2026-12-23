@@ -26,7 +26,7 @@ spec:
           quantity_basis: one primary node per shard -- shard_count nodes billed every hour of the month at the node_type's rate; a manifest that leaves node_type unset refuses because GCP would pick the default type and rate on its behalf
           list_unit_price: "0.0318"
           price_source: https://cloudbilling.googleapis.com/v1/services/A2B5-E0F1-B0F3/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "23.2140"
       total_list_cost: "23.2140"
       exclusions:
@@ -44,7 +44,7 @@ spec:
           quantity_basis: one primary node per shard -- shard_count nodes billed every hour of the month at the node_type's rate; a manifest that leaves node_type unset refuses because GCP would pick the default type and rate on its behalf; replica_count replicas per shard, each a full node at the same node_type rate -- shard_count x replica_count nodes billed hourly; zero replicas add nothing
           list_unit_price: "0.1923"
           price_source: https://cloudbilling.googleapis.com/v1/services/A2B5-E0F1-B0F3/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "842.2740"
       total_list_cost: "842.2740"
       exclusions:
@@ -62,7 +62,7 @@ spec:
           quantity_basis: one primary node per shard -- shard_count nodes billed every hour of the month at the node_type's rate; a manifest that leaves node_type unset refuses because GCP would pick the default type and rate on its behalf; replica_count replicas per shard, each a full node at the same node_type rate -- shard_count x replica_count nodes billed hourly; zero replicas add nothing
           list_unit_price: "0.8581"
           price_source: https://cloudbilling.googleapis.com/v1/services/A2B5-E0F1-B0F3/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "9396.1950"
       total_list_cost: "9396.1950"
       exclusions:

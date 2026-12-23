@@ -23,7 +23,7 @@ spec:
           quantity_basis: 1 n2-standard-4 node at the autoscaling floor x 4 vCPUs x 730 hours -- min_nodes counts per zone and the zone list comes from the referenced cluster, so a single-zone placement is assumed; a three-zone regional pool triples every line
           list_unit_price: "0.031611"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-08-14"
+          retrieved_on: "2026-12-23"
           list_cost: "92.30412"
         - service_name: Compute Engine
           sku_meter: node memory
@@ -32,7 +32,7 @@ spec:
           quantity_basis: 1 node x 16 GiB (the n2-standard-4 ratio) x 730 hours at the floor, single-zone assumption as above
           list_unit_price: "0.004237"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-08-14"
+          retrieved_on: "2026-12-23"
           list_cost: "49.48816"
         - service_name: Compute Engine
           sku_meter: node boot disk storage
@@ -41,7 +41,7 @@ spec:
           quantity_basis: 1 node x the preset's 100 GiB pd-balanced boot disk, billed per GiB-month
           list_unit_price: "0.1"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-08-14"
+          retrieved_on: "2026-12-23"
           list_cost: "10.0000"
       total_list_cost: "151.79228"
       exclusions:

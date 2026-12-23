@@ -23,7 +23,7 @@ spec:
           quantity_basis: one cluster with a fixed num_nodes of 1 -- one node billed every hour of the month at the ENTERPRISE edition rate (edition unset means GCP's ENTERPRISE default)
           list_unit_price: "0.65"
           price_source: https://cloudbilling.googleapis.com/v1/services/C3BE-24A5-0975/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "474.5000"
       total_list_cost: "474.5000"
       exclusions:
@@ -42,7 +42,7 @@ spec:
           quantity_basis: two autoscaling clusters, each with a documented floor of min_nodes 3 the autoscaler never drops below -- 6 floor nodes x 730 hours, at the ENTERPRISE edition rate (edition unset means GCP's ENTERPRISE default); this is the committed floor, not the ceiling
           list_unit_price: "0.65"
           price_source: https://cloudbilling.googleapis.com/v1/services/C3BE-24A5-0975/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "2847.0000"
       total_list_cost: "2847.0000"
       exclusions:
@@ -62,7 +62,7 @@ spec:
           quantity_basis: two CMEK-encrypted autoscaling clusters, each with a documented floor of min_nodes 5 -- 10 floor nodes x 730 hours at the ENTERPRISE edition rate (edition unset means GCP's ENTERPRISE default); this is the committed floor, not the ceiling
           list_unit_price: "0.65"
           price_source: https://cloudbilling.googleapis.com/v1/services/C3BE-24A5-0975/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "4745.0000"
       total_list_cost: "4745.0000"
       exclusions:

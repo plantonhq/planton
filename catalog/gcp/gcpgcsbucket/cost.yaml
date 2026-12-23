@@ -10,27 +10,27 @@ spec:
   cost_drivers:
     - field_path: storage_class
       sku_meter: object storage
-      pricing_unit: GB-months
+      pricing_unit: GiB-months
       impact: The class sets the per-GB rate and the retrieval economics -- STANDARD has no retrieval fee, NEARLINE/COLDLINE/ARCHIVE trade cheaper storage for per-GB retrieval charges and minimum storage durations.
     - field_path: location
       sku_meter: object storage
-      pricing_unit: GB-months
+      pricing_unit: GiB-months
       impact: Regional, dual-region, and multi-region locations carry different per-GB rates; dual and multi-region add replication value at a premium.
     - field_path: autoclass.enabled
       sku_meter: object storage
-      pricing_unit: GB-months
+      pricing_unit: GiB-months
       impact: Autoclass moves objects between classes automatically based on access -- storage cost follows actual access patterns, and per-object transition fees are waived in exchange for a small management fee.
     - field_path: versioning_enabled
       sku_meter: object storage
-      pricing_unit: GB-months
+      pricing_unit: GiB-months
       impact: Every overwritten or deleted object keeps its noncurrent versions, which bill as ordinary storage until lifecycle rules purge them.
     - field_path: lifecycle_rules
       sku_meter: object storage
-      pricing_unit: GB-months
+      pricing_unit: GiB-months
       impact: The cost brake -- age-based deletion and class transitions are what keep versioned and growing buckets from billing forever.
     - field_path: soft_delete_policy.retention_duration_seconds
       sku_meter: object storage
-      pricing_unit: GB-months
+      pricing_unit: GiB-months
       impact: Soft-deleted objects bill as storage for the retention window (default 7 days); a longer window is a bigger safety net billed by the GB.
     - field_path: rpo
       sku_meter: turbo replication

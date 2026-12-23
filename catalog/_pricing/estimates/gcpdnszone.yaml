@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -20,15 +23,23 @@ spec:
           sku_meter: managed zone
           pricing_unit: zone-months
           pricing_quantity: "1"
-          quantity_basis: one managed zone billed per month at the first-25-zones list rate (the rate steps down from the 26th zone in the project)
+          quantity_basis: one managed zone billed per month at the first-25-zones list rate (the rate steps down from the 26th zone in the billing account); public and private zones pay the same fee
           list_unit_price: "0.2"
           price_source: https://cloudbilling.googleapis.com/v1/services/FA26-5236-B8B5/skus
-          retrieved_on: "2026-08-14"
+          retrieved_on: "2026-12-23"
           list_cost: "0.2000"
       total_list_cost: "0.2000"
+      rates:
+        - sku_meter: DNS queries
+          service_name: Cloud DNS
+          pricing_unit: queries
+          list_unit_price: "0.0000004"
+          price_source: https://cloudbilling.googleapis.com/v1/services/FA26-5236-B8B5/skus
+          retrieved_on: "2026-12-23"
+          basis: every query the zone answers, at the rate for the first billion a month
       exclusions:
-        - query volume bills per million queries answered and follows traffic
-      notes: Public and private zones pay the same flat zone fee; queries are the variable the manifest cannot know.
+        - queries answered through a routing policy bill a higher rate, and those policies' health checks bill on their own
+      notes: The zone fee is the certainty; queries are the variable the manifest cannot know.
     - preset: 02-private-vpc
       region_assumption: global
       currency: USD
@@ -38,15 +49,23 @@ spec:
           sku_meter: managed zone
           pricing_unit: zone-months
           pricing_quantity: "1"
-          quantity_basis: one managed zone billed per month at the first-25-zones list rate; private visibility does not change the fee
+          quantity_basis: one managed zone billed per month at the first-25-zones list rate (the rate steps down from the 26th zone in the billing account); public and private zones pay the same fee
           list_unit_price: "0.2"
           price_source: https://cloudbilling.googleapis.com/v1/services/FA26-5236-B8B5/skus
-          retrieved_on: "2026-08-14"
+          retrieved_on: "2026-12-23"
           list_cost: "0.2000"
       total_list_cost: "0.2000"
+      rates:
+        - sku_meter: DNS queries
+          service_name: Cloud DNS
+          pricing_unit: queries
+          list_unit_price: "0.0000004"
+          price_source: https://cloudbilling.googleapis.com/v1/services/FA26-5236-B8B5/skus
+          retrieved_on: "2026-12-23"
+          basis: every query the zone answers, at the rate for the first billion a month
       exclusions:
-        - query volume from the bound VPC bills per million queries answered
-      notes: The private zone resolves only inside the declared VPC; its fee is identical to a public zone's.
+        - queries answered through a routing policy bill a higher rate, and those policies' health checks bill on their own
+      notes: The zone fee is the certainty; queries are the variable the manifest cannot know.
     - preset: 03-public-dnssec
       region_assumption: global
       currency: USD
@@ -56,13 +75,21 @@ spec:
           sku_meter: managed zone
           pricing_unit: zone-months
           pricing_quantity: "1"
-          quantity_basis: one managed zone billed per month at the first-25-zones list rate; DNSSEC signing adds no charge
+          quantity_basis: one managed zone billed per month at the first-25-zones list rate (the rate steps down from the 26th zone in the billing account); public and private zones pay the same fee
           list_unit_price: "0.2"
           price_source: https://cloudbilling.googleapis.com/v1/services/FA26-5236-B8B5/skus
-          retrieved_on: "2026-08-14"
+          retrieved_on: "2026-12-23"
           list_cost: "0.2000"
       total_list_cost: "0.2000"
+      rates:
+        - sku_meter: DNS queries
+          service_name: Cloud DNS
+          pricing_unit: queries
+          list_unit_price: "0.0000004"
+          price_source: https://cloudbilling.googleapis.com/v1/services/FA26-5236-B8B5/skus
+          retrieved_on: "2026-12-23"
+          basis: every query the zone answers, at the rate for the first billion a month
       exclusions:
-        - query volume bills per million queries answered and follows traffic
+        - queries answered through a routing policy bill a higher rate, and those policies' health checks bill on their own
         - Cloud Logging ingestion for the enabled per-query logging follows query rate, billed at Logging's per-GiB rates
-      notes: DNSSEC is free on Cloud DNS; the enabled query logging is the preset's real variable cost on a busy zone.
+      notes: DNSSEC signing adds no charge on Cloud DNS. The zone fee is the certainty; queries are the variable the manifest cannot know.

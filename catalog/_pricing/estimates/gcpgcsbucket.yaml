@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,36 +19,57 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: object storage
+          service_name: Cloud Storage
+          pricing_unit: GiB-months
+          list_unit_price: "0.02"
+          price_source: https://cloudbilling.googleapis.com/v1/services/95FF-2EF5-5EA1/skus
+          retrieved_on: "2026-12-23"
+          basis: every GiB stored for a month at the bucket's default storage class (STANDARD when unset); objects written or moved to another class bill at that class's rate
       exclusions:
-        - an empty bucket bills nothing -- storage accrues per GB-month as workloads write (STANDARD regional storage), and versioning keeps noncurrent copies billing until the lifecycle rule purges the 3rd-newest and older
-        - operations and network egress follow access patterns
-      notes: Creation is free; the estimate is zero because the manifest commits no bytes, not because storage is free.
+        - operations, network egress, and retrieval fees on the colder classes follow access patterns
+      notes: Creation is free, and an empty bucket bills nothing. Versioning keeps every overwritten or deleted object billing as ordinary storage until a lifecycle rule removes it.
     - preset: 02-static-website
-      region_assumption: global
+      region_assumption: US
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: object storage
+          service_name: Cloud Storage
+          pricing_unit: GiB-months
+          list_unit_price: "0.026"
+          price_source: https://cloudbilling.googleapis.com/v1/services/95FF-2EF5-5EA1/skus
+          retrieved_on: "2026-12-23"
+          basis: every GiB stored for a month at the bucket's default storage class (STANDARD when unset); objects written or moved to another class bill at that class's rate
       exclusions:
-        - stored site assets bill at the US multi-region STANDARD rate per GB-month as they are uploaded
-        - egress to site visitors is the real cost of a busy static site, billed per GB served
-        - operations follow request volume
-      notes: The estimate is zero at creation; a website bucket's spend follows its traffic, and serving through a load balancer with CDN (separate components) changes the egress economics.
+        - operations, network egress, and retrieval fees on the colder classes follow access patterns
+      notes: Creation is free, and an empty bucket bills nothing.
     - preset: 03-data-lake-autoclass
-      region_assumption: global
+      region_assumption: US
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
       exclusions:
-        - stored bytes bill at the custom dual-region rate for their current class -- Autoclass moves cold objects toward ARCHIVE automatically, trading storage rate for retrieval fees, plus a small per-1000-objects management fee
-        - the 30-day tmp/ deletion and multipart-abort rules cap runaway growth but the data volume itself follows the pipelines writing to the lake
-      notes: Zero committed at creation; Autoclass makes the steady-state rate follow access patterns rather than a fixed class.
+        - stored bytes -- Autoclass moves each object between classes by how often it is read, so no single price per GiB is true, and a small management fee per 1,000 objects applies
+        - stored bytes -- a bucket placed in two chosen regions bills each region's own dual-region rate, so no single price per GiB is true
+        - operations, network egress, and retrieval fees on the colder classes follow access patterns
+      notes: Creation is free, and an empty bucket bills nothing.
     - preset: 04-event-driven-pipeline
       region_assumption: us-central1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: object storage
+          service_name: Cloud Storage
+          pricing_unit: GiB-months
+          list_unit_price: "0.02"
+          price_source: https://cloudbilling.googleapis.com/v1/services/95FF-2EF5-5EA1/skus
+          retrieved_on: "2026-12-23"
+          basis: every GiB stored for a month at the bucket's default storage class (STANDARD when unset); objects written or moved to another class bill at that class's rate
       exclusions:
-        - stored bytes bill at the STANDARD regional rate as uploads arrive; the 30-day uploads/ deletion rule bounds retention
-        - Pub/Sub message charges for the OBJECT_FINALIZE notifications bill on the topic's project
-        - operations and egress follow the pipeline's traffic
-      notes: Zero committed at creation -- the bucket is the free front door; the pipeline's cost lives in the traffic and the downstream topic.
+        - operations, network egress, and retrieval fees on the colder classes follow access patterns
+        - Pub/Sub message charges for the configured notifications bill on the topic's project
+      notes: Creation is free, and an empty bucket bills nothing.

@@ -26,7 +26,13 @@ go_binary(
 
 go_test(
     name = "fetcher_test",
-    srcs = ["render_test.go"],
+    srcs = [
+        "gcp_test.go",
+        "render_test.go",
+    ],
     embed = [":fetcher_lib"],
-    deps = ["//pkg/finops/pricebook"],
+    deps = [
+        "//finops/pricebook/v1:pricebook",
+        "//pkg/finops/pricebook",
+    ],
 )

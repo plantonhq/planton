@@ -6,7 +6,7 @@
 # manifest's purpose and protection level select the rate; keys created
 # empty (skip_initial_version_creation) honestly total zero. Per-call
 # cryptographic operation charges are usage no manifest can know and
-# ride the exclusions. The estimate generator replays the catalog
+# are stated as a rate. The estimate generator replays the catalog
 # presets through these rules to emit ../estimates/gcpkmskey.yaml.
 # Schema: finops/catalogkindcostderivation/v1.
 apiVersion: finops.planton.dev/v1
@@ -48,8 +48,30 @@ spec:
             from_field: version_template.protection_level
             assumption_when_unset: SOFTWARE
       basis: "one active key version -- the STATED assumption is the single initial version the key is created with; an unset purpose is assumed ENCRYPT_DECRYPT and an unset protection level SOFTWARE, the documented GCP defaults. Cloud KMS version rates are location-independent, one list price across locations."
+  at_most_refusals:
+    - when:
+        - field_path: rotation_period
+          op: is_set
+      reason: each rotation adds a key version that keeps billing until it is destroyed, so the number of versions has no limit
+    - when:
+        - field_path: skip_initial_version_creation
+          op: equals
+          value: "true"
+      reason: the key's versions are created or imported after this manifest is applied, so their number is not known here
+  rates:
+    - sku_meter: cryptographic operations
+      price_lookup:
+        service_name: Cloud Key Management Service (KMS)
+        pricing_unit: operations
+        attributes:
+          - key: purpose
+            from_field: purpose
+            assumption_when_unset: ENCRYPT_DECRYPT
+          - key: protection_level
+            from_field: version_template.protection_level
+            assumption_when_unset: SOFTWARE
+      basis: every encrypt, decrypt, sign, verify, or MAC call made with the key
   exclusions:
-    - text: cryptographic operations -- every encrypt, decrypt, sign, verify, or MAC call bills per 10,000 operations and follows request traffic no manifest can know
     - text: versions created or imported after provisioning -- each one is another active version billing monthly at the key's protection-level rate
   notes:
     - applies_when:

@@ -1,0 +1,61 @@
+# Cost derivation: the rules turning any GcpGcsBucket manifest's spec values
+# into metered quantities and price choices. A bucket has no charge for
+# existing: its storage class and location pick a price per GiB stored, so
+# these rules state a rate and no monthly figure. The price book spells
+# multi-regions the way a bucket's location does (US, EU, NAM4). The estimate
+# generator replays the catalog presets through these rules to emit
+# ../estimates/gcpgcsbucket.yaml.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: gcpgcsbucket
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: location
+    assumption: us-central1
+  rates:
+    - sku_meter: object storage
+      applies_when:
+        - field_path: autoclass.enabled
+          op: not_equals
+          value: "true"
+        - field_path: custom_placement_config
+          op: is_unset
+      price_lookup:
+        service_name: Cloud Storage
+        pricing_unit: GiB-months
+        attributes:
+          - key: storage_class
+            from_field: storage_class
+            assumption_when_unset: STANDARD
+      basis: every GiB stored for a month at the bucket's default storage class (STANDARD when unset); objects written or moved to another class bill at that class's rate
+  exclusions:
+    - applies_when:
+        - field_path: autoclass.enabled
+          op: equals
+          value: "true"
+      text: stored bytes -- Autoclass moves each object between classes by how often it is read, so no single price per GiB is true, and a small management fee per 1,000 objects applies
+    - applies_when:
+        - field_path: custom_placement_config
+          op: is_set
+      text: stored bytes -- a bucket placed in two chosen regions bills each region's own dual-region rate, so no single price per GiB is true
+    - text: operations, network egress, and retrieval fees on the colder classes follow access patterns
+    - applies_when:
+        - field_path: rpo
+          op: equals
+          value: ASYNC_TURBO
+      text: turbo replication bills every GiB replicated between the two regions
+    - applies_when:
+        - field_path: notifications
+          op: is_set
+      text: Pub/Sub message charges for the configured notifications bill on the topic's project
+  notes:
+    - text: Creation is free, and an empty bucket bills nothing.
+    - applies_when:
+        - field_path: versioning_enabled
+          op: equals
+          value: "true"
+      text: Versioning keeps every overwritten or deleted object billing as ordinary storage until a lifecycle rule removes it.

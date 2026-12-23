@@ -2,8 +2,8 @@
 # manifest's spec values into metered quantities and price choices. The
 # cluster's own committed cost is the flat management fee (identical for
 # zonal and regional clusters); node compute lives on GcpGkeNodePool
-# resources or, in Autopilot, on per-pod charges -- both named in the
-# exclusions. The estimate generator replays the catalog presets through
+# resources (named in the exclusions) or, in Autopilot, on per-pod
+# charges (stated as rates). The estimate generator replays the catalog presets through
 # these rules to emit ../estimates/gcpgkecluster.yaml.
 # Schema: finops/catalogkindcostderivation/v1.
 apiVersion: finops.planton.dev/v1
@@ -23,17 +23,60 @@ spec:
         - hours_in_month: true
       price_slug: gke-cluster-management-fee
       basis: one cluster, billed every hour of the month at the flat per-cluster rate (identical for zonal and regional clusters)
+    - sku_meter: extended support cluster management fee
+      applies_when:
+        - field_path: release_channel
+          op: equals
+          value: EXTENDED
+      at_most_quantity:
+        - hours_in_month: true
+      price_slug: gke-extended-support-fee
+      basis: the EXTENDED channel adds this hourly fee once the cluster's version has left standard support, so it is not certain to bill now
+      at_most_basis: the extended-support fee for every hour of the month, on top of the management fee
+  at_most_refusals:
+    - when:
+        - field_path: enable_autopilot
+          op: equals
+          value: "true"
+      reason: an Autopilot cluster bills for every pod that runs on it, and the pods are not in this manifest
+    - when:
+        - field_path: cluster_autoscaling.enabled
+          op: equals
+          value: "true"
+      reason: node auto-provisioning lets GKE create node pools of its own, and their machines are not chosen in this manifest
+    - when:
+        - field_path: cluster_autoscaling.default_compute_class_enabled
+          op: equals
+          value: "true"
+      reason: the default compute class lets GKE create node pools of its own, and their machines are not chosen in this manifest
+  rates:
+    - sku_meter: Autopilot pod vCPU
+      applies_when:
+        - field_path: enable_autopilot
+          op: equals
+          value: "true"
+      price_slug: gke-autopilot-pod-cpu
+      basis: every hour for each thousandth of a vCPU the general-purpose pods request; other compute classes and GPUs bill their own rates
+    - sku_meter: Autopilot pod memory
+      applies_when:
+        - field_path: enable_autopilot
+          op: equals
+          value: "true"
+      price_slug: gke-autopilot-pod-memory
+      basis: every hour for each GiB of memory the general-purpose pods request
+    - sku_meter: Autopilot pod ephemeral storage
+      applies_when:
+        - field_path: enable_autopilot
+          op: equals
+          value: "true"
+      price_slug: gke-autopilot-pod-ephemeral-storage
+      basis: every hour for each GiB of ephemeral storage the general-purpose pods request
   exclusions:
     - applies_when:
         - field_path: enable_autopilot
           op: not_equals
           value: "true"
       text: node compute -- this Standard-mode cluster runs its workloads on separate GcpGkeNodePool resources with their own estimates
-    - applies_when:
-        - field_path: enable_autopilot
-          op: equals
-          value: "true"
-      text: Autopilot pod charges -- running pods bill per second for the vCPU, memory, and ephemeral storage they request, entirely workload-dependent
     - text: Cloud Logging ingestion for the enabled log components, network egress, and Cloud NAT for private nodes
   notes:
     - applies_when:

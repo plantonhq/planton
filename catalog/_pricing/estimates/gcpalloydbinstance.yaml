@@ -26,7 +26,7 @@ spec:
           quantity_basis: cpu_count-only manifests get the N2 highmem shape of 8 GiB per vCPU on every node (Google's documented mapping, e.g. 2 vCPUs carry 16 GB) -- node_count nodes' memory billed hourly
           list_unit_price: "0.0112"
           price_source: https://cloudbilling.googleapis.com/v1/services/C49F-B7F2-7416/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "130.8160"
         - service_name: AlloyDB
           sku_meter: instance vCPU
@@ -35,7 +35,7 @@ spec:
           quantity_basis: node_count read-pool nodes, each of cpu_count vCPUs, billed every hour of the month at the N2 rate; the region is assumed us-central1 because the instance lives in its parent cluster's region, which this manifest does not carry
           list_unit_price: "0.06608"
           price_source: https://cloudbilling.googleapis.com/v1/services/C49F-B7F2-7416/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "96.4768"
       total_list_cost: "227.2928"
       exclusions:
@@ -53,7 +53,7 @@ spec:
           quantity_basis: cpu_count-only manifests get the N2 highmem shape of 8 GiB per vCPU on every node (Google's documented mapping, e.g. 2 vCPUs carry 16 GB) -- node_count nodes' memory billed hourly
           list_unit_price: "0.0112"
           price_source: https://cloudbilling.googleapis.com/v1/services/C49F-B7F2-7416/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "523.2640"
         - service_name: AlloyDB
           sku_meter: instance vCPU
@@ -62,7 +62,7 @@ spec:
           quantity_basis: node_count read-pool nodes, each of cpu_count vCPUs, billed every hour of the month at the N2 rate; the region is assumed us-central1 because the instance lives in its parent cluster's region, which this manifest does not carry
           list_unit_price: "0.06608"
           price_source: https://cloudbilling.googleapis.com/v1/services/C49F-B7F2-7416/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "385.9072"
       total_list_cost: "909.1712"
       exclusions:
@@ -80,7 +80,7 @@ spec:
           quantity_basis: cpu_count-only manifests get the N2 highmem shape of 8 GiB per vCPU on every node (Google's documented mapping, e.g. 2 vCPUs carry 16 GB) -- node_count nodes' memory billed hourly
           list_unit_price: "0.0112"
           price_source: https://cloudbilling.googleapis.com/v1/services/C49F-B7F2-7416/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "1569.7920"
         - service_name: AlloyDB
           sku_meter: instance vCPU
@@ -89,7 +89,7 @@ spec:
           quantity_basis: node_count read-pool nodes, each of cpu_count vCPUs, billed every hour of the month at the N2 rate; the region is assumed us-central1 because the instance lives in its parent cluster's region, which this manifest does not carry
           list_unit_price: "0.06608"
           price_source: https://cloudbilling.googleapis.com/v1/services/C49F-B7F2-7416/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "1157.7216"
       total_list_cost: "2727.5136"
       exclusions:

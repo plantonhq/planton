@@ -26,11 +26,19 @@ spec:
           quantity_basis: one active key version -- the STATED assumption is the single initial version the key is created with; an unset purpose is assumed ENCRYPT_DECRYPT and an unset protection level SOFTWARE, the documented GCP defaults. Cloud KMS version rates are location-independent, one list price across locations.
           list_unit_price: "0.06"
           price_source: https://cloudbilling.googleapis.com/v1/services/EE2F-D110-890C/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "0.0600"
       total_list_cost: "0.0600"
+      at_most_unknown_reason: each rotation adds a key version that keeps billing until it is destroyed, so the number of versions has no limit
+      rates:
+        - sku_meter: cryptographic operations
+          service_name: Cloud Key Management Service (KMS)
+          pricing_unit: operations
+          list_unit_price: "0.000003"
+          price_source: https://cloudbilling.googleapis.com/v1/services/EE2F-D110-890C/skus
+          retrieved_on: "2026-12-23"
+          basis: every encrypt, decrypt, sign, verify, or MAC call made with the key
       exclusions:
-        - cryptographic operations -- every encrypt, decrypt, sign, verify, or MAC call bills per 10,000 operations and follows request traffic no manifest can know
         - versions created or imported after provisioning -- each one is another active version billing monthly at the key's protection-level rate
       notes: The estimate prices the single version present at creation. Automatic rotation mints a new active version every rotation period while old versions keep billing until destroyed -- the active-version count, and this line with it, grows by one per period unless old versions are destroyed. Rotation itself is a free administrative operation. Version fees are prorated to actual active hours, and a version bills while ENABLED, DISABLED, or DESTROY_SCHEDULED -- only permanent destruction stops the meter. The key object itself is free and can never be deleted.
     - preset: 02-hsm-symmetric-encryption
@@ -45,11 +53,19 @@ spec:
           quantity_basis: one active key version -- the STATED assumption is the single initial version the key is created with; an unset purpose is assumed ENCRYPT_DECRYPT and an unset protection level SOFTWARE, the documented GCP defaults. Cloud KMS version rates are location-independent, one list price across locations.
           list_unit_price: "1"
           price_source: https://cloudbilling.googleapis.com/v1/services/EE2F-D110-890C/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "1.0000"
       total_list_cost: "1.0000"
+      at_most_unknown_reason: each rotation adds a key version that keeps billing until it is destroyed, so the number of versions has no limit
+      rates:
+        - sku_meter: cryptographic operations
+          service_name: Cloud Key Management Service (KMS)
+          pricing_unit: operations
+          list_unit_price: "0.000003"
+          price_source: https://cloudbilling.googleapis.com/v1/services/EE2F-D110-890C/skus
+          retrieved_on: "2026-12-23"
+          basis: every encrypt, decrypt, sign, verify, or MAC call made with the key
       exclusions:
-        - cryptographic operations -- every encrypt, decrypt, sign, verify, or MAC call bills per 10,000 operations and follows request traffic no manifest can know
         - versions created or imported after provisioning -- each one is another active version billing monthly at the key's protection-level rate
       notes: The estimate prices the single version present at creation. Automatic rotation mints a new active version every rotation period while old versions keep billing until destroyed -- the active-version count, and this line with it, grows by one per period unless old versions are destroyed. Rotation itself is a free administrative operation. Version fees are prorated to actual active hours, and a version bills while ENABLED, DISABLED, or DESTROY_SCHEDULED -- only permanent destruction stops the meter. The key object itself is free and can never be deleted.
     - preset: 03-asymmetric-signing
@@ -64,11 +80,18 @@ spec:
           quantity_basis: one active key version -- the STATED assumption is the single initial version the key is created with; an unset purpose is assumed ENCRYPT_DECRYPT and an unset protection level SOFTWARE, the documented GCP defaults. Cloud KMS version rates are location-independent, one list price across locations.
           list_unit_price: "0.06"
           price_source: https://cloudbilling.googleapis.com/v1/services/EE2F-D110-890C/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "0.0600"
       total_list_cost: "0.0600"
+      rates:
+        - sku_meter: cryptographic operations
+          service_name: Cloud Key Management Service (KMS)
+          pricing_unit: operations
+          list_unit_price: "0.000003"
+          price_source: https://cloudbilling.googleapis.com/v1/services/EE2F-D110-890C/skus
+          retrieved_on: "2026-12-23"
+          basis: every encrypt, decrypt, sign, verify, or MAC call made with the key
       exclusions:
-        - cryptographic operations -- every encrypt, decrypt, sign, verify, or MAC call bills per 10,000 operations and follows request traffic no manifest can know
         - versions created or imported after provisioning -- each one is another active version billing monthly at the key's protection-level rate
       notes: Version fees are prorated to actual active hours, and a version bills while ENABLED, DISABLED, or DESTROY_SCHEDULED -- only permanent destruction stops the meter. The key object itself is free and can never be deleted.
     - preset: 04-import-only-byok
@@ -76,7 +99,15 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      at_most_unknown_reason: the key's versions are created or imported after this manifest is applied, so their number is not known here
+      rates:
+        - sku_meter: cryptographic operations
+          service_name: Cloud Key Management Service (KMS)
+          pricing_unit: operations
+          list_unit_price: "0.000003"
+          price_source: https://cloudbilling.googleapis.com/v1/services/EE2F-D110-890C/skus
+          retrieved_on: "2026-12-23"
+          basis: every encrypt, decrypt, sign, verify, or MAC call made with the key
       exclusions:
-        - cryptographic operations -- every encrypt, decrypt, sign, verify, or MAC call bills per 10,000 operations and follows request traffic no manifest can know
         - versions created or imported after provisioning -- each one is another active version billing monthly at the key's protection-level rate
       notes: "The key is created with no versions, so its committed cost at creation is honestly zero -- not free: every version later created or imported bills monthly at the key's protection-level rate from the moment it exists. Version fees are prorated to actual active hours, and a version bills while ENABLED, DISABLED, or DESTROY_SCHEDULED -- only permanent destruction stops the meter. The key object itself is free and can never be deleted."

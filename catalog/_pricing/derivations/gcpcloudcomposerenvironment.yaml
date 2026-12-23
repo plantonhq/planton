@@ -224,8 +224,16 @@ spec:
         - field_value:
             field_path: workloads_config.worker.min_count
         - hours_in_month: true
+      at_most_quantity:
+        - field_value:
+            field_path: workloads_config.worker.cpu
+        - constant: "1000"
+        - field_value:
+            field_path: workloads_config.worker.max_count
+        - hours_in_month: true
       price_slug: composer-compute-mcpu
-      basis: worker vCPUs x 1000 (per milli-vCPU) x the autoscaling floor (min_count) x 730 hours -- the committed worker capacity; scaling above the floor is usage and rides the exclusions
+      basis: worker vCPUs x 1000 (per milli-vCPU) x the autoscaling floor (min_count) x 730 hours -- the committed worker capacity
+      at_most_basis: the same allocation for max_count workers, every hour of the month
     - sku_meter: workload memory
       quantity:
         - field_value:
@@ -233,8 +241,15 @@ spec:
         - field_value:
             field_path: workloads_config.worker.min_count
         - hours_in_month: true
+      at_most_quantity:
+        - field_value:
+            field_path: workloads_config.worker.memory_gb
+        - field_value:
+            field_path: workloads_config.worker.max_count
+        - hours_in_month: true
       price_slug: composer-compute-memory
       basis: worker memory GiB x min_count x 730 hours at the autoscaling floor
+      at_most_basis: the same allocation for max_count workers, every hour of the month
     - sku_meter: workload storage
       quantity:
         - field_value:
@@ -242,13 +257,22 @@ spec:
         - field_value:
             field_path: workloads_config.worker.min_count
         - hours_in_month: true
+      at_most_quantity:
+        - field_value:
+            field_path: workloads_config.worker.storage_gb
+        - field_value:
+            field_path: workloads_config.worker.max_count
+        - hours_in_month: true
       price_slug: composer-compute-storage
       basis: worker storage GiB x min_count x 730 hours at the autoscaling floor
+      at_most_basis: the same allocation for max_count workers, every hour of the month
+  at_most_refusals:
+    - when:
+        - field_path: workloads_config.worker.max_count
+          op: equals
+          value: "0"
+      reason: the maximum number of workers is unset, and Composer chooses a default that this manifest does not show
   exclusions:
-    - applies_when:
-        - field_path: workloads_config.worker
-          op: is_set
-      text: worker compute above the min_count floor -- workers autoscale toward max_count with queued task load, and every scaled-up worker bills its full CPU, memory, and storage allocation on the same meters while it runs
     - text: managed database storage grows with task history, XComs, and DAG count, billed per GiB-month
     - text: the DAG bucket (auto-created or referenced) bills Cloud Storage rates by actual usage
     - text: network egress follows traffic and destination

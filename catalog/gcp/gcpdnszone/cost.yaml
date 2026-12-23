@@ -11,7 +11,7 @@ spec:
     - service_name: Cloud DNS
       sku_meter: managed zone
       pricing_unit: zone-months
-      description: Every managed zone -- public or private -- bills a flat monthly fee from creation, prorated by the fraction of the month it exists. The rate steps down after the 25th zone in the project.
+      description: Every managed zone -- public or private -- bills a flat monthly fee from creation, prorated by the fraction of the month it exists. The rate steps down after the 25th zone in the billing account.
   cost_drivers:
     - field_path: cloud_logging_config.enable_logging
       sku_meter: Cloud Logging ingestion
@@ -19,12 +19,16 @@ spec:
       impact: Off by default; enabling writes one log entry per answered query to Cloud Logging, billed at Logging's per-GiB ingestion rates -- on a busy public zone this dwarfs the zone fee.
     - field_path: forwarding_config
       sku_meter: forwarded queries
-      impact: Configuring forwarding sends matching queries to the declared on-premises or third-party name servers; forwarded queries bill at Cloud DNS's forwarding rates, above the standard query rate.
+      impact: Configuring forwarding sends matching queries to the declared on-premises or third-party name servers; they bill at the standard query rate, and a target given as a domain name bills one more query to resolve it.
+    - field_path: dns_name
+      sku_meter: DNS queries
+      pricing_unit: queries
+      impact: Every query the zone answers bills, public or private. Traffic sets this charge, so it is stated as a rate and never part of the monthly figure.
     - field_path: visibility
       sku_meter: managed zone
       impact: Public and private zones pay the same zone fee; the choice moves who can resolve the zone, not what it costs.
   estimate_exclusions:
     - query volume bills per million queries answered and is entirely traffic-dependent
     - Cloud Logging ingestion volume when query logging is enabled depends on query rate
-    - forwarded-query rates apply only to forwarding-configured zones and follow their traffic
+    - queries answered through a routing policy bill a higher rate, and those policies' health checks bill on their own
   notes: "The zone fee is the certainty; queries are the variable. DNSSEC signing (dnssec_config) adds no charge -- Google signs at no cost -- so the only levers that move money are logging and forwarding."

@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,27 +19,48 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: billable operations
+          service_name: Cloud Tasks
+          pricing_unit: operations
+          list_unit_price: "0.0000004"
+          price_source: https://cloudbilling.googleapis.com/v1/services/F3A6-D7B7-9BDA/skus
+          retrieved_on: "2026-12-23"
+          basis: every API call and every delivery attempt, counted in 32 KB chunks, past the first million a month the billing account gets free
       exclusions:
-        - an empty queue bills nothing -- billable operations (every enqueue API call and every push delivery attempt, chunked at 32 KB) accrue only as producers add tasks, at $0.40 per million past the first 1 million free each month
         - whatever compute serves the dispatched requests bills on its own component, and network costs apply to HTTP target dispatches
-      notes: Creation is free and existence is free -- Cloud Tasks meters operations, not queues, so the estimate is zero until traffic arrives.
+      notes: An empty queue bills nothing. Rate limits and retry settings bound how fast operations can accrue; they commit nothing.
     - preset: 02-rate-limited-processing
       region_assumption: us-central1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: billable operations
+          service_name: Cloud Tasks
+          pricing_unit: operations
+          list_unit_price: "0.0000004"
+          price_source: https://cloudbilling.googleapis.com/v1/services/F3A6-D7B7-9BDA/skus
+          retrieved_on: "2026-12-23"
+          basis: every API call and every delivery attempt, counted in 32 KB chunks, past the first million a month the billing account gets free
       exclusions:
-        - operations follow enqueue volume -- the 500/second dispatch ceiling and 5-attempt retry budget bound how fast the $0.40-per-million operations meter can run, they commit nothing
-        - the 0.1 logging sampling ratio writes one Cloud Logging entry per 10 dispatches, billed on Cloud Logging's ingestion meter as traffic flows
-        - the processing service the queue dispatches to bills its own compute
-      notes: Rate limits and retry config are throughput and safety dials, not charges -- the zero is commitment-absence; a busy month's cost is entirely operation count.
+        - whatever compute serves the dispatched requests bills on its own component, and network costs apply to HTTP target dispatches
+        - Cloud Logging ingestion for sampled dispatches, billed by volume as traffic flows
+      notes: An empty queue bills nothing. Rate limits and retry settings bound how fast operations can accrue; they commit nothing.
     - preset: 03-secure-cloud-run-target
       region_assumption: us-central1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: billable operations
+          service_name: Cloud Tasks
+          pricing_unit: operations
+          list_unit_price: "0.0000004"
+          price_source: https://cloudbilling.googleapis.com/v1/services/F3A6-D7B7-9BDA/skus
+          retrieved_on: "2026-12-23"
+          basis: every API call and every delivery attempt, counted in 32 KB chunks, past the first million a month the billing account gets free
       exclusions:
-        - operations accrue per enqueue and per authenticated dispatch (OIDC token minting adds no meter of its own), at $0.40 per million past the monthly free million, chunked at 32 KB
-        - full logging (sampling ratio 1.0) writes a Cloud Logging entry for every dispatch operation -- the deliberate observability spend of this preset, billed by ingested volume as traffic flows
-        - the Cloud Run service receiving the dispatches bills its own request-time compute
-      notes: Queue-level auth and routing change where dispatches land and how they authenticate, not what the queue costs -- zero committed at creation.
+        - whatever compute serves the dispatched requests bills on its own component, and network costs apply to HTTP target dispatches
+        - Cloud Logging ingestion for sampled dispatches, billed by volume as traffic flows
+      notes: An empty queue bills nothing. Rate limits and retry settings bound how fast operations can accrue; they commit nothing.

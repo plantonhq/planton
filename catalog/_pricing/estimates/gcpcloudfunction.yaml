@@ -46,7 +46,7 @@ spec:
           quantity_basis: 1 warm instance x 0.25 GiB x 2,628,000 seconds (730 hours x 3,600), assuming the instance idles the whole month. availableMemory is unset, so the API default applies -- 256 MiB per Google's memory-limits documentation (docs.cloud.google.com/run/docs/configuring/services/memory-limits, read 2026-08-22), exactly 0.25 GiB
           list_unit_price: "0.0000025"
           price_source: https://cloudbilling.googleapis.com/v1/services/29E7-DA93-CA13/skus
-          retrieved_on: "2026-08-22"
+          retrieved_on: "2026-12-23"
           list_cost: "1.6425"
         - service_name: Cloud Run Functions
           sku_meter: min-instance idle vCPU
@@ -55,7 +55,7 @@ spec:
           quantity_basis: "1 warm instance (scaling.minInstanceCount: 1) x 0.167 vCPU x 2,628,000 seconds (730 hours x 3,600), assuming the instance idles the whole month. STATED ASSUMPTION: availableCpu is unset, so GCP derives the allocation from memory; Google no longer publishes the derivation table, and its own pricing page (Example 4, read 2026-08-22) pairs the 256 MiB default with 0.167 vCPU -- that pairing is assumed here and labeled, not measured"
           list_unit_price: "0.0000025"
           price_source: https://cloudbilling.googleapis.com/v1/services/29E7-DA93-CA13/skus
-          retrieved_on: "2026-08-22"
+          retrieved_on: "2026-12-23"
           list_cost: "1.09719"
       total_list_cost: "2.73969"
       exclusions:

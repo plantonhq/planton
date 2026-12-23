@@ -12,7 +12,7 @@ spec:
   cost_drivers:
     - field_path: default_storage_location
       sku_meter: Cloud Storage for Firebase default bucket
-      pricing_unit: GiB-month, operations, egress
+      pricing_unit: GiB-months
       impact: Setting a location creates the project's default Cloud Storage for Firebase bucket, which bills as a standard Cloud Storage bucket in that location -- storage per GiB-month (multi-region US about $0.026, regional us-central1 about $0.020), Class A/B operations per 10,000, and network egress per GiB -- and REQUIRES the pay-as-you-go (Blaze) plan, i.e. a linked Cloud Billing account. An empty bucket costs nothing; the meter follows what the app's users upload.
   estimate_exclusions:
     - Cloud Storage for Firebase default-bucket storage, operations, and egress follow real app usage (rates above; the no-cost Spark plan's 5 GB / 1 GB-per-day allowances do not apply once the project is on Blaze, which the bucket requires)

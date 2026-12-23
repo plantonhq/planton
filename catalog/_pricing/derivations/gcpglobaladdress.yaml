@@ -6,8 +6,7 @@
 # ranges (VPC peering, Private Service Connect) and external IPv6 are
 # free by Google's pricing and produce zero-line estimates. The spec has
 # no region field -- a global address is anycast -- so pricing binds to
-# the us-central1 assumption, whose static-IP rate is the standard tier
-# shared across regions. The estimate generator replays the catalog
+# the us-central1 assumption, Google's base static-IP rate. The estimate generator replays the catalog
 # presets through these rules to emit ../estimates/gcpglobaladdress.yaml.
 # Schema: finops/catalogkindcostderivation/v1.
 apiVersion: finops.planton.dev/v1
@@ -58,4 +57,4 @@ spec:
           op: equals
           value: IPV6
       text: External IPv6 addresses are free -- Google's hourly IP charge is a scarcity price on IPv4 only. This estimate is genuinely zero.
-    - text: Priced at the reserved-idle rate ($0.01/hr) because that is the only state the manifest itself commits to. A global address exists to front a global load balancer, and in that attached state Google charges nothing for it -- the estimate is the cost of NOT finishing the wiring.
+    - text: Priced at the reserved-idle rate because that is the only state the manifest itself commits to. A global address exists to front a global load balancer, and in that attached state Google charges nothing for it -- the estimate is the cost of NOT finishing the wiring.

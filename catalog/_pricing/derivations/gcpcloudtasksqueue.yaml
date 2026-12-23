@@ -1,0 +1,29 @@
+# Cost derivation: the rules turning any GcpCloudTasksQueue manifest's spec
+# values into metered quantities and price choices. A queue has no charge for
+# existing: Cloud Tasks has one meter, billable operations, at one price
+# everywhere, so these rules state a rate and no monthly figure. The estimate
+# generator replays the catalog presets through these rules to emit
+# ../estimates/gcpcloudtasksqueue.yaml.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: gcpcloudtasksqueue
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: location
+    assumption: us-central1
+  rates:
+    - sku_meter: billable operations
+      price_slug: cloudtasks-operation
+      basis: every API call and every delivery attempt, counted in 32 KB chunks, past the first million a month the billing account gets free
+  exclusions:
+    - text: whatever compute serves the dispatched requests bills on its own component, and network costs apply to HTTP target dispatches
+    - applies_when:
+        - field_path: stackdriver_logging_config
+          op: is_set
+      text: Cloud Logging ingestion for sampled dispatches, billed by volume as traffic flows
+  notes:
+    - text: An empty queue bills nothing. Rate limits and retry settings bound how fast operations can accrue; they commit nothing.

@@ -26,7 +26,7 @@ spec:
           quantity_basis: without custom performance the bill is capacity-only -- the provisioned GiB at the tier's monthly rate, billed as allocated regardless of use; tiers the book does not carry at this region refuse via the deterministic-or-dead lookup
           list_unit_price: "0.3"
           price_source: https://cloudbilling.googleapis.com/v1/services/D97E-AB26-5D95/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "768.0000"
       total_list_cost: "768.0000"
       exclusions:
@@ -45,7 +45,7 @@ spec:
           quantity_basis: without custom performance the bill is capacity-only -- the provisioned GiB at the tier's monthly rate, billed as allocated regardless of use; tiers the book does not carry at this region refuse via the deterministic-or-dead lookup
           list_unit_price: "0.45"
           price_source: https://cloudbilling.googleapis.com/v1/services/D97E-AB26-5D95/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "460.8000"
       total_list_cost: "460.8000"
       exclusions:
@@ -64,7 +64,7 @@ spec:
           quantity_basis: custom performance switches capacity to the discounted per-GiB monthly rate for the tier
           list_unit_price: "0.12"
           price_source: https://cloudbilling.googleapis.com/v1/services/D97E-AB26-5D95/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "245.7600"
         - service_name: Cloud Filestore
           sku_meter: custom performance IOPS
@@ -73,7 +73,7 @@ spec:
           quantity_basis: scaled provisioning bills capacity_tb x max_iops_per_tb IOPS -- capacity_gb over 1024 (the 0.0009765625 factor); GCP rounds effective IOPS to the nearest 1000, which this product does not model, so quantities land within half a thousand IOPS of the billed figure (exact whenever capacity x rate divides evenly, as in the presets)
           list_unit_price: "0.0145"
           price_source: https://cloudbilling.googleapis.com/v1/services/D97E-AB26-5D95/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "116.0000"
         - service_name: Cloud Filestore
           sku_meter: custom performance instance fee
@@ -82,7 +82,7 @@ spec:
           quantity_basis: a flat monthly per-instance fee rides every custom-performance instance; GCP's smaller under-1-TiB fee tier is unreachable because the spec floors capacity at 1024 GiB
           list_unit_price: "20"
           price_source: https://cloudbilling.googleapis.com/v1/services/D97E-AB26-5D95/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "20.0000"
       total_list_cost: "381.7600"
       exclusions:

@@ -1,0 +1,43 @@
+# Cost derivation: the rules turning any GcpDnsZone manifest's spec values
+# into metered quantities and price choices. A zone bills a flat monthly fee
+# for existing, public or private, and every query it answers bills on top.
+# Both prices are the same everywhere. The estimate generator replays the
+# catalog presets through these rules to emit ../estimates/gcpdnszone.yaml.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: gcpdnszone
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    assumption: global
+  lines:
+    - sku_meter: managed zone
+      quantity:
+        - constant: "1"
+      price_slug: dns-managed-zone
+      basis: one managed zone billed per month at the first-25-zones list rate (the rate steps down from the 26th zone in the billing account); public and private zones pay the same fee
+  rates:
+    - sku_meter: DNS queries
+      price_slug: dns-query
+      basis: every query the zone answers, at the rate for the first billion a month
+  exclusions:
+    - applies_when:
+        - field_path: forwarding_config
+          op: is_set
+      text: a forwarding target given as a domain name bills one more query to resolve it, beside the query being forwarded
+    - text: queries answered through a routing policy bill a higher rate, and those policies' health checks bill on their own
+    - applies_when:
+        - field_path: cloud_logging_config.enable_logging
+          op: equals
+          value: "true"
+      text: Cloud Logging ingestion for the enabled per-query logging follows query rate, billed at Logging's per-GiB rates
+  notes:
+    - applies_when:
+        - field_path: dnssec_config.state
+          op: equals
+          value: "on"
+      text: DNSSEC signing adds no charge on Cloud DNS.
+    - text: The zone fee is the certainty; queries are the variable the manifest cannot know.

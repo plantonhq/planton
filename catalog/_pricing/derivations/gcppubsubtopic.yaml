@@ -1,0 +1,89 @@
+# Cost derivation: the rules turning any GcpPubSubTopic manifest's spec
+# values into metered quantities and price choices. A topic has no charge for
+# existing: what is published to it, and what it retains when retention is
+# set, bill by use, so these rules state rates and no monthly figure. A topic
+# that imports from another system bills that source's own rate instead of the
+# publishing rate. Every price is the same in all regions. The estimate
+# generator replays the catalog presets through these rules to emit
+# ../estimates/gcppubsubtopic.yaml.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: gcppubsubtopic
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    assumption: global
+  rates:
+    - sku_meter: message delivery
+      applies_when:
+        - field_path: ingestion_data_source_settings.cloud_storage
+          op: is_unset
+        - field_path: ingestion_data_source_settings.aws_kinesis
+          op: is_unset
+        - field_path: ingestion_data_source_settings.aws_msk
+          op: is_unset
+        - field_path: ingestion_data_source_settings.azure_event_hubs
+          op: is_unset
+        - field_path: ingestion_data_source_settings.confluent_cloud
+          op: is_unset
+      price_slug: pubsub-message-delivery
+      basis: every TiB published to the topic, past the 10 GiB a month the billing account gets free; each request counts as at least 1 KB
+    - sku_meter: import topic throughput
+      applies_when:
+        - field_path: ingestion_data_source_settings.cloud_storage
+          op: is_set
+      price_slug: pubsub-import-from-cloud-storage
+      basis: every TiB imported from Cloud Storage; the free 10 GiB a month does not apply to imports
+    - sku_meter: import topic throughput
+      applies_when:
+        - field_path: ingestion_data_source_settings.aws_kinesis
+          op: is_set
+      price_slug: pubsub-import-from-aws-kinesis
+      basis: every TiB imported from Amazon Kinesis Data Streams; the free 10 GiB a month does not apply to imports
+    - sku_meter: import topic throughput
+      applies_when:
+        - field_path: ingestion_data_source_settings.aws_msk
+          op: is_set
+      price_slug: pubsub-import-from-aws-msk
+      basis: every TiB imported from Amazon MSK; the free 10 GiB a month does not apply to imports
+    - sku_meter: import topic throughput
+      applies_when:
+        - field_path: ingestion_data_source_settings.azure_event_hubs
+          op: is_set
+      price_slug: pubsub-import-from-azure-event-hubs
+      basis: every TiB imported from Azure Event Hubs; the free 10 GiB a month does not apply to imports
+    - sku_meter: import topic throughput
+      applies_when:
+        - field_path: ingestion_data_source_settings.confluent_cloud
+          op: is_set
+      price_slug: pubsub-import-from-confluent-cloud
+      basis: every TiB imported from Confluent Cloud; the free 10 GiB a month does not apply to imports
+    - sku_meter: message storage
+      applies_when:
+        - field_path: message_retention_duration
+          op: is_set
+      price_slug: pubsub-topic-retained-messages
+      basis: every GiB of published messages held for a month within the configured retention window
+  exclusions:
+    - text: delivery to subscribers and any backlog bill on the subscription components
+    - applies_when:
+        - field_path: message_transforms
+          op: is_set
+      text: message transforms bill per TiB processed, on every published message
+    - applies_when:
+        - field_path: message_storage_policy
+          op: is_set
+      text: a storage policy reroutes messages published from other regions, billing inter-region data transfer to this topic's project
+    - applies_when:
+        - field_path: kms_key_name
+          op: is_set
+      text: encrypt and decrypt operations for the customer-managed key bill on the GcpKmsKey component
+    - applies_when:
+        - field_path: ingestion_data_source_settings.cloud_storage
+          op: is_set
+      text: Cloud Storage read operations performed during ingestion bill on the source bucket's component
+  notes:
+    - text: An idle topic bills nothing -- the charge starts with the first published byte.

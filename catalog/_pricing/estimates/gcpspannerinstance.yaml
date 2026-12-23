@@ -35,7 +35,7 @@ spec:
           quantity_basis: num_nodes nodes (GCP defaults a PROVISIONED instance to 1 node when no capacity field is set), each running the regional configuration's three read-write replicas, billed every hour at the edition's per-replica rate -- a manifest that names no edition refuses because the book pins edition-keyed rates
           list_unit_price: "0.41"
           price_source: https://cloudbilling.googleapis.com/v1/services/CC63-0873-48FD/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "897.9000"
       total_list_cost: "897.9000"
       exclusions:

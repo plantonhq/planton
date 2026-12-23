@@ -27,8 +27,16 @@ spec:
       impact: Each manually attached external address (a referenced GcpAddress) bills per hour through the NAT gateway's IP-usage meter for as long as it is assigned; leaving nat_ips empty auto-allocates addresses that bill the same way as endpoints scale.
     - field_path: source_subnetwork_ip_ranges_to_nat
       sku_meter: NAT endpoint hours
-      pricing_unit: hours
+      pricing_unit: VM-hours
       impact: The NAT scope decides how many VM endpoints bill the per-VM hourly rate -- all subnetworks, or only the ranges listed in subnetworks.
+    - field_path: type
+      sku_meter: NAT data processed
+      pricing_unit: GiB
+      impact: A PUBLIC gateway bills every GiB it translates, in either direction. Traffic sets this charge, so it is stated as a rate and never part of the monthly figure.
+    - field_path: type
+      sku_meter: private NAT data processed
+      pricing_unit: GiB
+      impact: A PRIVATE gateway bills every GiB translated between the private networks, in either direction, as a rate of its own.
     - field_path: log_filter
       sku_meter: Cloud Logging ingestion
       pricing_unit: GiB

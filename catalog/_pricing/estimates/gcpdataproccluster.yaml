@@ -26,7 +26,7 @@ spec:
           quantity_basis: master count (provider default 1 when unset) x 4 vCPUs -- the published e2-standard-4 shape -- x 730 hours at the E2 per-core rate; primary worker count (provider default 2 when unset) x 4 vCPUs -- the published e2-standard-4 shape -- x 730 hours at the E2 per-core rate
           list_unit_price: "0.02181159"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "191.0695284"
         - service_name: Compute Engine
           sku_meter: node memory
@@ -35,7 +35,7 @@ spec:
           quantity_basis: master count x 16 GiB -- the published e2-standard-4 shape -- x 730 hours at the E2 per-GiB rate; primary worker count x 16 GiB -- the published e2-standard-4 shape -- x 730 hours at the E2 per-GiB rate
           list_unit_price: "0.00292353"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "102.4404912"
         - service_name: Compute Engine
           sku_meter: Dataproc vCPU fee
@@ -44,7 +44,7 @@ spec:
           quantity_basis: the flat Dataproc licensing fee on every master vCPU -- master count x 4 vCPUs x 730 hours; the flat Dataproc licensing fee on every primary-worker vCPU -- worker count x 4 vCPUs x 730 hours
           list_unit_price: "0.01"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "87.6000"
         - service_name: Compute Engine
           sku_meter: node boot disk storage
@@ -53,7 +53,7 @@ spec:
           quantity_basis: master count x boot disk GiB (provider default 500 GB when unset) billed per GiB-month at the pd-standard rate -- the GCP default disk class when boot_disk_type is unset; primary worker count x boot disk GiB (provider default 500 GB when unset) billed per GiB-month at the pd-standard rate -- the GCP default disk class when boot_disk_type is unset
           list_unit_price: "0.04"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "12.0000"
       total_list_cost: "393.1100196"
       exclusions:
@@ -72,7 +72,7 @@ spec:
           quantity_basis: master count (provider default 1 when unset) x 8 vCPUs -- the published n2-standard-8 shape -- x 730 hours at the N2 per-core rate; primary worker count (provider default 2 when unset) x 8 vCPUs -- the published n2-standard-8 shape -- x 730 hours at the N2 per-core rate
           list_unit_price: "0.031611"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-08-14"
+          retrieved_on: "2026-12-23"
           list_cost: "1476.86592"
         - service_name: Compute Engine
           sku_meter: node memory
@@ -81,7 +81,7 @@ spec:
           quantity_basis: master count x 32 GiB -- the published n2-standard-8 shape -- x 730 hours at the N2 per-GiB rate; primary worker count x 32 GiB -- the published n2-standard-8 shape -- x 730 hours at the N2 per-GiB rate
           list_unit_price: "0.004237"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-08-14"
+          retrieved_on: "2026-12-23"
           list_cost: "791.81056"
         - service_name: Compute Engine
           sku_meter: node boot disk storage
@@ -90,7 +90,7 @@ spec:
           quantity_basis: master count x boot disk GiB (provider default 500 GB when unset) billed per GiB-month at the pd-ssd rate; primary worker count x boot disk GiB (provider default 500 GB when unset) billed per GiB-month at the pd-ssd rate
           list_unit_price: "0.17"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "527.0000"
         - service_name: Compute Engine
           sku_meter: Dataproc vCPU fee
@@ -99,7 +99,7 @@ spec:
           quantity_basis: the flat Dataproc licensing fee on every master vCPU -- master count x 8 vCPUs x 730 hours; the flat Dataproc licensing fee on every primary-worker vCPU -- worker count x 8 vCPUs x 730 hours
           list_unit_price: "0.01"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "467.2000"
         - service_name: Compute Engine
           sku_meter: local SSD storage
@@ -108,7 +108,7 @@ spec:
           quantity_basis: primary worker count x local SSD count x 375 GB per device (the fixed GCP device size) billed per GiB-month; zero devices emits nothing
           list_unit_price: "0.08"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "300.0000"
       total_list_cost: "3562.87648"
       exclusions:

@@ -26,13 +26,13 @@ spec:
           quantity_basis: one static external IPv4 x 730 hours at the reserved-but-unattached rate -- the reservation's own committed charge, and its worst case
           list_unit_price: "0.01"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "7.3000"
       total_list_cost: "7.3000"
       exclusions:
-        - the attached-state discount -- in use on a standard VM the IP bills ~$0.005/hr and on a Spot VM ~$0.0025/hr instead of the idle rate, and assigned to a forwarding rule it is free; what holds the IP lives outside this manifest
+        - the attached-state discount -- in use on a VM the IP bills a lower hourly rate, lower still on a Spot VM, and assigned to a forwarding rule it is free; what holds the IP lives outside this manifest
         - network egress through the address follows the traffic of whatever resource holds it, at that resource's network-tier rates
-      notes: Priced at the reserved-idle rate ($0.01/hr) because that is the only state the manifest itself commits to. Attaching the IP to a VM roughly halves the rate; putting it on a forwarding rule -- a static IP's most common job -- zeroes it.
+      notes: Priced at the reserved-idle rate of its region because that is the only state the manifest itself commits to. Attaching the IP to a VM lowers the rate; putting it on a forwarding rule -- a static IP's most common job -- zeroes it.
     - preset: 02-internal-lb-vip
       region_assumption: us-central1
       currency: USD
@@ -40,7 +40,7 @@ spec:
       total_list_cost: "0.00"
       exclusions:
         - network egress through the address follows the traffic of whatever resource holds it, at that resource's network-tier rates
-      notes: An INTERNAL reservation draws a private address from your subnetwork and never bills, whatever its purpose -- this estimate is genuinely zero. Priced at the reserved-idle rate ($0.01/hr) because that is the only state the manifest itself commits to. Attaching the IP to a VM roughly halves the rate; putting it on a forwarding rule -- a static IP's most common job -- zeroes it.
+      notes: An INTERNAL reservation draws a private address from your subnetwork and never bills, whatever its purpose -- this estimate is genuinely zero. Priced at the reserved-idle rate of its region because that is the only state the manifest itself commits to. Attaching the IP to a VM lowers the rate; putting it on a forwarding rule -- a static IP's most common job -- zeroes it.
     - preset: 03-internal-gce-endpoint
       region_assumption: us-central1
       currency: USD
@@ -48,4 +48,4 @@ spec:
       total_list_cost: "0.00"
       exclusions:
         - network egress through the address follows the traffic of whatever resource holds it, at that resource's network-tier rates
-      notes: An INTERNAL reservation draws a private address from your subnetwork and never bills, whatever its purpose -- this estimate is genuinely zero. Priced at the reserved-idle rate ($0.01/hr) because that is the only state the manifest itself commits to. Attaching the IP to a VM roughly halves the rate; putting it on a forwarding rule -- a static IP's most common job -- zeroes it.
+      notes: An INTERNAL reservation draws a private address from your subnetwork and never bills, whatever its purpose -- this estimate is genuinely zero. Priced at the reserved-idle rate of its region because that is the only state the manifest itself commits to. Attaching the IP to a VM lowers the rate; putting it on a forwarding rule -- a static IP's most common job -- zeroes it.

@@ -26,7 +26,7 @@ spec:
           quantity_basis: one security policy, billed the flat Cloud Armor Standard monthly policy fee from creation, attached or not
           list_unit_price: "5"
           price_source: https://cloudbilling.googleapis.com/v1/services/E505-1604-58F8/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "5.0000"
         - service_name: Networking
           sku_meter: security policy rule months
@@ -35,7 +35,7 @@ spec:
           quantity_basis: one flat Cloud Armor Standard monthly rule fee per authored rule, including the mandatory priority-2147483647 default rule the API requires a non-empty set to carry
           list_unit_price: "1"
           price_source: https://cloudbilling.googleapis.com/v1/services/E505-1604-58F8/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "2.0000"
       total_list_cost: "7.0000"
       exclusions:
@@ -53,7 +53,7 @@ spec:
           quantity_basis: one security policy, billed the flat Cloud Armor Standard monthly policy fee from creation, attached or not
           list_unit_price: "5"
           price_source: https://cloudbilling.googleapis.com/v1/services/E505-1604-58F8/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "5.0000"
         - service_name: Networking
           sku_meter: security policy rule months
@@ -62,7 +62,7 @@ spec:
           quantity_basis: one flat Cloud Armor Standard monthly rule fee per authored rule, including the mandatory priority-2147483647 default rule the API requires a non-empty set to carry
           list_unit_price: "1"
           price_source: https://cloudbilling.googleapis.com/v1/services/E505-1604-58F8/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "2.0000"
       total_list_cost: "7.0000"
       exclusions:
@@ -80,7 +80,7 @@ spec:
           quantity_basis: one security policy, billed the flat Cloud Armor Standard monthly policy fee from creation, attached or not
           list_unit_price: "5"
           price_source: https://cloudbilling.googleapis.com/v1/services/E505-1604-58F8/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "5.0000"
         - service_name: Networking
           sku_meter: security policy rule months
@@ -89,7 +89,7 @@ spec:
           quantity_basis: one flat Cloud Armor Standard monthly rule fee per authored rule, including the mandatory priority-2147483647 default rule the API requires a non-empty set to carry
           list_unit_price: "1"
           price_source: https://cloudbilling.googleapis.com/v1/services/E505-1604-58F8/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "3.0000"
       total_list_cost: "8.0000"
       exclusions:
@@ -107,7 +107,7 @@ spec:
           quantity_basis: one security policy, billed the flat Cloud Armor Standard monthly policy fee from creation, attached or not
           list_unit_price: "5"
           price_source: https://cloudbilling.googleapis.com/v1/services/E505-1604-58F8/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "5.0000"
         - service_name: Networking
           sku_meter: security policy rule months
@@ -116,7 +116,7 @@ spec:
           quantity_basis: one flat Cloud Armor Standard monthly rule fee per authored rule, including the mandatory priority-2147483647 default rule the API requires a non-empty set to carry
           list_unit_price: "1"
           price_source: https://cloudbilling.googleapis.com/v1/services/E505-1604-58F8/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "5.0000"
       total_list_cost: "10.0000"
       exclusions:
@@ -134,7 +134,7 @@ spec:
           quantity_basis: one security policy, billed the flat Cloud Armor Standard monthly policy fee from creation, attached or not
           list_unit_price: "5"
           price_source: https://cloudbilling.googleapis.com/v1/services/E505-1604-58F8/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "5.0000"
         - service_name: Networking
           sku_meter: security policy rule months
@@ -143,7 +143,7 @@ spec:
           quantity_basis: one flat Cloud Armor Standard monthly rule fee per authored rule, including the mandatory priority-2147483647 default rule the API requires a non-empty set to carry
           list_unit_price: "1"
           price_source: https://cloudbilling.googleapis.com/v1/services/E505-1604-58F8/skus
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "3.0000"
       total_list_cost: "8.0000"
       exclusions:

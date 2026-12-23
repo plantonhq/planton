@@ -23,7 +23,7 @@ spec:
           quantity_basis: 1 GiB provisioned x 730 hours at the BASIC tier's M1 band rate (1-4 GiB)
           list_unit_price: "0.049"
           price_source: https://cloudbilling.googleapis.com/v1/services/5AF5-2C11-D467/skus
-          retrieved_on: "2026-08-14"
+          retrieved_on: "2026-12-23"
           list_cost: "35.7700"
       total_list_cost: "35.7700"
       exclusions:
@@ -41,7 +41,7 @@ spec:
           quantity_basis: 5 GiB provisioned x 730 hours at the STANDARD_HA tier's M2 band rate (5-10 GiB) -- the rate already includes the synchronized failover replica
           list_unit_price: "0.054"
           price_source: https://cloudbilling.googleapis.com/v1/services/5AF5-2C11-D467/skus
-          retrieved_on: "2026-08-14"
+          retrieved_on: "2026-12-23"
           list_cost: "197.1000"
       total_list_cost: "197.1000"
       exclusions:
@@ -60,7 +60,7 @@ spec:
           quantity_basis: read replicas switch billing to per-node -- 3 nodes (1 primary + 2 replicas) x 10 GiB each x 730 hours at the per-node M2 band rate (half the STANDARD_HA rate, which is that same rate twice)
           list_unit_price: "0.027"
           price_source: https://cloudbilling.googleapis.com/v1/services/5AF5-2C11-D467/skus
-          retrieved_on: "2026-08-14"
+          retrieved_on: "2026-12-23"
           list_cost: "591.3000"
       total_list_cost: "591.3000"
       exclusions:

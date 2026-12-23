@@ -1,0 +1,49 @@
+# GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostEstimate
+metadata:
+  name: gcpfirebaseproject
+spec:
+  presets:
+    - preset: 01-enable-only
+      region_assumption: global
+      currency: USD
+      hours_per_month: 730
+      total_list_cost: "0.00"
+      exclusions:
+        - Firebase products the app uses after enablement (Firestore, Authentication past its free tier, Hosting) bill on the components that create them
+      notes: Enabling Firebase, Cloud Messaging and App Check has no charge of its own.
+    - preset: 02-messaging-with-default-bucket
+      region_assumption: US
+      currency: USD
+      hours_per_month: 730
+      total_list_cost: "0.00"
+      rates:
+        - sku_meter: Cloud Storage for Firebase default bucket
+          service_name: Cloud Storage
+          pricing_unit: GiB-months
+          list_unit_price: "0.026"
+          price_source: https://cloudbilling.googleapis.com/v1/services/95FF-2EF5-5EA1/skus
+          retrieved_on: "2026-12-23"
+          basis: every GiB the app's users store for a month in the default bucket, at the STANDARD class
+      exclusions:
+        - operations and network egress of the default bucket follow app usage
+        - Firebase products the app uses after enablement (Firestore, Authentication past its free tier, Hosting) bill on the components that create them
+      notes: Enabling Firebase, Cloud Messaging and App Check has no charge of its own. The default bucket needs the project on Firebase's pay-as-you-go plan. An empty bucket bills nothing.
+    - preset: 03-app-check-enforced
+      region_assumption: global
+      currency: USD
+      hours_per_month: 730
+      total_list_cost: "0.00"
+      exclusions:
+        - Firebase products the app uses after enablement (Firestore, Authentication past its free tier, Hosting) bill on the components that create them
+      notes: Enabling Firebase, Cloud Messaging and App Check has no charge of its own.
