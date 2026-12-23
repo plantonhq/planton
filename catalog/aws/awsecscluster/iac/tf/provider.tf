@@ -20,6 +20,12 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 6.58"
     }
+    # The wait before the association names a new managed-instances provider
+    # (capacity_providers.tf).
+    time = {
+      source  = "hashicorp/time"
+      version = "~> 0.13"
+    }
   }
 }
 

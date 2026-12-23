@@ -1,12 +1,17 @@
 package module
 
 import (
+	"time"
+
 	"github.com/pkg/errors"
 	awsecsclusterv1alpha1 "github.com/plantonhq/planton/catalog/aws/awsecscluster/v1alpha1"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/ecs"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
+
+// managedInstancesActiveWait matches the Terraform twin's create_duration.
+const managedInstancesActiveWait = 30 * time.Second
 
 // capacityProviders materializes the cluster's capacity: one
 // aws_ecs_capacity_provider per folded EC2 entry and per managed-instances
@@ -41,30 +46,33 @@ func capacityProviders(ctx *pulumi.Context, locals *Locals, provider *aws.Provid
 		associatedNames = append(associatedNames, created.Name)
 	}
 
-	// Managed-instances providers are created but DELIBERATELY kept out of
-	// the association list: PutClusterCapacityProviders does not manage
-	// them (AWS binds an MI provider to its cluster at
-	// CreateCapacityProvider, and a PUT neither attaches nor detaches it --
-	// live-verified: a PUT omitting an attached MI provider leaves it
-	// attached). Listing one also races its async provisioning: the PUT
-	// fails 400 "not in an ACTIVE state" seconds after create, and the
-	// pinned provider's retry list does not cover that error class.
-	miProviders := make([]pulumi.Resource, 0, len(spec.ManagedInstancesCapacityProviders))
+	// Nothing needs the association when only managed-instances providers
+	// exist: ECS attaches those itself. It is still sent when a default
+	// strategy exists, because the strategy travels on it. A bare cluster
+	// (services name a launch_type directly) has no providers at all.
+	associate := len(associatedNames) > 0 || len(spec.DefaultCapacityProviderStrategy) > 0
+
+	// The managed-instances providers are named too. ECS attaches them on
+	// its own, and reports them on the cluster, so a list without them would
+	// show a change on every plan.
+	var activeHook *pulumi.ResourceHook
+	if len(spec.ManagedInstancesCapacityProviders) > 0 {
+		hook, err := managedInstancesActiveHook(ctx)
+		if err != nil {
+			return nil, err
+		}
+		activeHook = hook
+	}
 	for _, providerSpec := range spec.ManagedInstancesCapacityProviders {
-		created, err := managedInstancesCapacityProvider(ctx, locals, provider, createdCluster, providerSpec)
+		created, err := managedInstancesCapacityProvider(ctx, locals, provider, createdCluster, providerSpec, activeHook)
 		if err != nil {
 			return nil, errors.Wrapf(err, "failed to create managed-instances capacity provider %q", providerSpec.Name)
 		}
 		createdProviders = append(createdProviders, created)
-		miProviders = append(miProviders, created)
+		associatedNames = append(associatedNames, created.Name)
 	}
 
-	// Nothing to PUT: a bare cluster (services name a launch_type
-	// directly) legitimately has no providers at all, and a cluster with
-	// ONLY managed-instances providers needs no association either -- ECS
-	// attaches those itself. The PUT still runs when a default strategy
-	// exists, because the strategy travels on it.
-	if len(associatedNames) == 0 && len(spec.DefaultCapacityProviderStrategy) == 0 {
+	if !associate {
 		return createdProviders, nil
 	}
 
@@ -73,13 +81,6 @@ func capacityProviders(ctx *pulumi.Context, locals *Locals, provider *aws.Provid
 		CapacityProviders: associatedNames,
 	}
 
-	// NOTE (live-verified): a default strategy MAY name a managed-instances
-	// provider -- ECS resolves it from the cluster's own attachment set --
-	// but on a FIRST apply that PUT can race the MI provider's async
-	// provisioning (400 "not in an ACTIVE state"; the window is seconds and
-	// the pinned provider does not retry this error class; a re-apply
-	// succeeds). The upstream fix is a retry condition in the provider's
-	// retryClusterCapacityProvidersPut.
 	if len(spec.DefaultCapacityProviderStrategy) > 0 {
 		strategies := ecs.ClusterCapacityProvidersDefaultCapacityProviderStrategyArray{}
 		for _, strategy := range spec.DefaultCapacityProviderStrategy {
@@ -97,13 +98,11 @@ func capacityProviders(ctx *pulumi.Context, locals *Locals, provider *aws.Provid
 		associationArgs.DefaultCapacityProviderStrategies = strategies
 	}
 
-	// The strategy may reference managed-instances providers even though
-	// the capacity_providers list never carries them, so the PUT keeps an
-	// explicit dependency edge on every MI provider (the EC2 providers'
-	// edges ride their Name outputs in the list).
+	// The list names every provider by its Name output, so the association
+	// is sent only once each exists, and each managed-instances one has had
+	// its wait (managedInstancesActiveHook).
 	if _, err := ecs.NewClusterCapacityProviders(ctx, "capacity-provider-association",
-		associationArgs, pulumi.Provider(provider), pulumi.Parent(createdCluster),
-		pulumi.DependsOn(miProviders)); err != nil {
+		associationArgs, pulumi.Provider(provider), pulumi.Parent(createdCluster)); err != nil {
 		return nil, errors.Wrap(err, "failed to associate capacity providers with the cluster")
 	}
 
@@ -163,6 +162,20 @@ func ec2CapacityProvider(ctx *pulumi.Context, locals *Locals, provider *aws.Prov
 	return createdProvider, nil
 }
 
+// managedInstancesActiveHook waits after a managed-instances provider is
+// created. AWS answers the create at once and makes the provider ACTIVE a few
+// seconds later (5s measured, 2026-12-24). The association refuses a provider
+// that isn't ACTIVE yet, and the provider plugin does not retry that refusal.
+// Terraform twin: time_sleep.managed_instances_active. It runs only when a
+// provider is created, never on an ordinary edit, a destroy or a preview.
+func managedInstancesActiveHook(ctx *pulumi.Context) (*pulumi.ResourceHook, error) {
+	hook, err := ctx.RegisterResourceHook("managed-instances-active", func(*pulumi.ResourceHookArgs) error {
+		time.Sleep(managedInstancesActiveWait)
+		return nil
+	}, nil)
+	return hook, errors.Wrap(err, "registering the wait for managed-instances capacity providers")
+}
+
 // managedInstancesCapacityProvider materializes one folded ECS Managed
 // Instances capacity provider: ECS launches and retires the EC2 instances
 // itself, so unlike the ASG-backed providers there is no group to wrap --
@@ -170,7 +183,7 @@ func ec2CapacityProvider(ctx *pulumi.Context, locals *Locals, provider *aws.Prov
 // pairing) and carries the whole launch template inline. Creating one
 // launches nothing; instances appear only when a service's strategy
 // schedules tasks onto it.
-func managedInstancesCapacityProvider(ctx *pulumi.Context, locals *Locals, provider *aws.Provider, createdCluster *ecs.Cluster, providerSpec *awsecsclusterv1alpha1.AwsEcsClusterManagedInstancesCapacityProvider) (*ecs.CapacityProvider, error) {
+func managedInstancesCapacityProvider(ctx *pulumi.Context, locals *Locals, provider *aws.Provider, createdCluster *ecs.Cluster, providerSpec *awsecsclusterv1alpha1.AwsEcsClusterManagedInstancesCapacityProvider, activeHook *pulumi.ResourceHook) (*ecs.CapacityProvider, error) {
 	launchTemplate := providerSpec.InstanceLaunchTemplate
 
 	launchTemplateArgs := ecs.CapacityProviderManagedInstancesProviderInstanceLaunchTemplateArgs{
@@ -240,7 +253,9 @@ func managedInstancesCapacityProvider(ctx *pulumi.Context, locals *Locals, provi
 		Cluster:                  createdCluster.Name,
 		ManagedInstancesProvider: managedInstancesArgs,
 		Tags:                     pulumi.ToStringMap(locals.AwsTags),
-	}, pulumi.Provider(provider))
+	}, pulumi.Provider(provider), pulumi.ResourceHooks(&pulumi.ResourceHookBinding{
+		AfterCreate: []*pulumi.ResourceHook{activeHook},
+	}))
 	if err != nil {
 		return nil, err
 	}

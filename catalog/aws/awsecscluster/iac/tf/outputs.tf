@@ -20,7 +20,7 @@ output "capacity_provider_names" {
 output "capacity_provider_arns" {
   description = "The ARNs of the folded capacity providers this cluster defines (EC2 then managed-instances, each in spec order; empty for Fargate-only clusters)"
   value = concat(
-    [for p in var.spec.ec2_capacity_providers : aws_ecs_capacity_provider.this[p.name].arn],
-    [for p in var.spec.managed_instances_capacity_providers : aws_ecs_capacity_provider.managed_instances[p.name].arn],
+    [for p in var.spec.ec2_capacity_providers : aws_ecs_capacity_provider.this[p.name].arn if contains(keys(aws_ecs_capacity_provider.this), p.name)],
+    [for p in var.spec.managed_instances_capacity_providers : aws_ecs_capacity_provider.managed_instances[p.name].arn if contains(keys(aws_ecs_capacity_provider.managed_instances), p.name)],
   )
 }

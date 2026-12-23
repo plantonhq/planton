@@ -198,25 +198,34 @@ resource "aws_ecs_capacity_provider" "managed_instances" {
   tags = local.aws_tags
 }
 
+# AWS answers the create of a managed-instances provider at once and makes it
+# ACTIVE a few seconds later (5s measured, 2026-12-24). The association below
+# refuses a provider that isn't ACTIVE yet, and the provider plugin does not
+# retry that refusal, so each new provider gets a fixed wait. Keyed on the ARN:
+# a provider added or replaced later waits too, and an ordinary edit never does.
+resource "time_sleep" "managed_instances_active" {
+  for_each = aws_ecs_capacity_provider.managed_instances
+
+  create_duration = "30s"
+  triggers        = { arn = each.value.arn }
+}
+
 resource "aws_ecs_cluster_capacity_providers" "this" {
   # A bare cluster (services name a launch_type directly) legitimately
   # associates nothing at all. A cluster with ONLY managed-instances
   # providers and no default strategy renders nothing either -- ECS
-  # attaches MI providers itself (see locals.tf); the PUT would be a
-  # no-op. The resource still renders when a default strategy exists,
-  # because the strategy travels on this PUT.
+  # attaches those itself, so there is nothing to send. The resource still
+  # renders when a default strategy exists, because the strategy travels on
+  # this PUT.
   count = length(local.associated_capacity_providers) > 0 || length(var.spec.default_capacity_provider_strategy) > 0 ? 1 : 0
 
-  cluster_name       = aws_ecs_cluster.this.name
-  capacity_providers = local.associated_capacity_providers
+  cluster_name = aws_ecs_cluster.this.name
 
-  # NOTE (live-verified): a default strategy MAY name a managed-instances
-  # provider -- ECS resolves it from the cluster's own attachment set --
-  # but on a FIRST apply that PUT can race the MI provider's async
-  # provisioning (400 "not in an ACTIVE state"; the window is seconds and
-  # the pinned provider does not retry this error class; a re-apply
-  # succeeds). The upstream fix is a retry condition in the provider's
-  # retryClusterCapacityProvidersPut.
+  # The managed-instances providers are named too. ECS attaches them on its
+  # own, and reports them on the cluster, so a list without them would show a
+  # change on every plan.
+  capacity_providers = local.all_capacity_provider_names
+
   dynamic "default_capacity_provider_strategy" {
     for_each = var.spec.default_capacity_provider_strategy
     content {
@@ -226,11 +235,10 @@ resource "aws_ecs_cluster_capacity_providers" "this" {
     }
   }
 
-  # The custom providers must exist before the PUT names them -- including
-  # managed-instances providers, which the strategy may reference even
-  # though the capacity_providers list never carries them.
+  # The custom providers must exist, and the managed-instances ones be
+  # ACTIVE, before the PUT names them.
   depends_on = [
     aws_ecs_capacity_provider.this,
-    aws_ecs_capacity_provider.managed_instances,
+    time_sleep.managed_instances_active,
   ]
 }

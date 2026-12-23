@@ -33,6 +33,9 @@ resources:
       - arg: tags_all
         reason: provider-side merge of resource and provider-default tags -- reflects tags, carries no configuration of its own
 
+  time_sleep:
+    internal: a wait from the hashicorp/time provider between creating a managed-instances capacity provider and associating it, because AWS refuses one that is not ACTIVE yet -- no AWS surface
+
   aws_ecs_capacity_provider:
     # One resource type, two folded regimes: ASG-backed entries
     # (spec.ec2_capacity_providers) and ECS Managed Instances entries

@@ -70,12 +70,9 @@ spec:
           vcpuCount:
             min: 1
         monitoring: BASIC
-  # The default strategy deliberately names the FARGATE built-in, not the
-  # MI provider: a strategy naming a just-created MI provider races its
-  # seconds-long provisioning on first apply (AWS rejects the PUT with
-  # "not in an ACTIVE state" -- documented on the spec field). The MI
-  # attachment itself is verified via the cluster's provider list and
-  # DescribeCapacityProviders, not via the strategy.
+  # The default strategy names the provider this same deploy creates. AWS
+  # refuses one that isn't ACTIVE yet, so this holds only while the modules
+  # wait for it.
   defaultCapacityProviderStrategy:
-    - capacityProvider: FARGATE
+    - capacityProvider: planton-oss-e2e-mi-general
       weight: 1

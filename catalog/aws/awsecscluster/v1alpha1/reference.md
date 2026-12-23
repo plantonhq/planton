@@ -326,11 +326,9 @@ any associated provider: the Fargate built-ins, an
 ec2_capacity_providers entry, or a managed_instances_capacity_providers
 entry. Example: FARGATE base 1 / weight 1 + FARGATE_SPOT weight 4
 keeps one guaranteed On-Demand task and runs ~80% of scaled capacity
-on Spot. Known first-apply caveat when naming a managed-instances
-entry created in the SAME apply: the strategy PUT can race the
-provider's seconds-long provisioning (AWS rejects it with "not in an
-ACTIVE state" until it finishes); a re-apply succeeds. Naming
-built-ins or EC2 providers has no such window.
+on Spot. Naming a managed_instances_capacity_providers entry works on
+the first deploy too: the modules wait for a new one to become active
+(30 seconds) before the strategy names it.
 
 ### spec.defaultCapacityProviderStrategy[].capacityProvider
 

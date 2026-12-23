@@ -32,7 +32,7 @@ how far that has progressed.
 | Distinct provider resources consumed | 518 |
 | Spec fields authored across all kinds | 7452 |
 | Module pins on `aws` | `~> 6.58` × 202 |
-| Module pins on `time` | `~> 0.13` × 1 |
+| Module pins on `time` | `~> 0.13` × 2 |
 
 The GA provider is the parity baseline. Capability that exists only in a
 secondary channel (for Google, the `google-beta` provider) enters per kind
