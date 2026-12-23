@@ -13,17 +13,25 @@ resource "aws_elasticache_user" "this" {
   # spec field instead of reusing metadata.name.
   user_name     = var.spec.user_name
   engine        = var.spec.engine
-  access_string = var.spec.access_string
+  access_string = local.stored_access_string
 
-  # The nested authentication_mode block is the single authentication
-  # surface (the provider's legacy flat passwords/no_password_required
-  # arms model the same capability and are deliberately not used -- one
-  # honest shape). Passwords are only present for the "password" type;
-  # CEL guarantees the other types carry none, so an empty list becomes
-  # null and AWS sees no password material at all.
-  authentication_mode {
-    type      = var.spec.authentication_mode.type
-    passwords = length(var.spec.authentication_mode.passwords) > 0 ? var.spec.authentication_mode.passwords : null
+  # A user without a password travels on the flat no_password_required
+  # argument, never on the authentication_mode block: AWS reports the type
+  # back as "no-password", which the block's own input vocabulary does not
+  # contain, so the block would show a change on every plan. The argument is
+  # never read back. The price is that a password added outside Planton to
+  # such a user does not show as a change.
+  no_password_required = local.no_password_required
+
+  # Passwords are only present for the "password" type; CEL guarantees the
+  # other types carry none, so an empty list becomes null and AWS sees no
+  # password material at all.
+  dynamic "authentication_mode" {
+    for_each = local.no_password_required ? [] : [var.spec.authentication_mode]
+    content {
+      type      = authentication_mode.value.type
+      passwords = length(authentication_mode.value.passwords) > 0 ? authentication_mode.value.passwords : null
+    }
   }
 
   tags = local.aws_tags

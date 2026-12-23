@@ -8,7 +8,7 @@
 # rotating passwords never replaces the user.
 resource "aws_memorydb_user" "this" {
   user_name     = local.user_name
-  access_string = var.spec.access_string
+  access_string = local.stored_access_string
 
   # Exactly two input types exist ("password" carries 1-2 secrets; "iam"
   # carries none) -- CEL guarantees the coupling, so an empty password list

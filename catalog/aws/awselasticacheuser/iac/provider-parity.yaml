@@ -8,15 +8,15 @@
 
 resources:
   aws_elasticache_user:
-    # The nested authentication_mode block is the kind's single
-    # authentication surface; the provider's three alternative input shapes
-    # for the same capability (the legacy flat arms and the write-only
-    # twins) are recorded exclusions, not lost function.
+    # authentication_mode is the kind's single authentication surface; the
+    # provider's alternative input shapes for the same capability (the flat
+    # arms and the write-only twins) are recorded exclusions, not lost
+    # function.
     exclusions:
       - arg: user_id
         reason: wired by the module from metadata.name -- the user id is platform naming, never free-form spec surface
       - arg: no_password_required
-        reason: legacy flat arm superseded by authentication_mode.type "no-password-required" -- one honest authentication shape, not lost capability
+        reason: wired by the module from authentication_mode.type "no-password-required" -- AWS reports that type back as "no-password", which the block cannot express, so the flat argument carries it
       - arg: passwords
         reason: legacy flat arm superseded by authentication_mode.passwords -- one honest authentication shape, not lost capability
       - arg: passwords_wo

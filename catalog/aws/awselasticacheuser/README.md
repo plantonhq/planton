@@ -59,10 +59,11 @@ Per-application cache credentials deserve a first-class, composable node:
 - **Outpost-only fields** (`user_id` overrides, Outpost ARNs): ElastiCache
   on Outposts is a separate deployment surface with no current Planton demand;
   deferred until a concrete use case appears.
-- **Legacy flat auth arms** (`passwords` / `no_password_required` top-level
-  fields on the provider resource): the nested `authentication_mode` block is
-  the single honest shape — one type discriminator with credential material
-  only on the "password" arm.
+- **The provider's flat auth arguments** (`passwords` / `no_password_required`):
+  `authentication_mode` is the single shape in the spec — one type
+  discriminator with credential material only on the "password" arm. The
+  modules send `no_password_required` themselves for the
+  "no-password-required" type.
 - **Terraform write-only `passwords_wo`**: the spec carries passwords inline
   (marked sensitive) for both engines; write-only password fields are a
   Terraform-provider convenience with no protobuf equivalent and are not

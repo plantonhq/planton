@@ -120,6 +120,13 @@ Common shapes:
 Updates apply in place — tightening an access string takes effect on new
 connections without recreating the user.
 
+AWS stores the string with the Redis defaults written out: "on ~app1:*
++@read" comes back as "on ~app1:* -@all +@read". Write the short form:
+both engines send the string the way AWS stores it, so an unchanged
+manifest plans no change. This covers a state, then "~" key patterns,
+then "&" channel patterns, then command rules, one space apart. A string
+in any other shape is sent as written and may show a change on every plan.
+
 - rule: {"required":true}
 
 ### spec.authenticationMode
@@ -152,7 +159,8 @@ Authentication mechanism. Values:
 - "no-password-required": the user authenticates with no credential at
   all. Intended for the mandatory "default" user when it is switched
   "off" in its access string, or for migration windows — never for a
-  production user that is "on".
+  production user that is "on". A password added to such a user outside
+  Planton does not show as a change on the next plan.
 
 - rule: {"required":true}
 

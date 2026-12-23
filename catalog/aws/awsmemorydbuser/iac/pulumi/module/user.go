@@ -27,7 +27,7 @@ func user(ctx *pulumi.Context, locals *Locals, provider pulumi.ProviderResource)
 		// immutable, and doubles as the Pulumi resource name --
 		// metadata.name on both engines.
 		UserName:           pulumi.String(locals.UserName),
-		AccessString:       pulumi.String(spec.AccessString),
+		AccessString:       pulumi.String(storedAccessString(spec.AccessString)),
 		AuthenticationMode: authMode,
 		Tags:               pulumi.ToStringMap(locals.AwsTags),
 	}, pulumi.Provider(provider))

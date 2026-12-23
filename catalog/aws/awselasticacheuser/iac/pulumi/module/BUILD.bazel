@@ -1,8 +1,9 @@
-load("@rules_go//go:def.bzl", "go_library")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "module",
     srcs = [
+        "access_string.go",
         "locals.go",
         "main.go",
         "outputs.go",
@@ -19,4 +20,10 @@ go_library(
         "@com_github_pulumi_pulumi_aws_sdk_v7//go/aws/elasticache",
         "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
     ],
+)
+
+go_test(
+    name = "module_test",
+    srcs = ["access_string_test.go"],
+    embed = [":module"],
 )

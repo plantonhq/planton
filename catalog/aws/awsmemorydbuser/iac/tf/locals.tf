@@ -5,6 +5,24 @@ locals {
   # on either. AWS caps it at 40 characters.
   user_name = var.metadata.name
 
+  # MemoryDB stores an access string with the Redis defaults written out, and the
+  # provider compares the two as plain text, so the string is sent the way AWS
+  # stores it. Measured against the live API (2026-12-24):
+  #   - "resetchannels" follows the key patterns, unless "&*" opens every channel.
+  #   - "-@all" opens the command rules, unless they already open with "@all".
+  # Only the measured shape is completed: a state, key patterns, channel
+  # patterns, then command rules. Anything else is sent as written.
+  # Twin of storedAccessString in the Pulumi module.
+  access_string_parts = try(regex("^(on|off)((?: ~\\S+)+)((?: resetchannels)?)((?: &\\S+)*)((?: [+-]\\S+)+)$", var.spec.access_string), null)
+  stored_access_string = local.access_string_parts == null ? var.spec.access_string : join("", [
+    local.access_string_parts[0],
+    local.access_string_parts[1],
+    local.access_string_parts[2] == "" && local.access_string_parts[3] != " &*" ? " resetchannels" : local.access_string_parts[2],
+    local.access_string_parts[3],
+    can(regex("^ [+-]@all( |$)", local.access_string_parts[4])) ? "" : " -@all",
+    local.access_string_parts[4],
+  ])
+
   # Resource-identity tags match the Pulumi module key-for-key.
   aws_tags = {
     "Name"                     = var.metadata.name

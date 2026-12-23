@@ -97,9 +97,11 @@ connections without recreating the user.
 AWS stores the string NORMALIZED (live-verified 2026-08-13): the API
 echoes it with Redis ACL defaults made explicit — e.g.
 "on ~orders:* +@read" comes back as
-"on ~orders:* resetchannels -@all +@read". The provider reconciles the
-normalized form, so manifests never see drift; just don't expect a
-byte-identical echo when comparing DescribeUsers output to this field.
+"on ~orders:* resetchannels -@all +@read". Write the short form: both
+engines send the string the way AWS stores it, so an unchanged manifest
+plans no change. This covers a state, then "~" key patterns, then "&"
+channel patterns, then command rules, one space apart. A string in any
+other shape is sent as written and may show a change on every plan.
 
 - rule: {"required":true}
 
