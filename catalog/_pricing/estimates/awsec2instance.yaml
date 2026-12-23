@@ -59,6 +59,7 @@ spec:
           list_cost: "24.5280"
       total_list_cost: "24.5280"
       exclusions:
+        - disks the launch template adds are not in the figure when this manifest names its own machine type
         - the root volume's size comes from the AMI or launch template's block-device mapping, invisible in this manifest -- its GB-month charge is excluded
         - a subnet that maps public IPs on launch adds the hourly public-IPv4 charge without this manifest saying so
         - data transfer between AZs and out of the region follows the workload's traffic

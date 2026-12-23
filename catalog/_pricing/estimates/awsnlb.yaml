@@ -29,8 +29,16 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "16.4250"
       total_list_cost: "16.4250"
+      rates:
+        - sku_meter: used Load Balancer Capacity Units
+          service_name: Elastic Load Balancing
+          pricing_unit: LCU-hours
+          list_unit_price: "0.006"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20261210175411/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: each hour, the busiest of new connections, open connections and bytes, above any reserved units
       exclusions:
-        - NLCU usage (billed per used Network load balancer capacity unit-hour) is traffic-dependent
+        - traffic itself is not in the figure, because nothing here says how much there will be
       notes: Internal scheme holds no public IPv4 addresses, removing that charge entirely.
     - preset: 02-static-ip-internet-facing
       region_assumption: us-east-1
@@ -56,8 +64,16 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "7.3000"
       total_list_cost: "23.7250"
+      rates:
+        - sku_meter: used Load Balancer Capacity Units
+          service_name: Elastic Load Balancing
+          pricing_unit: LCU-hours
+          list_unit_price: "0.006"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20261210175411/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: each hour, the busiest of new connections, open connections and bytes, above any reserved units
       exclusions:
-        - NLCU usage (billed per used Network load balancer capacity unit-hour) is traffic-dependent
+        - traffic itself is not in the figure, because nothing here says how much there will be
         - data transfer out to the internet
       notes: The public IPv4 address hours are counted here on the load balancer, whether AWS assigns the addresses or subnet mappings pin Elastic IPs -- the in-use rate is the same either way.
     - preset: 03-private-link-hardened
@@ -75,7 +91,15 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "16.4250"
       total_list_cost: "16.4250"
+      rates:
+        - sku_meter: used Load Balancer Capacity Units
+          service_name: Elastic Load Balancing
+          pricing_unit: LCU-hours
+          list_unit_price: "0.006"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20261210175411/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: each hour, the busiest of new connections, open connections and bytes, above any reserved units
       exclusions:
-        - NLCU usage (billed per used Network load balancer capacity unit-hour) is traffic-dependent
+        - traffic itself is not in the figure, because nothing here says how much there will be
         - access-log bytes (TLS listeners only) bill to the destination S3 bucket, not the load balancer
       notes: Internal scheme holds no public IPv4 addresses, removing that charge entirely.

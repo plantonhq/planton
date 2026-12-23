@@ -27,6 +27,15 @@ spec:
       price_slug: s3-requests-read
       basis: every GET and other request
   exclusions:
+    - applies_when:
+        - field_path: replication
+          op: is_set
+      text: replication bills the second copy on its own bucket, and the data sent to another region by the GB
+    - applies_when:
+        - field_path: acceleration_status
+          op: equals
+          value: Enabled
+      text: Transfer Acceleration adds a charge for every GB it speeds up
     - text: storage bills per GB-month by storage class and grows with the data written
     - text: requests and data transfer are entirely traffic-dependent
     - text: configuration-attached fees (KMS requests, Intelligent-Tiering monitoring, analytics, inventory, request metrics, metadata tables) activate only once objects exist

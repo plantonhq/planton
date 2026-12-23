@@ -98,28 +98,34 @@ spec:
             field_path: throughput_capacity
       price_slug: fsx-windows-throughput-multi-az
       basis: throughput_capacity MB/s of provisioned Multi-AZ throughput (the rate carries the standby file server), billed per MBps-month; region is assumed us-east-1 when the manifest leaves it a placeholder
+  rates:
+    - sku_meter: backup storage
+      applies_when:
+        - field_path: deployment_type
+          op: not_equals
+          value: MULTI_AZ_1
+      price_slug: fsx-windows-backup-storage
+      basis: every GB of backups kept, as changes add to them (7 days when the retention is unset)
+    - sku_meter: backup storage
+      applies_when:
+        - field_path: deployment_type
+          op: equals
+          value: MULTI_AZ_1
+      price_slug: fsx-windows-backup-storage-multi-az
+      basis: every GB of backups kept, as changes add to them (7 days when the retention is unset)
+    - sku_meter: CloudWatch Logs ingestion
+      applies_when:
+        - field_path: audit_log_configuration
+          op: is_set
+      price_slug: cloudwatch-logs-ingestion
+      basis: every GB of file access events logged to CloudWatch
   exclusions:
     - text: data transfer to clients in other Availability Zones or out of AWS bills per GB outside FSx's meters
-    - applies_when:
-        - field_path: automatic_backup_retention_days
-          op: is_unset
-      text: automatic backups run on the default 7-day retention -- backup storage bills per GB-month and grows with data churn across the retention window
-    - applies_when:
-        - field_path: automatic_backup_retention_days
-          op: is_set
-        - field_path: automatic_backup_retention_days
-          op: not_equals
-          value: "0"
-      text: automatic backup storage bills per GB-month and grows with data churn across the retention window
     - applies_when:
         - field_path: skip_final_backup
           op: equals
           value: "false"
       text: the final backup taken on deletion outlives the file system and bills per GB-month until deleted
-    - applies_when:
-        - field_path: audit_log_configuration
-          op: is_set
-      text: file and share access audit events ingest into CloudWatch Logs at its own per-GB rates -- volume scales with file activity
   notes:
     - text: SSD IOPS in AUTOMATIC mode (3 per GiB of storage) are included at no extra charge, and provisioned capacity bills full or empty.
     - applies_when:

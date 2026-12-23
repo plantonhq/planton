@@ -877,23 +877,44 @@ spec:
           - key: deployment
             constant: single-az
       basis: gp3 includes 125 MiB/s free -- only the excess over it (storage_throughput minus 125) bills monthly
-  exclusions:
-    - applies_when:
-        - field_path: max_allocated_storage_gb
-          op: not_equals
-          value: "0"
-      text: storage autoscaling can grow the volume toward max_allocated_storage_gb, multiplying the storage line
-    - applies_when:
+  rates:
+    - sku_meter: backup storage
+      applies_when:
         - field_path: replicate_source_db
           op: is_unset
         - field_path: backup_retention_period
           op: not_equals
           value: "0"
-      text: backup storage beyond the free allowance grows with churn across the retention window
-    - applies_when:
+      price_slug: rds-backup-storage
+      basis: every GB of backups kept beyond the size of the database
+    - sku_meter: log export ingestion
+      applies_when:
         - field_path: enabled_cloudwatch_logs_exports
           op: is_set
-      text: CloudWatch ingestion for the exported logs is load-dependent
+      price_slug: cloudwatch-logs-ingestion
+      basis: every GB of exported database logs
+    - sku_meter: Enhanced Monitoring ingestion
+      applies_when:
+        - field_path: monitoring_interval
+          op: not_equals
+          value: "0"
+      price_slug: cloudwatch-logs-ingestion
+      basis: every GB of operating system metrics, more at a shorter interval
+  exclusions:
+    - text: an engine version past its standard support adds a charge for every vCPU each hour, from a date AWS sets
+    - applies_when:
+        - field_path: performance_insights_retention_period
+          op: not_equals
+          value: "0"
+        - field_path: performance_insights_retention_period
+          op: not_equals
+          value: "7"
+      text: keeping Performance Insights history longer than 7 days bills by the vCPU
+    - applies_when:
+        - field_path: max_allocated_storage_gb
+          op: not_equals
+          value: "0"
+      text: storage autoscaling can grow the volume toward max_allocated_storage_gb, multiplying the storage line
     - applies_when:
         - field_path: blue_green_update_enabled
           op: equals

@@ -38,7 +38,18 @@ spec:
           value: EXPRESS
       price_slug: step-functions-express-duration
       basis: every second an execution runs, for each GB of memory it uses, at the first volume tier
+    - sku_meter: trace records
+      applies_when:
+        - field_path: tracing_enabled
+          op: equals
+          value: "true"
+      price_slug: xray-traces-recorded
+      basis: every execution traced
   exclusions:
+    - applies_when:
+        - field_path: encryption.kms_key_id
+          op: is_set
+      text: encrypting state with your own key calls KMS, and those requests bill on the key
     - text: execution volume is entirely workload-driven -- an idle state machine bills nothing
     - text: the services each state invokes (Lambda, ECS, SQS, DynamoDB) bill on their own components -- in most workflows they dwarf the orchestration charge
     - text: Express duration depends on runtime memory (definition size plus payload times fan-out) and execution length, unknowable from the manifest

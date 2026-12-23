@@ -41,6 +41,10 @@ spec:
       sku_meter: CloudWatch Logs storage
       pricing_unit: GB-months
       impact: Bounds how many months of operation logs accumulate as billed CloudWatch storage -- the 30-day default caps it tightly; 365+ days lets the audit trail grow into a standing storage charge. The stored volume itself follows how much the runner executes.
+    - field_path: log_retention_days
+      sku_meter: CloudWatch Logs ingestion
+      pricing_unit: GB
+      impact: Every GB the runner logs bills once when it is written, and follows how many operations it runs.
   estimate_exclusions:
     - CloudWatch Logs ingestion and storage bill per GB and follow how many operations the runner executes; log_retention_days caps how long stored bytes keep billing
     - data transfer -- image pulls, control-plane traffic, and NAT gateway processing (in the recommended private-subnet posture, NAT hours and per-GB processing bill on the NAT gateway's own component)

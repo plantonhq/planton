@@ -59,12 +59,22 @@ spec:
         - hours_in_month: true
       price_slug: vpc-endpoint-resource-hours
       basis: a Resource endpoint bills per resource per hour with NO per-AZ multiplier however many subnets carry its ENIs, and this endpoint reaches exactly one resource configuration; assumes a standard VPC resource -- a resource configuration backed by an ODB network bills a higher resource-hour rate
-  exclusions:
-    - applies_when:
+  rates:
+    - sku_meter: PrivateLink data processed
+      applies_when:
         - field_path: endpoint_type
           op: equals
           value: Interface
-      text: data processing bills per GB through the endpoint regardless of the traffic's source or destination, on a regional tier that aggregates across ALL interface endpoints in the region
+      price_slug: vpc-endpoint-interface-data-processed
+      basis: every GB that passes through the endpoint. The price steps down past 1 PB a month across the region's endpoints
+    - sku_meter: PrivateLink data processed
+      applies_when:
+        - field_path: endpoint_type
+          op: equals
+          value: GatewayLoadBalancer
+      price_slug: vpc-endpoint-gwlbe-data-processed
+      basis: every GB that passes through the endpoint
+  exclusions:
     - applies_when:
         - field_path: endpoint_type
           op: equals
@@ -74,7 +84,7 @@ spec:
         - field_path: endpoint_type
           op: equals
           value: GatewayLoadBalancer
-      text: data processing bills per GB through the endpoint at the Gateway Load Balancer endpoint's own flat rate, and the appliance fleet behind the GWLB bills on its own resources
+      text: the appliance fleet behind the GWLB bills on its own resources
     - applies_when:
         - field_path: endpoint_type
           op: equals

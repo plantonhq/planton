@@ -26,8 +26,17 @@ spec:
         - hours_in_month: true
       price_slug: client-vpn-endpoint-association-hours
       basis: one hourly endpoint association per associated subnet x 730 hours, billed whether or not anyone is connected
+  rates:
+    - sku_meter: client connection hours
+      price_slug: client-vpn-connection-hours
+      basis: every hour each connected person stays connected
+    - sku_meter: CloudWatch Logs ingestion
+      applies_when:
+        - field_path: connection_log
+          op: is_set
+      price_slug: cloudwatch-logs-ingestion
+      basis: every GB of connection logs written
   exclusions:
-    - text: client connection hours bill per concurrently connected client every hour a session stays up -- entirely workforce-dependent (session_timeout_hours and disconnect_on_session_timeout are the levers on lingering sessions)
     - text: data transfer out of the VPC (internet, cross-AZ, on-premises) bills at the network components that carry it
     - applies_when:
         - field_path: split_tunnel

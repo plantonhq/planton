@@ -29,8 +29,16 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "182.5000"
       total_list_cost: "182.5000"
+      rates:
+        - sku_meter: resolver query charges
+          service_name: Amazon Route 53
+          pricing_unit: queries
+          list_unit_price: "0.0000004"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20261210175529/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every DNS query that passes through the endpoint. The price halves past a billion a month
       exclusions:
-        - queries through the endpoint bill $0.40 per million for the first billion each month and $0.20 per million beyond (us-east-1) -- query volume is workload DNS behavior no manifest can know
+        - the queries are not in the figure, because nothing here says how many there will be
       notes: DoH and DoH-FIPS interfaces meter under the security-enabled usage type at the same $0.125/hour us-east-1 rate as plain Do53 -- a SKU distinction, not a price one, so the estimate's dollars hold for every protocols choice there. The two-ENI minimum makes $182.50/month the committed floor of every endpoint; each ENI beyond it adds $91.25.
     - preset: 02-outbound-forward-to-onprem
       region_assumption: us-east-1
@@ -47,7 +55,15 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "182.5000"
       total_list_cost: "182.5000"
+      rates:
+        - sku_meter: resolver query charges
+          service_name: Amazon Route 53
+          pricing_unit: queries
+          list_unit_price: "0.0000004"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20261210175529/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every DNS query that passes through the endpoint. The price halves past a billion a month
       exclusions:
-        - queries through the endpoint bill $0.40 per million for the first billion each month and $0.20 per million beyond (us-east-1) -- query volume is workload DNS behavior no manifest can know
+        - the queries are not in the figure, because nothing here says how many there will be
         - forwarding rules and their VPC associations are free to exist -- their cost effect is the per-query meter on the traffic they steer through the endpoint
       notes: DoH and DoH-FIPS interfaces meter under the security-enabled usage type at the same $0.125/hour us-east-1 rate as plain Do53 -- a SKU distinction, not a price one, so the estimate's dollars hold for every protocols choice there. The two-ENI minimum makes $182.50/month the committed floor of every endpoint; each ENI beyond it adds $91.25.

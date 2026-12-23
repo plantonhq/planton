@@ -1,0 +1,527 @@
+# Cost derivation: a proxy bills by the size of the database behind it. That
+# is the vCPUs of the instance, or of every instance in the cluster, with a
+# minimum of 2 for each. A serverless instance bills the capacity it runs
+# at, with a minimum of 8 units. Each extra endpoint adds a private
+# connection in every subnet it names. Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsrdsproxy
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  links:
+    - name: instance
+      via_field: target.db_instance_identifier
+      kind: AwsRdsInstance
+      preset_spec:
+        engine: postgres
+        instance_class: db.m6g.large
+    - name: cluster
+      via_field: target.db_cluster_identifier
+      kind: AwsRdsCluster
+      preset_spec:
+        engine: aurora-mysql
+        instances:
+          - name: writer
+            instance_class: db.r6g.large
+          - name: reader
+            instance_class: db.r6g.large
+  tables:
+    - name: billed_vcpus
+      rows:
+        - match:
+            - db.m1.large
+            - db.m1.medium
+            - db.m1.small
+            - db.m2.xlarge
+            - db.m3.large
+            - db.m3.medium
+            - db.m4.large
+            - db.m5.large
+            - db.m5d.large
+            - db.m6g.large
+            - db.m6gd.large
+            - db.m6i.large
+            - db.m6id.large
+            - db.m6idn.large
+            - db.m6in.large
+            - db.m7g.large
+            - db.m7i.large
+            - db.m8a.large
+            - db.m8g.large
+            - db.m8gd.large
+            - db.m9g.large
+            - db.r3.large
+            - db.r4.large
+            - db.r5.large
+            - db.r5b.large
+            - db.r5d.large
+            - db.r6g.large
+            - db.r6gd.large
+            - db.r6i.large
+            - db.r6id.large
+            - db.r6idn.large
+            - db.r6in.large
+            - db.r7g.large
+            - db.r7i.large
+            - db.r8a.large
+            - db.r8g.large
+            - db.r8gd.large
+            - db.r9g.large
+            - db.t1.micro
+            - db.t2.large
+            - db.t2.medium
+            - db.t2.micro
+            - db.t2.small
+            - db.t3.large
+            - db.t3.medium
+            - db.t3.micro
+            - db.t3.small
+            - db.t4g.large
+            - db.t4g.medium
+            - db.t4g.micro
+            - db.t4g.small
+            - db.x2g.large
+          values:
+            vcpus: "2"
+        - match:
+            - db.m1.xlarge
+            - db.m2.2xlarge
+            - db.m3.xlarge
+            - db.m4.xlarge
+            - db.m5.xlarge
+            - db.m5d.xlarge
+            - db.m6g.xlarge
+            - db.m6gd.xlarge
+            - db.m6i.xlarge
+            - db.m6id.xlarge
+            - db.m6idn.xlarge
+            - db.m6in.xlarge
+            - db.m7g.xlarge
+            - db.m7i.xlarge
+            - db.m8a.xlarge
+            - db.m8g.xlarge
+            - db.m8gd.xlarge
+            - db.m9g.xlarge
+            - db.r3.xlarge
+            - db.r4.xlarge
+            - db.r5.xlarge
+            - db.r5b.xlarge
+            - db.r5d.xlarge
+            - db.r6g.xlarge
+            - db.r6gd.xlarge
+            - db.r6i.xlarge
+            - db.r6id.xlarge
+            - db.r6idn.xlarge
+            - db.r6in.xlarge
+            - db.r7g.xlarge
+            - db.r7i.xlarge
+            - db.r8a.xlarge
+            - db.r8g.xlarge
+            - db.r8gd.xlarge
+            - db.r9g.xlarge
+            - db.t2.xlarge
+            - db.t3.xlarge
+            - db.t4g.xlarge
+            - db.x2g.xlarge
+            - db.x2iedn.xlarge
+          values:
+            vcpus: "4"
+        - match:
+            - db.m2.4xlarge
+            - db.m3.2xlarge
+            - db.m4.2xlarge
+            - db.m5.2xlarge
+            - db.m5d.2xlarge
+            - db.m6g.2xlarge
+            - db.m6gd.2xlarge
+            - db.m6i.2xlarge
+            - db.m6id.2xlarge
+            - db.m6idn.2xlarge
+            - db.m6in.2xlarge
+            - db.m7g.2xlarge
+            - db.m7i.2xlarge
+            - db.m8a.2xlarge
+            - db.m8g.2xlarge
+            - db.m8gd.2xlarge
+            - db.m9g.2xlarge
+            - db.r3.2xlarge
+            - db.r4.2xlarge
+            - db.r5.2xlarge
+            - db.r5b.2xlarge
+            - db.r5d.2xlarge
+            - db.r6g.2xlarge
+            - db.r6gd.2xlarge
+            - db.r6i.2xlarge
+            - db.r6id.2xlarge
+            - db.r6idn.2xlarge
+            - db.r6in.2xlarge
+            - db.r7g.2xlarge
+            - db.r7i.2xlarge
+            - db.r8a.2xlarge
+            - db.r8g.2xlarge
+            - db.r8gd.2xlarge
+            - db.r9g.2xlarge
+            - db.t2.2xlarge
+            - db.t3.2xlarge
+            - db.t4g.2xlarge
+            - db.x2g.2xlarge
+            - db.x2iedn.2xlarge
+          values:
+            vcpus: "8"
+        - match:
+            - db.m4.4xlarge
+            - db.m5.4xlarge
+            - db.m5d.4xlarge
+            - db.m6g.4xlarge
+            - db.m6gd.4xlarge
+            - db.m6i.4xlarge
+            - db.m6id.4xlarge
+            - db.m6idn.4xlarge
+            - db.m6in.4xlarge
+            - db.m7g.4xlarge
+            - db.m7i.4xlarge
+            - db.m8a.4xlarge
+            - db.m8g.4xlarge
+            - db.m8gd.4xlarge
+            - db.m9g.4xlarge
+            - db.r3.4xlarge
+            - db.r4.4xlarge
+            - db.r5.4xlarge
+            - db.r5b.4xlarge
+            - db.r5d.4xlarge
+            - db.r6g.4xlarge
+            - db.r6gd.4xlarge
+            - db.r6i.4xlarge
+            - db.r6id.4xlarge
+            - db.r6idn.4xlarge
+            - db.r6in.4xlarge
+            - db.r7g.4xlarge
+            - db.r7i.4xlarge
+            - db.r8a.4xlarge
+            - db.r8g.4xlarge
+            - db.r8gd.4xlarge
+            - db.r9g.4xlarge
+            - db.x2g.4xlarge
+            - db.x2iedn.4xlarge
+          values:
+            vcpus: "16"
+        - match:
+            - db.m5.8xlarge
+            - db.m5d.8xlarge
+            - db.m6g.8xlarge
+            - db.m6gd.8xlarge
+            - db.m6i.8xlarge
+            - db.m6id.8xlarge
+            - db.m6idn.8xlarge
+            - db.m6in.8xlarge
+            - db.m7g.8xlarge
+            - db.m7i.8xlarge
+            - db.m8a.8xlarge
+            - db.m8g.8xlarge
+            - db.m8gd.8xlarge
+            - db.m9g.8xlarge
+            - db.r3.8xlarge
+            - db.r4.8xlarge
+            - db.r5.8xlarge
+            - db.r5b.8xlarge
+            - db.r5d.8xlarge
+            - db.r6g.8xlarge
+            - db.r6gd.8xlarge
+            - db.r6i.8xlarge
+            - db.r6id.8xlarge
+            - db.r6idn.8xlarge
+            - db.r6in.8xlarge
+            - db.r7g.8xlarge
+            - db.r7i.8xlarge
+            - db.r8a.8xlarge
+            - db.r8g.8xlarge
+            - db.r8gd.8xlarge
+            - db.r9g.8xlarge
+            - db.x2g.8xlarge
+            - db.x2iedn.8xlarge
+          values:
+            vcpus: "32"
+        - match:
+            - db.m4.10xlarge
+          values:
+            vcpus: "40"
+        - match:
+            - db.m5.12xlarge
+            - db.m5d.12xlarge
+            - db.m6g.12xlarge
+            - db.m6gd.12xlarge
+            - db.m6i.12xlarge
+            - db.m6id.12xlarge
+            - db.m6idn.12xlarge
+            - db.m6in.12xlarge
+            - db.m7g.12xlarge
+            - db.m7i.12xlarge
+            - db.m8a.12xlarge
+            - db.m8g.12xlarge
+            - db.m8gd.12xlarge
+            - db.m9g.12xlarge
+            - db.r5.12xlarge
+            - db.r5b.12xlarge
+            - db.r5d.12xlarge
+            - db.r6g.12xlarge
+            - db.r6gd.12xlarge
+            - db.r6i.12xlarge
+            - db.r6id.12xlarge
+            - db.r6idn.12xlarge
+            - db.r6in.12xlarge
+            - db.r7g.12xlarge
+            - db.r7i.12xlarge
+            - db.r8a.12xlarge
+            - db.r8g.12xlarge
+            - db.r8gd.12xlarge
+            - db.r9g.12xlarge
+            - db.x2g.12xlarge
+          values:
+            vcpus: "48"
+        - match:
+            - db.m4.16xlarge
+            - db.m5.16xlarge
+            - db.m5d.16xlarge
+            - db.m6g.16xlarge
+            - db.m6gd.16xlarge
+            - db.m6i.16xlarge
+            - db.m6id.16xlarge
+            - db.m6idn.16xlarge
+            - db.m6in.16xlarge
+            - db.m7g.16xlarge
+            - db.m7i.16xlarge
+            - db.m8a.16xlarge
+            - db.m8g.16xlarge
+            - db.m8gd.16xlarge
+            - db.m9g.16xlarge
+            - db.r4.16xlarge
+            - db.r5.16xlarge
+            - db.r5b.16xlarge
+            - db.r5d.16xlarge
+            - db.r6g.16xlarge
+            - db.r6gd.16xlarge
+            - db.r6i.16xlarge
+            - db.r6id.16xlarge
+            - db.r6idn.16xlarge
+            - db.r6in.16xlarge
+            - db.r7g.16xlarge
+            - db.r7i.16xlarge
+            - db.r8a.16xlarge
+            - db.r8g.16xlarge
+            - db.r8gd.16xlarge
+            - db.r9g.16xlarge
+            - db.x2g.16xlarge
+            - db.x2idn.16xlarge
+            - db.x2iedn.16xlarge
+          values:
+            vcpus: "64"
+        - match:
+            - db.m5.24xlarge
+            - db.m5d.24xlarge
+            - db.m6i.24xlarge
+            - db.m6id.24xlarge
+            - db.m6idn.24xlarge
+            - db.m6in.24xlarge
+            - db.m7i.24xlarge
+            - db.m8a.24xlarge
+            - db.m8g.24xlarge
+            - db.m8gd.24xlarge
+            - db.m9g.24xlarge
+            - db.r5.24xlarge
+            - db.r5b.24xlarge
+            - db.r5d.24xlarge
+            - db.r6i.24xlarge
+            - db.r6id.24xlarge
+            - db.r6idn.24xlarge
+            - db.r6in.24xlarge
+            - db.r7i.24xlarge
+            - db.r8a.24xlarge
+            - db.r8g.24xlarge
+            - db.r8gd.24xlarge
+            - db.r9g.24xlarge
+            - db.x2idn.24xlarge
+            - db.x2iedn.24xlarge
+          values:
+            vcpus: "96"
+        - match:
+            - db.m6i.32xlarge
+            - db.m6id.32xlarge
+            - db.m6idn.32xlarge
+            - db.m6in.32xlarge
+            - db.r6i.32xlarge
+            - db.r6id.32xlarge
+            - db.r6idn.32xlarge
+            - db.r6in.32xlarge
+            - db.x2idn.32xlarge
+            - db.x2iedn.32xlarge
+          values:
+            vcpus: "128"
+        - match:
+            - db.m7i.48xlarge
+            - db.m8a.48xlarge
+            - db.m8g.48xlarge
+            - db.m8gd.48xlarge
+            - db.m9g.48xlarge
+            - db.r7i.48xlarge
+            - db.r8a.48xlarge
+            - db.r8g.48xlarge
+            - db.r8gd.48xlarge
+            - db.r9g.48xlarge
+          values:
+            vcpus: "192"
+  refusals:
+    - when:
+        - field_path: target.db_instance_identifier
+          op: is_unset
+        - field_path: target.db_cluster_identifier
+          op: is_unset
+      reason: the proxy names no database, and its price is set by the size of the database behind it
+    - when:
+        - field_path: target.db_instance_identifier
+          op: is_unset
+        - field_path: target.db_cluster_identifier
+          op: is_set
+        - field_path: $cluster.db_cluster_instance_class
+          op: is_set
+      reason: a Multi-AZ RDS cluster keeps its machines inside AWS, and these rules do not price a proxy in front of one
+    - when:
+        - field_path: target.db_instance_identifier
+          op: is_unset
+        - field_path: target.db_cluster_identifier
+          op: is_set
+        - field_path: $cluster.instances
+          op: is_unset
+      reason: the cluster behind the proxy lists no instances, so the size that sets the price is unknown
+  lines:
+    - sku_meter: proxy vCPU hours
+      applies_when:
+        - field_path: target.db_instance_identifier
+          op: is_set
+      quantity:
+        - from_table:
+            table: billed_vcpus
+            column: vcpus
+            field_path: $instance.instance_class
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: component
+            constant: proxy
+          - key: engine
+            from_field: $instance.engine
+      basis: the vCPUs of the database's machine (at least 2) x 730 hours
+    - sku_meter: proxy vCPU hours
+      applies_when:
+        - field_path: target.db_instance_identifier
+          op: is_unset
+        - field_path: target.db_cluster_identifier
+          op: is_set
+      expand_over: $cluster.instances
+      element_applies_when:
+        - field_path: instance_class
+          op: not_equals
+          value: db.serverless
+      quantity:
+        - from_table:
+            table: billed_vcpus
+            column: vcpus
+            field_path: instance_class
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: component
+            constant: proxy
+          - key: engine
+            from_field: $cluster.engine
+      basis: the vCPUs of every instance in the cluster (at least 2 each) x 730 hours
+    - sku_meter: proxy ACU hours
+      applies_when:
+        - field_path: target.db_instance_identifier
+          op: is_unset
+        - field_path: target.db_cluster_identifier
+          op: is_set
+      expand_over: $cluster.instances
+      element_applies_when:
+        - field_path: instance_class
+          op: equals
+          value: db.serverless
+      quantity:
+        - constant: "8"
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: ACU-hours
+        attributes:
+          - key: component
+            constant: proxy
+          - key: engine
+            from_field: $cluster.engine
+      basis: 'each serverless instance: the 8 capacity units AWS always bills x 730 hours'
+    - sku_meter: proxy ACU hours
+      applies_when:
+        - field_path: target.db_instance_identifier
+          op: is_unset
+        - field_path: target.db_cluster_identifier
+          op: is_set
+      expand_over: $cluster.instances
+      element_applies_when:
+        - field_path: instance_class
+          op: equals
+          value: db.serverless
+      quantity:
+        - subtract_baseline:
+            field_path: $cluster.serverless_v2_scaling.min_capacity
+            baseline: "8"
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: ACU-hours
+        attributes:
+          - key: component
+            constant: proxy
+          - key: engine
+            from_field: $cluster.engine
+      basis: 'each serverless instance: the cluster''s min_capacity above those 8 x 730 hours'
+      at_most_quantity:
+        - subtract_baseline:
+            field_path: $cluster.serverless_v2_scaling.max_capacity
+            baseline: "8"
+        - hours_in_month: true
+      at_most_basis: 'each serverless instance: the cluster''s max_capacity above those 8 x 730 hours'
+    - sku_meter: PrivateLink endpoint hours
+      expand_over: endpoints
+      quantity:
+        - count_of: vpc_subnet_ids
+        - hours_in_month: true
+      price_slug: vpc-endpoint-interface-hours
+      basis: each extra endpoint x the subnets it names, one zone per subnet x 730 hours
+  rates:
+    - sku_meter: PrivateLink data processed
+      applies_when:
+        - field_path: endpoints
+          op: is_set
+      price_slug: vpc-endpoint-interface-data-processed
+      basis: every GB that passes through an extra endpoint
+  exclusions:
+    - text: the database bills on its own component
+    - applies_when:
+        - field_path: auth
+          op: is_set
+      text: the secrets the proxy reads bill on their own components
+    - applies_when:
+        - field_path: debug_logging
+          op: equals
+          value: "true"
+      text: CloudWatch bills the detailed logs that debug_logging writes
+  notes:
+    - text: The proxy's own endpoint is free.

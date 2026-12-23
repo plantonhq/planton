@@ -20,8 +20,58 @@ spec:
         - constant: "1"
       price_slug: kms-key
       basis: one customer-managed key holding one billed key-material version from creation, at the monthly per-key rate (AWS prorates it hourly); priced at the us-east-1 rate -- assumed when the manifest leaves region as a placeholder
+  rates:
+    - sku_meter: KMS API requests
+      applies_when:
+        - field_path: key_spec
+          op: equals
+          value: RSA_3072
+      price_slug: kms-requests-asymmetric
+      basis: every signature, key agreement or decryption made with the key
+    - sku_meter: KMS API requests
+      applies_when:
+        - field_path: key_spec
+          op: equals
+          value: RSA_4096
+      price_slug: kms-requests-asymmetric
+      basis: every signature, key agreement or decryption made with the key
+    - sku_meter: KMS API requests
+      applies_when:
+        - field_path: key_spec
+          op: starts_with
+          value: ECC_
+      price_slug: kms-requests-asymmetric
+      basis: every signature, key agreement or decryption made with the key
+    - sku_meter: KMS API requests
+      applies_when:
+        - field_path: key_spec
+          op: is_unset
+      price_slug: kms-requests
+      basis: every use of the key by you or by a service that encrypts with it
+    - sku_meter: KMS API requests
+      applies_when:
+        - field_path: key_spec
+          op: equals
+          value: SYMMETRIC_DEFAULT
+      price_slug: kms-requests
+      basis: every use of the key by you or by a service that encrypts with it
   exclusions:
-    - text: API requests bill per 10,000 beyond the 20,000-requests/month free tier (calculated across all regions) -- volume follows the workloads using the key; asymmetric and HMAC keys' requests bill at higher rates and are excluded from the free tier entirely, with key_spec selecting the class
+    - text: the 20,000 free requests a month, across all regions, are not taken off
+    - applies_when:
+        - field_path: key_spec
+          op: equals
+          value: RSA_2048
+      text: requests bill at a price of their own for this key_spec
+    - applies_when:
+        - field_path: key_spec
+          op: starts_with
+          value: HMAC_
+      text: requests bill at a price of their own for this key_spec
+    - applies_when:
+        - field_path: key_spec
+          op: starts_with
+          value: ML_DSA_
+      text: requests bill at a price of their own for this key_spec
     - applies_when:
         - field_path: enable_key_rotation
           op: equals

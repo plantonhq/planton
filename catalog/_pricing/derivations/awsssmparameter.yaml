@@ -36,12 +36,15 @@ spec:
         - hours_in_month: true
       price_slug: ssm-advanced-parameter-hours
       basis: one Advanced parameter bills every hour it exists at the offer's hourly proration of AWS's stated $0.05 per advanced parameter per month; priced at the us-east-1 rate -- assumed when the manifest leaves region as a placeholder
-  exclusions:
-    - applies_when:
+  rates:
+    - sku_meter: API interactions
+      applies_when:
         - field_path: tier
           op: equals
           value: Advanced
-      text: every API interaction with an Advanced parameter bills $0.05 per 10,000 from the first read or write (each parameter a request touches counts as one interaction) -- read frequency is workload-driven and invisible to this manifest
+      price_slug: ssm-advanced-parameter-api-requests
+      basis: every read or write of the parameter
+  exclusions:
     - applies_when:
         - field_path: tier
           op: not_equals

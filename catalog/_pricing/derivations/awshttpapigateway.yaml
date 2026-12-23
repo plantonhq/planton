@@ -26,7 +26,18 @@ spec:
           op: is_set
       price_slug: cloudwatch-logs-ingestion
       basis: every GB of access logs written to CloudWatch
+    - sku_meter: detailed CloudWatch metrics
+      applies_when:
+        - field_path: stage.detailed_metrics_enabled
+          op: equals
+          value: "true"
+      price_slug: cloudwatch-custom-metric
+      basis: every metric each route publishes in a month
   exclusions:
+    - applies_when:
+        - field_path: authorizers
+          op: is_set
+      text: an authorizer that runs a function bills on that function
     - text: request volume is entirely traffic-driven -- an idle API bills nothing
     - text: requests over 512 KB bill in 512 KB increments
     - text: backend compute (the Lambda functions and services behind integration_uri) bills on its own components

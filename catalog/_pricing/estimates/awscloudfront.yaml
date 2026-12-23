@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,29 +19,70 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: data transfer out
+          service_name: Amazon CloudFront
+          pricing_unit: GB
+          list_unit_price: "0.085"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/20261218175304/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB sent to viewers in North America. Other places cost more, except Europe
+        - sku_meter: HTTPS requests
+          service_name: Amazon CloudFront
+          pricing_unit: requests
+          list_unit_price: "0.000001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/20261218175304/index.json
+          retrieved_on: "2026-12-24"
+          basis: every HTTPS request from viewers in North America. Other places cost more
       exclusions:
-        - egress and requests bill per GB and per million by edge geography; price_class is unset, so PriceClass_All applies and every (including the most expensive) tier can serve
-        - the always-free tier absorbs the first 1 TB of egress and 10 million requests each month
-        - compression (compress true) and the caching-optimized policy reduce billed egress and origin fetches
-        - the S3 origin's storage and requests bill on the referenced AwsS3Bucket component
-      notes: Zero committed cost -- a distribution serving no traffic bills nothing; SNI TLS with the default certificate is free.
+        - CloudFront's monthly free allowance (1 TB sent, 10 million requests and 2 million function runs) is not taken off, and neither are the lower rates at volume
+        - requests and storage at the origin, a web ACL and the log bucket bill on their own components
+      notes: With SNI, the usual kind of TLS, a distribution that serves nothing costs nothing.
     - preset: 02-custom-domain-cdn
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: data transfer out
+          service_name: Amazon CloudFront
+          pricing_unit: GB
+          list_unit_price: "0.085"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/20261218175304/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB sent to viewers in North America. Other places cost more, except Europe
+        - sku_meter: HTTPS requests
+          service_name: Amazon CloudFront
+          pricing_unit: requests
+          list_unit_price: "0.000001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/20261218175304/index.json
+          retrieved_on: "2026-12-24"
+          basis: every HTTPS request from viewers in North America. Other places cost more
       exclusions:
-        - traffic bills exactly as the 01 preset -- the custom domain changes nothing about rates
-        - the ACM certificate for the aliases is free but must live in us-east-1; only choosing ssl_support_method vip (dedicated IPs, about $600 per month) would add committed cost, and this preset uses free SNI
-        - the S3 origin bills on its own component
-      notes: Zero committed cost -- custom domains ride free SNI TLS.
+        - CloudFront's monthly free allowance (1 TB sent, 10 million requests and 2 million function runs) is not taken off, and neither are the lower rates at volume
+        - requests and storage at the origin, a web ACL and the log bucket bill on their own components
+      notes: With SNI, the usual kind of TLS, a distribution that serves nothing costs nothing.
     - preset: 03-blue-green-continuous-deployment
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: data transfer out
+          service_name: Amazon CloudFront
+          pricing_unit: GB
+          list_unit_price: "0.085"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/20261218175304/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB sent to viewers in North America. Other places cost more, except Europe
+        - sku_meter: HTTPS requests
+          service_name: Amazon CloudFront
+          pricing_unit: requests
+          list_unit_price: "0.000001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudFront/20261218175304/index.json
+          retrieved_on: "2026-12-24"
+          basis: every HTTPS request from viewers in North America. Other places cost more
       exclusions:
-        - the continuous-deployment policy itself is free; the staging distribution it routes 10% of traffic to is a SECOND AwsCloudFront component billing its own traffic while deployed
-        - canary traffic splits the same total volume -- the split changes which distribution bills, not how much
-        - the S3 origin bills on its own component
-      notes: Zero committed cost on this distribution -- blue/green testing costs what the staging sibling serves, visible on that component's own estimate.
+        - CloudFront's monthly free allowance (1 TB sent, 10 million requests and 2 million function runs) is not taken off, and neither are the lower rates at volume
+        - requests and storage at the origin, a web ACL and the log bucket bill on their own components
+      notes: With SNI, the usual kind of TLS, a distribution that serves nothing costs nothing.

@@ -26,8 +26,11 @@ spec:
         - constant: "1"
       price_slug: cloudwatch-dashboard-months
       basis: one custom dashboard bills one dashboard-month at AWS's flat $3.00 rate -- region-uniform (the offer prices it at location "Any") and prorated hourly for dashboards that exist less than the month
+  rates:
+    - sku_meter: logs insights data scanned
+      price_slug: cloudwatch-logs-insights-scanned
+      basis: every GB a log widget reads, each time someone opens the dashboard
   exclusions:
-    - text: log widgets execute a Logs Insights query on every dashboard load, billing per GB of log data scanned -- view frequency is human-driven and invisible to this manifest
     - text: sharing the dashboard bills the GetMetricData API calls used to render the shared copy; rendering the original in the owner's console stays free
     - text: custom widgets and external metric data sources invoke a Lambda function per render, billed on that function
     - text: the metrics, logs, and alarms the widgets chart bill on their own source components -- the dashboard only visualizes them

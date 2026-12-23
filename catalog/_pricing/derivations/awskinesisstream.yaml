@@ -1,12 +1,12 @@
 # Cost derivation: the machine-executable rules turning any AwsKinesisStream
 # manifest's spec values into metered quantities and price choices. The
-# estimate generator replays the catalog presets through these rules to
-# emit ../estimates/awskinesisstream.yaml; a server-side estimator evaluates
-# the same rules against live manifests. Prices live in the provider's price
+# estimate generator replays the catalog presets through these rules to emit
+# ../estimates/awskinesisstream.yaml; a server-side estimator evaluates the
+# same rules against live manifests. Prices live in the provider's price
 # book (../pricebook/). stream_mode selects between the two rule sets:
 # PROVISIONED commits shard-hours (plus the extended-retention surcharge);
-# ON_DEMAND commits only the per-stream hourly fee, with the data charges
-# named in exclusions. Schema: finops/catalogkindcostderivation/v1.
+# ON_DEMAND commits only the per-stream hourly fee, and states the data
+# charges as rates. Schema: finops/catalogkindcostderivation/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostDerivation
 metadata:
@@ -55,40 +55,82 @@ spec:
         - hours_in_month: true
       price_slug: kinesis-on-demand-stream-hour
       basis: an ON_DEMAND stream bills a flat per-stream fee every hour of the month -- the committed part of a bill whose data charges follow traffic; priced at the us-east-1 list rate, the assumed region when the manifest leaves region unset
-  exclusions:
-    - applies_when:
-        - field_path: stream_mode
-          op: equals
-          value: ON_DEMAND
-      text: data written and data read bill per GB and follow traffic entirely -- the usually dominant part of an on-demand bill
-    - applies_when:
-        - field_path: stream_mode
-          op: equals
-          value: ON_DEMAND
-        - field_path: retention_period_hours
-          op: not_equals
-          value: "0"
-        - field_path: retention_period_hours
-          op: not_equals
-          value: "24"
-      text: on-demand extended retention (data 1-7 days old) bills per GB-month on the data actually stored -- data-volume-dependent
-    - applies_when:
-        - field_path: retention_period_hours
-          op: not_equals
-          value: "0"
-        - field_path: retention_period_hours
-          op: not_equals
-          value: "24"
-      text: if retention_period_hours exceeds 168, data older than 7 days bills long-term storage per GB-month plus a per-GB retrieval charge when read back -- both data-volume-dependent
-    - applies_when:
+  rates:
+    - sku_meter: PUT payload units
+      applies_when:
         - field_path: stream_mode
           op: equals
           value: PROVISIONED
-      text: PUT payload units bill per million units and follow write volume
-    - applies_when:
+      price_slug: kinesis-put-payload-units
+      basis: every record written, counted in pieces of 25 KB
+    - sku_meter: data written
+      applies_when:
+        - field_path: stream_mode
+          op: equals
+          value: ON_DEMAND
+      price_slug: kinesis-on-demand-data-in
+      basis: every GB written to the stream
+    - sku_meter: data read
+      applies_when:
+        - field_path: stream_mode
+          op: equals
+          value: ON_DEMAND
+      price_slug: kinesis-on-demand-data-out
+      basis: every GB read from the stream
+    - sku_meter: extended retention storage
+      applies_when:
+        - field_path: stream_mode
+          op: equals
+          value: ON_DEMAND
+        - field_path: retention_period_hours
+          op: not_equals
+          value: "0"
+        - field_path: retention_period_hours
+          op: not_equals
+          value: "24"
+      price_slug: kinesis-on-demand-extended-retention
+      basis: every GB kept past the first day, up to 7 days
+    - sku_meter: long-term retention storage
+      applies_when:
+        - field_path: stream_mode
+          op: equals
+          value: ON_DEMAND
+        - field_path: retention_period_hours
+          op: not_equals
+          value: "0"
+        - field_path: retention_period_hours
+          op: not_equals
+          value: "24"
+      price_slug: kinesis-on-demand-long-term-retention
+      basis: every GB kept past 7 days, when retention_period_hours is above 168
+    - sku_meter: long-term retention storage
+      applies_when:
+        - field_path: stream_mode
+          op: equals
+          value: PROVISIONED
+        - field_path: retention_period_hours
+          op: not_equals
+          value: "0"
+        - field_path: retention_period_hours
+          op: not_equals
+          value: "24"
+      price_slug: kinesis-long-term-retention
+      basis: every GB kept past 7 days, when retention_period_hours is above 168
+    - sku_meter: enhanced shard-level metrics
+      applies_when:
         - field_path: shard_level_metrics
           op: is_set
-      text: enhanced shard-level metrics bill CloudWatch custom-metric charges per enabled metric per shard
+      price_slug: cloudwatch-custom-metric
+      basis: every metric turned on x every shard, each month
+  exclusions:
+    - applies_when:
+        - field_path: retention_period_hours
+          op: not_equals
+          value: "0"
+        - field_path: retention_period_hours
+          op: not_equals
+          value: "24"
+      text: reading back data older than 7 days bills per GB
     - applies_when:
         - field_path: warm_throughput_mib_ps
           op: not_equals

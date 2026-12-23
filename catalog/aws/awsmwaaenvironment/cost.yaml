@@ -41,6 +41,10 @@ spec:
       sku_meter: log ingestion
       pricing_unit: GB
       impact: Each enabled Airflow log module (DAG processing, scheduler, task, webserver, worker) streams to CloudWatch Logs, billed as ingestion and storage at the chosen log level -- DEBUG on a busy fleet is real money.
+    - field_path: environment_class
+      sku_meter: metadata database storage
+      pricing_unit: GB-months
+      impact: The database that keeps workflow history bills by the GB as it grows.
   free_tier: ""
   estimate_exclusions:
     - autoscaled workers and web servers between their floors and ceilings follow task queue depth and UI load

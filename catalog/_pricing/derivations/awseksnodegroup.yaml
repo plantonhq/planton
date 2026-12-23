@@ -1,15 +1,9 @@
-# Cost derivation: the machine-executable rules turning any
-# AwsEksNodeGroup manifest's spec values into metered quantities and
-# price choices. On-Demand pools price their scaling floor's instance
-# hours (the node type selects the rate) plus every node's root volume;
-# max_size sets the most the pool can cost. Spot nodes have no figure for
-# now (the market sets the rate) and count toward the maximum at the
-# On-Demand price they never exceed; a pool
-# built on a launch template REFUSES -- its instance type and disk live
-# on the referenced AwsLaunchTemplate, invisible in this manifest. The
-# estimate generator replays the catalog presets through these rules to
-# emit ../estimates/awseksnodegroup.yaml.
-# Schema: finops/catalogkindcostderivation/v1.
+# Cost derivation: a node group bills each node's machine and its disks. EKS
+# adds no charge of its own. The price now is min_size, the most is
+# max_size. The machine and disks come from the manifest, or from the launch
+# template it names. Spot nodes have only a maximum, at the On-Demand price
+# they never pass. Machines waiting stopped in a warm pool bill only their
+# disks. Schema: finops/catalogkindcostderivation/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostDerivation
 metadata:
@@ -20,14 +14,90 @@ spec:
   region:
     from_field: region
     assumption: us-east-1
+  links:
+    - name: template
+      via_field: launch_template.launch_template_id
+      kind: AwsLaunchTemplate
+      preset_spec:
+        instance_type: m6i.large
+        block_device_mappings:
+          - device_name: /dev/xvda
+            ebs:
+              volume_size_gb: 50
+              volume_type: gp3
   refusals:
+    - when:
+        - field_path: capacity_type
+          op: equals
+          value: capacity_block
+      reason: nodes on a Capacity Block bill through capacity bought ahead, outside this manifest
     - when:
         - field_path: launch_template
           op: is_set
-      reason: the instance type and disk -- and therefore the rate -- are delegated to the referenced AwsLaunchTemplate and invisible in this manifest, so an estimate here would be a guess wearing a dollar sign
+        - field_path: $template.instance_requirements
+          op: is_set
+      reason: the launch template describes the machine it needs instead of naming one, so AWS picks the type and its price
+    - when:
+        - field_path: launch_template
+          op: is_set
+        - field_path: $template.instance_type
+          op: is_unset
+      reason: the launch template names no machine type
+    - when:
+        - field_path: launch_template
+          op: is_set
+        - field_path: $template.market_type
+          op: equals
+          value: capacity-block
+      reason: the launch template uses a Capacity Block, which is bought ahead at its own price outside this manifest
+    - when:
+        - field_path: launch_template
+          op: is_set
+        - field_path: $template.placement.tenancy
+          op: equals
+          value: dedicated
+      reason: the launch template asks for dedicated machines, which bill a single-tenant price plus a fee per region that is not in the price book
+    - when:
+        - field_path: launch_template
+          op: is_set
+        - field_path: $template.placement.tenancy
+          op: equals
+          value: host
+      reason: the launch template places machines on a Dedicated Host, which is bought and billed outside this manifest
+    - when:
+        - field_path: launch_template
+          op: is_set
+        - field_path: ebs.volume_size_gb
+          op: equals
+          value: "0"
+          any_element_of: $template.block_device_mappings
+      reason: a disk in the launch template states no size or no type (they then come from a snapshot or the machine image), or is not an EBS disk, so its price is unknown
+    - when:
+        - field_path: launch_template
+          op: is_set
+        - field_path: ebs.volume_type
+          op: is_unset
+          any_element_of: $template.block_device_mappings
+      reason: a disk in the launch template states no size or no type (they then come from a snapshot or the machine image), or is not an EBS disk, so its price is unknown
+    - when:
+        - field_path: launch_template
+          op: is_set
+        - field_path: ebs.volume_type
+          op: equals
+          value: io2
+          any_element_of: $template.block_device_mappings
+      reason: io2 performance bills at rates that step down past 32,000 IOPS, which these rules cannot split, so a figure could be too high
+  at_most_refusals:
+    - when:
+        - field_path: warm_pool_config.pool_state
+          op: equals
+          value: RUNNING
+      reason: the warm pool keeps its machines running, and nothing here caps how many it holds as the group grows
   lines:
     - sku_meter: node instance hours
       applies_when:
+        - field_path: launch_template
+          op: is_unset
         - field_path: capacity_type
           op: not_equals
           value: spot
@@ -41,14 +111,17 @@ spec:
         attributes:
           - key: instance_type
             from_field: instance_types
-      basis: the scaling floor (min_size) of On-Demand nodes x 730 hours -- the committed always-on capacity
+            assumption_when_unset: t3.medium
+      basis: the fewest nodes (min_size) x 730 hours, at the first machine type's On-Demand price (t3.medium when none is listed)
       at_most_quantity:
         - field_value:
             field_path: scaling.max_size
         - hours_in_month: true
-      at_most_basis: the scaling ceiling (max_size) of On-Demand nodes x 730 hours
+      at_most_basis: the most nodes (max_size) x 730 hours
     - sku_meter: node instance hours
       applies_when:
+        - field_path: launch_template
+          op: is_unset
         - field_path: capacity_type
           op: equals
           value: spot
@@ -58,30 +131,140 @@ spec:
         attributes:
           - key: instance_type
             from_field: instance_types
-      basis: Spot nodes have no figure for now -- the market sets the rate, under the On-Demand price
+            assumption_when_unset: t3.medium
+      basis: 'Spot nodes have no figure for now: the market sets the price, under the On-Demand one'
       at_most_quantity:
         - field_value:
             field_path: scaling.max_size
         - hours_in_month: true
-      at_most_basis: the scaling ceiling (max_size) of Spot nodes x 730 hours, at the On-Demand price of the dearest listed instance type, which Spot never exceeds
+      at_most_basis: the most nodes (max_size) x 730 hours, at the On-Demand price of the dearest machine type listed, which Spot never passes
+    - sku_meter: node instance hours
+      applies_when:
+        - field_path: launch_template
+          op: is_set
+        - field_path: capacity_type
+          op: not_equals
+          value: spot
+      quantity:
+        - field_value:
+            field_path: scaling.min_size
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon Elastic Compute Cloud
+        pricing_unit: hours
+        attributes:
+          - key: instance_type
+            from_field: $template.instance_type
+      basis: the fewest nodes (min_size) x 730 hours, at the On-Demand price of the launch template's machine type
+      at_most_quantity:
+        - field_value:
+            field_path: scaling.max_size
+        - hours_in_month: true
+      at_most_basis: the most nodes (max_size) x 730 hours
+    - sku_meter: node instance hours
+      applies_when:
+        - field_path: launch_template
+          op: is_set
+        - field_path: capacity_type
+          op: equals
+          value: spot
+      price_lookup:
+        service_name: Amazon Elastic Compute Cloud
+        pricing_unit: hours
+        attributes:
+          - key: instance_type
+            from_field: $template.instance_type
+      basis: 'Spot nodes have no figure for now: the market sets the price, under the On-Demand one'
+      at_most_quantity:
+        - field_value:
+            field_path: scaling.max_size
+        - hours_in_month: true
+      at_most_basis: the most nodes (max_size) x 730 hours, at the On-Demand price of the launch template's machine type, which Spot never passes
+    - sku_meter: node instance hours
+      applies_when:
+        - field_path: warm_pool_config
+          op: is_set
+        - field_path: warm_pool_config.pool_state
+          op: equals
+          value: RUNNING
+        - field_path: launch_template
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: warm_pool_config.min_size
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon Elastic Compute Cloud
+        pricing_unit: hours
+        attributes:
+          - key: instance_type
+            from_field: instance_types
+            assumption_when_unset: t3.medium
+      basis: the machines the warm pool always holds (its min_size), kept running x 730 hours
+    - sku_meter: node instance hours
+      applies_when:
+        - field_path: warm_pool_config
+          op: is_set
+        - field_path: warm_pool_config.pool_state
+          op: equals
+          value: RUNNING
+        - field_path: launch_template
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: warm_pool_config.min_size
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon Elastic Compute Cloud
+        pricing_unit: hours
+        attributes:
+          - key: instance_type
+            from_field: $template.instance_type
+      basis: the machines the warm pool always holds (its min_size), kept running x 730 hours
     - sku_meter: node root volumes
+      applies_when:
+        - field_path: launch_template
+          op: is_unset
       quantity:
         - field_value:
             field_path: scaling.min_size
         - field_value:
             field_path: disk_size_gb
-            default_when_unset: "100"
+            default_when_unset: "20"
       price_slug: ebs-gp3-storage
-      basis: floor nodes x their root volume size (disk_size_gb, the AWS default 100 GiB when unset)
+      basis: the fewest nodes (min_size) x the main disk of each (disk_size_gb, or the 20 GiB AWS gives when it is unset)
       at_most_quantity:
         - field_value:
             field_path: scaling.max_size
         - field_value:
             field_path: disk_size_gb
-            default_when_unset: "100"
-      at_most_basis: max_size nodes x their root volume size
+            default_when_unset: "20"
+      at_most_basis: the most nodes (max_size) x the main disk of each
     - sku_meter: node root volumes
       applies_when:
+        - field_path: launch_template
+          op: is_unset
+        - field_path: disk_size_gb
+          op: equals
+          value: "0"
+        - field_path: ami_type
+          op: starts_with
+          value: WINDOWS_
+      quantity:
+        - field_value:
+            field_path: scaling.min_size
+        - constant: "30"
+      price_slug: ebs-gp3-storage
+      basis: the fewest nodes (min_size) x the 30 GiB more AWS gives a Windows node when no disk size is set
+      at_most_quantity:
+        - field_value:
+            field_path: scaling.max_size
+        - constant: "30"
+      at_most_basis: the most nodes (max_size) x those 30 GiB
+    - sku_meter: node root volumes
+      applies_when:
+        - field_path: launch_template
+          op: is_unset
         - field_path: warm_pool_config
           op: is_set
       quantity:
@@ -89,59 +272,290 @@ spec:
             field_path: warm_pool_config.min_size
         - field_value:
             field_path: disk_size_gb
-            default_when_unset: "100"
+            default_when_unset: "20"
       price_slug: ebs-gp3-storage
-      basis: STOPPED warm-pool instances each hold a root volume -- stopped instances bill only their EBS
+      basis: the machines the warm pool always holds (its min_size) x the main disk of each (disk_size_gb, or the 20 GiB AWS gives when it is unset)
       at_most_quantity:
         - field_value:
             field_path: warm_pool_config.max_group_prepared_capacity
         - field_value:
             field_path: disk_size_gb
-            default_when_unset: "100"
-      at_most_basis: a warm pool grown to max_group_prepared_capacity instances (its min_size when unset) x their root volume size
-  at_most_refusals:
-    - when:
-        - field_path: warm_pool_config.pool_state
+            default_when_unset: "20"
+      at_most_basis: max_group_prepared_capacity (the pool's min_size when unset) x the main disk of each
+    - sku_meter: node root volumes
+      applies_when:
+        - field_path: launch_template
+          op: is_unset
+        - field_path: warm_pool_config
+          op: is_set
+        - field_path: disk_size_gb
           op: equals
-          value: RUNNING
-      reason: the warm pool keeps its instances RUNNING, so pooled nodes bill at full price on top of the group's own, and these rules do not price them
+          value: "0"
+        - field_path: ami_type
+          op: starts_with
+          value: WINDOWS_
+      quantity:
+        - field_value:
+            field_path: warm_pool_config.min_size
+        - constant: "30"
+      price_slug: ebs-gp3-storage
+      basis: the machines the warm pool always holds (its min_size) x the 30 GiB more AWS gives a Windows node when no disk size is set
+      at_most_quantity:
+        - field_value:
+            field_path: warm_pool_config.max_group_prepared_capacity
+        - constant: "30"
+      at_most_basis: max_group_prepared_capacity (the pool's min_size when unset) x those 30 GiB
+    - sku_meter: node root volumes
+      applies_when:
+        - field_path: launch_template
+          op: is_set
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: ebs.volume_size_gb
+        - field_value:
+            field_path: $root.scaling.min_size
+      price_lookup:
+        service_name: Amazon Elastic Block Store
+        pricing_unit: GB-months
+        attributes:
+          - key: volume_type
+            from_field: ebs.volume_type
+      basis: each disk in the launch template at its type's price x the fewest nodes (min_size)
+      at_most_quantity:
+        - field_value:
+            field_path: ebs.volume_size_gb
+        - field_value:
+            field_path: $root.scaling.max_size
+      at_most_basis: each disk in the launch template at its type's price x the most nodes (max_size)
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: launch_template
+          op: is_set
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: equals
+          value: gp3
+      quantity:
+        - subtract_baseline:
+            field_path: ebs.iops
+            baseline: "3000"
+        - field_value:
+            field_path: $root.scaling.min_size
+      price_slug: ebs-gp3-iops
+      basis: each gp3 disk's IOPS above the 3,000 included x the fewest nodes (min_size)
+      at_most_quantity:
+        - subtract_baseline:
+            field_path: ebs.iops
+            baseline: "3000"
+        - field_value:
+            field_path: $root.scaling.max_size
+      at_most_basis: each gp3 disk's IOPS above the 3,000 included x the most nodes (max_size)
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: launch_template
+          op: is_set
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: equals
+          value: io1
+      quantity:
+        - field_value:
+            field_path: ebs.iops
+        - field_value:
+            field_path: $root.scaling.min_size
+      price_slug: ebs-io1-iops
+      basis: each io1 disk's provisioned IOPS x the fewest nodes (min_size)
+      at_most_quantity:
+        - field_value:
+            field_path: ebs.iops
+        - field_value:
+            field_path: $root.scaling.max_size
+      at_most_basis: each io1 disk's provisioned IOPS x the most nodes (max_size)
+    - sku_meter: provisioned throughput
+      applies_when:
+        - field_path: launch_template
+          op: is_set
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: equals
+          value: gp3
+      quantity:
+        - subtract_baseline:
+            field_path: ebs.throughput_mibps
+            baseline: "125"
+        - constant: "0.0009765625"
+        - field_value:
+            field_path: $root.scaling.min_size
+      price_slug: ebs-gp3-throughput
+      basis: each gp3 disk's throughput above the 125 MiB/s included, sold by the GiB/s x the fewest nodes (min_size)
+      at_most_quantity:
+        - subtract_baseline:
+            field_path: ebs.throughput_mibps
+            baseline: "125"
+        - constant: "0.0009765625"
+        - field_value:
+            field_path: $root.scaling.max_size
+      at_most_basis: each gp3 disk's throughput above the 125 MiB/s included, sold by the GiB/s x the most nodes (max_size)
+    - sku_meter: node root volumes
+      applies_when:
+        - field_path: launch_template
+          op: is_set
+        - field_path: warm_pool_config
+          op: is_set
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: ebs.volume_size_gb
+        - field_value:
+            field_path: $root.warm_pool_config.min_size
+      price_lookup:
+        service_name: Amazon Elastic Block Store
+        pricing_unit: GB-months
+        attributes:
+          - key: volume_type
+            from_field: ebs.volume_type
+      basis: each disk in the launch template at its type's price x the machines the warm pool always holds (its min_size)
+      at_most_quantity:
+        - field_value:
+            field_path: ebs.volume_size_gb
+        - field_value:
+            field_path: $root.warm_pool_config.max_group_prepared_capacity
+      at_most_basis: each disk in the launch template at its type's price x max_group_prepared_capacity (the pool's min_size when unset)
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: launch_template
+          op: is_set
+        - field_path: warm_pool_config
+          op: is_set
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: equals
+          value: gp3
+      quantity:
+        - subtract_baseline:
+            field_path: ebs.iops
+            baseline: "3000"
+        - field_value:
+            field_path: $root.warm_pool_config.min_size
+      price_slug: ebs-gp3-iops
+      basis: each gp3 disk's IOPS above the 3,000 included x the machines the warm pool always holds (its min_size)
+      at_most_quantity:
+        - subtract_baseline:
+            field_path: ebs.iops
+            baseline: "3000"
+        - field_value:
+            field_path: $root.warm_pool_config.max_group_prepared_capacity
+      at_most_basis: each gp3 disk's IOPS above the 3,000 included x max_group_prepared_capacity (the pool's min_size when unset)
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: launch_template
+          op: is_set
+        - field_path: warm_pool_config
+          op: is_set
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: equals
+          value: io1
+      quantity:
+        - field_value:
+            field_path: ebs.iops
+        - field_value:
+            field_path: $root.warm_pool_config.min_size
+      price_slug: ebs-io1-iops
+      basis: each io1 disk's provisioned IOPS x the machines the warm pool always holds (its min_size)
+      at_most_quantity:
+        - field_value:
+            field_path: ebs.iops
+        - field_value:
+            field_path: $root.warm_pool_config.max_group_prepared_capacity
+      at_most_basis: each io1 disk's provisioned IOPS x max_group_prepared_capacity (the pool's min_size when unset)
+    - sku_meter: provisioned throughput
+      applies_when:
+        - field_path: launch_template
+          op: is_set
+        - field_path: warm_pool_config
+          op: is_set
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: equals
+          value: gp3
+      quantity:
+        - subtract_baseline:
+            field_path: ebs.throughput_mibps
+            baseline: "125"
+        - constant: "0.0009765625"
+        - field_value:
+            field_path: $root.warm_pool_config.min_size
+      price_slug: ebs-gp3-throughput
+      basis: each gp3 disk's throughput above the 125 MiB/s included, sold by the GiB/s x the machines the warm pool always holds (its min_size)
+      at_most_quantity:
+        - subtract_baseline:
+            field_path: ebs.throughput_mibps
+            baseline: "125"
+        - constant: "0.0009765625"
+        - field_value:
+            field_path: $root.warm_pool_config.max_group_prepared_capacity
+      at_most_basis: each gp3 disk's throughput above the 125 MiB/s included, sold by the GiB/s x max_group_prepared_capacity (the pool's min_size when unset)
+    - sku_meter: public IPv4 address usage
+      applies_when:
+        - field_path: launch_template
+          op: is_set
+        - field_path: associate_public_ip_address
+          op: equals
+          value: "true"
+          any_element_of: $template.network_interfaces
+      quantity:
+        - field_value:
+            field_path: scaling.min_size
+        - hours_in_month: true
+      price_slug: public-ipv4-in-use
+      basis: one public address (the launch template asks for it) x the fewest nodes (min_size) x 730 hours
+      at_most_quantity:
+        - field_value:
+            field_path: scaling.max_size
+        - hours_in_month: true
+      at_most_basis: one public address x the most nodes (max_size) x 730 hours
   exclusions:
+    - applies_when:
+        - field_path: launch_template
+          op: is_set
+      text: nodes built on a launch template that names no main disk get the machine image's own, which is not in the figure
     - applies_when:
         - field_path: capacity_type
           op: equals
           value: spot
+      text: Spot nodes usually cost 60 to 90% less than On-Demand and never more, but AWS can take one back with two minutes' notice
+    - applies_when:
+        - field_path: ami_type
+          op: starts_with
+          value: WINDOWS_
+      text: Windows nodes bill more than the Linux price used here
+    - text: replacing nodes during an update runs a few extra ones for a while
+    - text: data between zones and out of the region follows traffic
+    - text: the cluster's own fee bills on the cluster
+  notes:
+    - applies_when:
         - field_path: scaling.min_size
           op: equals
           value: "0"
-      text: min_size 0 makes this pool scale-to-zero -- no capacity is committed, so nothing is certain to bill
-    - applies_when:
-        - field_path: capacity_type
-          op: equals
-          value: spot
-      text: running nodes bill the fluctuating Spot market rate, typically 60-90% below On-Demand and never above it
-    - applies_when:
-        - field_path: capacity_type
-          op: equals
-          value: spot
-      text: Spot interruptions can reclaim nodes with two minutes' notice -- the discount's price
+      text: With min_size 0 the pool costs nothing while it is scaled to zero, apart from a warm pool.
     - applies_when:
         - field_path: warm_pool_config
           op: is_set
-      text: a RUNNING pool_state would bill the pooled instances at full price for instant scale-out
-    - text: data transfer between AZs and out of the region follows pod traffic
-    - text: the cluster management fee bills on the AwsEksCluster component
-  notes:
-    - applies_when:
-        - field_path: capacity_type
+        - field_path: warm_pool_config.pool_state
           op: not_equals
-          value: spot
-      text: Estimated at the autoscaling floor -- the committed always-on spend.
-    - applies_when:
-        - field_path: capacity_type
-          op: equals
-          value: spot
-      text: Spot has no committed list price -- the market sets the hourly rate under the published On-Demand ceiling, so the figure for now leaves the Spot machines out and the maximum counts them at the On-Demand price.
-    - applies_when:
-        - field_path: warm_pool_config
-          op: is_set
-      text: The warm pool's stopped instances add storage cost only, buying pre-initialized scale-out.
+          value: RUNNING
+      text: Machines waiting stopped in the warm pool bill only their disks.

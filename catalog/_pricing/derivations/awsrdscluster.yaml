@@ -1,15 +1,9 @@
-# Cost derivation: the machine-executable rules turning any AwsRdsCluster
-# manifest's spec values into metered quantities and price choices. The
-# estimate generator replays the catalog presets through these rules to
-# emit ../estimates/awsrdscluster.yaml; a server-side estimator evaluates
-# the same rules against live manifests. Prices live in the provider's
-# price book (../pricebook/). The cluster's bill lives in its repeated
-# instances list: the instance-hours rules expand over it so each
-# instance's own class picks its own rate, with the cluster-level engine
-# selecting the rate family through sibling rules. A Serverless v2
-# cluster with min_capacity 0 pauses to zero -- its serverless instances
-# are filtered out of the provisioned rules and no committed compute
-# remains, the honest zero. Schema: finops/catalogkindcostderivation/v1.
+# Cost derivation: an Aurora cluster bills each instance it lists by its own
+# class, at the price of the cluster's engine and storage type. A serverless
+# instance bills capacity units, between min_capacity and max_capacity. With
+# min_capacity 0 it can pause, so nothing is certain to bill. Storage,
+# requests and backups are rates. Schema:
+# finops/catalogkindcostderivation/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostDerivation
 metadata:
@@ -30,18 +24,6 @@ spec:
         - field_path: db_cluster_instance_class
           op: is_set
       reason: a Multi-AZ RDS cluster prices its db_cluster_instance_class on non-Aurora instance rates this price book does not carry
-    - when:
-        - field_path: serverless_v2_scaling
-          op: is_set
-        - field_path: serverless_v2_scaling.min_capacity
-          op: not_equals
-          value: "0"
-      reason: a nonzero Serverless v2 floor commits ACU-hours around the clock, and the Aurora ACU rate is not carried by this price book
-  at_most_refusals:
-    - when:
-        - field_path: serverless_v2_scaling
-          op: is_set
-      reason: the serverless instances can grow to max_capacity, and Aurora capacity is not priced here yet
   lines:
     - sku_meter: instance hours
       applies_when:
@@ -143,6 +125,102 @@ spec:
           - key: storage_type
             constant: aurora-iopt1
       basis: each provisioned instance bills its instance class's Aurora MySQL I/O-Optimized hourly rate x 730 hours
+    - sku_meter: serverless capacity
+      applies_when:
+        - field_path: engine
+          op: equals
+          value: aurora-postgresql
+        - field_path: storage_type
+          op: not_equals
+          value: aurora-iopt1
+      expand_over: instances
+      element_applies_when:
+        - field_path: instance_class
+          op: equals
+          value: db.serverless
+      quantity:
+        - field_value:
+            field_path: $root.serverless_v2_scaling.min_capacity
+        - hours_in_month: true
+      price_slug: aurora-serverless-acu-postgresql
+      basis: each serverless instance at the fewest capacity units it keeps (min_capacity) x 730 hours, at the Aurora PostgreSQL price
+      at_most_quantity:
+        - field_value:
+            field_path: $root.serverless_v2_scaling.max_capacity
+        - hours_in_month: true
+      at_most_basis: each serverless instance at the most capacity units it can use (max_capacity) x 730 hours
+    - sku_meter: serverless capacity
+      applies_when:
+        - field_path: engine
+          op: equals
+          value: aurora-postgresql
+        - field_path: storage_type
+          op: equals
+          value: aurora-iopt1
+      expand_over: instances
+      element_applies_when:
+        - field_path: instance_class
+          op: equals
+          value: db.serverless
+      quantity:
+        - field_value:
+            field_path: $root.serverless_v2_scaling.min_capacity
+        - hours_in_month: true
+      price_slug: aurora-serverless-acu-postgresql-iopt1
+      basis: each serverless instance at the fewest capacity units it keeps (min_capacity) x 730 hours, at the Aurora PostgreSQL I/O-Optimized price
+      at_most_quantity:
+        - field_value:
+            field_path: $root.serverless_v2_scaling.max_capacity
+        - hours_in_month: true
+      at_most_basis: each serverless instance at the most capacity units it can use (max_capacity) x 730 hours
+    - sku_meter: serverless capacity
+      applies_when:
+        - field_path: engine
+          op: equals
+          value: aurora-mysql
+        - field_path: storage_type
+          op: not_equals
+          value: aurora-iopt1
+      expand_over: instances
+      element_applies_when:
+        - field_path: instance_class
+          op: equals
+          value: db.serverless
+      quantity:
+        - field_value:
+            field_path: $root.serverless_v2_scaling.min_capacity
+        - hours_in_month: true
+      price_slug: aurora-serverless-acu-mysql
+      basis: each serverless instance at the fewest capacity units it keeps (min_capacity) x 730 hours, at the Aurora MySQL price
+      at_most_quantity:
+        - field_value:
+            field_path: $root.serverless_v2_scaling.max_capacity
+        - hours_in_month: true
+      at_most_basis: each serverless instance at the most capacity units it can use (max_capacity) x 730 hours
+    - sku_meter: serverless capacity
+      applies_when:
+        - field_path: engine
+          op: equals
+          value: aurora-mysql
+        - field_path: storage_type
+          op: equals
+          value: aurora-iopt1
+      expand_over: instances
+      element_applies_when:
+        - field_path: instance_class
+          op: equals
+          value: db.serverless
+      quantity:
+        - field_value:
+            field_path: $root.serverless_v2_scaling.min_capacity
+        - hours_in_month: true
+      price_slug: aurora-serverless-acu-mysql-iopt1
+      basis: each serverless instance at the fewest capacity units it keeps (min_capacity) x 730 hours, at the Aurora MySQL I/O-Optimized price
+      at_most_quantity:
+        - field_value:
+            field_path: $root.serverless_v2_scaling.max_capacity
+        - hours_in_month: true
+      at_most_basis: each serverless instance at the most capacity units it can use (max_capacity) x 730 hours
   rates:
     - sku_meter: cluster storage
       applies_when:
@@ -171,11 +249,17 @@ spec:
           op: is_unset
       price_slug: aurora-storage-io
       basis: every read or write request the database makes to its storage
+    - sku_meter: backup storage
+      applies_when:
+        - field_path: db_cluster_instance_class
+          op: is_unset
+      price_slug: aurora-backup-storage
+      basis: every GB of backups kept beyond the free amount, which is the size of the cluster
   exclusions:
     - applies_when:
         - field_path: serverless_v2_scaling
           op: is_set
-      text: ACU-hours are demand-driven -- min_capacity 0 enables automatic pause, so an idle cluster's compute cost is zero and a busy one bills up to the configured max_capacity ceiling per hour
+      text: a serverless instance bills the capacity it uses, between the two figures. With min_capacity 0 it can pause, and then bills no compute
     - applies_when:
         - field_path: serverless_v2_scaling
           op: is_unset
@@ -215,6 +299,16 @@ spec:
           op: is_set
       text: CloudWatch ingestion for the exported logs depends on database chatter
     - text: data transfer between AZs and out of the region
+    - applies_when:
+        - field_path: monitoring_interval
+          op: not_equals
+          value: "0"
+      text: Enhanced Monitoring writes metrics to CloudWatch Logs, billed by the GB
+    - applies_when:
+        - field_path: activity_stream
+          op: is_set
+      text: an activity stream bills as a Kinesis stream, and follows how busy the database is
+    - text: an engine version past its standard support adds a charge for every vCPU or capacity unit each hour, from a date AWS sets
   notes:
     - applies_when:
         - field_path: serverless_v2_scaling

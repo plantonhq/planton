@@ -29,8 +29,22 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "73.0000"
       total_list_cost: "73.0000"
+      rates:
+        - sku_meter: client connection hours
+          service_name: Amazon Virtual Private Cloud
+          pricing_unit: connection-hours
+          list_unit_price: "0.05"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every hour each connected person stays connected
+        - sku_meter: CloudWatch Logs ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of connection logs written
       exclusions:
-        - client connection hours bill per concurrently connected client every hour a session stays up -- entirely workforce-dependent (session_timeout_hours and disconnect_on_session_timeout are the levers on lingering sessions)
         - data transfer out of the VPC (internet, cross-AZ, on-premises) bills at the network components that carry it
         - connection-log ingestion and storage bill to the destination CloudWatch log group, not the endpoint
       notes: The association hours are the committed floor; every other dollar follows connected clients, and no manifest can know how many people connect.
@@ -49,8 +63,22 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "73.0000"
       total_list_cost: "73.0000"
+      rates:
+        - sku_meter: client connection hours
+          service_name: Amazon Virtual Private Cloud
+          pricing_unit: connection-hours
+          list_unit_price: "0.05"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every hour each connected person stays connected
+        - sku_meter: CloudWatch Logs ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of connection logs written
       exclusions:
-        - client connection hours bill per concurrently connected client every hour a session stays up -- entirely workforce-dependent (session_timeout_hours and disconnect_on_session_timeout are the levers on lingering sessions)
         - data transfer out of the VPC (internet, cross-AZ, on-premises) bills at the network components that carry it
         - full tunnel routes ALL client internet traffic into the VPC, so egress rides the NAT gateway's data-processing and data-transfer meters on the NAT-ed subnet's own components
         - connection-log ingestion and storage bill to the destination CloudWatch log group, not the endpoint
@@ -70,8 +98,22 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "146.0000"
       total_list_cost: "146.0000"
+      rates:
+        - sku_meter: client connection hours
+          service_name: Amazon Virtual Private Cloud
+          pricing_unit: connection-hours
+          list_unit_price: "0.05"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every hour each connected person stays connected
+        - sku_meter: CloudWatch Logs ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of connection logs written
       exclusions:
-        - client connection hours bill per concurrently connected client every hour a session stays up -- entirely workforce-dependent (session_timeout_hours and disconnect_on_session_timeout are the levers on lingering sessions)
         - data transfer out of the VPC (internet, cross-AZ, on-premises) bills at the network components that carry it
         - connection-log ingestion and storage bill to the destination CloudWatch log group, not the endpoint
       notes: The association hours are the committed floor; every other dollar follows connected clients, and no manifest can know how many people connect.

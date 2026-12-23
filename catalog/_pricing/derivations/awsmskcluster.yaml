@@ -31,6 +31,10 @@ spec:
             from_field: instance_type
       basis: every broker node x 730 hours at the instance_type's broker rate -- the always-on core of the bill
     - sku_meter: broker storage
+      applies_when:
+        - field_path: instance_type
+          op: starts_with
+          value: kafka.
       quantity:
         - field_value:
             field_path: number_of_broker_nodes
@@ -83,13 +87,43 @@ spec:
         - hours_in_month: true
       price_slug: msk-private-connectivity-hours
       basis: multi-VPC private connectivity bills one connectivity-hour per enabled authentication scheme -- this line carries the mTLS scheme x 730 hours
-  exclusions:
-    - text: data transfer into and out of the cluster (client traffic crossing AZs, regions, or the internet) follows standard AWS data transfer rates
-    - applies_when:
+  rates:
+    - sku_meter: tiered storage
+      applies_when:
         - field_path: storage_mode
           op: equals
           value: TIERED
-      text: tiered storage bills per GB-month of warm data actually offloaded plus a per-GB retrieval charge -- both follow retention and consumer behavior
+      price_slug: msk-tiered-storage
+      basis: every GB moved to the cheaper tier
+    - sku_meter: tiered storage retrieval
+      applies_when:
+        - field_path: storage_mode
+          op: equals
+          value: TIERED
+      price_slug: msk-tiered-storage-retrieval
+      basis: every GB read back from it
+    - sku_meter: Express storage
+      applies_when:
+        - field_path: instance_type
+          op: starts_with
+          value: express.
+      price_slug: msk-express-storage
+      basis: every GB the cluster keeps
+    - sku_meter: Express data written
+      applies_when:
+        - field_path: instance_type
+          op: starts_with
+          value: express.
+      price_slug: msk-express-data-in
+      basis: every GB producers write
+    - sku_meter: broker log delivery
+      applies_when:
+        - field_path: logging
+          op: is_set
+      price_slug: cloudwatch-logs-ingestion
+      basis: every GB of broker logs sent to CloudWatch Logs
+  exclusions:
+    - text: data transfer into and out of the cluster (client traffic crossing AZs, regions, or the internet) follows standard AWS data transfer rates
     - applies_when:
         - field_path: logging
           op: is_set

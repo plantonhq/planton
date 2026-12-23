@@ -29,6 +29,10 @@ spec:
       sku_meter: inter-AZ data transfer
       pricing_unit: GB
       impact: NLB bills inter-AZ data transfer when cross-zone distribution is on (unlike ALB, where it is free) -- the reason AWS defaults it off. Enable it only when target distribution across AZs is uneven, and budget for the per-GB charge.
+    - field_path: minimum_load_balancer_capacity_units
+      sku_meter: used Load Balancer Capacity Units
+      pricing_unit: LCU-hours
+      impact: Traffic bills by the unit used each hour, on top of the hourly price. Reserved units cover the first of it.
   estimate_exclusions:
     - NLCU usage (billed per used Network load balancer capacity unit-hour) is traffic-dependent
     - data transfer out to the internet

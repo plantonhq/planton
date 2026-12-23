@@ -37,8 +37,15 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "14.6000"
       total_list_cost: "14.6000"
+      rates:
+        - sku_meter: PrivateLink data processed
+          service_name: Amazon Virtual Private Cloud
+          pricing_unit: GB
+          list_unit_price: "0.01"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB that passes through the endpoint. The price steps down past 1 PB a month across the region's endpoints
       exclusions:
-        - data processing bills per GB through the endpoint regardless of the traffic's source or destination, on a regional tier that aggregates across ALL interface endpoints in the region
         - some AWS services fold their interface-endpoint cost into their own service pricing, and the PrivateLink service being reached bills its owner separately (endpoint-service hours, cross-region active-region hours)
       notes: The hourly meter survives even a rejected or failed service association -- AWS bills while the endpoint remains provisioned, and a rejected endpoint must be DELETED to stop the meter, not just left unassociated.
     - preset: 03-privatelink-service
@@ -56,7 +63,14 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "14.6000"
       total_list_cost: "14.6000"
+      rates:
+        - sku_meter: PrivateLink data processed
+          service_name: Amazon Virtual Private Cloud
+          pricing_unit: GB
+          list_unit_price: "0.01"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB that passes through the endpoint. The price steps down past 1 PB a month across the region's endpoints
       exclusions:
-        - data processing bills per GB through the endpoint regardless of the traffic's source or destination, on a regional tier that aggregates across ALL interface endpoints in the region
         - some AWS services fold their interface-endpoint cost into their own service pricing, and the PrivateLink service being reached bills its owner separately (endpoint-service hours, cross-region active-region hours)
       notes: The hourly meter survives even a rejected or failed service association -- AWS bills while the endpoint remains provisioned, and a rejected endpoint must be DELETED to stop the meter, not just left unassociated.

@@ -42,6 +42,11 @@ spec:
       price_slug: cognito-active-users-plus
       basis: every user active in the month
   exclusions:
+    - applies_when:
+        - field_path: email_configuration.email_sending_account
+          op: equals
+          value: DEVELOPER
+      text: email sent through your own SES identity bills there
     - text: MAU volume is end-user-driven -- a pool with no active users in a month bills nothing on any tier
     - text: SMS delivery bills per message through SNS at destination-country rates, on the account
     - text: SES email delivery bills on the referenced SES identity

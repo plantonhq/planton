@@ -93,6 +93,14 @@ spec:
       basis: every read and write on a magnetic volume
   exclusions:
     - applies_when:
+        - field_path: volume_initialization_rate
+          op: is_set
+      text: a faster load from the snapshot bills once, for each GB of the snapshot
+    - applies_when:
+        - field_path: copy_from
+          op: is_set
+      text: copying another volume bills once, for each GB written on it
+    - applies_when:
         - field_path: final_snapshot
           op: equals
           value: "false"

@@ -25,6 +25,10 @@ spec:
       sku_meter: public IPv4 address usage
       pricing_unit: IP-hours
       impact: An internal load balancer holds no public IPv4 addresses, removing that charge entirely.
+    - field_path: minimum_load_balancer_capacity_units
+      sku_meter: used Load Balancer Capacity Units
+      pricing_unit: LCU-hours
+      impact: Traffic bills by the unit used each hour, on top of the hourly price. Reserved units cover the first of it.
   estimate_exclusions:
     - LCU usage (new connections, active connections, processed bytes, rule evaluations) is traffic-dependent
     - data transfer out to the internet

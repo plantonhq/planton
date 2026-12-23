@@ -29,8 +29,17 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "36.5000"
       total_list_cost: "36.5000"
+      rates:
+        - sku_meter: Transit Gateway data processed
+          service_name: Amazon Virtual Private Cloud
+          pricing_unit: GB
+          list_unit_price: "0.02"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB this network sends into the gateway
       exclusions:
-        - data processing bills per GB on every byte the gateway sends to or receives from this attachment (TransitGateway-Bytes) -- the dominant real-world cost on busy spokes, entirely traffic-dependent
+        - traffic is not in the figure, because nothing here says how much this network sends
+        - the networks on the other side of the gateway each pay for their own attachment
       notes: The hourly fee is flat per attachment -- adding or removing subnets (Availability Zones) changes reachability, not the rate.
     - preset: 02-segmented-spoke
       region_assumption: us-east-1
@@ -47,8 +56,17 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "36.5000"
       total_list_cost: "36.5000"
+      rates:
+        - sku_meter: Transit Gateway data processed
+          service_name: Amazon Virtual Private Cloud
+          pricing_unit: GB
+          list_unit_price: "0.02"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB this network sends into the gateway
       exclusions:
-        - data processing bills per GB on every byte the gateway sends to or receives from this attachment (TransitGateway-Bytes) -- the dominant real-world cost on busy spokes, entirely traffic-dependent
+        - traffic is not in the figure, because nothing here says how much this network sends
+        - the networks on the other side of the gateway each pay for their own attachment
       notes: The hourly fee is flat per attachment -- adding or removing subnets (Availability Zones) changes reachability, not the rate.
     - preset: 03-inspection-vpc
       region_assumption: us-east-1
@@ -65,6 +83,15 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "36.5000"
       total_list_cost: "36.5000"
+      rates:
+        - sku_meter: Transit Gateway data processed
+          service_name: Amazon Virtual Private Cloud
+          pricing_unit: GB
+          list_unit_price: "0.02"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB this network sends into the gateway
       exclusions:
-        - data processing bills per GB on every byte the gateway sends to or receives from this attachment (TransitGateway-Bytes) -- the dominant real-world cost on busy spokes, entirely traffic-dependent
+        - traffic is not in the figure, because nothing here says how much this network sends
+        - the networks on the other side of the gateway each pay for their own attachment
       notes: The hourly fee is flat per attachment -- adding or removing subnets (Availability Zones) changes reachability, not the rate.

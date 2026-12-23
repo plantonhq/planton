@@ -12,13 +12,9 @@ spec:
       sku_meter: dedicated-IP TLS endpoints
       pricing_unit: months
       description: 'Dedicated-IP TLS (viewer_certificate.ssl_support_method vip) bills a flat monthly fee per distribution. SNI, the usual choice, is free.'
-    - service_name: Amazon CloudFront
-      sku_meter: VPC origin hours
-      pricing_unit: hours
-      description: 'Each VPC origin bills every hour for its private connection, with or without traffic.'
     - service_name: Amazon CloudWatch
       sku_meter: additional CloudWatch metrics
-      pricing_unit: metrics
+      pricing_unit: metric-months
       description: 'enable_additional_metrics bills eight extra metrics per distribution every month while it is on.'
   cost_drivers:
     - field_path: price_class
@@ -55,12 +51,12 @@ spec:
       impact: Real-time logs bill per million records delivered to the referenced Kinesis stream -- full request volume again.
     - field_path: enable_additional_metrics
       sku_meter: additional CloudWatch metrics
-      pricing_unit: metrics
+      pricing_unit: metric-months
       impact: Turns on eight additional per-distribution CloudWatch metrics (cache hit rate, error rates, latency), each billed at the custom-metric monthly rate.
     - field_path: anycast_ip_list_id
       sku_meter: Anycast static IPs
-      pricing_unit: IP-months
-      impact: Referencing an Anycast IP list attaches static edge IPs that bill per IP per month.
+      pricing_unit: IP-hours
+      impact: Referencing an Anycast IP list attaches static edge IPs that bill per IP every hour.
     - field_path: viewer_certificate
       sku_meter: dedicated-IP TLS endpoints
       pricing_unit: months
@@ -69,10 +65,10 @@ spec:
       sku_meter: data transfer out
       pricing_unit: GB
       impact: A staging distribution is a second billable distribution -- continuous-deployment testing doubles the serving surface while it runs.
-    - field_path: origins.vpc_origin
-      sku_meter: VPC origin hours
-      pricing_unit: hours
-      impact: A VPC origin bills hourly for the private connection plus per GB of origin-facing transfer.
+    - field_path: price_class
+      sku_meter: HTTPS requests
+      pricing_unit: requests
+      impact: Every request bills too, at a rate set by where the viewer is.
   free_tier: The always-free tier covers 1 TB of data transfer out, 10 million HTTP/HTTPS requests, and 2 million CloudFront Function invocations each month.
   estimate_exclusions:
     - egress GB and request volume are entirely traffic-driven -- an idle distribution bills nothing

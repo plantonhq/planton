@@ -10,7 +10,7 @@ spec:
   baseline_charges:
     - service_name: AWS Secrets Manager
       sku_meter: Secrets Manager secrets
-      pricing_unit: secrets per month
+      pricing_unit: secret-months
       description: 'Each secret_environment entry keeps one secret that bills monthly for as long as the definition exists, whether or not a task runs. A definition with none bills nothing at rest.'
   cost_drivers:
     - field_path: cpu
@@ -39,8 +39,8 @@ spec:
       impact: GPU containers require GPU-bearing capacity -- on EC2 launch type the instance rate, and on Fargate the GPU task rates.
     - field_path: containers.secret_environment
       sku_meter: Secrets Manager secrets
-      pricing_unit: secrets per month
-      impact: Each secret_environment entry keeps one Secrets Manager secret for as long as the task definition exists -- $0.40 per secret per month, prorated by the hour, plus $0.05 per 10,000 API calls, one GetSecretValue per task start (aws.amazon.com/secrets-manager/pricing, read 2026-09-24). New versions of a changed value are not charged; the secret is deleted with no recovery window when the task definition is destroyed, so its charge stops then.
+      pricing_unit: secret-months
+      impact: Each secret_environment entry keeps one Secrets Manager secret for as long as the task definition exists, billed by the month and prorated by the hour, plus a read each time a task starts. New versions of a changed value are free. The secret is deleted with no recovery window when the task definition is destroyed, so its charge stops then.
     - field_path: logging.retention_days
       sku_meter: log storage
       pricing_unit: GB-months

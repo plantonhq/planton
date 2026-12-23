@@ -40,15 +40,12 @@ spec:
         - hours_in_month: true
       price_slug: public-ipv4-in-use
       basis: internet-facing -- one public IPv4 node per subnet mapping's Availability Zone, held every hour of the month; the in-use rate applies whether the address is AWS-assigned or a pinned Elastic IP
+  rates:
+    - sku_meter: used Load Balancer Capacity Units
+      price_slug: nlb-lcu-used
+      basis: each hour, the busiest of new connections, open connections and bytes, above any reserved units
   exclusions:
-    - applies_when:
-        - field_path: minimum_load_balancer_capacity_units
-          op: is_unset
-      text: NLCU usage (billed per used Network load balancer capacity unit-hour) is traffic-dependent
-    - applies_when:
-        - field_path: minimum_load_balancer_capacity_units
-          op: is_set
-      text: NLCU usage beyond the reserved NLCUs is traffic-dependent
+    - text: traffic itself is not in the figure, because nothing here says how much there will be
     - applies_when:
         - field_path: internal
           op: not_equals

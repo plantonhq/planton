@@ -26,6 +26,11 @@ spec:
         - field_path: collection_group_name
           op: is_set
       reason: the collection's capacity minimums and maximums are pooled on the referenced collection group and invisible in this manifest -- the group's own OCU settings carry the committed floor, so a number here would be a guess wearing a dollar sign
+  at_most_refusals:
+    - when:
+        - field_path: collection_group_name
+          op: is_unset
+      reason: AWS adds capacity units as indexing and searches grow, up to a limit set on the account, not in this manifest
   lines:
     - sku_meter: indexing OCU hours
       applies_when:
@@ -75,14 +80,19 @@ spec:
         - hours_in_month: true
       price_slug: aoss-search-ocu
       basis: without standby replicas (the dev/test posture), the minimum search floor is 0.5 OCU billed every hour of the month
-  exclusions:
-    - text: OCU usage above the minimum floor scales with indexing and query load and bills at the same per-OCU-hour rate
-    - text: managed storage bills per GB-month and grows with the indexed data -- zero at creation, unbounded without retention_rules
-    - applies_when:
+  rates:
+    - sku_meter: managed storage
+      price_slug: aoss-managed-storage
+      basis: every GB of indexed data kept
+    - sku_meter: vector acceleration OCU hours
+      applies_when:
         - field_path: serverless_vector_acceleration
           op: equals
           value: ENABLED
-      text: GPU-backed vector acceleration OCU-hours accrue per accelerated indexing workload
+      price_slug: aoss-vector-acceleration-ocu
+      basis: every hour of the machines that build vector indexes
+  exclusions:
+    - text: OCU usage above the minimum floor scales with indexing and query load and bills at the same per-OCU-hour rate
   notes:
     - text: The OCU floor is account-scoped -- collections encrypted with the same KMS key share one OCU pool, so this estimate carries the full floor as if this collection is the first on its key; sibling collections on the same key add usage, not a second floor.
     - applies_when:

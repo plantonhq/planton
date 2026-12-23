@@ -42,10 +42,24 @@ spec:
           at_most_cost: "46.0000"
       total_list_cost: "243.6400"
       total_at_most_cost: "278.1400"
+      rates:
+        - sku_meter: backup storage
+          service_name: Amazon Relational Database Service
+          pricing_unit: GB-months
+          list_unit_price: "0.095"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of backups kept beyond the size of the database
+        - sku_meter: log export ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of exported database logs
       exclusions:
+        - an engine version past its standard support adds a charge for every vCPU each hour, from a date AWS sets
         - storage autoscaling can grow the volume toward max_allocated_storage_gb, multiplying the storage line
-        - backup storage beyond the free allowance grows with churn across the retention window
-        - CloudWatch ingestion for the exported logs is load-dependent
       notes: Estimated at the allocated floor. Performance Insights stays in its free 7-day tier.
     - preset: 02-mysql-production
       region_assumption: us-west-2
@@ -75,10 +89,24 @@ spec:
           at_most_cost: "46.0000"
       total_list_cost: "233.4200"
       total_at_most_cost: "267.9200"
+      rates:
+        - sku_meter: backup storage
+          service_name: Amazon Relational Database Service
+          pricing_unit: GB-months
+          list_unit_price: "0.095"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of backups kept beyond the size of the database
+        - sku_meter: log export ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of exported database logs
       exclusions:
+        - an engine version past its standard support adds a charge for every vCPU each hour, from a date AWS sets
         - storage autoscaling can grow the volume toward max_allocated_storage_gb, multiplying the storage line
-        - backup storage beyond the free allowance grows with churn across the retention window
-        - CloudWatch ingestion for the exported logs is load-dependent
         - blue_green_update_enabled runs a temporary synchronized duplicate environment for the length of each update window
       notes: Estimated at the allocated floor. Performance Insights stays in its free 7-day tier.
     - preset: 03-read-replica
@@ -106,6 +134,7 @@ spec:
           list_cost: "5.7500"
       total_list_cost: "121.8200"
       exclusions:
+        - an engine version past its standard support adds a charge for every vCPU each hour, from a date AWS sets
         - the source instance bills separately -- this estimate covers only the replica
       notes: Performance Insights stays in its free 7-day tier. A read replica is a full additional billed instance on top of its source.
     - preset: 04-oracle-enterprise
@@ -136,9 +165,17 @@ spec:
           at_most_cost: "115.0000"
       total_list_cost: "386.1800"
       total_at_most_cost: "455.1800"
+      rates:
+        - sku_meter: backup storage
+          service_name: Amazon Relational Database Service
+          pricing_unit: GB-months
+          list_unit_price: "0.095"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of backups kept beyond the size of the database
       exclusions:
+        - an engine version past its standard support adds a charge for every vCPU each hour, from a date AWS sets
         - storage autoscaling can grow the volume toward max_allocated_storage_gb, multiplying the storage line
-        - backup storage beyond the free allowance grows with churn across the retention window
         - the engine license is NOT in this price -- bring-your-own-license moves it onto your own license agreement
       notes: Estimated at the allocated floor.
     - preset: 05-mysql-s3-migration
@@ -169,8 +206,16 @@ spec:
           at_most_cost: "115.0000"
       total_list_cost: "267.9200"
       total_at_most_cost: "336.9200"
+      rates:
+        - sku_meter: backup storage
+          service_name: Amazon Relational Database Service
+          pricing_unit: GB-months
+          list_unit_price: "0.095"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of backups kept beyond the size of the database
       exclusions:
+        - an engine version past its standard support adds a charge for every vCPU each hour, from a date AWS sets
         - storage autoscaling can grow the volume toward max_allocated_storage_gb, multiplying the storage line
-        - backup storage beyond the free allowance grows with churn across the retention window
         - the one-time S3 restore transfer and the source backup bucket's storage bill outside this component
       notes: Estimated at the allocated floor. The migration itself is a create-time event, not a recurring charge.

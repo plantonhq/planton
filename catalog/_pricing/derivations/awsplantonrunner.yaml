@@ -55,8 +55,14 @@ spec:
         - hours_in_month: true
       price_slug: public-ipv4-in-use
       basis: assign_public_ip holds one public IPv4 address on the single task's network interface every hour of the month
+  rates:
+    - sku_meter: CloudWatch Logs ingestion
+      price_slug: cloudwatch-logs-ingestion
+      basis: every GB of logs the runner writes
+    - sku_meter: CloudWatch Logs storage
+      price_slug: cloudwatch-logs-storage
+      basis: every GB of those logs kept, until log_retention_days pass
   exclusions:
-    - text: CloudWatch Logs ingestion and storage bill per GB and follow how many operations the runner executes; log_retention_days caps how long stored bytes keep billing
     - text: data transfer -- image pulls and control-plane traffic follow standard AWS data transfer rates
     - applies_when:
         - field_path: assign_public_ip

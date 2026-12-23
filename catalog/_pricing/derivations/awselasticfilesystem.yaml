@@ -94,6 +94,10 @@ spec:
       basis: every GB written to the file system
   exclusions:
     - applies_when:
+        - field_path: transition_to_primary_storage_class
+          op: is_set
+      text: moving a file back to standard storage bills once for each GB moved
+    - applies_when:
         - field_path: transition_to_ia
           op: is_set
       text: every read of a file in Infrequent Access or Archive, and every move between classes, bills per GB

@@ -17,6 +17,22 @@ spec:
       sku_meter: serverless cluster hours
       pricing_unit: hours
       impact: The only rate lever this manifest holds -- every serverless meter (cluster-hours, partition-hours, data in/out, storage) is priced per region, and MSK Serverless is offered in a subset of regions.
+    - field_path: region
+      sku_meter: partition hours
+      pricing_unit: partition-hours
+      impact: Every partition the topics hold bills each hour, busy or not.
+    - field_path: region
+      sku_meter: data written
+      pricing_unit: GB
+      impact: Every GB producers write bills.
+    - field_path: region
+      sku_meter: data read
+      pricing_unit: GB
+      impact: Every GB consumers read bills.
+    - field_path: region
+      sku_meter: storage
+      pricing_unit: GB-months
+      impact: Data the topics keep bills by the GB each month.
   free_tier: ""
   estimate_exclusions:
     - partition-hours -- each partition your workloads create bills hourly from creation, whether or not it carries traffic, and Kafka never shrinks a topic's partition count, so partition spend only ratchets up until topics are deleted

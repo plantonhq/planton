@@ -63,8 +63,17 @@ spec:
         - count_of: rules
       price_slug: waf-rule-month
       basis: one rule fee per top-level rule (a managed rule group bills as one rule regardless of internal size)
+  rates:
+    - sku_meter: request fees
+      price_slug: waf-requests
+      basis: every request the web ACL checks, at the price for up to 1,500 capacity units of rules
+    - sku_meter: vended log delivery
+      applies_when:
+        - field_path: logging
+          op: is_set
+      price_slug: cloudwatch-vended-waf-logs
+      basis: every GB of request logs sent to CloudWatch Logs, beyond the free 500 MB for each million requests
   exclusions:
-    - text: requests processed bill per million and follow traffic
     - text: CloudWatch metrics and sampled requests (module defaults) add no WAF charge of their own
     - applies_when:
         - any_element_of: rules

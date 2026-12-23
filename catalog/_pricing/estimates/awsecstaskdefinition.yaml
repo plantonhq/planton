@@ -1,48 +1,86 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
   name: awsecstaskdefinition
 spec:
   presets:
-    - preset: 01-web-app
-      region_assumption: us-east-1
-      currency: USD
-      hours_per_month: 730
-      total_list_cost: "0.00"
-      exclusions:
-        - each running copy bills 0.5 vCPU and 1 GB per hour at Fargate rates -- count lives on the AwsEcsService that runs this definition
-        - the auto-created log group ingests task output at CloudWatch rates and stores it for 30 days
-      notes: Zero committed cost -- a registered revision is free metadata until a service runs it.
     - preset: 02-app-with-otel-sidecar
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: log ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of container output written to CloudWatch Logs
+        - sku_meter: log storage
+          service_name: Amazon CloudWatch
+          pricing_unit: GB-months
+          list_unit_price: "0.03"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of that output kept, until retention_days pass
       exclusions:
-        - each running copy bills 1 vCPU and 2 GB per hour at Fargate rates, split 768/1536 CPU units app and 256/512 sidecar -- the sidecar rides inside the task allocation, adding no separate charge
-        - telemetry the OTel collector exports bills at its destination
-      notes: Zero committed cost -- the observability sidecar's price is task headroom, visible in this definition's sizing.
+        - each running task bills this definition's vCPUs and memory on the service that runs it
+      notes: A task definition costs nothing by existing.
     - preset: 03-arm64-worker
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: log ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of container output written to CloudWatch Logs
+        - sku_meter: log storage
+          service_name: Amazon CloudWatch
+          pricing_unit: GB-months
+          list_unit_price: "0.03"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of that output kept, until retention_days pass
       exclusions:
-        - each running copy bills 0.25 vCPU and 0.5 GB per hour at Fargate's ARM64 rates, roughly 20% below x86_64
-      notes: Zero committed cost -- the Graviton discount is baked into the rate card this definition selects.
+        - each running task bills this definition's vCPUs and memory on the service that runs it
+      notes: A task definition costs nothing by existing.
     - preset: 04-launch-time-ebs-volume
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: log ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of container output written to CloudWatch Logs
+        - sku_meter: log storage
+          service_name: Amazon CloudWatch
+          pricing_unit: GB-months
+          list_unit_price: "0.03"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of that output kept, until retention_days pass
       exclusions:
-        - each running copy bills 0.5 vCPU and 1 GB per hour at Fargate rates
-        - the configureAtLaunch volume's size, type, and therefore cost are supplied by the running service's volume_configuration -- the deliberate two-kind contract with AwsEcsService's 04 preset
-      notes: Zero committed cost -- the volume declared here is a mount point; the GB-months bill on the service that materializes it.
+        - each running task bills this definition's vCPUs and memory on the service that runs it
+        - file systems and buckets the volumes point at bill on their own components
+      notes: A task definition costs nothing by existing.

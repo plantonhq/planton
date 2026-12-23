@@ -22,7 +22,12 @@ spec:
         - hours_in_month: true
       price_slug: tgw-vpc-attachment-hours
       basis: one VPC attachment, billed every hour of the month regardless of subnet count; every catalog preset leaves region a placeholder, so this prices the us-east-1 rate
+  rates:
+    - sku_meter: Transit Gateway data processed
+      price_slug: tgw-data-processed
+      basis: every GB this network sends into the gateway
   exclusions:
-    - text: data processing bills per GB on every byte the gateway sends to or receives from this attachment (TransitGateway-Bytes) -- the dominant real-world cost on busy spokes, entirely traffic-dependent
+    - text: traffic is not in the figure, because nothing here says how much this network sends
+    - text: the networks on the other side of the gateway each pay for their own attachment
   notes:
     - text: The hourly fee is flat per attachment -- adding or removing subnets (Availability Zones) changes reachability, not the rate.

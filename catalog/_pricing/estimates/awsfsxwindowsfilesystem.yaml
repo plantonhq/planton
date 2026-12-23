@@ -38,6 +38,14 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "4.1600"
       total_list_cost: "74.5600"
+      rates:
+        - sku_meter: backup storage
+          service_name: Amazon FSx
+          pricing_unit: GB-months
+          list_unit_price: "0.05"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20261222143108/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of backups kept, as changes add to them (7 days when the retention is unset)
       exclusions:
         - data transfer to clients in other Availability Zones or out of AWS bills per GB outside FSx's meters
         - the final backup taken on deletion outlives the file system and bills per GB-month until deleted
@@ -66,9 +74,22 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "65.0000"
       total_list_cost: "628.2000"
+      rates:
+        - sku_meter: backup storage
+          service_name: Amazon FSx
+          pricing_unit: GB-months
+          list_unit_price: "0.05"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20261222143108/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of backups kept, as changes add to them (7 days when the retention is unset)
+        - sku_meter: CloudWatch Logs ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of file access events logged to CloudWatch
       exclusions:
         - data transfer to clients in other Availability Zones or out of AWS bills per GB outside FSx's meters
-        - automatic backup storage bills per GB-month and grows with data churn across the retention window
         - the final backup taken on deletion outlives the file system and bills per GB-month until deleted
-        - file and share access audit events ingest into CloudWatch Logs at its own per-GB rates -- volume scales with file activity
       notes: SSD IOPS in AUTOMATIC mode (3 per GiB of storage) are included at no extra charge, and provisioned capacity bills full or empty.

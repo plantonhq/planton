@@ -1,0 +1,140 @@
+# GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostEstimate
+metadata:
+  name: awsecsservice
+spec:
+  presets:
+    - preset: 01-web-service
+      region_assumption: us-east-1
+      currency: USD
+      hours_per_month: 730
+      line_items:
+        - service_name: AWS Fargate
+          sku_meter: task vCPU hours
+          pricing_unit: vCPU-hours
+          pricing_quantity: "730"
+          quantity_basis: the fewest tasks autoscaling keeps (min_tasks) x the task definition's vCPUs x 730 hours
+          list_unit_price: "0.04048"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20261210175500/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "29.5504"
+          at_most_quantity: "3650"
+          at_most_basis: the most tasks autoscaling runs (max_tasks) x the task definition's vCPUs x 730 hours
+          at_most_cost: "147.7520"
+        - service_name: AWS Fargate
+          sku_meter: task memory hours
+          pricing_unit: GB-hours
+          pricing_quantity: "1460"
+          quantity_basis: the fewest tasks autoscaling keeps (min_tasks) x the task definition's memory in GB x 730 hours
+          list_unit_price: "0.004445"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20261210175500/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "6.4897"
+          at_most_quantity: "7300"
+          at_most_basis: the most tasks autoscaling runs (max_tasks) x the task definition's memory in GB x 730 hours
+          at_most_cost: "32.4485"
+      total_list_cost: "36.0401"
+      total_at_most_cost: "180.2005"
+      rates:
+        - sku_meter: log ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB the tasks and the Service Connect proxy write to CloudWatch Logs
+      exclusions:
+        - a deployment runs old and new tasks side by side for a while, up to deployment_maximum_percent
+        - the task definition's secrets bill on the task definition
+        - load balancers, NAT gateways and data transfer bill on their own
+    - preset: 03-blue-green
+      region_assumption: us-east-1
+      currency: USD
+      hours_per_month: 730
+      line_items:
+        - service_name: AWS Fargate
+          sku_meter: task vCPU hours
+          pricing_unit: vCPU-hours
+          pricing_quantity: "1095"
+          quantity_basis: desired_count tasks x the task definition's vCPUs x 730 hours
+          list_unit_price: "0.04048"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20261210175500/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "44.3256"
+        - service_name: AWS Fargate
+          sku_meter: task memory hours
+          pricing_unit: GB-hours
+          pricing_quantity: "2190"
+          quantity_basis: desired_count tasks x the task definition's memory in GB x 730 hours
+          list_unit_price: "0.004445"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20261210175500/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "9.73455"
+      total_list_cost: "54.06015"
+      rates:
+        - sku_meter: log ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB the tasks and the Service Connect proxy write to CloudWatch Logs
+      exclusions:
+        - a deployment runs old and new tasks side by side for a while, up to deployment_maximum_percent
+        - the task definition's secrets bill on the task definition
+        - load balancers, NAT gateways and data transfer bill on their own
+    - preset: 04-stateful-managed-ebs
+      region_assumption: us-east-1
+      currency: USD
+      hours_per_month: 730
+      line_items:
+        - service_name: AWS Fargate
+          sku_meter: task vCPU hours
+          pricing_unit: vCPU-hours
+          pricing_quantity: "730"
+          quantity_basis: desired_count tasks x the task definition's vCPUs x 730 hours
+          list_unit_price: "0.04048"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20261210175500/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "29.5504"
+        - service_name: Amazon Elastic Block Store
+          sku_meter: task EBS storage
+          pricing_unit: GB-months
+          pricing_quantity: "100"
+          quantity_basis: desired_count tasks x each task's own disk, in GB (a gp3 disk when the type is unset)
+          list_unit_price: "0.08"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261223191750/us-east-1/index.csv
+          retrieved_on: "2026-12-24"
+          list_cost: "8.0000"
+        - service_name: AWS Fargate
+          sku_meter: task memory hours
+          pricing_unit: GB-hours
+          pricing_quantity: "1460"
+          quantity_basis: desired_count tasks x the task definition's memory in GB x 730 hours
+          list_unit_price: "0.004445"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20261210175500/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "6.4897"
+      total_list_cost: "44.0401"
+      rates:
+        - sku_meter: log ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB the tasks and the Service Connect proxy write to CloudWatch Logs
+      exclusions:
+        - a deployment runs old and new tasks side by side for a while, up to deployment_maximum_percent
+        - the task definition's secrets bill on the task definition
+        - load balancers, NAT gateways and data transfer bill on their own

@@ -81,6 +81,10 @@ spec:
       sku_meter: log ingestion
       pricing_unit: GB
       impact: Each published log type bills CloudWatch Logs ingestion and storage at the destination log group.
+    - field_path: cluster_config.warm_enabled
+      sku_meter: UltraWarm managed storage
+      pricing_unit: GB-months
+      impact: Data kept on the warm tier bills by the GB, on top of the warm nodes.
   free_tier: ""
   estimate_exclusions:
     - UltraWarm and cold managed storage bill per GB-month of data actually stored in those tiers

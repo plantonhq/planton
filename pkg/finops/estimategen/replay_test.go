@@ -54,8 +54,10 @@ func TestPresetReplayHonesty(t *testing.T) {
 	t.Run("awseksnodegroup", func(t *testing.T) {
 		presets := generatedPresets(t, summary, "awseksnodegroup")
 
-		if _, exists := presets["03-launch-template"]; exists {
-			t.Error("the launch-template preset is priced -- its rate is delegated to the referenced AwsLaunchTemplate and must be refused")
+		if template, ok := presets["03-launch-template"]; !ok {
+			t.Error("the launch-template preset is missing -- its nodes and disks price from the referenced AwsLaunchTemplate")
+		} else if lines := linesForMeter(template, "node instance hours"); len(lines) != 1 || !strings.Contains(lines[0].GetQuantityBasis(), "launch template") {
+			t.Errorf("launch-template preset: want one node line that names the template, got %+v", lines)
 		}
 
 		spot, ok := presets["02-spot-cost-optimized"]
@@ -275,8 +277,8 @@ func TestPresetReplayHonesty(t *testing.T) {
 		// The repeated-message expansion's acceptance oracle: each element
 		// of the instances list prices its own class, identical elements
 		// merge to one line whose quantity is the sum, and a Serverless v2
-		// cluster at min_capacity 0 is the honest zero (its serverless
-		// instances are filtered, not priced and not refused).
+		// cluster at min_capacity 0 is zero now and max_capacity
+		// at most, because its serverless instances can pause.
 		presets := generatedPresets(t, summary, "awsrdscluster")
 		if len(presets) != 4 {
 			t.Fatalf("awsrdscluster: want all 4 presets, got %d", len(presets))
@@ -293,9 +295,10 @@ func TestPresetReplayHonesty(t *testing.T) {
 		}
 		if serverless, ok := presets["03-aurora-serverless-v2"]; !ok {
 			t.Fatal("the serverless-v2 preset is missing -- min_capacity 0 must price to an honest 0.00, not disappear")
-		} else if len(serverless.GetLineItems()) != 0 || serverless.GetTotalListCost() != "0.00" {
-			t.Errorf("serverless-v2: want zero lines and total 0.00, got %d lines and %q",
-				len(serverless.GetLineItems()), serverless.GetTotalListCost())
+		} else if lines := linesForMeter(serverless, "serverless capacity"); len(lines) != 1 || lines[0].GetPricingQuantity() != "0" ||
+			serverless.GetTotalListCost() != "0.00" || serverless.GetTotalAtMostCost() == "" {
+			t.Errorf("serverless-v2: want 0.00 now and a stated maximum, got %q now, %q at most, lines %+v",
+				serverless.GetTotalListCost(), serverless.GetTotalAtMostCost(), lines)
 		}
 	})
 

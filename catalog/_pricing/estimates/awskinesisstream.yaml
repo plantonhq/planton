@@ -29,8 +29,22 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "29.2000"
       total_list_cost: "29.2000"
+      rates:
+        - sku_meter: data written
+          service_name: Amazon Kinesis
+          pricing_unit: GB
+          list_unit_price: "0.08"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonKinesis/20261210175517/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB written to the stream
+        - sku_meter: data read
+          service_name: Amazon Kinesis
+          pricing_unit: GB
+          list_unit_price: "0.04"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonKinesis/20261210175517/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB read from the stream
       exclusions:
-        - data written and data read bill per GB and follow traffic entirely -- the usually dominant part of an on-demand bill
         - enhanced fan-out consumers bill consumer-shard hours and retrieved GB on their own AwsKinesisStreamConsumer components
       notes: Only the stream-hour fee is committed at manifest time; the real bill follows the data written and read.
     - preset: 02-provisioned-encrypted
@@ -57,9 +71,23 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "21.9000"
       total_list_cost: "51.1000"
+      rates:
+        - sku_meter: PUT payload units
+          service_name: Amazon Kinesis
+          pricing_unit: payload-units
+          list_unit_price: "0.000000014"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonKinesis/20261210175517/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every record written, counted in pieces of 25 KB
+        - sku_meter: long-term retention storage
+          service_name: Amazon Kinesis
+          pricing_unit: GB-months
+          list_unit_price: "0.023"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonKinesis/20261210175517/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB kept past 7 days, when retention_period_hours is above 168
       exclusions:
-        - if retention_period_hours exceeds 168, data older than 7 days bills long-term storage per GB-month plus a per-GB retrieval charge when read back -- both data-volume-dependent
-        - PUT payload units bill per million units and follow write volume
+        - reading back data older than 7 days bills per GB
         - KMS request charges follow record volume, and a customer-managed key bills its monthly fee on its own AwsKmsKey component
         - enhanced fan-out consumers bill consumer-shard hours and retrieved GB on their own AwsKinesisStreamConsumer components
       notes: The committed floor is exact -- shards times hours, plus the retention surcharge. Traffic above shard capacity throttles rather than bills; resizing shard_count is the cost lever.
@@ -78,11 +106,44 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "29.2000"
       total_list_cost: "29.2000"
+      rates:
+        - sku_meter: data written
+          service_name: Amazon Kinesis
+          pricing_unit: GB
+          list_unit_price: "0.08"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonKinesis/20261210175517/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB written to the stream
+        - sku_meter: data read
+          service_name: Amazon Kinesis
+          pricing_unit: GB
+          list_unit_price: "0.04"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonKinesis/20261210175517/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB read from the stream
+        - sku_meter: extended retention storage
+          service_name: Amazon Kinesis
+          pricing_unit: GB-months
+          list_unit_price: "0.1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonKinesis/20261210175517/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB kept past the first day, up to 7 days
+        - sku_meter: long-term retention storage
+          service_name: Amazon Kinesis
+          pricing_unit: GB-months
+          list_unit_price: "0.023"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonKinesis/20261210175517/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB kept past 7 days, when retention_period_hours is above 168
+        - sku_meter: enhanced shard-level metrics
+          service_name: Amazon CloudWatch
+          pricing_unit: metric-months
+          list_unit_price: "0.3"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every metric turned on x every shard, each month
       exclusions:
-        - data written and data read bill per GB and follow traffic entirely -- the usually dominant part of an on-demand bill
-        - on-demand extended retention (data 1-7 days old) bills per GB-month on the data actually stored -- data-volume-dependent
-        - if retention_period_hours exceeds 168, data older than 7 days bills long-term storage per GB-month plus a per-GB retrieval charge when read back -- both data-volume-dependent
-        - enhanced shard-level metrics bill CloudWatch custom-metric charges per enabled metric per shard
+        - reading back data older than 7 days bills per GB
         - KMS request charges follow record volume, and a customer-managed key bills its monthly fee on its own AwsKmsKey component
         - enhanced fan-out consumers bill consumer-shard hours and retrieved GB on their own AwsKinesisStreamConsumer components
       notes: Only the stream-hour fee is committed at manifest time; the real bill follows the data written and read.

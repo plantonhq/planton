@@ -66,8 +66,15 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "46.0800"
       total_list_cost: "212.4800"
+      rates:
+        - sku_meter: backup storage
+          service_name: Amazon FSx
+          pricing_unit: GB-months
+          list_unit_price: "0.05"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20261222143108/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of backups kept, as changes add to them
       exclusions:
         - data transfer to clients in other Availability Zones or out of AWS bills per GB outside FSx's meters
-        - automatic backup storage bills per GB-month and grows with data churn across the retention window
         - the final backup taken on deletion outlives the file system and bills per GB-month until deleted
       notes: SSD IOPS in AUTOMATIC mode (3 per GiB of storage) are included at no extra charge, and provisioned capacity bills full or empty -- compression stretches usable space, never the bill.

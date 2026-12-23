@@ -25,6 +25,10 @@ spec:
       sku_meter: CloudWatch Logs ingestion
       pricing_unit: GB
       impact: Connection events (connect, disconnect, authentication failures) bill as CloudWatch Logs ingestion and storage on the destination log group, scaling with workforce churn.
+    - field_path: session_timeout_hours
+      sku_meter: client connection hours
+      pricing_unit: connection-hours
+      impact: Every connected person bills by the hour. A shorter session ends the forgotten ones.
   estimate_exclusions:
     - client connection hours bill per concurrently connected client, entirely workforce-dependent -- session_timeout_hours and disconnect_on_session_timeout are the levers on lingering sessions
     - data transfer out of the VPC (internet, cross-AZ, on-premises) bills at the network components that carry it

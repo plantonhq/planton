@@ -140,6 +140,29 @@ spec:
             field_path: metadata_configuration.iops
       price_slug: fsx-lustre-metadata-iops
       basis: on the Intelligent-Tiering storage class the full user-provisioned metadata IOPS figure bills per IOPS-month (there is no storage-scaled included allowance because there is no provisioned storage), at the us-east-1 rate since the presets pin region as a placeholder
+  rates:
+    - sku_meter: backup storage
+      applies_when:
+        - field_path: automatic_backup_retention_days
+          op: not_equals
+          value: "0"
+      price_slug: fsx-lustre-backup-storage
+      basis: every GB of backups kept
+    - sku_meter: CloudWatch Logs ingestion
+      applies_when:
+        - field_path: log_configuration
+          op: is_set
+      price_slug: cloudwatch-logs-ingestion
+      basis: every GB of data-repository events logged
+    - sku_meter: provisioned Metadata IOPS
+      applies_when:
+        - field_path: metadata_configuration.iops
+          op: is_set
+        - field_path: storage_type
+          op: not_equals
+          value: INTELLIGENT_TIERING
+      price_slug: fsx-lustre-metadata-iops
+      basis: every metadata IOPS above what the storage size includes
   exclusions:
     - applies_when:
         - field_path: storage_type
@@ -157,26 +180,10 @@ spec:
           value: PROPORTIONAL_TO_THROUGHPUT_CAPACITY
       text: the SSD read cache bills per GB-month, but under proportional sizing AWS derives the cache size from the provisioned throughput -- the manifest does not state the billed quantity
     - applies_when:
-        - field_path: metadata_configuration.iops
-          op: is_set
-        - field_path: storage_type
-          op: not_equals
-          value: INTELLIGENT_TIERING
-      text: user-provisioned metadata IOPS on SSD/HDD storage bill per IOPS-month only above the allowance included with storage capacity -- the billable excess depends on the capacity-scaled allowance and is not stated here
-    - applies_when:
-        - field_path: automatic_backup_retention_days
-          op: not_equals
-          value: "0"
-      text: backup storage bills per GB-month of incremental backup data actually retained -- churn across the retention window drives it
-    - applies_when:
         - field_path: skip_final_backup
           op: equals
           value: "false"
       text: the final backup taken on deletion outlives the file system and keeps billing per GB-month until deleted separately
-    - applies_when:
-        - field_path: log_configuration
-          op: is_set
-      text: CloudWatch Logs ingestion and storage for data-repository events bill to the destination log group, not the file system
     - text: data transfer across Availability Zones or out of the region is traffic-dependent
   notes:
     - applies_when:

@@ -1,0 +1,54 @@
+# Cost derivation: registering a task definition is free, and its size bills
+# on the service that runs it. Its logs and secret reads are rates. Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsecstaskdefinition
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  refusals:
+    - when:
+        - field_path: secret_environment
+          op: is_set
+          any_element_of: containers
+      reason: each value in secret_environment keeps a secret that bills every month, and these rules cannot count them yet
+  rates:
+    - sku_meter: log ingestion
+      applies_when:
+        - field_path: logging.disabled
+          op: not_equals
+          value: "true"
+      price_slug: cloudwatch-logs-ingestion
+      basis: every GB of container output written to CloudWatch Logs
+    - sku_meter: log storage
+      applies_when:
+        - field_path: logging.disabled
+          op: not_equals
+          value: "true"
+      price_slug: cloudwatch-logs-storage
+      basis: every GB of that output kept, until retention_days pass
+    - sku_meter: secret retrievals
+      applies_when:
+        - field_path: secrets
+          op: is_set
+          any_element_of: containers
+      price_slug: secretsmanager-api-requests
+      basis: every secret a task reads when it starts
+  exclusions:
+    - text: each running task bills this definition's vCPUs and memory on the service that runs it
+    - applies_when:
+        - field_path: volumes
+          op: is_set
+      text: file systems and buckets the volumes point at bill on their own components
+    - applies_when:
+        - field_path: secrets
+          op: is_set
+          any_element_of: containers
+      text: parameters read from Systems Manager are free at the standard tier
+  notes:
+    - text: A task definition costs nothing by existing.

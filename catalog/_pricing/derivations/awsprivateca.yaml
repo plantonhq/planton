@@ -1,13 +1,12 @@
-# Cost derivation: the machine-executable rules turning any
-# AwsPrivateCa manifest's spec values into metered quantities and price
-# choices. The estimate generator replays the catalog presets through
-# these rules to emit ../estimates/awsprivateca.yaml; a server-side
-# estimator evaluates the same rules against live manifests. Prices
-# live in the provider's price book (../pricebook/). Grammar-reachable:
-# the committed meter is the monthly CA fee, forked on a single field
-# (usage_mode, unset meaning GENERAL_PURPOSE). Per-certificate issuance
-# fees are one-time charges tiered on account-level monthly volume --
-# excluded, not derived. Schema: finops/catalogkindcostderivation/v1.
+# Cost derivation: the machine-executable rules turning any AwsPrivateCa
+# manifest's spec values into metered quantities and price choices. The
+# estimate generator replays the catalog presets through these rules to emit
+# ../estimates/awsprivateca.yaml; a server-side estimator evaluates the same
+# rules against live manifests. Prices live in the provider's price book
+# (../pricebook/). Grammar-reachable: the committed meter is the monthly CA
+# fee, forked on a single field (usage_mode, unset meaning GENERAL_PURPOSE).
+# Issuing a certificate bills once, so it is stated as a rate. Schema:
+# finops/catalogkindcostderivation/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostDerivation
 metadata:
@@ -37,18 +36,30 @@ spec:
         - constant: "1"
       price_slug: privateca-short-lived-ca-months
       basis: a short-lived-certificate-mode CA bills its $50 monthly operation fee from creation to deletion, prorated hourly -- the trade for 7-day-max certificates with no revocation
-  exclusions:
-    - text: each certificate issued from this CA -- by this manifest's issued_certificates entries, by ACM, or by any later caller -- bills a ONE-TIME fee at issuance ($0.75 apiece in the account's first 1,000 general-purpose certs each month, $0.35 to 10,000, $0.001 beyond; $0.058 flat in short-lived mode) -- a per-issuance charge tiered on account-level volume, not monthly committed spend
-    - applies_when:
-        - field_path: acm_renewal_permission
+  rates:
+    - sku_meter: certificates issued
+      applies_when:
+        - field_path: usage_mode
+          op: not_equals
+          value: SHORT_LIVED_CERTIFICATE
+      price_slug: privateca-certificates-issued
+      basis: every certificate this authority issues or renews, once. The price steps down past 1,000 a month
+    - sku_meter: certificates issued
+      applies_when:
+        - field_path: usage_mode
           op: equals
-          value: "true"
-      text: certificates ACM auto-renews from this CA each bill a fresh issuance fee at their renewal cadence
-    - applies_when:
+          value: SHORT_LIVED_CERTIFICATE
+      price_slug: privateca-short-lived-certificates-issued
+      basis: every certificate this authority issues or renews, once
+    - sku_meter: OCSP response handling
+      applies_when:
         - field_path: revocation.ocsp.enabled
           op: equals
           value: "true"
-      text: OCSP bills $0.06 per certificate queried per month plus $0.20 per 100,000 queries (us-east-1) -- relying-party validation traffic
+      price_slug: privateca-ocsp-responses
+      basis: every certificate whose status someone checks in a month, plus a small charge per check
+  exclusions:
+    - text: the certificates themselves are not in the figure, because nothing here says how many will be issued
     - applies_when:
         - field_path: revocation.crl.enabled
           op: equals

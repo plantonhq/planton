@@ -48,6 +48,10 @@ spec:
       price_slug: cloudwatch-logs-ingestion
       basis: every GB of access logs written to CloudWatch
   exclusions:
+    - applies_when:
+        - field_path: authorizers
+          op: is_set
+      text: an authorizer that runs a function bills on that function
     - text: backend compute (the Lambda functions and services behind the routes) bills on its own components
     - text: detailed metrics and X-Ray traces bill on those services at their own rates
     - text: data transfer out bills per GB; PRIVATE endpoint charges bill on the referenced AwsVpcEndpoint components

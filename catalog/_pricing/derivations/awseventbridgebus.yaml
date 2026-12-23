@@ -42,6 +42,14 @@ spec:
       price_slug: eventbridge-archive-storage
       basis: every GB of events an archive keeps
   exclusions:
+    - applies_when:
+        - field_path: kms_key_identifier
+          op: is_set
+      text: encrypting events with your own key calls KMS, and those requests bill on the key
+    - applies_when:
+        - field_path: dead_letter_config
+          op: is_set
+      text: events that cannot be delivered bill on the queue that keeps them
     - text: event volume is entirely traffic-driven -- an idle bus with no archives bills nothing
     - text: payloads bill in 64 KB chunks, so average event size scales the effective per-event rate
     - text: delivery to another event bus or another account is its own per-million meter that follows composition, not this manifest

@@ -38,9 +38,17 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "87.6000"
       total_list_cost: "175.2000"
+      at_most_unknown_reason: AWS adds capacity units as indexing and searches grow, up to a limit set on the account, not in this manifest
+      rates:
+        - sku_meter: managed storage
+          service_name: Amazon OpenSearch Service
+          pricing_unit: GB-months
+          list_unit_price: "0.024"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonES/20261210175508/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of indexed data kept
       exclusions:
         - OCU usage above the minimum floor scales with indexing and query load and bills at the same per-OCU-hour rate
-        - managed storage bills per GB-month and grows with the indexed data -- zero at creation, unbounded without retention_rules
       notes: The OCU floor is account-scoped -- collections encrypted with the same KMS key share one OCU pool, so this estimate carries the full floor as if this collection is the first on its key; sibling collections on the same key add usage, not a second floor. Standby replicas are disabled -- half the floor cost, single-AZ compute; storage durability remains multi-AZ. The choice is fixed at create time.
     - preset: 02-production-timeseries
       region_assumption: us-east-1
@@ -66,9 +74,17 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "175.2000"
       total_list_cost: "350.4000"
+      at_most_unknown_reason: AWS adds capacity units as indexing and searches grow, up to a limit set on the account, not in this manifest
+      rates:
+        - sku_meter: managed storage
+          service_name: Amazon OpenSearch Service
+          pricing_unit: GB-months
+          list_unit_price: "0.024"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonES/20261210175508/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of indexed data kept
       exclusions:
         - OCU usage above the minimum floor scales with indexing and query load and bills at the same per-OCU-hour rate
-        - managed storage bills per GB-month and grows with the indexed data -- zero at creation, unbounded without retention_rules
       notes: The OCU floor is account-scoped -- collections encrypted with the same KMS key share one OCU pool, so this estimate carries the full floor as if this collection is the first on its key; sibling collections on the same key add usage, not a second floor.
     - preset: 03-bedrock-vector-store
       region_assumption: us-east-1
@@ -94,7 +110,15 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "87.6000"
       total_list_cost: "175.2000"
+      at_most_unknown_reason: AWS adds capacity units as indexing and searches grow, up to a limit set on the account, not in this manifest
+      rates:
+        - sku_meter: managed storage
+          service_name: Amazon OpenSearch Service
+          pricing_unit: GB-months
+          list_unit_price: "0.024"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonES/20261210175508/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of indexed data kept
       exclusions:
         - OCU usage above the minimum floor scales with indexing and query load and bills at the same per-OCU-hour rate
-        - managed storage bills per GB-month and grows with the indexed data -- zero at creation, unbounded without retention_rules
       notes: The OCU floor is account-scoped -- collections encrypted with the same KMS key share one OCU pool, so this estimate carries the full floor as if this collection is the first on its key; sibling collections on the same key add usage, not a second floor. VECTORSEARCH collections pool their OCUs separately from search and time-series collections, even on the same KMS key -- the first vector collection starts its own floor. Standby replicas are disabled -- half the floor cost, single-AZ compute; storage durability remains multi-AZ. The choice is fixed at create time.

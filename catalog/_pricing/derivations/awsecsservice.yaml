@@ -1,0 +1,1512 @@
+# Cost derivation: a service on Fargate bills its task definition's vCPUs
+# and memory for every task it runs, plus each task's own disk, extra
+# temporary storage and public address. The price now is the fewest tasks it
+# keeps, and the most is what autoscaling allows. Fargate Spot tasks have
+# only a maximum. A service on EC2 machines adds no compute charge of its
+# own. An unset launch type is Fargate: both modules send it. Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsecsservice
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  links:
+    - name: task
+      via_field: task_definition
+      kind: AwsEcsTaskDefinition
+      preset_spec:
+        cpu: 512
+        memory: 1024
+  tables:
+    - name: operating_systems
+      rows:
+        - match:
+            - LINUX
+          values:
+            price: linux
+        - match:
+            - WINDOWS_SERVER_2019_CORE
+            - WINDOWS_SERVER_2019_FULL
+            - WINDOWS_SERVER_2022_CORE
+            - WINDOWS_SERVER_2022_FULL
+            - WINDOWS_SERVER_2025_CORE
+            - WINDOWS_SERVER_2025_FULL
+          values:
+            price: windows
+    - name: architectures
+      rows:
+        - match:
+            - X86_64
+          values:
+            price: x86_64
+        - match:
+            - ARM64
+          values:
+            price: arm64
+  refusals:
+    - when:
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE
+          any_element_of: capacity_provider_strategy
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE_SPOT
+          any_element_of: capacity_provider_strategy
+      reason: this service splits its tasks between Fargate and Fargate Spot, and these rules cannot work out the split
+    - when:
+        - field_path: capacity_provider_strategy
+          op: is_unset
+        - field_path: launch_type
+          op: not_equals
+          value: EC2
+        - field_path: launch_type
+          op: not_equals
+          value: EXTERNAL
+        - field_path: $task.cpu
+          op: equals
+          value: "0"
+      reason: the task definition states no task size (cpu and memory), and Fargate bills by it
+    - when:
+        - field_path: capacity_provider_strategy
+          op: is_unset
+        - field_path: launch_type
+          op: not_equals
+          value: EC2
+        - field_path: launch_type
+          op: not_equals
+          value: EXTERNAL
+        - field_path: $task.memory
+          op: equals
+          value: "0"
+      reason: the task definition states no task size (cpu and memory), and Fargate bills by it
+    - when:
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE
+          any_element_of: capacity_provider_strategy
+        - field_path: $task.cpu
+          op: equals
+          value: "0"
+      reason: the task definition states no task size (cpu and memory), and Fargate bills by it
+    - when:
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE
+          any_element_of: capacity_provider_strategy
+        - field_path: $task.memory
+          op: equals
+          value: "0"
+      reason: the task definition states no task size (cpu and memory), and Fargate bills by it
+    - when:
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE_SPOT
+          any_element_of: capacity_provider_strategy
+        - field_path: $task.cpu
+          op: equals
+          value: "0"
+      reason: the task definition states no task size (cpu and memory), and Fargate bills by it
+    - when:
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE_SPOT
+          any_element_of: capacity_provider_strategy
+        - field_path: $task.memory
+          op: equals
+          value: "0"
+      reason: the task definition states no task size (cpu and memory), and Fargate bills by it
+    - when:
+        - field_path: volume_configuration
+          op: is_set
+        - field_path: volume_configuration.managed_ebs_volume.size_in_gb
+          op: equals
+          value: "0"
+      reason: each task's disk takes its size from a snapshot, which this manifest does not show
+    - when:
+        - field_path: volume_configuration
+          op: is_set
+        - field_path: volume_configuration.managed_ebs_volume.volume_type
+          op: equals
+          value: io2
+      reason: io2 performance bills at rates that step down past 32,000 IOPS, which these rules cannot split, so a figure could be too high
+  lines:
+    - sku_meter: task vCPU hours
+      applies_when:
+        - field_path: capacity_provider_strategy
+          op: is_unset
+        - field_path: launch_type
+          op: not_equals
+          value: EC2
+        - field_path: launch_type
+          op: not_equals
+          value: EXTERNAL
+        - field_path: autoscaling
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: autoscaling.min_tasks
+        - field_value:
+            field_path: $task.cpu
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      price_lookup:
+        service_name: AWS Fargate
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: component
+            constant: vcpu
+          - key: operating_system
+            from_table:
+              table: operating_systems
+              column: price
+              field_path: $task.runtime_platform.operating_system_family
+              default_when_unset: LINUX
+          - key: architecture
+            from_table:
+              table: architectures
+              column: price
+              field_path: $task.runtime_platform.cpu_architecture
+              default_when_unset: X86_64
+      basis: the fewest tasks autoscaling keeps (min_tasks) x the task definition's vCPUs x 730 hours
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_tasks
+        - field_value:
+            field_path: $task.cpu
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      at_most_basis: the most tasks autoscaling runs (max_tasks) x the task definition's vCPUs x 730 hours
+    - sku_meter: task vCPU hours
+      applies_when:
+        - field_path: capacity_provider_strategy
+          op: is_unset
+        - field_path: launch_type
+          op: not_equals
+          value: EC2
+        - field_path: launch_type
+          op: not_equals
+          value: EXTERNAL
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: desired_count
+        - field_value:
+            field_path: $task.cpu
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      price_lookup:
+        service_name: AWS Fargate
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: component
+            constant: vcpu
+          - key: operating_system
+            from_table:
+              table: operating_systems
+              column: price
+              field_path: $task.runtime_platform.operating_system_family
+              default_when_unset: LINUX
+          - key: architecture
+            from_table:
+              table: architectures
+              column: price
+              field_path: $task.runtime_platform.cpu_architecture
+              default_when_unset: X86_64
+      basis: desired_count tasks x the task definition's vCPUs x 730 hours
+    - sku_meter: task vCPU hours
+      applies_when:
+        - field_path: capacity_provider_strategy
+          op: is_unset
+        - field_path: launch_type
+          op: not_equals
+          value: EC2
+        - field_path: launch_type
+          op: not_equals
+          value: EXTERNAL
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_unset
+      quantity:
+        - constant: "1"
+        - field_value:
+            field_path: $task.cpu
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      price_lookup:
+        service_name: AWS Fargate
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: component
+            constant: vcpu
+          - key: operating_system
+            from_table:
+              table: operating_systems
+              column: price
+              field_path: $task.runtime_platform.operating_system_family
+              default_when_unset: LINUX
+          - key: architecture
+            from_table:
+              table: architectures
+              column: price
+              field_path: $task.runtime_platform.cpu_architecture
+              default_when_unset: X86_64
+      basis: one task (desired_count when unset) x the task definition's vCPUs x 730 hours
+    - sku_meter: task vCPU hours
+      applies_when:
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE
+          any_element_of: capacity_provider_strategy
+        - field_path: autoscaling
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: autoscaling.min_tasks
+        - field_value:
+            field_path: $task.cpu
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      price_lookup:
+        service_name: AWS Fargate
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: component
+            constant: vcpu
+          - key: operating_system
+            from_table:
+              table: operating_systems
+              column: price
+              field_path: $task.runtime_platform.operating_system_family
+              default_when_unset: LINUX
+          - key: architecture
+            from_table:
+              table: architectures
+              column: price
+              field_path: $task.runtime_platform.cpu_architecture
+              default_when_unset: X86_64
+      basis: the fewest tasks autoscaling keeps (min_tasks) x the task definition's vCPUs x 730 hours
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_tasks
+        - field_value:
+            field_path: $task.cpu
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      at_most_basis: the most tasks autoscaling runs (max_tasks) x the task definition's vCPUs x 730 hours
+    - sku_meter: task vCPU hours
+      applies_when:
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE
+          any_element_of: capacity_provider_strategy
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: desired_count
+        - field_value:
+            field_path: $task.cpu
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      price_lookup:
+        service_name: AWS Fargate
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: component
+            constant: vcpu
+          - key: operating_system
+            from_table:
+              table: operating_systems
+              column: price
+              field_path: $task.runtime_platform.operating_system_family
+              default_when_unset: LINUX
+          - key: architecture
+            from_table:
+              table: architectures
+              column: price
+              field_path: $task.runtime_platform.cpu_architecture
+              default_when_unset: X86_64
+      basis: desired_count tasks x the task definition's vCPUs x 730 hours
+    - sku_meter: task vCPU hours
+      applies_when:
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE
+          any_element_of: capacity_provider_strategy
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_unset
+      quantity:
+        - constant: "1"
+        - field_value:
+            field_path: $task.cpu
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      price_lookup:
+        service_name: AWS Fargate
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: component
+            constant: vcpu
+          - key: operating_system
+            from_table:
+              table: operating_systems
+              column: price
+              field_path: $task.runtime_platform.operating_system_family
+              default_when_unset: LINUX
+          - key: architecture
+            from_table:
+              table: architectures
+              column: price
+              field_path: $task.runtime_platform.cpu_architecture
+              default_when_unset: X86_64
+      basis: one task (desired_count when unset) x the task definition's vCPUs x 730 hours
+    - sku_meter: task vCPU hours
+      applies_when:
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE_SPOT
+          any_element_of: capacity_provider_strategy
+        - field_path: autoscaling
+          op: is_set
+      price_lookup:
+        service_name: AWS Fargate
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: component
+            constant: vcpu
+          - key: operating_system
+            from_table:
+              table: operating_systems
+              column: price
+              field_path: $task.runtime_platform.operating_system_family
+              default_when_unset: LINUX
+          - key: architecture
+            from_table:
+              table: architectures
+              column: price
+              field_path: $task.runtime_platform.cpu_architecture
+              default_when_unset: X86_64
+      basis: 'Fargate Spot tasks have no figure for now: the market sets the price, under the On-Demand one'
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_tasks
+        - field_value:
+            field_path: $task.cpu
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      at_most_basis: the most tasks autoscaling runs (max_tasks) x the task definition's vCPUs x 730 hours, at the On-Demand price Spot never passes
+    - sku_meter: task vCPU hours
+      applies_when:
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE_SPOT
+          any_element_of: capacity_provider_strategy
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_set
+      price_lookup:
+        service_name: AWS Fargate
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: component
+            constant: vcpu
+          - key: operating_system
+            from_table:
+              table: operating_systems
+              column: price
+              field_path: $task.runtime_platform.operating_system_family
+              default_when_unset: LINUX
+          - key: architecture
+            from_table:
+              table: architectures
+              column: price
+              field_path: $task.runtime_platform.cpu_architecture
+              default_when_unset: X86_64
+      basis: 'Fargate Spot tasks have no figure for now: the market sets the price, under the On-Demand one'
+      at_most_quantity:
+        - field_value:
+            field_path: desired_count
+        - field_value:
+            field_path: $task.cpu
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      at_most_basis: desired_count tasks x the task definition's vCPUs x 730 hours, at the On-Demand price Spot never passes
+    - sku_meter: task vCPU hours
+      applies_when:
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE_SPOT
+          any_element_of: capacity_provider_strategy
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_unset
+      price_lookup:
+        service_name: AWS Fargate
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: component
+            constant: vcpu
+          - key: operating_system
+            from_table:
+              table: operating_systems
+              column: price
+              field_path: $task.runtime_platform.operating_system_family
+              default_when_unset: LINUX
+          - key: architecture
+            from_table:
+              table: architectures
+              column: price
+              field_path: $task.runtime_platform.cpu_architecture
+              default_when_unset: X86_64
+      basis: 'Fargate Spot tasks have no figure for now: the market sets the price, under the On-Demand one'
+      at_most_quantity:
+        - constant: "1"
+        - field_value:
+            field_path: $task.cpu
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      at_most_basis: one task (desired_count when unset) x the task definition's vCPUs x 730 hours, at the On-Demand price Spot never passes
+    - sku_meter: task memory hours
+      applies_when:
+        - field_path: capacity_provider_strategy
+          op: is_unset
+        - field_path: launch_type
+          op: not_equals
+          value: EC2
+        - field_path: launch_type
+          op: not_equals
+          value: EXTERNAL
+        - field_path: autoscaling
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: autoscaling.min_tasks
+        - field_value:
+            field_path: $task.memory
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      price_lookup:
+        service_name: AWS Fargate
+        pricing_unit: GB-hours
+        attributes:
+          - key: component
+            constant: memory
+          - key: operating_system
+            from_table:
+              table: operating_systems
+              column: price
+              field_path: $task.runtime_platform.operating_system_family
+              default_when_unset: LINUX
+          - key: architecture
+            from_table:
+              table: architectures
+              column: price
+              field_path: $task.runtime_platform.cpu_architecture
+              default_when_unset: X86_64
+      basis: the fewest tasks autoscaling keeps (min_tasks) x the task definition's memory in GB x 730 hours
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_tasks
+        - field_value:
+            field_path: $task.memory
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      at_most_basis: the most tasks autoscaling runs (max_tasks) x the task definition's memory in GB x 730 hours
+    - sku_meter: task memory hours
+      applies_when:
+        - field_path: capacity_provider_strategy
+          op: is_unset
+        - field_path: launch_type
+          op: not_equals
+          value: EC2
+        - field_path: launch_type
+          op: not_equals
+          value: EXTERNAL
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: desired_count
+        - field_value:
+            field_path: $task.memory
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      price_lookup:
+        service_name: AWS Fargate
+        pricing_unit: GB-hours
+        attributes:
+          - key: component
+            constant: memory
+          - key: operating_system
+            from_table:
+              table: operating_systems
+              column: price
+              field_path: $task.runtime_platform.operating_system_family
+              default_when_unset: LINUX
+          - key: architecture
+            from_table:
+              table: architectures
+              column: price
+              field_path: $task.runtime_platform.cpu_architecture
+              default_when_unset: X86_64
+      basis: desired_count tasks x the task definition's memory in GB x 730 hours
+    - sku_meter: task memory hours
+      applies_when:
+        - field_path: capacity_provider_strategy
+          op: is_unset
+        - field_path: launch_type
+          op: not_equals
+          value: EC2
+        - field_path: launch_type
+          op: not_equals
+          value: EXTERNAL
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_unset
+      quantity:
+        - constant: "1"
+        - field_value:
+            field_path: $task.memory
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      price_lookup:
+        service_name: AWS Fargate
+        pricing_unit: GB-hours
+        attributes:
+          - key: component
+            constant: memory
+          - key: operating_system
+            from_table:
+              table: operating_systems
+              column: price
+              field_path: $task.runtime_platform.operating_system_family
+              default_when_unset: LINUX
+          - key: architecture
+            from_table:
+              table: architectures
+              column: price
+              field_path: $task.runtime_platform.cpu_architecture
+              default_when_unset: X86_64
+      basis: one task (desired_count when unset) x the task definition's memory in GB x 730 hours
+    - sku_meter: task memory hours
+      applies_when:
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE
+          any_element_of: capacity_provider_strategy
+        - field_path: autoscaling
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: autoscaling.min_tasks
+        - field_value:
+            field_path: $task.memory
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      price_lookup:
+        service_name: AWS Fargate
+        pricing_unit: GB-hours
+        attributes:
+          - key: component
+            constant: memory
+          - key: operating_system
+            from_table:
+              table: operating_systems
+              column: price
+              field_path: $task.runtime_platform.operating_system_family
+              default_when_unset: LINUX
+          - key: architecture
+            from_table:
+              table: architectures
+              column: price
+              field_path: $task.runtime_platform.cpu_architecture
+              default_when_unset: X86_64
+      basis: the fewest tasks autoscaling keeps (min_tasks) x the task definition's memory in GB x 730 hours
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_tasks
+        - field_value:
+            field_path: $task.memory
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      at_most_basis: the most tasks autoscaling runs (max_tasks) x the task definition's memory in GB x 730 hours
+    - sku_meter: task memory hours
+      applies_when:
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE
+          any_element_of: capacity_provider_strategy
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: desired_count
+        - field_value:
+            field_path: $task.memory
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      price_lookup:
+        service_name: AWS Fargate
+        pricing_unit: GB-hours
+        attributes:
+          - key: component
+            constant: memory
+          - key: operating_system
+            from_table:
+              table: operating_systems
+              column: price
+              field_path: $task.runtime_platform.operating_system_family
+              default_when_unset: LINUX
+          - key: architecture
+            from_table:
+              table: architectures
+              column: price
+              field_path: $task.runtime_platform.cpu_architecture
+              default_when_unset: X86_64
+      basis: desired_count tasks x the task definition's memory in GB x 730 hours
+    - sku_meter: task memory hours
+      applies_when:
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE
+          any_element_of: capacity_provider_strategy
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_unset
+      quantity:
+        - constant: "1"
+        - field_value:
+            field_path: $task.memory
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      price_lookup:
+        service_name: AWS Fargate
+        pricing_unit: GB-hours
+        attributes:
+          - key: component
+            constant: memory
+          - key: operating_system
+            from_table:
+              table: operating_systems
+              column: price
+              field_path: $task.runtime_platform.operating_system_family
+              default_when_unset: LINUX
+          - key: architecture
+            from_table:
+              table: architectures
+              column: price
+              field_path: $task.runtime_platform.cpu_architecture
+              default_when_unset: X86_64
+      basis: one task (desired_count when unset) x the task definition's memory in GB x 730 hours
+    - sku_meter: task memory hours
+      applies_when:
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE_SPOT
+          any_element_of: capacity_provider_strategy
+        - field_path: autoscaling
+          op: is_set
+      price_lookup:
+        service_name: AWS Fargate
+        pricing_unit: GB-hours
+        attributes:
+          - key: component
+            constant: memory
+          - key: operating_system
+            from_table:
+              table: operating_systems
+              column: price
+              field_path: $task.runtime_platform.operating_system_family
+              default_when_unset: LINUX
+          - key: architecture
+            from_table:
+              table: architectures
+              column: price
+              field_path: $task.runtime_platform.cpu_architecture
+              default_when_unset: X86_64
+      basis: 'Fargate Spot tasks have no figure for now: the market sets the price, under the On-Demand one'
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_tasks
+        - field_value:
+            field_path: $task.memory
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      at_most_basis: the most tasks autoscaling runs (max_tasks) x the task definition's memory in GB x 730 hours, at the On-Demand price Spot never passes
+    - sku_meter: task memory hours
+      applies_when:
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE_SPOT
+          any_element_of: capacity_provider_strategy
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_set
+      price_lookup:
+        service_name: AWS Fargate
+        pricing_unit: GB-hours
+        attributes:
+          - key: component
+            constant: memory
+          - key: operating_system
+            from_table:
+              table: operating_systems
+              column: price
+              field_path: $task.runtime_platform.operating_system_family
+              default_when_unset: LINUX
+          - key: architecture
+            from_table:
+              table: architectures
+              column: price
+              field_path: $task.runtime_platform.cpu_architecture
+              default_when_unset: X86_64
+      basis: 'Fargate Spot tasks have no figure for now: the market sets the price, under the On-Demand one'
+      at_most_quantity:
+        - field_value:
+            field_path: desired_count
+        - field_value:
+            field_path: $task.memory
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      at_most_basis: desired_count tasks x the task definition's memory in GB x 730 hours, at the On-Demand price Spot never passes
+    - sku_meter: task memory hours
+      applies_when:
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE_SPOT
+          any_element_of: capacity_provider_strategy
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_unset
+      price_lookup:
+        service_name: AWS Fargate
+        pricing_unit: GB-hours
+        attributes:
+          - key: component
+            constant: memory
+          - key: operating_system
+            from_table:
+              table: operating_systems
+              column: price
+              field_path: $task.runtime_platform.operating_system_family
+              default_when_unset: LINUX
+          - key: architecture
+            from_table:
+              table: architectures
+              column: price
+              field_path: $task.runtime_platform.cpu_architecture
+              default_when_unset: X86_64
+      basis: 'Fargate Spot tasks have no figure for now: the market sets the price, under the On-Demand one'
+      at_most_quantity:
+        - constant: "1"
+        - field_value:
+            field_path: $task.memory
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      at_most_basis: one task (desired_count when unset) x the task definition's memory in GB x 730 hours, at the On-Demand price Spot never passes
+    - sku_meter: Windows license hours
+      applies_when:
+        - field_path: capacity_provider_strategy
+          op: is_unset
+        - field_path: launch_type
+          op: not_equals
+          value: EC2
+        - field_path: launch_type
+          op: not_equals
+          value: EXTERNAL
+        - field_path: autoscaling
+          op: is_set
+        - field_path: $task.runtime_platform.operating_system_family
+          op: starts_with
+          value: WINDOWS
+      quantity:
+        - field_value:
+            field_path: autoscaling.min_tasks
+        - field_value:
+            field_path: $task.cpu
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      price_slug: fargate-windows-license-vcpu-hours
+      basis: the fewest tasks autoscaling keeps (min_tasks) x the task definition's vCPUs, for the Windows license x 730 hours
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_tasks
+        - field_value:
+            field_path: $task.cpu
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      at_most_basis: the most tasks autoscaling runs (max_tasks) x the task definition's vCPUs, for the Windows license x 730 hours
+    - sku_meter: Windows license hours
+      applies_when:
+        - field_path: capacity_provider_strategy
+          op: is_unset
+        - field_path: launch_type
+          op: not_equals
+          value: EC2
+        - field_path: launch_type
+          op: not_equals
+          value: EXTERNAL
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_set
+        - field_path: $task.runtime_platform.operating_system_family
+          op: starts_with
+          value: WINDOWS
+      quantity:
+        - field_value:
+            field_path: desired_count
+        - field_value:
+            field_path: $task.cpu
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      price_slug: fargate-windows-license-vcpu-hours
+      basis: desired_count tasks x the task definition's vCPUs, for the Windows license x 730 hours
+    - sku_meter: Windows license hours
+      applies_when:
+        - field_path: capacity_provider_strategy
+          op: is_unset
+        - field_path: launch_type
+          op: not_equals
+          value: EC2
+        - field_path: launch_type
+          op: not_equals
+          value: EXTERNAL
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_unset
+        - field_path: $task.runtime_platform.operating_system_family
+          op: starts_with
+          value: WINDOWS
+      quantity:
+        - constant: "1"
+        - field_value:
+            field_path: $task.cpu
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      price_slug: fargate-windows-license-vcpu-hours
+      basis: one task (desired_count when unset) x the task definition's vCPUs, for the Windows license x 730 hours
+    - sku_meter: Windows license hours
+      applies_when:
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE
+          any_element_of: capacity_provider_strategy
+        - field_path: autoscaling
+          op: is_set
+        - field_path: $task.runtime_platform.operating_system_family
+          op: starts_with
+          value: WINDOWS
+      quantity:
+        - field_value:
+            field_path: autoscaling.min_tasks
+        - field_value:
+            field_path: $task.cpu
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      price_slug: fargate-windows-license-vcpu-hours
+      basis: the fewest tasks autoscaling keeps (min_tasks) x the task definition's vCPUs, for the Windows license x 730 hours
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_tasks
+        - field_value:
+            field_path: $task.cpu
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      at_most_basis: the most tasks autoscaling runs (max_tasks) x the task definition's vCPUs, for the Windows license x 730 hours
+    - sku_meter: Windows license hours
+      applies_when:
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE
+          any_element_of: capacity_provider_strategy
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_set
+        - field_path: $task.runtime_platform.operating_system_family
+          op: starts_with
+          value: WINDOWS
+      quantity:
+        - field_value:
+            field_path: desired_count
+        - field_value:
+            field_path: $task.cpu
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      price_slug: fargate-windows-license-vcpu-hours
+      basis: desired_count tasks x the task definition's vCPUs, for the Windows license x 730 hours
+    - sku_meter: Windows license hours
+      applies_when:
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE
+          any_element_of: capacity_provider_strategy
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_unset
+        - field_path: $task.runtime_platform.operating_system_family
+          op: starts_with
+          value: WINDOWS
+      quantity:
+        - constant: "1"
+        - field_value:
+            field_path: $task.cpu
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      price_slug: fargate-windows-license-vcpu-hours
+      basis: one task (desired_count when unset) x the task definition's vCPUs, for the Windows license x 730 hours
+    - sku_meter: task ephemeral storage
+      applies_when:
+        - field_path: capacity_provider_strategy
+          op: is_unset
+        - field_path: launch_type
+          op: not_equals
+          value: EC2
+        - field_path: launch_type
+          op: not_equals
+          value: EXTERNAL
+        - field_path: autoscaling
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: autoscaling.min_tasks
+        - subtract_baseline:
+            field_path: $task.ephemeral_storage_gib
+            baseline: "20"
+        - hours_in_month: true
+      price_slug: fargate-ephemeral-storage-gb-hours
+      basis: the fewest tasks autoscaling keeps (min_tasks) x temporary storage above the free 20 GiB of each task x 730 hours
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_tasks
+        - subtract_baseline:
+            field_path: $task.ephemeral_storage_gib
+            baseline: "20"
+        - hours_in_month: true
+      at_most_basis: the most tasks autoscaling runs (max_tasks) x temporary storage above the free 20 GiB of each task x 730 hours
+    - sku_meter: task ephemeral storage
+      applies_when:
+        - field_path: capacity_provider_strategy
+          op: is_unset
+        - field_path: launch_type
+          op: not_equals
+          value: EC2
+        - field_path: launch_type
+          op: not_equals
+          value: EXTERNAL
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: desired_count
+        - subtract_baseline:
+            field_path: $task.ephemeral_storage_gib
+            baseline: "20"
+        - hours_in_month: true
+      price_slug: fargate-ephemeral-storage-gb-hours
+      basis: desired_count tasks x temporary storage above the free 20 GiB of each task x 730 hours
+    - sku_meter: task ephemeral storage
+      applies_when:
+        - field_path: capacity_provider_strategy
+          op: is_unset
+        - field_path: launch_type
+          op: not_equals
+          value: EC2
+        - field_path: launch_type
+          op: not_equals
+          value: EXTERNAL
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_unset
+      quantity:
+        - constant: "1"
+        - subtract_baseline:
+            field_path: $task.ephemeral_storage_gib
+            baseline: "20"
+        - hours_in_month: true
+      price_slug: fargate-ephemeral-storage-gb-hours
+      basis: one task (desired_count when unset) x temporary storage above the free 20 GiB of each task x 730 hours
+    - sku_meter: task ephemeral storage
+      applies_when:
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE
+          any_element_of: capacity_provider_strategy
+        - field_path: autoscaling
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: autoscaling.min_tasks
+        - subtract_baseline:
+            field_path: $task.ephemeral_storage_gib
+            baseline: "20"
+        - hours_in_month: true
+      price_slug: fargate-ephemeral-storage-gb-hours
+      basis: the fewest tasks autoscaling keeps (min_tasks) x temporary storage above the free 20 GiB of each task x 730 hours
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_tasks
+        - subtract_baseline:
+            field_path: $task.ephemeral_storage_gib
+            baseline: "20"
+        - hours_in_month: true
+      at_most_basis: the most tasks autoscaling runs (max_tasks) x temporary storage above the free 20 GiB of each task x 730 hours
+    - sku_meter: task ephemeral storage
+      applies_when:
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE
+          any_element_of: capacity_provider_strategy
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: desired_count
+        - subtract_baseline:
+            field_path: $task.ephemeral_storage_gib
+            baseline: "20"
+        - hours_in_month: true
+      price_slug: fargate-ephemeral-storage-gb-hours
+      basis: desired_count tasks x temporary storage above the free 20 GiB of each task x 730 hours
+    - sku_meter: task ephemeral storage
+      applies_when:
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE
+          any_element_of: capacity_provider_strategy
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_unset
+      quantity:
+        - constant: "1"
+        - subtract_baseline:
+            field_path: $task.ephemeral_storage_gib
+            baseline: "20"
+        - hours_in_month: true
+      price_slug: fargate-ephemeral-storage-gb-hours
+      basis: one task (desired_count when unset) x temporary storage above the free 20 GiB of each task x 730 hours
+    - sku_meter: task ephemeral storage
+      applies_when:
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE_SPOT
+          any_element_of: capacity_provider_strategy
+        - field_path: autoscaling
+          op: is_set
+      price_slug: fargate-ephemeral-storage-gb-hours
+      basis: 'Fargate Spot tasks have no figure for now: the market sets the price, under the On-Demand one'
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_tasks
+        - subtract_baseline:
+            field_path: $task.ephemeral_storage_gib
+            baseline: "20"
+        - hours_in_month: true
+      at_most_basis: the most tasks autoscaling runs (max_tasks) x temporary storage above the free 20 GiB of each task x 730 hours, at the On-Demand price Spot never passes
+    - sku_meter: task ephemeral storage
+      applies_when:
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE_SPOT
+          any_element_of: capacity_provider_strategy
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_set
+      price_slug: fargate-ephemeral-storage-gb-hours
+      basis: 'Fargate Spot tasks have no figure for now: the market sets the price, under the On-Demand one'
+      at_most_quantity:
+        - field_value:
+            field_path: desired_count
+        - subtract_baseline:
+            field_path: $task.ephemeral_storage_gib
+            baseline: "20"
+        - hours_in_month: true
+      at_most_basis: desired_count tasks x temporary storage above the free 20 GiB of each task x 730 hours, at the On-Demand price Spot never passes
+    - sku_meter: task ephemeral storage
+      applies_when:
+        - field_path: capacity_provider
+          op: equals
+          value: FARGATE_SPOT
+          any_element_of: capacity_provider_strategy
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_unset
+      price_slug: fargate-ephemeral-storage-gb-hours
+      basis: 'Fargate Spot tasks have no figure for now: the market sets the price, under the On-Demand one'
+      at_most_quantity:
+        - constant: "1"
+        - subtract_baseline:
+            field_path: $task.ephemeral_storage_gib
+            baseline: "20"
+        - hours_in_month: true
+      at_most_basis: one task (desired_count when unset) x temporary storage above the free 20 GiB of each task x 730 hours, at the On-Demand price Spot never passes
+    - sku_meter: task EBS storage
+      applies_when:
+        - field_path: volume_configuration
+          op: is_set
+        - field_path: autoscaling
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: autoscaling.min_tasks
+        - field_value:
+            field_path: volume_configuration.managed_ebs_volume.size_in_gb
+      price_lookup:
+        service_name: Amazon Elastic Block Store
+        pricing_unit: GB-months
+        attributes:
+          - key: volume_type
+            from_field: volume_configuration.managed_ebs_volume.volume_type
+            assumption_when_unset: gp3
+      basis: the fewest tasks autoscaling keeps (min_tasks) x each task's own disk, in GB (a gp3 disk when the type is unset)
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_tasks
+        - field_value:
+            field_path: volume_configuration.managed_ebs_volume.size_in_gb
+      at_most_basis: the most tasks autoscaling runs (max_tasks) x each task's own disk, in GB (a gp3 disk when the type is unset)
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: volume_configuration
+          op: is_set
+        - field_path: volume_configuration.managed_ebs_volume.volume_type
+          op: equals
+          value: gp3
+        - field_path: autoscaling
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: autoscaling.min_tasks
+        - subtract_baseline:
+            field_path: volume_configuration.managed_ebs_volume.iops
+            baseline: "3000"
+      price_slug: ebs-gp3-iops
+      basis: the fewest tasks autoscaling keeps (min_tasks) x its disk's IOPS above the 3,000 included
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_tasks
+        - subtract_baseline:
+            field_path: volume_configuration.managed_ebs_volume.iops
+            baseline: "3000"
+      at_most_basis: the most tasks autoscaling runs (max_tasks) x its disk's IOPS above the 3,000 included
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: volume_configuration
+          op: is_set
+        - field_path: volume_configuration.managed_ebs_volume.volume_type
+          op: equals
+          value: io1
+        - field_path: autoscaling
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: autoscaling.min_tasks
+        - field_value:
+            field_path: volume_configuration.managed_ebs_volume.iops
+      price_slug: ebs-io1-iops
+      basis: the fewest tasks autoscaling keeps (min_tasks) x its disk's provisioned IOPS
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_tasks
+        - field_value:
+            field_path: volume_configuration.managed_ebs_volume.iops
+      at_most_basis: the most tasks autoscaling runs (max_tasks) x its disk's provisioned IOPS
+    - sku_meter: provisioned throughput
+      applies_when:
+        - field_path: volume_configuration
+          op: is_set
+        - field_path: volume_configuration.managed_ebs_volume.volume_type
+          op: equals
+          value: gp3
+        - field_path: autoscaling
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: autoscaling.min_tasks
+        - subtract_baseline:
+            field_path: volume_configuration.managed_ebs_volume.throughput
+            baseline: "125"
+        - constant: "0.0009765625"
+      price_slug: ebs-gp3-throughput
+      basis: the fewest tasks autoscaling keeps (min_tasks) x its disk's throughput above the 125 MiB/s included, sold by the GiB/s
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_tasks
+        - subtract_baseline:
+            field_path: volume_configuration.managed_ebs_volume.throughput
+            baseline: "125"
+        - constant: "0.0009765625"
+      at_most_basis: the most tasks autoscaling runs (max_tasks) x its disk's throughput above the 125 MiB/s included, sold by the GiB/s
+    - sku_meter: public IPv4 addresses
+      applies_when:
+        - field_path: network.assign_public_ip
+          op: equals
+          value: "true"
+        - field_path: autoscaling
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: autoscaling.min_tasks
+        - hours_in_month: true
+      price_slug: public-ipv4-in-use
+      basis: the fewest tasks autoscaling keeps (min_tasks) x one public address each x 730 hours
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_tasks
+        - hours_in_month: true
+      at_most_basis: the most tasks autoscaling runs (max_tasks) x one public address each x 730 hours
+    - sku_meter: task EBS storage
+      applies_when:
+        - field_path: volume_configuration
+          op: is_set
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: desired_count
+        - field_value:
+            field_path: volume_configuration.managed_ebs_volume.size_in_gb
+      price_lookup:
+        service_name: Amazon Elastic Block Store
+        pricing_unit: GB-months
+        attributes:
+          - key: volume_type
+            from_field: volume_configuration.managed_ebs_volume.volume_type
+            assumption_when_unset: gp3
+      basis: desired_count tasks x each task's own disk, in GB (a gp3 disk when the type is unset)
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: volume_configuration
+          op: is_set
+        - field_path: volume_configuration.managed_ebs_volume.volume_type
+          op: equals
+          value: gp3
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: desired_count
+        - subtract_baseline:
+            field_path: volume_configuration.managed_ebs_volume.iops
+            baseline: "3000"
+      price_slug: ebs-gp3-iops
+      basis: desired_count tasks x its disk's IOPS above the 3,000 included
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: volume_configuration
+          op: is_set
+        - field_path: volume_configuration.managed_ebs_volume.volume_type
+          op: equals
+          value: io1
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: desired_count
+        - field_value:
+            field_path: volume_configuration.managed_ebs_volume.iops
+      price_slug: ebs-io1-iops
+      basis: desired_count tasks x its disk's provisioned IOPS
+    - sku_meter: provisioned throughput
+      applies_when:
+        - field_path: volume_configuration
+          op: is_set
+        - field_path: volume_configuration.managed_ebs_volume.volume_type
+          op: equals
+          value: gp3
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: desired_count
+        - subtract_baseline:
+            field_path: volume_configuration.managed_ebs_volume.throughput
+            baseline: "125"
+        - constant: "0.0009765625"
+      price_slug: ebs-gp3-throughput
+      basis: desired_count tasks x its disk's throughput above the 125 MiB/s included, sold by the GiB/s
+    - sku_meter: public IPv4 addresses
+      applies_when:
+        - field_path: network.assign_public_ip
+          op: equals
+          value: "true"
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: desired_count
+        - hours_in_month: true
+      price_slug: public-ipv4-in-use
+      basis: desired_count tasks x one public address each x 730 hours
+    - sku_meter: task EBS storage
+      applies_when:
+        - field_path: volume_configuration
+          op: is_set
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_unset
+      quantity:
+        - constant: "1"
+        - field_value:
+            field_path: volume_configuration.managed_ebs_volume.size_in_gb
+      price_lookup:
+        service_name: Amazon Elastic Block Store
+        pricing_unit: GB-months
+        attributes:
+          - key: volume_type
+            from_field: volume_configuration.managed_ebs_volume.volume_type
+            assumption_when_unset: gp3
+      basis: one task (desired_count when unset) x each task's own disk, in GB (a gp3 disk when the type is unset)
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: volume_configuration
+          op: is_set
+        - field_path: volume_configuration.managed_ebs_volume.volume_type
+          op: equals
+          value: gp3
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_unset
+      quantity:
+        - constant: "1"
+        - subtract_baseline:
+            field_path: volume_configuration.managed_ebs_volume.iops
+            baseline: "3000"
+      price_slug: ebs-gp3-iops
+      basis: one task (desired_count when unset) x its disk's IOPS above the 3,000 included
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: volume_configuration
+          op: is_set
+        - field_path: volume_configuration.managed_ebs_volume.volume_type
+          op: equals
+          value: io1
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_unset
+      quantity:
+        - constant: "1"
+        - field_value:
+            field_path: volume_configuration.managed_ebs_volume.iops
+      price_slug: ebs-io1-iops
+      basis: one task (desired_count when unset) x its disk's provisioned IOPS
+    - sku_meter: provisioned throughput
+      applies_when:
+        - field_path: volume_configuration
+          op: is_set
+        - field_path: volume_configuration.managed_ebs_volume.volume_type
+          op: equals
+          value: gp3
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_unset
+      quantity:
+        - constant: "1"
+        - subtract_baseline:
+            field_path: volume_configuration.managed_ebs_volume.throughput
+            baseline: "125"
+        - constant: "0.0009765625"
+      price_slug: ebs-gp3-throughput
+      basis: one task (desired_count when unset) x its disk's throughput above the 125 MiB/s included, sold by the GiB/s
+    - sku_meter: public IPv4 addresses
+      applies_when:
+        - field_path: network.assign_public_ip
+          op: equals
+          value: "true"
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_unset
+      quantity:
+        - constant: "1"
+        - hours_in_month: true
+      price_slug: public-ipv4-in-use
+      basis: one task (desired_count when unset) x one public address each x 730 hours
+  rates:
+    - sku_meter: log ingestion
+      price_slug: cloudwatch-logs-ingestion
+      basis: every GB the tasks and the Service Connect proxy write to CloudWatch Logs
+  exclusions:
+    - text: a deployment runs old and new tasks side by side for a while, up to deployment_maximum_percent
+    - applies_when:
+        - field_path: launch_type
+          op: equals
+          value: EC2
+      text: the machines these tasks run on bill on the component that starts them
+    - applies_when:
+        - field_path: launch_type
+          op: equals
+          value: EXTERNAL
+      text: the machines these tasks run on are your own (ECS Anywhere), and AWS bills each one per hour
+    - applies_when:
+        - field_path: capacity_provider_strategy
+          op: is_set
+      text: tasks placed by a capacity provider other than Fargate's run on machines that bill on their own component
+    - text: the task definition's secrets bill on the task definition
+    - text: load balancers, NAT gateways and data transfer bill on their own
+  notes:
+    - applies_when:
+        - field_path: autoscaling
+          op: is_set
+        - field_path: autoscaling.min_tasks
+          op: equals
+          value: "0"
+      text: With min_tasks 0 the service costs nothing while it is scaled to zero.
+    - applies_when:
+        - field_path: autoscaling
+          op: is_unset
+        - field_path: desired_count
+          op: is_set
+        - field_path: desired_count
+          op: equals
+          value: "0"
+      text: desired_count 0 deploys the service with nothing running, so nothing bills.

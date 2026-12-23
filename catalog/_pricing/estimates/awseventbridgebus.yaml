@@ -64,6 +64,7 @@ spec:
           retrieved_on: "2026-12-24"
           basis: every GB of events an archive keeps
       exclusions:
+        - events that cannot be delivered bill on the queue that keeps them
         - event volume is entirely traffic-driven -- an idle bus with no archives bills nothing
         - payloads bill in 64 KB chunks, so average event size scales the effective per-event rate
         - delivery to another event bus or another account is its own per-million meter that follows composition, not this manifest

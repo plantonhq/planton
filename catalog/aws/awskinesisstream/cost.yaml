@@ -40,6 +40,26 @@ spec:
     - field_path: kms_key_id
       sku_meter: KMS key usage
       impact: KMS encryption adds per-request key usage as records flow, and a customer-managed key bills its monthly fee on its own AwsKmsKey component; "alias/aws/kinesis" uses the AWS-managed key instead.
+    - field_path: stream_mode
+      sku_meter: PUT payload units
+      pricing_unit: payload-units
+      impact: A provisioned stream bills every record written, in pieces of 25 KB, on top of its shards.
+    - field_path: stream_mode
+      sku_meter: data written
+      pricing_unit: GB
+      impact: An on-demand stream bills every GB written, usually most of its cost.
+    - field_path: stream_mode
+      sku_meter: data read
+      pricing_unit: GB
+      impact: An on-demand stream bills every GB read.
+    - field_path: retention_period_hours
+      sku_meter: extended retention storage
+      pricing_unit: GB-months
+      impact: An on-demand stream bills data kept past its first day.
+    - field_path: retention_period_hours
+      sku_meter: long-term retention storage
+      pricing_unit: GB-months
+      impact: Either mode bills data kept past 7 days by the GB.
   estimate_exclusions:
     - ON_DEMAND data charges follow traffic -- per GB written and per GB read, plus per-GB-month extended retention on the data actually stored
     - PROVISIONED PUT payload units bill per million units and follow write volume

@@ -44,12 +44,20 @@ spec:
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
           retrieved_on: "2026-12-24"
           basis: every read or write request the database makes to its storage
+        - sku_meter: backup storage
+          service_name: Amazon Relational Database Service
+          pricing_unit: GB-months
+          list_unit_price: "0.021"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of backups kept beyond the free amount, which is the size of the cluster
       exclusions:
         - Aurora cluster storage bills per consumed GB-month and grows with data
         - storage I/O requests on standard (non-I/O-Optimized) Aurora storage are workload-dependent
         - backup storage beyond the free allowance grows with churn across the configured retention window
         - CloudWatch ingestion for the exported logs depends on database chatter
         - data transfer between AZs and out of the region
+        - an engine version past its standard support adds a charge for every vCPU or capacity unit each hour, from a date AWS sets
       notes: Performance Insights is enabled but free at the default 7-day retention. The managed master password and deletion protection add no charge of their own.
     - preset: 02-aurora-mysql
       region_assumption: us-west-2
@@ -81,6 +89,13 @@ spec:
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
           retrieved_on: "2026-12-24"
           basis: every read or write request the database makes to its storage
+        - sku_meter: backup storage
+          service_name: Amazon Relational Database Service
+          pricing_unit: GB-months
+          list_unit_price: "0.021"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of backups kept beyond the free amount, which is the size of the cluster
       exclusions:
         - Aurora cluster storage bills per consumed GB-month and grows with data
         - storage I/O requests on standard (non-I/O-Optimized) Aurora storage are workload-dependent
@@ -88,13 +103,27 @@ spec:
         - backup storage beyond the free allowance grows with churn across the configured retention window
         - CloudWatch ingestion for the exported logs depends on database chatter
         - data transfer between AZs and out of the region
+        - an engine version past its standard support adds a charge for every vCPU or capacity unit each hour, from a date AWS sets
       notes: Performance Insights is enabled but free at the default 7-day retention. The managed master password and deletion protection add no charge of their own.
     - preset: 03-aurora-serverless-v2
       region_assumption: us-west-2
       currency: USD
       hours_per_month: 730
+      line_items:
+        - service_name: Amazon Relational Database Service
+          sku_meter: serverless capacity
+          pricing_unit: ACU-hours
+          pricing_quantity: "0"
+          quantity_basis: each serverless instance at the fewest capacity units it keeps (min_capacity) x 730 hours, at the Aurora PostgreSQL price
+          list_unit_price: "0.12"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "0.0000"
+          at_most_quantity: "11680"
+          at_most_basis: each serverless instance at the most capacity units it can use (max_capacity) x 730 hours
+          at_most_cost: "1401.6000"
       total_list_cost: "0.00"
-      at_most_unknown_reason: the serverless instances can grow to max_capacity, and Aurora capacity is not priced here yet
+      total_at_most_cost: "1401.6000"
       rates:
         - sku_meter: cluster storage
           service_name: Amazon Relational Database Service
@@ -110,13 +139,21 @@ spec:
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
           retrieved_on: "2026-12-24"
           basis: every read or write request the database makes to its storage
+        - sku_meter: backup storage
+          service_name: Amazon Relational Database Service
+          pricing_unit: GB-months
+          list_unit_price: "0.021"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of backups kept beyond the free amount, which is the size of the cluster
       exclusions:
-        - ACU-hours are demand-driven -- min_capacity 0 enables automatic pause, so an idle cluster's compute cost is zero and a busy one bills up to the configured max_capacity ceiling per hour
+        - a serverless instance bills the capacity it uses, between the two figures. With min_capacity 0 it can pause, and then bills no compute
         - Aurora cluster storage bills per consumed GB-month and grows with data (it bills even while compute is paused)
         - storage I/O requests on standard (non-I/O-Optimized) Aurora storage are workload-dependent
         - Data API requests (enable_http_endpoint) bill per million requests past the free allowance, which covers only the first year of usage
         - backup storage beyond the free allowance grows with churn across the configured retention window
         - data transfer between AZs and out of the region
+        - an engine version past its standard support adds a charge for every vCPU or capacity unit each hour, from a date AWS sets
       notes: min_capacity 0 means no committed compute spend -- the db.serverless instances pause after 5 idle minutes and resume on the next connection. Every dollar of this preset follows usage.
     - preset: 04-mysql-s3-migration
       region_assumption: us-west-2
@@ -148,10 +185,18 @@ spec:
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
           retrieved_on: "2026-12-24"
           basis: every read or write request the database makes to its storage
+        - sku_meter: backup storage
+          service_name: Amazon Relational Database Service
+          pricing_unit: GB-months
+          list_unit_price: "0.021"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of backups kept beyond the free amount, which is the size of the cluster
       exclusions:
         - Aurora cluster storage bills per consumed GB-month -- immediately material here, since the S3 restore lands the migrated dataset on day one
         - storage I/O requests on standard (non-I/O-Optimized) Aurora storage are workload-dependent
         - backtrack change records across the configured backtrack window bill per million records and follow write churn
         - backup storage beyond the free allowance grows with churn across the configured retention window
         - data transfer between AZs and out of the region
+        - an engine version past its standard support adds a charge for every vCPU or capacity unit each hour, from a date AWS sets
       notes: The one-time S3 restore itself adds no RDS charge; S3 storage and request costs for the XtraBackup files belong to the source bucket.

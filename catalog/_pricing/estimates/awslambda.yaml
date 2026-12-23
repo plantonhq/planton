@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,30 +19,92 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: function requests
+          service_name: AWS Lambda
+          pricing_unit: requests
+          list_unit_price: "0.0000002"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/20261210235912/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every call to the function, retries included
+        - sku_meter: function compute duration
+          service_name: AWS Lambda
+          pricing_unit: GB-seconds
+          list_unit_price: "0.0000166667"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/20261210235912/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every second a call runs x the function's memory in GB, at the x86 rate
+        - sku_meter: log ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of output the function writes to CloudWatch Logs
       exclusions:
-        - invocations bill per request and per GB-second of duration at 256 MB (memory_size_mb) -- workload-driven, zero when idle
-        - the always-free tier absorbs the first 1 million requests and 400,000 GB-seconds each month account-wide
-        - CloudWatch log ingestion follows function output volume
-        - the code artifact bills on the referenced S3 bucket, not here
-      notes: No provisioned concurrency and no scaling-config floor -- the committed monthly cost of this function existing is exactly zero.
+        - Lambda's monthly free allowance (1 million requests and 400,000 GB-seconds per account) is not taken off, and neither are the lower rates past billions of GB-seconds
+        - data transfer out to the internet, and the NAT gateway of a function in a private subnet, bill on their own
+        - "the code bills where it is stored: its S3 bucket or its image repository"
     - preset: 02-container-basic
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: function requests
+          service_name: AWS Lambda
+          pricing_unit: requests
+          list_unit_price: "0.0000002"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/20261210235912/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every call to the function, retries included
+        - sku_meter: function compute duration
+          service_name: AWS Lambda
+          pricing_unit: GB-seconds
+          list_unit_price: "0.0000133334"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/20261210235912/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every second a call runs x the function's memory in GB, at the Arm rate
+        - sku_meter: log ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of output the function writes to CloudWatch Logs
       exclusions:
-        - invocations bill per request and per GB-second at 512 MB on arm64, which is priced about 20% below x86_64 per GB-second
-        - the container image bills ECR storage on the referenced repository, not here
-        - CloudWatch log ingestion follows function output volume
-      notes: Zero committed cost while idle; the arm64 architecture choice lowers the usage rate, never the (zero) baseline.
+        - Lambda's monthly free allowance (1 million requests and 400,000 GB-seconds per account) is not taken off, and neither are the lower rates past billions of GB-seconds
+        - data transfer out to the internet, and the NAT gateway of a function in a private subnet, bill on their own
+        - "the code bills where it is stored: its S3 bucket or its image repository"
     - preset: 03-durable-workflow
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: function requests
+          service_name: AWS Lambda
+          pricing_unit: requests
+          list_unit_price: "0.0000002"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/20261210235912/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every call to the function, retries included
+        - sku_meter: function compute duration
+          service_name: AWS Lambda
+          pricing_unit: GB-seconds
+          list_unit_price: "0.0000166667"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/20261210235912/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every second a call runs x the function's memory in GB, at the x86 rate
+        - sku_meter: log ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of output the function writes to CloudWatch Logs
       exclusions:
-        - invocations bill per request and per GB-second at 512 MB, with the 900-second timeout capping any single invocation's spend
-        - durable-workflow state and checkpoint retention (retention_period_days 30) bill on Lambda's durable-execution meters as workflows run
-        - each async retry (maximum_retry_attempts 2) is a fresh billed invocation
-        - the failure destination delivers to a referenced resource that bills its own requests
-      notes: Zero committed cost while idle -- durable workflows bill only when executions run and retain state.
+        - Lambda's monthly free allowance (1 million requests and 400,000 GB-seconds per account) is not taken off, and neither are the lower rates past billions of GB-seconds
+        - data transfer out to the internet, and the NAT gateway of a function in a private subnet, bill on their own
+        - durable executions bill per operation, per GB written and per GB-month kept
+        - "the code bills where it is stored: its S3 bucket or its image repository"

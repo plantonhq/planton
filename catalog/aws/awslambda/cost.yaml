@@ -11,7 +11,7 @@ spec:
     - service_name: AWS Lambda
       sku_meter: provisioned concurrency
       pricing_unit: GB-seconds
-      description: 'Provisioned concurrency on an alias, or a minimum of execution environments in scaling_configs, bills around the clock while configured, whether or not requests arrive. Without either, an idle function bills nothing.'
+      description: 'Provisioned concurrency on an alias bills around the clock while configured, whether or not requests arrive. Without it, an idle function bills nothing.'
   cost_drivers:
     - field_path: memory_size_mb
       sku_meter: function compute duration
@@ -34,12 +34,12 @@ spec:
       pricing_unit: GB-seconds
       impact: Pre-warmed execution environments bill per GB-second around the clock while configured, whether or not requests arrive -- the one opt-in that turns Lambda into committed spend.
     - field_path: scaling_configs
-      sku_meter: provisioned concurrency
-      pricing_unit: GB-seconds
-      impact: A scaling config's min_execution_environments holds a floor of warm environments that bills like provisioned concurrency until scaled to zero.
+      sku_meter: managed instance hours
+      pricing_unit: hours
+      impact: Only a function on Lambda Managed Instances takes a scaling config. Its min_execution_environments keeps machines running, and they bill by the hour.
     - field_path: snap_start
       sku_meter: SnapStart snapshot storage
-      pricing_unit: GB-months
+      pricing_unit: GB-seconds
       impact: SnapStart caches an initialized snapshot that bills for storage per published version, plus a per-GB restore charge on cold starts.
     - field_path: function_url
       sku_meter: function requests
@@ -57,6 +57,14 @@ spec:
       sku_meter: trace records
       pricing_unit: traces
       impact: Active tracing records an X-Ray trace per sampled invocation at X-Ray's per-trace rates.
+    - field_path: aliases.provisioned_concurrent_executions
+      sku_meter: provisioned compute duration
+      pricing_unit: GB-seconds
+      impact: Calls served by the environments kept ready bill their running time at a lower rate than ordinary calls.
+    - field_path: snap_start
+      sku_meter: SnapStart restores
+      pricing_unit: GB
+      impact: Each new environment started from the snapshot bills the memory it brings back. Java functions pay neither SnapStart charge.
   free_tier: 1 million requests and 400,000 GB-seconds of compute per month are always free (not a 12-month trial); the free tier applies account-wide across all functions.
   estimate_exclusions:
     - request count and invocation duration are entirely workload-driven -- the meters exist from the first invocation, but their quantities cannot be known from the manifest

@@ -23,32 +23,32 @@ spec:
           sku_meter: node instance hours
           pricing_unit: hours
           pricing_quantity: "1460"
-          quantity_basis: the scaling floor (min_size) of On-Demand nodes x 730 hours -- the committed always-on capacity
+          quantity_basis: the fewest nodes (min_size) x 730 hours, at the first machine type's On-Demand price (t3.medium when none is listed)
           list_unit_price: "0.096"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261223191750/us-east-1/index.csv
           retrieved_on: "2026-12-24"
           list_cost: "140.1600"
           at_most_quantity: "3650"
-          at_most_basis: the scaling ceiling (max_size) of On-Demand nodes x 730 hours
+          at_most_basis: the most nodes (max_size) x 730 hours
           at_most_cost: "350.4000"
         - service_name: Amazon Elastic Block Store
           sku_meter: node root volumes
           pricing_unit: GB-months
           pricing_quantity: "200"
-          quantity_basis: floor nodes x their root volume size (disk_size_gb, the AWS default 100 GiB when unset)
+          quantity_basis: the fewest nodes (min_size) x the main disk of each (disk_size_gb, or the 20 GiB AWS gives when it is unset)
           list_unit_price: "0.08"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261223191750/us-east-1/index.csv
           retrieved_on: "2026-12-24"
           list_cost: "16.0000"
           at_most_quantity: "500"
-          at_most_basis: max_size nodes x their root volume size
+          at_most_basis: the most nodes (max_size) x the main disk of each
           at_most_cost: "40.0000"
       total_list_cost: "156.1600"
       total_at_most_cost: "390.4000"
       exclusions:
-        - data transfer between AZs and out of the region follows pod traffic
-        - the cluster management fee bills on the AwsEksCluster component
-      notes: Estimated at the autoscaling floor -- the committed always-on spend.
+        - replacing nodes during an update runs a few extra ones for a while
+        - data between zones and out of the region follows traffic
+        - the cluster's own fee bills on the cluster
     - preset: 02-spot-cost-optimized
       region_assumption: us-east-1
       currency: USD
@@ -58,35 +58,70 @@ spec:
           sku_meter: node instance hours
           pricing_unit: hours
           pricing_quantity: "0"
-          quantity_basis: Spot nodes have no figure for now -- the market sets the rate, under the On-Demand price
+          quantity_basis: "Spot nodes have no figure for now: the market sets the price, under the On-Demand one"
           list_unit_price: "0.096"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261223191750/us-east-1/index.csv
           retrieved_on: "2026-12-24"
           list_cost: "0.0000"
           at_most_quantity: "7300"
-          at_most_basis: the scaling ceiling (max_size) of Spot nodes x 730 hours, at the On-Demand price of the dearest listed instance type, which Spot never exceeds
+          at_most_basis: the most nodes (max_size) x 730 hours, at the On-Demand price of the dearest machine type listed, which Spot never passes
           at_most_cost: "700.8000"
         - service_name: Amazon Elastic Block Store
           sku_meter: node root volumes
           pricing_unit: GB-months
           pricing_quantity: "0"
-          quantity_basis: floor nodes x their root volume size (disk_size_gb, the AWS default 100 GiB when unset)
+          quantity_basis: the fewest nodes (min_size) x the main disk of each (disk_size_gb, or the 20 GiB AWS gives when it is unset)
           list_unit_price: "0.08"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261223191750/us-east-1/index.csv
           retrieved_on: "2026-12-24"
           list_cost: "0.0000"
           at_most_quantity: "1000"
-          at_most_basis: max_size nodes x their root volume size
+          at_most_basis: the most nodes (max_size) x the main disk of each
           at_most_cost: "80.0000"
       total_list_cost: "0.00"
       total_at_most_cost: "780.8000"
       exclusions:
-        - min_size 0 makes this pool scale-to-zero -- no capacity is committed, so nothing is certain to bill
-        - running nodes bill the fluctuating Spot market rate, typically 60-90% below On-Demand and never above it
-        - Spot interruptions can reclaim nodes with two minutes' notice -- the discount's price
-        - data transfer between AZs and out of the region follows pod traffic
-        - the cluster management fee bills on the AwsEksCluster component
-      notes: Spot has no committed list price -- the market sets the hourly rate under the published On-Demand ceiling, so the figure for now leaves the Spot machines out and the maximum counts them at the On-Demand price.
+        - Spot nodes usually cost 60 to 90% less than On-Demand and never more, but AWS can take one back with two minutes' notice
+        - replacing nodes during an update runs a few extra ones for a while
+        - data between zones and out of the region follows traffic
+        - the cluster's own fee bills on the cluster
+      notes: With min_size 0 the pool costs nothing while it is scaled to zero, apart from a warm pool.
+    - preset: 03-launch-template
+      region_assumption: us-east-1
+      currency: USD
+      hours_per_month: 730
+      line_items:
+        - service_name: Amazon Elastic Compute Cloud
+          sku_meter: node instance hours
+          pricing_unit: hours
+          pricing_quantity: "1460"
+          quantity_basis: the fewest nodes (min_size) x 730 hours, at the On-Demand price of the launch template's machine type
+          list_unit_price: "0.096"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261223191750/us-east-1/index.csv
+          retrieved_on: "2026-12-24"
+          list_cost: "140.1600"
+          at_most_quantity: "4380"
+          at_most_basis: the most nodes (max_size) x 730 hours
+          at_most_cost: "420.4800"
+        - service_name: Amazon Elastic Block Store
+          sku_meter: node root volumes
+          pricing_unit: GB-months
+          pricing_quantity: "100"
+          quantity_basis: each disk in the launch template at its type's price x the fewest nodes (min_size)
+          list_unit_price: "0.08"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261223191750/us-east-1/index.csv
+          retrieved_on: "2026-12-24"
+          list_cost: "8.0000"
+          at_most_quantity: "300"
+          at_most_basis: each disk in the launch template at its type's price x the most nodes (max_size)
+          at_most_cost: "24.0000"
+      total_list_cost: "148.1600"
+      total_at_most_cost: "444.4800"
+      exclusions:
+        - nodes built on a launch template that names no main disk get the machine image's own, which is not in the figure
+        - replacing nodes during an update runs a few extra ones for a while
+        - data between zones and out of the region follows traffic
+        - the cluster's own fee bills on the cluster
     - preset: 04-warm-pool
       region_assumption: us-east-1
       currency: USD
@@ -96,30 +131,30 @@ spec:
           sku_meter: node instance hours
           pricing_unit: hours
           pricing_quantity: "1460"
-          quantity_basis: the scaling floor (min_size) of On-Demand nodes x 730 hours -- the committed always-on capacity
+          quantity_basis: the fewest nodes (min_size) x 730 hours, at the first machine type's On-Demand price (t3.medium when none is listed)
           list_unit_price: "0.192"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261223191750/us-east-1/index.csv
           retrieved_on: "2026-12-24"
           list_cost: "280.3200"
           at_most_quantity: "7300"
-          at_most_basis: the scaling ceiling (max_size) of On-Demand nodes x 730 hours
+          at_most_basis: the most nodes (max_size) x 730 hours
           at_most_cost: "1401.6000"
         - service_name: Amazon Elastic Block Store
           sku_meter: node root volumes
           pricing_unit: GB-months
           pricing_quantity: "400"
-          quantity_basis: floor nodes x their root volume size (disk_size_gb, the AWS default 100 GiB when unset); STOPPED warm-pool instances each hold a root volume -- stopped instances bill only their EBS
+          quantity_basis: the fewest nodes (min_size) x the main disk of each (disk_size_gb, or the 20 GiB AWS gives when it is unset); the machines the warm pool always holds (its min_size) x the main disk of each (disk_size_gb, or the 20 GiB AWS gives when it is unset)
           list_unit_price: "0.08"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261223191750/us-east-1/index.csv
           retrieved_on: "2026-12-24"
           list_cost: "32.0000"
           at_most_quantity: "1400"
-          at_most_basis: max_size nodes x their root volume size; a warm pool grown to max_group_prepared_capacity instances (its min_size when unset) x their root volume size
+          at_most_basis: the most nodes (max_size) x the main disk of each; max_group_prepared_capacity (the pool's min_size when unset) x the main disk of each
           at_most_cost: "112.0000"
       total_list_cost: "312.3200"
       total_at_most_cost: "1513.6000"
       exclusions:
-        - a RUNNING pool_state would bill the pooled instances at full price for instant scale-out
-        - data transfer between AZs and out of the region follows pod traffic
-        - the cluster management fee bills on the AwsEksCluster component
-      notes: Estimated at the autoscaling floor -- the committed always-on spend. The warm pool's stopped instances add storage cost only, buying pre-initialized scale-out.
+        - replacing nodes during an update runs a few extra ones for a while
+        - data between zones and out of the region follows traffic
+        - the cluster's own fee bills on the cluster
+      notes: Machines waiting stopped in the warm pool bill only their disks.

@@ -1,0 +1,79 @@
+# Cost derivation: a distribution costs nothing by existing. Dedicated-IP
+# TLS and the extra CloudWatch metrics are its fixed prices, and traffic is
+# stated as rates. AWS sells delivery by where the viewer is, not by an AWS
+# region, so the rates name North America, and the metrics bill in us-east-1
+# wherever the origin runs. Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awscloudfront
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    assumption: us-east-1
+  lines:
+    - sku_meter: dedicated-IP TLS endpoints
+      applies_when:
+        - field_path: viewer_certificate.ssl_support_method
+          op: equals
+          value: vip
+      quantity:
+        - constant: "1"
+      price_slug: cloudfront-dedicated-ip-certificate
+      basis: one certificate served from dedicated IP addresses (ssl_support_method vip), a flat fee each month
+    - sku_meter: additional CloudWatch metrics
+      applies_when:
+        - field_path: enable_additional_metrics
+          op: equals
+          value: "true"
+      quantity:
+        - constant: "8"
+      price_slug: cloudwatch-custom-metric
+      basis: the eight extra metrics enable_additional_metrics turns on, each billed every month
+  rates:
+    - sku_meter: data transfer out
+      price_slug: cloudfront-data-transfer-out-north-america
+      basis: every GB sent to viewers in North America. Other places cost more, except Europe
+    - sku_meter: HTTPS requests
+      price_slug: cloudfront-https-requests-north-america
+      basis: every HTTPS request from viewers in North America. Other places cost more
+    - sku_meter: edge function invocations
+      applies_when:
+        - field_path: default_cache_behavior.function_associations
+          op: is_set
+      price_slug: cloudfront-function-invocations
+      basis: every run of a CloudFront Function on the default behavior
+    - sku_meter: real-time log records
+      applies_when:
+        - field_path: default_cache_behavior.realtime_log_config_arn
+          op: is_set
+      price_slug: cloudfront-real-time-log-lines
+      basis: every request written to the real-time log
+  exclusions:
+    - text: CloudFront's monthly free allowance (1 TB sent, 10 million requests and 2 million function runs) is not taken off, and neither are the lower rates at volume
+    - applies_when:
+        - field_path: viewer_certificate.ssl_support_method
+          op: equals
+          value: vip
+      text: one dedicated-IP certificate shared by several distributions is billed once by AWS, but each distribution shows it here
+    - applies_when:
+        - field_path: anycast_ip_list_id
+          op: is_set
+      text: the Anycast addresses bill on the IP list this distribution points at
+    - applies_when:
+        - field_path: default_cache_behavior.lambda_function_associations
+          op: is_set
+      text: Lambda@Edge functions bill per request and per GB-second
+    - applies_when:
+        - field_path: origin_shield
+          op: is_set
+          any_element_of: origins
+      text: Origin Shield bills every request that passes through it, at a rate set by its region
+    - text: requests and storage at the origin, a web ACL and the log bucket bill on their own components
+  notes:
+    - applies_when:
+        - field_path: viewer_certificate.ssl_support_method
+          op: not_equals
+          value: vip
+      text: With SNI, the usual kind of TLS, a distribution that serves nothing costs nothing.

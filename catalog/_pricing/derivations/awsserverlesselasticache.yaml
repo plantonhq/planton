@@ -141,6 +141,21 @@ spec:
         - constant: "3600"
         - hours_in_month: true
       at_most_basis: the compute ceiling (ecpu_max per second) x 3,600 seconds x 730 hours
+  rates:
+    - sku_meter: backup storage
+      applies_when:
+        - field_path: snapshot_retention_limit
+          op: not_equals
+          value: "0"
+      price_lookup:
+        service_name: Amazon ElastiCache
+        pricing_unit: GB-months
+        attributes:
+          - key: component
+            constant: serverless-backup
+          - key: engine
+            from_field: engine
+      basis: every GB of daily snapshots kept
   exclusions:
     - applies_when:
         - field_path: ecpu_min
@@ -153,11 +168,6 @@ spec:
           value: "0"
       text: ECPU consumption above the committed ecpu_min floor is request-driven and bills at the same per-ECPU rate
     - text: data stored above the estimated floor grows with the working set and bills per GB-hour
-    - applies_when:
-        - field_path: snapshot_retention_limit
-          op: not_equals
-          value: "0"
-      text: daily snapshot backup storage bills per GB-month across the retention window and depends on data size
     - text: cross-AZ data transfer applies only when clients sit in AZs other than the cache's VPC endpoints
   notes:
     - applies_when:

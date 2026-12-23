@@ -89,6 +89,7 @@ spec:
           retrieved_on: "2026-12-24"
           basis: every GB written to the file system
       exclusions:
+        - moving a file back to standard storage bills once for each GB moved
         - every read of a file in Infrequent Access or Archive, and every move between classes, bills per GB
         - the replica is a second file system billing its own storage and access, and the sync traffic bills data transfer
         - backup storage and restores bill through AWS Backup, in proportion to the files

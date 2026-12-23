@@ -29,8 +29,16 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "1.0000"
       total_list_cost: "1.0000"
+      rates:
+        - sku_meter: KMS API requests
+          service_name: AWS Key Management Service
+          pricing_unit: requests
+          list_unit_price: "0.000003"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/awskms/20261210175552/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every use of the key by you or by a service that encrypts with it
       exclusions:
-        - API requests bill per 10,000 beyond the 20,000-requests/month free tier (calculated across all regions) -- volume follows the workloads using the key; asymmetric and HMAC keys' requests bill at higher rates and are excluded from the free tier entirely, with key_spec selecting the class
+        - the 20,000 free requests a month, across all regions, are not taken off
         - each of the first two rotations adds another billed key-material version -- a full additional key-month charge arriving on the rotation_period_in_days cadence; AWS caps the surcharge at the second rotation
       notes: A long-rotated key settles at three key-months of charge per month -- the original version plus the two capped rotation versions. Aliases add no metered charge of their own -- the offer bills keys and API requests only.
     - preset: 02-cross-account-grants
@@ -48,8 +56,16 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "1.0000"
       total_list_cost: "1.0000"
+      rates:
+        - sku_meter: KMS API requests
+          service_name: AWS Key Management Service
+          pricing_unit: requests
+          list_unit_price: "0.000003"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/awskms/20261210175552/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every use of the key by you or by a service that encrypts with it
       exclusions:
-        - API requests bill per 10,000 beyond the 20,000-requests/month free tier (calculated across all regions) -- volume follows the workloads using the key; asymmetric and HMAC keys' requests bill at higher rates and are excluded from the free tier entirely, with key_spec selecting the class
+        - the 20,000 free requests a month, across all regions, are not taken off
         - each of the first two rotations adds another billed key-material version -- a full additional key-month charge arriving on the rotation_period_in_days cadence; AWS caps the surcharge at the second rotation
       notes: A long-rotated key settles at three key-months of charge per month -- the original version plus the two capped rotation versions. Aliases add no metered charge of their own -- the offer bills keys and API requests only. Grants add no metered charge of their own -- the offer bills keys and API requests only.
     - preset: 03-external-key-store
@@ -67,6 +83,14 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "1.0000"
       total_list_cost: "1.0000"
+      rates:
+        - sku_meter: KMS API requests
+          service_name: AWS Key Management Service
+          pricing_unit: requests
+          list_unit_price: "0.000003"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/awskms/20261210175552/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every use of the key by you or by a service that encrypts with it
       exclusions:
-        - API requests bill per 10,000 beyond the 20,000-requests/month free tier (calculated across all regions) -- volume follows the workloads using the key; asymmetric and HMAC keys' requests bill at higher rates and are excluded from the free tier entirely, with key_spec selecting the class
+        - the 20,000 free requests a month, across all regions, are not taken off
       notes: Aliases add no metered charge of their own -- the offer bills keys and API requests only.

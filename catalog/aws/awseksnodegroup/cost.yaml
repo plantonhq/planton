@@ -40,10 +40,10 @@ spec:
     - field_path: disk_size_gb
       sku_meter: node root volumes
       pricing_unit: GB-months
-      impact: Sets each node's root volume size (the catalog recommends 100 GiB against AWS's 20 GiB default -- a 5x storage line for real image and log headroom).
+      impact: Sets each node's main disk. Unset, AWS gives a Linux node 20 GiB and a Windows node 50 GiB. The catalog recommends 100 GiB, for real image and log headroom.
     - field_path: launch_template
       sku_meter: node instance hours
-      impact: Delegates instance type, disk, and AMI -- and therefore the node rate and storage cost -- to the referenced AwsLaunchTemplate; only the node-count bounds remain priceable on this manifest.
+      impact: The node's machine type and disks then come from the referenced AwsLaunchTemplate, and set the price of every node.
     - field_path: warm_pool_config
       sku_meter: node root volumes
       pricing_unit: GB-months
@@ -51,6 +51,18 @@ spec:
     - field_path: ami_type
       sku_meter: node instance hours
       impact: GPU and Windows AMI families imply pricier instance types, and Windows doubles the AWS default root volume.
+    - field_path: launch_template
+      sku_meter: provisioned IOPS
+      pricing_unit: IOPS-months
+      impact: A launch template disk set faster than its type includes bills the extra IOPS on every node.
+    - field_path: launch_template
+      sku_meter: provisioned throughput
+      pricing_unit: GiBps-months
+      impact: The same for throughput above what a gp3 disk includes, on every node.
+    - field_path: launch_template
+      sku_meter: public IPv4 address usage
+      pricing_unit: IP-hours
+      impact: A launch template that asks for a public address gives one to every node, and each bills by the hour.
   estimate_exclusions:
     - data transfer between AZs and out of the region follows pod traffic
     - the cluster's management fee bills on the AwsEksCluster component

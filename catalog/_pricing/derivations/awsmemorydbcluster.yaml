@@ -1,13 +1,12 @@
 # Cost derivation: the machine-executable rules turning any
 # AwsMemorydbCluster manifest's spec values into metered quantities and
 # price choices. The committed cost is the node fleet: num_shards primaries
-# plus num_shards x num_replicas_per_shard replicas, every hour, at the
-# rate the manifest's own node_type and engine select through the price
-# book's attribute identities. Data written -- the usage half of the
-# hybrid bill -- is an exclusion no manifest can predict. Primaries and
-# replicas are sibling rules on the same meter and price, merging by
-# summed quantity (a product cannot express shards x (1 + replicas)).
-# Schema: finops/catalogkindcostderivation/v1.
+# plus num_shards x num_replicas_per_shard replicas, every hour, at the rate
+# the manifest's own node_type and engine select through the price book's
+# attribute identities. Data written follows the workload, so it is stated
+# as a rate. Primaries and replicas are sibling rules on the same meter and
+# price, merging by summed quantity (a product cannot express shards x (1 +
+# replicas)). Schema: finops/catalogkindcostderivation/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostDerivation
 metadata:
@@ -77,22 +76,29 @@ spec:
           - key: engine
             from_field: engine
       basis: the provider default of 1 replica per shard when the manifest does not state a replica count -- num_shards replica nodes x 730 hours
-  exclusions:
-    - applies_when:
+  rates:
+    - sku_meter: data written
+      applies_when:
         - field_path: engine
           op: equals
           value: redis
-      text: every gigabyte written to the cluster bills at the Redis OSS data-written rate -- pure write-traffic cost
-    - applies_when:
+      price_slug: memorydb-data-written-redis
+      basis: every GB written to the cluster
+    - sku_meter: data written
+      applies_when:
         - field_path: engine
           op: equals
           value: valkey
-      text: data written is free up to 10 TB/month on Valkey and bills per GB above it -- pure write-traffic cost
-    - applies_when:
+      price_slug: memorydb-data-written-valkey
+      basis: every GB written past the first 10 TB a month
+    - sku_meter: snapshot storage
+      applies_when:
         - field_path: snapshot_retention_limit
           op: not_equals
           value: "0"
-      text: snapshot storage beyond the free allowance (the cluster's total storage) grows with dataset size and retention
+      price_slug: memorydb-snapshot-storage
+      basis: every GB of snapshots kept beyond the size of the cluster
+  exclusions:
     - text: data transfer between AZs for client traffic and out of the region follows standard AWS rates
   notes:
     - text: Estimated at the declared topology -- shards and replicas both scale in place.

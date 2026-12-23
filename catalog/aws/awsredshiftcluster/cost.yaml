@@ -49,6 +49,14 @@ spec:
       sku_meter: public IPv4 address usage
       pricing_unit: IP-hours
       impact: A public cluster holds a billed public IPv4 address on its leader node.
+    - field_path: node_type
+      sku_meter: managed storage
+      pricing_unit: GB-months
+      impact: Data on ra3 nodes bills by the GB stored, apart from the nodes.
+    - field_path: iam_roles
+      sku_meter: data scanned in S3
+      pricing_unit: TB
+      impact: Queries that read S3 directly bill by the TB scanned.
   free_tier: ""
   estimate_exclusions:
     - RA3 managed storage bills per GB-month of data actually stored -- workload-dependent, invisible at manifest time

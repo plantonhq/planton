@@ -1,9 +1,9 @@
 # Cost derivation: the machine-executable rules for AwsVpc -- which are
-# deliberately NO priced lines. A VPC is free AWS infrastructure: the
-# derivation derives the honest zero, with configuration-scoped
-# exclusions naming where the network's real spend lives. The estimate
-# generator replays the catalog presets through these rules to emit
-# ../estimates/awsvpc.yaml. Schema: finops/catalogkindcostderivation/v1.
+# deliberately NO priced lines. A VPC is free: the price is zero, the
+# addresses IPAM manages are a rate, and the exclusions name where the
+# network's real spend lives. The estimate generator replays the catalog
+# presets through these rules to emit ../estimates/awsvpc.yaml. Schema:
+# finops/catalogkindcostderivation/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostDerivation
 metadata:
@@ -14,7 +14,24 @@ spec:
   region:
     from_field: region
     assumption: us-east-1
+  rates:
+    - sku_meter: IPAM managed addresses
+      applies_when:
+        - field_path: ipv4_ipam_pool_id
+          op: is_set
+      price_slug: ipam-active-ip-hours
+      basis: every address in use that IPAM manages, each hour, on its Advanced tier
   exclusions:
+    - applies_when:
+        - field_path: instance_tenancy
+          op: equals
+          value: dedicated
+      text: machines launched into a dedicated-tenancy network bill single-tenant prices on their own components
+    - applies_when:
+        - field_path: enable_network_address_usage_metrics
+          op: equals
+          value: "true"
+      text: address-usage metrics bill as CloudWatch metrics
     - applies_when:
         - field_path: assign_generated_ipv6_cidr_block
           op: equals
@@ -27,10 +44,6 @@ spec:
         - field_path: ipv4_ipam_pool_id
           op: is_unset
       text: the VPC and its DNS attributes bill nothing at any scale
-    - applies_when:
-        - field_path: ipv4_ipam_pool_id
-          op: is_set
-      text: IPAM-sourced CIDRs bill per active IP under the account's IPAM Advanced tier -- the cost follows the account's IPAM footprint, not this manifest
     - applies_when:
         - field_path: encryption_control
           op: is_set

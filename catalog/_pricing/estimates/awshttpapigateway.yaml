@@ -66,6 +66,7 @@ spec:
           retrieved_on: "2026-12-24"
           basis: every request the API receives, one for each 512 KB, at the first volume tier
       exclusions:
+        - an authorizer that runs a function bills on that function
         - request volume is entirely traffic-driven -- an idle API bills nothing
         - requests over 512 KB bill in 512 KB increments
         - backend compute (the Lambda functions and services behind integration_uri) bills on its own components

@@ -102,9 +102,16 @@ spec:
           at_most_cost: "4467.6000"
       total_list_cost: "500.9260"
       total_at_most_cost: "22717.6000"
+      rates:
+        - sku_meter: backup storage
+          service_name: Amazon ElastiCache
+          pricing_unit: GB-months
+          list_unit_price: "0.085"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20261210175511/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of daily snapshots kept
       exclusions:
         - ECPU consumption above the committed ecpu_min floor is request-driven and bills at the same per-ECPU rate
         - data stored above the estimated floor grows with the working set and bills per GB-hour
-        - daily snapshot backup storage bills per GB-month across the retention window and depends on data size
         - cross-AZ data transfer applies only when clients sit in AZs other than the cache's VPC endpoints
       notes: Estimated at the configured storage minimum -- guaranteed capacity that bills whether or not data fills it. The pre-scaled ECPU floor bills even when no requests arrive; lower ecpu_min to zero to return compute to pure pay-per-request.

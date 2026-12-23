@@ -2,14 +2,13 @@
 # AwsRedshiftCluster manifest's spec values into metered quantities and
 # price choices. Node hours are the committed spend: number_of_nodes x 730
 # at the node_type's On-Demand rate, doubled when multi_az provisions the
-# equal second-AZ node set (AWS bills the same rate for double the
-# compute). RA3 managed storage, concurrency scaling, and Spectrum bill on
-# usage no manifest can know -- exclusions, never guessed numbers. A
-# cluster with scheduled actions REFUSES: pause/resume/resize crons change
-# the billed hours and topology in ways these rules cannot evaluate. The
-# estimate generator replays the catalog presets through these rules to
-# emit ../estimates/awsredshiftcluster.yaml.
-# Schema: finops/catalogkindcostderivation/v1.
+# equal second-AZ node set (AWS bills the same rate for double the compute).
+# RA3 managed storage, backups and Spectrum bill by use, so they are stated
+# as rates. A cluster with scheduled actions REFUSES: pause/resume/resize
+# crons change the billed hours and topology in ways these rules cannot
+# evaluate. The estimate generator replays the catalog presets through these
+# rules to emit ../estimates/awsredshiftcluster.yaml. Schema:
+# finops/catalogkindcostderivation/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostDerivation
 metadata:
@@ -60,15 +59,28 @@ spec:
           - key: node_type
             from_field: node_type
       basis: Multi-AZ provisions an equal number of compute nodes in a second availability zone at the same rate -- AWS bills double the compute -- so 2 x number_of_nodes x 730 hours
+  rates:
+    - sku_meter: managed storage
+      applies_when:
+        - field_path: node_type
+          op: starts_with
+          value: ra3
+      price_slug: redshift-managed-storage
+      basis: every GB the cluster stores
+    - sku_meter: backup storage
+      price_slug: redshift-snapshot-storage
+      basis: every GB of manual snapshots, and of automatic ones beyond the free amount
+    - sku_meter: data scanned in S3
+      price_slug: redshift-spectrum-data-scanned
+      basis: every TB a query reads straight from S3 (Spectrum)
+    - sku_meter: audit log delivery
+      applies_when:
+        - field_path: logging
+          op: is_set
+      price_slug: cloudwatch-logs-ingestion
+      basis: every GB of audit logs sent to CloudWatch Logs
   exclusions:
-    - text: RA3 managed storage bills per GB-month of data actually stored -- workload-dependent, invisible at manifest time
     - text: concurrency scaling bills per-second above the free daily credits when bursts spill onto transient clusters
-    - text: Redshift Spectrum bills per TB scanned in S3
-    - applies_when:
-        - field_path: automated_snapshot_retention_period
-          op: not_equals
-          value: "0"
-      text: backup storage beyond the free allowance grows with churn across the retention window
     - applies_when:
         - field_path: snapshot_copy
           op: is_set

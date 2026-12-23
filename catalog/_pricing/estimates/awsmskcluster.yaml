@@ -65,9 +65,30 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "600.0000"
       total_list_cost: "2387.0400"
+      rates:
+        - sku_meter: tiered storage
+          service_name: Amazon Managed Streaming for Apache Kafka
+          pricing_unit: GB-months
+          list_unit_price: "0.06"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20261207033816/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB moved to the cheaper tier
+        - sku_meter: tiered storage retrieval
+          service_name: Amazon Managed Streaming for Apache Kafka
+          pricing_unit: GB
+          list_unit_price: "0.0015"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20261207033816/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB read back from it
+        - sku_meter: broker log delivery
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of broker logs sent to CloudWatch Logs
       exclusions:
         - data transfer into and out of the cluster (client traffic crossing AZs, regions, or the internet) follows standard AWS data transfer rates
-        - tiered storage bills per GB-month of warm data actually offloaded plus a per-GB retrieval charge -- both follow retention and consumer behavior
         - broker log delivery bills CloudWatch Logs ingestion, Firehose delivery, or S3 storage at the destination resources, scaling with log volume
         - monitoring levels above DEFAULT publish additional CloudWatch metric streams billed per metric, scaling with broker, topic, and partition counts
       notes: Estimated at the declared broker fleet -- AWS supports increasing broker count and volume size in place, never decreasing them. The Prometheus JMX and Node exporters (open monitoring) are free.
@@ -95,6 +116,14 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "150.0000"
       total_list_cost: "609.9000"
+      rates:
+        - sku_meter: broker log delivery
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of broker logs sent to CloudWatch Logs
       exclusions:
         - data transfer into and out of the cluster (client traffic crossing AZs, regions, or the internet) follows standard AWS data transfer rates
         - broker log delivery bills CloudWatch Logs ingestion, Firehose delivery, or S3 storage at the destination resources, scaling with log volume

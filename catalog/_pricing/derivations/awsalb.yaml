@@ -41,17 +41,11 @@ spec:
         - hours_in_month: true
       price_slug: public-ipv4-in-use
       basis: internet-facing -- one public IPv4 node per subnet's Availability Zone, held every hour of the month
+  rates:
+    - sku_meter: used Load Balancer Capacity Units
+      price_slug: alb-lcu-used
+      basis: each hour, the busiest of new connections, open connections, bytes and rule checks, above any reserved units
   exclusions:
-    - applies_when:
-        - field_path: minimum_load_balancer_capacity_units
-          op: equals
-          value: "0"
-      text: LCU usage (new connections, active connections, processed bytes, rule evaluations) is traffic-dependent
-    - applies_when:
-        - field_path: minimum_load_balancer_capacity_units
-          op: not_equals
-          value: "0"
-      text: LCU usage beyond the reserved LCUs is traffic-dependent
     - applies_when:
         - field_path: internal
           op: not_equals

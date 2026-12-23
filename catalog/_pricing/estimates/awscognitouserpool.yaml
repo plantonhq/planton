@@ -72,6 +72,7 @@ spec:
           retrieved_on: "2026-12-24"
           basis: every user active in the month
       exclusions:
+        - email sent through your own SES identity bills there
         - MAU volume is end-user-driven -- a pool with no active users in a month bills nothing on any tier
         - SMS delivery bills per message through SNS at destination-country rates, on the account
         - SES email delivery bills on the referenced SES identity
@@ -94,6 +95,7 @@ spec:
           retrieved_on: "2026-12-24"
           basis: every user active in the month
       exclusions:
+        - email sent through your own SES identity bills there
         - MAU volume is end-user-driven -- a pool with no active users in a month bills nothing on any tier
         - SMS delivery bills per message through SNS at destination-country rates, on the account
         - SES email delivery bills on the referenced SES identity

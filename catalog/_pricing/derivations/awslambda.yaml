@@ -1,0 +1,225 @@
+# Cost derivation: a function costs nothing while it is idle, so requests
+# and running time are rates, by processor. Environments kept ready on an
+# alias (provisioned concurrency) bill every second whether or not a request
+# arrives, and they are the fixed price. Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awslambda
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  refusals:
+    - when:
+        - field_path: managed_instances
+          op: is_set
+      reason: this function runs on Lambda Managed Instances, whose machines a capacity provider outside this manifest chooses and bills
+  at_most_refusals:
+    - when:
+        - field_path: snap_start
+          op: equals
+          value: "true"
+        - field_path: runtime
+          op: starts_with
+          value: python
+      reason: SnapStart keeps a snapshot of every published version, and nothing in this manifest caps how many versions stay active
+    - when:
+        - field_path: snap_start
+          op: equals
+          value: "true"
+        - field_path: runtime
+          op: starts_with
+          value: dotnet
+      reason: SnapStart keeps a snapshot of every published version, and nothing in this manifest caps how many versions stay active
+  lines:
+    - sku_meter: provisioned concurrency
+      applies_when:
+        - field_path: architecture
+          op: not_equals
+          value: arm64
+      expand_over: aliases
+      element_applies_when:
+        - field_path: provisioned_concurrent_executions
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: provisioned_concurrent_executions
+        - field_value:
+            field_path: $root.memory_size_mb
+            default_when_unset: "128"
+        - constant: "0.0009765625"
+        - constant: "3600"
+        - hours_in_month: true
+      price_slug: lambda-provisioned-concurrency
+      basis: environments kept ready on each alias x the function's memory in GB (128 MB when unset) x every second of the month (730 hours x 3,600), at the x86 rate
+    - sku_meter: provisioned concurrency
+      applies_when:
+        - field_path: architecture
+          op: equals
+          value: arm64
+      expand_over: aliases
+      element_applies_when:
+        - field_path: provisioned_concurrent_executions
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: provisioned_concurrent_executions
+        - field_value:
+            field_path: $root.memory_size_mb
+            default_when_unset: "128"
+        - constant: "0.0009765625"
+        - constant: "3600"
+        - hours_in_month: true
+      price_slug: lambda-provisioned-concurrency-arm
+      basis: environments kept ready on each alias x the function's memory in GB (128 MB when unset) x every second of the month (730 hours x 3,600), at the Arm rate
+  rates:
+    - sku_meter: function requests
+      applies_when:
+        - field_path: architecture
+          op: not_equals
+          value: arm64
+      price_slug: lambda-requests
+      basis: every call to the function, retries included
+    - sku_meter: function compute duration
+      applies_when:
+        - field_path: architecture
+          op: not_equals
+          value: arm64
+      price_slug: lambda-duration
+      basis: every second a call runs x the function's memory in GB, at the x86 rate
+    - sku_meter: provisioned compute duration
+      applies_when:
+        - field_path: architecture
+          op: not_equals
+          value: arm64
+        - field_path: provisioned_concurrent_executions
+          op: is_set
+          any_element_of: aliases
+      price_slug: lambda-provisioned-duration
+      basis: the same, for calls served by the environments kept ready, in place of the ordinary rate
+    - sku_meter: ephemeral storage duration
+      applies_when:
+        - field_path: architecture
+          op: not_equals
+          value: arm64
+        - field_path: ephemeral_storage_mb
+          op: not_equals
+          value: "0"
+        - field_path: ephemeral_storage_mb
+          op: not_equals
+          value: "512"
+      price_slug: lambda-ephemeral-storage
+      basis: every second a call runs x its scratch space above the free 512 MB, in GB
+    - sku_meter: function requests
+      applies_when:
+        - field_path: architecture
+          op: equals
+          value: arm64
+      price_slug: lambda-requests-arm
+      basis: every call to the function, retries included
+    - sku_meter: function compute duration
+      applies_when:
+        - field_path: architecture
+          op: equals
+          value: arm64
+      price_slug: lambda-duration-arm
+      basis: every second a call runs x the function's memory in GB, at the Arm rate
+    - sku_meter: provisioned compute duration
+      applies_when:
+        - field_path: architecture
+          op: equals
+          value: arm64
+        - field_path: provisioned_concurrent_executions
+          op: is_set
+          any_element_of: aliases
+      price_slug: lambda-provisioned-duration-arm
+      basis: the same, for calls served by the environments kept ready, in place of the ordinary rate
+    - sku_meter: ephemeral storage duration
+      applies_when:
+        - field_path: architecture
+          op: equals
+          value: arm64
+        - field_path: ephemeral_storage_mb
+          op: not_equals
+          value: "0"
+        - field_path: ephemeral_storage_mb
+          op: not_equals
+          value: "512"
+      price_slug: lambda-ephemeral-storage-arm
+      basis: every second a call runs x its scratch space above the free 512 MB, in GB
+    - sku_meter: SnapStart snapshot storage
+      applies_when:
+        - field_path: snap_start
+          op: equals
+          value: "true"
+        - field_path: runtime
+          op: starts_with
+          value: python
+      price_slug: lambda-snapstart-cache
+      basis: every active published version x the function's memory in GB x every second it stays active, at least 3 hours
+    - sku_meter: SnapStart restores
+      applies_when:
+        - field_path: snap_start
+          op: equals
+          value: "true"
+        - field_path: runtime
+          op: starts_with
+          value: python
+      price_slug: lambda-snapstart-restore
+      basis: the function's memory in GB, each time a new environment starts from the snapshot
+    - sku_meter: SnapStart snapshot storage
+      applies_when:
+        - field_path: snap_start
+          op: equals
+          value: "true"
+        - field_path: runtime
+          op: starts_with
+          value: dotnet
+      price_slug: lambda-snapstart-cache
+      basis: every active published version x the function's memory in GB x every second it stays active, at least 3 hours
+    - sku_meter: SnapStart restores
+      applies_when:
+        - field_path: snap_start
+          op: equals
+          value: "true"
+        - field_path: runtime
+          op: starts_with
+          value: dotnet
+      price_slug: lambda-snapstart-restore
+      basis: the function's memory in GB, each time a new environment starts from the snapshot
+    - sku_meter: log ingestion
+      price_slug: cloudwatch-logs-ingestion
+      basis: every GB of output the function writes to CloudWatch Logs
+    - sku_meter: trace records
+      applies_when:
+        - field_path: tracing_mode
+          op: equals
+          value: Active
+      price_slug: xray-traces-recorded
+      basis: every trace X-Ray records for this function
+  exclusions:
+    - text: Lambda's monthly free allowance (1 million requests and 400,000 GB-seconds per account) is not taken off, and neither are the lower rates past billions of GB-seconds
+    - text: data transfer out to the internet, and the NAT gateway of a function in a private subnet, bill on their own
+    - applies_when:
+        - field_path: durable_config
+          op: is_set
+      text: durable executions bill per operation, per GB written and per GB-month kept
+    - text: 'the code bills where it is stored: its S3 bucket or its image repository'
+  notes:
+    - applies_when:
+        - field_path: provisioned_concurrent_executions
+          op: is_unset
+          any_element_of: aliases
+      text: An idle function costs nothing. The rates say what each call adds.
+    - applies_when:
+        - field_path: snap_start
+          op: equals
+          value: "true"
+        - field_path: runtime
+          op: starts_with
+          value: java
+      text: SnapStart adds no charge on the Java runtimes.

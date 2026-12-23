@@ -37,6 +37,10 @@ spec:
       sku_meter: snapshot storage
       pricing_unit: GB-months
       impact: Snapshot storage is free up to the cluster's total storage; longer retention on a changing dataset accumulates billable snapshot storage beyond it.
+    - field_path: engine
+      sku_meter: data written
+      pricing_unit: GB
+      impact: Every GB written bills. On Valkey the first 10 TB a month are free.
   free_tier: ""
   estimate_exclusions:
     - data written to the cluster bills per GB and follows write traffic -- Redis OSS bills every gigabyte written, Valkey is free up to 10 TB/month and billed above it

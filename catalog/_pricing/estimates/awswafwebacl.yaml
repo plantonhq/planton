@@ -38,8 +38,15 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "2.0000"
       total_list_cost: "7.0000"
+      rates:
+        - sku_meter: request fees
+          service_name: AWS WAF
+          pricing_unit: requests
+          list_unit_price: "0.0000006"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/awswaf/20261203020826/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every request the web ACL checks, at the price for up to 1,500 capacity units of rules
       exclusions:
-        - requests processed bill per million and follow traffic
         - CloudWatch metrics and sampled requests (module defaults) add no WAF charge of their own
         - marketplace-vendor managed rule groups bill their own subscriptions through AWS Marketplace, outside this price book
       notes: The referenced managed rule groups are AWS core protection packs with no subscription fee -- the offer's only managed-group entity fees are Bot Control, ATP, ACFP, and anti-DDoS, which these rules refuse to price. No logging is configured, so no delivery charges arise.
@@ -67,8 +74,15 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "4.0000"
       total_list_cost: "9.0000"
+      rates:
+        - sku_meter: request fees
+          service_name: AWS WAF
+          pricing_unit: requests
+          list_unit_price: "0.0000006"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/awswaf/20261203020826/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every request the web ACL checks, at the price for up to 1,500 capacity units of rules
       exclusions:
-        - requests processed bill per million and follow traffic
         - CloudWatch metrics and sampled requests (module defaults) add no WAF charge of their own
         - the rate-based rule's block action adds no charge of its own -- blocked requests still count as processed requests
         - marketplace-vendor managed rule groups bill their own subscriptions through AWS Marketplace, outside this price book
@@ -97,8 +111,22 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "5.0000"
       total_list_cost: "12.0000"
+      rates:
+        - sku_meter: request fees
+          service_name: AWS WAF
+          pricing_unit: requests
+          list_unit_price: "0.0000006"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/awswaf/20261203020826/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every request the web ACL checks, at the price for up to 1,500 capacity units of rules
+        - sku_meter: vended log delivery
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of request logs sent to CloudWatch Logs, beyond the free 500 MB for each million requests
       exclusions:
-        - requests processed bill per million and follow traffic
         - CloudWatch metrics and sampled requests (module defaults) add no WAF charge of their own
         - the rate-based rule's block action adds no charge of its own -- blocked requests still count as processed requests
         - request-log delivery bills as vended-log ingestion beyond WAF's free allowance of 500 MB per 1 million requests
@@ -128,8 +156,22 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "2.0000"
       total_list_cost: "7.0000"
+      rates:
+        - sku_meter: request fees
+          service_name: AWS WAF
+          pricing_unit: requests
+          list_unit_price: "0.0000006"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/awswaf/20261203020826/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every request the web ACL checks, at the price for up to 1,500 capacity units of rules
+        - sku_meter: vended log delivery
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of request logs sent to CloudWatch Logs, beyond the free 500 MB for each million requests
       exclusions:
-        - requests processed bill per million and follow traffic
         - CloudWatch metrics and sampled requests (module defaults) add no WAF charge of their own
         - the rate-based rule's block action adds no charge of its own -- blocked requests still count as processed requests
         - request-log delivery bills as vended-log ingestion beyond WAF's free allowance of 500 MB per 1 million requests -- the configured logging filter drops records before delivery, which is exactly the logging-cost lever

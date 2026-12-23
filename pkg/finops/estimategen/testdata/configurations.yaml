@@ -1815,3 +1815,282 @@
   lines:
   - rds-postgres-multi-az-db-m7g-large x 730
   - rds-gp3-storage-multi-az x 100
+- name: a group behind a scaling policy, with fast disks
+  kind: awsautoscalinggroup
+  parent_region: eu-west-1
+  parent_spec:
+    instance_type: c7g.large
+    block_device_mappings:
+    - device_name: /dev/xvda
+      ebs: {volume_size_gb: 100, volume_type: gp3, iops: 4000, throughput_mibps: 253}
+  spec:
+    region: eu-west-1
+    launch_template: {launch_template_id: {value: lt-1}}
+    min_size: 2
+    max_size: 10
+    desired_capacity: 4
+    scaling_policies:
+    - name: cpu
+      policy_type: TargetTrackingScaling
+  region: eu-west-1
+  lines:
+  - ec2-c7g-large x 1460 up to 7300
+  - ebs-gp3-storage x 200 up to 1000
+  - ebs-gp3-iops x 2000 up to 10000
+  - ebs-gp3-throughput x 0.25 up to 1.25
+- name: a group nothing scales runs its desired size
+  kind: awsautoscalinggroup
+  parent_region: eu-west-1
+  parent_spec: {instance_type: m7i.large}
+  spec:
+    region: eu-west-1
+    launch_template: {launch_template_id: {value: lt-1}}
+    min_size: 1
+    max_size: 5
+    desired_capacity: 3
+  region: eu-west-1
+  lines:
+  - ec2-m7i-large x 2190 up to 3650
+- name: a schedule that raises the group's own maximum
+  kind: awsautoscalinggroup
+  parent_region: eu-west-1
+  parent_spec: {instance_type: m7i.large}
+  spec:
+    region: eu-west-1
+    launch_template: {launch_template_id: {value: lt-1}}
+    min_size: 1
+    max_size: 5
+    scheduled_actions:
+    - name: sale
+      max_size: 40
+  region: eu-west-1
+  lines:
+  - ec2-m7i-large x 730
+  maximum_unknown: true
+- name: a group on Spot machines
+  kind: awsautoscalinggroup
+  parent_region: eu-west-1
+  parent_spec: {instance_type: m7i.large, market_type: spot}
+  spec:
+    region: eu-west-1
+    launch_template: {launch_template_id: {value: lt-1}}
+    min_size: 1
+    max_size: 5
+  region: eu-west-1
+  lines:
+  - ec2-m7i-large x 0 up to 3650
+- name: a group that mixes machine types
+  kind: awsautoscalinggroup
+  parent_region: eu-west-1
+  spec:
+    region: eu-west-1
+    mixed_instances_policy: {launch_template: {launch_template_id: {value: lt-1}}}
+    max_size: 5
+  refused: mix
+- name: an Arm service that scales, with more temporary storage
+  kind: awsecsservice
+  parent_region: ap-south-1
+  parent_spec:
+    cpu: 1024
+    memory: 2048
+    ephemeral_storage_gib: 50
+    runtime_platform: {cpu_architecture: ARM64}
+  spec:
+    region: ap-south-1
+    task_definition: {value: orders}
+    autoscaling: {min_tasks: 2, max_tasks: 6}
+  region: ap-south-1
+  lines:
+  - fargate-arm-vcpu-hours x 1460 up to 4380
+  - fargate-arm-memory-gb-hours x 2920 up to 8760
+  - fargate-ephemeral-storage-gb-hours x 43800 up to 131400
+- name: a Windows task pays a license for each vCPU
+  kind: awsecsservice
+  parent_region: us-east-1
+  parent_spec:
+    cpu: 2048
+    memory: 4096
+    runtime_platform: {operating_system_family: WINDOWS_SERVER_2022_CORE}
+  spec:
+    region: us-east-1
+    task_definition: {value: orders}
+  region: us-east-1
+  lines:
+  - fargate-windows-vcpu-hours x 1460
+  - fargate-windows-memory-gb-hours x 2920
+  - fargate-windows-license-vcpu-hours x 1460
+- name: a service set to zero tasks
+  kind: awsecsservice
+  parent_region: us-east-1
+  parent_spec: {cpu: 1024, memory: 2048}
+  spec:
+    region: us-east-1
+    task_definition: {value: orders}
+    desired_count: 0
+  region: us-east-1
+- name: a service on Fargate Spot alone
+  kind: awsecsservice
+  parent_region: us-east-1
+  parent_spec: {cpu: 1024, memory: 2048}
+  spec:
+    region: us-east-1
+    task_definition: {value: orders}
+    desired_count: 2
+    capacity_provider_strategy:
+    - {capacity_provider: FARGATE_SPOT, weight: 1}
+  region: us-east-1
+  lines:
+  - fargate-vcpu-hours x 0 up to 1460
+  - fargate-memory-gb-hours x 0 up to 2920
+- name: a service split between Fargate and Fargate Spot
+  kind: awsecsservice
+  parent_region: us-east-1
+  spec:
+    region: us-east-1
+    task_definition: {value: orders}
+    desired_count: 4
+    capacity_provider_strategy:
+    - {capacity_provider: FARGATE, base: 1, weight: 1}
+    - {capacity_provider: FARGATE_SPOT, weight: 3}
+  refused: Spot
+- name: a service whose machines bill elsewhere
+  kind: awsecsservice
+  parent_region: us-east-1
+  spec:
+    region: us-east-1
+    task_definition: {value: orders}
+    launch_type: EC2
+    desired_count: 4
+  region: us-east-1
+- name: a service whose task definition is not at hand
+  kind: awsecsservice
+  spec:
+    region: us-east-1
+    task_definition: {value: orders}
+  refused: task
+- name: a task definition that keeps secrets
+  kind: awsecstaskdefinition
+  spec:
+    region: us-east-1
+    containers:
+    - name: app
+      image: nginx
+      secret_environment:
+        TOKEN: x
+  refused: secret
+- name: Linux nodes with no disk size
+  kind: awseksnodegroup
+  spec:
+    region: eu-west-1
+    instance_types: [m7i.large]
+    scaling: {min_size: 2, max_size: 5}
+  region: eu-west-1
+  lines:
+  - ec2-m7i-large x 1460 up to 3650
+  - ebs-gp3-storage x 40 up to 100
+- name: Windows nodes with no disk size
+  kind: awseksnodegroup
+  spec:
+    region: eu-west-1
+    instance_types: [m7i.large]
+    ami_type: WINDOWS_CORE_2022_x86_64
+    scaling: {min_size: 2, max_size: 5}
+  region: eu-west-1
+  lines:
+  - ec2-m7i-large x 1460 up to 3650
+  - ebs-gp3-storage x 100 up to 250
+- name: nodes built from a launch template
+  kind: awseksnodegroup
+  parent_region: eu-west-1
+  parent_spec:
+    instance_type: m7g.large
+    block_device_mappings:
+    - device_name: /dev/xvda
+      ebs: {volume_size_gb: 80, volume_type: gp3}
+  spec:
+    region: eu-west-1
+    launch_template: {launch_template_id: {value: lt-1}}
+    scaling: {min_size: 2, max_size: 5}
+  region: eu-west-1
+  lines:
+  - ec2-m7g-large x 1460 up to 3650
+  - ebs-gp3-storage x 160 up to 400
+- name: a machine built from a launch template
+  kind: awsec2instance
+  parent_region: ap-south-1
+  parent_spec:
+    instance_type: m7g.large
+    block_device_mappings:
+    - device_name: /dev/xvda
+      ebs: {volume_size_gb: 80, volume_type: gp3}
+    network_interfaces:
+    - {associate_public_ip_address: true}
+  spec:
+    region: ap-south-1
+    launch_template: {id: {value: lt-1}}
+  region: ap-south-1
+  lines:
+  - ec2-m7g-large x 730
+  - ebs-gp3-storage x 80
+  - public-ipv4-in-use x 730
+- name: an Arm function with environments kept ready
+  kind: awslambda
+  spec:
+    region: eu-west-1
+    runtime: python3.13
+    architecture: arm64
+    memory_size_mb: 1024
+    aliases:
+    - {name: live, provisioned_concurrent_executions: 5}
+  region: eu-west-1
+  lines:
+  - lambda-provisioned-concurrency-arm x 13140000
+  rates:
+  - lambda-requests-arm
+  - lambda-duration-arm
+  - lambda-provisioned-duration-arm
+- name: a distribution served from dedicated addresses
+  kind: awscloudfront
+  spec:
+    viewer_certificate: {ssl_support_method: vip}
+  region: us-east-1
+  lines:
+  - cloudfront-dedicated-ip-certificate x 1
+  rates:
+  - cloudfront-data-transfer-out-north-america
+  - cloudfront-https-requests-north-america
+- name: two serverless Aurora instances on I/O-Optimized storage
+  kind: awsrdscluster
+  spec:
+    region: ap-south-1
+    engine: aurora-postgresql
+    storage_type: aurora-iopt1
+    serverless_v2_scaling: {min_capacity: 0.5, max_capacity: 16}
+    instances:
+    - {name: a, instance_class: db.serverless}
+    - {name: b, instance_class: db.serverless}
+  region: ap-south-1
+  lines:
+  - aurora-serverless-acu-postgresql-iopt1 x 730 up to 23360
+- name: Express brokers bill the data they keep
+  kind: awsmskcluster
+  spec:
+    region: us-east-1
+    instance_type: express.m7g.large
+    number_of_broker_nodes: 3
+  region: us-east-1
+  lines:
+  - msk-express-m7g-large x 2190
+  rates:
+  - msk-express-storage
+  - msk-express-data-in
+- name: a search collection grows to a limit kept on the account
+  kind: awsopensearchserverlesscollection
+  spec:
+    region: us-east-1
+    type: SEARCH
+  region: us-east-1
+  lines:
+  - aoss-indexing-ocu x 730
+  - aoss-search-ocu x 730
+  maximum_unknown: true

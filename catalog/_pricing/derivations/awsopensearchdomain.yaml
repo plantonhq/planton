@@ -2,15 +2,14 @@
 # AwsOpenSearchDomain manifest's spec values into metered quantities and
 # price choices. Node hours are the committed spend, one line per tier --
 # data nodes, dedicated masters, UltraWarm -- each tier's instance type
-# selecting its rate, plus the per-node gp3 EBS volumes. UltraWarm and
-# cold managed storage bill per GB actually stored -- exclusions, never
-# guessed numbers. Explicit gp3 IOPS/throughput dials REFUSE: the
-# surcharge bills at OpenSearch's own per-IOPS and per-MiBps rates, which
-# this price book does not yet carry, and an estimate without it would
-# understate a committed charge. The estimate generator replays the
-# catalog presets
-# through these rules to emit ../estimates/awsopensearchdomain.yaml.
-# Schema: finops/catalogkindcostderivation/v1.
+# selecting its rate, plus the per-node gp3 EBS volumes. UltraWarm and cold
+# managed storage bill per GB actually stored, so they are stated as rates.
+# Explicit gp3 IOPS/throughput dials REFUSE: the surcharge bills at
+# OpenSearch's own per-IOPS and per-MiBps rates, which this price book does
+# not yet carry, and an estimate without it would understate a committed
+# charge. The estimate generator replays the catalog presets through these
+# rules to emit ../estimates/awsopensearchdomain.yaml. Schema:
+# finops/catalogkindcostderivation/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostDerivation
 metadata:
@@ -112,21 +111,28 @@ spec:
           - key: storage_media
             constant: gp3
       basis: one gp3 volume of volume_size GB per data node -- instance_count x volume_size at the OpenSearch gp3 rate, billing from creation full or empty
-  exclusions:
-    - applies_when:
+  rates:
+    - sku_meter: UltraWarm managed storage
+      applies_when:
         - field_path: cluster_config.warm_enabled
           op: equals
           value: "true"
-      text: UltraWarm managed storage bills per GB-month of data actually parked on the warm tier, on top of the warm node hours
-    - applies_when:
+      price_slug: opensearch-warm-managed-storage
+      basis: every GB kept on the warm tier
+    - sku_meter: cold storage
+      applies_when:
         - field_path: cluster_config.cold_storage_enabled
           op: equals
           value: "true"
-      text: cold storage bills per GB-month of data actually parked on the S3-backed cold tier
-    - applies_when:
+      price_slug: opensearch-warm-managed-storage
+      basis: every GB kept on the cold tier, at the same price as the warm one
+    - sku_meter: log ingestion
+      applies_when:
         - field_path: log_publishing_options
           op: is_set
-      text: published logs bill CloudWatch Logs ingestion and storage at the destination log groups, and their volume follows query and indexing traffic
+      price_slug: cloudwatch-logs-ingestion
+      basis: every GB of logs the domain publishes
+  exclusions:
     - text: data transfer out of the region is traffic-dependent
   notes:
     - text: Estimated at the declared node topology running all 730 hours -- the committed always-on spend.

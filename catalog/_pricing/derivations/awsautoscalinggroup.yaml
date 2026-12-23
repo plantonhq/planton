@@ -1,0 +1,916 @@
+# Cost derivation: a group bills the machines and disks its launch template
+# describes, times how many it runs. The price now is the size it is certain
+# to hold: desired_capacity when nothing scales the group, min_size
+# otherwise. The most is max_size. Machines waiting stopped in a warm pool
+# bill only their disks. Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsautoscalinggroup
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  links:
+    - name: template
+      via_field: launch_template.launch_template_id
+      kind: AwsLaunchTemplate
+      preset_spec:
+        instance_type: m6i.large
+        block_device_mappings:
+          - device_name: /dev/xvda
+            ebs:
+              volume_size_gb: 50
+              volume_type: gp3
+  refusals:
+    - when:
+        - field_path: mixed_instances_policy
+          op: is_set
+      reason: a mixed instances policy splits the group between machine types or between On-Demand and Spot, and these rules cannot work out the split
+    - when:
+        - field_path: $template.instance_requirements
+          op: is_set
+      reason: the launch template describes the machine it needs instead of naming one, so AWS picks the type and its price
+    - when:
+        - field_path: $template.instance_type
+          op: is_unset
+      reason: the launch template names no machine type
+    - when:
+        - field_path: $template.market_type
+          op: equals
+          value: capacity-block
+      reason: the launch template uses a Capacity Block, which is bought ahead at its own price outside this manifest
+    - when:
+        - field_path: $template.placement.tenancy
+          op: equals
+          value: dedicated
+      reason: the launch template asks for dedicated machines, which bill a single-tenant price plus a fee per region that is not in the price book
+    - when:
+        - field_path: $template.placement.tenancy
+          op: equals
+          value: host
+      reason: the launch template places machines on a Dedicated Host, which is bought and billed outside this manifest
+    - when:
+        - field_path: ebs.volume_size_gb
+          op: equals
+          value: "0"
+          any_element_of: $template.block_device_mappings
+      reason: a disk in the launch template states no size or no type (they then come from a snapshot or the machine image), or is not an EBS disk, so its price is unknown
+    - when:
+        - field_path: ebs.volume_type
+          op: is_unset
+          any_element_of: $template.block_device_mappings
+      reason: a disk in the launch template states no size or no type (they then come from a snapshot or the machine image), or is not an EBS disk, so its price is unknown
+    - when:
+        - field_path: ebs.volume_type
+          op: equals
+          value: io2
+          any_element_of: $template.block_device_mappings
+      reason: io2 performance bills at rates that step down past 32,000 IOPS, which these rules cannot split, so a figure could be too high
+  at_most_refusals:
+    - when:
+        - field_path: max_size
+          op: not_equals
+          value: "0"
+          any_element_of: scheduled_actions
+      reason: a scheduled action sets its own max_size, so the group can pass the one stated here
+    - when:
+        - field_path: predictive_scaling.max_capacity_breach_behavior
+          op: equals
+          value: IncreaseMaxCapacity
+          any_element_of: scaling_policies
+      reason: a predictive scaling policy may pass max_size (IncreaseMaxCapacity)
+    - when:
+        - field_path: warm_pool.pool_state
+          op: equals
+          value: Running
+      reason: the warm pool keeps its machines running, and nothing here caps how many it holds as the group grows
+  lines:
+    - sku_meter: instance hours
+      applies_when:
+        - field_path: desired_capacity
+          op: not_equals
+          value: "0"
+        - field_path: scaling_policies
+          op: is_unset
+        - field_path: scheduled_actions
+          op: is_unset
+        - field_path: $template.market_type
+          op: not_equals
+          value: spot
+        - field_path: $template.spot_options
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: desired_capacity
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon Elastic Compute Cloud
+        pricing_unit: hours
+        attributes:
+          - key: instance_type
+            from_field: $template.instance_type
+      basis: desired_capacity, since nothing here scales the group x 730 hours, at the On-Demand Linux price of the launch template's machine type
+      at_most_quantity:
+        - field_value:
+            field_path: max_size
+        - hours_in_month: true
+      at_most_basis: max_size x 730 hours
+    - sku_meter: instance hours
+      applies_when:
+        - field_path: desired_capacity
+          op: equals
+          value: "0"
+        - field_path: scaling_policies
+          op: is_unset
+        - field_path: scheduled_actions
+          op: is_unset
+        - field_path: $template.market_type
+          op: not_equals
+          value: spot
+        - field_path: $template.spot_options
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: min_size
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon Elastic Compute Cloud
+        pricing_unit: hours
+        attributes:
+          - key: instance_type
+            from_field: $template.instance_type
+      basis: the fewest machines the group keeps (min_size) x 730 hours, at the On-Demand Linux price of the launch template's machine type
+      at_most_quantity:
+        - field_value:
+            field_path: max_size
+        - hours_in_month: true
+      at_most_basis: max_size x 730 hours
+    - sku_meter: instance hours
+      applies_when:
+        - field_path: scaling_policies
+          op: is_set
+        - field_path: $template.market_type
+          op: not_equals
+          value: spot
+        - field_path: $template.spot_options
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: min_size
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon Elastic Compute Cloud
+        pricing_unit: hours
+        attributes:
+          - key: instance_type
+            from_field: $template.instance_type
+      basis: the fewest machines the group keeps (min_size) x 730 hours, at the On-Demand Linux price of the launch template's machine type
+      at_most_quantity:
+        - field_value:
+            field_path: max_size
+        - hours_in_month: true
+      at_most_basis: max_size x 730 hours
+    - sku_meter: instance hours
+      applies_when:
+        - field_path: scaling_policies
+          op: is_unset
+        - field_path: scheduled_actions
+          op: is_set
+        - field_path: $template.market_type
+          op: not_equals
+          value: spot
+        - field_path: $template.spot_options
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: min_size
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon Elastic Compute Cloud
+        pricing_unit: hours
+        attributes:
+          - key: instance_type
+            from_field: $template.instance_type
+      basis: the fewest machines the group keeps (min_size) x 730 hours, at the On-Demand Linux price of the launch template's machine type
+      at_most_quantity:
+        - field_value:
+            field_path: max_size
+        - hours_in_month: true
+      at_most_basis: max_size x 730 hours
+    - sku_meter: Spot instance hours
+      applies_when:
+        - field_path: $template.spot_options
+          op: is_set
+      price_lookup:
+        service_name: Amazon Elastic Compute Cloud
+        pricing_unit: hours
+        attributes:
+          - key: instance_type
+            from_field: $template.instance_type
+      basis: 'Spot machines have no figure for now: the market sets the price, under the On-Demand one'
+      at_most_quantity:
+        - field_value:
+            field_path: max_size
+        - hours_in_month: true
+      at_most_basis: max_size x 730 hours, at the On-Demand price Spot never passes
+    - sku_meter: Spot instance hours
+      applies_when:
+        - field_path: $template.spot_options
+          op: is_unset
+        - field_path: $template.market_type
+          op: equals
+          value: spot
+      price_lookup:
+        service_name: Amazon Elastic Compute Cloud
+        pricing_unit: hours
+        attributes:
+          - key: instance_type
+            from_field: $template.instance_type
+      basis: 'Spot machines have no figure for now: the market sets the price, under the On-Demand one'
+      at_most_quantity:
+        - field_value:
+            field_path: max_size
+        - hours_in_month: true
+      at_most_basis: max_size x 730 hours, at the On-Demand price Spot never passes
+    - sku_meter: EBS storage
+      applies_when:
+        - field_path: desired_capacity
+          op: not_equals
+          value: "0"
+        - field_path: scaling_policies
+          op: is_unset
+        - field_path: scheduled_actions
+          op: is_unset
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: ebs.volume_size_gb
+        - field_value:
+            field_path: $root.desired_capacity
+      price_lookup:
+        service_name: Amazon Elastic Block Store
+        pricing_unit: GB-months
+        attributes:
+          - key: volume_type
+            from_field: ebs.volume_type
+      basis: each disk in the launch template at its type's price x desired_capacity, since nothing here scales the group
+      at_most_quantity:
+        - field_value:
+            field_path: ebs.volume_size_gb
+        - field_value:
+            field_path: $root.max_size
+      at_most_basis: each disk in the launch template at its type's price x max_size
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: desired_capacity
+          op: not_equals
+          value: "0"
+        - field_path: scaling_policies
+          op: is_unset
+        - field_path: scheduled_actions
+          op: is_unset
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: equals
+          value: gp3
+      quantity:
+        - subtract_baseline:
+            field_path: ebs.iops
+            baseline: "3000"
+        - field_value:
+            field_path: $root.desired_capacity
+      price_slug: ebs-gp3-iops
+      basis: each gp3 disk's IOPS above the 3,000 included x desired_capacity, since nothing here scales the group
+      at_most_quantity:
+        - subtract_baseline:
+            field_path: ebs.iops
+            baseline: "3000"
+        - field_value:
+            field_path: $root.max_size
+      at_most_basis: each gp3 disk's IOPS above the 3,000 included x max_size
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: desired_capacity
+          op: not_equals
+          value: "0"
+        - field_path: scaling_policies
+          op: is_unset
+        - field_path: scheduled_actions
+          op: is_unset
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: equals
+          value: io1
+      quantity:
+        - field_value:
+            field_path: ebs.iops
+        - field_value:
+            field_path: $root.desired_capacity
+      price_slug: ebs-io1-iops
+      basis: each io1 disk's provisioned IOPS x desired_capacity, since nothing here scales the group
+      at_most_quantity:
+        - field_value:
+            field_path: ebs.iops
+        - field_value:
+            field_path: $root.max_size
+      at_most_basis: each io1 disk's provisioned IOPS x max_size
+    - sku_meter: provisioned throughput
+      applies_when:
+        - field_path: desired_capacity
+          op: not_equals
+          value: "0"
+        - field_path: scaling_policies
+          op: is_unset
+        - field_path: scheduled_actions
+          op: is_unset
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: equals
+          value: gp3
+      quantity:
+        - subtract_baseline:
+            field_path: ebs.throughput_mibps
+            baseline: "125"
+        - constant: "0.0009765625"
+        - field_value:
+            field_path: $root.desired_capacity
+      price_slug: ebs-gp3-throughput
+      basis: each gp3 disk's throughput above the 125 MiB/s included, sold by the GiB/s x desired_capacity, since nothing here scales the group
+      at_most_quantity:
+        - subtract_baseline:
+            field_path: ebs.throughput_mibps
+            baseline: "125"
+        - constant: "0.0009765625"
+        - field_value:
+            field_path: $root.max_size
+      at_most_basis: each gp3 disk's throughput above the 125 MiB/s included, sold by the GiB/s x max_size
+    - sku_meter: EBS storage
+      applies_when:
+        - field_path: desired_capacity
+          op: equals
+          value: "0"
+        - field_path: scaling_policies
+          op: is_unset
+        - field_path: scheduled_actions
+          op: is_unset
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: ebs.volume_size_gb
+        - field_value:
+            field_path: $root.min_size
+      price_lookup:
+        service_name: Amazon Elastic Block Store
+        pricing_unit: GB-months
+        attributes:
+          - key: volume_type
+            from_field: ebs.volume_type
+      basis: each disk in the launch template at its type's price x the fewest machines the group keeps (min_size)
+      at_most_quantity:
+        - field_value:
+            field_path: ebs.volume_size_gb
+        - field_value:
+            field_path: $root.max_size
+      at_most_basis: each disk in the launch template at its type's price x max_size
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: desired_capacity
+          op: equals
+          value: "0"
+        - field_path: scaling_policies
+          op: is_unset
+        - field_path: scheduled_actions
+          op: is_unset
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: equals
+          value: gp3
+      quantity:
+        - subtract_baseline:
+            field_path: ebs.iops
+            baseline: "3000"
+        - field_value:
+            field_path: $root.min_size
+      price_slug: ebs-gp3-iops
+      basis: each gp3 disk's IOPS above the 3,000 included x the fewest machines the group keeps (min_size)
+      at_most_quantity:
+        - subtract_baseline:
+            field_path: ebs.iops
+            baseline: "3000"
+        - field_value:
+            field_path: $root.max_size
+      at_most_basis: each gp3 disk's IOPS above the 3,000 included x max_size
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: desired_capacity
+          op: equals
+          value: "0"
+        - field_path: scaling_policies
+          op: is_unset
+        - field_path: scheduled_actions
+          op: is_unset
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: equals
+          value: io1
+      quantity:
+        - field_value:
+            field_path: ebs.iops
+        - field_value:
+            field_path: $root.min_size
+      price_slug: ebs-io1-iops
+      basis: each io1 disk's provisioned IOPS x the fewest machines the group keeps (min_size)
+      at_most_quantity:
+        - field_value:
+            field_path: ebs.iops
+        - field_value:
+            field_path: $root.max_size
+      at_most_basis: each io1 disk's provisioned IOPS x max_size
+    - sku_meter: provisioned throughput
+      applies_when:
+        - field_path: desired_capacity
+          op: equals
+          value: "0"
+        - field_path: scaling_policies
+          op: is_unset
+        - field_path: scheduled_actions
+          op: is_unset
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: equals
+          value: gp3
+      quantity:
+        - subtract_baseline:
+            field_path: ebs.throughput_mibps
+            baseline: "125"
+        - constant: "0.0009765625"
+        - field_value:
+            field_path: $root.min_size
+      price_slug: ebs-gp3-throughput
+      basis: each gp3 disk's throughput above the 125 MiB/s included, sold by the GiB/s x the fewest machines the group keeps (min_size)
+      at_most_quantity:
+        - subtract_baseline:
+            field_path: ebs.throughput_mibps
+            baseline: "125"
+        - constant: "0.0009765625"
+        - field_value:
+            field_path: $root.max_size
+      at_most_basis: each gp3 disk's throughput above the 125 MiB/s included, sold by the GiB/s x max_size
+    - sku_meter: EBS storage
+      applies_when:
+        - field_path: scaling_policies
+          op: is_set
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: ebs.volume_size_gb
+        - field_value:
+            field_path: $root.min_size
+      price_lookup:
+        service_name: Amazon Elastic Block Store
+        pricing_unit: GB-months
+        attributes:
+          - key: volume_type
+            from_field: ebs.volume_type
+      basis: each disk in the launch template at its type's price x the fewest machines the group keeps (min_size)
+      at_most_quantity:
+        - field_value:
+            field_path: ebs.volume_size_gb
+        - field_value:
+            field_path: $root.max_size
+      at_most_basis: each disk in the launch template at its type's price x max_size
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: scaling_policies
+          op: is_set
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: equals
+          value: gp3
+      quantity:
+        - subtract_baseline:
+            field_path: ebs.iops
+            baseline: "3000"
+        - field_value:
+            field_path: $root.min_size
+      price_slug: ebs-gp3-iops
+      basis: each gp3 disk's IOPS above the 3,000 included x the fewest machines the group keeps (min_size)
+      at_most_quantity:
+        - subtract_baseline:
+            field_path: ebs.iops
+            baseline: "3000"
+        - field_value:
+            field_path: $root.max_size
+      at_most_basis: each gp3 disk's IOPS above the 3,000 included x max_size
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: scaling_policies
+          op: is_set
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: equals
+          value: io1
+      quantity:
+        - field_value:
+            field_path: ebs.iops
+        - field_value:
+            field_path: $root.min_size
+      price_slug: ebs-io1-iops
+      basis: each io1 disk's provisioned IOPS x the fewest machines the group keeps (min_size)
+      at_most_quantity:
+        - field_value:
+            field_path: ebs.iops
+        - field_value:
+            field_path: $root.max_size
+      at_most_basis: each io1 disk's provisioned IOPS x max_size
+    - sku_meter: provisioned throughput
+      applies_when:
+        - field_path: scaling_policies
+          op: is_set
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: equals
+          value: gp3
+      quantity:
+        - subtract_baseline:
+            field_path: ebs.throughput_mibps
+            baseline: "125"
+        - constant: "0.0009765625"
+        - field_value:
+            field_path: $root.min_size
+      price_slug: ebs-gp3-throughput
+      basis: each gp3 disk's throughput above the 125 MiB/s included, sold by the GiB/s x the fewest machines the group keeps (min_size)
+      at_most_quantity:
+        - subtract_baseline:
+            field_path: ebs.throughput_mibps
+            baseline: "125"
+        - constant: "0.0009765625"
+        - field_value:
+            field_path: $root.max_size
+      at_most_basis: each gp3 disk's throughput above the 125 MiB/s included, sold by the GiB/s x max_size
+    - sku_meter: EBS storage
+      applies_when:
+        - field_path: scaling_policies
+          op: is_unset
+        - field_path: scheduled_actions
+          op: is_set
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: ebs.volume_size_gb
+        - field_value:
+            field_path: $root.min_size
+      price_lookup:
+        service_name: Amazon Elastic Block Store
+        pricing_unit: GB-months
+        attributes:
+          - key: volume_type
+            from_field: ebs.volume_type
+      basis: each disk in the launch template at its type's price x the fewest machines the group keeps (min_size)
+      at_most_quantity:
+        - field_value:
+            field_path: ebs.volume_size_gb
+        - field_value:
+            field_path: $root.max_size
+      at_most_basis: each disk in the launch template at its type's price x max_size
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: scaling_policies
+          op: is_unset
+        - field_path: scheduled_actions
+          op: is_set
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: equals
+          value: gp3
+      quantity:
+        - subtract_baseline:
+            field_path: ebs.iops
+            baseline: "3000"
+        - field_value:
+            field_path: $root.min_size
+      price_slug: ebs-gp3-iops
+      basis: each gp3 disk's IOPS above the 3,000 included x the fewest machines the group keeps (min_size)
+      at_most_quantity:
+        - subtract_baseline:
+            field_path: ebs.iops
+            baseline: "3000"
+        - field_value:
+            field_path: $root.max_size
+      at_most_basis: each gp3 disk's IOPS above the 3,000 included x max_size
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: scaling_policies
+          op: is_unset
+        - field_path: scheduled_actions
+          op: is_set
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: equals
+          value: io1
+      quantity:
+        - field_value:
+            field_path: ebs.iops
+        - field_value:
+            field_path: $root.min_size
+      price_slug: ebs-io1-iops
+      basis: each io1 disk's provisioned IOPS x the fewest machines the group keeps (min_size)
+      at_most_quantity:
+        - field_value:
+            field_path: ebs.iops
+        - field_value:
+            field_path: $root.max_size
+      at_most_basis: each io1 disk's provisioned IOPS x max_size
+    - sku_meter: provisioned throughput
+      applies_when:
+        - field_path: scaling_policies
+          op: is_unset
+        - field_path: scheduled_actions
+          op: is_set
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: equals
+          value: gp3
+      quantity:
+        - subtract_baseline:
+            field_path: ebs.throughput_mibps
+            baseline: "125"
+        - constant: "0.0009765625"
+        - field_value:
+            field_path: $root.min_size
+      price_slug: ebs-gp3-throughput
+      basis: each gp3 disk's throughput above the 125 MiB/s included, sold by the GiB/s x the fewest machines the group keeps (min_size)
+      at_most_quantity:
+        - subtract_baseline:
+            field_path: ebs.throughput_mibps
+            baseline: "125"
+        - constant: "0.0009765625"
+        - field_value:
+            field_path: $root.max_size
+      at_most_basis: each gp3 disk's throughput above the 125 MiB/s included, sold by the GiB/s x max_size
+    - sku_meter: public IPv4 address usage
+      applies_when:
+        - field_path: desired_capacity
+          op: not_equals
+          value: "0"
+        - field_path: scaling_policies
+          op: is_unset
+        - field_path: scheduled_actions
+          op: is_unset
+        - field_path: associate_public_ip_address
+          op: equals
+          value: "true"
+          any_element_of: $template.network_interfaces
+      quantity:
+        - field_value:
+            field_path: desired_capacity
+        - hours_in_month: true
+      price_slug: public-ipv4-in-use
+      basis: one public address (the launch template asks for it) x desired_capacity, since nothing here scales the group x 730 hours
+      at_most_quantity:
+        - field_value:
+            field_path: max_size
+        - hours_in_month: true
+      at_most_basis: one public address x max_size x 730 hours
+    - sku_meter: public IPv4 address usage
+      applies_when:
+        - field_path: desired_capacity
+          op: equals
+          value: "0"
+        - field_path: scaling_policies
+          op: is_unset
+        - field_path: scheduled_actions
+          op: is_unset
+        - field_path: associate_public_ip_address
+          op: equals
+          value: "true"
+          any_element_of: $template.network_interfaces
+      quantity:
+        - field_value:
+            field_path: min_size
+        - hours_in_month: true
+      price_slug: public-ipv4-in-use
+      basis: one public address (the launch template asks for it) x the fewest machines the group keeps (min_size) x 730 hours
+      at_most_quantity:
+        - field_value:
+            field_path: max_size
+        - hours_in_month: true
+      at_most_basis: one public address x max_size x 730 hours
+    - sku_meter: public IPv4 address usage
+      applies_when:
+        - field_path: scaling_policies
+          op: is_set
+        - field_path: associate_public_ip_address
+          op: equals
+          value: "true"
+          any_element_of: $template.network_interfaces
+      quantity:
+        - field_value:
+            field_path: min_size
+        - hours_in_month: true
+      price_slug: public-ipv4-in-use
+      basis: one public address (the launch template asks for it) x the fewest machines the group keeps (min_size) x 730 hours
+      at_most_quantity:
+        - field_value:
+            field_path: max_size
+        - hours_in_month: true
+      at_most_basis: one public address x max_size x 730 hours
+    - sku_meter: public IPv4 address usage
+      applies_when:
+        - field_path: scaling_policies
+          op: is_unset
+        - field_path: scheduled_actions
+          op: is_set
+        - field_path: associate_public_ip_address
+          op: equals
+          value: "true"
+          any_element_of: $template.network_interfaces
+      quantity:
+        - field_value:
+            field_path: min_size
+        - hours_in_month: true
+      price_slug: public-ipv4-in-use
+      basis: one public address (the launch template asks for it) x the fewest machines the group keeps (min_size) x 730 hours
+      at_most_quantity:
+        - field_value:
+            field_path: max_size
+        - hours_in_month: true
+      at_most_basis: one public address x max_size x 730 hours
+    - sku_meter: instance hours
+      applies_when:
+        - field_path: warm_pool
+          op: is_set
+        - field_path: warm_pool.pool_state
+          op: equals
+          value: Running
+        - field_path: $template.market_type
+          op: not_equals
+          value: spot
+        - field_path: $template.spot_options
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: warm_pool.min_size
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon Elastic Compute Cloud
+        pricing_unit: hours
+        attributes:
+          - key: instance_type
+            from_field: $template.instance_type
+      basis: the running machines the warm pool always holds (warm_pool.min_size) x 730 hours, at the On-Demand Linux price of the launch template's machine type
+    - sku_meter: EBS storage
+      applies_when:
+        - field_path: warm_pool
+          op: is_set
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: ebs.volume_size_gb
+        - field_value:
+            field_path: $root.warm_pool.min_size
+      price_lookup:
+        service_name: Amazon Elastic Block Store
+        pricing_unit: GB-months
+        attributes:
+          - key: volume_type
+            from_field: ebs.volume_type
+      basis: each disk in the launch template at its type's price x the machines the warm pool always holds (warm_pool.min_size)
+      at_most_quantity:
+        - field_value:
+            field_path: ebs.volume_size_gb
+        - field_value:
+            field_path: $root.warm_pool.max_group_prepared_capacity
+      at_most_basis: each disk in the launch template at its type's price x max_group_prepared_capacity (warm_pool.min_size when unset)
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: warm_pool
+          op: is_set
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: equals
+          value: gp3
+      quantity:
+        - subtract_baseline:
+            field_path: ebs.iops
+            baseline: "3000"
+        - field_value:
+            field_path: $root.warm_pool.min_size
+      price_slug: ebs-gp3-iops
+      basis: each gp3 disk's IOPS above the 3,000 included x the machines the warm pool always holds (warm_pool.min_size)
+      at_most_quantity:
+        - subtract_baseline:
+            field_path: ebs.iops
+            baseline: "3000"
+        - field_value:
+            field_path: $root.warm_pool.max_group_prepared_capacity
+      at_most_basis: each gp3 disk's IOPS above the 3,000 included x max_group_prepared_capacity (warm_pool.min_size when unset)
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: warm_pool
+          op: is_set
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: equals
+          value: io1
+      quantity:
+        - field_value:
+            field_path: ebs.iops
+        - field_value:
+            field_path: $root.warm_pool.min_size
+      price_slug: ebs-io1-iops
+      basis: each io1 disk's provisioned IOPS x the machines the warm pool always holds (warm_pool.min_size)
+      at_most_quantity:
+        - field_value:
+            field_path: ebs.iops
+        - field_value:
+            field_path: $root.warm_pool.max_group_prepared_capacity
+      at_most_basis: each io1 disk's provisioned IOPS x max_group_prepared_capacity (warm_pool.min_size when unset)
+    - sku_meter: provisioned throughput
+      applies_when:
+        - field_path: warm_pool
+          op: is_set
+      expand_over: $template.block_device_mappings
+      element_applies_when:
+        - field_path: ebs.volume_type
+          op: equals
+          value: gp3
+      quantity:
+        - subtract_baseline:
+            field_path: ebs.throughput_mibps
+            baseline: "125"
+        - constant: "0.0009765625"
+        - field_value:
+            field_path: $root.warm_pool.min_size
+      price_slug: ebs-gp3-throughput
+      basis: each gp3 disk's throughput above the 125 MiB/s included, sold by the GiB/s x the machines the warm pool always holds (warm_pool.min_size)
+      at_most_quantity:
+        - subtract_baseline:
+            field_path: ebs.throughput_mibps
+            baseline: "125"
+        - constant: "0.0009765625"
+        - field_value:
+            field_path: $root.warm_pool.max_group_prepared_capacity
+      at_most_basis: each gp3 disk's throughput above the 125 MiB/s included, sold by the GiB/s x max_group_prepared_capacity (warm_pool.min_size when unset)
+  exclusions:
+    - text: a main disk the launch template does not list comes from the machine image and is not in the figure
+    - applies_when:
+        - field_path: $template.detailed_monitoring
+          op: equals
+          value: "true"
+      text: detailed monitoring bills each metric every machine publishes
+    - applies_when:
+        - field_path: $template.cpu_credits
+          op: equals
+          value: unlimited
+      text: unlimited CPU credits on a T-family machine bill when it stays busy past its credits
+    - text: a rolling refresh or a replaced machine runs old and new side by side for a while
+    - applies_when:
+        - field_path: capacity_reservation
+          op: is_set
+      text: machines that fill a Capacity Reservation bill there once, at the same On-Demand price. Reserved capacity they leave empty bills on the reservation
+    - applies_when:
+        - field_path: scaling_policies
+          op: is_set
+      text: the CloudWatch alarms that scaling policies create bill on CloudWatch
+    - text: Windows and commercial Linux images bill more than the Linux price used here
+    - text: data between zones and out of the region follows traffic
+  notes:
+    - text: EC2 Auto Scaling itself is free.
+    - applies_when:
+        - field_path: min_size
+          op: equals
+          value: "0"
+      text: With min_size 0 the group costs nothing while it is scaled to zero, apart from a warm pool.

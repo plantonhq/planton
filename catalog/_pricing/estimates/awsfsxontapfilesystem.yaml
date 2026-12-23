@@ -67,8 +67,15 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "256.0000"
       total_list_cost: "1484.8000"
+      rates:
+        - sku_meter: backup storage
+          service_name: Amazon FSx
+          pricing_unit: GB-months
+          list_unit_price: "0.05"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20261222143108/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of backups kept
       exclusions:
-        - backup storage bills per GB-month of incremental backup data actually retained across the file system's volumes -- churn across the retention window drives it
         - capacity pool storage bills per GB-month actually consumed as volumes tier cold data (a tiering_policy decision on AwsFsxOntapVolume), plus per-operation request charges whenever tiered data is accessed
         - data transfer when clients access the file system from an Availability Zone other than the preferred one is traffic-dependent
         - S3 Access Point requests and bandwidth against the file system bill on S3's own meters, outside this component
@@ -97,8 +104,15 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "512.0000"
       total_list_cost: "2432.0000"
+      rates:
+        - sku_meter: backup storage
+          service_name: Amazon FSx
+          pricing_unit: GB-months
+          list_unit_price: "0.05"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20261222143108/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of backups kept
       exclusions:
-        - backup storage bills per GB-month of incremental backup data actually retained across the file system's volumes -- churn across the retention window drives it
         - capacity pool storage bills per GB-month actually consumed as volumes tier cold data (a tiering_policy decision on AwsFsxOntapVolume), plus per-operation request charges whenever tiered data is accessed
         - data transfer when clients access the file system from an Availability Zone other than the preferred one is traffic-dependent
         - S3 Access Point requests and bandwidth against the file system bill on S3's own meters, outside this component
@@ -127,9 +141,22 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "2048.0000"
       total_list_cost: "11878.4000"
+      rates:
+        - sku_meter: backup storage
+          service_name: Amazon FSx
+          pricing_unit: GB-months
+          list_unit_price: "0.05"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20261222143108/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of backups kept
+        - sku_meter: provisioned SSD IOPS
+          service_name: Amazon FSx
+          pricing_unit: IOPS-months
+          list_unit_price: "0.017"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20261222143108/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every IOPS above the 3 included with each GiB
       exclusions:
-        - user-provisioned SSD IOPS bill per IOPS-month only above the included 3 IOPS per GiB of SSD storage -- the billable excess is the provisioned figure minus the capacity-scaled allowance and is not stated here
-        - backup storage bills per GB-month of incremental backup data actually retained across the file system's volumes -- churn across the retention window drives it
         - capacity pool storage bills per GB-month actually consumed as volumes tier cold data (a tiering_policy decision on AwsFsxOntapVolume), plus per-operation request charges whenever tiered data is accessed
         - data transfer when clients access the file system from an Availability Zone other than the preferred one is traffic-dependent
         - S3 Access Point requests and bandwidth against the file system bill on S3's own meters, outside this component

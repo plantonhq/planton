@@ -134,14 +134,19 @@ spec:
             baseline: "2"
         - hours_in_month: true
       at_most_basis: web servers at the scaling ceiling beyond the included two (max_webservers minus 2) x 730 hours
+  rates:
+    - sku_meter: metadata database storage
+      price_slug: mwaa-database-storage
+      basis: every GB the workflow history fills
+    - sku_meter: log ingestion
+      applies_when:
+        - field_path: logging_configuration
+          op: is_set
+      price_slug: cloudwatch-logs-ingestion
+      basis: every GB of workflow logs
   exclusions:
     - text: autoscaled workers between the min_workers floor and the max_workers ceiling bill per hour only while task queue depth demands them
     - text: autoscaled web servers between the min_webservers floor and the max_webservers ceiling bill per hour only while UI and REST-API load demands them
-    - text: metadata database storage bills per GB-month as workflow history accumulates
-    - applies_when:
-        - field_path: logging_configuration
-          op: is_set
-      text: CloudWatch Logs ingestion and storage for the enabled log modules depend on log level and DAG volume
     - text: the DAG source bucket, execution role, and KMS key bill on their own components
   notes:
     - text: Estimated at the scaling floors -- the committed always-on spend; the environment fee already includes one worker, two schedulers, and two web servers.

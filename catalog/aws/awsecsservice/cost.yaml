@@ -1,10 +1,8 @@
 # Cost profile: what drives this component's bill. Field paths are
 # spec-relative proto field names, held to the served contract by the
-# catalog-data conformance gate. This kind deliberately ships no
-# estimate model: its presets commit real spend (desired_count copies of a
-# task), but the per-copy rate lives on the referenced AwsEcsTaskDefinition's
-# cpu/memory -- invisible in this manifest, so a dollar figure here would be
-# a guess wearing a dollar sign. Schema: finops/catalogkindcostprofile/v1.
+# catalog-data conformance gate. The size of a task lives on the task
+# definition the service runs, so its cost rules read that definition.
+# Schema: finops/catalogkindcostprofile/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostProfile
 metadata:
@@ -61,9 +59,25 @@ spec:
       sku_meter: log ingestion
       pricing_unit: GB
       impact: The Service Connect proxy consumes part of each task's cpu/memory allocation, and its access logs ship to CloudWatch at ingestion rates.
+    - field_path: task_definition
+      sku_meter: task ephemeral storage
+      pricing_unit: GB-hours
+      impact: Temporary storage the task definition asks for above the free 20 GiB bills every hour on every Fargate task.
+    - field_path: task_definition
+      sku_meter: Windows license hours
+      pricing_unit: vCPU-hours
+      impact: Windows tasks on Fargate bill a license for every vCPU, on top of the Windows compute price.
+    - field_path: volume_configuration.managed_ebs_volume.iops
+      sku_meter: provisioned IOPS
+      pricing_unit: IOPS-months
+      impact: Speed above what the disk's type includes bills on every task's disk.
+    - field_path: volume_configuration.managed_ebs_volume.throughput
+      sku_meter: provisioned throughput
+      pricing_unit: GiBps-months
+      impact: The same for throughput above what a gp3 disk includes.
   estimate_exclusions:
-    - the per-task rate is the referenced AwsEcsTaskDefinition's cpu/memory times Fargate's unit prices -- this manifest sets the count, never the size, which is why no estimate document exists for this kind
+    - what a service that splits tasks between Fargate and Fargate Spot costs, because the split decides the price
     - the load balancer and target groups referenced by load_balancers bill on their own components
     - EC2 launch type bills through the cluster's capacity providers instead of per task
     - data transfer between zones and out of the region follows traffic
-  notes: "The honest estimate lives at composition time: count from this manifest, size from the task definition, rate from the price book. Each piece is verified data -- only their join is deferred, to the surface that sees both components together."
+  notes: The price joins this manifest's task count with the task definition's size. With autoscaling, the price now is min_tasks and the most is max_tasks.

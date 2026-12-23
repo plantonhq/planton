@@ -74,7 +74,15 @@ spec:
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonStates/20261210175543/us-east-1/index.json
           retrieved_on: "2026-12-24"
           basis: every state an execution enters, and every retry
+        - sku_meter: trace records
+          service_name: AWS X-Ray
+          pricing_unit: traces
+          list_unit_price: "0.000005"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSXRay/20261210175442/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every execution traced
       exclusions:
+        - encrypting state with your own key calls KMS, and those requests bill on the key
         - execution volume is entirely workload-driven -- an idle state machine bills nothing
         - the services each state invokes (Lambda, ECS, SQS, DynamoDB) bill on their own components -- in most workflows they dwarf the orchestration charge
         - Express duration depends on runtime memory (definition size plus payload times fan-out) and execution length, unknowable from the manifest

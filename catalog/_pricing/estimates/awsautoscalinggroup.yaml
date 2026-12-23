@@ -1,0 +1,129 @@
+# GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostEstimate
+metadata:
+  name: awsautoscalinggroup
+spec:
+  presets:
+    - preset: 01-web-service-behind-alb
+      region_assumption: us-east-1
+      currency: USD
+      hours_per_month: 730
+      line_items:
+        - service_name: Amazon Elastic Compute Cloud
+          sku_meter: instance hours
+          pricing_unit: hours
+          pricing_quantity: "1460"
+          quantity_basis: the fewest machines the group keeps (min_size) x 730 hours, at the On-Demand Linux price of the launch template's machine type
+          list_unit_price: "0.096"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261223191750/us-east-1/index.csv
+          retrieved_on: "2026-12-24"
+          list_cost: "140.1600"
+          at_most_quantity: "7300"
+          at_most_basis: max_size x 730 hours
+          at_most_cost: "700.8000"
+        - service_name: Amazon Elastic Block Store
+          sku_meter: EBS storage
+          pricing_unit: GB-months
+          pricing_quantity: "100"
+          quantity_basis: each disk in the launch template at its type's price x the fewest machines the group keeps (min_size)
+          list_unit_price: "0.08"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261223191750/us-east-1/index.csv
+          retrieved_on: "2026-12-24"
+          list_cost: "8.0000"
+          at_most_quantity: "500"
+          at_most_basis: each disk in the launch template at its type's price x max_size
+          at_most_cost: "40.0000"
+      total_list_cost: "148.1600"
+      total_at_most_cost: "740.8000"
+      exclusions:
+        - a main disk the launch template does not list comes from the machine image and is not in the figure
+        - a rolling refresh or a replaced machine runs old and new side by side for a while
+        - the CloudWatch alarms that scaling policies create bill on CloudWatch
+        - Windows and commercial Linux images bill more than the Linux price used here
+        - data between zones and out of the region follows traffic
+      notes: EC2 Auto Scaling itself is free.
+    - preset: 03-scheduled-scale
+      region_assumption: us-east-1
+      currency: USD
+      hours_per_month: 730
+      line_items:
+        - service_name: Amazon Elastic Block Store
+          sku_meter: EBS storage
+          pricing_unit: GB-months
+          pricing_quantity: "100"
+          quantity_basis: each disk in the launch template at its type's price x the fewest machines the group keeps (min_size); each disk in the launch template at its type's price x the machines the warm pool always holds (warm_pool.min_size)
+          list_unit_price: "0.08"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261223191750/us-east-1/index.csv
+          retrieved_on: "2026-12-24"
+          list_cost: "8.0000"
+          at_most_quantity: "1100"
+          at_most_basis: each disk in the launch template at its type's price x max_size; each disk in the launch template at its type's price x max_group_prepared_capacity (warm_pool.min_size when unset)
+          at_most_cost: "88.0000"
+        - service_name: Amazon Elastic Compute Cloud
+          sku_meter: instance hours
+          pricing_unit: hours
+          pricing_quantity: "0"
+          quantity_basis: the fewest machines the group keeps (min_size) x 730 hours, at the On-Demand Linux price of the launch template's machine type
+          list_unit_price: "0.096"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261223191750/us-east-1/index.csv
+          retrieved_on: "2026-12-24"
+          list_cost: "0.0000"
+          at_most_quantity: "14600"
+          at_most_basis: max_size x 730 hours
+          at_most_cost: "1401.6000"
+      total_list_cost: "8.0000"
+      total_at_most_cost: "1489.6000"
+      exclusions:
+        - a main disk the launch template does not list comes from the machine image and is not in the figure
+        - a rolling refresh or a replaced machine runs old and new side by side for a while
+        - Windows and commercial Linux images bill more than the Linux price used here
+        - data between zones and out of the region follows traffic
+      notes: EC2 Auto Scaling itself is free. With min_size 0 the group costs nothing while it is scaled to zero, apart from a warm pool.
+    - preset: 04-reserved-fleet
+      region_assumption: us-east-1
+      currency: USD
+      hours_per_month: 730
+      line_items:
+        - service_name: Amazon Elastic Compute Cloud
+          sku_meter: instance hours
+          pricing_unit: hours
+          pricing_quantity: "1460"
+          quantity_basis: the fewest machines the group keeps (min_size) x 730 hours, at the On-Demand Linux price of the launch template's machine type
+          list_unit_price: "0.096"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261223191750/us-east-1/index.csv
+          retrieved_on: "2026-12-24"
+          list_cost: "140.1600"
+          at_most_quantity: "7300"
+          at_most_basis: max_size x 730 hours
+          at_most_cost: "700.8000"
+        - service_name: Amazon Elastic Block Store
+          sku_meter: EBS storage
+          pricing_unit: GB-months
+          pricing_quantity: "100"
+          quantity_basis: each disk in the launch template at its type's price x the fewest machines the group keeps (min_size)
+          list_unit_price: "0.08"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261223191750/us-east-1/index.csv
+          retrieved_on: "2026-12-24"
+          list_cost: "8.0000"
+          at_most_quantity: "500"
+          at_most_basis: each disk in the launch template at its type's price x max_size
+          at_most_cost: "40.0000"
+      total_list_cost: "148.1600"
+      total_at_most_cost: "740.8000"
+      exclusions:
+        - a main disk the launch template does not list comes from the machine image and is not in the figure
+        - a rolling refresh or a replaced machine runs old and new side by side for a while
+        - machines that fill a Capacity Reservation bill there once, at the same On-Demand price. Reserved capacity they leave empty bills on the reservation
+        - Windows and commercial Linux images bill more than the Linux price used here
+        - data between zones and out of the region follows traffic
+      notes: EC2 Auto Scaling itself is free.

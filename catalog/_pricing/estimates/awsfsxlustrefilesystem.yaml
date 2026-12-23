@@ -48,8 +48,15 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "1440.0000"
       total_list_cost: "1440.0000"
+      rates:
+        - sku_meter: backup storage
+          service_name: Amazon FSx
+          pricing_unit: GB-months
+          list_unit_price: "0.05"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20261222143108/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of backups kept
       exclusions:
-        - backup storage bills per GB-month of incremental backup data actually retained -- churn across the retention window drives it
         - the final backup taken on deletion outlives the file system and keeps billing per GB-month until deleted separately
         - data transfer across Availability Zones or out of the region is traffic-dependent
       notes: LZ4 compression shrinks consumed bytes but never the provisioned-capacity bill; on Intelligent-Tiering it directly reduces the usage-billed tier storage.
@@ -68,8 +75,15 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "246.0000"
       total_list_cost: "246.0000"
+      rates:
+        - sku_meter: backup storage
+          service_name: Amazon FSx
+          pricing_unit: GB-months
+          list_unit_price: "0.05"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20261222143108/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of backups kept
       exclusions:
-        - backup storage bills per GB-month of incremental backup data actually retained -- churn across the retention window drives it
         - the final backup taken on deletion outlives the file system and keeps billing per GB-month until deleted separately
         - data transfer across Availability Zones or out of the region is traffic-dependent
       notes: LZ4 compression shrinks consumed bytes but never the provisioned-capacity bill; on Intelligent-Tiering it directly reduces the usage-billed tier storage. The HDD read-cache rate already includes the SSD cache sized to 20% of storage capacity -- there is no separate cache line.
@@ -88,11 +102,18 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "2080.0000"
       total_list_cost: "2080.0000"
+      rates:
+        - sku_meter: backup storage
+          service_name: Amazon FSx
+          pricing_unit: GB-months
+          list_unit_price: "0.05"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20261222143108/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of backups kept
       exclusions:
         - Intelligent-Tiering tier storage bills per GB-month of data actually stored in the Frequent, Infrequent, and Archive Instant Access tiers, plus a monitoring-and-automation meter on all tiered bytes -- entirely data-dependent
         - read and write requests to Intelligent-Tiering storage bill per operation -- entirely traffic-dependent
         - the SSD read cache bills per GB-month, but under proportional sizing AWS derives the cache size from the provisioned throughput -- the manifest does not state the billed quantity
-        - backup storage bills per GB-month of incremental backup data actually retained -- churn across the retention window drives it
         - the final backup taken on deletion outlives the file system and keeps billing per GB-month until deleted separately
         - data transfer across Availability Zones or out of the region is traffic-dependent
       notes: LZ4 compression shrinks consumed bytes but never the provisioned-capacity bill; on Intelligent-Tiering it directly reduces the usage-billed tier storage.

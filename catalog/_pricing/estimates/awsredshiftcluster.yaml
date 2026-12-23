@@ -29,11 +29,30 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "396.3900"
       total_list_cost: "396.3900"
+      rates:
+        - sku_meter: managed storage
+          service_name: Amazon Redshift
+          pricing_unit: GB-months
+          list_unit_price: "0.024"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRedshift/20261211183604/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB the cluster stores
+        - sku_meter: backup storage
+          service_name: Amazon Redshift
+          pricing_unit: GB-months
+          list_unit_price: "0.023"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRedshift/20261211183604/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of manual snapshots, and of automatic ones beyond the free amount
+        - sku_meter: data scanned in S3
+          service_name: Amazon Redshift
+          pricing_unit: TB
+          list_unit_price: "5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRedshift/20261211183604/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every TB a query reads straight from S3 (Spectrum)
       exclusions:
-        - RA3 managed storage bills per GB-month of data actually stored -- workload-dependent, invisible at manifest time
         - concurrency scaling bills per-second above the free daily credits when bursts spill onto transient clusters
-        - Redshift Spectrum bills per TB scanned in S3
-        - backup storage beyond the free allowance grows with churn across the retention window
         - data transfer out of the region and cross-region datasharing follow query and consumer traffic
       notes: Estimated at the declared node topology running all 730 hours -- the committed always-on spend.
     - preset: 02-multi-node-production
@@ -51,11 +70,37 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "1585.5600"
       total_list_cost: "1585.5600"
+      rates:
+        - sku_meter: managed storage
+          service_name: Amazon Redshift
+          pricing_unit: GB-months
+          list_unit_price: "0.024"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRedshift/20261211183604/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB the cluster stores
+        - sku_meter: backup storage
+          service_name: Amazon Redshift
+          pricing_unit: GB-months
+          list_unit_price: "0.023"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRedshift/20261211183604/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of manual snapshots, and of automatic ones beyond the free amount
+        - sku_meter: data scanned in S3
+          service_name: Amazon Redshift
+          pricing_unit: TB
+          list_unit_price: "5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRedshift/20261211183604/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every TB a query reads straight from S3 (Spectrum)
+        - sku_meter: audit log delivery
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of audit logs sent to CloudWatch Logs
       exclusions:
-        - RA3 managed storage bills per GB-month of data actually stored -- workload-dependent, invisible at manifest time
         - concurrency scaling bills per-second above the free daily credits when bursts spill onto transient clusters
-        - Redshift Spectrum bills per TB scanned in S3
-        - backup storage beyond the free allowance grows with churn across the retention window
         - cross-region snapshot copy bills destination-region snapshot storage plus the data transfer to get there
         - audit log delivery bills the destination -- CloudWatch ingestion and storage, or the S3 bucket's storage -- and its volume follows query traffic
         - data transfer out of the region and cross-region datasharing follow query and consumer traffic
@@ -75,11 +120,37 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "19038.4000"
       total_list_cost: "19038.4000"
+      rates:
+        - sku_meter: managed storage
+          service_name: Amazon Redshift
+          pricing_unit: GB-months
+          list_unit_price: "0.024"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRedshift/20261211183604/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB the cluster stores
+        - sku_meter: backup storage
+          service_name: Amazon Redshift
+          pricing_unit: GB-months
+          list_unit_price: "0.023"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRedshift/20261211183604/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of manual snapshots, and of automatic ones beyond the free amount
+        - sku_meter: data scanned in S3
+          service_name: Amazon Redshift
+          pricing_unit: TB
+          list_unit_price: "5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRedshift/20261211183604/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every TB a query reads straight from S3 (Spectrum)
+        - sku_meter: audit log delivery
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of audit logs sent to CloudWatch Logs
       exclusions:
-        - RA3 managed storage bills per GB-month of data actually stored -- workload-dependent, invisible at manifest time
         - concurrency scaling bills per-second above the free daily credits when bursts spill onto transient clusters
-        - Redshift Spectrum bills per TB scanned in S3
-        - backup storage beyond the free allowance grows with churn across the retention window
         - audit log delivery bills the destination -- CloudWatch ingestion and storage, or the S3 bucket's storage -- and its volume follows query traffic
         - data transfer out of the region and cross-region datasharing follow query and consumer traffic
       notes: Estimated at the declared node topology running all 730 hours -- the committed always-on spend. Multi-AZ doubles compute, not storage -- managed storage is shared across both availability zones.

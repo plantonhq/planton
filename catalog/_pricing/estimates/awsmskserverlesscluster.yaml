@@ -29,10 +29,36 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "547.5000"
       total_list_cost: "547.5000"
+      rates:
+        - sku_meter: partition hours
+          service_name: Amazon Managed Streaming for Apache Kafka
+          pricing_unit: partition-hours
+          list_unit_price: "0.0015"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20261207033816/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every partition the topics hold, every hour, busy or not. Kafka never lowers the count on its own
+        - sku_meter: data written
+          service_name: Amazon Managed Streaming for Apache Kafka
+          pricing_unit: GB
+          list_unit_price: "0.1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20261207033816/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB producers write
+        - sku_meter: data read
+          service_name: Amazon Managed Streaming for Apache Kafka
+          pricing_unit: GB
+          list_unit_price: "0.05"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20261207033816/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB consumers read
+        - sku_meter: storage
+          service_name: Amazon Managed Streaming for Apache Kafka
+          pricing_unit: GB-months
+          list_unit_price: "0.1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20261207033816/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB the topics keep, for as long as their retention says
       exclusions:
-        - partition-hours bill hourly for every partition workloads create, carrying traffic or not, and Kafka never shrinks a topic's partition count -- the meter only ratchets up until topics are deleted
-        - data throughput bills per GB written by producers and per GB read by consumers
-        - storage bills per GB-month of retained data; retention is set per topic through the Kafka admin API, outside this manifest
         - data transfer to another region or out to the public internet bills at standard AWS rates; in-region client traffic to the cluster carries no transfer charge
       notes: The cluster-hours line is the entire committed bill however many VPC placements the manifest declares -- multi-VPC access is built into serverless, so additional vpc_configs entries add client ENIs but no meter. The floor is the certain spend; on busy clusters the excluded workload meters (partition-hours and per-GB throughput) routinely exceed it.
     - preset: 02-composed-references
@@ -50,10 +76,36 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "547.5000"
       total_list_cost: "547.5000"
+      rates:
+        - sku_meter: partition hours
+          service_name: Amazon Managed Streaming for Apache Kafka
+          pricing_unit: partition-hours
+          list_unit_price: "0.0015"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20261207033816/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every partition the topics hold, every hour, busy or not. Kafka never lowers the count on its own
+        - sku_meter: data written
+          service_name: Amazon Managed Streaming for Apache Kafka
+          pricing_unit: GB
+          list_unit_price: "0.1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20261207033816/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB producers write
+        - sku_meter: data read
+          service_name: Amazon Managed Streaming for Apache Kafka
+          pricing_unit: GB
+          list_unit_price: "0.05"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20261207033816/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB consumers read
+        - sku_meter: storage
+          service_name: Amazon Managed Streaming for Apache Kafka
+          pricing_unit: GB-months
+          list_unit_price: "0.1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20261207033816/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB the topics keep, for as long as their retention says
       exclusions:
-        - partition-hours bill hourly for every partition workloads create, carrying traffic or not, and Kafka never shrinks a topic's partition count -- the meter only ratchets up until topics are deleted
-        - data throughput bills per GB written by producers and per GB read by consumers
-        - storage bills per GB-month of retained data; retention is set per topic through the Kafka admin API, outside this manifest
         - data transfer to another region or out to the public internet bills at standard AWS rates; in-region client traffic to the cluster carries no transfer charge
       notes: The cluster-hours line is the entire committed bill however many VPC placements the manifest declares -- multi-VPC access is built into serverless, so additional vpc_configs entries add client ENIs but no meter. The floor is the certain spend; on busy clusters the excluded workload meters (partition-hours and per-GB throughput) routinely exceed it.
     - preset: 03-multi-vpc-access
@@ -71,9 +123,35 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "547.5000"
       total_list_cost: "547.5000"
+      rates:
+        - sku_meter: partition hours
+          service_name: Amazon Managed Streaming for Apache Kafka
+          pricing_unit: partition-hours
+          list_unit_price: "0.0015"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20261207033816/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every partition the topics hold, every hour, busy or not. Kafka never lowers the count on its own
+        - sku_meter: data written
+          service_name: Amazon Managed Streaming for Apache Kafka
+          pricing_unit: GB
+          list_unit_price: "0.1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20261207033816/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB producers write
+        - sku_meter: data read
+          service_name: Amazon Managed Streaming for Apache Kafka
+          pricing_unit: GB
+          list_unit_price: "0.05"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20261207033816/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB consumers read
+        - sku_meter: storage
+          service_name: Amazon Managed Streaming for Apache Kafka
+          pricing_unit: GB-months
+          list_unit_price: "0.1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20261207033816/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB the topics keep, for as long as their retention says
       exclusions:
-        - partition-hours bill hourly for every partition workloads create, carrying traffic or not, and Kafka never shrinks a topic's partition count -- the meter only ratchets up until topics are deleted
-        - data throughput bills per GB written by producers and per GB read by consumers
-        - storage bills per GB-month of retained data; retention is set per topic through the Kafka admin API, outside this manifest
         - data transfer to another region or out to the public internet bills at standard AWS rates; in-region client traffic to the cluster carries no transfer charge
       notes: The cluster-hours line is the entire committed bill however many VPC placements the manifest declares -- multi-VPC access is built into serverless, so additional vpc_configs entries add client ENIs but no meter. The floor is the certain spend; on busy clusters the excluded workload meters (partition-hours and per-GB throughput) routinely exceed it.

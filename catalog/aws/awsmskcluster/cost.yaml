@@ -53,6 +53,18 @@ spec:
       sku_meter: enhanced CloudWatch metrics
       pricing_unit: metric-months
       impact: Levels above DEFAULT publish per-broker, per-topic, or per-partition metric streams billed as additional CloudWatch metrics; the most granular level on a large cluster is real money.
+    - field_path: storage_mode
+      sku_meter: tiered storage retrieval
+      pricing_unit: GB
+      impact: Reading data back from the cheaper tier bills by the GB.
+    - field_path: instance_type
+      sku_meter: Express storage
+      pricing_unit: GB-months
+      impact: Express brokers keep data on storage AWS manages, billed by the GB kept.
+    - field_path: instance_type
+      sku_meter: Express data written
+      pricing_unit: GB
+      impact: Express brokers bill every GB producers write.
   free_tier: ""
   estimate_exclusions:
     - data transfer into and out of the cluster (client traffic crossing AZs, regions, or the internet) follows standard AWS data transfer rates

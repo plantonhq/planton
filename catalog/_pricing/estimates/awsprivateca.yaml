@@ -29,9 +29,16 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "400.0000"
       total_list_cost: "400.0000"
+      rates:
+        - sku_meter: certificates issued
+          service_name: AWSCertificateManager
+          pricing_unit: certificates
+          list_unit_price: "0.75"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSCertificateManager/20261210175342/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every certificate this authority issues or renews, once. The price steps down past 1,000 a month
       exclusions:
-        - each certificate issued from this CA -- by this manifest's issued_certificates entries, by ACM, or by any later caller -- bills a ONE-TIME fee at issuance ($0.75 apiece in the account's first 1,000 general-purpose certs each month, $0.35 to 10,000, $0.001 beyond; $0.058 flat in short-lived mode) -- a per-issuance charge tiered on account-level volume, not monthly committed spend
-        - certificates ACM auto-renews from this CA each bill a fresh issuance fee at their renewal cadence
+        - the certificates themselves are not in the figure, because nothing here says how many will be issued
       notes: "The AWSCertificateManager offer waives the monthly fee for the FIRST private CA created in the account in EACH REGION, for its first 30 days (the $0.00 trial SKU). Account-and-region-level and time-boxed -- whether THIS manifest is that CA no manifest can see, so the estimate prices the full rate and states the allowance (the adjudicated account-allowance treatment). Deletion parks the CA restorable for permanent_deletion_time_in_days (7-30, unset meaning 30) with no charge while parked -- but restoring a deleted CA back-bills the time between deletion and restore, per AWS's own pricing page. Billing stops for good only at permanent erasure or by never restoring. Disabling issuance (enabled: false) keeps the fee running. Private CA prices under the AWSCertificateManager offer code -- there is no standalone AWSPrivateCA offer."
     - preset: 02-short-lived-workload-ca
       region_assumption: us-east-1
@@ -48,6 +55,14 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "50.0000"
       total_list_cost: "50.0000"
+      rates:
+        - sku_meter: certificates issued
+          service_name: AWSCertificateManager
+          pricing_unit: certificates
+          list_unit_price: "0.058"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSCertificateManager/20261210175342/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every certificate this authority issues or renews, once
       exclusions:
-        - each certificate issued from this CA -- by this manifest's issued_certificates entries, by ACM, or by any later caller -- bills a ONE-TIME fee at issuance ($0.75 apiece in the account's first 1,000 general-purpose certs each month, $0.35 to 10,000, $0.001 beyond; $0.058 flat in short-lived mode) -- a per-issuance charge tiered on account-level volume, not monthly committed spend
+        - the certificates themselves are not in the figure, because nothing here says how many will be issued
       notes: "The AWSCertificateManager offer waives the monthly fee for the FIRST private CA created in the account in EACH REGION, for its first 30 days (the $0.00 trial SKU). Account-and-region-level and time-boxed -- whether THIS manifest is that CA no manifest can see, so the estimate prices the full rate and states the allowance (the adjudicated account-allowance treatment). Deletion parks the CA restorable for permanent_deletion_time_in_days (7-30, unset meaning 30) with no charge while parked -- but restoring a deleted CA back-bills the time between deletion and restore, per AWS's own pricing page. Billing stops for good only at permanent erasure or by never restoring. Disabling issuance (enabled: false) keeps the fee running. Private CA prices under the AWSCertificateManager offer code -- there is no standalone AWSPrivateCA offer."
