@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package dev.planton.finops.catalogkindcostderivation.v1;
 
+import "google/protobuf/struct.proto";
+
 // CatalogKindCostDerivationSpec holds one kind's machine-executable
 // derivation rules: how ANY manifest's spec values become metered
 // quantities and price choices. The estimator evaluates these rules
@@ -15,6 +17,16 @@ package dev.planton.finops.catalogkindcostderivation.v1;
 // of it, and the estimate generator replays every catalog preset through
 // these rules, so a rule that disagrees with the hand-verified estimates
 // fails CI.
+//
+// A PATH names a field, in snake_case dotted form, and may say which
+// document it reads. Every field of these messages that takes a path
+// takes all three forms:
+//
+//   replicas            the current scope: the kind's spec, or the element
+//                       inside a rule that expands over a repeated field
+//   $root.replicas      the kind's spec, from inside an expanded rule
+//   $server.region      the spec of the resource the link named "server"
+//                       points at (see Link)
 message CatalogKindCostDerivationSpec {
   // ISO 4217 currency every price this derivation selects must be
   // pinned in ("USD"). One currency per kind: a bill that mixes
@@ -74,6 +86,104 @@ message CatalogKindCostDerivationSpec {
   // processed, requests served). A rate is stated beside the estimate and
   // never summed into it.
   repeated RateRule rates = 9;
+
+  // The other resources whose settings decide this kind's price: the
+  // server a database belongs to, the cluster a node pool joins, the task
+  // definition a service runs.
+  repeated Link links = 10;
+
+  // Facts the provider publishes that turn a setting into a price key or
+  // a number: the disk tier a size falls into, the cores of a compute
+  // size. A table is read through a TableValue.
+  repeated ValueTable tables = 11;
+}
+
+// Link names one other resource whose spec the rules read, through the
+// field that points at it.
+//
+// Pricing a LIVE manifest, the caller hands in the linked resource's own
+// spec. When it cannot (the field carries a literal ID of something it
+// does not manage, or the resource is not visible), every figure that
+// needs the link is refused, naming it: no other resource's settings are
+// ever assumed. When only a ceiling needs the link, the figure for now
+// stands and the maximum is unknown.
+//
+// Pricing a CATALOG PRESET there is no other resource, so the caller
+// hands in preset_spec instead.
+message Link {
+  // The name paths use ("server" makes "$server.region"). Lowercase
+  // letters, digits and underscores; "root" is taken.
+  string name = 1;
+
+  // The field of this kind's spec that points at the resource, as a
+  // spec-relative path ("server_id", "launch_template.id"). A
+  // value-or-reference field.
+  string via_field = 2;
+
+  // The linked resource's kind, e.g. "AzureMssqlServer".
+  string kind = 3;
+
+  // The part of the linked resource's spec that catalog presets are
+  // priced with, in the linked kind's own field names. Never read for a
+  // live manifest.
+  google.protobuf.Struct preset_spec = 4;
+}
+
+// ValueTable maps one setting to the facts the provider publishes for it.
+message ValueTable {
+  // The table's name, unique within the derivation.
+  string name = 1;
+
+  // The rows. A table is either all exact (match) or all bands (up_to);
+  // bands are listed smallest first.
+  repeated ValueRow rows = 2;
+}
+
+// ValueRow is one row of a ValueTable.
+message ValueRow {
+  // The exact values this row answers for ("Standard_D2s_v5"). Several
+  // values may share one row.
+  repeated string match = 1;
+
+  // The largest number this row answers for, as a decimal string: the
+  // first row whose up_to is at or above the setting wins (a 200 GiB disk
+  // falls in the up_to "256" row). Exactly one of match and up_to is set.
+  string up_to = 2;
+
+  // The facts, by column name. Every row carries the same columns.
+  map<string, string> values = 3;
+}
+
+// TableValue reads one column of a ValueTable, in the row a field picks. A
+// value no row answers for refuses the figure.
+message TableValue {
+  // The table's name.
+  string table = 1;
+
+  // The column to read.
+  string column = 2;
+
+  // Path to the field that picks the row.
+  string field_path = 3;
+
+  // How the field's text becomes the number bands compare.
+  SizeUnit size_unit = 4;
+
+  // The value looked up when the field is unset, for settings the provider
+  // defaults. The rule's basis states it. Empty refuses an unset field. A
+  // field filled by a reference is not unset: its value is unknown, and
+  // the figure is refused.
+  string default_when_unset = 5;
+}
+
+// SizeUnit says how a field that writes a size as text reads as a number.
+enum SizeUnit {
+  // The field is a plain number.
+  size_unit_unspecified = 0;
+  // A Kubernetes CPU quantity, in cores: "500m" reads 0.5.
+  cpu_cores = 1;
+  // A Kubernetes memory quantity, in GiB: "512Mi" reads 0.5.
+  memory_gib = 2;
 }
 
 // RateRule states the unit price of one usage meter. It carries no
@@ -113,9 +223,13 @@ message RegionBinding {
   // region field.
   string from_field = 1;
 
-  // The region assumed when from_field is empty or unresolved, e.g.
-  // "us-east-1". The produced estimate always states the region it
-  // actually priced, so an assumption is visible, never silent.
+  // The region assumed when the kind has no region to read, or its own
+  // field is unset, e.g. "us-east-1". The produced estimate always states
+  // the region it actually priced, so an assumption is visible, never
+  // silent. It never stands in for a region that exists but can't be read:
+  // when from_field reads a link ("$server.region") that is not available,
+  // or is itself a reference to another resource, and no path in
+  // else_from_fields answers, the estimate is refused.
   string assumption = 2;
 
   // When true, a location value carrying a single-letter zone suffix
@@ -125,6 +239,17 @@ message RegionBinding {
   // passes through unchanged. Leave false for providers whose region
   // fields are always regions.
   bool zone_to_region = 3;
+
+  // The region read from a table, for charges priced by a place that is
+  // not a region (an ExpressRoute peering location bills by its zone).
+  // Set instead of from_field; a place the table lacks refuses.
+  TableValue from_table = 4;
+
+  // Paths tried in order when from_field has no region to give: it is
+  // unset, refers to another resource, or reads a link that is not
+  // available. For a kind that states its own region and also inherits one
+  // (a node pool's "location", then "$cluster.location").
+  repeated string else_from_fields = 5;
 }
 
 // RefusalRule names one configuration shape whose committed cost is
@@ -201,12 +326,9 @@ message LineRule {
   // applies_when keeps reading the SPEC ROOT (it gates the whole
   // rule), element_applies_when filters elements, and the rule's
   // VALUE-carrying paths -- quantity field reads, subtract_baseline
-  // fields, price-lookup from_field bindings -- are ELEMENT-relative.
-  // Root-scoped facts a line needs (a cluster-level scaling floor)
-  // belong in a sibling non-expanded rule, conditioned with
-  // any_element_of when it must key off element identity; root-fixed
-  // price identity (the cluster's engine) rides constant attribute
-  // bindings on sibling rules gated by root conditions. Elements
+  // fields, price-lookup from_field bindings -- are ELEMENT-relative,
+  // with "$root." reaching back to the spec (each container's CPU x the
+  // app's replica floor). Elements
   // resolving to the same meter and price merge by the ordinary rule,
   // so N identical instances collapse to one line whose quantity is
   // the sum. An empty list emits nothing.
@@ -231,6 +353,18 @@ message LineRule {
   // How at_most_quantity derives from the manifest, in one plain
   // sentence. Required exactly when at_most_quantity is set.
   string at_most_basis = 10;
+
+  // The price at the ceiling, when growing also changes the rate (a
+  // container billed at the idle rate while it waits, and at the active
+  // rate at full load). It prices the whole at_most_quantity, and the
+  // line's maximum is then the dearer of the two costs. Same service,
+  // unit and currency as price. Unset means price values both.
+  oneof at_most_price {
+    // The slug of one book entry.
+    string at_most_price_slug = 11;
+    // A value-keyed lookup.
+    PriceLookup at_most_price_lookup = 12;
+  }
 }
 
 // Condition compares one spec field against a literal. Comparisons read
@@ -244,7 +378,7 @@ message Condition {
   // same vocabulary as the cost profile's driver field paths. Inside a
   // rule that expands over a repeated field (LineRule.expand_over) or
   // when any_element_of is set, the path is ELEMENT-relative instead --
-  // it starts at the element message, never back at the spec root.
+  // it starts at the element message, and "$root." reaches the spec.
   string field_path = 1;
 
   // How the field is examined.
@@ -320,7 +454,55 @@ message QuantityFactor {
     // under the baseline honestly contributes zero, which drops the
     // line entirely.
     SubtractBaseline subtract_baseline = 5;
+
+    // A number read from a table in the row a field picks (the cores of a
+    // compute size).
+    TableValue from_table = 6;
+
+    // How many zones a per-zone count is multiplied by.
+    ZoneCount zone_count = 7;
+
+    // The elements of several repeated fields together, less what the
+    // provider includes.
+    SumOfCounts sum_of_counts = 8;
   }
+}
+
+// ZoneCount says how many zones a resource sized per zone runs in: the
+// first list that names any zones is counted; when none does, a zonal
+// location is 1 zone and a regional one is regional_default.
+message ZoneCount {
+  // The lists, in the order the provider reads them.
+  repeated ZoneList lists = 1;
+
+  // Path to the location: a region ("us-central1") or a zone
+  // ("us-central1-a").
+  string location_field = 2;
+
+  // The zones the provider picks for a regional location that lists none,
+  // as a decimal string.
+  string regional_default = 3;
+}
+
+// ZoneList is one repeated field of zone names.
+message ZoneList {
+  // Path to the field.
+  string field_path = 1;
+
+  // The list names zones IN ADDITION to a zonal location's own zone, which
+  // is then counted too.
+  bool adds_to_location_zone = 2;
+}
+
+// SumOfCounts adds up the elements of several repeated fields and takes
+// off an included allotment, floored at zero (a load balancer's first five
+// rules, of either type, are in its base price).
+message SumOfCounts {
+  // Paths to the repeated fields.
+  repeated string count_of = 1;
+
+  // The included allotment, as a decimal string. Empty means none.
+  string included = 2;
 }
 
 // SubtractBaseline reads a numeric spec field and subtracts the
@@ -353,6 +535,9 @@ message FieldValue {
   // overwrite an honest zero. Empty means the effective value is used
   // as-is.
   string default_when_unset = 2;
+
+  // How a field that writes a size as text reads as a number.
+  SizeUnit size_unit = 3;
 }
 
 // PriceLookup selects one price-book entry by decomposed identity
@@ -392,12 +577,17 @@ message AttributeBinding {
     // rate is indeterminate, which is a refusal, never a first-element
     // guess.
     string from_field = 3;
+
+    // A value read from a table in the row a field picks (the disk tier a
+    // size falls into).
+    TableValue from_table = 5;
   }
 
   // The value assumed when from_field reads as unset, for values a
   // manifest legitimately delegates (a read replica inherits its engine
   // from the source instance) or the provider defaults (an unset storage
-  // type). The rule's basis prose MUST state the assumption -- a stated
+  // type). An enum left at its "unspecified" member is unset. The rule's
+  // basis prose MUST state the assumption -- a stated
   // assumption is honest the way the region assumption is; a silent one
   // would be a guess. Leave empty to refuse when the field is unset:
   // wrong-but-labeled beats absent-but-implied, but only when labeled.

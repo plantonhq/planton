@@ -2,19 +2,26 @@ load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "pricebook",
-    srcs = ["pricebook.go"],
+    srcs = [
+        "pricebook.go",
+        "table.go",
+    ],
     importpath = "github.com/plantonhq/planton/pkg/finops/pricebook",
     visibility = ["//visibility:public"],
     deps = [
         "//finops/pricebook/v1:pricebook",
         "//pkg/protobufyaml",
         "@com_github_pkg_errors//:errors",
+        "@org_golang_google_protobuf//proto",
     ],
 )
 
 go_test(
     name = "pricebook_test",
-    srcs = ["conformance_test.go"],
+    srcs = [
+        "conformance_test.go",
+        "table_test.go",
+    ],
     embed = [":pricebook"],
     deps = ["//finops/pricebook/v1:pricebook"],
 )

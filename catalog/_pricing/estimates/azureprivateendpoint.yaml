@@ -25,8 +25,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one private endpoint x 730 hours at the Standard rate -- the meter bills in Azure's Global region at one worldwide rate, runs from provisioning to deletion, idle or busy, and is identical whichever service or sub-resource the connection targets
           list_unit_price: "0.01"
-          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq 'Global' and meterName eq 'Standard Private Endpoint' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-18"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq 'global' and meterName eq 'Standard Private Endpoint' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-23"
           list_cost: "7.3000"
       total_list_cost: "7.3000"
       exclusions:
@@ -43,8 +43,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one private endpoint x 730 hours at the Standard rate -- the meter bills in Azure's Global region at one worldwide rate, runs from provisioning to deletion, idle or busy, and is identical whichever service or sub-resource the connection targets
           list_unit_price: "0.01"
-          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq 'Global' and meterName eq 'Standard Private Endpoint' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-18"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq 'global' and meterName eq 'Standard Private Endpoint' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-23"
           list_cost: "7.3000"
       total_list_cost: "7.3000"
       exclusions:
@@ -61,8 +61,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one private endpoint x 730 hours at the Standard rate -- the meter bills in Azure's Global region at one worldwide rate, runs from provisioning to deletion, idle or busy, and is identical whichever service or sub-resource the connection targets
           list_unit_price: "0.01"
-          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq 'Global' and meterName eq 'Standard Private Endpoint' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-18"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq 'global' and meterName eq 'Standard Private Endpoint' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-23"
           list_cost: "7.3000"
       total_list_cost: "7.3000"
       exclusions:

@@ -454,10 +454,11 @@ generate-cost-estimates:
 # rewriting each refreshed entry's price, refetchable source URL, and
 # retrieval date. Requires network access; CI never fetches -- it validates
 # the committed snapshot. After a refresh, run generate-cost-estimates to
-# roll the new prices into the estimates.
+# roll the new prices into the estimates. PROVIDER=azure (or aws, gcp)
+# refreshes that provider's book alone.
 .PHONY: generate-price-book
 generate-price-book:
-	go run ./pkg/finops/pricebook/fetcher
+	go run ./pkg/finops/pricebook/fetcher $(if $(PROVIDER),-provider $(PROVIDER))
 
 # Refreshes the committed action-inventory snapshots
 # (pkg/iac/actioninventory/{aws,azure,gcp,cloudflare,digitalocean,auth0}.yaml)

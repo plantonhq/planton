@@ -26,7 +26,7 @@ spec:
           quantity_basis: F2 provisions 2 Capacity Units x 730 hours at the pay-as-you-go CU-hour rate
           list_unit_price: "0.18"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Microsoft Fabric' and armRegionName eq 'eastus' and armSkuName eq 'Compute Pool' and meterName eq 'Compute Pool Capacity Usage CU' and productName eq 'Fabric Capacity' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "262.8000"
       total_list_cost: "262.8000"
       exclusions:

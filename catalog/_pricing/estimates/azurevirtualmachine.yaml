@@ -23,15 +23,15 @@ spec:
           sku_meter: VM compute
           pricing_unit: hours
           pricing_quantity: "730"
-          quantity_basis: one VM x 730 hours at the size's base pay-as-you-go rate (the Linux rate; Windows fleets reach this line only with Azure Hybrid Benefit, whose license travels with the customer, not the meter)
+          quantity_basis: one machine x 730 hours at the size's Linux pay-as-you-go rate
           list_unit_price: "0.096"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_D2s_v3' and meterName eq 'D2s v3' and productName eq 'Virtual Machines DSv3 Series' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "70.0800"
       total_list_cost: "70.0800"
       exclusions:
-        - the OS disk bills at the managed-disk tier matching the image's inherited size, which the manifest does not carry
-        - referenced data disks, network interfaces, and public IPs are first-class components billing on their own lines
+        - with no os_disk.disk_size_gb the OS disk takes the image's size, and bills its own monthly fee, which this manifest does not carry
+        - data disks, network interfaces and public IPs bill on their own components
         - network egress follows traffic and client placement
     - preset: 02-windows-server
       region_assumption: eastus
@@ -42,22 +42,45 @@ spec:
           sku_meter: VM compute
           pricing_unit: hours
           pricing_quantity: "730"
-          quantity_basis: one VM x 730 hours at the size's base pay-as-you-go rate (the Linux rate; Windows fleets reach this line only with Azure Hybrid Benefit, whose license travels with the customer, not the meter)
+          quantity_basis: "one machine x 730 hours at the base rate: Azure Hybrid Benefit brings your own Windows license, so only the machine bills"
           list_unit_price: "0.096"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_D2s_v3' and meterName eq 'D2s v3' and productName eq 'Virtual Machines DSv3 Series' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "70.0800"
         - service_name: Storage
           sku_meter: OS disk storage
           pricing_unit: disk-months
           pricing_quantity: "1"
-          quantity_basis: a 128 GiB Premium SSD OS disk is exactly the P10 tier, billed per disk-month
+          quantity_basis: one Premium SSD OS disk at the monthly fee of the smallest tier that holds os_disk.disk_size_gb
           list_unit_price: "19.71"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'P10 LRS Disk' and productName eq 'Premium SSD Managed Disks' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-14"
+          retrieved_on: "2026-12-23"
           list_cost: "19.7100"
       total_list_cost: "89.7900"
       exclusions:
-        - referenced data disks, network interfaces, and public IPs are first-class components billing on their own lines
+        - data disks, network interfaces and public IPs bill on their own components
         - network egress follows traffic and client placement
-      notes: Azure Hybrid Benefit prices the machine at the base compute rate; the Windows Server license obligation is carried by the customer's own licensing, not this bill.
+    - preset: 03-spot-data-disk
+      region_assumption: eastus
+      currency: USD
+      hours_per_month: 730
+      line_items:
+        - service_name: Virtual Machines
+          sku_meter: VM compute
+          pricing_unit: hours
+          pricing_quantity: "0"
+          quantity_basis: Spot has no figure for now -- Azure moves its price with spare capacity, never above the pay-as-you-go price
+          list_unit_price: "0.192"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_D4s_v3' and meterName eq 'D4s v3' and productName eq 'Virtual Machines DSv3 Series' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-23"
+          list_cost: "0.0000"
+          at_most_quantity: "730"
+          at_most_basis: one machine x 730 hours at the size's Linux pay-as-you-go rate, which Spot never exceeds
+          at_most_cost: "140.1600"
+      total_list_cost: "0.00"
+      total_at_most_cost: "140.1600"
+      exclusions:
+        - with no os_disk.disk_size_gb the OS disk takes the image's size, and bills its own monthly fee, which this manifest does not carry
+        - data disks, network interfaces and public IPs bill on their own components
+        - network egress follows traffic and client placement
+      notes: Azure can take Spot capacity back at any time. Its price moves, so only the most it can cost is stated.

@@ -1,13 +1,7 @@
-# Cost derivation: the machine-executable rules turning any
-# AzureVirtualMachineScaleSet manifest's spec values into metered
-# quantities and price choices -- instances x hours x the SKU's hourly
-# rate. Mixed-SKU fleets (the "Mix" sentinel), spot capacity, and
-# pay-as-you-go Windows licensing are refusals: each re-prices the
-# compute meter in ways no list price commits to. The estimate
-# generator replays the catalog presets through these rules to emit
-# ../estimates/azurevirtualmachinescaleset.yaml; a server-side
-# estimator evaluates the same rules against live manifests.
-# Schema: finops/catalogkindcostderivation/v1.
+# Cost derivation: a scale set bills its instance count x its size by the
+# hour, plus one OS disk per instance. An autoscaler is a component of its
+# own, so no maximum is stated here. Schema:
+# finops/catalogkindcostderivation/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostDerivation
 metadata:
@@ -18,32 +12,40 @@ spec:
   region:
     from_field: region
     assumption: eastus
+  tables:
+    - name: disk_size
+      rows:
+        - {up_to: '4', values: {premium: P1, standard_ssd: E1, standard_hdd: S4}}
+        - {up_to: '8', values: {premium: P2, standard_ssd: E2, standard_hdd: S4}}
+        - {up_to: '16', values: {premium: P3, standard_ssd: E3, standard_hdd: S4}}
+        - {up_to: '32', values: {premium: P4, standard_ssd: E4, standard_hdd: S4}}
+        - {up_to: '64', values: {premium: P6, standard_ssd: E6, standard_hdd: S6}}
+        - {up_to: '128', values: {premium: P10, standard_ssd: E10, standard_hdd: S10}}
+        - {up_to: '256', values: {premium: P15, standard_ssd: E15, standard_hdd: S15}}
+        - {up_to: '512', values: {premium: P20, standard_ssd: E20, standard_hdd: S20}}
+        - {up_to: '1024', values: {premium: P30, standard_ssd: E30, standard_hdd: S30}}
+        - {up_to: '2048', values: {premium: P40, standard_ssd: E40, standard_hdd: S40}}
+        - {up_to: '4096', values: {premium: P50, standard_ssd: E50, standard_hdd: S50}}
+        - {up_to: '8192', values: {premium: P60, standard_ssd: E60, standard_hdd: S60}}
+        - {up_to: '16384', values: {premium: P70, standard_ssd: E70, standard_hdd: S70}}
+        - {up_to: '32767', values: {premium: P80, standard_ssd: E80, standard_hdd: S80}}
   refusals:
     - when:
         - field_path: sku_name
           op: equals
           value: Mix
-      reason: a mixed-SKU fleet draws from several sizes at allocation time (sku_profile decides per allocation), so no single list rate describes its compute bill -- mixed fleets price at market, not list
-    - when:
-        - field_path: spot
-          op: is_set
-      reason: spot capacity bills at Azure's fluctuating market rate at allocation time -- an on-demand list figure would misstate an evictable fleet's bill
+      reason: a fleet of mixed sizes picks its machines when it starts them, so no single price describes it
     - when:
         - field_path: instances
           op: is_unset
-      reason: the manifest fixes no instance count, and a fleet's bill is instances x rate -- there is no honest quantity to multiply
-    - when:
-        - field_path: os_profile.windows
-          op: is_set
-        - field_path: os_profile.windows.license_type
-          op: not_equals
-          value: WINDOWS_SERVER
-        - field_path: os_profile.windows.license_type
-          op: not_equals
-          value: WINDOWS_CLIENT
-      reason: a pay-as-you-go Windows fleet adds a per-core Windows Server license meter on every instance, and that meter is not yet in the price book -- only fleets bringing their own license (Azure Hybrid Benefit) price at the base rate
+      reason: the manifest sets no instance count, so there is nothing to multiply the price by
   lines:
     - sku_meter: Fleet compute
+      applies_when:
+        - field_path: spot
+          op: is_unset
+        - field_path: os_profile.windows
+          op: is_unset
       quantity:
         - field_value:
             field_path: instances
@@ -54,21 +56,310 @@ spec:
         attributes:
           - key: vm_size
             from_field: sku_name
-      basis: instances x 730 hours at the SKU's base pay-as-you-go rate (the Linux rate; Windows fleets reach this line only with Azure Hybrid Benefit) -- a floor when autoscaling manages capacity, since the real count follows the autoscaler
+          - key: os
+            constant: LINUX
+      basis: the instance count x 730 hours at the size's Linux pay-as-you-go rate
+    - sku_meter: Fleet compute
+      applies_when:
+        - field_path: spot
+          op: is_set
+        - field_path: os_profile.windows
+          op: is_unset
+      price_lookup:
+        service_name: Virtual Machines
+        pricing_unit: hours
+        attributes:
+          - key: vm_size
+            from_field: sku_name
+          - key: os
+            constant: LINUX
+      basis: Spot has no figure for now -- Azure moves its price with spare capacity, never above the pay-as-you-go price
+      at_most_quantity:
+        - field_value:
+            field_path: instances
+        - hours_in_month: true
+      at_most_basis: the instance count x 730 hours at the size's Linux pay-as-you-go rate, which Spot never exceeds
+    - sku_meter: Fleet compute
+      applies_when:
+        - field_path: spot
+          op: is_unset
+        - field_path: os_profile.windows
+          op: is_set
+        - field_path: os_profile.windows.license_type
+          op: not_equals
+          value: WINDOWS_SERVER
+        - field_path: os_profile.windows.license_type
+          op: not_equals
+          value: WINDOWS_CLIENT
+      quantity:
+        - field_value:
+            field_path: instances
+        - hours_in_month: true
+      price_lookup:
+        service_name: Virtual Machines
+        pricing_unit: hours
+        attributes:
+          - key: vm_size
+            from_field: sku_name
+          - key: os
+            constant: WINDOWS
+      basis: the instance count x 730 hours at the size's Windows pay-as-you-go rate, which includes the Windows Server license
+    - sku_meter: Fleet compute
+      applies_when:
+        - field_path: spot
+          op: is_set
+        - field_path: os_profile.windows
+          op: is_set
+        - field_path: os_profile.windows.license_type
+          op: not_equals
+          value: WINDOWS_SERVER
+        - field_path: os_profile.windows.license_type
+          op: not_equals
+          value: WINDOWS_CLIENT
+      price_lookup:
+        service_name: Virtual Machines
+        pricing_unit: hours
+        attributes:
+          - key: vm_size
+            from_field: sku_name
+          - key: os
+            constant: WINDOWS
+      basis: Spot has no figure for now -- Azure moves its price with spare capacity, never above the pay-as-you-go price
+      at_most_quantity:
+        - field_value:
+            field_path: instances
+        - hours_in_month: true
+      at_most_basis: the instance count x 730 hours at the size's Windows pay-as-you-go rate, which includes the Windows Server license, which Spot never exceeds
+    - sku_meter: Fleet compute
+      applies_when:
+        - field_path: spot
+          op: is_unset
+        - field_path: os_profile.windows
+          op: is_set
+        - field_path: os_profile.windows.license_type
+          op: equals
+          value: WINDOWS_SERVER
+      quantity:
+        - field_value:
+            field_path: instances
+        - hours_in_month: true
+      price_lookup:
+        service_name: Virtual Machines
+        pricing_unit: hours
+        attributes:
+          - key: vm_size
+            from_field: sku_name
+          - key: os
+            constant: LINUX
+      basis: 'the instance count x 730 hours at the base rate: Azure Hybrid Benefit brings your own Windows license, so only the machine bills'
+    - sku_meter: Fleet compute
+      applies_when:
+        - field_path: spot
+          op: is_set
+        - field_path: os_profile.windows
+          op: is_set
+        - field_path: os_profile.windows.license_type
+          op: equals
+          value: WINDOWS_SERVER
+      price_lookup:
+        service_name: Virtual Machines
+        pricing_unit: hours
+        attributes:
+          - key: vm_size
+            from_field: sku_name
+          - key: os
+            constant: LINUX
+      basis: Spot has no figure for now -- Azure moves its price with spare capacity, never above the pay-as-you-go price
+      at_most_quantity:
+        - field_value:
+            field_path: instances
+        - hours_in_month: true
+      at_most_basis: 'the instance count x 730 hours at the base rate: Azure Hybrid Benefit brings your own Windows license, so only the machine bills, which Spot never exceeds'
+    - sku_meter: Fleet compute
+      applies_when:
+        - field_path: spot
+          op: is_unset
+        - field_path: os_profile.windows
+          op: is_set
+        - field_path: os_profile.windows.license_type
+          op: equals
+          value: WINDOWS_CLIENT
+      quantity:
+        - field_value:
+            field_path: instances
+        - hours_in_month: true
+      price_lookup:
+        service_name: Virtual Machines
+        pricing_unit: hours
+        attributes:
+          - key: vm_size
+            from_field: sku_name
+          - key: os
+            constant: LINUX
+      basis: 'the instance count x 730 hours at the base rate: Azure Hybrid Benefit brings your own Windows license, so only the machine bills'
+    - sku_meter: Fleet compute
+      applies_when:
+        - field_path: spot
+          op: is_set
+        - field_path: os_profile.windows
+          op: is_set
+        - field_path: os_profile.windows.license_type
+          op: equals
+          value: WINDOWS_CLIENT
+      price_lookup:
+        service_name: Virtual Machines
+        pricing_unit: hours
+        attributes:
+          - key: vm_size
+            from_field: sku_name
+          - key: os
+            constant: LINUX
+      basis: Spot has no figure for now -- Azure moves its price with spare capacity, never above the pay-as-you-go price
+      at_most_quantity:
+        - field_value:
+            field_path: instances
+        - hours_in_month: true
+      at_most_basis: 'the instance count x 730 hours at the base rate: Azure Hybrid Benefit brings your own Windows license, so only the machine bills, which Spot never exceeds'
+    - sku_meter: Instance OS disks
+      applies_when:
+        - field_path: os_disk.diff_disk_settings
+          op: is_unset
+        - field_path: os_disk.storage_account_type
+          op: equals
+          value: PREMIUM_LRS
+        - field_path: os_disk.disk_size_gb
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: instances
+      price_lookup:
+        service_name: Storage
+        pricing_unit: disk-months
+        attributes:
+          - key: redundancy
+            constant: LRS
+          - key: disk_tier
+            from_table:
+              table: disk_size
+              column: premium
+              field_path: os_disk.disk_size_gb
+      basis: 'one per instance: Premium SSD OS disk at the monthly fee of the smallest tier that holds os_disk.disk_size_gb'
+    - sku_meter: Instance OS disks
+      applies_when:
+        - field_path: os_disk.diff_disk_settings
+          op: is_unset
+        - field_path: os_disk.storage_account_type
+          op: equals
+          value: PREMIUM_ZRS
+        - field_path: os_disk.disk_size_gb
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: instances
+      price_lookup:
+        service_name: Storage
+        pricing_unit: disk-months
+        attributes:
+          - key: redundancy
+            constant: ZRS
+          - key: disk_tier
+            from_table:
+              table: disk_size
+              column: premium
+              field_path: os_disk.disk_size_gb
+      basis: 'one per instance: zone-redundant Premium SSD OS disk at the monthly fee of the smallest tier that holds os_disk.disk_size_gb'
+    - sku_meter: Instance OS disks
+      applies_when:
+        - field_path: os_disk.diff_disk_settings
+          op: is_unset
+        - field_path: os_disk.storage_account_type
+          op: equals
+          value: STANDARD_SSD_LRS
+        - field_path: os_disk.disk_size_gb
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: instances
+      price_lookup:
+        service_name: Storage
+        pricing_unit: disk-months
+        attributes:
+          - key: redundancy
+            constant: LRS
+          - key: disk_tier
+            from_table:
+              table: disk_size
+              column: standard_ssd
+              field_path: os_disk.disk_size_gb
+      basis: 'one per instance: Standard SSD OS disk at the monthly fee of the smallest tier that holds os_disk.disk_size_gb'
+    - sku_meter: Instance OS disks
+      applies_when:
+        - field_path: os_disk.diff_disk_settings
+          op: is_unset
+        - field_path: os_disk.storage_account_type
+          op: equals
+          value: STANDARD_SSD_ZRS
+        - field_path: os_disk.disk_size_gb
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: instances
+      price_lookup:
+        service_name: Storage
+        pricing_unit: disk-months
+        attributes:
+          - key: redundancy
+            constant: ZRS
+          - key: disk_tier
+            from_table:
+              table: disk_size
+              column: standard_ssd
+              field_path: os_disk.disk_size_gb
+      basis: 'one per instance: zone-redundant Standard SSD OS disk at the monthly fee of the smallest tier that holds os_disk.disk_size_gb'
+    - sku_meter: Instance OS disks
+      applies_when:
+        - field_path: os_disk.diff_disk_settings
+          op: is_unset
+        - field_path: os_disk.storage_account_type
+          op: equals
+          value: STANDARD_LRS
+        - field_path: os_disk.disk_size_gb
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: instances
+      price_lookup:
+        service_name: Storage
+        pricing_unit: disk-months
+        attributes:
+          - key: redundancy
+            constant: LRS
+          - key: disk_tier
+            from_table:
+              table: disk_size
+              column: standard_hdd
+              field_path: os_disk.disk_size_gb
+      basis: 'one per instance: Standard HDD OS disk at the monthly fee of the smallest tier that holds os_disk.disk_size_gb'
   exclusions:
     - applies_when:
         - field_path: os_disk.diff_disk_settings
           op: is_unset
-      text: each instance's managed OS disk bills at the tier matching the configured storage SKU and size (image-inherited when unset), a per-instance managed-disk meter not yet priced here
-    - text: fleet-wide data disks (data_disks) bill one managed disk per instance at each definition's tier
-    - text: instance-level public IPs configured inline bill per address; referenced subnets, load balancer pools, and application gateway pools bill on their own components
+        - field_path: os_disk.disk_size_gb
+          op: is_unset
+      text: with no os_disk.disk_size_gb the OS disk takes the image's size, and bills its own monthly fee, which this manifest does not carry
+    - applies_when:
+        - field_path: data_disks
+          op: is_set
+      text: data disks bill one managed disk per instance each
+    - text: public IPs set on the instances bill per address; load balancers and gateways bill on their own components
     - text: network egress follows traffic and client placement
   notes:
     - applies_when:
         - field_path: os_disk.diff_disk_settings
           op: is_set
-      text: Ephemeral OS disks live on instance-local storage and add no managed-disk charge, on any fleet size.
+      text: The ephemeral OS disk lives on the machine's own storage and adds no charge.
     - applies_when:
-        - field_path: os_profile.windows
+        - field_path: spot
           op: is_set
-      text: Azure Hybrid Benefit prices every instance at the base compute rate; the Windows Server license obligation is carried by the customer's own licensing, not this bill.
+      text: Azure can take Spot capacity back at any time. Its price moves, so only the most it can cost is stated.
+    - text: This is the cost at the instance count in the manifest. When an AzureMonitorAutoscaleSetting changes the count, the cost follows it; its limit is set there, not here.

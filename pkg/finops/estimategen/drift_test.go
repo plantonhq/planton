@@ -90,7 +90,7 @@ func TestLookupStaticCredit(t *testing.T) {
 		{"missing bound key", map[string]string{"engine": "aurora-postgresql"}, false},
 	}
 	for _, c := range cases {
-		if got := lookupCouldSelect(lookup, c.attributes); got != c.want {
+		if got := lookupCouldSelect(&derivationv1.CatalogKindCostDerivationSpec{}, lookup, c.attributes); got != c.want {
 			t.Errorf("%s: lookupCouldSelect = %v, want %v", c.name, got, c.want)
 		}
 	}

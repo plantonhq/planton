@@ -50,6 +50,7 @@ spec:
       price_slug: traffic-manager-external-endpoint-health-check
       basis: one monitored external endpoint x the flat monthly basic health-check fee for non-Azure destinations -- half again the Azure-endpoint rate for the same probing, on the same global meter convention
   exclusions:
+    - text: this is the commercial price -- Azure charges more for a US Government subscription, which this resource does not state
     - text: DNS queries bill per million against the referenced profile and follow client traffic (recursive-resolver caching, tuned by the profile's TTL, absorbs most of it) -- the profile component's spend, not this endpoint's
     - text: the fast-interval health-check add-on bills per monitored endpoint but is switched by the referenced profile's probing interval, which this manifest cannot see
     - text: the HTTPS health-check add-on bills per monitored endpoint but is switched by the referenced profile's monitor protocol, which this manifest cannot see

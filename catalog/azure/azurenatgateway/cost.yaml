@@ -25,6 +25,10 @@ spec:
       sku_meter: public IP addresses
       pricing_unit: IP-hours
       impact: An attached prefix bills every address it contains, hourly, on the referenced prefix component.
+    - field_path: sku_name
+      sku_meter: data processed
+      pricing_unit: GB
+      impact: "Either SKU bills every GB that passes through the gateway, in either direction. Traffic sets this charge, so it is stated as a rate and never part of the monthly figure."
   estimate_exclusions:
     - data processing bills every GB the gateway translates, in both directions -- the dominant real-world cost for chatty private workloads
     - the attached public IPs and prefixes bill on their own referenced components

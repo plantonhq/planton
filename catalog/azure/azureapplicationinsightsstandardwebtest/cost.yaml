@@ -11,7 +11,7 @@ spec:
     - service_name: Azure Monitor
       sku_meter: standard web test executions
       pricing_unit: executions
-      description: Every scheduled run from every location bills one execution (0.0005 at eastus list) -- and because the schedule never stops, the spend is a fixed function of the manifest, 8,760 executions per location per month at the default 5-minute frequency, accruing whether anyone looks at the results or not.
+      description: Every scheduled run from every location bills one execution -- and because the schedule never stops, the spend is a fixed function of the manifest, 8,760 executions per location per month at the default 5-minute frequency, accruing whether anyone looks at the results or not.
   cost_drivers:
     - field_path: geo_locations
       sku_meter: standard web test executions
@@ -33,4 +33,4 @@ spec:
     - test results and their traces are ingested into the bound Application Insights component and bill that component's per-GB Log Analytics ingestion meters
     - retries of failed runs add executions that follow the endpoint's actual failure behavior
     - the alert rule that pages on this test's failures is its own AzureMonitorMetricAlert component with its own monthly fee
-  notes: "A standard web test is a metronome with a per-tick price: Microsoft's pricing page bills standard web tests per scheduled test execution, and the schedule is fully determined by this manifest -- locations x (seconds per month / frequency). That makes the committed spend exact: one location at the default 5-minute frequency is 8,760 executions a month (about 4.38 at eastus list), and every added location or faster frequency scales it linearly. URL ping tests are free and multi-step tests bill per test per month, but this component is the standard kind -- the priced, recommended replacement for both. Prices verified from Microsoft's Retail Prices API and the Azure Monitor pricing page on 2026-08-18."
+  notes: "A standard web test is a metronome with a per-tick price: Microsoft's pricing page bills standard web tests per scheduled test execution, and the schedule is fully determined by this manifest -- locations x (seconds per month / frequency). That makes the committed spend exact: one location at the default 5-minute frequency is 8,760 executions a month, and every added location or faster frequency scales it linearly. URL ping tests are free and multi-step tests bill per test per month, but this component is the standard kind -- the priced, recommended replacement for both."

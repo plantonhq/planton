@@ -1,0 +1,183 @@
+# Cost derivation: on the Consumption profile, a container app bills each
+# running replica's vCPU and memory by the second, at an idle rate that
+# rises when it works. The replicas it always keeps are the cost now; all
+# of them working all month is the most it can cost. It runs in its
+# environment's region. Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: azurecontainerapp
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: $environment.region
+  links:
+    - name: environment
+      via_field: container_app_environment_id
+      kind: AzureContainerAppEnvironment
+      preset_spec: {region: eastus}
+  lines:
+    - sku_meter: idle vCPU seconds
+      applies_when:
+        - field_path: workload_profile_name
+          op: is_unset
+      expand_over: containers
+      quantity:
+        - field_value:
+            field_path: cpu
+        - field_value:
+            field_path: $root.min_replicas
+            default_when_unset: '0'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: containerapps-consumption-idle-vcpu-second
+      basis: this container's vCPUs x min_replicas x 2,628,000 seconds a month (730 hours) at the idle rate
+      at_most_quantity:
+        - field_value:
+            field_path: cpu
+        - field_value:
+            field_path: $root.max_replicas
+            default_when_unset: '10'
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: this container's vCPUs x max_replicas (10 when unset) x 2,628,000 seconds at the active rate
+      at_most_price_slug: containerapps-consumption-active-vcpu-second
+    - sku_meter: idle memory GiB seconds
+      applies_when:
+        - field_path: workload_profile_name
+          op: is_unset
+      expand_over: containers
+      quantity:
+        - field_value:
+            field_path: memory
+            size_unit: memory_gib
+        - field_value:
+            field_path: $root.min_replicas
+            default_when_unset: '0'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: containerapps-consumption-idle-memory-gib-second
+      basis: this container's memory in GiB x min_replicas x 2,628,000 seconds a month (730 hours) at the idle rate
+      at_most_quantity:
+        - field_value:
+            field_path: memory
+            size_unit: memory_gib
+        - field_value:
+            field_path: $root.max_replicas
+            default_when_unset: '10'
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: this container's memory in GiB x max_replicas (10 when unset) x 2,628,000 seconds at the active rate
+      at_most_price_slug: containerapps-consumption-active-memory-gib-second
+    - sku_meter: idle vCPU seconds
+      applies_when:
+        - field_path: workload_profile_name
+          op: equals
+          value: Consumption
+      expand_over: containers
+      quantity:
+        - field_value:
+            field_path: cpu
+        - field_value:
+            field_path: $root.min_replicas
+            default_when_unset: '0'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: containerapps-consumption-idle-vcpu-second
+      basis: this container's vCPUs x min_replicas x 2,628,000 seconds a month (730 hours) at the idle rate
+      at_most_quantity:
+        - field_value:
+            field_path: cpu
+        - field_value:
+            field_path: $root.max_replicas
+            default_when_unset: '10'
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: this container's vCPUs x max_replicas (10 when unset) x 2,628,000 seconds at the active rate
+      at_most_price_slug: containerapps-consumption-active-vcpu-second
+    - sku_meter: idle memory GiB seconds
+      applies_when:
+        - field_path: workload_profile_name
+          op: equals
+          value: Consumption
+      expand_over: containers
+      quantity:
+        - field_value:
+            field_path: memory
+            size_unit: memory_gib
+        - field_value:
+            field_path: $root.min_replicas
+            default_when_unset: '0'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: containerapps-consumption-idle-memory-gib-second
+      basis: this container's memory in GiB x min_replicas x 2,628,000 seconds a month (730 hours) at the idle rate
+      at_most_quantity:
+        - field_value:
+            field_path: memory
+            size_unit: memory_gib
+        - field_value:
+            field_path: $root.max_replicas
+            default_when_unset: '10'
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: this container's memory in GiB x max_replicas (10 when unset) x 2,628,000 seconds at the active rate
+      at_most_price_slug: containerapps-consumption-active-memory-gib-second
+  at_most_refusals:
+    - when:
+        - field_path: revision_mode
+          op: equals
+          value: MULTIPLE
+      reason: several revisions can run at once, each with its own replicas, and nothing in this manifest caps how many
+  rates:
+    - sku_meter: active vCPU seconds
+      applies_when:
+        - field_path: workload_profile_name
+          op: is_unset
+      price_slug: containerapps-consumption-active-vcpu-second
+      basis: every vCPU-second a replica spends starting or serving work, in place of the idle rate
+    - sku_meter: requests
+      applies_when:
+        - field_path: workload_profile_name
+          op: is_unset
+        - field_path: ingress
+          op: is_set
+      price_slug: containerapps-consumption-requests
+      basis: every million requests the app's ingress serves
+    - sku_meter: active vCPU seconds
+      applies_when:
+        - field_path: workload_profile_name
+          op: equals
+          value: Consumption
+      price_slug: containerapps-consumption-active-vcpu-second
+      basis: every vCPU-second a replica spends starting or serving work, in place of the idle rate
+    - sku_meter: requests
+      applies_when:
+        - field_path: workload_profile_name
+          op: equals
+          value: Consumption
+        - field_path: ingress
+          op: is_set
+      price_slug: containerapps-consumption-requests
+      basis: every million requests the app's ingress serves
+  exclusions:
+    - text: Azure's monthly free allowance (180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests per subscription) is not taken off
+    - text: the environment's own charges bill on the environment component
+    - applies_when:
+        - field_path: init_containers
+          op: is_set
+      text: init containers bill the seconds they run before each start
+  notes:
+    - applies_when:
+        - field_path: workload_profile_name
+          op: is_set
+        - field_path: workload_profile_name
+          op: not_equals
+          value: Consumption
+      text: This app runs on a dedicated workload profile, whose machines bill on the environment. The app adds no charge of its own.
+    - applies_when:
+        - field_path: min_replicas
+          op: equals
+          value: '0'
+      text: With no minimum replicas the app costs nothing while it is idle.

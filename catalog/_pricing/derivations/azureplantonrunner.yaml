@@ -1,0 +1,42 @@
+# Cost derivation: the runner is one container app replica that never
+# stops and always polls for work, so it bills its vCPU at the active rate
+# and its memory every second of the month. It runs in its environment's
+# region. Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: azureplantonrunner
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: $environment.region
+  links:
+    - name: environment
+      via_field: container_app_environment_id
+      kind: AzureContainerAppEnvironment
+      preset_spec: {region: eastus}
+  lines:
+    - sku_meter: active vCPU seconds
+      quantity:
+        - field_value:
+            field_path: cpu
+            default_when_unset: '0.5'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: containerapps-consumption-active-vcpu-second
+      basis: one replica that never stops x its vCPUs (0.5 when unset) x 2,628,000 seconds a month (730 hours)
+    - sku_meter: memory GiB seconds
+      quantity:
+        - field_value:
+            field_path: memory
+            default_when_unset: '1'
+            size_unit: memory_gib
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: containerapps-consumption-active-memory-gib-second
+      basis: one replica that never stops x its memory in GiB (1 when unset) x 2,628,000 seconds a month (730 hours)
+  exclusions:
+    - text: Azure's monthly free allowance (180,000 vCPU-seconds and 360,000 GiB-seconds per subscription) is not taken off
+    - text: the environment's own charges bill on the environment component
+    - text: network egress follows what the runner's operations download and upload

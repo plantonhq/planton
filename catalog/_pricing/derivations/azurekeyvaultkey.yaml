@@ -1,0 +1,141 @@
+# Cost derivation: a software-protected key has no monthly fee. A
+# hardware-protected key bills one per active version. Operations and
+# scheduled rotations are stated as rates. The key lives in its vault's
+# region. Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: azurekeyvaultkey
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: $vault.region
+  links:
+    - name: vault
+      via_field: key_vault_id
+      kind: AzureKeyVault
+      preset_spec: {region: eastus}
+  lines:
+    - sku_meter: HSM-protected key fee
+      applies_when:
+        - field_path: key_type
+          op: equals
+          value: RSA_HSM
+        - field_path: key_size
+          op: not_equals
+          value: '3072'
+        - field_path: key_size
+          op: not_equals
+          value: '4096'
+      quantity:
+        - constant: '1'
+      price_slug: keyvault-premium-hsm-rsa2048-key-month
+      basis: a hardware-protected RSA 2048-bit key bills a flat monthly fee for its one active version
+    - sku_meter: HSM-protected key fee
+      applies_when:
+        - field_path: key_type
+          op: equals
+          value: RSA_HSM
+        - field_path: key_size
+          op: equals
+          value: '3072'
+      quantity:
+        - constant: '1'
+      price_slug: keyvault-premium-hsm-advanced-key-month
+      basis: a hardware-protected key of this type bills a monthly fee for its active version, at the rate for a subscription's first 250 such keys
+    - sku_meter: HSM-protected key fee
+      applies_when:
+        - field_path: key_type
+          op: equals
+          value: RSA_HSM
+        - field_path: key_size
+          op: equals
+          value: '4096'
+      quantity:
+        - constant: '1'
+      price_slug: keyvault-premium-hsm-advanced-key-month
+      basis: a hardware-protected key of this type bills a monthly fee for its active version, at the rate for a subscription's first 250 such keys
+    - sku_meter: HSM-protected key fee
+      applies_when:
+        - field_path: key_type
+          op: equals
+          value: EC_HSM
+      quantity:
+        - constant: '1'
+      price_slug: keyvault-premium-hsm-advanced-key-month
+      basis: a hardware-protected key of this type bills a monthly fee for its active version, at the rate for a subscription's first 250 such keys
+  rates:
+    - sku_meter: operations
+      applies_when:
+        - field_path: key_type
+          op: starts_with
+          value: RSA
+        - field_path: key_size
+          op: not_equals
+          value: '3072'
+        - field_path: key_size
+          op: not_equals
+          value: '4096'
+      price_slug: keyvault-operations-standard
+      basis: every operation on this key by the services that use it
+    - sku_meter: advanced key operations
+      applies_when:
+        - field_path: key_type
+          op: starts_with
+          value: RSA
+        - field_path: key_size
+          op: equals
+          value: '3072'
+      price_slug: keyvault-advanced-operations
+      basis: every operation on this key by the services that use it; larger RSA keys bill the advanced rate
+    - sku_meter: advanced key operations
+      applies_when:
+        - field_path: key_type
+          op: starts_with
+          value: RSA
+        - field_path: key_size
+          op: equals
+          value: '4096'
+      price_slug: keyvault-advanced-operations
+      basis: every operation on this key by the services that use it; larger RSA keys bill the advanced rate
+    - sku_meter: advanced key operations
+      applies_when:
+        - field_path: key_type
+          op: starts_with
+          value: EC
+      price_slug: keyvault-advanced-operations
+      basis: every signature or verification with this key; elliptic-curve keys bill the advanced rate
+    - sku_meter: automated key rotation
+      applies_when:
+        - field_path: rotation_policy.automatic
+          op: is_set
+      price_slug: keyvault-automated-key-rotation-premium
+      basis: every rotation the policy schedules
+  exclusions:
+    - text: the number of operations follows the services that use this key, so what they add up to is not in the total
+    - applies_when:
+        - field_path: key_type
+          op: equals
+          value: RSA_HSM
+      text: an older version still in use after a rotation bills its own monthly fee
+    - applies_when:
+        - field_path: key_type
+          op: equals
+          value: EC_HSM
+      text: an older version still in use after a rotation bills its own monthly fee
+    - applies_when:
+        - field_path: rotation_policy.notify_before_expiry
+          op: is_set
+      text: expiry notifications bill on the Event Grid components that subscribe
+  notes:
+    - applies_when:
+        - field_path: key_type
+          op: equals
+          value: RSA_HSM
+      text: The monthly fee applies only when the key was used in the past 30 days, and is never prorated.
+    - applies_when:
+        - field_path: key_type
+          op: equals
+          value: EC_HSM
+      text: The monthly fee applies only when the key was used in the past 30 days, and is never prorated.

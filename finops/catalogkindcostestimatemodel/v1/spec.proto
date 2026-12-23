@@ -119,4 +119,8 @@ message QuantityLine {
   // How at_most_quantity derives, in one plain sentence. Set exactly when
   // at_most_quantity is.
   string at_most_basis = 6;
+
+  // The PriceBook entry that values at_most_quantity, when growing also
+  // changes the rate. Empty means price values both.
+  string at_most_price = 7;
 }

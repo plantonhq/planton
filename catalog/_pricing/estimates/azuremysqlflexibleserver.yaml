@@ -23,23 +23,24 @@ spec:
           sku_meter: burstable server compute
           pricing_unit: hours
           pricing_quantity: "730"
-          quantity_basis: the B_Standard_B1ms server bills its burstable B1ms compute every hour of the month (x 730) -- the B-series bills per server-hour, not per vCore
+          quantity_basis: a Burstable server bills its size every hour of the month, and once more for a standby
           list_unit_price: "0.017"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for MySQL' and armRegionName eq 'eastus' and meterName eq 'B1MS' and productName eq 'Azure Database for MySQL Flexible Server Burstable BS Series Compute' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "12.4100"
         - service_name: Azure Database for MySQL
           sku_meter: server storage
           pricing_unit: GB-months
           pricing_quantity: "20"
-          quantity_basis: provisioned storage bills per GiB-month whether used or empty; when storage.size_gb is unset Azure provisions its documented default of 20 GiB
+          quantity_basis: provisioned storage in GiB, used or empty (20 when unset), and once more for a standby
           list_unit_price: "0.115"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for MySQL' and armRegionName eq 'eastus' and meterName eq 'Storage Data Stored' and productName eq 'Azure Database for MySQL Flexible Server Storage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "2.3000"
       total_list_cost: "14.7100"
+      at_most_unknown_reason: storage auto-grow is on by default, and nothing in this manifest caps how far it raises the storage
       exclusions:
-        - backup storage beyond the free allowance (100% of provisioned storage) follows database churn and retention settings
+        - backup storage beyond the free allowance (100% of provisioned storage) follows how much the data changes
         - network egress follows client placement
     - preset: 02-production-private-ha
       region_assumption: eastus
@@ -50,27 +51,28 @@ spec:
           sku_meter: server compute
           pricing_unit: vCore-hours
           pricing_quantity: "5840"
-          quantity_basis: GP_Standard_D4ds_v4 provisions 4 General Purpose Ddsv4 vCores x 730 hours at the series' per-vCore rate; the high-availability standby replica has the same compute configuration as the primary and bills the same 4 vCores x 730 hours -- Microsoft bills both replicas' provisioned compute
+          quantity_basis: General Purpose vCores bill every hour of the month at the machine series' per-vCore rate, and once more for a standby
           list_unit_price: "0.0855"
-          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for MySQL' and armRegionName eq 'eastus' and armSkuName eq 'AzureDB_MySQL_Flexible_Server_General_Purpose_Ddsv4_Compute' and meterName eq 'vCore' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-16"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for MySQL' and armRegionName eq 'eastus' and meterName eq 'vCore' and productName eq 'Azure Database for MySQL Flexible Server General Purpose Series Compute' and skuName eq '1 vCore' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-23"
           list_cost: "499.3200"
         - service_name: Azure Database for MySQL
           sku_meter: server storage
           pricing_unit: GB-months
           pricing_quantity: "512"
-          quantity_basis: provisioned storage bills per GiB-month whether used or empty; when storage.size_gb is unset Azure provisions its documented default of 20 GiB; the high-availability standby replica has the same storage configuration as the primary and bills the same provisioned GiB -- Microsoft bills both replicas' provisioned storage
+          quantity_basis: provisioned storage in GiB, used or empty (20 when unset), and once more for a standby
           list_unit_price: "0.115"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for MySQL' and armRegionName eq 'eastus' and meterName eq 'Storage Data Stored' and productName eq 'Azure Database for MySQL Flexible Server Storage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "58.8800"
       total_list_cost: "558.2000"
+      at_most_unknown_reason: storage auto-grow is on, and nothing in this manifest caps how far it raises the storage
       exclusions:
-        - backup storage beyond the free allowance (100% of provisioned storage) follows database churn and retention settings
-        - geo-redundant backup storage bills consumed backup GiB at a higher rate than local backups and follows churn
-        - elastic IOPS scaling bills additional IO on demand as the workload bursts and cannot be known from the manifest
+        - backup storage beyond the free allowance (100% of provisioned storage) follows how much the data changes
+        - geo-redundant backups bill at a higher rate than local ones
+        - elastic IOPS bill the extra operations the workload uses
         - network egress follows client placement
-      notes: High availability doubles the bill -- Microsoft's documentation states you pay for the provisioned compute and storage of both the primary and the standby replica, whether the mode is ZONE_REDUNDANT or SAME_ZONE.
+      notes: "A standby server is a second full server: compute and storage both double."
     - preset: 03-hardened-cmk-entra
       region_assumption: eastus
       currency: USD
@@ -80,21 +82,22 @@ spec:
           sku_meter: server compute
           pricing_unit: vCore-hours
           pricing_quantity: "2920"
-          quantity_basis: GP_Standard_D4ds_v4 provisions 4 General Purpose Ddsv4 vCores x 730 hours at the series' per-vCore rate
+          quantity_basis: General Purpose vCores bill every hour of the month at the machine series' per-vCore rate, and once more for a standby
           list_unit_price: "0.0855"
-          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for MySQL' and armRegionName eq 'eastus' and armSkuName eq 'AzureDB_MySQL_Flexible_Server_General_Purpose_Ddsv4_Compute' and meterName eq 'vCore' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-16"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for MySQL' and armRegionName eq 'eastus' and meterName eq 'vCore' and productName eq 'Azure Database for MySQL Flexible Server General Purpose Series Compute' and skuName eq '1 vCore' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-23"
           list_cost: "249.6600"
         - service_name: Azure Database for MySQL
           sku_meter: server storage
           pricing_unit: GB-months
           pricing_quantity: "128"
-          quantity_basis: provisioned storage bills per GiB-month whether used or empty; when storage.size_gb is unset Azure provisions its documented default of 20 GiB
+          quantity_basis: provisioned storage in GiB, used or empty (20 when unset), and once more for a standby
           list_unit_price: "0.115"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for MySQL' and armRegionName eq 'eastus' and meterName eq 'Storage Data Stored' and productName eq 'Azure Database for MySQL Flexible Server Storage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "14.7200"
       total_list_cost: "264.3800"
+      at_most_unknown_reason: storage auto-grow is on, and nothing in this manifest caps how far it raises the storage
       exclusions:
-        - backup storage beyond the free allowance (100% of provisioned storage) follows database churn and retention settings
+        - backup storage beyond the free allowance (100% of provisioned storage) follows how much the data changes
         - network egress follows client placement

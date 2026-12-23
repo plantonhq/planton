@@ -31,7 +31,7 @@ spec:
     - when:
         - field_path: postgresql_flexible_server
           op: is_set
-      reason: "the PostgreSQL flexible-server variant bills a real protected-instance fee (7.5 USD/month per 250 GB in eastus, verified on the Retail API 2026-08-18) but the rate is not pinned in the price book (no committed preset deploys this variant) and the billed unit count follows the server's data size, invisible in this manifest"
+      reason: "the PostgreSQL flexible-server variant bills a real protected-instance fee but the rate is not pinned in the price book (no committed preset deploys this variant) and the billed unit count follows the server's data size, invisible in this manifest"
     - when:
         - field_path: mysql_flexible_server
           op: is_set
@@ -39,7 +39,7 @@ spec:
     - when:
         - field_path: data_lake_storage
           op: is_set
-      reason: "the Data Lake variant bills a real vaulted protected-instance fee (ADLS Gen2 Vaulted Protected Instance, 10.0 USD/month in eastus, verified on the Retail API 2026-08-18) but the rate is not pinned in the price book -- no committed preset deploys this variant, and the sub-1 TB proration follows protected data size invisible in this manifest"
+      reason: "the Data Lake variant bills a real vaulted protected-instance fee but the rate is not pinned in the price book -- no committed preset deploys this variant, and the sub-1 TB proration follows protected data size invisible in this manifest"
   lines:
     - sku_meter: AKS protected instance fee
       applies_when:
@@ -48,7 +48,7 @@ spec:
       quantity:
         - count_of: kubernetes_cluster.backup_datasource_parameters.included_namespaces
       price_slug: backup-aks-protected-instance-namespace-month
-      basis: "the protected-instance fee is determined by the number of namespaces selected for backup (the pricing page's own rule) -- each namespace named in included_namespaces bills 12.0 USD/month, so the committed figure is exact: one namespace-month per listed namespace"
+      basis: "the protected-instance fee is determined by the number of namespaces selected for backup (the pricing page's own rule) -- each namespace named in included_namespaces bills one monthly fee, so the committed figure is exact: one namespace-month per listed namespace"
     - sku_meter: AKS protected instance fee
       applies_when:
         - field_path: kubernetes_cluster
@@ -58,7 +58,7 @@ spec:
       quantity:
         - constant: "1"
       price_slug: backup-aks-protected-instance-namespace-month
-      basis: "with included_namespaces empty the backup covers every namespace (minus exclusions) and the fee follows the cluster's LIVE namespace count, invisible in this manifest -- one namespace-month at 12.0 USD is the stated committed FLOOR (every cluster carries at least one namespace), never the ceiling"
+      basis: "with included_namespaces empty the backup covers every namespace (minus exclusions) and the fee follows the cluster's LIVE namespace count, invisible in this manifest -- one namespace-month is the stated committed FLOOR (every cluster carries at least one namespace), never the ceiling"
     - sku_meter: vaulted blob protected instance fee
       applies_when:
         - field_path: blob_storage.storage_account_container_names
@@ -66,7 +66,7 @@ spec:
       quantity:
         - constant: "1"
       price_slug: backup-blob-vaulted-protected-instance-month
-      basis: "setting container names is the spec's documented vault-tier shape, and vaulted blob protection bills one protected-instance fee per protected storage account -- priced at the full >=1 TB rate of 10.0 USD/month as a stated assumption: accounts holding less protected data bill 10% (below 10 GB), 30% (10-100 GB), or 60% (100 GB-1 TB) of this figure, and the data size is invisible in this manifest"
+      basis: "setting container names is the spec's documented vault-tier shape, and vaulted blob protection bills one protected-instance fee per protected storage account -- priced at the full >=1 TB rate as a stated assumption: accounts holding less protected data bill 10% (below 10 GB), 30% (10-100 GB), or 60% (100 GB-1 TB) of this figure, and the data size is invisible in this manifest"
   exclusions:
     - applies_when:
         - field_path: disk
@@ -75,7 +75,7 @@ spec:
     - applies_when:
         - field_path: kubernetes_cluster
           op: is_set
-      text: "AKS backup data staged in the customer's storage account bills that account's blob meters, and vault-tier copies bill Backup Storage GB at the vault's redundancy (eastus Standard tier: 0.0224 USD/GB-month LRS, 0.028 ZRS, 0.0448 GRS), following recovery-point count and retention"
+      text: "AKS backup data staged in the customer's storage account bills that account's blob meters, and vault-tier copies bill Backup Storage GB at the vault's redundancy, following recovery-point count and retention"
     - applies_when:
         - field_path: kubernetes_cluster.backup_datasource_parameters.volume_snapshot_enabled
           op: equals
@@ -84,7 +84,7 @@ spec:
     - applies_when:
         - field_path: blob_storage.storage_account_container_names
           op: is_set
-      text: "vaulted blob backup additionally bills write transactions (eastus: 0.05 USD per 10K LRS, 0.0625 ZRS, 0.1 GRS at the vault's redundancy), Backup Storage GB for the vaulted copies, and change-feed plus blob-versioning charges on the protected account -- all following write volume and data churn"
+      text: "vaulted blob backup additionally bills write transactions, Backup Storage GB for the vaulted copies, and change-feed plus blob-versioning charges on the protected account -- all following write volume and data churn"
     - applies_when:
         - field_path: blob_storage
           op: is_set
@@ -96,8 +96,8 @@ spec:
     - applies_when:
         - field_path: kubernetes_cluster
           op: is_set
-      text: "The committed figure scales with namespaces: naming them in included_namespaces makes it exact; leaving the list empty makes one namespace-month the floor while the live cluster's namespace count (minus excluded_namespaces) sets the real bill. All rates read from the Azure Retail Prices API (serviceName Backup, eastus) and the Azure Backup pricing page on 2026-08-18."
+      text: "The committed figure scales with namespaces: naming them in included_namespaces makes it exact; leaving the list empty makes one namespace-month the floor while the live cluster's namespace count (minus excluded_namespaces) sets the real bill."
     - applies_when:
         - field_path: blob_storage.storage_account_container_names
           op: is_set
-      text: "The committed figure assumes the full >=1 TB band of the tiered fee -- an account holding less protected data bills as little as 1.00 USD/month (10% below 10 GB). The proration follows protected data size, which no manifest can see."
+      text: "The committed figure assumes the full >=1 TB band of the tiered fee -- an account holding less protected data bills as little as 10% of it (below 10 GB). The proration follows protected data size, which no manifest can see."

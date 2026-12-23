@@ -24,9 +24,9 @@ spec:
           pricing_unit: months
           pricing_quantity: "1"
           quantity_basis: one flat monthly base charge (includes the first 13M operations and first 1,000 brokered connections) -- this arm covers sku STANDARD and an unspecified sku, which deploys STANDARD. Azure bills the base charge once per Azure subscription across ALL Standard namespaces, so this attribution is exact when this is the subscription's only (or first) Standard namespace and an overstatement otherwise -- the honest ceiling
-          list_unit_price: "10.0"
+          list_unit_price: "10"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Service Bus' and armRegionName eq 'eastus' and meterName eq 'Standard Base Unit' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-18"
+          retrieved_on: "2026-12-23"
           list_cost: "10.0000"
       total_list_cost: "10.0000"
       exclusions:
@@ -45,7 +45,7 @@ spec:
           quantity_basis: capacity messaging units (the spec requires 1, 2, 4, 8, or 16 on PREMIUM) x premium_messaging_partitions (Microsoft's price list multiplies the billed MUs by the partition count; 1 = not partitioned) x 730 hours at the Premium Messaging Unit rate -- dedicated capacity billing around the clock, with every operation included
           list_unit_price: "0.9275"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Service Bus' and armRegionName eq 'eastus' and meterName eq 'Premium Messaging Unit' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-18"
+          retrieved_on: "2026-12-23"
           list_cost: "677.0750"
       total_list_cost: "677.0750"
       exclusions:
@@ -63,9 +63,9 @@ spec:
           pricing_unit: months
           pricing_quantity: "1"
           quantity_basis: one flat monthly base charge (includes the first 13M operations and first 1,000 brokered connections) -- this arm covers sku STANDARD and an unspecified sku, which deploys STANDARD. Azure bills the base charge once per Azure subscription across ALL Standard namespaces, so this attribution is exact when this is the subscription's only (or first) Standard namespace and an overstatement otherwise -- the honest ceiling
-          list_unit_price: "10.0"
+          list_unit_price: "10"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Service Bus' and armRegionName eq 'eastus' and meterName eq 'Standard Base Unit' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-18"
+          retrieved_on: "2026-12-23"
           list_cost: "10.0000"
       total_list_cost: "10.0000"
       exclusions:

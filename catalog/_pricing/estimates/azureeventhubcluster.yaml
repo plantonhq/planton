@@ -26,7 +26,7 @@ spec:
           quantity_basis: capacity_units (Azure's entry size 1 when unset -- the modules compose the ARM sku "Dedicated_{n}" with the same default) x 730 hours at the Dedicated Capacity Unit rate
           list_unit_price: "6.849"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Event Hubs' and armRegionName eq 'eastus' and meterName eq 'Dedicated Capacity Unit' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "4999.7700"
       total_list_cost: "4999.7700"
       exclusions:

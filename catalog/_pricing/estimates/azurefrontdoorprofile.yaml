@@ -26,7 +26,7 @@ spec:
           quantity_basis: one profile x the tier's flat monthly base fee -- the same rate worldwide (Azure prints identical figures across all eight commercial pricing zones, so the zone convention never changes the committed bill); an unspecified sku deploys STANDARD, the spec's documented default
           list_unit_price: "35"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Front Door Service' and armRegionName eq 'Zone 1' and meterName eq 'Standard Base Fees' and productName eq 'Azure Front Door' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-18"
+          retrieved_on: "2026-12-23"
           list_cost: "35.0000"
       total_list_cost: "35.0000"
       exclusions:
@@ -47,7 +47,7 @@ spec:
           quantity_basis: one profile x the tier's flat monthly base fee -- the same rate worldwide (Azure prints identical figures across all eight commercial pricing zones, so the zone convention never changes the committed bill); an unspecified sku deploys STANDARD, the spec's documented default
           list_unit_price: "330"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Front Door Service' and armRegionName eq 'Zone 1' and meterName eq 'Premium Base Fees' and productName eq 'Azure Front Door' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-18"
+          retrieved_on: "2026-12-23"
           list_cost: "330.0000"
       total_list_cost: "330.0000"
       exclusions:
@@ -68,7 +68,7 @@ spec:
           quantity_basis: one profile x the tier's flat monthly base fee -- the same rate worldwide (Azure prints identical figures across all eight commercial pricing zones, so the zone convention never changes the committed bill); an unspecified sku deploys STANDARD, the spec's documented default
           list_unit_price: "35"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Front Door Service' and armRegionName eq 'Zone 1' and meterName eq 'Standard Base Fees' and productName eq 'Azure Front Door' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-18"
+          retrieved_on: "2026-12-23"
           list_cost: "35.0000"
       total_list_cost: "35.0000"
       exclusions:

@@ -1,0 +1,31 @@
+# Cost derivation: a NAT gateway bills a flat hourly fee while it exists,
+# plus every GB it carries, which is stated as a rate. Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: azurenatgateway
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: eastus
+  refusals:
+    - when:
+        - field_path: sku_name
+          op: equals
+          value: STANDARD_V2
+      reason: the StandardV2 gateway's hourly price is not in Azure's public price list yet
+  lines:
+    - sku_meter: gateway hours
+      quantity:
+        - hours_in_month: true
+      price_slug: nat-gateway-hours
+      basis: one gateway billed every hour of the month, idle or busy
+  rates:
+    - sku_meter: data processed
+      price_slug: nat-gateway-data-processed
+      basis: every GB that passes through the gateway, in either direction
+  exclusions:
+    - text: the attached public IPs and prefixes bill on their own components

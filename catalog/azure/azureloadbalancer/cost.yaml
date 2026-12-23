@@ -33,6 +33,10 @@ spec:
       sku_meter: included LB rule hours
       pricing_unit: hours
       impact: The GLOBAL tier (cross-region) bills its own included/overage rule meters at the same published rates as REGIONAL Standard, and its data-processed meter is published at zero -- data charges stay on the regional load balancers behind it.
+    - field_path: rules
+      sku_meter: data processed
+      pricing_unit: GB
+      impact: "Every GB the rules carry bills on top of the hourly fee. Traffic sets this charge, so it is stated as a rate."
   estimate_exclusions:
     - data processed bills per GB through the load-balancing rules (Standard rate; inbound NAT rule traffic is not metered) and follows traffic entirely
     - the referenced public IPs, public IP prefixes, and subnets bill on their own components

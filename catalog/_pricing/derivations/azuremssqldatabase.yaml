@@ -1,14 +1,7 @@
-# Cost derivation: the machine-executable rules turning any
-# AzureMssqlDatabase manifest's spec values into metered quantities and
-# price choices -- per-vCore compute for the provisioned General Purpose
-# and Hyperscale skus the price book carries, the pay-as-you-go SQL
-# license meter Azure Hybrid Benefit removes, Hyperscale readable
-# replicas, and provisioned data storage. Serverless skus refuse
-# honestly: they bill per vCore-second consumed and can auto-pause, so a
-# committed always-on figure would misstate the bill. The estimate
-# generator replays the catalog presets through these rules; a
-# server-side estimator evaluates the same rules against live manifests.
-# Schema: finops/catalogkindcostderivation/v1.
+# Cost derivation: a SQL database bills its vCores and SQL license by the
+# hour and its storage by the GB-month, or one daily fee on the DTU tiers.
+# It runs in its server's region. Schema:
+# finops/catalogkindcostderivation/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostDerivation
 metadata:
@@ -17,143 +10,626 @@ spec:
   currency: USD
   hours_per_month: 730
   region:
-    assumption: eastus
+    from_field: $server.region
+  links:
+    - name: server
+      via_field: server_id
+      kind: AzureMssqlServer
+      preset_spec: {region: eastus}
+  tables:
+    - name: compute
+      rows:
+        - {match: [GP_Gen5_2], values: {tier: GP, vcores: '2'}}
+        - {match: [GP_Gen5_4], values: {tier: GP, vcores: '4'}}
+        - {match: [GP_Gen5_6], values: {tier: GP, vcores: '6'}}
+        - {match: [GP_Gen5_8], values: {tier: GP, vcores: '8'}}
+        - {match: [GP_Gen5_10], values: {tier: GP, vcores: '10'}}
+        - {match: [GP_Gen5_12], values: {tier: GP, vcores: '12'}}
+        - {match: [GP_Gen5_14], values: {tier: GP, vcores: '14'}}
+        - {match: [GP_Gen5_16], values: {tier: GP, vcores: '16'}}
+        - {match: [GP_Gen5_18], values: {tier: GP, vcores: '18'}}
+        - {match: [GP_Gen5_20], values: {tier: GP, vcores: '20'}}
+        - {match: [GP_Gen5_24], values: {tier: GP, vcores: '24'}}
+        - {match: [GP_Gen5_32], values: {tier: GP, vcores: '32'}}
+        - {match: [GP_Gen5_40], values: {tier: GP, vcores: '40'}}
+        - {match: [GP_Gen5_80], values: {tier: GP, vcores: '80'}}
+        - {match: [BC_Gen5_2], values: {tier: BC, vcores: '2'}}
+        - {match: [BC_Gen5_4], values: {tier: BC, vcores: '4'}}
+        - {match: [BC_Gen5_6], values: {tier: BC, vcores: '6'}}
+        - {match: [BC_Gen5_8], values: {tier: BC, vcores: '8'}}
+        - {match: [BC_Gen5_10], values: {tier: BC, vcores: '10'}}
+        - {match: [BC_Gen5_12], values: {tier: BC, vcores: '12'}}
+        - {match: [BC_Gen5_14], values: {tier: BC, vcores: '14'}}
+        - {match: [BC_Gen5_16], values: {tier: BC, vcores: '16'}}
+        - {match: [BC_Gen5_18], values: {tier: BC, vcores: '18'}}
+        - {match: [BC_Gen5_20], values: {tier: BC, vcores: '20'}}
+        - {match: [BC_Gen5_24], values: {tier: BC, vcores: '24'}}
+        - {match: [BC_Gen5_32], values: {tier: BC, vcores: '32'}}
+        - {match: [BC_Gen5_40], values: {tier: BC, vcores: '40'}}
+        - {match: [BC_Gen5_80], values: {tier: BC, vcores: '80'}}
+        - {match: [HS_Gen5_2], values: {tier: HS, vcores: '2'}}
+        - {match: [HS_Gen5_4], values: {tier: HS, vcores: '4'}}
+        - {match: [HS_Gen5_6], values: {tier: HS, vcores: '6'}}
+        - {match: [HS_Gen5_8], values: {tier: HS, vcores: '8'}}
+        - {match: [HS_Gen5_10], values: {tier: HS, vcores: '10'}}
+        - {match: [HS_Gen5_12], values: {tier: HS, vcores: '12'}}
+        - {match: [HS_Gen5_14], values: {tier: HS, vcores: '14'}}
+        - {match: [HS_Gen5_16], values: {tier: HS, vcores: '16'}}
+        - {match: [HS_Gen5_18], values: {tier: HS, vcores: '18'}}
+        - {match: [HS_Gen5_20], values: {tier: HS, vcores: '20'}}
+        - {match: [HS_Gen5_24], values: {tier: HS, vcores: '24'}}
+        - {match: [HS_Gen5_32], values: {tier: HS, vcores: '32'}}
+        - {match: [HS_Gen5_40], values: {tier: HS, vcores: '40'}}
+        - {match: [HS_Gen5_80], values: {tier: HS, vcores: '80'}}
+    - name: standard_storage
+      rows:
+        - {up_to: '250', values: {included: '1'}}
+    - name: premium_storage
+      rows:
+        - {up_to: '500', values: {included: '1'}}
+    - name: premium_large_storage
+      rows:
+        - {up_to: '4096', values: {included: '1'}}
   refusals:
     - when:
         - field_path: sku_name
-          op: equals
-          value: GP_S_Gen5_2
-      reason: serverless bills per vCore-second actually consumed between the min_capacity floor and the sku ceiling and can auto-pause to zero compute -- a committed always-on figure would misstate the bill
+          op: starts_with
+          value: GP_S_
+      reason: a serverless database bills the vCore-seconds it uses and can pause to zero, so it has no fixed monthly cost
+    - when:
+        - field_path: sku_name
+          op: starts_with
+          value: HS_S_
+      reason: a serverless database bills the vCore-seconds it uses and can pause to zero, so it has no fixed monthly cost
     - when:
         - field_path: sku_name
           op: is_unset
-      reason: an unset sku_name lets Azure apply its default, the GP_S_Gen5_2 serverless sku, which bills per vCore-second consumed and can auto-pause -- a committed figure would misstate the bill
-    - when:
-        - field_path: sku_name
-          op: not_equals
-          value: GP_Gen5_2
-        - field_path: sku_name
-          op: not_equals
-          value: HS_Gen5_4
-        - field_path: sku_name
-          op: not_equals
-          value: GP_S_Gen5_2
-        - field_path: sku_name
-          op: is_set
-      reason: only the GP_Gen5_2 and HS_Gen5_4 compute skus are pinned in the price book -- pricing any other sku would guess its rate
+      reason: with no sku_name Azure creates a serverless database, which bills the vCore-seconds it uses and can pause to zero, so it has no fixed monthly cost
     - when:
         - field_path: sku_name
           op: equals
-          value: GP_Gen5_2
+          value: ElasticPool
+      reason: a database in an elastic pool shares the pool's compute, which bills on the pool
+    - when:
+        - field_path: sku_name
+          op: starts_with
+          value: GP_DC_
+      reason: this hardware series bills rates that are not in the price book
+    - when:
+        - field_path: sku_name
+          op: starts_with
+          value: BC_DC_
+      reason: this hardware series bills rates that are not in the price book
+    - when:
+        - field_path: sku_name
+          op: starts_with
+          value: HS_DC_
+      reason: this hardware series bills rates that are not in the price book
+    - when:
+        - field_path: sku_name
+          op: starts_with
+          value: GP_Fsv2_
+      reason: this hardware series bills rates that are not in the price book
+    - when:
+        - field_path: sku_name
+          op: starts_with
+          value: BC_M_
+      reason: this hardware series bills rates that are not in the price book
+    - when:
+        - field_path: sku_name
+          op: starts_with
+          value: HS_PRMS_
+      reason: this hardware series bills rates that are not in the price book
+    - when:
+        - field_path: sku_name
+          op: starts_with
+          value: HS_MOPRMS_
+      reason: this hardware series bills rates that are not in the price book
+    - when:
+        - field_path: sku_name
+          op: starts_with
+          value: GP_Gen5_
         - field_path: zone_redundant
           op: equals
-          value: "true"
-      reason: zone-redundant General Purpose bills Azure's distinct uplifted Zone Redundancy compute meter, which is not yet in the price book -- pricing the single-zone rate would understate the bill
+          value: 'true'
+      reason: a zone-redundant General Purpose database bills a higher compute rate that is not in the price book
     - when:
         - field_path: sku_name
-          op: equals
-          value: GP_Gen5_2
+          op: starts_with
+          value: GP_Gen5_
         - field_path: max_size_gb
           op: is_unset
-      reason: with max_size_gb unset Azure applies the SKU's default max data size, which still bills per GB-month -- the default is SKU-specific and not modeled, so set max_size_gb to price storage honestly
+      reason: with no max_size_gb Azure applies the size's own default, which still bills every month -- set max_size_gb to see the price
+    - when:
+        - field_path: sku_name
+          op: starts_with
+          value: BC_Gen5_
+        - field_path: max_size_gb
+          op: is_unset
+      reason: with no max_size_gb Azure applies the size's own default, which still bills every month -- set max_size_gb to see the price
   lines:
     - sku_meter: database compute
       applies_when:
         - field_path: sku_name
-          op: equals
-          value: GP_Gen5_2
+          op: not_equals
+          value: S0
+        - field_path: sku_name
+          op: not_equals
+          value: S1
+        - field_path: sku_name
+          op: not_equals
+          value: S2
+        - field_path: sku_name
+          op: not_equals
+          value: S3
+        - field_path: sku_name
+          op: not_equals
+          value: S4
+        - field_path: sku_name
+          op: not_equals
+          value: S6
+        - field_path: sku_name
+          op: not_equals
+          value: S7
+        - field_path: sku_name
+          op: not_equals
+          value: S9
+        - field_path: sku_name
+          op: not_equals
+          value: S12
+        - field_path: sku_name
+          op: not_equals
+          value: P1
+        - field_path: sku_name
+          op: not_equals
+          value: P2
+        - field_path: sku_name
+          op: not_equals
+          value: P4
+        - field_path: sku_name
+          op: not_equals
+          value: P6
+        - field_path: sku_name
+          op: not_equals
+          value: P11
+        - field_path: sku_name
+          op: not_equals
+          value: P15
+        - field_path: sku_name
+          op: not_equals
+          value: Basic
       quantity:
-        - constant: "2"
+        - from_table:
+            table: compute
+            column: vcores
+            field_path: sku_name
         - hours_in_month: true
-      price_slug: mssql-gp-compute-vcore
-      basis: GP_Gen5_2 provisions 2 General Purpose Gen5 vCores x 730 hours; region eastus is a stated assumption -- the database prices where its referenced logical server lives
+      price_lookup:
+        service_name: SQL Database
+        pricing_unit: vCore-hours
+        attributes:
+          - key: component
+            constant: compute
+          - key: tier
+            from_table:
+              table: compute
+              column: tier
+              field_path: sku_name
+      basis: the size's vCores x 730 hours at its tier's Gen5 rate; the Business Critical rate includes the replicas that tier keeps
     - sku_meter: SQL Server license
       applies_when:
         - field_path: sku_name
-          op: equals
-          value: GP_Gen5_2
+          op: starts_with
+          value: GP_Gen5_
         - field_path: license_type
           op: not_equals
           value: BASE_PRICE
       quantity:
-        - constant: "2"
+        - from_table:
+            table: compute
+            column: vcores
+            field_path: sku_name
         - hours_in_month: true
       price_slug: mssql-gp-sql-license-vcore
-      basis: pay-as-you-go SQL licensing bills per provisioned vCore-hour (2 vCores x 730 hours) -- Azure's default when license_type is unset; BASE_PRICE (Azure Hybrid Benefit) removes this line
+      basis: the SQL license bills for the same vCores x 730 hours, unless license_type is BASE_PRICE (Azure Hybrid Benefit)
     - sku_meter: database storage
       applies_when:
         - field_path: sku_name
-          op: equals
-          value: GP_Gen5_2
+          op: starts_with
+          value: GP_Gen5_
       quantity:
         - field_value:
             field_path: max_size_gb
       price_slug: mssql-gp-storage
-      basis: provisioned data storage bills the configured max_size_gb per GB-month whether used or empty
-    - sku_meter: database compute
-      applies_when:
-        - field_path: sku_name
-          op: equals
-          value: HS_Gen5_4
-      quantity:
-        - constant: "4"
-        - hours_in_month: true
-      price_slug: mssql-hyperscale-compute-vcore
-      basis: the HS_Gen5_4 primary provisions 4 Hyperscale Gen5 vCores x 730 hours; region eastus is a stated assumption -- the database prices where its referenced logical server lives
-    - sku_meter: database compute
-      applies_when:
-        - field_path: sku_name
-          op: equals
-          value: HS_Gen5_4
-      quantity:
-        - field_value:
-            field_path: read_replica_count
-        - constant: "4"
-        - hours_in_month: true
-      price_slug: mssql-hyperscale-compute-vcore
-      basis: each Hyperscale readable replica provisions the same 4 vCores as the primary x 730 hours
+      basis: max_size_gb bills every month, used or empty
     - sku_meter: SQL Server license
       applies_when:
         - field_path: sku_name
-          op: equals
-          value: HS_Gen5_4
+          op: starts_with
+          value: BC_Gen5_
         - field_path: license_type
           op: not_equals
           value: BASE_PRICE
       quantity:
-        - constant: "4"
+        - from_table:
+            table: compute
+            column: vcores
+            field_path: sku_name
         - hours_in_month: true
-      price_slug: mssql-hyperscale-sql-license-vcore
-      basis: pay-as-you-go SQL licensing bills the primary's 4 provisioned vCores x 730 hours -- Azure's default when license_type is unset; BASE_PRICE removes this line
+      price_slug: mssql-bc-sql-license-vcore
+      basis: the SQL license bills for the same vCores x 730 hours, unless license_type is BASE_PRICE (Azure Hybrid Benefit)
+    - sku_meter: database storage
+      applies_when:
+        - field_path: sku_name
+          op: starts_with
+          value: BC_Gen5_
+      quantity:
+        - field_value:
+            field_path: max_size_gb
+      price_slug: mssql-bc-storage
+      basis: max_size_gb bills every month, used or empty
     - sku_meter: SQL Server license
       applies_when:
         - field_path: sku_name
-          op: equals
-          value: HS_Gen5_4
+          op: starts_with
+          value: HS_Gen5_
+        - field_path: license_type
+          op: not_equals
+          value: BASE_PRICE
+      quantity:
+        - from_table:
+            table: compute
+            column: vcores
+            field_path: sku_name
+        - hours_in_month: true
+      price_slug: mssql-hyperscale-sql-license-vcore
+      basis: the SQL license bills for the same vCores x 730 hours, unless license_type is BASE_PRICE (Azure Hybrid Benefit)
+    - sku_meter: database compute
+      applies_when:
+        - field_path: sku_name
+          op: starts_with
+          value: HS_Gen5_
+      quantity:
+        - field_value:
+            field_path: read_replica_count
+        - from_table:
+            table: compute
+            column: vcores
+            field_path: sku_name
+        - hours_in_month: true
+      price_slug: mssql-hyperscale-compute-vcore
+      basis: each readable replica runs the same vCores as the primary x 730 hours
+    - sku_meter: SQL Server license
+      applies_when:
+        - field_path: sku_name
+          op: starts_with
+          value: HS_Gen5_
         - field_path: license_type
           op: not_equals
           value: BASE_PRICE
       quantity:
         - field_value:
             field_path: read_replica_count
-        - constant: "4"
+        - from_table:
+            table: compute
+            column: vcores
+            field_path: sku_name
         - hours_in_month: true
       price_slug: mssql-hyperscale-sql-license-vcore
-      basis: each readable replica's 4 provisioned vCores carry the same pay-as-you-go license meter x 730 hours
+      basis: each readable replica carries the same SQL license x 730 hours
+    - sku_meter: DTU database
+      applies_when:
+        - field_path: sku_name
+          op: equals
+          value: S0
+      quantity:
+        - constant: '30.416667'
+        - from_table:
+            table: standard_storage
+            column: included
+            field_path: max_size_gb
+            default_when_unset: '250'
+      price_lookup:
+        service_name: SQL Database
+        pricing_unit: days
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: the S0 tier's daily fee x 30.416667 days a month (730 hours), with up to 250 GB included
+    - sku_meter: DTU database
+      applies_when:
+        - field_path: sku_name
+          op: equals
+          value: S1
+      quantity:
+        - constant: '30.416667'
+        - from_table:
+            table: standard_storage
+            column: included
+            field_path: max_size_gb
+            default_when_unset: '250'
+      price_lookup:
+        service_name: SQL Database
+        pricing_unit: days
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: the S1 tier's daily fee x 30.416667 days a month (730 hours), with up to 250 GB included
+    - sku_meter: DTU database
+      applies_when:
+        - field_path: sku_name
+          op: equals
+          value: S2
+      quantity:
+        - constant: '30.416667'
+        - from_table:
+            table: standard_storage
+            column: included
+            field_path: max_size_gb
+            default_when_unset: '250'
+      price_lookup:
+        service_name: SQL Database
+        pricing_unit: days
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: the S2 tier's daily fee x 30.416667 days a month (730 hours), with up to 250 GB included
+    - sku_meter: DTU database
+      applies_when:
+        - field_path: sku_name
+          op: equals
+          value: S3
+      quantity:
+        - constant: '30.416667'
+        - from_table:
+            table: standard_storage
+            column: included
+            field_path: max_size_gb
+            default_when_unset: '250'
+      price_lookup:
+        service_name: SQL Database
+        pricing_unit: days
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: the S3 tier's daily fee x 30.416667 days a month (730 hours), with up to 250 GB included
+    - sku_meter: DTU database
+      applies_when:
+        - field_path: sku_name
+          op: equals
+          value: S4
+      quantity:
+        - constant: '30.416667'
+        - from_table:
+            table: standard_storage
+            column: included
+            field_path: max_size_gb
+            default_when_unset: '250'
+      price_lookup:
+        service_name: SQL Database
+        pricing_unit: days
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: the S4 tier's daily fee x 30.416667 days a month (730 hours), with up to 250 GB included
+    - sku_meter: DTU database
+      applies_when:
+        - field_path: sku_name
+          op: equals
+          value: S6
+      quantity:
+        - constant: '30.416667'
+        - from_table:
+            table: standard_storage
+            column: included
+            field_path: max_size_gb
+            default_when_unset: '250'
+      price_lookup:
+        service_name: SQL Database
+        pricing_unit: days
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: the S6 tier's daily fee x 30.416667 days a month (730 hours), with up to 250 GB included
+    - sku_meter: DTU database
+      applies_when:
+        - field_path: sku_name
+          op: equals
+          value: S7
+      quantity:
+        - constant: '30.416667'
+        - from_table:
+            table: standard_storage
+            column: included
+            field_path: max_size_gb
+            default_when_unset: '250'
+      price_lookup:
+        service_name: SQL Database
+        pricing_unit: days
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: the S7 tier's daily fee x 30.416667 days a month (730 hours), with up to 250 GB included
+    - sku_meter: DTU database
+      applies_when:
+        - field_path: sku_name
+          op: equals
+          value: S9
+      quantity:
+        - constant: '30.416667'
+        - from_table:
+            table: standard_storage
+            column: included
+            field_path: max_size_gb
+            default_when_unset: '250'
+      price_lookup:
+        service_name: SQL Database
+        pricing_unit: days
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: the S9 tier's daily fee x 30.416667 days a month (730 hours), with up to 250 GB included
+    - sku_meter: DTU database
+      applies_when:
+        - field_path: sku_name
+          op: equals
+          value: S12
+      quantity:
+        - constant: '30.416667'
+        - from_table:
+            table: standard_storage
+            column: included
+            field_path: max_size_gb
+            default_when_unset: '250'
+      price_lookup:
+        service_name: SQL Database
+        pricing_unit: days
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: the S12 tier's daily fee x 30.416667 days a month (730 hours), with up to 250 GB included
+    - sku_meter: DTU database
+      applies_when:
+        - field_path: sku_name
+          op: equals
+          value: P1
+      quantity:
+        - constant: '30.416667'
+        - from_table:
+            table: premium_storage
+            column: included
+            field_path: max_size_gb
+            default_when_unset: '500'
+      price_lookup:
+        service_name: SQL Database
+        pricing_unit: days
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: the P1 tier's daily fee x 30.416667 days a month (730 hours), with up to 500 GB included
+    - sku_meter: DTU database
+      applies_when:
+        - field_path: sku_name
+          op: equals
+          value: P2
+      quantity:
+        - constant: '30.416667'
+        - from_table:
+            table: premium_storage
+            column: included
+            field_path: max_size_gb
+            default_when_unset: '500'
+      price_lookup:
+        service_name: SQL Database
+        pricing_unit: days
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: the P2 tier's daily fee x 30.416667 days a month (730 hours), with up to 500 GB included
+    - sku_meter: DTU database
+      applies_when:
+        - field_path: sku_name
+          op: equals
+          value: P4
+      quantity:
+        - constant: '30.416667'
+        - from_table:
+            table: premium_storage
+            column: included
+            field_path: max_size_gb
+            default_when_unset: '500'
+      price_lookup:
+        service_name: SQL Database
+        pricing_unit: days
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: the P4 tier's daily fee x 30.416667 days a month (730 hours), with up to 500 GB included
+    - sku_meter: DTU database
+      applies_when:
+        - field_path: sku_name
+          op: equals
+          value: P6
+      quantity:
+        - constant: '30.416667'
+        - from_table:
+            table: premium_storage
+            column: included
+            field_path: max_size_gb
+            default_when_unset: '500'
+      price_lookup:
+        service_name: SQL Database
+        pricing_unit: days
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: the P6 tier's daily fee x 30.416667 days a month (730 hours), with up to 500 GB included
+    - sku_meter: DTU database
+      applies_when:
+        - field_path: sku_name
+          op: equals
+          value: P11
+      quantity:
+        - constant: '30.416667'
+        - from_table:
+            table: premium_large_storage
+            column: included
+            field_path: max_size_gb
+            default_when_unset: '4096'
+      price_lookup:
+        service_name: SQL Database
+        pricing_unit: days
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: the P11 tier's daily fee x 30.416667 days a month (730 hours), with up to 4096 GB included
+    - sku_meter: DTU database
+      applies_when:
+        - field_path: sku_name
+          op: equals
+          value: P15
+      quantity:
+        - constant: '30.416667'
+        - from_table:
+            table: premium_large_storage
+            column: included
+            field_path: max_size_gb
+            default_when_unset: '4096'
+      price_lookup:
+        service_name: SQL Database
+        pricing_unit: days
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: the P15 tier's daily fee x 30.416667 days a month (730 hours), with up to 4096 GB included
+    - sku_meter: DTU database
+      applies_when:
+        - field_path: sku_name
+          op: equals
+          value: Basic
+      quantity:
+        - constant: '30.416667'
+      price_lookup:
+        service_name: SQL Database
+        pricing_unit: days
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: the Basic tier's daily fee x 30.416667 days a month (730 hours), with 2 GB included
   exclusions:
     - applies_when:
         - field_path: sku_name
-          op: equals
-          value: HS_Gen5_4
-      text: Hyperscale data storage bills per GB-month actually allocated as data grows (max_size_gb is ignored by design) and cannot be known from the manifest
-    - text: backup storage beyond the free allowance (100% of the database size) follows churn, the short/long-term retention settings, and the storage_account_type redundancy choice
+          op: starts_with
+          value: HS_Gen5_
+      text: Hyperscale storage bills per GB as the data grows
+    - text: backup storage beyond the free allowance (100% of the database size) follows changes and retention
     - text: network egress follows client placement
   notes:
     - applies_when:
         - field_path: sku_name
-          op: equals
-          value: HS_Gen5_4
+          op: starts_with
+          value: HS_Gen5_
         - field_path: zone_redundant
           op: equals
-          value: "true"
-      text: Hyperscale zone redundancy carries no meter of its own -- the resilience rides the readable replicas (at least one is required) and zone-redundant backup storage, both already reflected above.
+          value: 'true'
+      text: 'Hyperscale zone redundancy adds no charge of its own: it uses the readable replicas already counted above.'

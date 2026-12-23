@@ -23,17 +23,16 @@ spec:
           sku_meter: Fleet compute
           pricing_unit: hours
           pricing_quantity: "2190"
-          quantity_basis: instances x 730 hours at the SKU's base pay-as-you-go rate (the Linux rate; Windows fleets reach this line only with Azure Hybrid Benefit) -- a floor when autoscaling manages capacity, since the real count follows the autoscaler
+          quantity_basis: the instance count x 730 hours at the size's Linux pay-as-you-go rate
           list_unit_price: "0.096"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_D2s_v3' and meterName eq 'D2s v3' and productName eq 'Virtual Machines DSv3 Series' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "210.2400"
       total_list_cost: "210.2400"
       exclusions:
-        - fleet-wide data disks (data_disks) bill one managed disk per instance at each definition's tier
-        - instance-level public IPs configured inline bill per address; referenced subnets, load balancer pools, and application gateway pools bill on their own components
+        - public IPs set on the instances bill per address; load balancers and gateways bill on their own components
         - network egress follows traffic and client placement
-      notes: Ephemeral OS disks live on instance-local storage and add no managed-disk charge, on any fleet size.
+      notes: The ephemeral OS disk lives on the machine's own storage and adds no charge. This is the cost at the instance count in the manifest. When an AzureMonitorAutoscaleSetting changes the count, the cost follows it; its limit is set there, not here.
     - preset: 03-windows-uniform-rolling
       region_assumption: eastus
       currency: USD
@@ -43,15 +42,14 @@ spec:
           sku_meter: Fleet compute
           pricing_unit: hours
           pricing_quantity: "2190"
-          quantity_basis: instances x 730 hours at the SKU's base pay-as-you-go rate (the Linux rate; Windows fleets reach this line only with Azure Hybrid Benefit) -- a floor when autoscaling manages capacity, since the real count follows the autoscaler
+          quantity_basis: "the instance count x 730 hours at the base rate: Azure Hybrid Benefit brings your own Windows license, so only the machine bills"
           list_unit_price: "0.096"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_D2s_v3' and meterName eq 'D2s v3' and productName eq 'Virtual Machines DSv3 Series' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "210.2400"
       total_list_cost: "210.2400"
       exclusions:
-        - each instance's managed OS disk bills at the tier matching the configured storage SKU and size (image-inherited when unset), a per-instance managed-disk meter not yet priced here
-        - fleet-wide data disks (data_disks) bill one managed disk per instance at each definition's tier
-        - instance-level public IPs configured inline bill per address; referenced subnets, load balancer pools, and application gateway pools bill on their own components
+        - with no os_disk.disk_size_gb the OS disk takes the image's size, and bills its own monthly fee, which this manifest does not carry
+        - public IPs set on the instances bill per address; load balancers and gateways bill on their own components
         - network egress follows traffic and client placement
-      notes: Azure Hybrid Benefit prices every instance at the base compute rate; the Windows Server license obligation is carried by the customer's own licensing, not this bill.
+      notes: This is the cost at the instance count in the manifest. When an AzureMonitorAutoscaleSetting changes the count, the cost follows it; its limit is set there, not here.

@@ -125,7 +125,7 @@ func TestStreamEc2Offer(t *testing.T) {
 		t.Errorf("source %q is not the versioned document that was read", regional.GetPriceSource())
 	}
 	_, err = refresh(t, list, selector("EU-DedicatedUsage:m7i.large", "RunInstances"))
-	wantError(t, err, "matches 0 products")
+	wantError(t, err, "matches no product")
 
 	broken := priceList{"/AmazonEC2/index.json": version, "/AmazonEC2/20260101/eu-west-1/index.csv": `"SKU","TermType"` + "\n"}
 	_, err = refresh(t, broken, selector("EU-NatGateway-Hours", "NatGateway"))

@@ -12,6 +12,109 @@ message PriceBookSpec {
   // from. Keep the book minimal: an entry no estimate model references is
   // dead weight, and the estimate generator's coherence checks reject it.
   repeated PriceBookEntry entries = 1;
+
+  // Products priced in many regions, one table per product, a row per
+  // size. A table is a compact way to write entries: each row reads exactly
+  // as an entry does, by slug or by lookup.
+  repeated PriceTable tables = 2;
+}
+
+// PriceTable pins one product across its sizes and regions. Each row is
+// read as a PriceBookEntry:
+//
+//   name        the table's name, a hyphen, and the row's size in
+//               lowercase with every run of other characters than a-z and
+//               0-9 written as one hyphen, none leading or trailing:
+//               table "vm-linux", size "Standard_D4s_v5" is
+//               "vm-linux-standard-d4s-v5"
+//   attributes  the table's attributes plus size_attribute: the row's size
+//               (a product sold in one size is a table without a
+//               size_attribute and one row without a size: its name is the
+//               table's, its attributes the table's alone)
+//   prices      one RegionalPrice per region the row prices, with the
+//               table's source and date, or that region's own
+//
+// Names and lookup identities stay unique across the whole book, entries
+// and rows together.
+message PriceTable {
+  // The table's slug, unique within the book.
+  string name = 1;
+
+  // The provider offering that bills, as on an entry.
+  string service_name = 2;
+
+  // The unit every price is quoted in, as on an entry.
+  string pricing_unit = 3;
+
+  // ISO 4217 currency of every price ("USD").
+  string currency = 4;
+
+  // The identity every row shares (os: linux).
+  map<string, string> attributes = 5;
+
+  // The attribute key a row's size fills, e.g. "vm_size". Empty for a
+  // product sold in one size.
+  string size_attribute = 6;
+
+  // Where the prices were read. "{size}", "{product_name}",
+  // "{meter_name}" and "{region}" stand for the row's and region's own
+  // values, so every price still names its exact source.
+  string price_source = 7;
+
+  // The date the prices were read (YYYY-MM-DD).
+  string retrieved_on = 8;
+
+  // How the fetcher reads the prices again. A field may carry the same
+  // placeholders as price_source. A table without one is refreshed by hand.
+  oneof selector {
+    // region_code and usage_type name the region through "{region}" and
+    // the region's usage_type_prefix.
+    AwsPriceSelector aws_selector = 9;
+    // arm_region_name stays empty: one query returns every region.
+    AzurePriceSelector azure_selector = 10;
+  }
+
+  // What differs per region. A region needs a row here only when something
+  // does, except on an AWS table, where the list says which regions the
+  // fetcher reads.
+  repeated PriceTableRegion regions = 11;
+
+  // The sizes, in the order people compare them.
+  repeated PriceTableRow rows = 12;
+}
+
+// PriceTableRegion states what one region reads differently from its table.
+message PriceTableRegion {
+  // The region code.
+  string region = 1;
+
+  // The region's own source, replacing the table's.
+  string price_source = 2;
+
+  // The region's own date, replacing the table's.
+  string retrieved_on = 3;
+
+  // What AWS puts before the usage type in this region ("EU-", "APS7-").
+  string usage_type_prefix = 4;
+}
+
+// PriceTableRow is one size and its price in each region.
+message PriceTableRow {
+  // The size, exactly as the catalog writes it ("Standard_D4s_v5"). Empty
+  // only on the one row of a product sold in one size.
+  string size = 1;
+
+  // The provider's product name for this size, when sizes of one table are
+  // sold under several ("Virtual Machines Dsv5 Series").
+  string product_name = 2;
+
+  // The provider's meter name for this size, when it is not the size
+  // itself ("D4s v5").
+  string meter_name = 3;
+
+  // The list price by region, as decimal strings, with "global" meaning
+  // what it means on an entry. A region that is absent refuses.
+  map<string, string> prices = 4;
 }
 
 // PriceBookEntry pins what one provider meter costs: one thing the
@@ -51,9 +154,10 @@ message PriceBookEntry {
   map<string, string> attributes = 5;
 
   // The price in each region it was verified for, one element per region.
-  // An entry the provider prices identically everywhere carries exactly
-  // one element, for region "global". A manifest in a region with no
-  // element here gets a refusal, never another region's price.
+  // Region "global" is the price everywhere that has no element of its own
+  // (a provider that sells one SKU at one price except in its government
+  // regions). Without it, a manifest in a region with no element here gets
+  // a refusal, never another region's price.
   repeated RegionalPrice prices = 6;
 }
 
@@ -185,6 +289,12 @@ message AzurePriceSelector {
   // set, the fetcher filters by meterId alone and the name fields above
   // are the human-readable record of what it identifies.
   string meter_id = 9;
+
+  // The API's unitOfMeasure for this price ("1 Hour"). Azure lists a few
+  // meters per second in one region and per hour in the rest; rows in
+  // another unit are not this price. Without it, a unit that differs
+  // between regions is an error.
+  string unit_of_measure = 10;
 }
 
 // GcpPriceSelector locates one SKU in the GCP Cloud Billing Catalog API

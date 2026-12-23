@@ -29,7 +29,7 @@ spec:
         - field_path: evaluation_frequency
           op: not_equals
           value: PT5M
-      reason: only the 5-minute evaluation rate is pinned in the price book -- the other frequency bands (1-minute 3.00, 10-minute 1.00, 15-minute 0.50 at eastus list, verified 2026-08-18) price when their rates enter the book, and no committed preset deploys them
+      reason: only the 5-minute evaluation rate is pinned in the price book -- the other frequency bands (1, 10 and 15 minutes) price when their rates enter the book, and no committed preset deploys them
   lines:
     - sku_meter: log alert time series
       applies_when:

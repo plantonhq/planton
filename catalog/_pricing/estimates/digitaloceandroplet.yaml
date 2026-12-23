@@ -43,7 +43,7 @@ spec:
         - droplet snapshots bill 0.06 USD/GB per month and are taken outside this spec
       notes: Priced at DigitalOcean's global droplet rates -- the pricing page carries one price table with no region dimension, so the resolved region moves availability, not the rate. The estimate assumes the droplet exists all 730 hours; per-second billing means a short-lived droplet bills less, never more, than this cap.
     - preset: 02-development
-      region_assumption: digital_ocean_region_unspecified
+      region_assumption: nyc3
       currency: USD
       hours_per_month: 730
       line_items:

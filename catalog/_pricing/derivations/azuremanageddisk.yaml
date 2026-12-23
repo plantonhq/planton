@@ -1,0 +1,246 @@
+# Cost derivation: Premium SSD, Standard SSD and Standard HDD disks bill a
+# flat monthly fee for the smallest tier that holds the size. Premium SSD
+# v2 bills its capacity, IOPS and throughput by the hour. Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: azuremanageddisk
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: eastus
+  tables:
+    - name: disk_size
+      rows:
+        - {up_to: '4', values: {premium: P1, standard_ssd: E1, standard_hdd: S4}}
+        - {up_to: '8', values: {premium: P2, standard_ssd: E2, standard_hdd: S4}}
+        - {up_to: '16', values: {premium: P3, standard_ssd: E3, standard_hdd: S4}}
+        - {up_to: '32', values: {premium: P4, standard_ssd: E4, standard_hdd: S4}}
+        - {up_to: '64', values: {premium: P6, standard_ssd: E6, standard_hdd: S6}}
+        - {up_to: '128', values: {premium: P10, standard_ssd: E10, standard_hdd: S10}}
+        - {up_to: '256', values: {premium: P15, standard_ssd: E15, standard_hdd: S15}}
+        - {up_to: '512', values: {premium: P20, standard_ssd: E20, standard_hdd: S20}}
+        - {up_to: '1024', values: {premium: P30, standard_ssd: E30, standard_hdd: S30}}
+        - {up_to: '2048', values: {premium: P40, standard_ssd: E40, standard_hdd: S40}}
+        - {up_to: '4096', values: {premium: P50, standard_ssd: E50, standard_hdd: S50}}
+        - {up_to: '8192', values: {premium: P60, standard_ssd: E60, standard_hdd: S60}}
+        - {up_to: '16384', values: {premium: P70, standard_ssd: E70, standard_hdd: S70}}
+        - {up_to: '32767', values: {premium: P80, standard_ssd: E80, standard_hdd: S80}}
+  refusals:
+    - when:
+        - field_path: disk_size_gb
+          op: is_unset
+      reason: a disk created from a copy, an image or an upload with no disk_size_gb takes its source's size, which this manifest does not carry
+    - when:
+        - field_path: storage_account_type
+          op: equals
+          value: ULTRA_SSD_LRS
+      reason: Ultra disks bill provisioned capacity, IOPS and throughput on rates that are not in the price book
+    - when:
+        - field_path: max_shares
+          op: is_set
+        - field_path: max_shares
+          op: not_equals
+          value: '1'
+      reason: a shared disk bills an extra fee for each additional mount, and those rates are not in the price book
+    - when:
+        - field_path: on_demand_bursting_enabled
+          op: equals
+          value: 'true'
+      reason: on-demand bursting bills an enablement fee plus every burst operation, and those rates are not in the price book
+    - when:
+        - field_path: security_type
+          op: is_set
+      reason: confidential disk encryption bills an extra charge per GiB, and that rate is not in the price book
+  lines:
+    - sku_meter: disk tier fee
+      applies_when:
+        - field_path: storage_account_type
+          op: equals
+          value: PREMIUM_LRS
+        - field_path: tier
+          op: is_unset
+      quantity:
+        - constant: '1'
+      price_lookup:
+        service_name: Storage
+        pricing_unit: disk-months
+        attributes:
+          - key: redundancy
+            constant: LRS
+          - key: disk_tier
+            from_table:
+              table: disk_size
+              column: premium
+              field_path: disk_size_gb
+      basis: one Premium SSD disk at the flat monthly fee of the smallest tier that holds disk_size_gb
+    - sku_meter: disk tier fee
+      applies_when:
+        - field_path: storage_account_type
+          op: equals
+          value: PREMIUM_LRS
+        - field_path: tier
+          op: is_set
+      quantity:
+        - constant: '1'
+      price_lookup:
+        service_name: Storage
+        pricing_unit: disk-months
+        attributes:
+          - key: redundancy
+            constant: LRS
+          - key: disk_tier
+            from_field: tier
+      basis: one Premium SSD disk at the flat monthly fee of the performance tier the manifest sets
+    - sku_meter: disk tier fee
+      applies_when:
+        - field_path: storage_account_type
+          op: equals
+          value: PREMIUM_ZRS
+        - field_path: tier
+          op: is_unset
+      quantity:
+        - constant: '1'
+      price_lookup:
+        service_name: Storage
+        pricing_unit: disk-months
+        attributes:
+          - key: redundancy
+            constant: ZRS
+          - key: disk_tier
+            from_table:
+              table: disk_size
+              column: premium
+              field_path: disk_size_gb
+      basis: one zone-redundant Premium SSD disk at the flat monthly fee of the smallest tier that holds disk_size_gb
+    - sku_meter: disk tier fee
+      applies_when:
+        - field_path: storage_account_type
+          op: equals
+          value: PREMIUM_ZRS
+        - field_path: tier
+          op: is_set
+      quantity:
+        - constant: '1'
+      price_lookup:
+        service_name: Storage
+        pricing_unit: disk-months
+        attributes:
+          - key: redundancy
+            constant: ZRS
+          - key: disk_tier
+            from_field: tier
+      basis: one zone-redundant Premium SSD disk at the flat monthly fee of the performance tier the manifest sets
+    - sku_meter: disk tier fee
+      applies_when:
+        - field_path: storage_account_type
+          op: equals
+          value: STANDARD_SSD_LRS
+      quantity:
+        - constant: '1'
+      price_lookup:
+        service_name: Storage
+        pricing_unit: disk-months
+        attributes:
+          - key: redundancy
+            constant: LRS
+          - key: disk_tier
+            from_table:
+              table: disk_size
+              column: standard_ssd
+              field_path: disk_size_gb
+      basis: one Standard SSD disk at the flat monthly fee of the smallest tier that holds disk_size_gb
+    - sku_meter: disk tier fee
+      applies_when:
+        - field_path: storage_account_type
+          op: equals
+          value: STANDARD_SSD_ZRS
+      quantity:
+        - constant: '1'
+      price_lookup:
+        service_name: Storage
+        pricing_unit: disk-months
+        attributes:
+          - key: redundancy
+            constant: ZRS
+          - key: disk_tier
+            from_table:
+              table: disk_size
+              column: standard_ssd
+              field_path: disk_size_gb
+      basis: one zone-redundant Standard SSD disk at the flat monthly fee of the smallest tier that holds disk_size_gb
+    - sku_meter: disk tier fee
+      applies_when:
+        - field_path: storage_account_type
+          op: equals
+          value: STANDARD_LRS
+      quantity:
+        - constant: '1'
+      price_lookup:
+        service_name: Storage
+        pricing_unit: disk-months
+        attributes:
+          - key: redundancy
+            constant: LRS
+          - key: disk_tier
+            from_table:
+              table: disk_size
+              column: standard_hdd
+              field_path: disk_size_gb
+      basis: one Standard HDD disk at the flat monthly fee of the smallest tier that holds disk_size_gb
+    - sku_meter: provisioned capacity
+      applies_when:
+        - field_path: storage_account_type
+          op: equals
+          value: PREMIUM_V2_LRS
+      quantity:
+        - field_value:
+            field_path: disk_size_gb
+        - hours_in_month: true
+      price_slug: managed-disk-premium-v2-capacity
+      basis: disk_size_gb billed per GiB-hour, every hour of the month
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: storage_account_type
+          op: equals
+          value: PREMIUM_V2_LRS
+        - field_path: disk_iops_read_write
+          op: is_set
+      quantity:
+        - subtract_baseline:
+            field_path: disk_iops_read_write
+            baseline: '3000'
+        - hours_in_month: true
+      price_slug: managed-disk-premium-v2-iops
+      basis: IOPS above the 3,000 every Premium SSD v2 disk includes, every hour of the month
+    - sku_meter: provisioned throughput
+      applies_when:
+        - field_path: storage_account_type
+          op: equals
+          value: PREMIUM_V2_LRS
+        - field_path: disk_mbps_read_write
+          op: is_set
+      quantity:
+        - subtract_baseline:
+            field_path: disk_mbps_read_write
+            baseline: '125'
+        - hours_in_month: true
+      price_slug: managed-disk-premium-v2-throughput
+      basis: MBps above the 125 every Premium SSD v2 disk includes, every hour of the month
+  exclusions:
+    - text: the disk bills from creation until deletion, attached or not
+    - text: snapshots bill on their own
+    - applies_when:
+        - field_path: storage_account_type
+          op: starts_with
+          value: STANDARD_
+      text: read and write operations bill per 10,000 on Standard disks
+  notes:
+    - applies_when:
+        - field_path: storage_account_type
+          op: not_equals
+          value: PREMIUM_V2_LRS
+      text: 'Every size inside a tier costs the same: a disk pays for its whole tier.'

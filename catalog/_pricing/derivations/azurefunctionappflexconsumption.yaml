@@ -1,0 +1,46 @@
+# Cost derivation: a Flex Consumption function app bills its always-ready
+# instances by the second, used or not. Everything else follows executions
+# and is stated as rates. Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: azurefunctionappflexconsumption
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: eastus
+  lines:
+    - sku_meter: always ready baseline
+      expand_over: always_ready
+      quantity:
+        - field_value:
+            field_path: instance_count
+            default_when_unset: '0'
+        - constant: '0.0009765625'
+        - field_value:
+            field_path: $root.instance_memory_in_mb
+            default_when_unset: '2048'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: functions-flex-always-ready-baseline-gb-second
+      basis: always-ready instances x their memory in GB (2 when unset) x 2,628,000 seconds a month (730 hours) at the baseline rate
+  rates:
+    - sku_meter: always ready execution time
+      applies_when:
+        - field_path: always_ready
+          op: is_set
+      price_slug: functions-flex-always-ready-execution-gb-second
+      basis: every GB-second an always-ready instance spends running functions, on top of its baseline
+    - sku_meter: on demand execution time
+      price_slug: functions-flex-on-demand-execution-gb-second
+      basis: every GB-second an on-demand instance spends running functions, after the first 100,000 a month
+  exclusions:
+    - text: executions bill a small fee per million, after the first 250,000 a month on demand
+    - text: the storage account the app deploys from and the Application Insights it writes to bill on their own components
+  notes:
+    - applies_when:
+        - field_path: always_ready
+          op: is_unset
+      text: With no always-ready instances the app costs nothing while it is idle.

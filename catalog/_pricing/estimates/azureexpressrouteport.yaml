@@ -23,17 +23,17 @@ spec:
           sku_meter: Direct port pair
           pricing_unit: port-months
           pricing_quantity: "1"
-          quantity_basis: an unspecified billing type deploys METERED_DATA (ARM's default) -- one port pair x the 10 Gbps metered monthly fee, Zone 1 assumed as above
+          quantity_basis: one port pair's 10 Gbps monthly fee with metered data (the default when billing_type is unset)
           list_unit_price: "6000"
-          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'ExpressRoute' and armRegionName eq 'Zone 1' and meterName eq 'Port 10 Gbps Port' and productName eq 'ExpressRoute Direct' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-18"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'ExpressRoute' and meterName eq 'Port 10 Gbps Port' and productName eq 'ExpressRoute Direct' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-23"
           list_cost: "6000.0000"
       total_list_cost: "6000.0000"
       exclusions:
-        - circuits carved from the port bill on their own components -- Premium circuit add-ons carry a monthly fee, and on metered ports the circuits' outbound traffic bills per GB
-        - the physical cross-connect and colocation charges are contracted with the facility operator, outside Azure entirely
-        - MACsec key reads bill as Key Vault operations on the referenced vault's component
-      notes: The port fee is priced by the peering location's zone (Zone 1 through Zone 4) -- facilities outside Zone 1 bill higher list rates on the SAME meters, and no committed mapping from facility name to zone exists in the manifest, which is why the zone rides as a stated assumption rather than a lookup. MACsec, link admin state, issued authorizations, and the managed identity add no meters -- the port pair fee is the whole committed bill.
+        - circuits on the port bill on their own components, and data they send out bills per GB when the port is metered
+        - the cross-connect and rack charges are paid to the facility
+        - MACsec key reads bill as Key Vault operations on the vault
+      notes: ExpressRoute bills by the peering location's zone, not by the Azure region. The zone comes from Microsoft's list of locations. Both physical links bill as one pair, from the day the port is created, connected or not.
     - preset: 02-macsec-port
       region_assumption: zone-1
       currency: USD
@@ -43,17 +43,17 @@ spec:
           sku_meter: Direct port pair
           pricing_unit: port-months
           pricing_quantity: "1"
-          quantity_basis: an unspecified billing type deploys METERED_DATA (ARM's default) -- one port pair x the 10 Gbps metered monthly fee, Zone 1 assumed as above
+          quantity_basis: one port pair's 10 Gbps monthly fee with metered data (the default when billing_type is unset)
           list_unit_price: "6000"
-          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'ExpressRoute' and armRegionName eq 'Zone 1' and meterName eq 'Port 10 Gbps Port' and productName eq 'ExpressRoute Direct' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-18"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'ExpressRoute' and meterName eq 'Port 10 Gbps Port' and productName eq 'ExpressRoute Direct' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-23"
           list_cost: "6000.0000"
       total_list_cost: "6000.0000"
       exclusions:
-        - circuits carved from the port bill on their own components -- Premium circuit add-ons carry a monthly fee, and on metered ports the circuits' outbound traffic bills per GB
-        - the physical cross-connect and colocation charges are contracted with the facility operator, outside Azure entirely
-        - MACsec key reads bill as Key Vault operations on the referenced vault's component
-      notes: The port fee is priced by the peering location's zone (Zone 1 through Zone 4) -- facilities outside Zone 1 bill higher list rates on the SAME meters, and no committed mapping from facility name to zone exists in the manifest, which is why the zone rides as a stated assumption rather than a lookup. MACsec, link admin state, issued authorizations, and the managed identity add no meters -- the port pair fee is the whole committed bill.
+        - circuits on the port bill on their own components, and data they send out bills per GB when the port is metered
+        - the cross-connect and rack charges are paid to the facility
+        - MACsec key reads bill as Key Vault operations on the vault
+      notes: ExpressRoute bills by the peering location's zone, not by the Azure region. The zone comes from Microsoft's list of locations. Both physical links bill as one pair, from the day the port is created, connected or not.
     - preset: 03-shared-capacity-port
       region_assumption: zone-1
       currency: USD
@@ -63,14 +63,14 @@ spec:
           sku_meter: Direct port pair
           pricing_unit: port-months
           pricing_quantity: "1"
-          quantity_basis: one port pair x the 100 Gbps unlimited-data monthly fee -- the flat rate that removes per-GB egress metering from every circuit on the port; Zone 1 assumed as above
+          quantity_basis: one port pair's 100 Gbps monthly fee with unlimited data
           list_unit_price: "250000"
-          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'ExpressRoute' and armRegionName eq 'Zone 1' and meterName eq 'Port Unlimited 100 Gbps Port' and productName eq 'ExpressRoute Direct' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-18"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'ExpressRoute' and meterName eq 'Port Unlimited 100 Gbps Port' and productName eq 'ExpressRoute Direct' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-23"
           list_cost: "250000.0000"
       total_list_cost: "250000.0000"
       exclusions:
-        - circuits carved from the port bill on their own components -- Premium circuit add-ons carry a monthly fee, and on metered ports the circuits' outbound traffic bills per GB
-        - the physical cross-connect and colocation charges are contracted with the facility operator, outside Azure entirely
-        - MACsec key reads bill as Key Vault operations on the referenced vault's component
-      notes: The port fee is priced by the peering location's zone (Zone 1 through Zone 4) -- facilities outside Zone 1 bill higher list rates on the SAME meters, and no committed mapping from facility name to zone exists in the manifest, which is why the zone rides as a stated assumption rather than a lookup. MACsec, link admin state, issued authorizations, and the managed identity add no meters -- the port pair fee is the whole committed bill. Billing type is the one major dial that is NOT fixed at creation -- Azure allows switching a port between metered and unlimited in place, so the committed fee can be re-tuned as utilization data accumulates.
+        - circuits on the port bill on their own components, and data they send out bills per GB when the port is metered
+        - the cross-connect and rack charges are paid to the facility
+        - MACsec key reads bill as Key Vault operations on the vault
+      notes: ExpressRoute bills by the peering location's zone, not by the Azure region. The zone comes from Microsoft's list of locations. Both physical links bill as one pair, from the day the port is created, connected or not.

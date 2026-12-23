@@ -25,6 +25,9 @@ spec:
         - field_path: sku_name
           op: not_equals
           value: FLEX_CONSUMPTION_FC1
+        - field_path: sku_name
+          op: not_equals
+          value: FREE_F1
         - field_path: os_type
           op: not_equals
           value: azure_service_plan_os_type_unspecified
@@ -50,6 +53,9 @@ spec:
         - field_path: sku_name
           op: not_equals
           value: FLEX_CONSUMPTION_FC1
+        - field_path: sku_name
+          op: not_equals
+          value: FREE_F1
         - field_path: os_type
           op: equals
           value: azure_service_plan_os_type_unspecified
@@ -88,3 +94,9 @@ spec:
           op: is_set
       text: the App Service Environment's own charges bill on the environment, outside this plan's instance hours
     - text: outbound data transfer follows app traffic
+  notes:
+    - applies_when:
+        - field_path: sku_name
+          op: equals
+          value: FREE_F1
+      text: The Free tier costs nothing.

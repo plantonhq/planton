@@ -23,10 +23,10 @@ spec:
           sku_meter: VPN S2S connection unit
           pricing_unit: hours
           pricing_quantity: "730"
-          quantity_basis: one connected branch is one connection unit x 730 hours -- the unit counts branch sites, not tunnels, so a two-link active-active connection bills the same as a single-link one; the region rides the owning gateway and is assumed eastus
+          quantity_basis: one connected branch is one connection unit x 730 hours -- the unit counts branch sites, not tunnels, so a two-link active-active connection bills the same as a single-link one; the price is the owning gateway's region's
           list_unit_price: "0.05"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq 'eastus' and meterName eq 'VPN S2S Connection Unit' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-18"
+          retrieved_on: "2026-12-23"
           list_cost: "36.5000"
       total_list_cost: "36.5000"
       exclusions:
@@ -41,10 +41,10 @@ spec:
           sku_meter: VPN S2S connection unit
           pricing_unit: hours
           pricing_quantity: "730"
-          quantity_basis: one connected branch is one connection unit x 730 hours -- the unit counts branch sites, not tunnels, so a two-link active-active connection bills the same as a single-link one; the region rides the owning gateway and is assumed eastus
+          quantity_basis: one connected branch is one connection unit x 730 hours -- the unit counts branch sites, not tunnels, so a two-link active-active connection bills the same as a single-link one; the price is the owning gateway's region's
           list_unit_price: "0.05"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq 'eastus' and meterName eq 'VPN S2S Connection Unit' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-18"
+          retrieved_on: "2026-12-23"
           list_cost: "36.5000"
       total_list_cost: "36.5000"
       exclusions:

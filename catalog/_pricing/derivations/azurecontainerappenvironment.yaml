@@ -1,0 +1,168 @@
+# Cost derivation: an environment is free while its apps use the
+# Consumption profile. A dedicated workload profile bills its machines'
+# vCPUs and memory by the hour, plus one management fee for the
+# environment. Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: azurecontainerappenvironment
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: eastus
+  tables:
+    - name: profile
+      rows:
+        - {match: [D4], values: {vcpus: '4', memory_gib: '16'}}
+        - {match: [D8], values: {vcpus: '8', memory_gib: '32'}}
+        - {match: [D16], values: {vcpus: '16', memory_gib: '64'}}
+        - {match: [D32], values: {vcpus: '32', memory_gib: '128'}}
+        - {match: [E4], values: {vcpus: '4', memory_gib: '32'}}
+        - {match: [E8], values: {vcpus: '8', memory_gib: '64'}}
+        - {match: [E16], values: {vcpus: '16', memory_gib: '128'}}
+        - {match: [E32], values: {vcpus: '32', memory_gib: '256'}}
+  refusals:
+    - when:
+        - field_path: workload_profile_type
+          op: starts_with
+          value: NC
+          any_element_of: workload_profiles
+      reason: GPU workload profiles bill GPU rates that are not in the price book
+    - when:
+        - field_path: workload_profile_type
+          op: starts_with
+          value: CONSUMPTION_GPU
+          any_element_of: workload_profiles
+      reason: GPU workload profiles bill GPU rates that are not in the price book
+  lines:
+    - sku_meter: dedicated vCPU hours
+      expand_over: workload_profiles
+      element_applies_when:
+        - field_path: workload_profile_type
+          op: starts_with
+          value: D
+      quantity:
+        - from_table:
+            table: profile
+            column: vcpus
+            field_path: workload_profile_type
+        - field_value:
+            field_path: minimum_count
+            default_when_unset: '0'
+        - hours_in_month: true
+      price_slug: containerapps-dedicated-vcpu-hour
+      basis: the profile machine's vCPUs x minimum_count x 730 hours
+      at_most_quantity:
+        - from_table:
+            table: profile
+            column: vcpus
+            field_path: workload_profile_type
+        - field_value:
+            field_path: maximum_count
+        - hours_in_month: true
+      at_most_basis: the profile machine's vCPUs x maximum_count x 730 hours
+    - sku_meter: dedicated memory GiB hours
+      expand_over: workload_profiles
+      element_applies_when:
+        - field_path: workload_profile_type
+          op: starts_with
+          value: D
+      quantity:
+        - from_table:
+            table: profile
+            column: memory_gib
+            field_path: workload_profile_type
+        - field_value:
+            field_path: minimum_count
+            default_when_unset: '0'
+        - hours_in_month: true
+      price_slug: containerapps-dedicated-memory-gib-hour
+      basis: the profile machine's memory in GiB x minimum_count x 730 hours
+      at_most_quantity:
+        - from_table:
+            table: profile
+            column: memory_gib
+            field_path: workload_profile_type
+        - field_value:
+            field_path: maximum_count
+        - hours_in_month: true
+      at_most_basis: the profile machine's memory in GiB x maximum_count x 730 hours
+    - sku_meter: dedicated vCPU hours
+      expand_over: workload_profiles
+      element_applies_when:
+        - field_path: workload_profile_type
+          op: starts_with
+          value: E
+      quantity:
+        - from_table:
+            table: profile
+            column: vcpus
+            field_path: workload_profile_type
+        - field_value:
+            field_path: minimum_count
+            default_when_unset: '0'
+        - hours_in_month: true
+      price_slug: containerapps-dedicated-vcpu-hour
+      basis: the profile machine's vCPUs x minimum_count x 730 hours
+      at_most_quantity:
+        - from_table:
+            table: profile
+            column: vcpus
+            field_path: workload_profile_type
+        - field_value:
+            field_path: maximum_count
+        - hours_in_month: true
+      at_most_basis: the profile machine's vCPUs x maximum_count x 730 hours
+    - sku_meter: dedicated memory GiB hours
+      expand_over: workload_profiles
+      element_applies_when:
+        - field_path: workload_profile_type
+          op: starts_with
+          value: E
+      quantity:
+        - from_table:
+            table: profile
+            column: memory_gib
+            field_path: workload_profile_type
+        - field_value:
+            field_path: minimum_count
+            default_when_unset: '0'
+        - hours_in_month: true
+      price_slug: containerapps-dedicated-memory-gib-hour
+      basis: the profile machine's memory in GiB x minimum_count x 730 hours
+      at_most_quantity:
+        - from_table:
+            table: profile
+            column: memory_gib
+            field_path: workload_profile_type
+        - field_value:
+            field_path: maximum_count
+        - hours_in_month: true
+      at_most_basis: the profile machine's memory in GiB x maximum_count x 730 hours
+    - sku_meter: Dedicated plan management
+      applies_when:
+        - field_path: workload_profile_type
+          op: not_equals
+          value: CONSUMPTION
+          any_element_of: workload_profiles
+      quantity:
+        - hours_in_month: true
+      price_slug: containerapps-dedicated-plan-management-hour
+      basis: one management fee for every hour the environment has a dedicated profile
+  exclusions:
+    - text: apps on the Consumption profile bill their own vCPU, memory and requests on their own components
+    - applies_when:
+        - field_path: log_analytics_workspace_id
+          op: is_set
+      text: the logs the apps write bill per GB on the linked Log Analytics workspace
+  notes:
+    - applies_when:
+        - field_path: workload_profiles
+          op: is_unset
+      text: The environment has no charge of its own. The apps placed in it do.
+    - applies_when:
+        - field_path: workload_profiles
+          op: is_set
+      text: 'Apps that share a profile share its machines: adding an app does not raise the bill until the profile needs another machine.'

@@ -5,8 +5,10 @@
 package main
 
 import (
+	"flag"
 	"fmt"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -22,9 +24,18 @@ func main() {
 		fatal(err)
 	}
 
+	only := flag.String("provider", "", "refresh this provider's book alone (aws, azure, gcp)")
+	flag.Parse()
+
 	providers, err := pricebook.Discover(repoRoot)
 	if err != nil {
 		fatal(err)
+	}
+	if *only != "" {
+		if !slices.Contains(providers, *only) {
+			fatal(fmt.Errorf("no price book for provider %q", *only))
+		}
+		providers = []string{*only}
 	}
 
 	client := newClient()
@@ -71,6 +82,25 @@ func main() {
 				touched = true
 				refreshed++
 			}
+		}
+
+		for _, table := range book.GetSpec().GetTables() {
+			var count int
+			var err error
+			switch {
+			case table.GetAzureSelector() != nil:
+				count, err = refreshAzureTable(client, table, today)
+			case table.GetAwsSelector() != nil:
+				count, err = refreshAwsTable(client, offers, table, today)
+			default:
+				continue
+			}
+			if err != nil {
+				problems = append(problems, fmt.Sprintf("%s price table %q: %v", provider, table.GetName(), err))
+				continue
+			}
+			touched = true
+			refreshed += count
 		}
 
 		if !touched {
@@ -123,7 +153,9 @@ func renderBook(header string, book *pricebookv1.PriceBook) string {
 	b.WriteString("metadata:\n")
 	yamlemit.WriteKV(&b, 2, "name", book.GetMetadata().GetName(), false)
 	b.WriteString("spec:\n")
-	b.WriteString("  entries:\n")
+	if len(book.GetSpec().GetEntries()) > 0 {
+		b.WriteString("  entries:\n")
+	}
 	for _, entry := range book.GetSpec().GetEntries() {
 		yamlemit.WriteKV(&b, 4, "- name", entry.GetName(), false)
 		yamlemit.WriteKV(&b, 6, "service_name", entry.GetServiceName(), false)
@@ -133,57 +165,15 @@ func renderBook(header string, book *pricebookv1.PriceBook) string {
 		// but a refresh rewrites the whole book, so dropping them here
 		// would silently destroy every value-keyed price. Sorted keys keep
 		// the rendering deterministic.
-		if attributes := entry.GetAttributes(); len(attributes) > 0 {
-			b.WriteString("      attributes:\n")
-			keys := make([]string, 0, len(attributes))
-			for key := range attributes {
-				keys = append(keys, key)
-			}
-			sort.Strings(keys)
-			for _, key := range keys {
-				yamlemit.WriteKV(&b, 8, key, attributes[key], false)
-			}
-		}
+		writeAttributes(&b, entry.GetAttributes())
 		b.WriteString("      prices:\n")
 		for _, regional := range entry.GetPrices() {
 			yamlemit.WriteKV(&b, 8, "- region", regional.GetRegion(), false)
 			yamlemit.WriteKV(&b, 10, "list_unit_price", regional.GetListUnitPrice(), true)
 			yamlemit.WriteKV(&b, 10, "price_source", regional.GetPriceSource(), strings.Contains(regional.GetPriceSource(), " "))
 			yamlemit.WriteKV(&b, 10, "retrieved_on", regional.GetRetrievedOn(), true)
-			if selector := regional.GetAwsSelector(); selector != nil {
-				b.WriteString("          aws_selector:\n")
-				yamlemit.WriteKV(&b, 12, "offer_code", selector.GetOfferCode(), false)
-				yamlemit.WriteKV(&b, 12, "region_code", selector.GetRegionCode(), false)
-				yamlemit.WriteKV(&b, 12, "usage_type", selector.GetUsageType(), false)
-				if selector.GetOperation() != "" {
-					yamlemit.WriteKV(&b, 12, "operation", selector.GetOperation(), false)
-				}
-				if selector.GetDescriptionContains() != "" {
-					yamlemit.WriteKV(&b, 12, "description_contains", selector.GetDescriptionContains(), false)
-				}
-			}
-			if selector := regional.GetAzureSelector(); selector != nil {
-				b.WriteString("          azure_selector:\n")
-				for _, field := range []struct{ key, value string }{
-					{"service_name", selector.GetServiceName()},
-					{"arm_region_name", selector.GetArmRegionName()},
-					{"arm_sku_name", selector.GetArmSkuName()},
-					{"meter_name", selector.GetMeterName()},
-					{"product_name", selector.GetProductName()},
-					{"sku_name", selector.GetSkuName()},
-					{"price_type", selector.GetPriceType()},
-				} {
-					if field.value != "" {
-						yamlemit.WriteKV(&b, 12, field.key, field.value, false)
-					}
-				}
-				if selector.GetTierMinimumUnits() != "" {
-					yamlemit.WriteKV(&b, 12, "tier_minimum_units", selector.GetTierMinimumUnits(), true)
-				}
-				if selector.GetMeterId() != "" {
-					yamlemit.WriteKV(&b, 12, "meter_id", selector.GetMeterId(), false)
-				}
-			}
+			writeAwsSelector(&b, 10, regional.GetAwsSelector())
+			writeAzureSelector(&b, 10, regional.GetAzureSelector())
 			if selector := regional.GetGcpSelector(); selector != nil {
 				b.WriteString("          gcp_selector:\n")
 				yamlemit.WriteKV(&b, 12, "service_id", selector.GetServiceId(), false)
@@ -194,7 +184,110 @@ func renderBook(header string, book *pricebookv1.PriceBook) string {
 			}
 		}
 	}
+	if len(book.GetSpec().GetTables()) > 0 {
+		b.WriteString("  tables:\n")
+	}
+	for _, table := range book.GetSpec().GetTables() {
+		writeTable(&b, table)
+	}
 	return b.String()
+}
+
+// writeTable renders a price table, each row's prices on one line: a
+// refresh then changes one line per size whose price moved.
+func writeTable(b *strings.Builder, table *pricebookv1.PriceTable) {
+	yamlemit.WriteKV(b, 4, "- name", table.GetName(), false)
+	yamlemit.WriteKV(b, 6, "service_name", table.GetServiceName(), false)
+	yamlemit.WriteKV(b, 6, "pricing_unit", table.GetPricingUnit(), false)
+	yamlemit.WriteKV(b, 6, "currency", table.GetCurrency(), false)
+	writeAttributes(b, table.GetAttributes())
+	writeSet(b, 6, "size_attribute", table.GetSizeAttribute())
+	yamlemit.WriteKV(b, 6, "price_source", table.GetPriceSource(), true)
+	yamlemit.WriteKV(b, 6, "retrieved_on", table.GetRetrievedOn(), true)
+	writeAwsSelector(b, 6, table.GetAwsSelector())
+	writeAzureSelector(b, 6, table.GetAzureSelector())
+	if len(table.GetRegions()) > 0 {
+		b.WriteString("      regions:\n")
+	}
+	for _, region := range table.GetRegions() {
+		yamlemit.WriteKV(b, 8, "- region", region.GetRegion(), false)
+		if region.GetPriceSource() != "" {
+			yamlemit.WriteKV(b, 10, "price_source", region.GetPriceSource(), true)
+		}
+		if region.GetRetrievedOn() != "" {
+			yamlemit.WriteKV(b, 10, "retrieved_on", region.GetRetrievedOn(), true)
+		}
+		writeSet(b, 10, "usage_type_prefix", region.GetUsageTypePrefix())
+	}
+	b.WriteString("      rows:\n")
+	for _, row := range table.GetRows() {
+		first := "        - "
+		for _, field := range []struct{ key, value string }{
+			{"size", row.GetSize()}, {"product_name", row.GetProductName()}, {"meter_name", row.GetMeterName()},
+		} {
+			if field.value != "" {
+				b.WriteString(first + field.key + ": " + yamlemit.Quote(field.value) + "\n")
+				first = "          "
+			}
+		}
+		var cells []string
+		for _, region := range pricebook.SortedRegions(row) {
+			cells = append(cells, region+": "+yamlemit.Quote(row.GetPrices()[region]))
+		}
+		b.WriteString(first + "prices: {" + strings.Join(cells, ", ") + "}\n")
+	}
+}
+
+func writeSet(b *strings.Builder, indent int, key, value string) {
+	if value != "" {
+		yamlemit.WriteKV(b, indent, key, value, false)
+	}
+}
+
+func writeAttributes(b *strings.Builder, attributes map[string]string) {
+	if len(attributes) == 0 {
+		return
+	}
+	b.WriteString("      attributes:\n")
+	keys := make([]string, 0, len(attributes))
+	for key := range attributes {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	for _, key := range keys {
+		yamlemit.WriteKV(b, 8, key, attributes[key], false)
+	}
+}
+
+func writeAwsSelector(b *strings.Builder, indent int, selector *pricebookv1.AwsPriceSelector) {
+	if selector == nil {
+		return
+	}
+	b.WriteString(strings.Repeat(" ", indent) + "aws_selector:\n")
+	yamlemit.WriteKV(b, indent+2, "offer_code", selector.GetOfferCode(), false)
+	writeSet(b, indent+2, "region_code", selector.GetRegionCode())
+	yamlemit.WriteKV(b, indent+2, "usage_type", selector.GetUsageType(), false)
+	writeSet(b, indent+2, "operation", selector.GetOperation())
+	writeSet(b, indent+2, "description_contains", selector.GetDescriptionContains())
+}
+
+func writeAzureSelector(b *strings.Builder, indent int, selector *pricebookv1.AzurePriceSelector) {
+	if selector == nil {
+		return
+	}
+	b.WriteString(strings.Repeat(" ", indent) + "azure_selector:\n")
+	writeSet(b, indent+2, "service_name", selector.GetServiceName())
+	writeSet(b, indent+2, "arm_region_name", selector.GetArmRegionName())
+	writeSet(b, indent+2, "arm_sku_name", selector.GetArmSkuName())
+	writeSet(b, indent+2, "meter_name", selector.GetMeterName())
+	writeSet(b, indent+2, "product_name", selector.GetProductName())
+	writeSet(b, indent+2, "sku_name", selector.GetSkuName())
+	writeSet(b, indent+2, "price_type", selector.GetPriceType())
+	if selector.GetTierMinimumUnits() != "" {
+		yamlemit.WriteKV(b, indent+2, "tier_minimum_units", selector.GetTierMinimumUnits(), true)
+	}
+	writeSet(b, indent+2, "meter_id", selector.GetMeterId())
+	writeSet(b, indent+2, "unit_of_measure", selector.GetUnitOfMeasure())
 }
 
 func fatal(err error) {

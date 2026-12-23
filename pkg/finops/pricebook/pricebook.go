@@ -31,15 +31,19 @@ const Dir = "catalog/_pricing/pricebook"
 const GlobalRegion = "global"
 
 // PriceIn returns an entry's price for a region: the region's own, or the
-// global one. nil means the book has not verified a price there, and the
+// global one where it has none. nil means the book has not verified a price there, and the
 // caller refuses -- another region's price would look right and be wrong.
 func PriceIn(entry *pricebookv1.PriceBookEntry, region string) *pricebookv1.RegionalPrice {
+	var global *pricebookv1.RegionalPrice
 	for _, price := range entry.GetPrices() {
-		if price.GetRegion() == region || price.GetRegion() == GlobalRegion {
+		switch price.GetRegion() {
+		case region:
 			return price
+		case GlobalRegion:
+			global = price
 		}
 	}
-	return nil
+	return global
 }
 
 // Regions lists the regions an entry is priced in, in book order.
@@ -80,27 +84,106 @@ func Load(repoRoot, provider string) (*pricebookv1.PriceBook, error) {
 	return book, nil
 }
 
-// Entries returns a provider's price book entries keyed by slug name, for
-// resolving estimate model references. A missing book is not an error --
-// providers without priced estimates simply have no book -- so callers get
-// an empty map and their own "entry not found" failures stay precise.
-func Entries(repoRoot, provider string) (map[string]*pricebookv1.PriceBookEntry, error) {
+// Book is a provider's prices ready to be read: every entry and every
+// table row, by slug and by lookup identity.
+type Book struct {
+	entries    []*pricebookv1.PriceBookEntry
+	bySlug     map[string]*pricebookv1.PriceBookEntry
+	byIdentity map[string]*pricebookv1.PriceBookEntry
+	tableOf    map[string]string
+}
+
+// NewBook indexes a price book. Two entries or rows wearing one slug or
+// one lookup identity are an error: whichever were read would be a guess.
+func NewBook(spec *pricebookv1.PriceBookSpec) (*Book, error) {
+	book := &Book{
+		bySlug:     map[string]*pricebookv1.PriceBookEntry{},
+		byIdentity: map[string]*pricebookv1.PriceBookEntry{},
+		tableOf:    map[string]string{},
+	}
+	for _, entry := range spec.GetEntries() {
+		if err := book.add(entry); err != nil {
+			return nil, err
+		}
+	}
+	for _, table := range spec.GetTables() {
+		for _, entry := range TableEntries(table) {
+			if err := book.add(entry); err != nil {
+				return nil, errors.Wrapf(err, "table %q", table.GetName())
+			}
+			book.tableOf[entry.GetName()] = table.GetName()
+		}
+	}
+	return book, nil
+}
+
+func (b *Book) add(entry *pricebookv1.PriceBookEntry) error {
+	if b.bySlug[entry.GetName()] != nil {
+		return errors.Errorf("price %q is declared more than once", entry.GetName())
+	}
+	b.bySlug[entry.GetName()] = entry
+	b.entries = append(b.entries, entry)
+	if len(entry.GetAttributes()) == 0 {
+		return nil
+	}
+	key := identity(entry.GetServiceName(), entry.GetPricingUnit(), entry.GetCurrency(), entry.GetAttributes())
+	if holder := b.byIdentity[key]; holder != nil {
+		return errors.Errorf("prices %q and %q wear the same lookup identity", holder.GetName(), entry.GetName())
+	}
+	b.byIdentity[key] = entry
+	return nil
+}
+
+// Entry returns the price a slug names, or nil.
+func (b *Book) Entry(slug string) *pricebookv1.PriceBookEntry {
+	return b.bySlug[slug]
+}
+
+// Lookup returns the one price wearing exactly these attributes, or nil.
+func (b *Book) Lookup(service, unit, currency string, attributes map[string]string) *pricebookv1.PriceBookEntry {
+	return b.byIdentity[identity(service, unit, currency, attributes)]
+}
+
+// Entries lists every entry and table row, in book order.
+func (b *Book) Entries() []*pricebookv1.PriceBookEntry {
+	return b.entries
+}
+
+// TableOf names the table a slug's row belongs to, or "" for an entry.
+func (b *Book) TableOf(slug string) string {
+	return b.tableOf[slug]
+}
+
+func identity(service, unit, currency string, attributes map[string]string) string {
+	keys := make([]string, 0, len(attributes))
+	for key := range attributes {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	parts := []string{service, unit, currency}
+	for _, key := range keys {
+		parts = append(parts, key, attributes[key])
+	}
+	return strings.Join(parts, "\x00")
+}
+
+// Read loads and indexes a provider's price book. A missing book is not
+// an error -- providers without priced estimates simply have none -- so
+// callers get an empty book and their own "no price" answers stay precise.
+func Read(repoRoot, provider string) (*Book, error) {
 	providers, err := Discover(repoRoot)
 	if err != nil {
 		return nil, err
 	}
-	entries := map[string]*pricebookv1.PriceBookEntry{}
 	for _, p := range providers {
 		if p != provider {
 			continue
 		}
-		book, err := Load(repoRoot, provider)
+		document, err := Load(repoRoot, provider)
 		if err != nil {
 			return nil, err
 		}
-		for _, entry := range book.GetSpec().GetEntries() {
-			entries[entry.GetName()] = entry
-		}
+		return NewBook(document.GetSpec())
 	}
-	return entries, nil
+	return NewBook(nil)
 }

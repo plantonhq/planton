@@ -25,11 +25,20 @@ spec:
           pricing_quantity: "1"
           quantity_basis: one private zone billed per month (prorated daily by Azure) at the first-25-zones list rate -- a stated assumption, since the tier is counted across the whole subscription and invisible here; zones from the subscription's 26th bill at a fifth of this rate, so the line never understates a single zone's fee
           list_unit_price: "0.5"
-          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and armRegionName eq 'Zone 1' and meterName eq 'Private Zone' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-18"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and meterName eq 'Private Zone' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-23"
           list_cost: "0.5000"
       total_list_cost: "0.5000"
+      rates:
+        - sku_meter: private zone queries
+          service_name: Azure DNS
+          pricing_unit: million queries
+          list_unit_price: "0.4"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and meterName eq 'Private Queries' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-23"
+          basis: every million queries the zone answers, at the rate for the first billion a month
       exclusions:
+        - this is the commercial price -- Azure charges more for a US Government subscription, which this resource does not state
         - query volume bills per million queries answered, aggregated across the subscription, and follows traffic entirely
         - record sets beyond the first 25,000 in the zone bill a small monthly fee each -- the records ride their own record components, and virtual network links carry no meter at all
     - preset: 02-internal-zone
@@ -43,11 +52,20 @@ spec:
           pricing_quantity: "1"
           quantity_basis: one private zone billed per month (prorated daily by Azure) at the first-25-zones list rate -- a stated assumption, since the tier is counted across the whole subscription and invisible here; zones from the subscription's 26th bill at a fifth of this rate, so the line never understates a single zone's fee
           list_unit_price: "0.5"
-          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and armRegionName eq 'Zone 1' and meterName eq 'Private Zone' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-18"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and meterName eq 'Private Zone' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-23"
           list_cost: "0.5000"
       total_list_cost: "0.5000"
+      rates:
+        - sku_meter: private zone queries
+          service_name: Azure DNS
+          pricing_unit: million queries
+          list_unit_price: "0.4"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and meterName eq 'Private Queries' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-23"
+          basis: every million queries the zone answers, at the rate for the first billion a month
       exclusions:
+        - this is the commercial price -- Azure charges more for a US Government subscription, which this resource does not state
         - query volume bills per million queries answered, aggregated across the subscription, and follows traffic entirely
         - record sets beyond the first 25,000 in the zone bill a small monthly fee each -- the records ride their own record components, and virtual network links carry no meter at all
       notes: SOA tuning changes resolver caching behavior, never the fee -- the customized zone bills identically to the bare one.

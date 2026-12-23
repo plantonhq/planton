@@ -1,0 +1,292 @@
+# Cost derivation: an AKS node pool bills each node as an ordinary virtual
+# machine plus its managed OS disk. Autoscaled pools state the floor as
+# the cost now and the ceiling as the most it can cost. The pool lives in
+# its cluster's region. Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: azureaksnodepool
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: $cluster.region
+  links:
+    - name: cluster
+      via_field: kubernetes_cluster_id
+      kind: AzureAksCluster
+      preset_spec: {region: eastus}
+  tables:
+    - name: disk_size
+      rows:
+        - {up_to: '4', values: {premium: P1, standard_ssd: E1, standard_hdd: S4}}
+        - {up_to: '8', values: {premium: P2, standard_ssd: E2, standard_hdd: S4}}
+        - {up_to: '16', values: {premium: P3, standard_ssd: E3, standard_hdd: S4}}
+        - {up_to: '32', values: {premium: P4, standard_ssd: E4, standard_hdd: S4}}
+        - {up_to: '64', values: {premium: P6, standard_ssd: E6, standard_hdd: S6}}
+        - {up_to: '128', values: {premium: P10, standard_ssd: E10, standard_hdd: S10}}
+        - {up_to: '256', values: {premium: P15, standard_ssd: E15, standard_hdd: S15}}
+        - {up_to: '512', values: {premium: P20, standard_ssd: E20, standard_hdd: S20}}
+        - {up_to: '1024', values: {premium: P30, standard_ssd: E30, standard_hdd: S30}}
+        - {up_to: '2048', values: {premium: P40, standard_ssd: E40, standard_hdd: S40}}
+        - {up_to: '4096', values: {premium: P50, standard_ssd: E50, standard_hdd: S50}}
+        - {up_to: '8192', values: {premium: P60, standard_ssd: E60, standard_hdd: S60}}
+        - {up_to: '16384', values: {premium: P70, standard_ssd: E70, standard_hdd: S70}}
+        - {up_to: '32767', values: {premium: P80, standard_ssd: E80, standard_hdd: S80}}
+    - name: default_node_disk
+      rows:
+        - {match: [Standard_B2als_v2, Standard_B4als_v2, Standard_B2as_v2, Standard_B4as_v2, Standard_B2ats_v2, Standard_B1ls, Standard_B2ls_v2, Standard_B4ls_v2, Standard_B1ms, Standard_B2ms, Standard_B4ms, Standard_B2pls_v2, Standard_B4pls_v2, Standard_B2ps_v2, Standard_B4ps_v2, Standard_B2pts_v2, Standard_B1s, Standard_B2s, Standard_B2s_v2, Standard_B4s_v2, Standard_B2ts_v2, Standard_D1_v2, Standard_D2_v2, Standard_D3_v2, Standard_D11_v2, Standard_D12_v2, Standard_D2_v3, Standard_D4_v3, Standard_D2_v4, Standard_D4_v4, Standard_D2_v5, Standard_D4_v5, Standard_D2a_v4, Standard_D4a_v4, Standard_D2ads_v5, Standard_D4ads_v5, Standard_D2ads_v6, Standard_D4ads_v6, Standard_D2ads_v7, Standard_D4ads_v7, Standard_D2alds_v6, Standard_D4alds_v6, Standard_D2alds_v7, Standard_D4alds_v7, Standard_D2als_v6, Standard_D4als_v6, Standard_D2als_v7, Standard_D4als_v7, Standard_D2as_v4, Standard_D4as_v4, Standard_D2as_v5, Standard_D4as_v5, Standard_D2as_v6, Standard_D4as_v6, Standard_D2as_v7, Standard_D4as_v7, Standard_D2d_v4, Standard_D4d_v4, Standard_D2d_v5, Standard_D4d_v5, Standard_D2ds_v4, Standard_D4ds_v4, Standard_D2ds_v5, Standard_D4ds_v5, Standard_D2ds_v6, Standard_D4ds_v6, Standard_D2ds_v7, Standard_D4ds_v7, Standard_D2lds_v5, Standard_D4lds_v5, Standard_D2lds_v6, Standard_D4lds_v6, Standard_D2lds_v7, Standard_D4lds_v7, Standard_D2ls_v5, Standard_D4ls_v5, Standard_D2ls_v6, Standard_D4ls_v6, Standard_D2ls_v7, Standard_D4ls_v7, Standard_D2nds_v6, Standard_D4nds_v6, Standard_D2nlds_v6, Standard_D4nlds_v6, Standard_D2nls_v6, Standard_D4nls_v6, Standard_D2ns_v6, Standard_D4ns_v6, Standard_D2pds_v5, Standard_D4pds_v5, Standard_D2pds_v6, Standard_D4pds_v6, Standard_D1pds_v7, Standard_D2pds_v7, Standard_D4pds_v7, Standard_D2plds_v5, Standard_D4plds_v5, Standard_D2plds_v6, Standard_D4plds_v6, Standard_D1plds_v7, Standard_D2plds_v7, Standard_D4plds_v7, Standard_D2pls_v5, Standard_D4pls_v5, Standard_D2pls_v6, Standard_D4pls_v6, Standard_D1pls_v7, Standard_D2pls_v7, Standard_D4pls_v7, Standard_D2ps_v5, Standard_D4ps_v5, Standard_D2ps_v6, Standard_D4ps_v6, Standard_D1ps_v7, Standard_D2ps_v7, Standard_D4ps_v7, Standard_D2s_v3, Standard_D4s_v3, Standard_D2s_v4, Standard_D4s_v4, Standard_D2s_v5, Standard_D4s_v5, Standard_D2s_v6, Standard_D4s_v6, Standard_D2s_v7, Standard_D4s_v7, Standard_DS1_v2, Standard_DS2_v2, Standard_DS3_v2, Standard_DS11_v2, Standard_DS12_v2, Standard_E2_v3, Standard_E4_v3, Standard_E2_v4, Standard_E4_v4, Standard_E2_v5, Standard_E4_v5, Standard_E2a_v4, Standard_E4a_v4, Standard_E2ads_v5, Standard_E4ads_v5, Standard_E2ads_v6, Standard_E4ads_v6, Standard_E2ads_v7, Standard_E4ads_v7, Standard_E2as_v4, Standard_E4as_v4, Standard_E2as_v5, Standard_E4as_v5, Standard_E2as_v6, Standard_E4as_v6, Standard_E2as_v7, Standard_E4as_v7, Standard_E2bds_v5, Standard_E4bds_v5, Standard_E2bds_v6, Standard_E4bds_v6, Standard_E2bs_v5, Standard_E4bs_v5, Standard_E2bs_v6, Standard_E4bs_v6, Standard_E2d_v4, Standard_E4d_v4, Standard_E2d_v5, Standard_E4d_v5, Standard_E2ds_v4, Standard_E4ds_v4, Standard_E2ds_v5, Standard_E4ds_v5, Standard_E2ds_v6, Standard_E4ds_v6, Standard_E2ds_v7, Standard_E4ds_v7, Standard_E2nds_v6, Standard_E4nds_v6, Standard_E2ns_v6, Standard_E4ns_v6, Standard_E2pds_v5, Standard_E4pds_v5, Standard_E2pds_v6, Standard_E4pds_v6, Standard_E1pds_v7, Standard_E2pds_v7, Standard_E4pds_v7, Standard_E2ps_v5, Standard_E4ps_v5, Standard_E2ps_v6, Standard_E4ps_v6, Standard_E1ps_v7, Standard_E2ps_v7, Standard_E4ps_v7, Standard_E2s_v3, Standard_E4s_v3, Standard_E2s_v4, Standard_E4s_v4, Standard_E2s_v5, Standard_E4s_v5, Standard_E2s_v6, Standard_E4s_v6, Standard_E2s_v7, Standard_E4s_v7, Standard_F1, Standard_F2, Standard_F4, Standard_F1ads_v7, Standard_F2ads_v7, Standard_F4ads_v7, Standard_F1alds_v7, Standard_F2alds_v7, Standard_F4alds_v7, Standard_F1als_v6, Standard_F2als_v6, Standard_F4als_v6, Standard_F1als_v7, Standard_F2als_v7, Standard_F4als_v7, Standard_F1amds_v7, Standard_F2amds_v7, Standard_F4amds_v7, Standard_F1ams_v6, Standard_F2ams_v6, Standard_F4ams_v6, Standard_F1ams_v7, Standard_F2ams_v7, Standard_F4ams_v7, Standard_F1as_v6, Standard_F2as_v6, Standard_F4as_v6, Standard_F1as_v7, Standard_F2as_v7, Standard_F4as_v7, Standard_F1s, Standard_F2s, Standard_F4s, Standard_F2s_v2, Standard_F4s_v2, Standard_NC4as_T4_v3, Standard_NC6s_v3, Standard_NV6ads_A10_v5, Standard_NV4ads_V710_v5, Standard_NV4as_v4], values: {tier: P10}}
+        - {match: [Standard_B8als_v2, Standard_B8as_v2, Standard_B8ls_v2, Standard_B8ms, Standard_B12ms, Standard_B8pls_v2, Standard_B8ps_v2, Standard_B8s_v2, Standard_D4_v2, Standard_D13_v2, Standard_D8_v3, Standard_D8_v4, Standard_D8_v5, Standard_D8a_v4, Standard_D8ads_v5, Standard_D8ads_v6, Standard_D8ads_v7, Standard_D8alds_v6, Standard_D8alds_v7, Standard_D8als_v6, Standard_D8als_v7, Standard_D8as_v4, Standard_D8as_v5, Standard_D8as_v6, Standard_D8as_v7, Standard_D8d_v4, Standard_D8d_v5, Standard_D8ds_v4, Standard_D8ds_v5, Standard_D8ds_v6, Standard_D8ds_v7, Standard_D8lds_v5, Standard_D8lds_v6, Standard_D8lds_v7, Standard_D8ls_v5, Standard_D8ls_v6, Standard_D8ls_v7, Standard_D8nds_v6, Standard_D8nlds_v6, Standard_D8nls_v6, Standard_D8ns_v6, Standard_D8pds_v5, Standard_D8pds_v6, Standard_D8pds_v7, Standard_D8plds_v5, Standard_D8plds_v6, Standard_D8plds_v7, Standard_D8pls_v5, Standard_D8pls_v6, Standard_D8pls_v7, Standard_D8ps_v5, Standard_D8ps_v6, Standard_D8ps_v7, Standard_D8s_v3, Standard_D8s_v4, Standard_D8s_v5, Standard_D8s_v6, Standard_D8s_v7, Standard_DS4_v2, Standard_DS13_v2, Standard_E8_v3, Standard_E8_v4, Standard_E8_v5, Standard_E8a_v4, Standard_E8ads_v5, Standard_E8ads_v6, Standard_E8ads_v7, Standard_E8as_v4, Standard_E8as_v5, Standard_E8as_v6, Standard_E8as_v7, Standard_E8bds_v5, Standard_E8bds_v6, Standard_E8bs_v5, Standard_E8bs_v6, Standard_E8d_v4, Standard_E8d_v5, Standard_E8ds_v4, Standard_E8ds_v5, Standard_E8ds_v6, Standard_E8ds_v7, Standard_E8nds_v6, Standard_E8ns_v6, Standard_E8pds_v5, Standard_E8pds_v6, Standard_E8pds_v7, Standard_E8ps_v5, Standard_E8ps_v6, Standard_E8ps_v7, Standard_E8s_v3, Standard_E8s_v4, Standard_E8s_v5, Standard_E8s_v6, Standard_E8s_v7, Standard_F8, Standard_F8ads_v7, Standard_F8alds_v7, Standard_F8als_v6, Standard_F8als_v7, Standard_F8amds_v7, Standard_F8ams_v6, Standard_F8ams_v7, Standard_F8as_v6, Standard_F8as_v7, Standard_F8s, Standard_F8s_v2, Standard_NC8ads_A10_v4, Standard_NC8as_T4_v3, Standard_NC12s_v3, Standard_NV12ads_A10_v5, Standard_NV8ads_V710_v5, Standard_NV12ads_V710_v5, Standard_NV8as_v4, Standard_NV12s_v3], values: {tier: P15}}
+        - {match: [Standard_B16als_v2, Standard_B32als_v2, Standard_B16as_v2, Standard_B32as_v2, Standard_B16ls_v2, Standard_B32ls_v2, Standard_B16ms, Standard_B20ms, Standard_B16pls_v2, Standard_B16ps_v2, Standard_B16s_v2, Standard_B32s_v2, Standard_D5_v2, Standard_D14_v2, Standard_D15_v2, Standard_D16_v3, Standard_D32_v3, Standard_D48_v3, Standard_D16_v4, Standard_D32_v4, Standard_D48_v4, Standard_D16_v5, Standard_D32_v5, Standard_D48_v5, Standard_D16a_v4, Standard_D32a_v4, Standard_D48a_v4, Standard_D16ads_v5, Standard_D32ads_v5, Standard_D48ads_v5, Standard_D16ads_v6, Standard_D32ads_v6, Standard_D48ads_v6, Standard_D16ads_v7, Standard_D32ads_v7, Standard_D48ads_v7, Standard_D16alds_v6, Standard_D32alds_v6, Standard_D48alds_v6, Standard_D16alds_v7, Standard_D32alds_v7, Standard_D48alds_v7, Standard_D16als_v6, Standard_D32als_v6, Standard_D48als_v6, Standard_D16als_v7, Standard_D32als_v7, Standard_D48als_v7, Standard_D16as_v4, Standard_D32as_v4, Standard_D48as_v4, Standard_D16as_v5, Standard_D32as_v5, Standard_D48as_v5, Standard_D16as_v6, Standard_D32as_v6, Standard_D48as_v6, Standard_D16as_v7, Standard_D32as_v7, Standard_D48as_v7, Standard_D16d_v4, Standard_D32d_v4, Standard_D48d_v4, Standard_D16d_v5, Standard_D32d_v5, Standard_D48d_v5, Standard_D16ds_v4, Standard_D32ds_v4, Standard_D48ds_v4, Standard_D16ds_v5, Standard_D32ds_v5, Standard_D48ds_v5, Standard_D16ds_v6, Standard_D32ds_v6, Standard_D48ds_v6, Standard_D16ds_v7, Standard_D32ds_v7, Standard_D48ds_v7, Standard_D16lds_v5, Standard_D32lds_v5, Standard_D48lds_v5, Standard_D16lds_v6, Standard_D32lds_v6, Standard_D48lds_v6, Standard_D16lds_v7, Standard_D32lds_v7, Standard_D48lds_v7, Standard_D16ls_v5, Standard_D32ls_v5, Standard_D48ls_v5, Standard_D16ls_v6, Standard_D32ls_v6, Standard_D48ls_v6, Standard_D16ls_v7, Standard_D32ls_v7, Standard_D48ls_v7, Standard_D16nds_v6, Standard_D32nds_v6, Standard_D48nds_v6, Standard_D16nlds_v6, Standard_D32nlds_v6, Standard_D48nlds_v6, Standard_D16nls_v6, Standard_D32nls_v6, Standard_D48nls_v6, Standard_D16ns_v6, Standard_D32ns_v6, Standard_D48ns_v6, Standard_D16pds_v5, Standard_D32pds_v5, Standard_D48pds_v5, Standard_D16pds_v6, Standard_D32pds_v6, Standard_D48pds_v6, Standard_D16pds_v7, Standard_D32pds_v7, Standard_D48pds_v7, Standard_D16plds_v5, Standard_D32plds_v5, Standard_D48plds_v5, Standard_D16plds_v6, Standard_D32plds_v6, Standard_D48plds_v6, Standard_D16plds_v7, Standard_D32plds_v7, Standard_D48plds_v7, Standard_D16pls_v5, Standard_D32pls_v5, Standard_D48pls_v5, Standard_D16pls_v6, Standard_D32pls_v6, Standard_D48pls_v6, Standard_D16pls_v7, Standard_D32pls_v7, Standard_D48pls_v7, Standard_D16ps_v5, Standard_D32ps_v5, Standard_D48ps_v5, Standard_D16ps_v6, Standard_D32ps_v6, Standard_D48ps_v6, Standard_D16ps_v7, Standard_D32ps_v7, Standard_D48ps_v7, Standard_D16s_v3, Standard_D32s_v3, Standard_D48s_v3, Standard_D16s_v4, Standard_D32s_v4, Standard_D48s_v4, Standard_D16s_v5, Standard_D32s_v5, Standard_D48s_v5, Standard_D16s_v6, Standard_D32s_v6, Standard_D48s_v6, Standard_D16s_v7, Standard_D32s_v7, Standard_D48s_v7, Standard_D48vds_v7, Standard_DS5_v2, Standard_DS14_v2, Standard_DS15_v2, Standard_E16_v3, Standard_E20_v3, Standard_E32_v3, Standard_E48_v3, Standard_E16_v4, Standard_E20_v4, Standard_E32_v4, Standard_E48_v4, Standard_E16_v5, Standard_E20_v5, Standard_E32_v5, Standard_E48_v5, Standard_E16a_v4, Standard_E20a_v4, Standard_E32a_v4, Standard_E48a_v4, Standard_E16ads_v5, Standard_E20ads_v5, Standard_E32ads_v5, Standard_E48ads_v5, Standard_E16ads_v6, Standard_E20ads_v6, Standard_E32ads_v6, Standard_E48ads_v6, Standard_E16ads_v7, Standard_E32ads_v7, Standard_E48ads_v7, Standard_E16as_v4, Standard_E20as_v4, Standard_E32as_v4, Standard_E48as_v4, Standard_E16as_v5, Standard_E20as_v5, Standard_E32as_v5, Standard_E48as_v5, Standard_E16as_v6, Standard_E20as_v6, Standard_E32as_v6, Standard_E48as_v6, Standard_E16as_v7, Standard_E32as_v7, Standard_E48as_v7, Standard_E48avds_v7, Standard_E16bds_v5, Standard_E32bds_v5, Standard_E48bds_v5, Standard_E16bds_v6, Standard_E32bds_v6, Standard_E48bds_v6, Standard_E16bs_v5, Standard_E32bs_v5, Standard_E48bs_v5, Standard_E16bs_v6, Standard_E32bs_v6, Standard_E48bs_v6, Standard_E16d_v4, Standard_E20d_v4, Standard_E32d_v4, Standard_E48d_v4, Standard_E16d_v5, Standard_E20d_v5, Standard_E32d_v5, Standard_E48d_v5, Standard_E16ds_v4, Standard_E20ds_v4, Standard_E32ds_v4, Standard_E48ds_v4, Standard_E16ds_v5, Standard_E20ds_v5, Standard_E32ds_v5, Standard_E48ds_v5, Standard_E16ds_v6, Standard_E20ds_v6, Standard_E32ds_v6, Standard_E48ds_v6, Standard_E16ds_v7, Standard_E20ds_v7, Standard_E32ds_v7, Standard_E48ds_v7, Standard_E16nds_v6, Standard_E32nds_v6, Standard_E48nds_v6, Standard_E16ns_v6, Standard_E32ns_v6, Standard_E48ns_v6, Standard_E16pds_v5, Standard_E20pds_v5, Standard_E32pds_v5, Standard_E16pds_v6, Standard_E32pds_v6, Standard_E48pds_v6, Standard_E16pds_v7, Standard_E32pds_v7, Standard_E48pds_v7, Standard_E16ps_v5, Standard_E20ps_v5, Standard_E32ps_v5, Standard_E16ps_v6, Standard_E32ps_v6, Standard_E48ps_v6, Standard_E16ps_v7, Standard_E32ps_v7, Standard_E48ps_v7, Standard_E16s_v3, Standard_E20s_v3, Standard_E32s_v3, Standard_E48s_v3, Standard_E16s_v4, Standard_E20s_v4, Standard_E32s_v4, Standard_E48s_v4, Standard_E16s_v5, Standard_E20s_v5, Standard_E32s_v5, Standard_E48s_v5, Standard_E16s_v6, Standard_E20s_v6, Standard_E32s_v6, Standard_E48s_v6, Standard_E16s_v7, Standard_E20s_v7, Standard_E32s_v7, Standard_E48s_v7, Standard_E48vds_v7, Standard_F16, Standard_F16ads_v7, Standard_F32ads_v7, Standard_F48ads_v7, Standard_F16alds_v7, Standard_F32alds_v7, Standard_F48alds_v7, Standard_F16als_v6, Standard_F32als_v6, Standard_F48als_v6, Standard_F16als_v7, Standard_F32als_v7, Standard_F48als_v7, Standard_F16amds_v7, Standard_F32amds_v7, Standard_F48amds_v7, Standard_F16ams_v6, Standard_F32ams_v6, Standard_F48ams_v6, Standard_F16ams_v7, Standard_F32ams_v7, Standard_F48ams_v7, Standard_F16as_v6, Standard_F32as_v6, Standard_F48as_v6, Standard_F16as_v7, Standard_F32as_v7, Standard_F48as_v7, Standard_F16s, Standard_F16s_v2, Standard_F32s_v2, Standard_F48s_v2, Standard_NC16ads_A10_v4, Standard_NC32ads_A10_v4, Standard_NC40ads_H100_v5, Standard_NC16as_T4_v3, Standard_NC24rs_v3, Standard_NC24s_v3, Standard_ND40rs_v2, Standard_ND40s_v2, Standard_NV36adms_A10_v5, Standard_NV28adms_V710_v5, Standard_NV18ads_A10_v5, Standard_NV36ads_A10_v5, Standard_NV24ads_V710_v5, Standard_NV16as_v4, Standard_NV32as_v4, Standard_NV24s_v3, Standard_NV48s_v3], values: {tier: P20}}
+        - {match: [Standard_D64_v3, Standard_D64_v4, Standard_D64_v5, Standard_D96_v5, Standard_D64a_v4, Standard_D96a_v4, Standard_D64ads_v5, Standard_D96ads_v5, Standard_D64ads_v6, Standard_D96ads_v6, Standard_D64ads_v7, Standard_D96ads_v7, Standard_D128ads_v7, Standard_D160ads_v7, Standard_D64alds_v6, Standard_D96alds_v6, Standard_D64alds_v7, Standard_D96alds_v7, Standard_D128alds_v7, Standard_D160alds_v7, Standard_D64als_v6, Standard_D96als_v6, Standard_D64als_v7, Standard_D96als_v7, Standard_D128als_v7, Standard_D160als_v7, Standard_D64as_v4, Standard_D96as_v4, Standard_D64as_v5, Standard_D96as_v5, Standard_D64as_v6, Standard_D96as_v6, Standard_D64as_v7, Standard_D96as_v7, Standard_D128as_v7, Standard_D160as_v7, Standard_D64d_v4, Standard_D64d_v5, Standard_D96d_v5, Standard_D64ds_v4, Standard_D64ds_v5, Standard_D96ds_v5, Standard_D64ds_v6, Standard_D96ds_v6, Standard_D128ds_v6, Standard_D192ds_v6, Standard_D64ds_v7, Standard_D96ds_v7, Standard_D128ds_v7, Standard_D192ds_v7, Standard_D248ds_v7, Standard_D372ds_v7, Standard_D64lds_v5, Standard_D96lds_v5, Standard_D64lds_v6, Standard_D96lds_v6, Standard_D128lds_v6, Standard_D64lds_v7, Standard_D96lds_v7, Standard_D128lds_v7, Standard_D192lds_v7, Standard_D248lds_v7, Standard_D64ls_v5, Standard_D96ls_v5, Standard_D64ls_v6, Standard_D96ls_v6, Standard_D128ls_v6, Standard_D64ls_v7, Standard_D96ls_v7, Standard_D128ls_v7, Standard_D192ls_v7, Standard_D248ls_v7, Standard_D64nds_v6, Standard_D96nds_v6, Standard_D128nds_v6, Standard_D64nlds_v6, Standard_D96nlds_v6, Standard_D128nlds_v6, Standard_D64nls_v6, Standard_D96nls_v6, Standard_D128nls_v6, Standard_D64ns_v6, Standard_D96ns_v6, Standard_D128ns_v6, Standard_D64pds_v5, Standard_D64pds_v6, Standard_D96pds_v6, Standard_D64pds_v7, Standard_D96pds_v7, Standard_D128pds_v7, Standard_D64plds_v5, Standard_D64plds_v6, Standard_D96plds_v6, Standard_D64plds_v7, Standard_D96plds_v7, Standard_D128plds_v7, Standard_D64pls_v5, Standard_D64pls_v6, Standard_D96pls_v6, Standard_D64pls_v7, Standard_D96pls_v7, Standard_D128pls_v7, Standard_D64ps_v5, Standard_D64ps_v6, Standard_D96ps_v6, Standard_D64ps_v7, Standard_D96ps_v7, Standard_D128ps_v7, Standard_D64s_v3, Standard_D64s_v4, Standard_D64s_v5, Standard_D96s_v5, Standard_D64s_v6, Standard_D96s_v6, Standard_D128s_v6, Standard_D192s_v6, Standard_D64s_v7, Standard_D96s_v7, Standard_D128s_v7, Standard_D192s_v7, Standard_D248s_v7, Standard_D372s_v7, Standard_D96vds_v7, Standard_D192vds_v7, Standard_D372vds_v7, Standard_E64_v3, Standard_E64_v4, Standard_E64_v5, Standard_E96_v5, Standard_E64a_v4, Standard_E96a_v4, Standard_E64ads_v5, Standard_E96ads_v5, Standard_E64ads_v6, Standard_E96ads_v6, Standard_E64ads_v7, Standard_E96ads_v7, Standard_E128ads_v7, Standard_E160ads_v7, Standard_E64as_v4, Standard_E96as_v4, Standard_E64as_v5, Standard_E96as_v5, Standard_E64as_v6, Standard_E96as_v6, Standard_E64as_v7, Standard_E96as_v7, Standard_E128as_v7, Standard_E160as_v7, Standard_E96avds_v7, Standard_E160avds_v7, Standard_E64bds_v5, Standard_E96bds_v5, Standard_E64bds_v6, Standard_E96bds_v6, Standard_E128bds_v6, Standard_E64bs_v5, Standard_E96bs_v5, Standard_E64bs_v6, Standard_E96bs_v6, Standard_E128bs_v6, Standard_E64d_v4, Standard_E64d_v5, Standard_E96d_v5, Standard_E64ds_v4, Standard_E64ds_v5, Standard_E96ds_v5, Standard_E64ds_v6, Standard_E96ds_v6, Standard_E128ds_v6, Standard_E64ds_v7, Standard_E96ds_v7, Standard_E128ds_v7, Standard_E192ds_v7, Standard_E248ds_v7, Standard_E64nds_v6, Standard_E96nds_v6, Standard_E128nds_v6, Standard_E64ns_v6, Standard_E96ns_v6, Standard_E128ns_v6, Standard_E64pds_v6, Standard_E96pds_v6, Standard_E64pds_v7, Standard_E96pds_v7, Standard_E128pds_v7, Standard_E64ps_v6, Standard_E96ps_v6, Standard_E64ps_v7, Standard_E96ps_v7, Standard_E128ps_v7, Standard_E64s_v3, Standard_E64s_v4, Standard_E64s_v5, Standard_E96s_v5, Standard_E64s_v6, Standard_E96s_v6, Standard_E128s_v6, Standard_E64s_v7, Standard_E96s_v7, Standard_E128s_v7, Standard_E192s_v7, Standard_E248s_v7, Standard_E96vds_v7, Standard_E192vds_v7, Standard_F64ads_v7, Standard_F80ads_v7, Standard_F64alds_v7, Standard_F80alds_v7, Standard_F64als_v6, Standard_F72als_v6, Standard_F64als_v7, Standard_F80als_v7, Standard_F64amds_v7, Standard_F80amds_v7, Standard_F64ams_v6, Standard_F64ams_v7, Standard_F80ams_v7, Standard_F64as_v6, Standard_F72as_v6, Standard_F64as_v7, Standard_F80as_v7, Standard_F64s_v2, Standard_F72s_v2, Standard_NC80adis_H100_v5, Standard_NC64as_T4_v3, Standard_ND96ams_A100_v4, Standard_ND96amsr_A100_v4, Standard_ND96asr_A100_v4, Standard_ND96asr_v4, Standard_ND96is_H100_v5, Standard_ND96isr_H100_v5, Standard_ND96isr_H200_v5, Standard_NV72ads_A10_v5], values: {tier: P30}}
+  lines:
+    - sku_meter: node compute
+      applies_when:
+        - field_path: priority
+          op: not_equals
+          value: SPOT
+        - field_path: auto_scaling_enabled
+          op: equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: min_count
+        - hours_in_month: true
+      price_lookup:
+        service_name: Virtual Machines
+        pricing_unit: hours
+        attributes:
+          - key: vm_size
+            from_field: vm_size
+            assumption_when_unset: Standard_D4s_v5
+          - key: os
+            from_field: os_type
+            assumption_when_unset: LINUX
+      basis: the autoscaling floor (min_count) x 730 hours at the machine size's pay-as-you-go rate
+      at_most_quantity:
+        - field_value:
+            field_path: max_count
+        - hours_in_month: true
+      at_most_basis: the autoscaling ceiling (max_count) x 730 hours at the pay-as-you-go rate
+    - sku_meter: node compute
+      applies_when:
+        - field_path: priority
+          op: not_equals
+          value: SPOT
+        - field_path: auto_scaling_enabled
+          op: not_equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: node_count
+        - hours_in_month: true
+      price_lookup:
+        service_name: Virtual Machines
+        pricing_unit: hours
+        attributes:
+          - key: vm_size
+            from_field: vm_size
+            assumption_when_unset: Standard_D4s_v5
+          - key: os
+            from_field: os_type
+            assumption_when_unset: LINUX
+      basis: a fixed node_count x 730 hours at the machine size's pay-as-you-go rate
+    - sku_meter: node compute
+      applies_when:
+        - field_path: priority
+          op: equals
+          value: SPOT
+        - field_path: auto_scaling_enabled
+          op: equals
+          value: 'true'
+      price_lookup:
+        service_name: Virtual Machines
+        pricing_unit: hours
+        attributes:
+          - key: vm_size
+            from_field: vm_size
+            assumption_when_unset: Standard_D4s_v5
+          - key: os
+            from_field: os_type
+            assumption_when_unset: LINUX
+      basis: Spot nodes have no figure for now -- Azure moves their price with spare capacity, never above the pay-as-you-go price
+      at_most_quantity:
+        - field_value:
+            field_path: max_count
+        - hours_in_month: true
+      at_most_basis: the autoscaling ceiling (max_count) of Spot nodes x 730 hours, at the pay-as-you-go price Spot never exceeds
+    - sku_meter: node compute
+      applies_when:
+        - field_path: priority
+          op: equals
+          value: SPOT
+        - field_path: auto_scaling_enabled
+          op: not_equals
+          value: 'true'
+      price_lookup:
+        service_name: Virtual Machines
+        pricing_unit: hours
+        attributes:
+          - key: vm_size
+            from_field: vm_size
+            assumption_when_unset: Standard_D4s_v5
+          - key: os
+            from_field: os_type
+            assumption_when_unset: LINUX
+      basis: Spot nodes have no figure for now -- Azure moves their price with spare capacity, never above the pay-as-you-go price
+      at_most_quantity:
+        - field_value:
+            field_path: node_count
+        - hours_in_month: true
+      at_most_basis: node_count Spot nodes x 730 hours, at the pay-as-you-go price Spot never exceeds
+    - sku_meter: node OS disk
+      applies_when:
+        - field_path: auto_scaling_enabled
+          op: equals
+          value: 'true'
+        - field_path: os_disk_type
+          op: not_equals
+          value: EPHEMERAL
+        - field_path: os_disk_size_gb
+          op: equals
+          value: '0'
+      quantity:
+        - field_value:
+            field_path: min_count
+      price_lookup:
+        service_name: Storage
+        pricing_unit: disk-months
+        attributes:
+          - key: redundancy
+            constant: LRS
+          - key: disk_tier
+            from_table:
+              table: default_node_disk
+              column: tier
+              field_path: vm_size
+              default_when_unset: Standard_D4s_v5
+      basis: 'one managed OS disk per node at the autoscaling floor -- AKS picks the default node disk from the machine''s vCPUs: 128 GiB (P10) below 8, 256 GiB (P15) below 16, 512 GiB (P20) below 64, and 1 TiB (P30) from there'
+      at_most_quantity:
+        - field_value:
+            field_path: max_count
+      at_most_basis: one managed OS disk per node at the autoscaling ceiling (max_count)
+    - sku_meter: node OS disk
+      applies_when:
+        - field_path: auto_scaling_enabled
+          op: not_equals
+          value: 'true'
+        - field_path: os_disk_type
+          op: not_equals
+          value: EPHEMERAL
+        - field_path: os_disk_size_gb
+          op: equals
+          value: '0'
+      quantity:
+        - field_value:
+            field_path: node_count
+      price_lookup:
+        service_name: Storage
+        pricing_unit: disk-months
+        attributes:
+          - key: redundancy
+            constant: LRS
+          - key: disk_tier
+            from_table:
+              table: default_node_disk
+              column: tier
+              field_path: vm_size
+              default_when_unset: Standard_D4s_v5
+      basis: 'one managed OS disk per fixed node -- AKS picks the default node disk from the machine''s vCPUs: 128 GiB (P10) below 8, 256 GiB (P15) below 16, 512 GiB (P20) below 64, and 1 TiB (P30) from there'
+    - sku_meter: node OS disk
+      applies_when:
+        - field_path: auto_scaling_enabled
+          op: equals
+          value: 'true'
+        - field_path: os_disk_type
+          op: not_equals
+          value: EPHEMERAL
+        - field_path: os_disk_size_gb
+          op: not_equals
+          value: '0'
+      quantity:
+        - field_value:
+            field_path: min_count
+      price_lookup:
+        service_name: Storage
+        pricing_unit: disk-months
+        attributes:
+          - key: redundancy
+            constant: LRS
+          - key: disk_tier
+            from_table:
+              table: disk_size
+              column: premium
+              field_path: os_disk_size_gb
+      basis: one managed OS disk per node at the autoscaling floor -- os_disk_size_gb rounded up to the Premium SSD tier that holds it
+      at_most_quantity:
+        - field_value:
+            field_path: max_count
+      at_most_basis: one managed OS disk per node at the autoscaling ceiling (max_count)
+    - sku_meter: node OS disk
+      applies_when:
+        - field_path: auto_scaling_enabled
+          op: not_equals
+          value: 'true'
+        - field_path: os_disk_type
+          op: not_equals
+          value: EPHEMERAL
+        - field_path: os_disk_size_gb
+          op: not_equals
+          value: '0'
+      quantity:
+        - field_value:
+            field_path: node_count
+      price_lookup:
+        service_name: Storage
+        pricing_unit: disk-months
+        attributes:
+          - key: redundancy
+            constant: LRS
+          - key: disk_tier
+            from_table:
+              table: disk_size
+              column: premium
+              field_path: os_disk_size_gb
+      basis: one managed OS disk per fixed node -- os_disk_size_gb rounded up to the Premium SSD tier that holds it
+  exclusions:
+    - text: nodes added during upgrades (max_surge) bill at the same per-node rates while they run
+    - text: network egress and any data disks the workloads attach follow workload behavior
+    - applies_when:
+        - field_path: scale_down_mode
+          op: equals
+          value: DEALLOCATE
+      text: nodes stopped rather than deleted when the pool scales down keep billing their OS disks
+    - applies_when:
+        - field_path: node_public_ip_enabled
+          op: equals
+          value: 'true'
+      text: each node's public IP bills hourly
+    - applies_when:
+        - field_path: ultra_ssd_enabled
+          op: equals
+          value: 'true'
+      text: ultra disk support bills a small reservation per vCPU while it is on
+  notes:
+    - applies_when:
+        - field_path: auto_scaling_enabled
+          op: equals
+          value: 'true'
+        - field_path: priority
+          op: not_equals
+          value: SPOT
+      text: 'Stated at the autoscaling floor: the pool never costs less than this while it exists.'
+    - applies_when:
+        - field_path: priority
+          op: equals
+          value: SPOT
+      text: Azure can take Spot nodes back at any time. Their price moves, so only the most they can cost is stated.
+    - applies_when:
+        - field_path: os_disk_type
+          op: equals
+          value: EPHEMERAL
+      text: Ephemeral OS disks live on the machine's own storage and add no charge.

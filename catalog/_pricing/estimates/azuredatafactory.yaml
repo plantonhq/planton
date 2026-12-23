@@ -31,8 +31,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: the managedPrivateEndpoints list pins exactly one endpoint (datalake-blob); a private endpoint bills every hour it exists, so one endpoint is 730 endpoint-hours a month -- accruing from creation whether or not the target has approved the connection
           list_unit_price: "0.01"
-          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq 'Global' and meterName eq 'Standard Private Endpoint' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-18"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq 'global' and meterName eq 'Standard Private Endpoint' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-23"
           list_cost: "7.3000"
       total_list_cost: "7.3000"
       exclusions:

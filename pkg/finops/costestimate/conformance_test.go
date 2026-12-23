@@ -174,11 +174,23 @@ func checkMonetaryPreset(t *testing.T, preset *costestimatev1.PresetEstimate, me
 			if atMostQuantity == nil || atMostCost == nil {
 				return
 			}
-			if atMostQuantity.Cmp(quantity) <= 0 {
+			ceilingPrice, ceilingText := unitPrice, line.GetListUnitPrice()
+			if own := line.GetAtMostListUnitPrice(); own != "" {
+				ceilingPrice, ceilingText = parseDecimal(t, meter+" at_most_list_unit_price", own), own
+				if ceilingPrice == nil {
+					return
+				}
+				if line.GetAtMostPriceSource() == "" || !datePattern.MatchString(line.GetAtMostRetrievedOn()) {
+					t.Errorf("line %q: the price at most has no source or no YYYY-MM-DD date", meter)
+				}
+				if atMostCost.Cmp(cost) <= 0 {
+					t.Errorf("line %q: at_most_cost %s is not above list_cost -- omit it", meter, line.GetAtMostCost())
+				}
+			} else if atMostQuantity.Cmp(quantity) <= 0 {
 				t.Errorf("line %q: at_most_quantity %s is not above pricing_quantity %s -- omit it", meter, line.GetAtMostQuantity(), line.GetPricingQuantity())
 			}
-			if new(big.Rat).Mul(atMostQuantity, unitPrice).Cmp(atMostCost) != 0 {
-				t.Errorf("line %q: %s x %s does not equal at_most_cost %s", meter, line.GetAtMostQuantity(), line.GetListUnitPrice(), line.GetAtMostCost())
+			if new(big.Rat).Mul(atMostQuantity, ceilingPrice).Cmp(atMostCost) != 0 {
+				t.Errorf("line %q: %s x %s does not equal at_most_cost %s", meter, line.GetAtMostQuantity(), ceilingText, line.GetAtMostCost())
 			}
 			if strings.TrimSpace(line.GetAtMostBasis()) == "" {
 				t.Errorf("line %q has no at_most_basis", meter)

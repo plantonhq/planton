@@ -2,7 +2,10 @@ load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "costestimator",
-    srcs = ["costestimator.go"],
+    srcs = [
+        "costestimator.go",
+        "scope.go",
+    ],
     importpath = "github.com/plantonhq/planton/pkg/finops/costestimator",
     visibility = ["//visibility:public"],
     deps = [
@@ -21,6 +24,7 @@ go_test(
     srcs = [
         "atmost_test.go",
         "costestimator_test.go",
+        "links_test.go",
     ],
     embed = [":costestimator"],
     deps = [
@@ -31,9 +35,17 @@ go_test(
         "//catalog/aws/awsrdscluster/v1alpha1",
         "//catalog/aws/awsrdsinstance/v1alpha1",
         "//catalog/aws/awswafwebacl/v1alpha1",
+        "//catalog/azure/azureakscluster/v1alpha1",
+        "//catalog/azure/azureaksnodepool/v1alpha1",
+        "//catalog/azure/azurecontainerapp/v1alpha1",
+        "//catalog/azure/azureloadbalancer/v1alpha1",
+        "//catalog/gcp/gcpgkecluster/v1alpha1",
+        "//catalog/gcp/gcpgkenodepool/v1alpha1",
         "//finops/catalogkindcostderivation/v1:catalogkindcostderivation",
         "//finops/catalogkindcostestimatemodel/v1:catalogkindcostestimatemodel",
         "//finops/pricebook/v1:pricebook",
+        "//pkg/finops/pricebook",
         "//shared/foreignkey/v1:foreignkey",
+        "@org_golang_google_protobuf//proto",
     ],
 )

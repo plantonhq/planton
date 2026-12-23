@@ -1,0 +1,40 @@
+# Cost derivation: a Managed Redis instance bills one hourly rate for its
+# size, with the high-availability pair included. Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: azuremanagedredis
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: eastus
+  refusals:
+    - when:
+        - field_path: high_availability_enabled
+          op: is_set
+        - field_path: high_availability_enabled
+          op: equals
+          value: 'false'
+      reason: an instance without high availability bills about half its size's rate, and Azure's price list does not publish that price on its own
+  lines:
+    - sku_meter: cache instance
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Redis Cache
+        pricing_unit: hours
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: one instance billed every hour of the month at its size's rate, which includes the high-availability pair
+  exclusions:
+    - applies_when:
+        - field_path: default_database.geo_replication_group_name
+          op: is_set
+      text: every other member of the geo-replication group bills as its own instance
+    - text: network egress follows client placement
+  notes:
+    - text: Modules, keyless sign-in and eviction policies add no charge.

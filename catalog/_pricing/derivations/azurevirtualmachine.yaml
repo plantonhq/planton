@@ -1,13 +1,7 @@
-# Cost derivation: the machine-executable rules turning any
-# AzureVirtualMachine manifest's spec values into metered quantities and
-# price choices -- the size's hourly compute rate and the inline OS
-# disk's managed-disk tier. Spot capacity and pay-as-you-go Windows
-# licensing are refusals: both re-price the compute meter in ways no
-# list price commits to. The estimate generator replays the catalog
-# presets through these rules to emit
-# ../estimates/azurevirtualmachine.yaml; a server-side estimator
-# evaluates the same rules against live manifests.
-# Schema: finops/catalogkindcostderivation/v1.
+# Cost derivation: a virtual machine bills its size by the hour, at the
+# Windows rate when it runs Windows without its own license, plus a
+# monthly fee for its OS disk. Schema:
+# finops/catalogkindcostderivation/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostDerivation
 metadata:
@@ -18,23 +12,30 @@ spec:
   region:
     from_field: region
     assumption: eastus
-  refusals:
-    - when:
-        - field_path: spot
-          op: is_set
-      reason: spot capacity bills at Azure's fluctuating market rate at allocation time, capped only by max_bid_price -- an on-demand list figure would misstate an evictable machine's bill
-    - when:
-        - field_path: os_profile.windows
-          op: is_set
-        - field_path: os_profile.windows.license_type
-          op: not_equals
-          value: WINDOWS_SERVER
-        - field_path: os_profile.windows.license_type
-          op: not_equals
-          value: WINDOWS_CLIENT
-      reason: a pay-as-you-go Windows VM adds a per-core Windows Server license meter on top of the base compute rate, and that meter is not yet in the price book -- only fleets bringing their own license (Azure Hybrid Benefit) price at the base rate
+  tables:
+    - name: disk_size
+      rows:
+        - {up_to: '4', values: {premium: P1, standard_ssd: E1, standard_hdd: S4}}
+        - {up_to: '8', values: {premium: P2, standard_ssd: E2, standard_hdd: S4}}
+        - {up_to: '16', values: {premium: P3, standard_ssd: E3, standard_hdd: S4}}
+        - {up_to: '32', values: {premium: P4, standard_ssd: E4, standard_hdd: S4}}
+        - {up_to: '64', values: {premium: P6, standard_ssd: E6, standard_hdd: S6}}
+        - {up_to: '128', values: {premium: P10, standard_ssd: E10, standard_hdd: S10}}
+        - {up_to: '256', values: {premium: P15, standard_ssd: E15, standard_hdd: S15}}
+        - {up_to: '512', values: {premium: P20, standard_ssd: E20, standard_hdd: S20}}
+        - {up_to: '1024', values: {premium: P30, standard_ssd: E30, standard_hdd: S30}}
+        - {up_to: '2048', values: {premium: P40, standard_ssd: E40, standard_hdd: S40}}
+        - {up_to: '4096', values: {premium: P50, standard_ssd: E50, standard_hdd: S50}}
+        - {up_to: '8192', values: {premium: P60, standard_ssd: E60, standard_hdd: S60}}
+        - {up_to: '16384', values: {premium: P70, standard_ssd: E70, standard_hdd: S70}}
+        - {up_to: '32767', values: {premium: P80, standard_ssd: E80, standard_hdd: S80}}
   lines:
     - sku_meter: VM compute
+      applies_when:
+        - field_path: spot
+          op: is_unset
+        - field_path: os_profile.windows
+          op: is_unset
       quantity:
         - hours_in_month: true
       price_lookup:
@@ -43,49 +44,286 @@ spec:
         attributes:
           - key: vm_size
             from_field: size
-      basis: one VM x 730 hours at the size's base pay-as-you-go rate (the Linux rate; Windows fleets reach this line only with Azure Hybrid Benefit, whose license travels with the customer, not the meter)
+          - key: os
+            constant: LINUX
+      basis: one machine x 730 hours at the size's Linux pay-as-you-go rate
+    - sku_meter: VM compute
+      applies_when:
+        - field_path: spot
+          op: is_set
+        - field_path: os_profile.windows
+          op: is_unset
+      price_lookup:
+        service_name: Virtual Machines
+        pricing_unit: hours
+        attributes:
+          - key: vm_size
+            from_field: size
+          - key: os
+            constant: LINUX
+      basis: Spot has no figure for now -- Azure moves its price with spare capacity, never above the pay-as-you-go price
+      at_most_quantity:
+        - hours_in_month: true
+      at_most_basis: one machine x 730 hours at the size's Linux pay-as-you-go rate, which Spot never exceeds
+    - sku_meter: VM compute
+      applies_when:
+        - field_path: spot
+          op: is_unset
+        - field_path: os_profile.windows
+          op: is_set
+        - field_path: os_profile.windows.license_type
+          op: not_equals
+          value: WINDOWS_SERVER
+        - field_path: os_profile.windows.license_type
+          op: not_equals
+          value: WINDOWS_CLIENT
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Virtual Machines
+        pricing_unit: hours
+        attributes:
+          - key: vm_size
+            from_field: size
+          - key: os
+            constant: WINDOWS
+      basis: one machine x 730 hours at the size's Windows pay-as-you-go rate, which includes the Windows Server license
+    - sku_meter: VM compute
+      applies_when:
+        - field_path: spot
+          op: is_set
+        - field_path: os_profile.windows
+          op: is_set
+        - field_path: os_profile.windows.license_type
+          op: not_equals
+          value: WINDOWS_SERVER
+        - field_path: os_profile.windows.license_type
+          op: not_equals
+          value: WINDOWS_CLIENT
+      price_lookup:
+        service_name: Virtual Machines
+        pricing_unit: hours
+        attributes:
+          - key: vm_size
+            from_field: size
+          - key: os
+            constant: WINDOWS
+      basis: Spot has no figure for now -- Azure moves its price with spare capacity, never above the pay-as-you-go price
+      at_most_quantity:
+        - hours_in_month: true
+      at_most_basis: one machine x 730 hours at the size's Windows pay-as-you-go rate, which includes the Windows Server license, which Spot never exceeds
+    - sku_meter: VM compute
+      applies_when:
+        - field_path: spot
+          op: is_unset
+        - field_path: os_profile.windows
+          op: is_set
+        - field_path: os_profile.windows.license_type
+          op: equals
+          value: WINDOWS_SERVER
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Virtual Machines
+        pricing_unit: hours
+        attributes:
+          - key: vm_size
+            from_field: size
+          - key: os
+            constant: LINUX
+      basis: 'one machine x 730 hours at the base rate: Azure Hybrid Benefit brings your own Windows license, so only the machine bills'
+    - sku_meter: VM compute
+      applies_when:
+        - field_path: spot
+          op: is_set
+        - field_path: os_profile.windows
+          op: is_set
+        - field_path: os_profile.windows.license_type
+          op: equals
+          value: WINDOWS_SERVER
+      price_lookup:
+        service_name: Virtual Machines
+        pricing_unit: hours
+        attributes:
+          - key: vm_size
+            from_field: size
+          - key: os
+            constant: LINUX
+      basis: Spot has no figure for now -- Azure moves its price with spare capacity, never above the pay-as-you-go price
+      at_most_quantity:
+        - hours_in_month: true
+      at_most_basis: 'one machine x 730 hours at the base rate: Azure Hybrid Benefit brings your own Windows license, so only the machine bills, which Spot never exceeds'
+    - sku_meter: VM compute
+      applies_when:
+        - field_path: spot
+          op: is_unset
+        - field_path: os_profile.windows
+          op: is_set
+        - field_path: os_profile.windows.license_type
+          op: equals
+          value: WINDOWS_CLIENT
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Virtual Machines
+        pricing_unit: hours
+        attributes:
+          - key: vm_size
+            from_field: size
+          - key: os
+            constant: LINUX
+      basis: 'one machine x 730 hours at the base rate: Azure Hybrid Benefit brings your own Windows license, so only the machine bills'
+    - sku_meter: VM compute
+      applies_when:
+        - field_path: spot
+          op: is_set
+        - field_path: os_profile.windows
+          op: is_set
+        - field_path: os_profile.windows.license_type
+          op: equals
+          value: WINDOWS_CLIENT
+      price_lookup:
+        service_name: Virtual Machines
+        pricing_unit: hours
+        attributes:
+          - key: vm_size
+            from_field: size
+          - key: os
+            constant: LINUX
+      basis: Spot has no figure for now -- Azure moves its price with spare capacity, never above the pay-as-you-go price
+      at_most_quantity:
+        - hours_in_month: true
+      at_most_basis: 'one machine x 730 hours at the base rate: Azure Hybrid Benefit brings your own Windows license, so only the machine bills, which Spot never exceeds'
     - sku_meter: OS disk storage
       applies_when:
+        - field_path: os_disk.diff_disk_settings
+          op: is_unset
         - field_path: os_disk.storage_account_type
           op: equals
           value: PREMIUM_LRS
         - field_path: os_disk.disk_size_gb
-          op: equals
-          value: "128"
+          op: is_set
       quantity:
-        - constant: "1"
-      price_slug: managed-disk-p10
-      basis: a 128 GiB Premium SSD OS disk is exactly the P10 tier, billed per disk-month
+        - constant: '1'
+      price_lookup:
+        service_name: Storage
+        pricing_unit: disk-months
+        attributes:
+          - key: redundancy
+            constant: LRS
+          - key: disk_tier
+            from_table:
+              table: disk_size
+              column: premium
+              field_path: os_disk.disk_size_gb
+      basis: one Premium SSD OS disk at the monthly fee of the smallest tier that holds os_disk.disk_size_gb
+    - sku_meter: OS disk storage
+      applies_when:
+        - field_path: os_disk.diff_disk_settings
+          op: is_unset
+        - field_path: os_disk.storage_account_type
+          op: equals
+          value: PREMIUM_ZRS
+        - field_path: os_disk.disk_size_gb
+          op: is_set
+      quantity:
+        - constant: '1'
+      price_lookup:
+        service_name: Storage
+        pricing_unit: disk-months
+        attributes:
+          - key: redundancy
+            constant: ZRS
+          - key: disk_tier
+            from_table:
+              table: disk_size
+              column: premium
+              field_path: os_disk.disk_size_gb
+      basis: one zone-redundant Premium SSD OS disk at the monthly fee of the smallest tier that holds os_disk.disk_size_gb
+    - sku_meter: OS disk storage
+      applies_when:
+        - field_path: os_disk.diff_disk_settings
+          op: is_unset
+        - field_path: os_disk.storage_account_type
+          op: equals
+          value: STANDARD_SSD_LRS
+        - field_path: os_disk.disk_size_gb
+          op: is_set
+      quantity:
+        - constant: '1'
+      price_lookup:
+        service_name: Storage
+        pricing_unit: disk-months
+        attributes:
+          - key: redundancy
+            constant: LRS
+          - key: disk_tier
+            from_table:
+              table: disk_size
+              column: standard_ssd
+              field_path: os_disk.disk_size_gb
+      basis: one Standard SSD OS disk at the monthly fee of the smallest tier that holds os_disk.disk_size_gb
+    - sku_meter: OS disk storage
+      applies_when:
+        - field_path: os_disk.diff_disk_settings
+          op: is_unset
+        - field_path: os_disk.storage_account_type
+          op: equals
+          value: STANDARD_SSD_ZRS
+        - field_path: os_disk.disk_size_gb
+          op: is_set
+      quantity:
+        - constant: '1'
+      price_lookup:
+        service_name: Storage
+        pricing_unit: disk-months
+        attributes:
+          - key: redundancy
+            constant: ZRS
+          - key: disk_tier
+            from_table:
+              table: disk_size
+              column: standard_ssd
+              field_path: os_disk.disk_size_gb
+      basis: one zone-redundant Standard SSD OS disk at the monthly fee of the smallest tier that holds os_disk.disk_size_gb
+    - sku_meter: OS disk storage
+      applies_when:
+        - field_path: os_disk.diff_disk_settings
+          op: is_unset
+        - field_path: os_disk.storage_account_type
+          op: equals
+          value: STANDARD_LRS
+        - field_path: os_disk.disk_size_gb
+          op: is_set
+      quantity:
+        - constant: '1'
+      price_lookup:
+        service_name: Storage
+        pricing_unit: disk-months
+        attributes:
+          - key: redundancy
+            constant: LRS
+          - key: disk_tier
+            from_table:
+              table: disk_size
+              column: standard_hdd
+              field_path: os_disk.disk_size_gb
+      basis: one Standard HDD OS disk at the monthly fee of the smallest tier that holds os_disk.disk_size_gb
   exclusions:
     - applies_when:
         - field_path: os_disk.diff_disk_settings
           op: is_unset
         - field_path: os_disk.disk_size_gb
           op: is_unset
-      text: the OS disk bills at the managed-disk tier matching the image's inherited size, which the manifest does not carry
-    - applies_when:
-        - field_path: os_disk.disk_size_gb
-          op: is_set
-        - field_path: os_disk.disk_size_gb
-          op: not_equals
-          value: "128"
-      text: explicit OS disk sizes other than 128 GiB map to managed-disk tiers not yet in the price book
-    - applies_when:
-        - field_path: os_disk.disk_size_gb
-          op: equals
-          value: "128"
-        - field_path: os_disk.storage_account_type
-          op: not_equals
-          value: PREMIUM_LRS
-      text: a 128 GiB OS disk on a non-Premium storage SKU bills a tier not yet in the price book
-    - text: referenced data disks, network interfaces, and public IPs are first-class components billing on their own lines
+      text: with no os_disk.disk_size_gb the OS disk takes the image's size, and bills its own monthly fee, which this manifest does not carry
+    - text: data disks, network interfaces and public IPs bill on their own components
     - text: network egress follows traffic and client placement
   notes:
     - applies_when:
         - field_path: os_disk.diff_disk_settings
           op: is_set
-      text: The ephemeral OS disk lives on the VM's local storage and adds no managed-disk charge.
+      text: The ephemeral OS disk lives on the machine's own storage and adds no charge.
     - applies_when:
-        - field_path: os_profile.windows
+        - field_path: spot
           op: is_set
-      text: Azure Hybrid Benefit prices the machine at the base compute rate; the Windows Server license obligation is carried by the customer's own licensing, not this bill.
+      text: Azure can take Spot capacity back at any time. Its price moves, so only the most it can cost is stated.

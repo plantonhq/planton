@@ -155,6 +155,22 @@ func Generate(repoRoot string) (*Summary, error) {
 	// provider -- the dead-price check reads it after all kinds render.
 	referenced := map[string]map[string]bool{}
 
+	// One read per provider: a book holds every size in every region.
+	books := map[string]*pricebook.Book{}
+	providers, err := pricebook.Discover(repoRoot)
+	if err != nil {
+		return nil, err
+	}
+	for _, provider := range providers {
+		if books[provider], err = pricebook.Read(repoRoot, provider); err != nil {
+			return nil, err
+		}
+	}
+	noPrices, err := pricebook.NewBook(nil)
+	if err != nil {
+		return nil, err
+	}
+
 	for _, kindDir := range kindDirs {
 		provider, ok := providerOf[kindDir]
 		if !ok {
@@ -165,9 +181,9 @@ func Generate(repoRoot string) (*Summary, error) {
 		if err != nil {
 			return nil, err
 		}
-		entries, err := pricebook.Entries(repoRoot, provider)
-		if err != nil {
-			return nil, err
+		book := books[provider]
+		if book == nil {
+			book = noPrices
 		}
 		if referenced[provider] == nil {
 			referenced[provider] = map[string]bool{}
@@ -197,7 +213,7 @@ func Generate(repoRoot string) (*Summary, error) {
 				continue
 			}
 			header = derivationHeader
-			model = replayPresets(summary, repoRoot, provider, kindDir, entries)
+			model = replayPresets(summary, repoRoot, provider, kindDir, book)
 			if model == nil {
 				continue
 			}
@@ -216,23 +232,23 @@ func Generate(repoRoot string) (*Summary, error) {
 				return nil, err
 			}
 			for _, ref := range priceRefs(derivation.GetSpec()) {
-				if slug := ref.GetPriceSlug(); slug != "" {
+				if slug := ref.slug; slug != "" {
 					referenced[provider][slug] = true
 					continue
 				}
-				lookup := ref.GetPriceLookup()
+				lookup := ref.lookup
 				if lookup == nil {
 					continue
 				}
-				for slug, entry := range entries {
+				for _, entry := range book.Entries() {
 					if len(entry.GetAttributes()) == 0 ||
 						entry.GetServiceName() != lookup.GetServiceName() ||
 						entry.GetPricingUnit() != lookup.GetPricingUnit() ||
 						entry.GetCurrency() != derivation.GetSpec().GetCurrency() {
 						continue
 					}
-					if lookupCouldSelect(lookup, entry.GetAttributes()) {
-						referenced[provider][slug] = true
+					if lookupCouldSelect(derivation.GetSpec(), lookup, entry.GetAttributes()) {
+						referenced[provider][entry.GetName()] = true
 					}
 				}
 			}
@@ -253,7 +269,7 @@ func Generate(repoRoot string) (*Summary, error) {
 			addMeterUnit(meterUnits, driver.GetSkuMeter(), driver.GetPricingUnit())
 		}
 
-		doc, ok := renderKind(summary, header, kindDir, model, entries, meterUnits, meterService, referenced[provider])
+		doc, ok := renderKind(summary, header, kindDir, model, book, meterUnits, meterService, referenced[provider])
 		if ok {
 			summary.Files[path.Join(costestimate.Dir, kindDir+".yaml")] = doc
 		}
@@ -263,18 +279,24 @@ func Generate(repoRoot string) (*Summary, error) {
 	// references is dead weight -- either an orphaned pin (its kind's
 	// model moved off it) or a slug typo waiting to bite. The book stays
 	// exactly as large as its readers.
-	providers, err := pricebook.Discover(repoRoot)
-	if err != nil {
-		return nil, err
-	}
+	//
+	// A table is swept whole: it covers a product across its sizes, and one
+	// size being priced is reason enough to carry the rest.
 	for _, provider := range providers {
-		book, err := pricebook.Load(repoRoot, provider)
-		if err != nil {
-			return nil, err
+		book := books[provider]
+		liveTables := map[string]bool{}
+		for slug := range referenced[provider] {
+			liveTables[book.TableOf(slug)] = true
 		}
-		for _, entry := range book.GetSpec().GetEntries() {
-			if !referenced[provider][entry.GetName()] {
-				summary.problemf("%s price book: entry %q is referenced by no estimate model -- a dead price; remove it or fix the model that should cite it", provider, entry.GetName())
+		reported := map[string]bool{}
+		for _, entry := range book.Entries() {
+			name, dead := entry.GetName(), !referenced[provider][entry.GetName()]
+			if table := book.TableOf(name); table != "" {
+				name, dead = table, !liveTables[table]
+			}
+			if dead && !reported[name] {
+				reported[name] = true
+				summary.problemf("%s price book: %q is referenced by no estimate model -- a dead price; remove it or fix the model that should cite it", provider, name)
 			}
 		}
 	}
@@ -287,7 +309,7 @@ func Generate(repoRoot string) (*Summary, error) {
 // A preset the derivation refuses is honestly absent; an evaluation error
 // is a coherence problem (the derivation gate should have caught it).
 // Returns nil when nothing can be replayed.
-func replayPresets(summary *Summary, repoRoot, provider, kindDir string, entries map[string]*pricebookv1.PriceBookEntry) *estimatemodelv1.CatalogKindCostEstimateModel {
+func replayPresets(summary *Summary, repoRoot, provider, kindDir string, book *pricebook.Book) *estimatemodelv1.CatalogKindCostEstimateModel {
 	derivation, err := costderivation.Load(repoRoot, kindDir)
 	if err != nil {
 		summary.problemf("%s: %v", kindDir, err)
@@ -305,6 +327,12 @@ func replayPresets(summary *Summary, repoRoot, provider, kindDir string, entries
 		return nil
 	}
 
+	links, err := costderivation.PresetLinks(derivation.GetSpec())
+	if err != nil {
+		summary.problemf("%s: %v", kindDir, err)
+		return nil
+	}
+
 	kind := catalogkindreflect.KindFromString(kindDir)
 	model := &estimatemodelv1.CatalogKindCostEstimateModel{Spec: &estimatemodelv1.CatalogKindCostEstimateModelSpec{}}
 	for _, presetPath := range matches {
@@ -318,7 +346,7 @@ func replayPresets(summary *Summary, repoRoot, provider, kindDir string, entries
 			summary.problemf("%s preset %s: %v", kindDir, stem, err)
 			continue
 		}
-		preset, refusal, err := costestimator.Evaluate(manifest, derivation.GetSpec(), entries)
+		preset, refusal, err := costestimator.Evaluate(manifest, derivation.GetSpec(), book, links)
 		if err != nil {
 			summary.problemf("%s preset %s: %v", kindDir, stem, err)
 			continue
@@ -400,7 +428,7 @@ func renderKind(
 	header string,
 	kindDir string,
 	model *estimatemodelv1.CatalogKindCostEstimateModel,
-	entries map[string]*pricebookv1.PriceBookEntry,
+	book *pricebook.Book,
 	meterUnits map[string]map[string]bool,
 	meterService map[string]string,
 	referenced map[string]bool,
@@ -442,7 +470,7 @@ func renderKind(
 				}
 			}
 		} else {
-			lines, total, atMostTotal, linesOK := priceLines(summary, kindDir, preset, entries, meterUnits, meterService, referenced)
+			lines, total, atMostTotal, linesOK := priceLines(summary, kindDir, preset, book, meterUnits, meterService, referenced)
 			ok = ok && linesOK
 			if len(lines) > 0 {
 				b.WriteString("      line_items:\n")
@@ -463,6 +491,11 @@ func renderKind(
 						yamlemit.WriteKV(&b, 10, "at_most_quantity", line.atMostQuantity, true)
 						yamlemit.WriteKV(&b, 10, "at_most_basis", line.atMostBasis, false)
 						yamlemit.WriteKV(&b, 10, "at_most_cost", line.atMostCost, true)
+						if line.atMostListUnitPrice != "" {
+							yamlemit.WriteKV(&b, 10, "at_most_list_unit_price", line.atMostListUnitPrice, true)
+							yamlemit.WriteKV(&b, 10, "at_most_price_source", line.atMostPriceSource, strings.Contains(line.atMostPriceSource, " "))
+							yamlemit.WriteKV(&b, 10, "at_most_retrieved_on", line.atMostRetrievedOn, true)
+						}
 					}
 				}
 			}
@@ -473,7 +506,7 @@ func renderKind(
 			if preset.GetAtMostUnknownReason() != "" {
 				yamlemit.WriteKV(&b, 6, "at_most_unknown_reason", preset.GetAtMostUnknownReason(), false)
 			}
-			rates, ratesOK := priceRates(summary, kindDir, preset, entries, meterUnits, meterService, referenced)
+			rates, ratesOK := priceRates(summary, kindDir, preset, book, meterUnits, meterService, referenced)
 			ok = ok && ratesOK
 			if len(rates) > 0 {
 				b.WriteString("      rates:\n")
@@ -522,24 +555,30 @@ type renderedLine struct {
 	atMostQuantity  string
 	atMostBasis     string
 	atMostCost      string
-	cost            *big.Rat
+	// Set when the ceiling bills at a rate of its own.
+	atMostListUnitPrice string
+	atMostPriceSource   string
+	atMostRetrievedOn   string
+	cost                *big.Rat
 }
 
-// priceRefs lists everything in a derivation that names a price: its lines
-// and its usage rates.
-func priceRefs(spec *derivationv1.CatalogKindCostDerivationSpec) []interface {
-	GetPriceSlug() string
-	GetPriceLookup() *derivationv1.PriceLookup
-} {
-	var refs []interface {
-		GetPriceSlug() string
-		GetPriceLookup() *derivationv1.PriceLookup
-	}
+// priceRef is one place a derivation names a price.
+type priceRef struct {
+	slug   string
+	lookup *derivationv1.PriceLookup
+}
+
+// priceRefs lists everything in a derivation that names a price: its lines,
+// their ceilings, and its usage rates.
+func priceRefs(spec *derivationv1.CatalogKindCostDerivationSpec) []priceRef {
+	var refs []priceRef
 	for _, line := range spec.GetLines() {
-		refs = append(refs, line)
+		refs = append(refs,
+			priceRef{line.GetPriceSlug(), line.GetPriceLookup()},
+			priceRef{line.GetAtMostPriceSlug(), line.GetAtMostPriceLookup()})
 	}
 	for _, rate := range spec.GetRates() {
-		refs = append(refs, rate)
+		refs = append(refs, priceRef{rate.GetPriceSlug(), rate.GetPriceLookup()})
 	}
 	return refs
 }
@@ -548,9 +587,10 @@ func priceRefs(spec *derivationv1.CatalogKindCostDerivationSpec) []interface {
 // value-keyed lookup to an entry: the entry's attribute KEYS are exactly
 // the lookup's binding keys (mirroring the engine's exact-map-equality
 // law, so an entry with extra identity can never be credited by a
-// narrower lookup), every constant binding matches the entry's value,
-// and from_field bindings match any value (the manifest supplies it).
-func lookupCouldSelect(lookup *derivationv1.PriceLookup, attributes map[string]string) bool {
+// narrower lookup), every constant binding matches the entry's value, a
+// table binding gives it in some row, and from_field bindings match any
+// value (the manifest supplies it).
+func lookupCouldSelect(spec *derivationv1.CatalogKindCostDerivationSpec, lookup *derivationv1.PriceLookup, attributes map[string]string) bool {
 	if len(attributes) != len(lookup.GetAttributes()) {
 		return false
 	}
@@ -562,8 +602,26 @@ func lookupCouldSelect(lookup *derivationv1.PriceLookup, attributes map[string]s
 		if constant := binding.GetConstant(); constant != "" && constant != value {
 			return false
 		}
+		if read := binding.GetFromTable(); read != nil && !tableHolds(spec, read, value) {
+			return false
+		}
 	}
 	return true
+}
+
+// tableHolds reports whether some row of a derivation's table gives value.
+func tableHolds(spec *derivationv1.CatalogKindCostDerivationSpec, read *derivationv1.TableValue, value string) bool {
+	for _, table := range spec.GetTables() {
+		if table.GetName() != read.GetTable() {
+			continue
+		}
+		for _, row := range table.GetRows() {
+			if row.GetValues()[read.GetColumn()] == value {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // priceLines joins a preset's quantity lines with the price book, checks
@@ -574,7 +632,7 @@ func priceLines(
 	summary *Summary,
 	kindDir string,
 	preset *estimatemodelv1.PresetEstimateModel,
-	entries map[string]*pricebookv1.PriceBookEntry,
+	book *pricebook.Book,
 	meterUnits map[string]map[string]bool,
 	meterService map[string]string,
 	referenced map[string]bool,
@@ -587,7 +645,7 @@ func priceLines(
 	for _, quantity := range preset.GetQuantityLines() {
 		where := fmt.Sprintf("%s preset %s line %q", kindDir, preset.GetPreset(), quantity.GetSkuMeter())
 
-		entry, price, entryOK := priceEntry(summary, where, quantity.GetSkuMeter(), quantity.GetPrice(), preset, entries, meterUnits, meterService, referenced)
+		entry, price, entryOK := priceEntry(summary, where, quantity.GetSkuMeter(), quantity.GetPrice(), preset, book, meterUnits, meterService, referenced)
 		if !entryOK {
 			ok = false
 			continue
@@ -624,7 +682,29 @@ func priceLines(
 				ok = false
 				continue
 			}
-			atMostCost = new(big.Rat).Mul(atMostRat, priceRat)
+			ceilingRat := priceRat
+			if slug := quantity.GetAtMostPrice(); slug != "" {
+				ceilingEntry, ceiling, ceilingOK := priceEntry(summary, where, quantity.GetSkuMeter(), slug, preset, book, meterUnits, meterService, referenced)
+				if !ceilingOK {
+					ok = false
+					continue
+				}
+				if ceilingEntry.GetPricingUnit() != entry.GetPricingUnit() {
+					summary.problemf("%s: the price at most is per %q and the price now per %q", where, ceilingEntry.GetPricingUnit(), entry.GetPricingUnit())
+					ok = false
+					continue
+				}
+				var cOK bool
+				if ceilingRat, cOK = parseDecimal(ceiling.GetListUnitPrice()); !cOK {
+					summary.problemf("%s: unit price %q is not a plain decimal string", where, ceiling.GetListUnitPrice())
+					ok = false
+					continue
+				}
+				line.atMostListUnitPrice = ceiling.GetListUnitPrice()
+				line.atMostPriceSource = ceiling.GetPriceSource()
+				line.atMostRetrievedOn = ceiling.GetRetrievedOn()
+			}
+			atMostCost = new(big.Rat).Mul(atMostRat, ceilingRat)
 			line.atMostQuantity = quantity.GetAtMostQuantity()
 			line.atMostBasis = quantity.GetAtMostBasis()
 			line.atMostCost = exactDecimal(atMostCost, 4)
@@ -653,13 +733,13 @@ func priceEntry(
 	summary *Summary,
 	where, meter, slug string,
 	preset *estimatemodelv1.PresetEstimateModel,
-	entries map[string]*pricebookv1.PriceBookEntry,
+	book *pricebook.Book,
 	meterUnits map[string]map[string]bool,
 	meterService map[string]string,
 	referenced map[string]bool,
 ) (*pricebookv1.PriceBookEntry, *pricebookv1.RegionalPrice, bool) {
-	entry, found := entries[slug]
-	if !found {
+	entry := book.Entry(slug)
+	if entry == nil {
 		summary.problemf("%s: price reference %q resolves to no price book entry", where, slug)
 		return nil, nil, false
 	}
@@ -697,7 +777,7 @@ func priceRates(
 	summary *Summary,
 	kindDir string,
 	preset *estimatemodelv1.PresetEstimateModel,
-	entries map[string]*pricebookv1.PriceBookEntry,
+	book *pricebook.Book,
 	meterUnits map[string]map[string]bool,
 	meterService map[string]string,
 	referenced map[string]bool,
@@ -708,7 +788,7 @@ func priceRates(
 		rate := &estimatev1.Rate{SkuMeter: line.GetSkuMeter(), Basis: line.GetBasis(), UnpricedReason: line.GetUnpricedReason()}
 		if line.GetUnpricedReason() == "" {
 			where := fmt.Sprintf("%s preset %s rate %q", kindDir, preset.GetPreset(), line.GetSkuMeter())
-			entry, price, entryOK := priceEntry(summary, where, line.GetSkuMeter(), line.GetPrice(), preset, entries, meterUnits, meterService, referenced)
+			entry, price, entryOK := priceEntry(summary, where, line.GetSkuMeter(), line.GetPrice(), preset, book, meterUnits, meterService, referenced)
 			if !entryOK {
 				ok = false
 				continue

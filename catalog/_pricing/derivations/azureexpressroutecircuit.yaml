@@ -1,20 +1,7 @@
-# Cost derivation: the machine-executable rules turning any
-# AzureExpressRouteCircuit manifest's spec values into metered
-# quantities and price choices. A service-provider circuit bills a flat
-# monthly fee chosen by tier, billing family, and bandwidth step; a
-# circuit on an ExpressRoute Direct port commits nothing at Local and
-# Standard tiers (the port's own fee, billed on the AzureExpressRoutePort
-# component, includes them) and emits no line here. Fees key to the
-# peering FACILITY's pricing zone, not the ARM region -- the book pins
-# Zone 1, a stated assumption each basis carries. Tiers, families, and
-# bandwidth steps no committed preset consumes are refusals rather than
-# dead book entries; Local Metered provider circuits refuse on published
-# absence (the Zone 1 price list carries no such meter -- verified
-# 2026-08-18). The estimate generator replays the catalog presets
-# through these rules to emit ../estimates/azureexpressroutecircuit.yaml;
-# a server-side estimator evaluates the same rules against live
-# manifests.
-# Schema: finops/catalogkindcostderivation/v1.
+# Cost derivation: a circuit through a provider bills one monthly fee set
+# by its tier, data plan, bandwidth and the billing zone of its peering
+# location. A circuit on an ExpressRoute Direct port is covered by the
+# port's fee. Schema: finops/catalogkindcostderivation/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostDerivation
 metadata:
@@ -23,28 +10,31 @@ spec:
   currency: USD
   hours_per_month: 730
   region:
-    assumption: zone-1
+    from_table:
+      table: billing_zone
+      column: zone
+      field_path: peering_location
+      default_when_unset: Washington DC
+  tables:
+    - name: billing_zone
+      rows:
+        - {match: [Amsterdam, Amsterdam2, Atlanta, Atlanta2, Berlin, Brussels, Brussels2, Canberra, Canberra2, Chicago, Chicago2, Copenhagen, Copenhagen2, Dallas, Dallas2, Denver, Dublin, Dublin2, Frankfurt, Frankfurt2, Geneva, Las Vegas, London, London2, Los Angeles, Los Angeles2, Luxembourg, Madrid, Madrid2, Marseille, Miami, Milan, Milan2, Minneapolis, Montreal, Munich, New York, Newport(Wales), Omaha, Oslo, Paris, Paris2, Phoenix, Phoenix2, Portland, Quebec City, Quincy, San Antonio, Seattle, Silicon Valley, Silicon Valley2, Stavanger, Stockholm, Stockholm2, Toronto, Toronto2, Vancouver, Vienna, Vienna2, Warsaw, Washington DC, Washington DC2, Zurich, Zurich2, Equinix-Ashburn-DC2], values: {zone: zone-1}}
+        - {match: [Auckland, Auckland2, Bangkok, Busan, Chennai, Chennai2, Hong Kong SAR, Hong Kong SAR2, Jakarta, Jakarta2, Kuala Lumpur, Kuala Lumpur2, Melbourne, Melbourne2, Mumbai, Mumbai2, Osaka, Perth, Pune, Seoul, Seoul2, Singapore, Singapore2, Sydney, Sydney2, Taipei, Taipei2, Tel Aviv, Tel Aviv2, Tokyo, Tokyo2, Tokyo3], values: {zone: zone-2}}
+        - {match: [Abu Dhabi, Campinas, Cape Town, Dammam, Dammam2, Doha, Doha2, Dubai, Dubai2, Hyderabad, Hyderabad2, Johannesburg, Johannesburg2, Lagos, Rio de Janeiro, Santiago, Santiago2, Sao Paulo, Sao Paulo2], values: {zone: zone-3}}
+        - {match: [Queretaro], values: {zone: zone-4}}
   refusals:
     - when:
         - field_path: sku_tier
           op: equals
           value: BASIC
-      reason: BASIC is a legacy constrained tier whose rate is not pinned in the price book -- no committed preset deploys it, and the spec itself steers new circuits to LOCAL or STANDARD
+      reason: the BASIC tier is a legacy tier whose fee is not in the price book
     - when:
+        - field_path: service_provider_name
+          op: is_unset
         - field_path: sku_tier
           op: equals
           value: PREMIUM
-      reason: Premium fees (the provider-circuit premium rates and the Direct-port premium circuit add-on) are not pinned in the price book -- no committed preset deploys PREMIUM; Premium circuits price when their rates enter the book
-    - when:
-        - field_path: service_provider_name
-          op: is_set
-        - field_path: sku_tier
-          op: equals
-          value: STANDARD
-        - field_path: sku_family
-          op: equals
-          value: UNLIMITED_DATA
-      reason: the Standard Unlimited provider-circuit rate is not pinned in the price book -- no committed preset deploys it (unlimited multiplies the flat fee severalfold and pays off only at sustained high utilization)
+      reason: a Premium circuit on a Direct port bills an extra monthly fee that is not in the price book
     - when:
         - field_path: service_provider_name
           op: is_set
@@ -54,14 +44,21 @@ spec:
         - field_path: sku_family
           op: equals
           value: METERED_DATA
-      reason: Microsoft publishes no Local Metered meter for provider circuits -- the Zone 1 price list carries only Local Unlimited (verified 2026-08-18), matching the pricing page, where Local appears under the unlimited plan alone
+      reason: Azure sells the Local tier only with unlimited data on a provider circuit, so there is no price for this combination
     - when:
         - field_path: service_provider_name
           op: is_set
-        - field_path: bandwidth_in_mbps
-          op: not_equals
-          value: "1000"
-      reason: only the 1 Gbps bandwidth step is pinned in the price book -- the other published steps (50 through 10000 Mbps, each with its own fee) price when their rates enter the book, and no committed preset deploys them
+        - field_path: sku_tier
+          op: equals
+          value: azure_express_route_circuit_sku_tier_unspecified
+      reason: the price depends on the tier, and this circuit does not set sku_tier
+    - when:
+        - field_path: service_provider_name
+          op: is_set
+        - field_path: sku_family
+          op: equals
+          value: azure_express_route_circuit_sku_family_unspecified
+      reason: the price depends on the data plan, and this circuit does not set sku_family
   lines:
     - sku_meter: circuit fee
       applies_when:
@@ -73,13 +70,88 @@ spec:
         - field_path: sku_family
           op: equals
           value: METERED_DATA
-        - field_path: bandwidth_in_mbps
-          op: equals
-          value: "1000"
       quantity:
-        - constant: "1"
-      price_slug: expressroute-standard-metered-1gbps-circuit
-      basis: one circuit x the Standard Metered 1 Gbps monthly fee, covering the redundant port pair, billed in full from service-key issuance whether or not the provider has provisioned the cross-connect; the fee keys to the peering facility's pricing zone, and Zone 1 (North America and most of Europe) is the stated assumption
+        - constant: '1'
+      price_lookup:
+        service_name: ExpressRoute
+        pricing_unit: circuit-months
+        attributes:
+          - key: sku_tier
+            constant: STANDARD
+          - key: sku_family
+            constant: METERED_DATA
+          - key: bandwidth_in_mbps
+            from_field: bandwidth_in_mbps
+      basis: one Standard circuit's monthly fee for its bandwidth and data plan, billed from the day its service key is issued
+    - sku_meter: circuit fee
+      applies_when:
+        - field_path: service_provider_name
+          op: is_set
+        - field_path: sku_tier
+          op: equals
+          value: STANDARD
+        - field_path: sku_family
+          op: equals
+          value: UNLIMITED_DATA
+      quantity:
+        - constant: '1'
+      price_lookup:
+        service_name: ExpressRoute
+        pricing_unit: circuit-months
+        attributes:
+          - key: sku_tier
+            constant: STANDARD
+          - key: sku_family
+            constant: UNLIMITED_DATA
+          - key: bandwidth_in_mbps
+            from_field: bandwidth_in_mbps
+      basis: one Standard circuit's monthly fee for its bandwidth and data plan, billed from the day its service key is issued
+    - sku_meter: circuit fee
+      applies_when:
+        - field_path: service_provider_name
+          op: is_set
+        - field_path: sku_tier
+          op: equals
+          value: PREMIUM
+        - field_path: sku_family
+          op: equals
+          value: METERED_DATA
+      quantity:
+        - constant: '1'
+      price_lookup:
+        service_name: ExpressRoute
+        pricing_unit: circuit-months
+        attributes:
+          - key: sku_tier
+            constant: PREMIUM
+          - key: sku_family
+            constant: METERED_DATA
+          - key: bandwidth_in_mbps
+            from_field: bandwidth_in_mbps
+      basis: one Premium circuit's monthly fee for its bandwidth and data plan, billed from the day its service key is issued
+    - sku_meter: circuit fee
+      applies_when:
+        - field_path: service_provider_name
+          op: is_set
+        - field_path: sku_tier
+          op: equals
+          value: PREMIUM
+        - field_path: sku_family
+          op: equals
+          value: UNLIMITED_DATA
+      quantity:
+        - constant: '1'
+      price_lookup:
+        service_name: ExpressRoute
+        pricing_unit: circuit-months
+        attributes:
+          - key: sku_tier
+            constant: PREMIUM
+          - key: sku_family
+            constant: UNLIMITED_DATA
+          - key: bandwidth_in_mbps
+            from_field: bandwidth_in_mbps
+      basis: one Premium circuit's monthly fee for its bandwidth and data plan, billed from the day its service key is issued
     - sku_meter: circuit fee
       applies_when:
         - field_path: service_provider_name
@@ -90,13 +162,19 @@ spec:
         - field_path: sku_family
           op: equals
           value: UNLIMITED_DATA
-        - field_path: bandwidth_in_mbps
-          op: equals
-          value: "1000"
       quantity:
-        - constant: "1"
-      price_slug: expressroute-local-unlimited-1gbps-circuit
-      basis: one circuit x the Local Unlimited 1 Gbps monthly fee -- metro-only reach with all data transfer included, the flat rate that erases both egress metering and cross-area ambitions; Zone 1 assumed as above
+        - constant: '1'
+      price_lookup:
+        service_name: ExpressRoute
+        pricing_unit: circuit-months
+        attributes:
+          - key: sku_tier
+            constant: LOCAL
+          - key: sku_family
+            constant: UNLIMITED_DATA
+          - key: bandwidth_in_mbps
+            from_field: bandwidth_in_mbps
+      basis: one Local circuit's monthly fee for its bandwidth and data plan, billed from the day its service key is issued
   exclusions:
     - applies_when:
         - field_path: sku_family
@@ -105,19 +183,19 @@ spec:
         - field_path: sku_tier
           op: not_equals
           value: LOCAL
-      text: outbound data transfer bills per GB by the peering location's zone (0.025 Zone 1, 0.05 Zone 2, 0.14 Zone 3, 0.1 Zone 4 at list, verified 2026-08-18) -- inbound is always free
+      text: data sent out bills per GB at the zone's rate; data coming in is free
     - applies_when:
         - field_path: service_provider_name
           op: is_set
-      text: the connectivity provider's own charges for enabling the cross-connect are contracted with the provider, outside Azure entirely
-    - text: the ExpressRoute gateway that terminates private peering in a VNet bills hourly on its own component, and Global Reach circuit linking adds its own add-on fee and per-GB rates
+      text: the connectivity provider bills its own charges
+    - text: the ExpressRoute gateway bills on its own component, and Global Reach adds its own fees
   notes:
-    - text: Fees key to the peering facility's pricing zone (Zone 1 through Zone 4) -- facilities outside Zone 1 bill different list rates on the SAME meters, and no committed mapping from peering_location to zone exists in the manifest, which is why the zone rides as a stated assumption rather than a lookup.
+    - text: ExpressRoute bills by the peering location's zone, not by the Azure region. The zone comes from Microsoft's list of locations.
     - applies_when:
         - field_path: express_route_port_id
           op: is_set
-      text: Local and Standard circuits carved from an ExpressRoute Direct port are included in the port's monthly fee, billed on the AzureExpressRoutePort component -- this circuit's zero-committed estimate is real, not an absence; metered egress still bills per GB on Standard circuits.
+      text: 'A Local or Standard circuit on a Direct port has no fee of its own: the port''s fee covers it.'
     - applies_when:
         - field_path: service_provider_name
           op: is_set
-      text: Billing starts when the service key is issued and stops only after the circuit is deleted AND the provider deprovisions -- an unprovisioned circuit nobody hooked up bills at full rate, so deprovision circuits that will not be connected.
+      text: Billing runs from the day the service key is issued until the circuit is deleted and the provider has released it, used or not.

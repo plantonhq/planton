@@ -127,6 +127,11 @@ func fetchOffer(client *http.Client, offerCode, regionCode string) (*regionalOff
 	return &regionalOffer{file: &file, versionedURL: versionedURL}, nil
 }
 
+// errNoProduct says the region's offer carries nothing the selector
+// matches. For one price that is a wrong selector; for a size in one of a
+// table's regions it can simply be unsold there.
+var errNoProduct = errors.New("matches no product")
+
 // refreshAwsPrice rewrites one regional price's figure, source, and date from its
 // selector's match in the (cached) regional offer document.
 func refreshAwsPrice(client *http.Client, offers map[string]*regionalOffer, currency string, regional *pricebookv1.RegionalPrice, today string) error {
@@ -151,6 +156,9 @@ func refreshAwsPrice(client *http.Client, offers map[string]*regionalOffer, curr
 			continue
 		}
 		matched = append(matched, sku)
+	}
+	if len(matched) == 0 {
+		return errors.Wrapf(errNoProduct, "selector (usagetype %q, operation %q)", selector.GetUsageType(), selector.GetOperation())
 	}
 	if len(matched) != 1 {
 		return errors.Errorf("selector (usagetype %q, operation %q) matches %d products, want exactly 1",

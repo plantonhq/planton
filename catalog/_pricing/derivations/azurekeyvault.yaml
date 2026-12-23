@@ -1,0 +1,38 @@
+# Cost derivation: a Key Vault has no charge for existing, on either tier.
+# What people do with it bills by use and is stated as rates. Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: azurekeyvault
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: eastus
+  rates:
+    - sku_meter: operations
+      price_lookup:
+        service_name: Key Vault
+        pricing_unit: 10K transactions
+        attributes:
+          - key: sku
+            from_field: sku
+            assumption_when_unset: STANDARD
+      basis: every authenticated call on a secret, a certificate or an RSA 2048-bit key
+    - sku_meter: advanced key operations
+      price_slug: keyvault-advanced-operations
+      basis: every operation on a larger RSA key or an elliptic-curve key
+    - sku_meter: certificate renewals
+      price_slug: keyvault-certificate-renewal
+      basis: every certificate the vault renews with its issuer
+  exclusions:
+    - text: hardware-protected keys and scheduled key rotations bill on the key components in this vault
+  notes:
+    - text: An idle vault costs nothing. There is no free allowance, so the first operation bills.
+    - applies_when:
+        - field_path: sku
+          op: equals
+          value: PREMIUM
+      text: PREMIUM costs the same as STANDARD until it holds a hardware-protected key that is used.

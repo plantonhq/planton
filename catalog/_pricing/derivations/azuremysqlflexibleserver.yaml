@@ -1,12 +1,6 @@
-# Cost derivation: the machine-executable rules turning any
-# AzureMysqlFlexibleServer manifest's spec values into metered quantities
-# and price choices -- the compute SKU's hourly rate, provisioned storage
-# per GiB-month, and the high-availability standby that doubles both
-# (Microsoft bills the standby's provisioned compute and storage at the
-# primary's rates). The estimate generator replays the catalog presets
-# through these rules; a server-side estimator evaluates the same rules
-# against live manifests.
-# Schema: finops/catalogkindcostderivation/v1.
+# Cost derivation: a MySQL flexible server bills its compute size by the
+# hour and its provisioned storage by the GiB-month. A standby server
+# doubles both. Schema: finops/catalogkindcostderivation/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostDerivation
 metadata:
@@ -17,89 +11,369 @@ spec:
   region:
     from_field: region
     assumption: eastus
+  tables:
+    - name: compute
+      rows:
+        - {match: [GP_Standard_D2ds_v4], values: {series: Ddsv4, vcores: '2'}}
+        - {match: [GP_Standard_D4ds_v4], values: {series: Ddsv4, vcores: '4'}}
+        - {match: [GP_Standard_D8ds_v4], values: {series: Ddsv4, vcores: '8'}}
+        - {match: [GP_Standard_D16ds_v4], values: {series: Ddsv4, vcores: '16'}}
+        - {match: [GP_Standard_D32ds_v4], values: {series: Ddsv4, vcores: '32'}}
+        - {match: [GP_Standard_D48ds_v4], values: {series: Ddsv4, vcores: '48'}}
+        - {match: [GP_Standard_D64ds_v4], values: {series: Ddsv4, vcores: '64'}}
+        - {match: [GP_Standard_D2ads_v5], values: {series: Dadsv5, vcores: '2'}}
+        - {match: [GP_Standard_D4ads_v5], values: {series: Dadsv5, vcores: '4'}}
+        - {match: [GP_Standard_D8ads_v5], values: {series: Dadsv5, vcores: '8'}}
+        - {match: [GP_Standard_D16ads_v5], values: {series: Dadsv5, vcores: '16'}}
+        - {match: [GP_Standard_D32ads_v5], values: {series: Dadsv5, vcores: '32'}}
+        - {match: [GP_Standard_D48ads_v5], values: {series: Dadsv5, vcores: '48'}}
+        - {match: [GP_Standard_D64ads_v5], values: {series: Dadsv5, vcores: '64'}}
+        - {match: [GP_Standard_D96ads_v5], values: {series: Dadsv5, vcores: '96'}}
+        - {match: [GP_Standard_D2ds_v5], values: {series: Ddsv5, vcores: '2'}}
+        - {match: [GP_Standard_D4ds_v5], values: {series: Ddsv5, vcores: '4'}}
+        - {match: [GP_Standard_D8ds_v5], values: {series: Ddsv5, vcores: '8'}}
+        - {match: [GP_Standard_D16ds_v5], values: {series: Ddsv5, vcores: '16'}}
+        - {match: [GP_Standard_D32ds_v5], values: {series: Ddsv5, vcores: '32'}}
+        - {match: [GP_Standard_D48ds_v5], values: {series: Ddsv5, vcores: '48'}}
+        - {match: [GP_Standard_D64ds_v5], values: {series: Ddsv5, vcores: '64'}}
+        - {match: [GP_Standard_D96ds_v5], values: {series: Ddsv5, vcores: '96'}}
+        - {match: [MO_Standard_E2ds_v4], values: {series: Edsv4, vcores: '2'}}
+        - {match: [MO_Standard_E4ds_v4], values: {series: Edsv4, vcores: '4'}}
+        - {match: [MO_Standard_E8ds_v4], values: {series: Edsv4, vcores: '8'}}
+        - {match: [MO_Standard_E16ds_v4], values: {series: Edsv4, vcores: '16'}}
+        - {match: [MO_Standard_E20ds_v4], values: {series: Edsv4, vcores: '20'}}
+        - {match: [MO_Standard_E32ds_v4], values: {series: Edsv4, vcores: '32'}}
+        - {match: [MO_Standard_E48ds_v4], values: {series: Edsv4, vcores: '48'}}
+        - {match: [MO_Standard_E64ds_v4], values: {series: Edsv4, vcores: '64'}}
+        - {match: [MO_Standard_E2ads_v5], values: {series: Eadsv5, vcores: '2'}}
+        - {match: [MO_Standard_E4ads_v5], values: {series: Eadsv5, vcores: '4'}}
+        - {match: [MO_Standard_E8ads_v5], values: {series: Eadsv5, vcores: '8'}}
+        - {match: [MO_Standard_E16ads_v5], values: {series: Eadsv5, vcores: '16'}}
+        - {match: [MO_Standard_E20ads_v5], values: {series: Eadsv5, vcores: '20'}}
+        - {match: [MO_Standard_E32ads_v5], values: {series: Eadsv5, vcores: '32'}}
+        - {match: [MO_Standard_E48ads_v5], values: {series: Eadsv5, vcores: '48'}}
+        - {match: [MO_Standard_E64ads_v5], values: {series: Eadsv5, vcores: '64'}}
+        - {match: [MO_Standard_E96ads_v5], values: {series: Eadsv5, vcores: '96'}}
+    - name: high_availability
+      rows:
+        - {match: [none], values: {servers: '1'}}
+        - {match: [ZONE_REDUNDANT, SAME_ZONE], values: {servers: '2'}}
   refusals:
     - when:
         - field_path: sku_name
           op: is_unset
-      reason: an unset sku_name is delegated -- replica and restore servers inherit the source server's SKU, which is invisible in this manifest
-    - when:
-        - field_path: sku_name
-          op: not_equals
-          value: B_Standard_B1ms
-        - field_path: sku_name
-          op: not_equals
-          value: GP_Standard_D4ds_v4
-        - field_path: sku_name
-          op: is_set
-      reason: only the B_Standard_B1ms and GP_Standard_D4ds_v4 compute skus are pinned in the price book -- pricing any other sku would guess its rate
+      reason: an unset sku_name inherits the source server's size, which this manifest does not carry
     - when:
         - field_path: storage.iops
           op: is_set
-      reason: provisioned IOPS above the storage size's included default bill a per-IOPS meter that is not yet in the price book -- pricing without it would understate the bill
+      reason: IOPS bought above what the storage includes bill a rate that is not in the price book
   lines:
     - sku_meter: burstable server compute
       applies_when:
         - field_path: sku_name
-          op: equals
-          value: B_Standard_B1ms
+          op: starts_with
+          value: B_
       quantity:
+        - from_table:
+            table: high_availability
+            column: servers
+            field_path: high_availability.mode
+            default_when_unset: none
         - hours_in_month: true
-      price_slug: mysql-flexible-b1ms
-      basis: the B_Standard_B1ms server bills its burstable B1ms compute every hour of the month (x 730) -- the B-series bills per server-hour, not per vCore
-    - sku_meter: server compute
+      price_lookup:
+        service_name: Azure Database for MySQL
+        pricing_unit: hours
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: a Burstable server bills its size every hour of the month, and once more for a standby
+    - sku_meter: server compute by size
       applies_when:
         - field_path: sku_name
           op: equals
-          value: GP_Standard_D4ds_v4
+          value: MO_Standard_E2ds_v5
       quantity:
-        - constant: "4"
+        - from_table:
+            table: high_availability
+            column: servers
+            field_path: high_availability.mode
+            default_when_unset: none
         - hours_in_month: true
-      price_slug: mysql-flexible-gp-ddsv4-vcore
-      basis: GP_Standard_D4ds_v4 provisions 4 General Purpose Ddsv4 vCores x 730 hours at the series' per-vCore rate
-    - sku_meter: server compute
+      price_lookup:
+        service_name: Azure Database for MySQL
+        pricing_unit: hours
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: 'this size bills per server, not per vCore: every hour of the month, and once more for a standby'
+    - sku_meter: server compute by size
       applies_when:
         - field_path: sku_name
           op: equals
-          value: GP_Standard_D4ds_v4
-        - field_path: high_availability
-          op: is_set
+          value: MO_Standard_E4ds_v5
       quantity:
-        - constant: "4"
+        - from_table:
+            table: high_availability
+            column: servers
+            field_path: high_availability.mode
+            default_when_unset: none
         - hours_in_month: true
-      price_slug: mysql-flexible-gp-ddsv4-vcore
-      basis: the high-availability standby replica has the same compute configuration as the primary and bills the same 4 vCores x 730 hours -- Microsoft bills both replicas' provisioned compute
+      price_lookup:
+        service_name: Azure Database for MySQL
+        pricing_unit: hours
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: 'this size bills per server, not per vCore: every hour of the month, and once more for a standby'
+    - sku_meter: server compute by size
+      applies_when:
+        - field_path: sku_name
+          op: equals
+          value: MO_Standard_E8ds_v5
+      quantity:
+        - from_table:
+            table: high_availability
+            column: servers
+            field_path: high_availability.mode
+            default_when_unset: none
+        - hours_in_month: true
+      price_lookup:
+        service_name: Azure Database for MySQL
+        pricing_unit: hours
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: 'this size bills per server, not per vCore: every hour of the month, and once more for a standby'
+    - sku_meter: server compute by size
+      applies_when:
+        - field_path: sku_name
+          op: equals
+          value: MO_Standard_E16ds_v5
+      quantity:
+        - from_table:
+            table: high_availability
+            column: servers
+            field_path: high_availability.mode
+            default_when_unset: none
+        - hours_in_month: true
+      price_lookup:
+        service_name: Azure Database for MySQL
+        pricing_unit: hours
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: 'this size bills per server, not per vCore: every hour of the month, and once more for a standby'
+    - sku_meter: server compute by size
+      applies_when:
+        - field_path: sku_name
+          op: equals
+          value: MO_Standard_E20ds_v5
+      quantity:
+        - from_table:
+            table: high_availability
+            column: servers
+            field_path: high_availability.mode
+            default_when_unset: none
+        - hours_in_month: true
+      price_lookup:
+        service_name: Azure Database for MySQL
+        pricing_unit: hours
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: 'this size bills per server, not per vCore: every hour of the month, and once more for a standby'
+    - sku_meter: server compute by size
+      applies_when:
+        - field_path: sku_name
+          op: equals
+          value: MO_Standard_E32ds_v5
+      quantity:
+        - from_table:
+            table: high_availability
+            column: servers
+            field_path: high_availability.mode
+            default_when_unset: none
+        - hours_in_month: true
+      price_lookup:
+        service_name: Azure Database for MySQL
+        pricing_unit: hours
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: 'this size bills per server, not per vCore: every hour of the month, and once more for a standby'
+    - sku_meter: server compute by size
+      applies_when:
+        - field_path: sku_name
+          op: equals
+          value: MO_Standard_E48ds_v5
+      quantity:
+        - from_table:
+            table: high_availability
+            column: servers
+            field_path: high_availability.mode
+            default_when_unset: none
+        - hours_in_month: true
+      price_lookup:
+        service_name: Azure Database for MySQL
+        pricing_unit: hours
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: 'this size bills per server, not per vCore: every hour of the month, and once more for a standby'
+    - sku_meter: server compute by size
+      applies_when:
+        - field_path: sku_name
+          op: equals
+          value: MO_Standard_E64ds_v5
+      quantity:
+        - from_table:
+            table: high_availability
+            column: servers
+            field_path: high_availability.mode
+            default_when_unset: none
+        - hours_in_month: true
+      price_lookup:
+        service_name: Azure Database for MySQL
+        pricing_unit: hours
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: 'this size bills per server, not per vCore: every hour of the month, and once more for a standby'
+    - sku_meter: server compute by size
+      applies_when:
+        - field_path: sku_name
+          op: equals
+          value: MO_Standard_E96ds_v5
+      quantity:
+        - from_table:
+            table: high_availability
+            column: servers
+            field_path: high_availability.mode
+            default_when_unset: none
+        - hours_in_month: true
+      price_lookup:
+        service_name: Azure Database for MySQL
+        pricing_unit: hours
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: 'this size bills per server, not per vCore: every hour of the month, and once more for a standby'
+    - sku_meter: server compute
+      applies_when:
+        - field_path: sku_name
+          op: starts_with
+          value: GP_
+      quantity:
+        - from_table:
+            table: compute
+            column: vcores
+            field_path: sku_name
+        - from_table:
+            table: high_availability
+            column: servers
+            field_path: high_availability.mode
+            default_when_unset: none
+        - hours_in_month: true
+      price_lookup:
+        service_name: Azure Database for MySQL
+        pricing_unit: vCore-hours
+        attributes:
+          - key: series
+            from_table:
+              table: compute
+              column: series
+              field_path: sku_name
+      basis: General Purpose vCores bill every hour of the month at the machine series' per-vCore rate, and once more for a standby
+    - sku_meter: server compute
+      applies_when:
+        - field_path: sku_name
+          op: starts_with
+          value: MO_
+        - field_path: sku_name
+          op: not_equals
+          value: MO_Standard_E2ds_v5
+        - field_path: sku_name
+          op: not_equals
+          value: MO_Standard_E4ds_v5
+        - field_path: sku_name
+          op: not_equals
+          value: MO_Standard_E8ds_v5
+        - field_path: sku_name
+          op: not_equals
+          value: MO_Standard_E16ds_v5
+        - field_path: sku_name
+          op: not_equals
+          value: MO_Standard_E20ds_v5
+        - field_path: sku_name
+          op: not_equals
+          value: MO_Standard_E32ds_v5
+        - field_path: sku_name
+          op: not_equals
+          value: MO_Standard_E48ds_v5
+        - field_path: sku_name
+          op: not_equals
+          value: MO_Standard_E64ds_v5
+        - field_path: sku_name
+          op: not_equals
+          value: MO_Standard_E96ds_v5
+      quantity:
+        - from_table:
+            table: compute
+            column: vcores
+            field_path: sku_name
+        - from_table:
+            table: high_availability
+            column: servers
+            field_path: high_availability.mode
+            default_when_unset: none
+        - hours_in_month: true
+      price_lookup:
+        service_name: Azure Database for MySQL
+        pricing_unit: vCore-hours
+        attributes:
+          - key: series
+            from_table:
+              table: compute
+              column: series
+              field_path: sku_name
+      basis: Memory Optimized vCores bill every hour of the month at the machine series' per-vCore rate, and once more for a standby
     - sku_meter: server storage
       quantity:
         - field_value:
             field_path: storage.size_gb
-            default_when_unset: "20"
+            default_when_unset: '20'
+        - from_table:
+            table: high_availability
+            column: servers
+            field_path: high_availability.mode
+            default_when_unset: none
       price_slug: mysql-flexible-storage
-      basis: provisioned storage bills per GiB-month whether used or empty; when storage.size_gb is unset Azure provisions its documented default of 20 GiB
-    - sku_meter: server storage
-      applies_when:
-        - field_path: high_availability
-          op: is_set
-      quantity:
-        - field_value:
-            field_path: storage.size_gb
-            default_when_unset: "20"
-      price_slug: mysql-flexible-storage
-      basis: the high-availability standby replica has the same storage configuration as the primary and bills the same provisioned GiB -- Microsoft bills both replicas' provisioned storage
+      basis: provisioned storage in GiB, used or empty (20 when unset), and once more for a standby
+  at_most_refusals:
+    - when:
+        - field_path: storage.auto_grow_enabled
+          op: equals
+          value: 'true'
+      reason: storage auto-grow is on, and nothing in this manifest caps how far it raises the storage
+    - when:
+        - field_path: storage.auto_grow_enabled
+          op: is_unset
+      reason: storage auto-grow is on by default, and nothing in this manifest caps how far it raises the storage
   exclusions:
-    - text: backup storage beyond the free allowance (100% of provisioned storage) follows database churn and retention settings
+    - text: backup storage beyond the free allowance (100% of provisioned storage) follows how much the data changes
     - applies_when:
         - field_path: geo_redundant_backup_enabled
           op: equals
-          value: "true"
-      text: geo-redundant backup storage bills consumed backup GiB at a higher rate than local backups and follows churn
+          value: 'true'
+      text: geo-redundant backups bill at a higher rate than local ones
     - applies_when:
         - field_path: storage.io_scaling_enabled
           op: equals
-          value: "true"
-      text: elastic IOPS scaling bills additional IO on demand as the workload bursts and cannot be known from the manifest
+          value: 'true'
+      text: elastic IOPS bill the extra operations the workload uses
     - text: network egress follows client placement
   notes:
     - applies_when:
         - field_path: high_availability
           op: is_set
-      text: High availability doubles the bill -- Microsoft's documentation states you pay for the provisioned compute and storage of both the primary and the standby replica, whether the mode is ZONE_REDUNDANT or SAME_ZONE.
+      text: 'A standby server is a second full server: compute and storage both double.'

@@ -5,6 +5,8 @@ import (
 	"strings"
 	"testing"
 
+	"google.golang.org/protobuf/proto"
+
 	albv1 "github.com/plantonhq/planton/catalog/aws/awsalb/v1alpha1"
 	ebsv1 "github.com/plantonhq/planton/catalog/aws/awsebsvolume/v1alpha1"
 	eksngv1 "github.com/plantonhq/planton/catalog/aws/awseksnodegroup/v1alpha1"
@@ -14,16 +16,17 @@ import (
 	wafv1 "github.com/plantonhq/planton/catalog/aws/awswafwebacl/v1alpha1"
 	derivationv1 "github.com/plantonhq/planton/finops/catalogkindcostderivation/v1"
 	pricebookv1 "github.com/plantonhq/planton/finops/pricebook/v1"
+	"github.com/plantonhq/planton/pkg/finops/pricebook"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
 )
 
-// entriesBySlug builds the pricebook.Entries shape from a list.
-func entriesBySlug(entries ...*pricebookv1.PriceBookEntry) map[string]*pricebookv1.PriceBookEntry {
-	m := map[string]*pricebookv1.PriceBookEntry{}
-	for _, e := range entries {
-		m[e.GetName()] = e
+// entriesBySlug builds a price book from a list.
+func entriesBySlug(entries ...*pricebookv1.PriceBookEntry) *pricebook.Book {
+	book, err := pricebook.NewBook(&pricebookv1.PriceBookSpec{Entries: entries})
+	if err != nil {
+		panic(err)
 	}
-	return m
+	return book
 }
 
 func usdEntry(name, service, unit, region string) *pricebookv1.PriceBookEntry {
@@ -93,7 +96,7 @@ func TestStaticSlugHoursAndCounts(t *testing.T) {
 		usdEntry("public-ipv4-in-use", "Amazon Virtual Private Cloud", "IP-hours", "us-east-1"),
 	)
 
-	preset, refusal, err := Evaluate(manifest, spec, entries)
+	preset, refusal, err := Evaluate(manifest, spec, entries, nil)
 	if err != nil || refusal != nil {
 		t.Fatalf("Evaluate: err=%v refusal=%+v", err, refusal)
 	}
@@ -113,7 +116,7 @@ func TestStaticSlugHoursAndCounts(t *testing.T) {
 
 	// The internal ALB drops the IPv4 line entirely.
 	manifest.Spec.Internal = true
-	preset, refusal, err = Evaluate(manifest, spec, entries)
+	preset, refusal, err = Evaluate(manifest, spec, entries, nil)
 	if err != nil || refusal != nil {
 		t.Fatalf("Evaluate(internal): err=%v refusal=%+v", err, refusal)
 	}
@@ -149,7 +152,7 @@ func TestSlugRegionAndCurrencyAgreement(t *testing.T) {
 	// A slug entry pinned for another region refuses instead of silently
 	// pricing this one, and the reason names both regions.
 	entries := entriesBySlug(usdEntry("alb-hours", "Elastic Load Balancing", "hours", "us-east-1"))
-	preset, refusal, err := Evaluate(manifest, spec, entries)
+	preset, refusal, err := Evaluate(manifest, spec, entries, nil)
 	if err != nil || preset != nil {
 		t.Fatalf("Evaluate(wrong region): err=%v preset=%+v, want a refusal", err, preset)
 	}
@@ -162,7 +165,7 @@ func TestSlugRegionAndCurrencyAgreement(t *testing.T) {
 
 	// A "global" entry prices the same manifest fine.
 	entries = entriesBySlug(usdEntry("alb-hours", "Elastic Load Balancing", "hours", "global"))
-	preset, refusal, err = Evaluate(manifest, spec, entries)
+	preset, refusal, err = Evaluate(manifest, spec, entries, nil)
 	if err != nil || refusal != nil {
 		t.Fatalf("Evaluate(global entry): err=%v refusal=%+v, want priced", err, refusal)
 	}
@@ -174,7 +177,7 @@ func TestSlugRegionAndCurrencyAgreement(t *testing.T) {
 	eurEntry := usdEntry("alb-hours", "Elastic Load Balancing", "hours", "eu-central-1")
 	eurEntry.Currency = "EUR"
 	entries = entriesBySlug(eurEntry)
-	_, refusal, err = Evaluate(manifest, spec, entries)
+	_, refusal, err = Evaluate(manifest, spec, entries, nil)
 	if err != nil {
 		t.Fatalf("Evaluate(wrong currency): %v", err)
 	}
@@ -219,7 +222,7 @@ func TestAttributeLookup(t *testing.T) {
 	other := usdEntry("rds-db-r5-large-postgres-multi-az", "Amazon Relational Database Service", "hours", "us-west-2")
 	other.Attributes = map[string]string{"instance_class": "db.r5.large", "engine": "postgres", "deployment": "multi-az"}
 
-	preset, refusal, err := Evaluate(manifest, spec, entriesBySlug(matching, other))
+	preset, refusal, err := Evaluate(manifest, spec, entriesBySlug(matching, other), nil)
 	if err != nil || refusal != nil {
 		t.Fatalf("Evaluate: err=%v refusal=%+v", err, refusal)
 	}
@@ -229,7 +232,7 @@ func TestAttributeLookup(t *testing.T) {
 
 	// An unpriced instance class refuses -- never a guess.
 	manifest.Spec.InstanceClass = "db.x2iedn.24xlarge"
-	_, refusal, err = Evaluate(manifest, spec, entriesBySlug(matching, other))
+	_, refusal, err = Evaluate(manifest, spec, entriesBySlug(matching, other), nil)
 	if err != nil {
 		t.Fatalf("Evaluate(unpriced): %v", err)
 	}
@@ -237,16 +240,11 @@ func TestAttributeLookup(t *testing.T) {
 		t.Fatalf("unpriced class: want a no-pinned-price refusal, got %+v", refusal)
 	}
 
-	// Two entries wearing the same identity refuse as ambiguous.
-	manifest.Spec.InstanceClass = "db.m6g.large"
-	duplicate := usdEntry("rds-duplicate", "Amazon Relational Database Service", "hours", "us-west-2")
-	duplicate.Attributes = matching.GetAttributes()
-	_, refusal, err = Evaluate(manifest, spec, entriesBySlug(matching, duplicate))
-	if err != nil {
-		t.Fatalf("Evaluate(ambiguous): %v", err)
-	}
-	if refusal == nil || !strings.Contains(refusal.Reason, "ambiguous") {
-		t.Fatalf("ambiguous lookup: want an ambiguity refusal, got %+v", refusal)
+	// Two entries wearing the same identity never become a book.
+	duplicate := proto.Clone(matching).(*pricebookv1.PriceBookEntry)
+	duplicate.Name = "duplicate"
+	if _, err := pricebook.NewBook(&pricebookv1.PriceBookSpec{Entries: []*pricebookv1.PriceBookEntry{matching, duplicate}}); err == nil {
+		t.Fatal("two entries with one lookup identity were accepted")
 	}
 }
 
@@ -279,7 +277,7 @@ func TestRepeatedBindingPlurality(t *testing.T) {
 	entry.Attributes = map[string]string{"instance_type": "m6i.large"}
 	entries := entriesBySlug(entry)
 
-	preset, refusal, err := Evaluate(manifest, spec, entries)
+	preset, refusal, err := Evaluate(manifest, spec, entries, nil)
 	if err != nil || refusal != nil {
 		t.Fatalf("Evaluate(single type): err=%v refusal=%+v", err, refusal)
 	}
@@ -288,7 +286,7 @@ func TestRepeatedBindingPlurality(t *testing.T) {
 	}
 
 	manifest.Spec.InstanceTypes = []string{"m6i.large", "m5.large", "m6a.large"}
-	_, refusal, err = Evaluate(manifest, spec, entries)
+	_, refusal, err = Evaluate(manifest, spec, entries, nil)
 	if err != nil {
 		t.Fatalf("Evaluate(several types): %v", err)
 	}
@@ -336,7 +334,7 @@ func TestRefusalRulesAndZeroQuantity(t *testing.T) {
 		LaunchTemplate: &eksngv1.AwsEksNodeGroupLaunchTemplate{},
 		Scaling:        &eksngv1.AwsEksNodeGroupScalingConfig{MinSize: 2},
 	}}
-	_, refusal, err := Evaluate(withTemplate, spec, entries)
+	_, refusal, err := Evaluate(withTemplate, spec, entries, nil)
 	if err != nil {
 		t.Fatalf("Evaluate(launch template): %v", err)
 	}
@@ -352,7 +350,7 @@ func TestRefusalRulesAndZeroQuantity(t *testing.T) {
 		CapacityType:  eksngv1.AwsEksNodeGroupCapacityType_spot,
 		Scaling:       &eksngv1.AwsEksNodeGroupScalingConfig{MinSize: 0, MaxSize: 10, DesiredSize: 3},
 	}}
-	preset, refusal, err := Evaluate(spot, spec, entries)
+	preset, refusal, err := Evaluate(spot, spec, entries, nil)
 	if err != nil || refusal != nil {
 		t.Fatalf("Evaluate(spot): err=%v refusal=%+v", err, refusal)
 	}
@@ -372,7 +370,7 @@ func TestRefusalRulesAndZeroQuantity(t *testing.T) {
 		InstanceTypes: []string{"m6i.large"},
 		Scaling:       &eksngv1.AwsEksNodeGroupScalingConfig{MinSize: 2, MaxSize: 5, DesiredSize: 2},
 	}}
-	preset, refusal, err = Evaluate(onDemand, spec, entries)
+	preset, refusal, err = Evaluate(onDemand, spec, entries, nil)
 	if err != nil || refusal != nil {
 		t.Fatalf("Evaluate(on-demand): err=%v refusal=%+v", err, refusal)
 	}
@@ -425,7 +423,7 @@ func TestReferencePresence(t *testing.T) {
 	// Reference arm populated: the field IS configured -- the in-use rule
 	// fires and the idle rule does not.
 	attached := &eipv1.AwsElasticIp{Spec: &eipv1.AwsElasticIpSpec{Region: "us-east-1", Instance: byReference}}
-	preset, refusal, err := Evaluate(attached, spec, entries)
+	preset, refusal, err := Evaluate(attached, spec, entries, nil)
 	if err != nil || refusal != nil {
 		t.Fatalf("Evaluate(by reference): err=%v refusal=%+v", err, refusal)
 	}
@@ -439,7 +437,7 @@ func TestReferencePresence(t *testing.T) {
 		"absent":      nil,
 	} {
 		manifest := &eipv1.AwsElasticIp{Spec: &eipv1.AwsElasticIpSpec{Region: "us-east-1", Instance: instance}}
-		preset, refusal, err := Evaluate(manifest, spec, entries)
+		preset, refusal, err := Evaluate(manifest, spec, entries, nil)
 		if err != nil || refusal != nil {
 			t.Fatalf("Evaluate(%s): err=%v refusal=%+v", name, err, refusal)
 		}
@@ -461,7 +459,7 @@ func TestReferencePresence(t *testing.T) {
 		}},
 		Lines: spec.Lines[1:2],
 	}
-	_, refusal, err = Evaluate(attached, refusing, entries)
+	_, refusal, err = Evaluate(attached, refusing, entries, nil)
 	if err != nil {
 		t.Fatalf("Evaluate(refusal by reference): %v", err)
 	}
@@ -495,7 +493,7 @@ func TestMergeAndDefaults(t *testing.T) {
 	}
 	entries := entriesBySlug(usdEntry("rds-gp3-storage", "Amazon Relational Database Service", "GB-months", "us-west-2"))
 
-	preset, refusal, err := Evaluate(manifest, spec, entries)
+	preset, refusal, err := Evaluate(manifest, spec, entries, nil)
 	if err != nil || refusal != nil {
 		t.Fatalf("Evaluate: err=%v refusal=%+v", err, refusal)
 	}
@@ -559,7 +557,7 @@ func TestExpandOverPerElementPricing(t *testing.T) {
 			{Name: "reader-1", InstanceClass: "db.r6g.large"},
 		},
 	}}
-	preset, refusal, err := Evaluate(manifest, spec, entries)
+	preset, refusal, err := Evaluate(manifest, spec, entries, nil)
 	if err != nil || refusal != nil {
 		t.Fatalf("Evaluate(homogeneous): err=%v refusal=%+v", err, refusal)
 	}
@@ -579,7 +577,7 @@ func TestExpandOverPerElementPricing(t *testing.T) {
 
 	// Heterogeneous classes keep their own lines, first-appearance order.
 	manifest.Spec.Instances[1].InstanceClass = "db.r6g.xlarge"
-	preset, refusal, err = Evaluate(manifest, spec, entries)
+	preset, refusal, err = Evaluate(manifest, spec, entries, nil)
 	if err != nil || refusal != nil {
 		t.Fatalf("Evaluate(heterogeneous): err=%v refusal=%+v", err, refusal)
 	}
@@ -597,7 +595,7 @@ func TestExpandOverPerElementPricing(t *testing.T) {
 	// element_applies_when filters elements: a serverless instance
 	// contributes nothing while its provisioned sibling still prices.
 	manifest.Spec.Instances[1].InstanceClass = "db.serverless"
-	preset, refusal, err = Evaluate(manifest, spec, entries)
+	preset, refusal, err = Evaluate(manifest, spec, entries, nil)
 	if err != nil || refusal != nil {
 		t.Fatalf("Evaluate(filtered): err=%v refusal=%+v", err, refusal)
 	}
@@ -609,7 +607,7 @@ func TestExpandOverPerElementPricing(t *testing.T) {
 	// root value the rule's conditions reject drops every element.
 	manifest.Spec.Instances[1].InstanceClass = "db.r6g.large"
 	manifest.Spec.EngineMode = "serverless"
-	preset, refusal, err = Evaluate(manifest, spec, entries)
+	preset, refusal, err = Evaluate(manifest, spec, entries, nil)
 	if err != nil || refusal != nil {
 		t.Fatalf("Evaluate(root-gated): err=%v refusal=%+v", err, refusal)
 	}
@@ -621,7 +619,7 @@ func TestExpandOverPerElementPricing(t *testing.T) {
 	// An element whose class the book does not carry refuses the WHOLE
 	// estimate -- a total missing an instance it owes is a lie.
 	manifest.Spec.Instances[1].InstanceClass = "db.r6g.4xlarge"
-	_, refusal, err = Evaluate(manifest, spec, entries)
+	_, refusal, err = Evaluate(manifest, spec, entries, nil)
 	if err != nil {
 		t.Fatalf("Evaluate(unpriced): %v", err)
 	}
@@ -631,7 +629,7 @@ func TestExpandOverPerElementPricing(t *testing.T) {
 
 	// An empty list emits nothing.
 	manifest.Spec.Instances = nil
-	preset, refusal, err = Evaluate(manifest, spec, entries)
+	preset, refusal, err = Evaluate(manifest, spec, entries, nil)
 	if err != nil || refusal != nil {
 		t.Fatalf("Evaluate(empty): err=%v refusal=%+v", err, refusal)
 	}
@@ -641,7 +639,7 @@ func TestExpandOverPerElementPricing(t *testing.T) {
 
 	// expand_over must name a repeated message field.
 	spec.Lines[0].ExpandOver = "engine"
-	if _, _, err := Evaluate(manifest, spec, entries); err == nil {
+	if _, _, err := Evaluate(manifest, spec, entries, nil); err == nil {
 		t.Fatal("expand_over on a scalar field: want an error, got none")
 	}
 }
@@ -700,7 +698,7 @@ func TestAnyElementCondition(t *testing.T) {
 			{Name: "rate-limit", Statement: &wafv1.AwsWafWebAclStatement{}},
 		},
 	}}
-	preset, refusal, err := Evaluate(manifest, spec, entries)
+	preset, refusal, err := Evaluate(manifest, spec, entries, nil)
 	if err != nil || refusal != nil {
 		t.Fatalf("Evaluate(core groups): err=%v refusal=%+v", err, refusal)
 	}
@@ -710,7 +708,7 @@ func TestAnyElementCondition(t *testing.T) {
 
 	// Any element referencing the subscription group refuses.
 	manifest.Spec.Rules = append(manifest.Spec.Rules, managedGroup("AWSManagedRulesBotControlRuleSet"))
-	_, refusal, err = Evaluate(manifest, spec, entries)
+	_, refusal, err = Evaluate(manifest, spec, entries, nil)
 	if err != nil {
 		t.Fatalf("Evaluate(bot control): %v", err)
 	}
@@ -720,14 +718,14 @@ func TestAnyElementCondition(t *testing.T) {
 
 	// An empty list satisfies nothing.
 	manifest.Spec.Rules = nil
-	_, refusal, err = Evaluate(manifest, spec, entries)
+	_, refusal, err = Evaluate(manifest, spec, entries, nil)
 	if err != nil || refusal != nil {
 		t.Fatalf("Evaluate(no rules): err=%v refusal=%+v", err, refusal)
 	}
 
 	// any_element_of must name a repeated message field.
 	spec.Refusals[0].When[0].AnyElementOf = "name"
-	if _, _, err := Evaluate(manifest, spec, entries); err == nil {
+	if _, _, err := Evaluate(manifest, spec, entries, nil); err == nil {
 		t.Fatal("any_element_of on a scalar field: want an error, got none")
 	}
 }
@@ -759,7 +757,7 @@ func TestSubtractBaseline(t *testing.T) {
 	entries := entriesBySlug(usdEntry("gp3-iops", "Amazon Elastic Block Store", "IOPS-months", "us-east-1"))
 
 	manifest := &ebsv1.AwsEbsVolume{Spec: &ebsv1.AwsEbsVolumeSpec{Iops: 6000}}
-	preset, refusal, err := Evaluate(manifest, spec, entries)
+	preset, refusal, err := Evaluate(manifest, spec, entries, nil)
 	if err != nil || refusal != nil {
 		t.Fatalf("Evaluate(6000): err=%v refusal=%+v", err, refusal)
 	}
@@ -769,7 +767,7 @@ func TestSubtractBaseline(t *testing.T) {
 
 	// At the baseline the excess is an honest zero and the line drops.
 	manifest.Spec.Iops = 3000
-	preset, refusal, err = Evaluate(manifest, spec, entries)
+	preset, refusal, err = Evaluate(manifest, spec, entries, nil)
 	if err != nil || refusal != nil {
 		t.Fatalf("Evaluate(3000): err=%v refusal=%+v", err, refusal)
 	}
@@ -779,7 +777,7 @@ func TestSubtractBaseline(t *testing.T) {
 
 	// Unset (zero) floors at zero, never a negative quantity.
 	manifest.Spec.Iops = 0
-	preset, refusal, err = Evaluate(manifest, spec, entries)
+	preset, refusal, err = Evaluate(manifest, spec, entries, nil)
 	if err != nil || refusal != nil {
 		t.Fatalf("Evaluate(unset): err=%v refusal=%+v", err, refusal)
 	}
@@ -791,7 +789,7 @@ func TestSubtractBaseline(t *testing.T) {
 	// dialed-performance per-hour shape.
 	spec.Lines[0].Quantity = []*derivationv1.QuantityFactor{subtractFactor("iops", "3000"), hoursFactor()}
 	manifest.Spec.Iops = 8000
-	preset, refusal, err = Evaluate(manifest, spec, entries)
+	preset, refusal, err = Evaluate(manifest, spec, entries, nil)
 	if err != nil || refusal != nil {
 		t.Fatalf("Evaluate(8000 x hours): err=%v refusal=%+v", err, refusal)
 	}
@@ -802,7 +800,7 @@ func TestSubtractBaseline(t *testing.T) {
 	// A non-positive or malformed baseline is a malformed derivation.
 	for _, bad := range []string{"0", "abc", ""} {
 		spec.Lines[0].Quantity = []*derivationv1.QuantityFactor{subtractFactor("iops", bad)}
-		if _, _, err := Evaluate(manifest, spec, entries); err == nil {
+		if _, _, err := Evaluate(manifest, spec, entries, nil); err == nil {
 			t.Errorf("baseline %q: want an error, got none", bad)
 		}
 	}
@@ -835,7 +833,7 @@ func TestStartsWithCondition(t *testing.T) {
 	entries := entriesBySlug(usdEntry("rds-hours", "Amazon Relational Database Service", "hours", "us-west-2"))
 
 	manifest := &rdsclusterv1.AwsRdsCluster{Spec: &rdsclusterv1.AwsRdsClusterSpec{EngineVersion: "8.0.mysql_aurora.3.05.2"}}
-	_, refusal, err := Evaluate(manifest, spec, entries)
+	_, refusal, err := Evaluate(manifest, spec, entries, nil)
 	if err != nil {
 		t.Fatalf("Evaluate(8.x): %v", err)
 	}
@@ -845,7 +843,7 @@ func TestStartsWithCondition(t *testing.T) {
 
 	// A different family prices normally.
 	manifest.Spec.EngineVersion = "5.7.mysql_aurora.2.11.4"
-	preset, refusal, err := Evaluate(manifest, spec, entries)
+	preset, refusal, err := Evaluate(manifest, spec, entries, nil)
 	if err != nil || refusal != nil {
 		t.Fatalf("Evaluate(5.7): err=%v refusal=%+v", err, refusal)
 	}
@@ -855,14 +853,14 @@ func TestStartsWithCondition(t *testing.T) {
 
 	// An unset field renders empty and never matches a non-empty prefix.
 	manifest.Spec.EngineVersion = ""
-	_, refusal, err = Evaluate(manifest, spec, entries)
+	_, refusal, err = Evaluate(manifest, spec, entries, nil)
 	if err != nil || refusal != nil {
 		t.Fatalf("Evaluate(unset): err=%v refusal=%+v", err, refusal)
 	}
 
 	// An empty prefix is a malformed derivation, not a vacuous match.
 	spec.Refusals[0].When[0].Value = ""
-	if _, _, err := Evaluate(manifest, spec, entries); err == nil {
+	if _, _, err := Evaluate(manifest, spec, entries, nil); err == nil {
 		t.Fatal("empty starts_with value: want an error, got none")
 	}
 }

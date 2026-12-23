@@ -1,0 +1,349 @@
+# Cost derivation: a PostgreSQL flexible server bills its compute size by
+# the hour and its provisioned storage by the GiB-month. A standby server
+# doubles both, and an elastic cluster multiplies both by its nodes.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: azurepostgresqlflexibleserver
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: eastus
+  tables:
+    - name: compute
+      rows:
+        - {match: [GP_Standard_D2s_v3], values: {series: Dsv3, vcores: '2'}}
+        - {match: [GP_Standard_D4s_v3], values: {series: Dsv3, vcores: '4'}}
+        - {match: [GP_Standard_D8s_v3], values: {series: Dsv3, vcores: '8'}}
+        - {match: [GP_Standard_D16s_v3], values: {series: Dsv3, vcores: '16'}}
+        - {match: [GP_Standard_D32s_v3], values: {series: Dsv3, vcores: '32'}}
+        - {match: [GP_Standard_D48s_v3], values: {series: Dsv3, vcores: '48'}}
+        - {match: [GP_Standard_D64s_v3], values: {series: Dsv3, vcores: '64'}}
+        - {match: [GP_Standard_D2ds_v4], values: {series: Ddsv4, vcores: '2'}}
+        - {match: [GP_Standard_D4ds_v4], values: {series: Ddsv4, vcores: '4'}}
+        - {match: [GP_Standard_D8ds_v4], values: {series: Ddsv4, vcores: '8'}}
+        - {match: [GP_Standard_D16ds_v4], values: {series: Ddsv4, vcores: '16'}}
+        - {match: [GP_Standard_D32ds_v4], values: {series: Ddsv4, vcores: '32'}}
+        - {match: [GP_Standard_D48ds_v4], values: {series: Ddsv4, vcores: '48'}}
+        - {match: [GP_Standard_D64ds_v4], values: {series: Ddsv4, vcores: '64'}}
+        - {match: [GP_Standard_D2ds_v5], values: {series: Ddsv5, vcores: '2'}}
+        - {match: [GP_Standard_D4ds_v5], values: {series: Ddsv5, vcores: '4'}}
+        - {match: [GP_Standard_D8ds_v5], values: {series: Ddsv5, vcores: '8'}}
+        - {match: [GP_Standard_D16ds_v5], values: {series: Ddsv5, vcores: '16'}}
+        - {match: [GP_Standard_D32ds_v5], values: {series: Ddsv5, vcores: '32'}}
+        - {match: [GP_Standard_D48ds_v5], values: {series: Ddsv5, vcores: '48'}}
+        - {match: [GP_Standard_D64ds_v5], values: {series: Ddsv5, vcores: '64'}}
+        - {match: [GP_Standard_D96ds_v5], values: {series: Ddsv5, vcores: '96'}}
+        - {match: [GP_Standard_D2ads_v5], values: {series: Dadsv5, vcores: '2'}}
+        - {match: [GP_Standard_D4ads_v5], values: {series: Dadsv5, vcores: '4'}}
+        - {match: [GP_Standard_D8ads_v5], values: {series: Dadsv5, vcores: '8'}}
+        - {match: [GP_Standard_D16ads_v5], values: {series: Dadsv5, vcores: '16'}}
+        - {match: [GP_Standard_D32ads_v5], values: {series: Dadsv5, vcores: '32'}}
+        - {match: [GP_Standard_D48ads_v5], values: {series: Dadsv5, vcores: '48'}}
+        - {match: [GP_Standard_D64ads_v5], values: {series: Dadsv5, vcores: '64'}}
+        - {match: [GP_Standard_D96ads_v5], values: {series: Dadsv5, vcores: '96'}}
+        - {match: [MO_Standard_E2s_v3], values: {series: Esv3, vcores: '2'}}
+        - {match: [MO_Standard_E4s_v3], values: {series: Esv3, vcores: '4'}}
+        - {match: [MO_Standard_E8s_v3], values: {series: Esv3, vcores: '8'}}
+        - {match: [MO_Standard_E16s_v3], values: {series: Esv3, vcores: '16'}}
+        - {match: [MO_Standard_E20s_v3], values: {series: Esv3, vcores: '20'}}
+        - {match: [MO_Standard_E32s_v3], values: {series: Esv3, vcores: '32'}}
+        - {match: [MO_Standard_E48s_v3], values: {series: Esv3, vcores: '48'}}
+        - {match: [MO_Standard_E64s_v3], values: {series: Esv3, vcores: '64'}}
+        - {match: [MO_Standard_E2ds_v4], values: {series: Edsv4, vcores: '2'}}
+        - {match: [MO_Standard_E4ds_v4], values: {series: Edsv4, vcores: '4'}}
+        - {match: [MO_Standard_E8ds_v4], values: {series: Edsv4, vcores: '8'}}
+        - {match: [MO_Standard_E16ds_v4], values: {series: Edsv4, vcores: '16'}}
+        - {match: [MO_Standard_E20ds_v4], values: {series: Edsv4, vcores: '20'}}
+        - {match: [MO_Standard_E32ds_v4], values: {series: Edsv4, vcores: '32'}}
+        - {match: [MO_Standard_E48ds_v4], values: {series: Edsv4, vcores: '48'}}
+        - {match: [MO_Standard_E64ds_v4], values: {series: Edsv4, vcores: '64'}}
+        - {match: [MO_Standard_E2ds_v5], values: {series: Edsv5, vcores: '2'}}
+        - {match: [MO_Standard_E4ds_v5], values: {series: Edsv5, vcores: '4'}}
+        - {match: [MO_Standard_E8ds_v5], values: {series: Edsv5, vcores: '8'}}
+        - {match: [MO_Standard_E16ds_v5], values: {series: Edsv5, vcores: '16'}}
+        - {match: [MO_Standard_E20ds_v5], values: {series: Edsv5, vcores: '20'}}
+        - {match: [MO_Standard_E32ds_v5], values: {series: Edsv5, vcores: '32'}}
+        - {match: [MO_Standard_E48ds_v5], values: {series: Edsv5, vcores: '48'}}
+        - {match: [MO_Standard_E64ds_v5], values: {series: Edsv5, vcores: '64'}}
+        - {match: [MO_Standard_E96ds_v5], values: {series: Edsv5, vcores: '96'}}
+        - {match: [MO_Standard_E2ads_v5], values: {series: Eadsv5, vcores: '2'}}
+        - {match: [MO_Standard_E4ads_v5], values: {series: Eadsv5, vcores: '4'}}
+        - {match: [MO_Standard_E8ads_v5], values: {series: Eadsv5, vcores: '8'}}
+        - {match: [MO_Standard_E16ads_v5], values: {series: Eadsv5, vcores: '16'}}
+        - {match: [MO_Standard_E20ads_v5], values: {series: Eadsv5, vcores: '20'}}
+        - {match: [MO_Standard_E32ads_v5], values: {series: Eadsv5, vcores: '32'}}
+        - {match: [MO_Standard_E48ads_v5], values: {series: Eadsv5, vcores: '48'}}
+        - {match: [MO_Standard_E64ads_v5], values: {series: Eadsv5, vcores: '64'}}
+        - {match: [MO_Standard_E96ads_v5], values: {series: Eadsv5, vcores: '96'}}
+        - {match: [GP_Standard_D2s_v6], values: {series: Dsv6, vcores: '2'}}
+        - {match: [GP_Standard_D4s_v6], values: {series: Dsv6, vcores: '4'}}
+        - {match: [GP_Standard_D8s_v6], values: {series: Dsv6, vcores: '8'}}
+        - {match: [GP_Standard_D16s_v6], values: {series: Dsv6, vcores: '16'}}
+        - {match: [GP_Standard_D32s_v6], values: {series: Dsv6, vcores: '32'}}
+        - {match: [GP_Standard_D48s_v6], values: {series: Dsv6, vcores: '48'}}
+        - {match: [GP_Standard_D64s_v6], values: {series: Dsv6, vcores: '64'}}
+        - {match: [GP_Standard_D96s_v6], values: {series: Dsv6, vcores: '96'}}
+        - {match: [GP_Standard_D2ds_v6], values: {series: Ddsv6, vcores: '2'}}
+        - {match: [GP_Standard_D4ds_v6], values: {series: Ddsv6, vcores: '4'}}
+        - {match: [GP_Standard_D8ds_v6], values: {series: Ddsv6, vcores: '8'}}
+        - {match: [GP_Standard_D16ds_v6], values: {series: Ddsv6, vcores: '16'}}
+        - {match: [GP_Standard_D32ds_v6], values: {series: Ddsv6, vcores: '32'}}
+        - {match: [GP_Standard_D48ds_v6], values: {series: Ddsv6, vcores: '48'}}
+        - {match: [GP_Standard_D64ds_v6], values: {series: Ddsv6, vcores: '64'}}
+        - {match: [GP_Standard_D96ds_v6], values: {series: Ddsv6, vcores: '96'}}
+        - {match: [GP_Standard_D2as_v6], values: {series: Dasv6, vcores: '2'}}
+        - {match: [GP_Standard_D4as_v6], values: {series: Dasv6, vcores: '4'}}
+        - {match: [GP_Standard_D8as_v6], values: {series: Dasv6, vcores: '8'}}
+        - {match: [GP_Standard_D16as_v6], values: {series: Dasv6, vcores: '16'}}
+        - {match: [GP_Standard_D32as_v6], values: {series: Dasv6, vcores: '32'}}
+        - {match: [GP_Standard_D48as_v6], values: {series: Dasv6, vcores: '48'}}
+        - {match: [GP_Standard_D64as_v6], values: {series: Dasv6, vcores: '64'}}
+        - {match: [GP_Standard_D96as_v6], values: {series: Dasv6, vcores: '96'}}
+        - {match: [GP_Standard_D2ads_v6], values: {series: Dadsv6, vcores: '2'}}
+        - {match: [GP_Standard_D4ads_v6], values: {series: Dadsv6, vcores: '4'}}
+        - {match: [GP_Standard_D8ads_v6], values: {series: Dadsv6, vcores: '8'}}
+        - {match: [GP_Standard_D16ads_v6], values: {series: Dadsv6, vcores: '16'}}
+        - {match: [GP_Standard_D32ads_v6], values: {series: Dadsv6, vcores: '32'}}
+        - {match: [GP_Standard_D48ads_v6], values: {series: Dadsv6, vcores: '48'}}
+        - {match: [GP_Standard_D64ads_v6], values: {series: Dadsv6, vcores: '64'}}
+        - {match: [GP_Standard_D96ads_v6], values: {series: Dadsv6, vcores: '96'}}
+        - {match: [MO_Standard_E2s_v6], values: {series: Esv6, vcores: '2'}}
+        - {match: [MO_Standard_E4s_v6], values: {series: Esv6, vcores: '4'}}
+        - {match: [MO_Standard_E8s_v6], values: {series: Esv6, vcores: '8'}}
+        - {match: [MO_Standard_E16s_v6], values: {series: Esv6, vcores: '16'}}
+        - {match: [MO_Standard_E20s_v6], values: {series: Esv6, vcores: '20'}}
+        - {match: [MO_Standard_E32s_v6], values: {series: Esv6, vcores: '32'}}
+        - {match: [MO_Standard_E48s_v6], values: {series: Esv6, vcores: '48'}}
+        - {match: [MO_Standard_E64s_v6], values: {series: Esv6, vcores: '64'}}
+        - {match: [MO_Standard_E96s_v6], values: {series: Esv6, vcores: '96'}}
+        - {match: [MO_Standard_E2ds_v6], values: {series: Edsv6, vcores: '2'}}
+        - {match: [MO_Standard_E4ds_v6], values: {series: Edsv6, vcores: '4'}}
+        - {match: [MO_Standard_E8ds_v6], values: {series: Edsv6, vcores: '8'}}
+        - {match: [MO_Standard_E16ds_v6], values: {series: Edsv6, vcores: '16'}}
+        - {match: [MO_Standard_E20ds_v6], values: {series: Edsv6, vcores: '20'}}
+        - {match: [MO_Standard_E32ds_v6], values: {series: Edsv6, vcores: '32'}}
+        - {match: [MO_Standard_E48ds_v6], values: {series: Edsv6, vcores: '48'}}
+        - {match: [MO_Standard_E64ds_v6], values: {series: Edsv6, vcores: '64'}}
+        - {match: [MO_Standard_E96ds_v6], values: {series: Edsv6, vcores: '96'}}
+        - {match: [MO_Standard_E2as_v6], values: {series: Easv6, vcores: '2'}}
+        - {match: [MO_Standard_E4as_v6], values: {series: Easv6, vcores: '4'}}
+        - {match: [MO_Standard_E8as_v6], values: {series: Easv6, vcores: '8'}}
+        - {match: [MO_Standard_E16as_v6], values: {series: Easv6, vcores: '16'}}
+        - {match: [MO_Standard_E20as_v6], values: {series: Easv6, vcores: '20'}}
+        - {match: [MO_Standard_E32as_v6], values: {series: Easv6, vcores: '32'}}
+        - {match: [MO_Standard_E48as_v6], values: {series: Easv6, vcores: '48'}}
+        - {match: [MO_Standard_E64as_v6], values: {series: Easv6, vcores: '64'}}
+        - {match: [MO_Standard_E96as_v6], values: {series: Easv6, vcores: '96'}}
+        - {match: [MO_Standard_E2ads_v6], values: {series: Eadsv6, vcores: '2'}}
+        - {match: [MO_Standard_E4ads_v6], values: {series: Eadsv6, vcores: '4'}}
+        - {match: [MO_Standard_E8ads_v6], values: {series: Eadsv6, vcores: '8'}}
+        - {match: [MO_Standard_E16ads_v6], values: {series: Eadsv6, vcores: '16'}}
+        - {match: [MO_Standard_E20ads_v6], values: {series: Eadsv6, vcores: '20'}}
+        - {match: [MO_Standard_E32ads_v6], values: {series: Eadsv6, vcores: '32'}}
+        - {match: [MO_Standard_E48ads_v6], values: {series: Eadsv6, vcores: '48'}}
+        - {match: [MO_Standard_E64ads_v6], values: {series: Eadsv6, vcores: '64'}}
+        - {match: [MO_Standard_E96ads_v6], values: {series: Eadsv6, vcores: '96'}}
+        - {match: [GP_Standard_D2s_v5], values: {series: Dsv5, vcores: '2'}}
+        - {match: [GP_Standard_D4s_v5], values: {series: Dsv5, vcores: '4'}}
+        - {match: [GP_Standard_D8s_v5], values: {series: Dsv5, vcores: '8'}}
+        - {match: [GP_Standard_D16s_v5], values: {series: Dsv5, vcores: '16'}}
+        - {match: [GP_Standard_D32s_v5], values: {series: Dsv5, vcores: '32'}}
+        - {match: [GP_Standard_D48s_v5], values: {series: Dsv5, vcores: '48'}}
+        - {match: [GP_Standard_D64s_v5], values: {series: Dsv5, vcores: '64'}}
+        - {match: [GP_Standard_D96s_v5], values: {series: Dsv5, vcores: '96'}}
+        - {match: [GP_Standard_D2as_v5], values: {series: Dasv5, vcores: '2'}}
+        - {match: [GP_Standard_D4as_v5], values: {series: Dasv5, vcores: '4'}}
+        - {match: [GP_Standard_D8as_v5], values: {series: Dasv5, vcores: '8'}}
+        - {match: [GP_Standard_D16as_v5], values: {series: Dasv5, vcores: '16'}}
+        - {match: [GP_Standard_D32as_v5], values: {series: Dasv5, vcores: '32'}}
+        - {match: [GP_Standard_D48as_v5], values: {series: Dasv5, vcores: '48'}}
+        - {match: [GP_Standard_D64as_v5], values: {series: Dasv5, vcores: '64'}}
+        - {match: [GP_Standard_D96as_v5], values: {series: Dasv5, vcores: '96'}}
+        - {match: [MO_Standard_E2s_v5], values: {series: Esv5, vcores: '2'}}
+        - {match: [MO_Standard_E4s_v5], values: {series: Esv5, vcores: '4'}}
+        - {match: [MO_Standard_E8s_v5], values: {series: Esv5, vcores: '8'}}
+        - {match: [MO_Standard_E16s_v5], values: {series: Esv5, vcores: '16'}}
+        - {match: [MO_Standard_E20s_v5], values: {series: Esv5, vcores: '20'}}
+        - {match: [MO_Standard_E32s_v5], values: {series: Esv5, vcores: '32'}}
+        - {match: [MO_Standard_E48s_v5], values: {series: Esv5, vcores: '48'}}
+        - {match: [MO_Standard_E64s_v5], values: {series: Esv5, vcores: '64'}}
+        - {match: [MO_Standard_E96s_v5], values: {series: Esv5, vcores: '96'}}
+        - {match: [MO_Standard_E2as_v5], values: {series: Easv5, vcores: '2'}}
+        - {match: [MO_Standard_E4as_v5], values: {series: Easv5, vcores: '4'}}
+        - {match: [MO_Standard_E8as_v5], values: {series: Easv5, vcores: '8'}}
+        - {match: [MO_Standard_E16as_v5], values: {series: Easv5, vcores: '16'}}
+        - {match: [MO_Standard_E20as_v5], values: {series: Easv5, vcores: '20'}}
+        - {match: [MO_Standard_E32as_v5], values: {series: Easv5, vcores: '32'}}
+        - {match: [MO_Standard_E48as_v5], values: {series: Easv5, vcores: '48'}}
+        - {match: [MO_Standard_E64as_v5], values: {series: Easv5, vcores: '64'}}
+        - {match: [MO_Standard_E96as_v5], values: {series: Easv5, vcores: '96'}}
+    - name: high_availability
+      rows:
+        - {match: [none], values: {servers: '1'}}
+        - {match: [ZONE_REDUNDANT, SAME_ZONE], values: {servers: '2'}}
+  refusals:
+    - when:
+        - field_path: sku_name
+          op: is_unset
+      reason: an unset sku_name inherits the source server's size, which this manifest does not carry
+    - when:
+        - field_path: create_mode
+          op: equals
+          value: POINT_IN_TIME_RESTORE
+        - field_path: storage_mb
+          op: is_unset
+      reason: a restored or replica server with no storage_mb inherits the source server's storage, which this manifest does not carry
+    - when:
+        - field_path: create_mode
+          op: equals
+          value: REPLICA
+        - field_path: storage_mb
+          op: is_unset
+      reason: a restored or replica server with no storage_mb inherits the source server's storage, which this manifest does not carry
+    - when:
+        - field_path: create_mode
+          op: equals
+          value: GEO_RESTORE
+        - field_path: storage_mb
+          op: is_unset
+      reason: a restored or replica server with no storage_mb inherits the source server's storage, which this manifest does not carry
+    - when:
+        - field_path: create_mode
+          op: equals
+          value: REVIVE_DROPPED
+        - field_path: storage_mb
+          op: is_unset
+      reason: a restored or replica server with no storage_mb inherits the source server's storage, which this manifest does not carry
+    - when:
+        - field_path: storage_tier
+          op: is_set
+      reason: a storage_tier above the size's default bills the higher tier, and those rates are not in the price book
+  lines:
+    - sku_meter: server compute
+      applies_when:
+        - field_path: sku_name
+          op: starts_with
+          value: B_
+      quantity:
+        - from_table:
+            table: high_availability
+            column: servers
+            field_path: high_availability.mode
+            default_when_unset: none
+        - field_value:
+            field_path: cluster.size
+            default_when_unset: '1'
+        - hours_in_month: true
+      price_lookup:
+        service_name: Azure Database for PostgreSQL
+        pricing_unit: hours
+        attributes:
+          - key: sku_name
+            from_field: sku_name
+      basis: a Burstable server bills its size every hour of the month, once more for a standby, and once for each node of an elastic cluster
+    - sku_meter: server compute vCores
+      applies_when:
+        - field_path: sku_name
+          op: starts_with
+          value: GP_
+      quantity:
+        - from_table:
+            table: compute
+            column: vcores
+            field_path: sku_name
+        - from_table:
+            table: high_availability
+            column: servers
+            field_path: high_availability.mode
+            default_when_unset: none
+        - field_value:
+            field_path: cluster.size
+            default_when_unset: '1'
+        - hours_in_month: true
+      price_lookup:
+        service_name: Azure Database for PostgreSQL
+        pricing_unit: vCore-hours
+        attributes:
+          - key: series
+            from_table:
+              table: compute
+              column: series
+              field_path: sku_name
+      basis: General Purpose vCores bill every hour of the month at the machine series' per-vCore rate, once more for a standby, and once for each node of an elastic cluster
+    - sku_meter: server compute vCores
+      applies_when:
+        - field_path: sku_name
+          op: starts_with
+          value: MO_
+      quantity:
+        - from_table:
+            table: compute
+            column: vcores
+            field_path: sku_name
+        - from_table:
+            table: high_availability
+            column: servers
+            field_path: high_availability.mode
+            default_when_unset: none
+        - field_value:
+            field_path: cluster.size
+            default_when_unset: '1'
+        - hours_in_month: true
+      price_lookup:
+        service_name: Azure Database for PostgreSQL
+        pricing_unit: vCore-hours
+        attributes:
+          - key: series
+            from_table:
+              table: compute
+              column: series
+              field_path: sku_name
+      basis: Memory Optimized vCores bill every hour of the month at the machine series' per-vCore rate, once more for a standby, and once for each node of an elastic cluster
+    - sku_meter: server storage
+      quantity:
+        - constant: '0.0009765625'
+        - field_value:
+            field_path: storage_mb
+            default_when_unset: '32768'
+        - from_table:
+            table: high_availability
+            column: servers
+            field_path: high_availability.mode
+            default_when_unset: none
+        - field_value:
+            field_path: cluster.size
+            default_when_unset: '1'
+      price_slug: postgres-flexible-storage
+      basis: provisioned storage in GiB (storage_mb / 1024; 32 GiB when unset), once more for a standby, and once for each node of an elastic cluster
+  at_most_refusals:
+    - when:
+        - field_path: auto_grow_enabled
+          op: equals
+          value: 'true'
+      reason: storage auto-grow can raise the provisioned storage, and nothing in this manifest caps it
+  exclusions:
+    - text: backup storage beyond the free allowance (100% of provisioned storage) follows how much the data changes
+    - applies_when:
+        - field_path: geo_redundant_backup_enabled
+          op: equals
+          value: 'true'
+      text: geo-redundant backups bill at about double the local backup rate
+    - applies_when:
+        - field_path: customer_managed_key
+          op: is_set
+      text: Key Vault operations for the customer-managed key bill on the vault
+    - text: network egress follows client placement
+  notes:
+    - applies_when:
+        - field_path: high_availability
+          op: is_set
+      text: 'A standby server is a second full server: compute and storage both double.'
+    - applies_when:
+        - field_path: sku_name
+          op: starts_with
+          value: B_
+      text: Burstable servers earn CPU credits while idle; sustained load beyond the baseline slows down, it does not bill more.

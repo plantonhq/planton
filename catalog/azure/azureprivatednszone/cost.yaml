@@ -19,7 +19,7 @@ spec:
       impact: One zone, one fee -- the sizing decision is how many zones the architecture creates, and Private Link is the usual multiplier (every privatelink.* service zone is its own monthly fee). The per-zone rate DROPS from the subscription's 26th private zone, so large estates get cheaper at the margin.
     - field_path: soa_record.minimum_ttl
       sku_meter: private zone queries
-      pricing_unit: queries
+      pricing_unit: million queries
       impact: The negative-caching TTL is the one spec field that touches the usage arm -- raising it lets resolvers cache "name does not exist" answers longer, trimming repeat billed queries at the cost of slower visibility for newly created records.
   estimate_exclusions:
     - query volume bills per million queries answered, aggregated across the subscription for billing, and is entirely traffic-dependent

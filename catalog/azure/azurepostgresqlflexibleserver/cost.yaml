@@ -52,6 +52,10 @@ spec:
       sku_meter: server compute
       pricing_unit: hours
       impact: REPLICA creates a full server billed at its own compute and storage rates; the primary it follows bills separately on its own component.
+    - field_path: sku_name
+      sku_meter: server compute vCores
+      pricing_unit: vCore-hours
+      impact: "General Purpose and Memory Optimized sizes bill each vCore by the hour, at their machine series' rate."
   estimate_exclusions:
     - backup storage beyond the free allowance (100% of provisioned storage) follows database churn and retention settings
     - network egress follows client placement

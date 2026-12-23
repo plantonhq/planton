@@ -26,7 +26,7 @@ spec:
           quantity_basis: capacity TUs (Azure's default 1 when unset) x 730 hours at the Standard Throughput Unit rate -- this arm covers sku STANDARD and an unspecified sku, which deploys STANDARD
           list_unit_price: "0.03"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Event Hubs' and armRegionName eq 'eastus' and meterName eq 'Standard Throughput Unit' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "43.8000"
       total_list_cost: "43.8000"
       exclusions:
@@ -46,7 +46,7 @@ spec:
           quantity_basis: capacity TUs (Azure's default 1 when unset) x 730 hours at the Standard Throughput Unit rate -- this arm covers sku STANDARD and an unspecified sku, which deploys STANDARD
           list_unit_price: "0.03"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Event Hubs' and armRegionName eq 'eastus' and meterName eq 'Standard Throughput Unit' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "21.9000"
       total_list_cost: "21.9000"
       exclusions:
@@ -65,7 +65,7 @@ spec:
           quantity_basis: capacity PUs (Azure sells 1, 2, 4, 8, or 16; default 1 when unset) x 730 hours at the Premium Processing Unit rate
           list_unit_price: "1.027"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Event Hubs' and armRegionName eq 'eastus' and meterName eq 'Premium Processing Unit' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "749.7100"
       total_list_cost: "749.7100"
       exclusions:

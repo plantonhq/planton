@@ -37,6 +37,10 @@ spec:
       sku_meter: vCPU duration
       pricing_unit: vCPU-hours
       impact: Pinning the group to an availability zone does not change the rate -- resilience across zones comes from running more groups, each billing its own capacity.
+    - field_path: os_type
+      sku_meter: Windows software duration
+      pricing_unit: vCPU-seconds
+      impact: "Windows groups bill their software for each vCPU they run, on top of the vCPU itself."
   estimate_exclusions:
     - image pulls bill the registry side (egress from the registry) and the seconds spent pulling
     - a private group's delegated subnet and any referenced identities are their own components; the group's own IP is free

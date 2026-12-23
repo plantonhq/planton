@@ -1,0 +1,105 @@
+# Cost derivation: a Standard load balancer bills one hourly fee that
+# covers its first five rules, then an hourly fee for each further rule. A
+# Gateway load balancer bills by the hour. Data processed is stated as a
+# rate. Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: azureloadbalancer
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: eastus
+  refusals:
+    - when:
+        - field_path: sku_tier
+          op: equals
+          value: GLOBAL
+      reason: a GLOBAL (cross-region) load balancer bills its own rule meters, which are not in the price book
+  lines:
+    - sku_meter: included LB rule hours
+      applies_when:
+        - field_path: sku
+          op: not_equals
+          value: GATEWAY
+        - field_path: rules
+          op: is_set
+      quantity:
+        - hours_in_month: true
+      price_slug: standard-lb-included-rules
+      basis: load-balancing and outbound rules bill one hourly fee together for the first five; inbound NAT rules are free
+    - sku_meter: included LB rule hours
+      applies_when:
+        - field_path: sku
+          op: not_equals
+          value: GATEWAY
+        - field_path: rules
+          op: is_unset
+        - field_path: outbound_rules
+          op: is_set
+      quantity:
+        - hours_in_month: true
+      price_slug: standard-lb-included-rules
+      basis: outbound rules bill the same hourly fee as load-balancing rules for the first five; inbound NAT rules are free
+    - sku_meter: overage LB rule hours
+      applies_when:
+        - field_path: sku
+          op: not_equals
+          value: GATEWAY
+      quantity:
+        - sum_of_counts:
+            count_of:
+              - rules
+              - outbound_rules
+            included: '5'
+        - hours_in_month: true
+      price_slug: standard-lb-additional-rule
+      basis: each load-balancing or outbound rule beyond the first five x 730 hours
+    - sku_meter: gateway hours
+      applies_when:
+        - field_path: sku
+          op: equals
+          value: GATEWAY
+      quantity:
+        - hours_in_month: true
+      price_slug: gateway-lb-hours
+      basis: one Gateway load balancer billed every hour of the month
+  rates:
+    - sku_meter: data processed
+      applies_when:
+        - field_path: sku
+          op: not_equals
+          value: GATEWAY
+      price_slug: standard-lb-data-processed
+      basis: every GB the load-balancing and outbound rules carry
+    - sku_meter: data processed
+      applies_when:
+        - field_path: sku
+          op: equals
+          value: GATEWAY
+      price_slug: gateway-lb-data-processed
+      basis: every GB that passes through the gateway load balancer
+  exclusions:
+    - text: the referenced public IPs and the backend machines bill on their own components
+    - applies_when:
+        - field_path: sku
+          op: equals
+          value: GATEWAY
+      text: each load balancer or machine chained to this gateway bills an hourly fee of its own
+  notes:
+    - applies_when:
+        - field_path: sku
+          op: not_equals
+          value: GATEWAY
+        - field_path: rules
+          op: is_unset
+        - field_path: outbound_rules
+          op: is_unset
+      text: With no load-balancing or outbound rule, a Standard load balancer costs nothing.
+    - applies_when:
+        - field_path: sku
+          op: not_equals
+          value: GATEWAY
+      text: Zone-redundant frontends cost the same as zonal ones.

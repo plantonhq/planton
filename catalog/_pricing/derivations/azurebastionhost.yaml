@@ -1,0 +1,98 @@
+# Cost derivation: a Bastion host bills its tier by the hour from creation
+# to deletion, with two instances included and each further scale unit
+# billed on its own. The DEVELOPER tier is free. Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: azurebastionhost
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: eastus
+  lines:
+    - sku_meter: gateway hours
+      applies_when:
+        - field_path: sku
+          op: not_equals
+          value: DEVELOPER
+        - field_path: sku
+          op: not_equals
+          value: STANDARD
+        - field_path: sku
+          op: not_equals
+          value: PREMIUM
+      quantity:
+        - hours_in_month: true
+      price_slug: bastion-basic-gateway
+      basis: one BASIC host (the default) billed every hour of the month; its two instances are included
+    - sku_meter: gateway hours
+      applies_when:
+        - field_path: sku
+          op: equals
+          value: STANDARD
+      quantity:
+        - hours_in_month: true
+      price_slug: bastion-standard-gateway
+      basis: one STANDARD host billed every hour of the month; its first two scale units are included
+    - sku_meter: additional instance hours
+      applies_when:
+        - field_path: sku
+          op: equals
+          value: STANDARD
+        - field_path: scale_units
+          op: is_set
+      quantity:
+        - subtract_baseline:
+            field_path: scale_units
+            baseline: '2'
+        - hours_in_month: true
+      price_slug: bastion-standard-additional-gateway
+      basis: each scale unit beyond the first two x 730 hours
+    - sku_meter: gateway hours
+      applies_when:
+        - field_path: sku
+          op: equals
+          value: PREMIUM
+      quantity:
+        - hours_in_month: true
+      price_slug: bastion-premium-gateway
+      basis: one PREMIUM host billed every hour of the month; its first two scale units are included
+    - sku_meter: additional instance hours
+      applies_when:
+        - field_path: sku
+          op: equals
+          value: PREMIUM
+        - field_path: scale_units
+          op: is_set
+      quantity:
+        - subtract_baseline:
+            field_path: scale_units
+            baseline: '2'
+        - hours_in_month: true
+      price_slug: bastion-premium-additional-gateway
+      basis: each scale unit beyond the first two x 730 hours
+  exclusions:
+    - text: data sent out through sessions bills per GB after the first 5 GB a month
+    - applies_when:
+        - field_path: ip_configuration
+          op: is_set
+      text: the public IP bills on its own component
+    - applies_when:
+        - field_path: session_recording_enabled
+          op: equals
+          value: 'true'
+      text: the recorded sessions bill as storage where they are kept
+  notes:
+    - applies_when:
+        - field_path: sku
+          op: not_equals
+          value: DEVELOPER
+      text: A host bills whether or not anyone is connected.
+    - applies_when:
+        - field_path: sku
+          op: equals
+          value: DEVELOPER
+      text: The DEVELOPER tier runs on shared infrastructure and is free.

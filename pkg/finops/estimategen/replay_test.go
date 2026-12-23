@@ -130,7 +130,7 @@ func TestPresetReplayHonesty(t *testing.T) {
 		if err != nil {
 			t.Fatalf("loading the committed derivation: %v", err)
 		}
-		entries, err := pricebook.Entries(root, "azure")
+		entries, err := pricebook.Read(root, "azure")
 		if err != nil {
 			t.Fatalf("loading the azure price book: %v", err)
 		}
@@ -143,7 +143,7 @@ func TestPresetReplayHonesty(t *testing.T) {
 				},
 			},
 		}}
-		preset, refusal, err := costestimator.Evaluate(manifest, derivation.GetSpec(), entries)
+		preset, refusal, err := costestimator.Evaluate(manifest, derivation.GetSpec(), entries, nil)
 		if err != nil || preset != nil {
 			t.Fatalf("Evaluate(cluster-placed): err=%v preset=%+v, want a refusal", err, preset)
 		}
@@ -338,7 +338,7 @@ func TestPresetReplayHonesty(t *testing.T) {
 		if err != nil {
 			t.Fatalf("loading the committed derivation: %v", err)
 		}
-		entries, err := pricebook.Entries(root, "aws")
+		entries, err := pricebook.Read(root, "aws")
 		if err != nil {
 			t.Fatalf("loading the aws price book: %v", err)
 		}
@@ -356,7 +356,7 @@ func TestPresetReplayHonesty(t *testing.T) {
 				},
 			}},
 		}}
-		preset, refusal, err := costestimator.Evaluate(manifest, derivation.GetSpec(), entries)
+		preset, refusal, err := costestimator.Evaluate(manifest, derivation.GetSpec(), entries, nil)
 		if err != nil || preset != nil {
 			t.Fatalf("Evaluate(bot control): err=%v preset=%+v, want a refusal", err, preset)
 		}
@@ -463,7 +463,7 @@ func TestPresetReplayHonesty(t *testing.T) {
 		if err != nil {
 			t.Fatalf("loading the committed derivation: %v", err)
 		}
-		entries, err := pricebook.Entries(root, "gcp")
+		entries, err := pricebook.Read(root, "gcp")
 		if err != nil {
 			t.Fatalf("loading the gcp price book: %v", err)
 		}
@@ -473,7 +473,7 @@ func TestPresetReplayHonesty(t *testing.T) {
 				ImageVersion: "composer-3-airflow-2.9.3",
 			},
 		}}
-		preset, refusal, err := costestimator.Evaluate(manifest, derivation.GetSpec(), entries)
+		preset, refusal, err := costestimator.Evaluate(manifest, derivation.GetSpec(), entries, nil)
 		if err != nil || preset != nil {
 			t.Fatalf("Evaluate(composer-3): err=%v preset=%+v, want a refusal", err, preset)
 		}

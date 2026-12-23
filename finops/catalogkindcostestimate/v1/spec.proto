@@ -160,9 +160,22 @@ message LineItem {
   // How at_most_quantity derives, in one plain sentence.
   string at_most_basis = 11;
 
-  // at_most_quantity x list_unit_price, as a decimal string. Set exactly
-  // when at_most_quantity is.
+  // at_most_quantity x at_most_list_unit_price, or x list_unit_price when
+  // that is empty, as a decimal string. Set exactly when at_most_quantity
+  // is.
   string at_most_cost = 12;
+
+  // The unit price at the ceiling, when growing also changes the rate (a
+  // container billed at the idle rate now and at the active rate at full
+  // load). Empty means list_unit_price values both.
+  string at_most_list_unit_price = 13;
+
+  // URL at_most_list_unit_price was read from. Set exactly when it is.
+  string at_most_price_source = 14;
+
+  // The date at_most_list_unit_price was read (YYYY-MM-DD). Set exactly
+  // when it is.
+  string at_most_retrieved_on = 15;
 }
 
 // CapacityFootprint states what a cluster-capacity preset reserves from

@@ -11,11 +11,11 @@ spec:
     - service_name: Azure Monitor
       sku_meter: metric alert time series
       pricing_unit: time-series-months
-      description: Every metric time series the rule monitors bills a flat monthly fee from creation until deletion, alerts fired or not -- 0.10 per time series at list in eastus. A rule with one criterion on one resource is one time series; more criteria, more scoped resources, or dimension splits each add one.
+      description: Every metric time series the rule monitors bills a flat monthly fee from creation until deletion, alerts fired or not, one per time series. A rule with one criterion on one resource is one time series; more criteria, more scoped resources, or dimension splits each add one.
     - service_name: Azure Monitor
       sku_meter: dynamic threshold
       pricing_unit: time-series-months
-      description: A dynamic (machine-learning) criterion bills a SECOND monthly fee per time series on top of the base metric-alert fee -- Microsoft prices the learned-band capability as its own meter at the same 0.10 list rate.
+      description: A dynamic (machine-learning) criterion bills a SECOND monthly fee per time series on top of the base metric-alert fee -- Microsoft prices the learned-band capability as its own meter, on top of the first.
   cost_drivers:
     - field_path: static_criteria
       sku_meter: metric alert time series
@@ -46,4 +46,4 @@ spec:
     - notifications the fired alert sends (email, SMS, voice, webhooks beyond the free monthly allowances) bill on the referenced AzureMonitorActionGroup component
     - dimension filters that split the evaluation multiply the billed time-series count by the live dimension values matched -- a count only the emitting resource knows
     - resource-group and subscription scopes bill per matching resource, a count that follows the live subscription's contents
-  notes: "An alert rule is a small always-on subscription: the meter is time series monitored per month, and it runs whether the alert ever fires or not. The arithmetic is criteria x scoped resources x dimension splits, at 0.10 per resulting time series (eastus list), doubled for dynamic thresholds by the add-on meter. Classic-generation alerts and activity-log alert rules are free by Microsoft's pricing page -- this component is the new-generation metric alert, which is the paid kind. Prices verified from Microsoft's Retail Prices API and the Azure Monitor pricing page on 2026-08-18."
+  notes: "An alert rule is a small always-on subscription: the meter is time series monitored per month, and it runs whether the alert ever fires or not. The arithmetic is criteria x scoped resources x dimension splits, and it grows for dynamic thresholds by the add-on meter. Classic-generation alerts and activity-log alert rules are free by Microsoft's pricing page -- this component is the new-generation metric alert, which is the paid kind."

@@ -12,7 +12,6 @@ import (
 	"github.com/plantonhq/planton/pkg/catalogkindreflect"
 	"github.com/plantonhq/planton/pkg/finops/costderivation"
 	"github.com/plantonhq/planton/pkg/finops/costestimator"
-	"github.com/plantonhq/planton/pkg/finops/pricebook"
 )
 
 // TestAwsRulesBeyondThePresets pins billing facts no preset exercises, where
@@ -21,10 +20,7 @@ import (
 // each disk type charges for performance differently. Quantities and the price
 // entry are pinned, never a dollar figure, so a price refresh stays quiet.
 func TestAwsRulesBeyondThePresets(t *testing.T) {
-	entries, err := pricebook.Entries(repoRoot(t), "aws")
-	if err != nil {
-		t.Fatal(err)
-	}
+	book := loadBook(t, repoRoot(t), "aws")
 	type line struct{ price, now, atMost string }
 	cases := []struct {
 		name, kind, spec string
@@ -69,7 +65,7 @@ func TestAwsRulesBeyondThePresets(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			got, refusal, err := costestimator.Evaluate(manifest, rules.GetSpec(), entries)
+			got, refusal, err := costestimator.Evaluate(manifest, rules.GetSpec(), book, nil)
 			if err != nil || refusal != nil {
 				t.Fatalf("want a price, got refusal %v, error %v", refusal, err)
 			}

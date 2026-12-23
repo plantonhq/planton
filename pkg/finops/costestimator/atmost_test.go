@@ -8,6 +8,7 @@ import (
 	derivationv1 "github.com/plantonhq/planton/finops/catalogkindcostderivation/v1"
 	estimatemodelv1 "github.com/plantonhq/planton/finops/catalogkindcostestimatemodel/v1"
 	pricebookv1 "github.com/plantonhq/planton/finops/pricebook/v1"
+	"github.com/plantonhq/planton/pkg/finops/pricebook"
 )
 
 // nodeSpec is the shape every maximum builds on: nodes that bill from the
@@ -61,19 +62,19 @@ func nodeGroup(min, max int32, types ...string) *awseksnodegroupv1alpha1.AwsEksN
 	}}
 }
 
-func nodeEntries() map[string]*pricebookv1.PriceBookEntry {
+func nodeEntries(extra ...*pricebookv1.PriceBookEntry) *pricebook.Book {
 	priced := func(name, unitPrice string) *pricebookv1.PriceBookEntry {
 		entry := usdEntry(name, "EC2", "hours", "us-east-1")
 		entry.Prices[0].ListUnitPrice = unitPrice
 		entry.Attributes = map[string]string{"instance_type": name}
 		return entry
 	}
-	return entriesBySlug(priced("cheap", "0.09"), priced("dear", "0.10"), usdEntry("disk", "EBS", "GB-months", "us-east-1"))
+	return entriesBySlug(append(extra, priced("cheap", "0.09"), priced("dear", "0.10"), usdEntry("disk", "EBS", "GB-months", "us-east-1"))...)
 }
 
 func mustEvaluate(t *testing.T, manifest *awseksnodegroupv1alpha1.AwsEksNodeGroup, spec *derivationv1.CatalogKindCostDerivationSpec) *estimatemodelv1.PresetEstimateModel {
 	t.Helper()
-	preset, refusal, err := Evaluate(manifest, spec, nodeEntries())
+	preset, refusal, err := Evaluate(manifest, spec, nodeEntries(), nil)
 	if err != nil || refusal != nil {
 		t.Fatalf("Evaluate: err=%v refusal=%+v", err, refusal)
 	}
@@ -162,7 +163,7 @@ func TestAtMostRefusalKeepsTheFigureForNow(t *testing.T) {
 }
 
 func TestSeveralTypesStillRefuseAFigureForNow(t *testing.T) {
-	_, refusal, err := Evaluate(nodeGroup(2, 5, "cheap", "dear"), nodeSpec(nodeHours(true)), nodeEntries())
+	_, refusal, err := Evaluate(nodeGroup(2, 5, "cheap", "dear"), nodeSpec(nodeHours(true)), nodeEntries(), nil)
 	if err != nil || refusal == nil {
 		t.Fatalf("want a refusal: which type bills now is indeterminate (err=%v)", err)
 	}
@@ -174,14 +175,13 @@ func TestARateNeverRefusesTheEstimate(t *testing.T) {
 		SkuMeter: "traffic", Basis: "every GB",
 		Price: &derivationv1.RateRule_PriceSlug{PriceSlug: "per-gb"},
 	}}
-	entries := nodeEntries()
-	entries["per-gb"] = usdEntry("per-gb", "VPC", "GB", "us-east-1")
-	preset, _, err := Evaluate(nodeGroup(1, 1, "cheap"), spec, entries)
+	entries := nodeEntries(usdEntry("per-gb", "VPC", "GB", "us-east-1"))
+	preset, _, err := Evaluate(nodeGroup(1, 1, "cheap"), spec, entries, nil)
 	if err != nil || len(preset.GetRates()) != 1 || preset.GetRates()[0].GetPrice() != "per-gb" {
 		t.Fatalf("rates: %v err=%v", preset.GetRates(), err)
 	}
-	entries["per-gb"].Prices[0].Region = "eu-west-1"
-	preset, refusal, err := Evaluate(nodeGroup(1, 1, "cheap"), spec, entries)
+	entries.Entry("per-gb").Prices[0].Region = "eu-west-1"
+	preset, refusal, err := Evaluate(nodeGroup(1, 1, "cheap"), spec, entries, nil)
 	if err != nil || refusal != nil {
 		t.Fatalf("a rate without a price refused the estimate: err=%v refusal=%+v", err, refusal)
 	}
@@ -196,13 +196,13 @@ func TestARateNeverRefusesTheEstimate(t *testing.T) {
 
 func TestAnEntryPricesEveryRegionItCarries(t *testing.T) {
 	entries := nodeEntries()
-	entries["disk"].Prices = append(entries["disk"].Prices, &pricebookv1.RegionalPrice{Region: "eu-west-1", ListUnitPrice: "2"})
+	entries.Entry("disk").Prices = append(entries.Entry("disk").Prices, &pricebookv1.RegionalPrice{Region: "eu-west-1", ListUnitPrice: "2"})
 	spec := nodeSpec(nodeHours(true))
 	spec.Lines = spec.Lines[1:]
 	for region, priced := range map[string]bool{"us-east-1": true, "eu-west-1": true, "ap-south-1": false} {
 		manifest := nodeGroup(1, 1)
 		manifest.Spec.Region = region
-		_, refusal, err := Evaluate(manifest, spec, entries)
+		_, refusal, err := Evaluate(manifest, spec, entries, nil)
 		if err != nil || (refusal == nil) != priced {
 			t.Errorf("%s: err=%v refusal=%+v, want priced=%v", region, err, refusal, priced)
 		}

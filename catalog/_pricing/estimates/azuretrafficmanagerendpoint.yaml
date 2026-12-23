@@ -20,6 +20,7 @@ spec:
       hours_per_month: 730
       total_list_cost: "0.00"
       exclusions:
+        - this is the commercial price -- Azure charges more for a US Government subscription, which this resource does not state
         - DNS queries bill per million against the referenced profile and follow client traffic (recursive-resolver caching, tuned by the profile's TTL, absorbs most of it) -- the profile component's spend, not this endpoint's
         - the fast-interval health-check add-on bills per monitored endpoint but is switched by the referenced profile's probing interval, which this manifest cannot see
         - the HTTPS health-check add-on bills per monitored endpoint but is switched by the referenced profile's monitor protocol, which this manifest cannot see
@@ -31,6 +32,7 @@ spec:
       hours_per_month: 730
       total_list_cost: "0.00"
       exclusions:
+        - this is the commercial price -- Azure charges more for a US Government subscription, which this resource does not state
         - DNS queries bill per million against the referenced profile and follow client traffic (recursive-resolver caching, tuned by the profile's TTL, absorbs most of it) -- the profile component's spend, not this endpoint's
         - the fast-interval health-check add-on bills per monitored endpoint but is switched by the referenced profile's probing interval, which this manifest cannot see
         - the HTTPS health-check add-on bills per monitored endpoint but is switched by the referenced profile's monitor protocol, which this manifest cannot see

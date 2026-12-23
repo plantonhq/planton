@@ -3,6 +3,7 @@ load("@rules_go//go:def.bzl", "go_binary", "go_library", "go_test")
 go_library(
     name = "fetcher_lib",
     srcs = [
+        "awstable.go",
         "azure.go",
         "fetch.go",
         "gcp.go",
@@ -15,6 +16,7 @@ go_library(
         "//pkg/finops/pricebook",
         "//pkg/yamlemit",
         "@com_github_pkg_errors//:errors",
+        "@org_golang_google_protobuf//proto",
     ],
 )
 
@@ -30,10 +32,12 @@ go_test(
         "fetch_test.go",
         "gcp_test.go",
         "render_test.go",
+        "table_test.go",
     ],
     embed = [":fetcher_lib"],
     deps = [
         "//finops/pricebook/v1:pricebook",
         "//pkg/finops/pricebook",
+        "//pkg/protobufyaml",
     ],
 )

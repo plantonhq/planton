@@ -7,8 +7,11 @@ go_library(
     visibility = ["//visibility:public"],
     deps = [
         "//finops/catalogkindcostderivation/v1:catalogkindcostderivation",
+        "//pkg/catalogkindreflect",
         "//pkg/protobufyaml",
         "@com_github_pkg_errors//:errors",
+        "@org_golang_google_protobuf//encoding/protojson",
+        "@org_golang_google_protobuf//reflect/protoreflect",
     ],
 )
 
@@ -21,6 +24,7 @@ go_test(
         "//finops/catalogkindcostprofile/v1:catalogkindcostprofile",
         "//finops/pricebook/v1:pricebook",
         "//pkg/catalogkindreflect",
+        "//pkg/finops/costestimator",
         "//pkg/finops/costprofile",
         "//pkg/finops/estimatemodel",
         "//pkg/finops/pricebook",

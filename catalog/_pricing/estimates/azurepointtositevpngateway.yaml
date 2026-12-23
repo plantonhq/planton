@@ -26,7 +26,7 @@ spec:
           quantity_basis: the gateway bills its scale units (capacity across the managed instance pair; unset applies the provider's default of 1) x 730 hours at the flat per-unit rate, connected users or none
           list_unit_price: "0.361"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq 'eastus' and meterName eq 'VPN P2S Scale Unit' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-18"
+          retrieved_on: "2026-12-23"
           list_cost: "263.5300"
       total_list_cost: "263.5300"
       exclusions:
@@ -45,7 +45,7 @@ spec:
           quantity_basis: the gateway bills its scale units (capacity across the managed instance pair; unset applies the provider's default of 1) x 730 hours at the flat per-unit rate, connected users or none
           list_unit_price: "0.361"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq 'eastus' and meterName eq 'VPN P2S Scale Unit' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-18"
+          retrieved_on: "2026-12-23"
           list_cost: "527.0600"
       total_list_cost: "527.0600"
       exclusions:

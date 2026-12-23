@@ -17,8 +17,11 @@ import (
 	"strings"
 
 	"github.com/pkg/errors"
+	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/reflect/protoreflect"
 
 	derivationv1 "github.com/plantonhq/planton/finops/catalogkindcostderivation/v1"
+	"github.com/plantonhq/planton/pkg/catalogkindreflect"
 	"github.com/plantonhq/planton/pkg/protobufyaml"
 )
 
@@ -55,4 +58,27 @@ func Load(repoRoot, kindDir string) (*derivationv1.CatalogKindCostDerivation, er
 		return nil, errors.Wrapf(err, "loading cost derivation for %s", kindDir)
 	}
 	return derivation, nil
+}
+
+// PresetLinks builds the linked specs a catalog preset is priced with, by
+// link name, from what the derivation states for presets.
+func PresetLinks(spec *derivationv1.CatalogKindCostDerivationSpec) (map[string]protoreflect.Message, error) {
+	links := map[string]protoreflect.Message{}
+	for _, link := range spec.GetLinks() {
+		linked, err := catalogkindreflect.NewInstance(catalogkindreflect.KindFromString(link.GetKind()))
+		if err != nil {
+			return nil, errors.Wrapf(err, "link %q", link.GetName())
+		}
+		stated, err := protojson.Marshal(link.GetPresetSpec())
+		if err != nil {
+			return nil, errors.Wrapf(err, "link %q", link.GetName())
+		}
+		document := append(append([]byte(`{"spec":`), stated...), '}')
+		if err := protobufyaml.LoadYamlBytes(document, linked); err != nil {
+			return nil, errors.Wrapf(err, "link %q preset_spec", link.GetName())
+		}
+		message := linked.ProtoReflect()
+		links[link.GetName()] = message.Get(message.Descriptor().Fields().ByName("spec")).Message()
+	}
+	return links, nil
 }

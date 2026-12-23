@@ -397,11 +397,21 @@ type LineItem struct {
 	AtMostQuantity string `protobuf:"bytes,10,opt,name=at_most_quantity,json=atMostQuantity,proto3" json:"at_most_quantity,omitempty"`
 	// How at_most_quantity derives, in one plain sentence.
 	AtMostBasis string `protobuf:"bytes,11,opt,name=at_most_basis,json=atMostBasis,proto3" json:"at_most_basis,omitempty"`
-	// at_most_quantity x list_unit_price, as a decimal string. Set exactly
-	// when at_most_quantity is.
-	AtMostCost    string `protobuf:"bytes,12,opt,name=at_most_cost,json=atMostCost,proto3" json:"at_most_cost,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// at_most_quantity x at_most_list_unit_price, or x list_unit_price when
+	// that is empty, as a decimal string. Set exactly when at_most_quantity
+	// is.
+	AtMostCost string `protobuf:"bytes,12,opt,name=at_most_cost,json=atMostCost,proto3" json:"at_most_cost,omitempty"`
+	// The unit price at the ceiling, when growing also changes the rate (a
+	// container billed at the idle rate now and at the active rate at full
+	// load). Empty means list_unit_price values both.
+	AtMostListUnitPrice string `protobuf:"bytes,13,opt,name=at_most_list_unit_price,json=atMostListUnitPrice,proto3" json:"at_most_list_unit_price,omitempty"`
+	// URL at_most_list_unit_price was read from. Set exactly when it is.
+	AtMostPriceSource string `protobuf:"bytes,14,opt,name=at_most_price_source,json=atMostPriceSource,proto3" json:"at_most_price_source,omitempty"`
+	// The date at_most_list_unit_price was read (YYYY-MM-DD). Set exactly
+	// when it is.
+	AtMostRetrievedOn string `protobuf:"bytes,15,opt,name=at_most_retrieved_on,json=atMostRetrievedOn,proto3" json:"at_most_retrieved_on,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *LineItem) Reset() {
@@ -514,6 +524,27 @@ func (x *LineItem) GetAtMostBasis() string {
 func (x *LineItem) GetAtMostCost() string {
 	if x != nil {
 		return x.AtMostCost
+	}
+	return ""
+}
+
+func (x *LineItem) GetAtMostListUnitPrice() string {
+	if x != nil {
+		return x.AtMostListUnitPrice
+	}
+	return ""
+}
+
+func (x *LineItem) GetAtMostPriceSource() string {
+	if x != nil {
+		return x.AtMostPriceSource
+	}
+	return ""
+}
+
+func (x *LineItem) GetAtMostRetrievedOn() string {
+	if x != nil {
+		return x.AtMostRetrievedOn
 	}
 	return ""
 }
@@ -646,7 +677,7 @@ const file_finops_catalogkindcostestimate_v1_spec_proto_rawDesc = "" +
 	"\fprice_source\x18\x05 \x01(\tR\vpriceSource\x12!\n" +
 	"\fretrieved_on\x18\x06 \x01(\tR\vretrievedOn\x12\x14\n" +
 	"\x05basis\x18\a \x01(\tR\x05basis\x12'\n" +
-	"\x0funpriced_reason\x18\b \x01(\tR\x0eunpricedReason\"\xba\x03\n" +
+	"\x0funpriced_reason\x18\b \x01(\tR\x0eunpricedReason\"\xd2\x04\n" +
 	"\bLineItem\x12!\n" +
 	"\fservice_name\x18\x01 \x01(\tR\vserviceName\x12\x1b\n" +
 	"\tsku_meter\x18\x02 \x01(\tR\bskuMeter\x12!\n" +
@@ -661,7 +692,10 @@ const file_finops_catalogkindcostestimate_v1_spec_proto_rawDesc = "" +
 	" \x01(\tR\x0eatMostQuantity\x12\"\n" +
 	"\rat_most_basis\x18\v \x01(\tR\vatMostBasis\x12 \n" +
 	"\fat_most_cost\x18\f \x01(\tR\n" +
-	"atMostCost\"\xe8\x01\n" +
+	"atMostCost\x124\n" +
+	"\x17at_most_list_unit_price\x18\r \x01(\tR\x13atMostListUnitPrice\x12/\n" +
+	"\x14at_most_price_source\x18\x0e \x01(\tR\x11atMostPriceSource\x12/\n" +
+	"\x14at_most_retrieved_on\x18\x0f \x01(\tR\x11atMostRetrievedOn\"\xe8\x01\n" +
 	"\x11CapacityFootprint\x12!\n" +
 	"\fcpu_requests\x18\x01 \x01(\tR\vcpuRequests\x12'\n" +
 	"\x0fmemory_requests\x18\x02 \x01(\tR\x0ememoryRequests\x12\x1d\n" +

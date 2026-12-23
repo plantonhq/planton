@@ -23,12 +23,39 @@ spec:
   refusals:
     - when:
         - field_path: sku
-          op: not_equals
-          value: VPN_GW_1_AZ
+          op: equals
+          value: STANDARD
+      reason: ExpressRoute gateways bill under their own service, and those rates are not in the price book
+    - when:
         - field_path: sku
-          op: not_equals
-          value: VPN_GW_2_AZ
-      reason: only the VpnGw1AZ and VpnGw2AZ hourly rates are pinned in the price book -- the other VPN tiers (BASIC, VpnGw3AZ-5AZ) and the entire ExpressRoute ladder (which bills under the ExpressRoute service at its own rates, with ER_GW_SCALE billing per autoscaled unit) would be guessed rates
+          op: equals
+          value: HIGH_PERFORMANCE
+      reason: ExpressRoute gateways bill under their own service, and those rates are not in the price book
+    - when:
+        - field_path: sku
+          op: equals
+          value: ULTRA_PERFORMANCE
+      reason: ExpressRoute gateways bill under their own service, and those rates are not in the price book
+    - when:
+        - field_path: sku
+          op: equals
+          value: ER_GW_1_AZ
+      reason: ExpressRoute gateways bill under their own service, and those rates are not in the price book
+    - when:
+        - field_path: sku
+          op: equals
+          value: ER_GW_2_AZ
+      reason: ExpressRoute gateways bill under their own service, and those rates are not in the price book
+    - when:
+        - field_path: sku
+          op: equals
+          value: ER_GW_3_AZ
+      reason: ExpressRoute gateways bill under their own service, and those rates are not in the price book
+    - when:
+        - field_path: sku
+          op: equals
+          value: ER_GW_SCALE
+      reason: ExpressRoute gateways bill under their own service, and those rates are not in the price book
   lines:
     - sku_meter: gateway compute
       quantity:

@@ -1,0 +1,249 @@
+# Configurations no preset shows, each with what the committed rules and price
+# books must make of it. Every engine that reads the rules runs these.
+#
+# Expectations are price slugs, quantities and refusals, never dollars, so a
+# price refresh cannot break them.
+#
+#   spec             the manifest's spec
+#   parent_region    the region of the resource the kind inherits it from;
+#                    absent means the parent is not at hand
+#   region           the region it is priced in
+#   lines            "slug x quantity", in rule order; "up to n" is the most,
+#                    "at slug" the most's own price
+#   rates            slugs of by-use rates that must be stated
+#   refused          a phrase of the reason, when no figure is honest
+#   maximum_unknown  something can grow that nothing in the manifest caps
+- name: an autoscaled pool outside eastus
+  kind: azureaksnodepool
+  parent_region: westeurope
+  spec:
+    vm_size: Standard_D8s_v5
+    auto_scaling_enabled: true
+    min_count: 2
+    max_count: 6
+  region: westeurope
+  lines:
+  - vm-standard-d8s-v5 x 1460 up to 4380
+  - managed-disk-p15 x 2 up to 6
+- name: a Spot pool has only a maximum
+  kind: azureaksnodepool
+  parent_region: centralindia
+  spec:
+    vm_size: Standard_D4s_v5
+    priority: SPOT
+    auto_scaling_enabled: true
+    min_count: 0
+    max_count: 5
+  region: centralindia
+  lines:
+  - vm-standard-d4s-v5 x 0 up to 3650
+  - managed-disk-p10 x 0 up to 5
+- name: a Windows pool pays the Windows rate
+  kind: azureaksnodepool
+  parent_region: eastus
+  spec:
+    vm_size: Standard_D4s_v5
+    os_type: WINDOWS
+    node_count: 1
+    os_disk_size_gb: 200
+  region: eastus
+  lines:
+  - vm-windows-standard-d4s-v5 x 730
+  - managed-disk-p15 x 1
+- name: a pool whose cluster is unknown
+  kind: azureaksnodepool
+  spec:
+    vm_size: Standard_D4s_v5
+    node_count: 1
+  refused: cluster
+- name: a machine size the book lacks
+  kind: azureaksnodepool
+  parent_region: eastus
+  spec:
+    vm_size: Standard_M416ms_v2
+    node_count: 1
+  refused: M416ms_v2
+- name: a region Azure does not have
+  kind: azuremanageddisk
+  spec:
+    region: atlantis
+    storage_account_type: PREMIUM_LRS
+    disk_size_gb: 200
+  refused: atlantis
+- name: a database with a standby
+  kind: azurepostgresqlflexibleserver
+  spec:
+    region: westeurope
+    sku_name: GP_Standard_D4ds_v5
+    storage_mb: 131072
+    high_availability:
+      mode: ZONE_REDUNDANT
+  region: westeurope
+  lines:
+  - postgres-flexible-vcore-ddsv5 x 5840
+  - postgres-flexible-storage x 256
+- name: a database whose storage grows by itself
+  kind: azurepostgresqlflexibleserver
+  spec:
+    region: eastus
+    sku_name: B_Standard_B2s
+    auto_grow_enabled: true
+  region: eastus
+  lines:
+  - postgres-flexible-b-standard-b2s x 730
+  - postgres-flexible-storage x 32
+  maximum_unknown: true
+- name: a disk between two tiers
+  kind: azuremanageddisk
+  spec:
+    region: usgovvirginia
+    storage_account_type: PREMIUM_LRS
+    disk_size_gb: 200
+  region: usgovvirginia
+  lines:
+  - managed-disk-p15 x 1
+- name: a Windows machine
+  kind: azurevirtualmachine
+  spec:
+    region: eastus
+    size: Standard_D2s_v5
+    os_profile:
+      windows:
+        admin_username: ops
+    os_disk:
+      storage_account_type: PREMIUM_LRS
+      disk_size_gb: 127
+  region: eastus
+  lines:
+  - vm-windows-standard-d2s-v5 x 730
+  - managed-disk-p10 x 1
+- name: a NAT gateway
+  kind: azurenatgateway
+  spec:
+    region: centralindia
+  region: centralindia
+  lines:
+  - nat-gateway-hours x 730
+- name: a load balancer past its included rules
+  kind: azureloadbalancer
+  spec:
+    region: westeurope
+    rules:
+    - name: a
+    - name: b
+    - name: c
+    - name: d
+    outbound_rules:
+    - name: e
+    - name: f
+    - name: g
+  region: westeurope
+  lines:
+  - standard-lb-included-rules x 730
+  - standard-lb-additional-rule x 1460
+- name: a database sold by DTU
+  kind: azuremssqldatabase
+  parent_region: centralindia
+  spec:
+    sku_name: S3
+  region: centralindia
+  lines:
+  - mssql-dtu-s3 x 30.416667
+- name: a database with more storage than its DTU tier includes
+  kind: azuremssqldatabase
+  parent_region: centralindia
+  spec:
+    sku_name: S3
+    max_size_gb: 500
+  refused: '500'
+- name: a Business Critical database
+  kind: azuremssqldatabase
+  parent_region: westeurope
+  spec:
+    sku_name: BC_Gen5_8
+    max_size_gb: 500
+  region: westeurope
+  lines:
+  - mssql-bc-compute-vcore x 5840
+  - mssql-bc-sql-license-vcore x 5840
+  - mssql-bc-storage x 500
+- name: a database size nobody priced
+  kind: azuremssqldatabase
+  parent_region: eastus
+  spec:
+    sku_name: GP_Gen4_2
+    max_size_gb: 32
+  refused: GP_Gen4_2
+- name: a container app waits cheaper than it works
+  kind: azurecontainerapp
+  parent_region: westeurope
+  spec:
+    min_replicas: 1
+    max_replicas: 4
+    containers:
+    - name: api
+      cpu: 0.5
+      memory: 1Gi
+  region: westeurope
+  lines:
+  - containerapps-consumption-idle-vcpu-second x 1314000 up to 5256000 at containerapps-consumption-active-vcpu-second
+  - containerapps-consumption-idle-memory-gib-second x 2628000 up to 10512000 at containerapps-consumption-active-memory-gib-second
+- name: a managed cache
+  kind: azuremanagedredis
+  spec:
+    region: eastus
+    sku_name: BALANCED_B5
+  region: eastus
+  lines:
+  - managed-redis-balanced-b5 x 730
+- name: a circuit in Singapore
+  kind: azureexpressroutecircuit
+  spec:
+    region: southeastasia
+    sku_tier: STANDARD
+    sku_family: METERED_DATA
+    service_provider_name: Equinix
+    peering_location: Singapore
+    bandwidth_in_mbps: 1000
+  region: zone-2
+  lines:
+  - expressroute-standard-metered-circuit-1000 x 1
+- name: a circuit somewhere without a zone
+  kind: azureexpressroutecircuit
+  spec:
+    region: eastus
+    sku_tier: STANDARD
+    sku_family: METERED_DATA
+    service_provider_name: Equinix
+    peering_location: Atlantis
+    bandwidth_in_mbps: 1000
+  refused: Atlantis
+- name: an unspecified standby mode is no standby
+  kind: azurepostgresqlflexibleserver
+  spec:
+    region: eastus
+    sku_name: B_Standard_B2s
+    storage_mb: 32768
+    high_availability:
+      mode: azure_postgresql_flexible_server_high_availability_mode_unspecified
+  region: eastus
+  lines:
+  - postgres-flexible-b-standard-b2s x 730
+  - postgres-flexible-storage x 32
+- name: an unspecified replication is the stated default
+  kind: azurestorageaccount
+  spec:
+    region: eastus
+    replication_type: azure_storage_account_replication_type_unspecified
+  region: eastus
+  lines: []
+  rates:
+  - storage-flat-hot-data-stored-lrs
+- name: an unspecified region is the stated default
+  kind: digitaloceandroplet
+  spec:
+    region: digital_ocean_region_unspecified
+    size: s-1vcpu-1gb
+  region: nyc3
+  lines:
+  - do-droplet-s-1vcpu-1gb-monthly x 1

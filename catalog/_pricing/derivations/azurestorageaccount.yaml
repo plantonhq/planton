@@ -1,0 +1,220 @@
+# Cost derivation: a storage account costs nothing until it holds data.
+# The enabled SFTP endpoint is the one hourly charge; stored data is
+# stated as a rate for the account's own tier and redundancy. Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: azurestorageaccount
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: eastus
+  lines:
+    - sku_meter: SFTP endpoint
+      applies_when:
+        - field_path: sftp_enabled
+          op: equals
+          value: 'true'
+      quantity:
+        - hours_in_month: true
+      price_slug: storage-sftp-endpoint
+      basis: the enabled SFTP endpoint bills every hour it stays on, however little it carries
+  rates:
+    - sku_meter: blob storage
+      applies_when:
+        - field_path: account_kind
+          op: not_equals
+          value: FILE_STORAGE
+        - field_path: account_kind
+          op: not_equals
+          value: BLOCK_BLOB_STORAGE
+        - field_path: is_hns_enabled
+          op: not_equals
+          value: 'true'
+        - field_path: access_tier
+          op: not_equals
+          value: COOL
+        - field_path: access_tier
+          op: not_equals
+          value: COLD
+      price_lookup:
+        service_name: Storage
+        pricing_unit: GB-months
+        attributes:
+          - key: namespace
+            constant: flat
+          - key: access_tier
+            constant: HOT
+          - key: replication
+            from_field: replication_type
+            assumption_when_unset: LRS
+      basis: every GB of blobs kept in the Hot tier for a month (the rate for the first 50 TB)
+    - sku_meter: blob storage
+      applies_when:
+        - field_path: account_kind
+          op: not_equals
+          value: FILE_STORAGE
+        - field_path: account_kind
+          op: not_equals
+          value: BLOCK_BLOB_STORAGE
+        - field_path: is_hns_enabled
+          op: equals
+          value: 'true'
+        - field_path: access_tier
+          op: not_equals
+          value: COOL
+        - field_path: access_tier
+          op: not_equals
+          value: COLD
+      price_lookup:
+        service_name: Storage
+        pricing_unit: GB-months
+        attributes:
+          - key: namespace
+            constant: hierarchical
+          - key: access_tier
+            constant: HOT
+          - key: replication
+            from_field: replication_type
+            assumption_when_unset: LRS
+      basis: every GB of blobs kept in the Hot tier for a month (the rate for the first 50 TB)
+    - sku_meter: blob storage
+      applies_when:
+        - field_path: account_kind
+          op: not_equals
+          value: FILE_STORAGE
+        - field_path: account_kind
+          op: not_equals
+          value: BLOCK_BLOB_STORAGE
+        - field_path: is_hns_enabled
+          op: not_equals
+          value: 'true'
+        - field_path: access_tier
+          op: equals
+          value: COOL
+      price_lookup:
+        service_name: Storage
+        pricing_unit: GB-months
+        attributes:
+          - key: namespace
+            constant: flat
+          - key: access_tier
+            constant: COOL
+          - key: replication
+            from_field: replication_type
+            assumption_when_unset: LRS
+      basis: every GB of blobs kept in the Cool tier for a month
+    - sku_meter: blob storage
+      applies_when:
+        - field_path: account_kind
+          op: not_equals
+          value: FILE_STORAGE
+        - field_path: account_kind
+          op: not_equals
+          value: BLOCK_BLOB_STORAGE
+        - field_path: is_hns_enabled
+          op: equals
+          value: 'true'
+        - field_path: access_tier
+          op: equals
+          value: COOL
+      price_lookup:
+        service_name: Storage
+        pricing_unit: GB-months
+        attributes:
+          - key: namespace
+            constant: hierarchical
+          - key: access_tier
+            constant: COOL
+          - key: replication
+            from_field: replication_type
+            assumption_when_unset: LRS
+      basis: every GB of blobs kept in the Cool tier for a month
+    - sku_meter: blob storage
+      applies_when:
+        - field_path: account_kind
+          op: not_equals
+          value: FILE_STORAGE
+        - field_path: account_kind
+          op: not_equals
+          value: BLOCK_BLOB_STORAGE
+        - field_path: is_hns_enabled
+          op: not_equals
+          value: 'true'
+        - field_path: access_tier
+          op: equals
+          value: COLD
+      price_lookup:
+        service_name: Storage
+        pricing_unit: GB-months
+        attributes:
+          - key: namespace
+            constant: flat
+          - key: access_tier
+            constant: COLD
+          - key: replication
+            from_field: replication_type
+            assumption_when_unset: LRS
+      basis: every GB of blobs kept in the Cold tier for a month
+    - sku_meter: blob storage
+      applies_when:
+        - field_path: account_kind
+          op: not_equals
+          value: FILE_STORAGE
+        - field_path: account_kind
+          op: not_equals
+          value: BLOCK_BLOB_STORAGE
+        - field_path: is_hns_enabled
+          op: equals
+          value: 'true'
+        - field_path: access_tier
+          op: equals
+          value: COLD
+      price_lookup:
+        service_name: Storage
+        pricing_unit: GB-months
+        attributes:
+          - key: namespace
+            constant: hierarchical
+          - key: access_tier
+            constant: COLD
+          - key: replication
+            from_field: replication_type
+            assumption_when_unset: LRS
+      basis: every GB of blobs kept in the Cold tier for a month
+    - sku_meter: blob storage
+      applies_when:
+        - field_path: account_kind
+          op: equals
+          value: BLOCK_BLOB_STORAGE
+      price_lookup:
+        service_name: Storage
+        pricing_unit: GB-months
+        attributes:
+          - key: namespace
+            constant: premium-block-blob
+          - key: replication
+            from_field: replication_type
+            assumption_when_unset: LRS
+      basis: every GB of premium block blobs kept for a month
+  exclusions:
+    - text: reads, writes and other operations bill per 10,000 and follow how the data is used
+    - text: network egress, and copying data to a second region on geo-redundant accounts, bill per GB
+    - applies_when:
+        - field_path: blob_properties
+          op: is_set
+      text: versions and soft-deleted data keep billing until they age out
+    - applies_when:
+        - field_path: lifecycle_rules
+          op: is_set
+      text: lifecycle rules move data to tiers with other rates
+    - applies_when:
+        - field_path: account_kind
+          op: equals
+          value: FILE_STORAGE
+      text: premium file shares bill the size they provision, on their own components
+  notes:
+    - text: 'The account itself is free: what it holds sets the bill.'

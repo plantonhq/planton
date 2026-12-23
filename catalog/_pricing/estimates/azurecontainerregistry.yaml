@@ -26,7 +26,7 @@ spec:
           quantity_basis: one registry x 30.4167 days (the 730-hour month / 24, so the per-day meter shares the catalog's hours convention) at the SKU tier's flat daily rate
           list_unit_price: "0.6666"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Registry' and armRegionName eq 'eastus' and meterName eq 'Standard Registry Unit' and productName eq 'Container Registry' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "20.27577222"
       total_list_cost: "20.27577222"
       exclusions:
@@ -45,16 +45,16 @@ spec:
           quantity_basis: one registry x 30.4167 days (the 730-hour month / 24, so the per-day meter shares the catalog's hours convention) at the SKU tier's flat daily rate
           list_unit_price: "1.6666"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Registry' and armRegionName eq 'eastus' and meterName eq 'Premium Registry Unit' and productName eq 'Container Registry' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "50.69247222"
         - service_name: Container Registry
           sku_meter: Geo-replication units
           pricing_unit: days
           pricing_quantity: "30.4167"
-          quantity_basis: one Premium replication unit per geo-replica x 30.4167 days -- each replica actually bills at its own location's rate, and replica locations are deployment choices, so every replica is assumed at the eastus rate
+          quantity_basis: one Premium replication unit per geo-replica x 30.4167 days -- each replica actually bills at its own location's rate, and replica locations are deployment choices, so every replica is priced at the registry's own region's rate
           list_unit_price: "1.6666"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Registry' and armRegionName eq 'eastus' and meterName eq 'Premium Registry Replication Unit' and productName eq 'Container Registry' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "50.69247222"
       total_list_cost: "101.38494444"
       exclusions:
@@ -74,7 +74,7 @@ spec:
           quantity_basis: one registry x 30.4167 days (the 730-hour month / 24, so the per-day meter shares the catalog's hours convention) at the SKU tier's flat daily rate
           list_unit_price: "1.6666"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Registry' and armRegionName eq 'eastus' and meterName eq 'Premium Registry Unit' and productName eq 'Container Registry' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-16"
+          retrieved_on: "2026-12-23"
           list_cost: "50.69247222"
       total_list_cost: "50.69247222"
       exclusions:

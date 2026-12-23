@@ -27,7 +27,12 @@ spec:
         - constant: "1"
       price_slug: dns-private-zone
       basis: one private zone billed per month (prorated daily by Azure) at the first-25-zones list rate -- a stated assumption, since the tier is counted across the whole subscription and invisible here; zones from the subscription's 26th bill at a fifth of this rate, so the line never understates a single zone's fee
+  rates:
+    - sku_meter: private zone queries
+      price_slug: dns-private-queries
+      basis: every million queries the zone answers, at the rate for the first billion a month
   exclusions:
+    - text: this is the commercial price -- Azure charges more for a US Government subscription, which this resource does not state
     - text: query volume bills per million queries answered, aggregated across the subscription, and follows traffic entirely
     - text: record sets beyond the first 25,000 in the zone bill a small monthly fee each -- the records ride their own record components, and virtual network links carry no meter at all
   notes:

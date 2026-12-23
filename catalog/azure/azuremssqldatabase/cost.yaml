@@ -61,6 +61,10 @@ spec:
       sku_meter: database compute
       pricing_unit: vCore-hours
       impact: A pooled database (sku_name ElasticPool) bills nothing itself -- compute and storage ride the referenced pool's component.
+    - field_path: sku_name
+      sku_meter: DTU database
+      pricing_unit: days
+      impact: "The Basic, Standard and Premium sizes bill one daily fee that covers compute, the license and included storage."
   estimate_exclusions:
     - backup storage beyond the free allowance (100% of the database size) follows churn and retention settings
     - network egress follows client placement

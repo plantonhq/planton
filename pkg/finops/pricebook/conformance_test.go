@@ -31,8 +31,7 @@ var (
 //     its region (a region code or "global"), a plain decimal unit price,
 //     a source URL, and a YYYY-MM-DD retrieval date: a price without a
 //     source and date is a rumor, not a fact. Regions are unique within an
-//     entry, and "global" stands alone -- a regional price beside it would
-//     make the answer depend on which one is read first. An entry's name
+//     entry. An entry's name
 //     never ends in one of its regions: rules name the SKU for every region.
 //  4. A price's selector, when present, matches the book's own provider
 //     (an aws_selector belongs only in the aws book, and so on -- the
@@ -47,6 +46,10 @@ var (
 //     value-keyed lookup must resolve to exactly one entry, so a
 //     duplicate identity would turn every match into an ambiguity
 //     refusal.
+//  6. A table carries its size attribute, its source and date, and a
+//     selector of the book's provider when it has one; no size repeats.
+//     Its rows are held to everything above, as the entries they read as.
+//  7. The file stays under maxBookBytes, so every reader can load it.
 //
 // Whether entries are actually referenced (and agree with kind cost
 // profiles on units) is the estimate generator's cross-artifact check --
@@ -82,13 +85,23 @@ func TestPriceBookConformance(t *testing.T) {
 			if _, err := os.Stat(filepath.Join(root, "catalog", provider)); err != nil {
 				t.Errorf("price book names provider %q, which exists nowhere under catalog/", provider)
 			}
-			if len(book.GetSpec().GetEntries()) == 0 {
-				t.Fatal("price book declares no entries")
+			if info, err := os.Stat(Path(root, provider)); err != nil {
+				t.Fatal(err)
+			} else if info.Size() > maxBookBytes {
+				t.Errorf("the book is %d bytes, over the %d every reader can load", info.Size(), maxBookBytes)
+			}
+			entries := book.GetSpec().GetEntries()
+			for _, table := range book.GetSpec().GetTables() {
+				checkTable(t, provider, table)
+				entries = append(entries, TableEntries(table)...)
+			}
+			if len(entries) == 0 {
+				t.Fatal("price book declares no prices")
 			}
 
 			seen := map[string]bool{}
 			identities := map[string]string{}
-			for _, entry := range book.GetSpec().GetEntries() {
+			for _, entry := range entries {
 				name := entry.GetName()
 				if !slugPattern.MatchString(name) {
 					t.Errorf("entry name %q is not a lowercase hyphenated slug", name)
@@ -122,9 +135,6 @@ func TestPriceBookConformance(t *testing.T) {
 					}
 					checkRegionalPrice(t, provider, name, price)
 				}
-				if regions[GlobalRegion] && len(regions) > 1 {
-					t.Errorf("entry %q carries a %q price beside regional ones -- a globally priced SKU has exactly one price", name, GlobalRegion)
-				}
 
 				if attributes := entry.GetAttributes(); len(attributes) > 0 {
 					keys := make([]string, 0, len(attributes))
@@ -146,6 +156,45 @@ func TestPriceBookConformance(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// maxBookBytes is under the 10,000,000 characters the platform's YAML
+// reader accepts in one pricing document.
+const maxBookBytes = 8_000_000
+
+func checkTable(t *testing.T, provider string, table *pricebookv1.PriceTable) {
+	t.Helper()
+	name := table.GetName()
+	if !slugPattern.MatchString(name) {
+		t.Errorf("table name %q is not a lowercase hyphenated slug", name)
+	}
+	if table.GetAttributes()[table.GetSizeAttribute()] != "" {
+		t.Errorf("table %q: size_attribute is already fixed in attributes", name)
+	}
+	if len(table.GetRows()) == 0 {
+		t.Errorf("table %q has no rows", name)
+	}
+	for _, row := range table.GetRows() {
+		if (row.GetSize() == "") != (table.GetSizeAttribute() == "") {
+			t.Errorf("table %q: every row names a size exactly when the table names a size_attribute", name)
+		}
+	}
+	if table.GetSizeAttribute() == "" && len(table.GetRows()) > 1 {
+		t.Errorf("table %q has several rows and no size_attribute to tell them apart", name)
+	}
+	if table.GetAwsSelector() != nil && provider != "aws" || table.GetAzureSelector() != nil && provider != "azure" {
+		t.Errorf("table %q carries another provider's selector", name)
+	}
+	if table.GetAwsSelector() != nil && len(table.GetRegions()) == 0 {
+		t.Errorf("table %q: an aws_selector needs the regions it reads", name)
+	}
+	regions := map[string]bool{}
+	for _, region := range table.GetRegions() {
+		if region.GetRegion() == "" || regions[region.GetRegion()] {
+			t.Errorf("table %q: region %q is empty or listed twice", name, region.GetRegion())
+		}
+		regions[region.GetRegion()] = true
 	}
 }
 

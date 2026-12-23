@@ -17,14 +17,19 @@ spec:
   currency: USD
   hours_per_month: 730
   region:
-    assumption: eastus
+    from_field: $gateway.region
+  links:
+    - name: gateway
+      via_field: vpn_gateway_id
+      kind: AzureVpnGateway
+      preset_spec: {region: eastus}
   lines:
     - sku_meter: VPN S2S connection unit
       quantity:
         - constant: "1"
         - hours_in_month: true
       price_slug: vwan-vpn-s2s-connection-unit
-      basis: one connected branch is one connection unit x 730 hours -- the unit counts branch sites, not tunnels, so a two-link active-active connection bills the same as a single-link one; the region rides the owning gateway and is assumed eastus
+      basis: one connected branch is one connection unit x 730 hours -- the unit counts branch sites, not tunnels, so a two-link active-active connection bills the same as a single-link one; the price is the owning gateway's region's
   exclusions:
     - text: data leaving Azure through the tunnels bills at standard data-transfer rates and follows traffic
     - text: the gateway's scale units (capacity) bill on the AzureVpnGateway component; the hub's deployment hours and data processing bill on the AzureVirtualHub

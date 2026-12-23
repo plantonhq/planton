@@ -1,6 +1,8 @@
 package costderivation
 
 import (
+	"fmt"
+	"math/big"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -12,8 +14,8 @@ import (
 
 	derivationv1 "github.com/plantonhq/planton/finops/catalogkindcostderivation/v1"
 	costprofilev1 "github.com/plantonhq/planton/finops/catalogkindcostprofile/v1"
-	pricebookv1 "github.com/plantonhq/planton/finops/pricebook/v1"
 	"github.com/plantonhq/planton/pkg/catalogkindreflect"
+	"github.com/plantonhq/planton/pkg/finops/costestimator"
 	"github.com/plantonhq/planton/pkg/finops/costprofile"
 	"github.com/plantonhq/planton/pkg/finops/estimatemodel"
 	"github.com/plantonhq/planton/pkg/finops/pricebook"
@@ -50,6 +52,10 @@ var decimalPattern = regexp.MustCompile(`^[0-9]+(\.[0-9]+)?$`)
 //     the comparand exactly when the op compares (starts_with demands a
 //     non-empty prefix); subtract_baseline baselines are positive
 //     decimals.
+//  5. Every link names a real kind through a reference field of this one,
+//     and its preset_spec parses as that kind's spec. Every table is all
+//     exact or all ascending bands with the same columns in every row, and
+//     every read of one names a table and a column that exist.
 //
 // Whether the rules reproduce the hand-verified numbers is the estimate
 // generator's replay check -- this gate keeps each derivation internally
@@ -98,13 +104,14 @@ func TestCostDerivationConformance(t *testing.T) {
 			}
 			meters := declaredMeters(profile)
 
-			entries, err := pricebook.Entries(root, provider)
+			entries, err := books(root, provider)
 			if err != nil {
 				t.Fatalf("loading the provider's price book: %v", err)
 			}
 
-			specDescriptor := kindSpecDescriptor(t, kindDir)
 			spec := derivation.GetSpec()
+			specDescriptor := newPaths(t, kindSpecDescriptor(t, kindDir), spec)
+			checkTables(t, spec)
 
 			if strings.TrimSpace(spec.GetCurrency()) == "" {
 				t.Error("currency is empty")
@@ -114,9 +121,22 @@ func TestCostDerivationConformance(t *testing.T) {
 			}
 
 			if region := spec.GetRegion(); region != nil {
+				if read := region.GetFromTable(); read != nil {
+					if region.GetFromField() != "" {
+						t.Error("region carries both from_field and from_table")
+					}
+					checkTableValue(t, "region", specDescriptor, spec, read, false)
+				}
 				if path := region.GetFromField(); path != "" {
-					if _, err := specpath.ResolvableTerminal(specDescriptor, path); err != nil {
+					if _, err := specDescriptor.terminal(path); err != nil {
 						t.Errorf("region from_field: %v", err)
+					}
+				} else if len(region.GetElseFromFields()) > 0 {
+					t.Error("region carries else_from_fields without from_field")
+				}
+				for _, path := range region.GetElseFromFields() {
+					if _, err := specDescriptor.terminal(path); err != nil {
+						t.Errorf("region else_from_fields: %v", err)
 					}
 				}
 			}
@@ -139,7 +159,7 @@ func TestCostDerivationConformance(t *testing.T) {
 				t.Error("derivation declares no line rules, no refusals, and no exclusions -- what does it derive?")
 			}
 			for _, rule := range spec.GetLines() {
-				checkLineRule(t, specDescriptor, rule, meters, entries)
+				checkLineRule(t, spec, specDescriptor, rule, meters, entries)
 			}
 
 			for i, refusal := range spec.GetAtMostRefusals() {
@@ -160,7 +180,7 @@ func TestCostDerivationConformance(t *testing.T) {
 					t.Errorf("rate %q has no basis -- say what makes the charge accrue", meter)
 				}
 				checkConditions(t, specDescriptor, rate.GetAppliesWhen(), false)
-				checkPrice(t, "rate "+meter, specDescriptor, rate, entries)
+				checkPrice(t, "rate "+meter, spec, specDescriptor, rate, entries)
 			}
 
 			for i, text := range spec.GetExclusions() {
@@ -184,10 +204,11 @@ func TestCostDerivationConformance(t *testing.T) {
 // scope the engine hands every path at replay.
 func checkLineRule(
 	t *testing.T,
-	specDescriptor protoreflect.MessageDescriptor,
+	spec *derivationv1.CatalogKindCostDerivationSpec,
+	specDescriptor paths,
 	rule *derivationv1.LineRule,
 	meters map[string]bool,
-	entries map[string]*pricebookv1.PriceBookEntry,
+	entries *pricebook.Book,
 ) {
 	t.Helper()
 	meter := strings.TrimSpace(rule.GetSkuMeter())
@@ -204,7 +225,7 @@ func checkLineRule(
 	scopeDescriptor := specDescriptor
 	inExpansion := false
 	if path := rule.GetExpandOver(); path != "" {
-		terminal, err := specpath.ResolvableTerminal(specDescriptor, path)
+		terminal, err := specDescriptor.terminal(path)
 		if err != nil {
 			t.Errorf("line %q: expand_over: %v", meter, err)
 			return
@@ -213,7 +234,7 @@ func checkLineRule(
 			t.Errorf("line %q: expand_over %q is not a repeated message field", meter, path)
 			return
 		}
-		scopeDescriptor = terminal.Message()
+		scopeDescriptor = specDescriptor.at(terminal.Message())
 		inExpansion = true
 	}
 
@@ -236,7 +257,7 @@ func checkLineRule(
 				t.Errorf("line %q: constant %q is not a plain decimal string", meter, f.Constant)
 			}
 		case *derivationv1.QuantityFactor_FieldValue:
-			terminal, err := specpath.ResolvableTerminal(scopeDescriptor, f.FieldValue.GetFieldPath())
+			terminal, err := scopeDescriptor.terminal(f.FieldValue.GetFieldPath())
 			if err != nil {
 				t.Errorf("line %q: field_value: %v", meter, err)
 			} else if terminal.IsList() || terminal.IsMap() {
@@ -246,7 +267,7 @@ func checkLineRule(
 				t.Errorf("line %q: default_when_unset %q is not a plain decimal string", meter, d)
 			}
 		case *derivationv1.QuantityFactor_CountOf:
-			terminal, err := specpath.ResolvableTerminal(scopeDescriptor, f.CountOf)
+			terminal, err := scopeDescriptor.terminal(f.CountOf)
 			if err != nil {
 				t.Errorf("line %q: count_of: %v", meter, err)
 			} else if !terminal.IsList() {
@@ -257,7 +278,7 @@ func checkLineRule(
 				t.Errorf("line %q: hours_in_month must be true when used", meter)
 			}
 		case *derivationv1.QuantityFactor_SubtractBaseline:
-			terminal, err := specpath.ResolvableTerminal(scopeDescriptor, f.SubtractBaseline.GetFieldPath())
+			terminal, err := scopeDescriptor.terminal(f.SubtractBaseline.GetFieldPath())
 			if err != nil {
 				t.Errorf("line %q: subtract_baseline: %v", meter, err)
 			} else if terminal.IsList() || terminal.IsMap() {
@@ -269,12 +290,46 @@ func checkLineRule(
 			} else if allZeros(baseline) {
 				t.Errorf("line %q: subtract_baseline baseline %q is zero -- a zero baseline is a plain field_value, not a subtraction", meter, baseline)
 			}
+		case *derivationv1.QuantityFactor_FromTable:
+			checkTableValue(t, meter, scopeDescriptor, spec, f.FromTable, true)
+		case *derivationv1.QuantityFactor_ZoneCount:
+			if !decimalPattern.MatchString(f.ZoneCount.GetRegionalDefault()) || allZeros(f.ZoneCount.GetRegionalDefault()) {
+				t.Errorf("line %q: zone_count regional_default %q is not a positive decimal string", meter, f.ZoneCount.GetRegionalDefault())
+			}
+			if _, err := scopeDescriptor.terminal(f.ZoneCount.GetLocationField()); err != nil {
+				t.Errorf("line %q: zone_count location_field: %v", meter, err)
+			}
+			for _, zones := range f.ZoneCount.GetLists() {
+				checkList(t, meter, scopeDescriptor, zones.GetFieldPath())
+			}
+		case *derivationv1.QuantityFactor_SumOfCounts:
+			if len(f.SumOfCounts.GetCountOf()) == 0 {
+				t.Errorf("line %q: sum_of_counts names no lists", meter)
+			}
+			for _, path := range f.SumOfCounts.GetCountOf() {
+				checkList(t, meter, scopeDescriptor, path)
+			}
+			if included := f.SumOfCounts.GetIncluded(); included != "" && !decimalPattern.MatchString(included) {
+				t.Errorf("line %q: sum_of_counts included %q is not a plain decimal string", meter, included)
+			}
 		default:
 			t.Errorf("line %q has a quantity factor with no arm set", meter)
 		}
 	}
 
-	checkPrice(t, meter, scopeDescriptor, rule, entries)
+	checkPrice(t, meter, spec, scopeDescriptor, rule, entries)
+	if rule.GetAtMostPrice() != nil {
+		if len(rule.GetAtMostQuantity()) == 0 {
+			t.Errorf("line %q prices a ceiling it never states -- at_most_price needs at_most_quantity", meter)
+		}
+		ceiling := &derivationv1.RateRule{}
+		if slug := rule.GetAtMostPriceSlug(); slug != "" {
+			ceiling.Price = &derivationv1.RateRule_PriceSlug{PriceSlug: slug}
+		} else {
+			ceiling.Price = &derivationv1.RateRule_PriceLookup{PriceLookup: rule.GetAtMostPriceLookup()}
+		}
+		checkPrice(t, meter+" at most", spec, scopeDescriptor, ceiling, entries)
+	}
 
 	if strings.TrimSpace(rule.GetBasis()) == "" {
 		t.Errorf("line %q has no basis -- the audit trail from manifest values to the quantity", meter)
@@ -288,12 +343,12 @@ type pricedRule interface {
 }
 
 // checkPrice verifies a rule names a price the book can resolve.
-func checkPrice(t *testing.T, meter string, scopeDescriptor protoreflect.MessageDescriptor, rule pricedRule, entries map[string]*pricebookv1.PriceBookEntry) {
+func checkPrice(t *testing.T, meter string, spec *derivationv1.CatalogKindCostDerivationSpec, scopeDescriptor paths, rule pricedRule, entries *pricebook.Book) {
 	t.Helper()
 	slug, lookup := rule.GetPriceSlug(), rule.GetPriceLookup()
 	switch {
 	case slug != "":
-		if _, ok := entries[slug]; !ok {
+		if entries.Entry(slug) == nil {
 			t.Errorf("line %q: price_slug %q resolves to no price book entry", meter, slug)
 		}
 	case lookup != nil:
@@ -313,15 +368,173 @@ func checkPrice(t *testing.T, meter string, scopeDescriptor protoreflect.Message
 					t.Errorf("line %q: attribute %q has an empty constant", meter, binding.GetKey())
 				}
 			case *derivationv1.AttributeBinding_FromField:
-				if _, err := specpath.ResolvableTerminal(scopeDescriptor, value.FromField); err != nil {
+				if _, err := scopeDescriptor.terminal(value.FromField); err != nil {
 					t.Errorf("line %q: attribute %q: %v", meter, binding.GetKey(), err)
 				}
+			case *derivationv1.AttributeBinding_FromTable:
+				checkTableValue(t, meter, scopeDescriptor, spec, value.FromTable, false)
 			default:
 				t.Errorf("line %q: attribute %q carries neither constant nor from_field", meter, binding.GetKey())
 			}
 		}
 	default:
 		t.Errorf("line %q carries neither price_slug nor price_lookup", meter)
+	}
+}
+
+// paths resolves a rule's paths against descriptors, in the document each
+// path names.
+type paths struct {
+	current protoreflect.MessageDescriptor
+	root    protoreflect.MessageDescriptor
+	links   map[string]protoreflect.MessageDescriptor
+}
+
+func (p paths) at(element protoreflect.MessageDescriptor) paths {
+	p.current = element
+	return p
+}
+
+func (p paths) terminal(path string) (protoreflect.FieldDescriptor, error) {
+	document, inner := costestimator.SplitPath(path)
+	descriptor := p.links[document]
+	switch document {
+	case "":
+		descriptor = p.current
+	case "root":
+		descriptor = p.root
+	}
+	if descriptor == nil {
+		return nil, fmt.Errorf("path %q names no declared link", path)
+	}
+	return specpath.ResolvableTerminal(descriptor, inner)
+}
+
+var (
+	linkName = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
+	bookOf   = map[string]*pricebook.Book{}
+)
+
+// books reads each provider's book once: it holds every size in every
+// region.
+func books(root, provider string) (*pricebook.Book, error) {
+	if book := bookOf[provider]; book != nil {
+		return book, nil
+	}
+	book, err := pricebook.Read(root, provider)
+	bookOf[provider] = book
+	return book, err
+}
+
+// newPaths checks the derivation's links and returns the documents its
+// paths may read.
+func newPaths(t *testing.T, root protoreflect.MessageDescriptor, spec *derivationv1.CatalogKindCostDerivationSpec) paths {
+	t.Helper()
+	p := paths{current: root, root: root, links: map[string]protoreflect.MessageDescriptor{}}
+	links, err := PresetLinks(spec)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, link := range spec.GetLinks() {
+		name := link.GetName()
+		if !linkName.MatchString(name) || name == "root" || p.links[name] != nil {
+			t.Errorf("link name %q is malformed, taken or reserved", name)
+		}
+		p.links[name] = links[name].Descriptor()
+		via, err := specpath.ResolvableTerminal(root, link.GetViaField())
+		if err != nil {
+			t.Errorf("link %q via_field: %v", name, err)
+		} else if !isReferenceCapable(via) {
+			t.Errorf("link %q via_field %q is not a value-or-reference field", name, link.GetViaField())
+		}
+	}
+	return p
+}
+
+func checkTables(t *testing.T, spec *derivationv1.CatalogKindCostDerivationSpec) {
+	t.Helper()
+	names := map[string]bool{}
+	for _, table := range spec.GetTables() {
+		name := table.GetName()
+		if name == "" || names[name] {
+			t.Errorf("table name %q is empty or declared twice", name)
+		}
+		names[name] = true
+		if len(table.GetRows()) == 0 {
+			t.Errorf("table %q has no rows", name)
+			continue
+		}
+		bands := table.GetRows()[0].GetUpTo() != ""
+		columns := table.GetRows()[0].GetValues()
+		matched := map[string]bool{}
+		var previous *big.Rat
+		for i, row := range table.GetRows() {
+			if (row.GetUpTo() != "") != bands || (len(row.GetMatch()) > 0) == bands {
+				t.Errorf("table %q row %d: a table is all match or all up_to", name, i)
+			}
+			for _, match := range row.GetMatch() {
+				if matched[match] {
+					t.Errorf("table %q answers %q twice", name, match)
+				}
+				matched[match] = true
+			}
+			if bands {
+				limit, ok := new(big.Rat).SetString(row.GetUpTo())
+				if !ok || !decimalPattern.MatchString(row.GetUpTo()) {
+					t.Errorf("table %q: up_to %q is not a plain decimal string", name, row.GetUpTo())
+					continue
+				}
+				if previous != nil && limit.Cmp(previous) <= 0 {
+					t.Errorf("table %q: up_to %q is not above the band before it", name, row.GetUpTo())
+				}
+				previous = limit
+			}
+			if len(row.GetValues()) != len(columns) {
+				t.Errorf("table %q row %d carries other columns than the first", name, i)
+			}
+			for column := range columns {
+				if row.GetValues()[column] == "" {
+					t.Errorf("table %q row %d has no %q", name, i, column)
+				}
+			}
+		}
+	}
+}
+
+func checkTableValue(t *testing.T, where string, scope paths, spec *derivationv1.CatalogKindCostDerivationSpec, read *derivationv1.TableValue, numeric bool) {
+	t.Helper()
+	terminal, err := scope.terminal(read.GetFieldPath())
+	if err != nil {
+		t.Errorf("%s: table %q: %v", where, read.GetTable(), err)
+	} else if terminal.IsList() || terminal.IsMap() {
+		t.Errorf("%s: table %q: %q is not a scalar", where, read.GetTable(), read.GetFieldPath())
+	}
+	for _, table := range spec.GetTables() {
+		if table.GetName() != read.GetTable() {
+			continue
+		}
+		for _, row := range table.GetRows() {
+			value := row.GetValues()[read.GetColumn()]
+			if value == "" {
+				t.Errorf("%s: table %q has no column %q", where, read.GetTable(), read.GetColumn())
+				return
+			}
+			if numeric && !decimalPattern.MatchString(value) {
+				t.Errorf("%s: table %q column %q holds %q, not a plain decimal", where, read.GetTable(), read.GetColumn(), value)
+			}
+		}
+		return
+	}
+	t.Errorf("%s: no table is named %q", where, read.GetTable())
+}
+
+func checkList(t *testing.T, meter string, scope paths, path string) {
+	t.Helper()
+	terminal, err := scope.terminal(path)
+	if err != nil {
+		t.Errorf("line %q: %v", meter, err)
+	} else if !terminal.IsList() {
+		t.Errorf("line %q: %q is not a repeated field", meter, path)
 	}
 }
 
@@ -337,7 +550,7 @@ func checkPrice(t *testing.T, meter string, scopeDescriptor protoreflect.Message
 // named repeated message field's ELEMENT descriptor -- the scope the
 // engine reads it against. inExpansion refuses any_element_of inside an
 // expanded rule: there the conditions already read the current element.
-func checkConditions(t *testing.T, specDescriptor protoreflect.MessageDescriptor, conditions []*derivationv1.Condition, inExpansion bool) {
+func checkConditions(t *testing.T, specDescriptor paths, conditions []*derivationv1.Condition, inExpansion bool) {
 	t.Helper()
 	for _, condition := range conditions {
 		scopeDescriptor := specDescriptor
@@ -346,7 +559,7 @@ func checkConditions(t *testing.T, specDescriptor protoreflect.MessageDescriptor
 				t.Errorf("condition: any_element_of %q inside an expanded rule -- the conditions already read the current element", listPath)
 				continue
 			}
-			listTerminal, err := specpath.ResolvableTerminal(specDescriptor, listPath)
+			listTerminal, err := specDescriptor.terminal(listPath)
 			if err != nil {
 				t.Errorf("condition: any_element_of %q: %v", listPath, err)
 				continue
@@ -355,9 +568,9 @@ func checkConditions(t *testing.T, specDescriptor protoreflect.MessageDescriptor
 				t.Errorf("condition: any_element_of %q is not a repeated message field", listPath)
 				continue
 			}
-			scopeDescriptor = listTerminal.Message()
+			scopeDescriptor = specDescriptor.at(listTerminal.Message())
 		}
-		terminal, err := specpath.ResolvableTerminal(scopeDescriptor, condition.GetFieldPath())
+		terminal, err := scopeDescriptor.terminal(condition.GetFieldPath())
 		if err != nil {
 			t.Errorf("condition: %v", err)
 			continue

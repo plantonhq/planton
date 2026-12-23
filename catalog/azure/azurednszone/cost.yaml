@@ -16,6 +16,10 @@ spec:
     - field_path: zone_name
       sku_meter: hosted zone
       impact: One zone, one fee -- the only sizing decision is how many zones the architecture creates, and the per-zone rate drops from the 26th.
+    - field_path: zone_name
+      sku_meter: DNS queries
+      pricing_unit: million queries
+      impact: "Every query the zone answers bills per million. Use sets this charge, so it is stated as a rate."
   estimate_exclusions:
     - query volume bills per million queries answered and is entirely traffic-dependent
   notes: "The zone fee is the certainty; queries are the variable. This kind hosts public zones -- private resolution is the separate AzurePrivateDnsZone kind with its own profile -- and nothing else in the spec (SOA tuning, tags) moves money."

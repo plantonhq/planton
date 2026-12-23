@@ -1,0 +1,238 @@
+# Cost derivation: a container group bills the vCPUs and memory it
+# allocates while it runs. A group that always restarts runs all month. A
+# run-once group's cost follows how long it runs, so it is stated as
+# rates. Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: azurecontainerinstance
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: eastus
+  refusals:
+    - when:
+        - field_path: sku
+          op: equals
+          value: Confidential
+      reason: a Confidential container group bills its own rates, which are not in the price book
+    - when:
+        - field_path: sku
+          op: equals
+          value: Dedicated
+      reason: a Dedicated container group bills its own rates, which are not in the price book
+  lines:
+    - sku_meter: vCPU duration
+      applies_when:
+        - field_path: restart_policy
+          op: not_equals
+          value: Never
+        - field_path: restart_policy
+          op: not_equals
+          value: OnFailure
+        - field_path: priority
+          op: not_equals
+          value: Spot
+      expand_over: containers
+      quantity:
+        - field_value:
+            field_path: cpu
+        - hours_in_month: true
+      price_slug: aci-standard-vcpu
+      basis: this container's vCPUs x 730 hours -- the group restarts and runs all month
+    - sku_meter: Memory duration
+      applies_when:
+        - field_path: restart_policy
+          op: not_equals
+          value: Never
+        - field_path: restart_policy
+          op: not_equals
+          value: OnFailure
+        - field_path: priority
+          op: not_equals
+          value: Spot
+      expand_over: containers
+      quantity:
+        - field_value:
+            field_path: memory
+        - hours_in_month: true
+      price_slug: aci-standard-memory
+      basis: this container's memory in GB x 730 hours -- the group restarts and runs all month
+    - sku_meter: vCPU duration
+      applies_when:
+        - field_path: restart_policy
+          op: not_equals
+          value: Never
+        - field_path: restart_policy
+          op: not_equals
+          value: OnFailure
+        - field_path: priority
+          op: equals
+          value: Spot
+      expand_over: containers
+      quantity:
+        - field_value:
+            field_path: cpu
+        - hours_in_month: true
+      price_slug: aci-spot-vcpu
+      basis: this container's vCPUs x 730 hours at the Spot rate -- the group restarts and runs all month
+    - sku_meter: Memory duration
+      applies_when:
+        - field_path: restart_policy
+          op: not_equals
+          value: Never
+        - field_path: restart_policy
+          op: not_equals
+          value: OnFailure
+        - field_path: priority
+          op: equals
+          value: Spot
+      expand_over: containers
+      quantity:
+        - field_value:
+            field_path: memory
+        - hours_in_month: true
+      price_slug: aci-spot-memory
+      basis: this container's memory in GB x 730 hours at the Spot rate -- the group restarts and runs all month
+    - sku_meter: Windows software duration
+      applies_when:
+        - field_path: restart_policy
+          op: not_equals
+          value: Never
+        - field_path: restart_policy
+          op: not_equals
+          value: OnFailure
+        - field_path: os_type
+          op: equals
+          value: Windows
+      expand_over: containers
+      quantity:
+        - field_value:
+            field_path: cpu
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: aci-windows-software
+      basis: Windows containers also bill their software for each vCPU, every second of the month
+  rates:
+    - sku_meter: vCPU duration
+      applies_when:
+        - field_path: restart_policy
+          op: equals
+          value: Never
+        - field_path: priority
+          op: not_equals
+          value: Spot
+      price_slug: aci-standard-vcpu
+      basis: every hour each vCPU is allocated while the group runs
+    - sku_meter: vCPU duration
+      applies_when:
+        - field_path: restart_policy
+          op: equals
+          value: OnFailure
+        - field_path: priority
+          op: not_equals
+          value: Spot
+      price_slug: aci-standard-vcpu
+      basis: every hour each vCPU is allocated while the group runs
+    - sku_meter: Memory duration
+      applies_when:
+        - field_path: restart_policy
+          op: equals
+          value: Never
+        - field_path: priority
+          op: not_equals
+          value: Spot
+      price_slug: aci-standard-memory
+      basis: every hour each GB of memory is allocated while the group runs
+    - sku_meter: Memory duration
+      applies_when:
+        - field_path: restart_policy
+          op: equals
+          value: OnFailure
+        - field_path: priority
+          op: not_equals
+          value: Spot
+      price_slug: aci-standard-memory
+      basis: every hour each GB of memory is allocated while the group runs
+    - sku_meter: vCPU duration
+      applies_when:
+        - field_path: restart_policy
+          op: equals
+          value: Never
+        - field_path: priority
+          op: equals
+          value: Spot
+      price_slug: aci-spot-vcpu
+      basis: every hour each vCPU is allocated while the group runs at the Spot rate
+    - sku_meter: vCPU duration
+      applies_when:
+        - field_path: restart_policy
+          op: equals
+          value: OnFailure
+        - field_path: priority
+          op: equals
+          value: Spot
+      price_slug: aci-spot-vcpu
+      basis: every hour each vCPU is allocated while the group runs at the Spot rate
+    - sku_meter: Memory duration
+      applies_when:
+        - field_path: restart_policy
+          op: equals
+          value: Never
+        - field_path: priority
+          op: equals
+          value: Spot
+      price_slug: aci-spot-memory
+      basis: every hour each GB of memory is allocated while the group runs at the Spot rate
+    - sku_meter: Memory duration
+      applies_when:
+        - field_path: restart_policy
+          op: equals
+          value: OnFailure
+        - field_path: priority
+          op: equals
+          value: Spot
+      price_slug: aci-spot-memory
+      basis: every hour each GB of memory is allocated while the group runs at the Spot rate
+    - sku_meter: Windows software duration
+      applies_when:
+        - field_path: restart_policy
+          op: equals
+          value: Never
+        - field_path: os_type
+          op: equals
+          value: Windows
+      price_slug: aci-windows-software
+      basis: every second each vCPU of a Windows group runs
+    - sku_meter: Windows software duration
+      applies_when:
+        - field_path: restart_policy
+          op: equals
+          value: OnFailure
+        - field_path: os_type
+          op: equals
+          value: Windows
+      price_slug: aci-windows-software
+      basis: every second each vCPU of a Windows group runs
+  exclusions:
+    - text: the seconds a group spends pulling its images bill too
+    - text: network egress follows traffic
+    - text: the registry, network and storage the group uses bill on their own components
+  notes:
+    - applies_when:
+        - field_path: restart_policy
+          op: equals
+          value: Never
+      text: 'A run-once group has no standing cost: it bills only while it runs.'
+    - applies_when:
+        - field_path: restart_policy
+          op: equals
+          value: OnFailure
+      text: 'A group that retries on failure has no standing cost: it bills only while it runs.'
+    - applies_when:
+        - field_path: priority
+          op: equals
+          value: Spot
+      text: Spot capacity can be taken back at any time.

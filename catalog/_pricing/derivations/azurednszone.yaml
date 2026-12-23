@@ -1,0 +1,25 @@
+# Cost derivation: a public DNS zone bills a flat monthly fee, the same
+# everywhere. The queries it answers are stated as a rate. Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: azurednszone
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    assumption: global
+  lines:
+    - sku_meter: hosted zone
+      quantity:
+        - constant: '1'
+      price_slug: dns-public-zone
+      basis: one public zone at the monthly rate for a subscription's first 25 zones
+  rates:
+    - sku_meter: DNS queries
+      price_slug: dns-public-queries
+      basis: every million queries the zone answers, at the rate for the first billion a month
+  exclusions:
+    - text: this is the commercial price -- Azure charges more for a US Government subscription, which this resource does not state
+    - text: the number of queries follows traffic, so what they add up to is not in the total

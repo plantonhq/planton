@@ -26,7 +26,7 @@ spec:
           quantity_basis: one Standard hub x 730 hours at the Standard Hub Unit rate -- this arm covers sku STANDARD and an unspecified sku, which deploys STANDARD (ARM's default)
           list_unit_price: "0.25"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq 'eastus' and meterName eq 'Standard Hub Unit' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-18"
+          retrieved_on: "2026-12-23"
           list_cost: "182.5000"
       total_list_cost: "182.5000"
       exclusions:
@@ -46,7 +46,7 @@ spec:
           quantity_basis: one Standard hub x 730 hours at the Standard Hub Unit rate -- this arm covers sku STANDARD and an unspecified sku, which deploys STANDARD (ARM's default)
           list_unit_price: "0.25"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq 'eastus' and meterName eq 'Standard Hub Unit' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-18"
+          retrieved_on: "2026-12-23"
           list_cost: "182.5000"
       total_list_cost: "182.5000"
       exclusions:
@@ -66,7 +66,7 @@ spec:
           quantity_basis: one Standard hub x 730 hours at the Standard Hub Unit rate -- this arm covers sku STANDARD and an unspecified sku, which deploys STANDARD (ARM's default)
           list_unit_price: "0.25"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq 'eastus' and meterName eq 'Standard Hub Unit' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-18"
+          retrieved_on: "2026-12-23"
           list_cost: "182.5000"
       total_list_cost: "182.5000"
       exclusions:

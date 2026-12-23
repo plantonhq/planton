@@ -324,7 +324,10 @@ type QuantityLine struct {
 	AtMostQuantity string `protobuf:"bytes,5,opt,name=at_most_quantity,json=atMostQuantity,proto3" json:"at_most_quantity,omitempty"`
 	// How at_most_quantity derives, in one plain sentence. Set exactly when
 	// at_most_quantity is.
-	AtMostBasis   string `protobuf:"bytes,6,opt,name=at_most_basis,json=atMostBasis,proto3" json:"at_most_basis,omitempty"`
+	AtMostBasis string `protobuf:"bytes,6,opt,name=at_most_basis,json=atMostBasis,proto3" json:"at_most_basis,omitempty"`
+	// The PriceBook entry that values at_most_quantity, when growing also
+	// changes the rate. Empty means price values both.
+	AtMostPrice   string `protobuf:"bytes,7,opt,name=at_most_price,json=atMostPrice,proto3" json:"at_most_price,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -401,6 +404,13 @@ func (x *QuantityLine) GetAtMostBasis() string {
 	return ""
 }
 
+func (x *QuantityLine) GetAtMostPrice() string {
+	if x != nil {
+		return x.AtMostPrice
+	}
+	return ""
+}
+
 var File_finops_catalogkindcostestimatemodel_v1_spec_proto protoreflect.FileDescriptor
 
 const file_finops_catalogkindcostestimatemodel_v1_spec_proto_rawDesc = "" +
@@ -426,14 +436,15 @@ const file_finops_catalogkindcostestimatemodel_v1_spec_proto_rawDesc = "" +
 	"\tsku_meter\x18\x01 \x01(\tR\bskuMeter\x12\x14\n" +
 	"\x05price\x18\x02 \x01(\tR\x05price\x12\x14\n" +
 	"\x05basis\x18\x03 \x01(\tR\x05basis\x12'\n" +
-	"\x0funpriced_reason\x18\x04 \x01(\tR\x0eunpricedReason\"\xe1\x01\n" +
+	"\x0funpriced_reason\x18\x04 \x01(\tR\x0eunpricedReason\"\x85\x02\n" +
 	"\fQuantityLine\x12\x1b\n" +
 	"\tsku_meter\x18\x01 \x01(\tR\bskuMeter\x12\x14\n" +
 	"\x05price\x18\x02 \x01(\tR\x05price\x12)\n" +
 	"\x10pricing_quantity\x18\x03 \x01(\tR\x0fpricingQuantity\x12%\n" +
 	"\x0equantity_basis\x18\x04 \x01(\tR\rquantityBasis\x12(\n" +
 	"\x10at_most_quantity\x18\x05 \x01(\tR\x0eatMostQuantity\x12\"\n" +
-	"\rat_most_basis\x18\x06 \x01(\tR\vatMostBasisB\x94\x03\n" +
+	"\rat_most_basis\x18\x06 \x01(\tR\vatMostBasis\x12\"\n" +
+	"\rat_most_price\x18\a \x01(\tR\vatMostPriceB\x94\x03\n" +
 	"6com.dev.planton.finops.catalogkindcostestimatemodel.v1B\tSpecProtoP\x01Zbgithub.com/plantonhq/planton/finops/catalogkindcostestimatemodel/v1;catalogkindcostestimatemodelv1\xa2\x02\x04DPFC\xaa\x022Dev.Planton.Finops.Catalogkindcostestimatemodel.V1\xca\x022Dev\\Planton\\Finops\\Catalogkindcostestimatemodel\\V1\xe2\x02>Dev\\Planton\\Finops\\Catalogkindcostestimatemodel\\V1\\GPBMetadata\xea\x026Dev::Planton::Finops::Catalogkindcostestimatemodel::V1b\x06proto3"
 
 var (

@@ -26,7 +26,7 @@ spec:
           quantity_basis: each criterion is its own scheduled query evaluating one time series at the 5-minute frequency rate per month -- the rule's fee includes each criterion's first series
           list_unit_price: "1.5"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq 'eastus' and meterName eq 'Alerts System Log Monitored at 5 Minute Frequency' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-18"
+          retrieved_on: "2026-12-23"
           list_cost: "1.5000"
       total_list_cost: "1.5000"
       exclusions:
@@ -46,7 +46,7 @@ spec:
           quantity_basis: each criterion is its own scheduled query evaluating one time series at the 5-minute frequency rate per month -- the rule's fee includes each criterion's first series
           list_unit_price: "1.5"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq 'eastus' and meterName eq 'Alerts System Log Monitored at 5 Minute Frequency' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-18"
+          retrieved_on: "2026-12-23"
           list_cost: "1.5000"
       total_list_cost: "1.5000"
       exclusions:
@@ -66,7 +66,7 @@ spec:
           quantity_basis: each criterion is its own scheduled query evaluating one time series at the 5-minute frequency rate per month -- the rule's fee includes each criterion's first series
           list_unit_price: "1.5"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq 'eastus' and meterName eq 'Alerts System Log Monitored at 5 Minute Frequency' and priceType eq 'Consumption'"
-          retrieved_on: "2026-08-18"
+          retrieved_on: "2026-12-23"
           list_cost: "1.5000"
       total_list_cost: "1.5000"
       exclusions:
