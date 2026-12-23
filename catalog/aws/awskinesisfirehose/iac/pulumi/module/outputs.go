@@ -9,6 +9,5 @@ func outputs(ctx *pulumi.Context, stream *kinesis.FirehoseDeliveryStream) error 
 	ctx.Export("delivery_stream_arn", stream.Arn)
 	ctx.Export("delivery_stream_name", stream.Name)
 	ctx.Export("destination_id", stream.DestinationId)
-	ctx.Export("version_id", stream.VersionId)
 	return nil
 }

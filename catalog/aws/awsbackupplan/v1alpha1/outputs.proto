@@ -12,10 +12,7 @@ message AwsBackupPlanOutputs {
   // The plan's ARN.
   string plan_arn = 2;
 
-  // The plan's version ID (changes on every plan update).
-  string plan_version = 3;
-
   // AWS-generated selection IDs keyed by selection name (each
   // selection imports as "{plan_id}|{selection_id}").
-  map<string, string> selection_ids = 4;
+  map<string, string> selection_ids = 3;
 }

@@ -142,7 +142,6 @@ All three destinations can be enabled simultaneously.
 | `cluster_arn` | string | ARN of the MSK cluster. |
 | `cluster_name` | string | Human-readable cluster name. |
 | `cluster_uuid` | string | UUID extracted from the cluster ARN. |
-| `current_version` | string | Cluster version string (changes after each modification). |
 | `bootstrap_brokers` | string | Plaintext broker endpoints (port 9092). Empty when TLS-only. |
 | `bootstrap_brokers_tls` | string | TLS broker endpoints (port 9094). |
 | `bootstrap_brokers_sasl_iam` | string | SASL/IAM broker endpoints (port 9098). |

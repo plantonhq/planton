@@ -114,7 +114,6 @@ Reference an output from another manifest as `valueFrom: {kind: AwsCloudwatchLog
 |---|---|---|
 | `status.outputs.policy_id` | `string` | The policy's identity: the policy name (account scope) or the target resource ARN (resource scope) - also the provider's import ID (an ARN-shaped import ID selects the resource scope). |
 | `status.outputs.policy_scope` | `string` | The scope AWS recorded: ACCOUNT or RESOURCE. |
-| `status.outputs.revision_id` | `string` | AWS's revision ID after the last apply - the optimistic-concurrency token guarding the next update. |
 
 ## References
 

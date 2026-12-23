@@ -46,6 +46,5 @@ func resourcePolicy(ctx *pulumi.Context, locals *Locals, provider *aws.Provider)
 
 	ctx.Export(OpPolicyId, createdPolicy.ID())
 	ctx.Export(OpPolicyScope, createdPolicy.PolicyScope)
-	ctx.Export(OpRevisionId, createdPolicy.RevisionId)
 	return nil
 }

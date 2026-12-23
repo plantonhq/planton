@@ -34,51 +34,48 @@ type AwsMskClusterOutputs struct {
 	ClusterName string `protobuf:"bytes,2,opt,name=cluster_name,json=clusterName,proto3" json:"cluster_name,omitempty"`
 	// cluster_uuid is the unique identifier extracted from the cluster ARN.
 	ClusterUuid string `protobuf:"bytes,3,opt,name=cluster_uuid,json=clusterUuid,proto3" json:"cluster_uuid,omitempty"`
-	// current_version is the cluster version string, required for update operations.
-	// This value changes after each successful cluster modification.
-	CurrentVersion string `protobuf:"bytes,4,opt,name=current_version,json=currentVersion,proto3" json:"current_version,omitempty"`
 	// bootstrap_brokers is a comma-separated list of broker endpoints for plaintext connections (port 9092).
 	// Empty when client_broker_encryption is "TLS" (plaintext disabled).
-	BootstrapBrokers string `protobuf:"bytes,5,opt,name=bootstrap_brokers,json=bootstrapBrokers,proto3" json:"bootstrap_brokers,omitempty"`
+	BootstrapBrokers string `protobuf:"bytes,4,opt,name=bootstrap_brokers,json=bootstrapBrokers,proto3" json:"bootstrap_brokers,omitempty"`
 	// bootstrap_brokers_tls is a comma-separated list of broker endpoints for TLS connections (port 9094).
 	// The primary endpoint when client_broker_encryption is "TLS" or "TLS_PLAINTEXT".
-	BootstrapBrokersTls string `protobuf:"bytes,6,opt,name=bootstrap_brokers_tls,json=bootstrapBrokersTls,proto3" json:"bootstrap_brokers_tls,omitempty"`
+	BootstrapBrokersTls string `protobuf:"bytes,5,opt,name=bootstrap_brokers_tls,json=bootstrapBrokersTls,proto3" json:"bootstrap_brokers_tls,omitempty"`
 	// bootstrap_brokers_sasl_iam is a comma-separated list of broker endpoints for SASL/IAM connections (port 9098).
 	// Populated when authentication.sasl_iam_enabled is true.
-	BootstrapBrokersSaslIam string `protobuf:"bytes,7,opt,name=bootstrap_brokers_sasl_iam,json=bootstrapBrokersSaslIam,proto3" json:"bootstrap_brokers_sasl_iam,omitempty"`
+	BootstrapBrokersSaslIam string `protobuf:"bytes,6,opt,name=bootstrap_brokers_sasl_iam,json=bootstrapBrokersSaslIam,proto3" json:"bootstrap_brokers_sasl_iam,omitempty"`
 	// bootstrap_brokers_sasl_scram is a comma-separated list of broker endpoints for SASL/SCRAM connections (port 9096).
 	// Populated when authentication.sasl_scram_enabled is true.
-	BootstrapBrokersSaslScram string `protobuf:"bytes,8,opt,name=bootstrap_brokers_sasl_scram,json=bootstrapBrokersSaslScram,proto3" json:"bootstrap_brokers_sasl_scram,omitempty"`
+	BootstrapBrokersSaslScram string `protobuf:"bytes,7,opt,name=bootstrap_brokers_sasl_scram,json=bootstrapBrokersSaslScram,proto3" json:"bootstrap_brokers_sasl_scram,omitempty"`
 	// bootstrap_brokers_public_tls is a comma-separated list of public TLS broker endpoints.
 	// Populated when public_access_type is "SERVICE_PROVIDED_EIPS".
-	BootstrapBrokersPublicTls string `protobuf:"bytes,9,opt,name=bootstrap_brokers_public_tls,json=bootstrapBrokersPublicTls,proto3" json:"bootstrap_brokers_public_tls,omitempty"`
+	BootstrapBrokersPublicTls string `protobuf:"bytes,8,opt,name=bootstrap_brokers_public_tls,json=bootstrapBrokersPublicTls,proto3" json:"bootstrap_brokers_public_tls,omitempty"`
 	// bootstrap_brokers_public_sasl_iam is a comma-separated list of public SASL/IAM broker endpoints.
 	// Populated when public access and SASL/IAM authentication are both enabled.
-	BootstrapBrokersPublicSaslIam string `protobuf:"bytes,10,opt,name=bootstrap_brokers_public_sasl_iam,json=bootstrapBrokersPublicSaslIam,proto3" json:"bootstrap_brokers_public_sasl_iam,omitempty"`
+	BootstrapBrokersPublicSaslIam string `protobuf:"bytes,9,opt,name=bootstrap_brokers_public_sasl_iam,json=bootstrapBrokersPublicSaslIam,proto3" json:"bootstrap_brokers_public_sasl_iam,omitempty"`
 	// bootstrap_brokers_public_sasl_scram is a comma-separated list of public SASL/SCRAM broker endpoints.
 	// Populated when public access and SASL/SCRAM authentication are both enabled.
-	BootstrapBrokersPublicSaslScram string `protobuf:"bytes,11,opt,name=bootstrap_brokers_public_sasl_scram,json=bootstrapBrokersPublicSaslScram,proto3" json:"bootstrap_brokers_public_sasl_scram,omitempty"`
+	BootstrapBrokersPublicSaslScram string `protobuf:"bytes,10,opt,name=bootstrap_brokers_public_sasl_scram,json=bootstrapBrokersPublicSaslScram,proto3" json:"bootstrap_brokers_public_sasl_scram,omitempty"`
 	// bootstrap_brokers_vpc_connectivity_tls is a comma-separated list of PrivateLink broker
 	// endpoints for mutual-TLS connections. Populated when vpc_connectivity.tls_enabled is true.
-	BootstrapBrokersVpcConnectivityTls string `protobuf:"bytes,12,opt,name=bootstrap_brokers_vpc_connectivity_tls,json=bootstrapBrokersVpcConnectivityTls,proto3" json:"bootstrap_brokers_vpc_connectivity_tls,omitempty"`
+	BootstrapBrokersVpcConnectivityTls string `protobuf:"bytes,11,opt,name=bootstrap_brokers_vpc_connectivity_tls,json=bootstrapBrokersVpcConnectivityTls,proto3" json:"bootstrap_brokers_vpc_connectivity_tls,omitempty"`
 	// bootstrap_brokers_vpc_connectivity_sasl_iam is a comma-separated list of PrivateLink broker
 	// endpoints for SASL/IAM connections. Populated when vpc_connectivity.sasl_iam_enabled is true.
-	BootstrapBrokersVpcConnectivitySaslIam string `protobuf:"bytes,13,opt,name=bootstrap_brokers_vpc_connectivity_sasl_iam,json=bootstrapBrokersVpcConnectivitySaslIam,proto3" json:"bootstrap_brokers_vpc_connectivity_sasl_iam,omitempty"`
+	BootstrapBrokersVpcConnectivitySaslIam string `protobuf:"bytes,12,opt,name=bootstrap_brokers_vpc_connectivity_sasl_iam,json=bootstrapBrokersVpcConnectivitySaslIam,proto3" json:"bootstrap_brokers_vpc_connectivity_sasl_iam,omitempty"`
 	// bootstrap_brokers_vpc_connectivity_sasl_scram is a comma-separated list of PrivateLink broker
 	// endpoints for SASL/SCRAM connections. Populated when vpc_connectivity.sasl_scram_enabled is true.
-	BootstrapBrokersVpcConnectivitySaslScram string `protobuf:"bytes,14,opt,name=bootstrap_brokers_vpc_connectivity_sasl_scram,json=bootstrapBrokersVpcConnectivitySaslScram,proto3" json:"bootstrap_brokers_vpc_connectivity_sasl_scram,omitempty"`
+	BootstrapBrokersVpcConnectivitySaslScram string `protobuf:"bytes,13,opt,name=bootstrap_brokers_vpc_connectivity_sasl_scram,json=bootstrapBrokersVpcConnectivitySaslScram,proto3" json:"bootstrap_brokers_vpc_connectivity_sasl_scram,omitempty"`
 	// zookeeper_connect_string is a comma-separated list of ZooKeeper endpoints for plaintext connections.
 	// Empty on KRaft-mode clusters (Kafka versions without ZooKeeper).
-	ZookeeperConnectString string `protobuf:"bytes,15,opt,name=zookeeper_connect_string,json=zookeeperConnectString,proto3" json:"zookeeper_connect_string,omitempty"`
+	ZookeeperConnectString string `protobuf:"bytes,14,opt,name=zookeeper_connect_string,json=zookeeperConnectString,proto3" json:"zookeeper_connect_string,omitempty"`
 	// zookeeper_connect_string_tls is a comma-separated list of ZooKeeper endpoints for TLS connections.
 	// Empty on KRaft-mode clusters (Kafka versions without ZooKeeper).
-	ZookeeperConnectStringTls string `protobuf:"bytes,16,opt,name=zookeeper_connect_string_tls,json=zookeeperConnectStringTls,proto3" json:"zookeeper_connect_string_tls,omitempty"`
+	ZookeeperConnectStringTls string `protobuf:"bytes,15,opt,name=zookeeper_connect_string_tls,json=zookeeperConnectStringTls,proto3" json:"zookeeper_connect_string_tls,omitempty"`
 	// configuration_arn is the ARN of the module-managed MSK Configuration resource,
 	// if one was created from server_properties in the spec.
-	ConfigurationArn string `protobuf:"bytes,17,opt,name=configuration_arn,json=configurationArn,proto3" json:"configuration_arn,omitempty"`
+	ConfigurationArn string `protobuf:"bytes,16,opt,name=configuration_arn,json=configurationArn,proto3" json:"configuration_arn,omitempty"`
 	// topic_arns are the ARNs of the Kafka topics declared in spec.topics,
 	// keyed by topic name.
-	TopicArns     map[string]string `protobuf:"bytes,18,rep,name=topic_arns,json=topicArns,proto3" json:"topic_arns,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	TopicArns     map[string]string `protobuf:"bytes,17,rep,name=topic_arns,json=topicArns,proto3" json:"topic_arns,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -130,13 +127,6 @@ func (x *AwsMskClusterOutputs) GetClusterName() string {
 func (x *AwsMskClusterOutputs) GetClusterUuid() string {
 	if x != nil {
 		return x.ClusterUuid
-	}
-	return ""
-}
-
-func (x *AwsMskClusterOutputs) GetCurrentVersion() string {
-	if x != nil {
-		return x.CurrentVersion
 	}
 	return ""
 }
@@ -243,29 +233,28 @@ var File_catalog_aws_awsmskcluster_v1alpha1_outputs_proto protoreflect.FileDescr
 
 const file_catalog_aws_awsmskcluster_v1alpha1_outputs_proto_rawDesc = "" +
 	"\n" +
-	"0catalog/aws/awsmskcluster/v1alpha1/outputs.proto\x12&dev.planton.aws.awsmskcluster.v1alpha1\"\xc2\t\n" +
+	"0catalog/aws/awsmskcluster/v1alpha1/outputs.proto\x12&dev.planton.aws.awsmskcluster.v1alpha1\"\x99\t\n" +
 	"\x14AwsMskClusterOutputs\x12\x1f\n" +
 	"\vcluster_arn\x18\x01 \x01(\tR\n" +
 	"clusterArn\x12!\n" +
 	"\fcluster_name\x18\x02 \x01(\tR\vclusterName\x12!\n" +
-	"\fcluster_uuid\x18\x03 \x01(\tR\vclusterUuid\x12'\n" +
-	"\x0fcurrent_version\x18\x04 \x01(\tR\x0ecurrentVersion\x12+\n" +
-	"\x11bootstrap_brokers\x18\x05 \x01(\tR\x10bootstrapBrokers\x122\n" +
-	"\x15bootstrap_brokers_tls\x18\x06 \x01(\tR\x13bootstrapBrokersTls\x12;\n" +
-	"\x1abootstrap_brokers_sasl_iam\x18\a \x01(\tR\x17bootstrapBrokersSaslIam\x12?\n" +
-	"\x1cbootstrap_brokers_sasl_scram\x18\b \x01(\tR\x19bootstrapBrokersSaslScram\x12?\n" +
-	"\x1cbootstrap_brokers_public_tls\x18\t \x01(\tR\x19bootstrapBrokersPublicTls\x12H\n" +
-	"!bootstrap_brokers_public_sasl_iam\x18\n" +
-	" \x01(\tR\x1dbootstrapBrokersPublicSaslIam\x12L\n" +
-	"#bootstrap_brokers_public_sasl_scram\x18\v \x01(\tR\x1fbootstrapBrokersPublicSaslScram\x12R\n" +
-	"&bootstrap_brokers_vpc_connectivity_tls\x18\f \x01(\tR\"bootstrapBrokersVpcConnectivityTls\x12[\n" +
-	"+bootstrap_brokers_vpc_connectivity_sasl_iam\x18\r \x01(\tR&bootstrapBrokersVpcConnectivitySaslIam\x12_\n" +
-	"-bootstrap_brokers_vpc_connectivity_sasl_scram\x18\x0e \x01(\tR(bootstrapBrokersVpcConnectivitySaslScram\x128\n" +
-	"\x18zookeeper_connect_string\x18\x0f \x01(\tR\x16zookeeperConnectString\x12?\n" +
-	"\x1czookeeper_connect_string_tls\x18\x10 \x01(\tR\x19zookeeperConnectStringTls\x12+\n" +
-	"\x11configuration_arn\x18\x11 \x01(\tR\x10configurationArn\x12j\n" +
+	"\fcluster_uuid\x18\x03 \x01(\tR\vclusterUuid\x12+\n" +
+	"\x11bootstrap_brokers\x18\x04 \x01(\tR\x10bootstrapBrokers\x122\n" +
+	"\x15bootstrap_brokers_tls\x18\x05 \x01(\tR\x13bootstrapBrokersTls\x12;\n" +
+	"\x1abootstrap_brokers_sasl_iam\x18\x06 \x01(\tR\x17bootstrapBrokersSaslIam\x12?\n" +
+	"\x1cbootstrap_brokers_sasl_scram\x18\a \x01(\tR\x19bootstrapBrokersSaslScram\x12?\n" +
+	"\x1cbootstrap_brokers_public_tls\x18\b \x01(\tR\x19bootstrapBrokersPublicTls\x12H\n" +
+	"!bootstrap_brokers_public_sasl_iam\x18\t \x01(\tR\x1dbootstrapBrokersPublicSaslIam\x12L\n" +
+	"#bootstrap_brokers_public_sasl_scram\x18\n" +
+	" \x01(\tR\x1fbootstrapBrokersPublicSaslScram\x12R\n" +
+	"&bootstrap_brokers_vpc_connectivity_tls\x18\v \x01(\tR\"bootstrapBrokersVpcConnectivityTls\x12[\n" +
+	"+bootstrap_brokers_vpc_connectivity_sasl_iam\x18\f \x01(\tR&bootstrapBrokersVpcConnectivitySaslIam\x12_\n" +
+	"-bootstrap_brokers_vpc_connectivity_sasl_scram\x18\r \x01(\tR(bootstrapBrokersVpcConnectivitySaslScram\x128\n" +
+	"\x18zookeeper_connect_string\x18\x0e \x01(\tR\x16zookeeperConnectString\x12?\n" +
+	"\x1czookeeper_connect_string_tls\x18\x0f \x01(\tR\x19zookeeperConnectStringTls\x12+\n" +
+	"\x11configuration_arn\x18\x10 \x01(\tR\x10configurationArn\x12j\n" +
 	"\n" +
-	"topic_arns\x18\x12 \x03(\v2K.dev.planton.aws.awsmskcluster.v1alpha1.AwsMskClusterOutputs.TopicArnsEntryR\ttopicArns\x1a<\n" +
+	"topic_arns\x18\x11 \x03(\v2K.dev.planton.aws.awsmskcluster.v1alpha1.AwsMskClusterOutputs.TopicArnsEntryR\ttopicArns\x1a<\n" +
 	"\x0eTopicArnsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\xce\x02\n" +

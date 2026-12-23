@@ -5479,7 +5479,6 @@ Reference an output from another manifest as `valueFrom: {kind: AwsKinesisFireho
 | `status.outputs.delivery_stream_arn` | `string` | The Amazon Resource Name (ARN) of the delivery stream. Used for IAM policies, CloudWatch alarm dimensions, and as a reference in other resources that need to send data to this delivery stream. |
 | `status.outputs.delivery_stream_name` | `string` | The name of the delivery stream. Used for Firehose API calls (PutRecord, PutRecordBatch) and for human-readable identification. The name is unique within an AWS account and region. |
 | `status.outputs.destination_id` | `string` | Identifier of the destination configuration within the delivery stream. AWS assigns it at creation (e.g., "destinationId-000000000001"); the UpdateDestination API requires it when modifying destination settings out of band. |
-| `status.outputs.version_id` | `string` | Version of the delivery stream configuration. AWS increments it on every configuration update; the UpdateDestination API requires the current version as an optimistic-concurrency token. |
 
 ## References
 

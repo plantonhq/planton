@@ -4,7 +4,6 @@ const (
 	OpClusterArn                               = "cluster_arn"
 	OpClusterName                              = "cluster_name"
 	OpClusterUuid                              = "cluster_uuid"
-	OpCurrentVersion                           = "current_version"
 	OpBootstrapBrokers                         = "bootstrap_brokers"
 	OpBootstrapBrokersTls                      = "bootstrap_brokers_tls"
 	OpBootstrapBrokersSaslIam                  = "bootstrap_brokers_sasl_iam"

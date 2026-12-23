@@ -30,10 +30,7 @@ type AwsCloudwatchLogResourcePolicyOutputs struct {
 	// ID (an ARN-shaped import ID selects the resource scope).
 	PolicyId string `protobuf:"bytes,1,opt,name=policy_id,json=policyId,proto3" json:"policy_id,omitempty"`
 	// The scope AWS recorded: ACCOUNT or RESOURCE.
-	PolicyScope string `protobuf:"bytes,2,opt,name=policy_scope,json=policyScope,proto3" json:"policy_scope,omitempty"`
-	// AWS's revision ID after the last apply - the optimistic-concurrency
-	// token guarding the next update.
-	RevisionId    string `protobuf:"bytes,3,opt,name=revision_id,json=revisionId,proto3" json:"revision_id,omitempty"`
+	PolicyScope   string `protobuf:"bytes,2,opt,name=policy_scope,json=policyScope,proto3" json:"policy_scope,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -82,23 +79,14 @@ func (x *AwsCloudwatchLogResourcePolicyOutputs) GetPolicyScope() string {
 	return ""
 }
 
-func (x *AwsCloudwatchLogResourcePolicyOutputs) GetRevisionId() string {
-	if x != nil {
-		return x.RevisionId
-	}
-	return ""
-}
-
 var File_catalog_aws_awscloudwatchlogresourcepolicy_v1alpha1_outputs_proto protoreflect.FileDescriptor
 
 const file_catalog_aws_awscloudwatchlogresourcepolicy_v1alpha1_outputs_proto_rawDesc = "" +
 	"\n" +
-	"Acatalog/aws/awscloudwatchlogresourcepolicy/v1alpha1/outputs.proto\x127dev.planton.aws.awscloudwatchlogresourcepolicy.v1alpha1\"\x88\x01\n" +
+	"Acatalog/aws/awscloudwatchlogresourcepolicy/v1alpha1/outputs.proto\x127dev.planton.aws.awscloudwatchlogresourcepolicy.v1alpha1\"g\n" +
 	"%AwsCloudwatchLogResourcePolicyOutputs\x12\x1b\n" +
 	"\tpolicy_id\x18\x01 \x01(\tR\bpolicyId\x12!\n" +
-	"\fpolicy_scope\x18\x02 \x01(\tR\vpolicyScope\x12\x1f\n" +
-	"\vrevision_id\x18\x03 \x01(\tR\n" +
-	"revisionIdB\xc5\x03\n" +
+	"\fpolicy_scope\x18\x02 \x01(\tR\vpolicyScopeB\xc5\x03\n" +
 	";com.dev.planton.aws.awscloudwatchlogresourcepolicy.v1alpha1B\fOutputsProtoP\x01Zwgithub.com/plantonhq/planton/catalog/aws/awscloudwatchlogresourcepolicy/v1alpha1;awscloudwatchlogresourcepolicyv1alpha1\xa2\x02\x04DPAA\xaa\x027Dev.Planton.Aws.Awscloudwatchlogresourcepolicy.V1alpha1\xca\x027Dev\\Planton\\Aws\\Awscloudwatchlogresourcepolicy\\V1alpha1\xe2\x02CDev\\Planton\\Aws\\Awscloudwatchlogresourcepolicy\\V1alpha1\\GPBMetadata\xea\x02;Dev::Planton::Aws::Awscloudwatchlogresourcepolicy::V1alpha1b\x06proto3"
 
 var (

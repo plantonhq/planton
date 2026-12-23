@@ -269,7 +269,7 @@ resources:
       - arg: destination_id
         reason: provider handshake attribute (Optional+Computed) -- exposed as the destination_id output, never user surface
       - arg: version_id
-        reason: provider handshake attribute (Optional+Computed) -- exposed as the version_id output, never user surface
+        reason: provider handshake attribute (Optional+Computed) -- AWS's own edit counter, never user surface; not an output either, because the provider plans it as unchanged and OpenTofu would export the previous version after every edit
       - arg: server_side_encryption.key_type
         reason: derived by the module from sse_kms_key_arn presence -- CUSTOMER_MANAGED_CMK when a key is set, AWS_OWNED_CMK otherwise
       - arg: tags

@@ -30,11 +30,9 @@ type AwsBackupPlanOutputs struct {
 	PlanId string `protobuf:"bytes,1,opt,name=plan_id,json=planId,proto3" json:"plan_id,omitempty"`
 	// The plan's ARN.
 	PlanArn string `protobuf:"bytes,2,opt,name=plan_arn,json=planArn,proto3" json:"plan_arn,omitempty"`
-	// The plan's version ID (changes on every plan update).
-	PlanVersion string `protobuf:"bytes,3,opt,name=plan_version,json=planVersion,proto3" json:"plan_version,omitempty"`
 	// AWS-generated selection IDs keyed by selection name (each
 	// selection imports as "{plan_id}|{selection_id}").
-	SelectionIds  map[string]string `protobuf:"bytes,4,rep,name=selection_ids,json=selectionIds,proto3" json:"selection_ids,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	SelectionIds  map[string]string `protobuf:"bytes,3,rep,name=selection_ids,json=selectionIds,proto3" json:"selection_ids,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -83,13 +81,6 @@ func (x *AwsBackupPlanOutputs) GetPlanArn() string {
 	return ""
 }
 
-func (x *AwsBackupPlanOutputs) GetPlanVersion() string {
-	if x != nil {
-		return x.PlanVersion
-	}
-	return ""
-}
-
 func (x *AwsBackupPlanOutputs) GetSelectionIds() map[string]string {
 	if x != nil {
 		return x.SelectionIds
@@ -101,12 +92,11 @@ var File_catalog_aws_awsbackupplan_v1alpha1_outputs_proto protoreflect.FileDescr
 
 const file_catalog_aws_awsbackupplan_v1alpha1_outputs_proto_rawDesc = "" +
 	"\n" +
-	"0catalog/aws/awsbackupplan/v1alpha1/outputs.proto\x12&dev.planton.aws.awsbackupplan.v1alpha1\"\xa3\x02\n" +
+	"0catalog/aws/awsbackupplan/v1alpha1/outputs.proto\x12&dev.planton.aws.awsbackupplan.v1alpha1\"\x80\x02\n" +
 	"\x14AwsBackupPlanOutputs\x12\x17\n" +
 	"\aplan_id\x18\x01 \x01(\tR\x06planId\x12\x19\n" +
-	"\bplan_arn\x18\x02 \x01(\tR\aplanArn\x12!\n" +
-	"\fplan_version\x18\x03 \x01(\tR\vplanVersion\x12s\n" +
-	"\rselection_ids\x18\x04 \x03(\v2N.dev.planton.aws.awsbackupplan.v1alpha1.AwsBackupPlanOutputs.SelectionIdsEntryR\fselectionIds\x1a?\n" +
+	"\bplan_arn\x18\x02 \x01(\tR\aplanArn\x12s\n" +
+	"\rselection_ids\x18\x03 \x03(\v2N.dev.planton.aws.awsbackupplan.v1alpha1.AwsBackupPlanOutputs.SelectionIdsEntryR\fselectionIds\x1a?\n" +
 	"\x11SelectionIdsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\xce\x02\n" +

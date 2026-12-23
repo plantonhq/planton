@@ -107,7 +107,7 @@ These are the most important decisions when configuring a resource policy. Explo
 
 ### What This Kind Provides
 
-After provisioning, `status.outputs` records the policy's operational identity: `policy_id` (the name or the target ARN — also the provider's import ID), `policy_scope` (ACCOUNT or RESOURCE as AWS recorded it), and `revision_id` (the optimistic-concurrency token guarding the next update). These are audit and import records — nothing downstream composes on a resource policy by reference.
+After provisioning, `status.outputs` records the policy's operational identity: `policy_id` (the name or the target ARN — also the provider's import ID) and `policy_scope` (ACCOUNT or RESOURCE as AWS recorded it). These are audit and import records — nothing downstream composes on a resource policy by reference.
 
 ## Common Patterns
 

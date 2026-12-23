@@ -378,7 +378,6 @@ The input format is one deserializer arm (`open_x_json` or `hive_json`), the out
 | `delivery_stream_arn` | ARN of the delivery stream (used by IAM policies, CloudWatch alarms, event sources) |
 | `delivery_stream_name` | Name of the delivery stream (used for PutRecord/PutRecordBatch API calls) |
 | `destination_id` | Identifier of the destination configuration (UpdateDestination coordinate) |
-| `version_id` | Configuration version, incremented by AWS on every update |
 
 ## ForceNew Fields
 

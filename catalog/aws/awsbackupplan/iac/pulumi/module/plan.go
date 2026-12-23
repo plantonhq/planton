@@ -151,7 +151,6 @@ func plan(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) error {
 
 	ctx.Export(OpPlanId, createdPlan.ID())
 	ctx.Export(OpPlanArn, createdPlan.Arn)
-	ctx.Export(OpPlanVersion, createdPlan.Version)
 	ctx.Export(OpSelectionIds, selectionIds)
 	return nil
 }

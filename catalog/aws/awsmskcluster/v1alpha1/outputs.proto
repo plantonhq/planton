@@ -17,63 +17,59 @@ message AwsMskClusterOutputs {
   // cluster_uuid is the unique identifier extracted from the cluster ARN.
   string cluster_uuid = 3;
 
-  // current_version is the cluster version string, required for update operations.
-  // This value changes after each successful cluster modification.
-  string current_version = 4;
-
   // bootstrap_brokers is a comma-separated list of broker endpoints for plaintext connections (port 9092).
   // Empty when client_broker_encryption is "TLS" (plaintext disabled).
-  string bootstrap_brokers = 5;
+  string bootstrap_brokers = 4;
 
   // bootstrap_brokers_tls is a comma-separated list of broker endpoints for TLS connections (port 9094).
   // The primary endpoint when client_broker_encryption is "TLS" or "TLS_PLAINTEXT".
-  string bootstrap_brokers_tls = 6;
+  string bootstrap_brokers_tls = 5;
 
   // bootstrap_brokers_sasl_iam is a comma-separated list of broker endpoints for SASL/IAM connections (port 9098).
   // Populated when authentication.sasl_iam_enabled is true.
-  string bootstrap_brokers_sasl_iam = 7;
+  string bootstrap_brokers_sasl_iam = 6;
 
   // bootstrap_brokers_sasl_scram is a comma-separated list of broker endpoints for SASL/SCRAM connections (port 9096).
   // Populated when authentication.sasl_scram_enabled is true.
-  string bootstrap_brokers_sasl_scram = 8;
+  string bootstrap_brokers_sasl_scram = 7;
 
   // bootstrap_brokers_public_tls is a comma-separated list of public TLS broker endpoints.
   // Populated when public_access_type is "SERVICE_PROVIDED_EIPS".
-  string bootstrap_brokers_public_tls = 9;
+  string bootstrap_brokers_public_tls = 8;
 
   // bootstrap_brokers_public_sasl_iam is a comma-separated list of public SASL/IAM broker endpoints.
   // Populated when public access and SASL/IAM authentication are both enabled.
-  string bootstrap_brokers_public_sasl_iam = 10;
+  string bootstrap_brokers_public_sasl_iam = 9;
 
   // bootstrap_brokers_public_sasl_scram is a comma-separated list of public SASL/SCRAM broker endpoints.
   // Populated when public access and SASL/SCRAM authentication are both enabled.
-  string bootstrap_brokers_public_sasl_scram = 11;
+  string bootstrap_brokers_public_sasl_scram = 10;
 
   // bootstrap_brokers_vpc_connectivity_tls is a comma-separated list of PrivateLink broker
   // endpoints for mutual-TLS connections. Populated when vpc_connectivity.tls_enabled is true.
-  string bootstrap_brokers_vpc_connectivity_tls = 12;
+  string bootstrap_brokers_vpc_connectivity_tls = 11;
 
   // bootstrap_brokers_vpc_connectivity_sasl_iam is a comma-separated list of PrivateLink broker
   // endpoints for SASL/IAM connections. Populated when vpc_connectivity.sasl_iam_enabled is true.
-  string bootstrap_brokers_vpc_connectivity_sasl_iam = 13;
+  string bootstrap_brokers_vpc_connectivity_sasl_iam = 12;
 
   // bootstrap_brokers_vpc_connectivity_sasl_scram is a comma-separated list of PrivateLink broker
   // endpoints for SASL/SCRAM connections. Populated when vpc_connectivity.sasl_scram_enabled is true.
-  string bootstrap_brokers_vpc_connectivity_sasl_scram = 14;
+  string bootstrap_brokers_vpc_connectivity_sasl_scram = 13;
 
   // zookeeper_connect_string is a comma-separated list of ZooKeeper endpoints for plaintext connections.
   // Empty on KRaft-mode clusters (Kafka versions without ZooKeeper).
-  string zookeeper_connect_string = 15;
+  string zookeeper_connect_string = 14;
 
   // zookeeper_connect_string_tls is a comma-separated list of ZooKeeper endpoints for TLS connections.
   // Empty on KRaft-mode clusters (Kafka versions without ZooKeeper).
-  string zookeeper_connect_string_tls = 16;
+  string zookeeper_connect_string_tls = 15;
 
   // configuration_arn is the ARN of the module-managed MSK Configuration resource,
   // if one was created from server_properties in the spec.
-  string configuration_arn = 17;
+  string configuration_arn = 16;
 
   // topic_arns are the ARNs of the Kafka topics declared in spec.topics,
   // keyed by topic name.
-  map<string, string> topic_arns = 18;
+  map<string, string> topic_arns = 17;
 }

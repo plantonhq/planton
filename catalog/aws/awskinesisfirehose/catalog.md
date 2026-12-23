@@ -128,7 +128,6 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 | `delivery_stream_arn` | Amazon Resource Name of the delivery stream | IAM policies, CloudWatch alarm dimensions, MSK/WAF/Cognito log delivery targets |
 | `delivery_stream_name` | Delivery stream name | Firehose API calls (PutRecord, PutRecordBatch), application configuration |
 | `destination_id` | Identifier of the configured destination | Destination update tracking |
-| `version_id` | Configuration version of the delivery stream | Change auditing |
 
 ## Common Patterns
 

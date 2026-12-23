@@ -7,8 +7,3 @@ output "policy_scope" {
   description = "The scope AWS recorded (ACCOUNT or RESOURCE)"
   value       = aws_cloudwatch_log_resource_policy.this.policy_scope
 }
-
-output "revision_id" {
-  description = "AWS's revision ID after the last apply (the optimistic-concurrency token)"
-  value       = aws_cloudwatch_log_resource_policy.this.revision_id
-}

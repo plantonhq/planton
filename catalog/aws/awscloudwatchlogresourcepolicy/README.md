@@ -11,7 +11,7 @@ One CloudWatch Logs resource policy: the IAM document that grants AWS services p
 
 ## Both Engines
 
-Both modules render the single resource identically and export the same outputs: `policy_id` (name or ARN — the import ID; an ARN-shaped import selects the resource scope), `policy_scope`, `revision_id`.
+Both modules render the single resource identically and export the same outputs: `policy_id` (name or ARN — the import ID; an ARN-shaped import selects the resource scope) and `policy_scope`.
 
 ## Chart Wiring
 

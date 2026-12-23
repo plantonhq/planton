@@ -5661,7 +5661,6 @@ func TestOutputsConformance(t *testing.T) {
 				"cluster_arn":                                   "arn:aws:kafka:us-west-2:123456789012:cluster/orders-streaming/abc12345-6789-0abc-def1-234567890abc-2",
 				"cluster_name":                                  "orders-streaming",
 				"cluster_uuid":                                  "abc12345-6789-0abc-def1-234567890abc-2",
-				"current_version":                               "K3AEGXETSR30VB",
 				"bootstrap_brokers":                             "b-1.orders.abc123.c2.kafka.us-west-2.amazonaws.com:9092",
 				"bootstrap_brokers_tls":                         "b-1.orders.abc123.c2.kafka.us-west-2.amazonaws.com:9094",
 				"bootstrap_brokers_sasl_iam":                    "b-1.orders.abc123.c2.kafka.us-west-2.amazonaws.com:9098",
@@ -5677,7 +5676,7 @@ func TestOutputsConformance(t *testing.T) {
 				"configuration_arn":                             "arn:aws:kafka:us-west-2:123456789012:configuration/orders-streaming/def67890-1234-5abc-def6-789012345def-3",
 			},
 			mustPopulate: []string{
-				"cluster_arn", "cluster_name", "cluster_uuid", "current_version",
+				"cluster_arn", "cluster_name", "cluster_uuid",
 				"bootstrap_brokers", "bootstrap_brokers_tls",
 				"bootstrap_brokers_sasl_iam", "bootstrap_brokers_sasl_scram",
 				"bootstrap_brokers_public_tls", "bootstrap_brokers_public_sasl_iam",
@@ -6023,18 +6022,17 @@ func TestOutputsConformance(t *testing.T) {
 		{
 			// AwsKinesisFirehose: delivery_stream_arn is the IAM/EventBridge
 			// join key; delivery_stream_name keys the E2E verifier and the
-			// MSK broker-log delivery reference; destination_id + version_id
-			// are the UpdateDestination coordinates AWS assigns at creation.
+			// MSK broker-log delivery reference; destination_id is
+			// the UpdateDestination coordinate AWS assigns at creation.
 			name: "AwsKinesisFirehose",
 			kind: catalogkind.CatalogKind_AwsKinesisFirehose,
 			rawOutputs: map[string]interface{}{
 				"delivery_stream_arn":  "arn:aws:firehose:us-west-2:123456789012:deliverystream/planton-oss-e2e-firehose-smoke",
 				"delivery_stream_name": "planton-oss-e2e-firehose-smoke",
 				"destination_id":       "destinationId-000000000001",
-				"version_id":           "1",
 			},
 			mustPopulate: []string{
-				"delivery_stream_arn", "delivery_stream_name", "destination_id", "version_id",
+				"delivery_stream_arn", "delivery_stream_name", "destination_id",
 			},
 		},
 		{

@@ -40,10 +40,6 @@ type AwsKinesisFirehoseOutputs struct {
 	// UpdateDestination API requires it when modifying destination settings
 	// out of band.
 	DestinationId string `protobuf:"bytes,3,opt,name=destination_id,json=destinationId,proto3" json:"destination_id,omitempty"`
-	// Version of the delivery stream configuration. AWS increments it on
-	// every configuration update; the UpdateDestination API requires the
-	// current version as an optimistic-concurrency token.
-	VersionId     string `protobuf:"bytes,4,opt,name=version_id,json=versionId,proto3" json:"version_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -99,24 +95,15 @@ func (x *AwsKinesisFirehoseOutputs) GetDestinationId() string {
 	return ""
 }
 
-func (x *AwsKinesisFirehoseOutputs) GetVersionId() string {
-	if x != nil {
-		return x.VersionId
-	}
-	return ""
-}
-
 var File_catalog_aws_awskinesisfirehose_v1alpha1_outputs_proto protoreflect.FileDescriptor
 
 const file_catalog_aws_awskinesisfirehose_v1alpha1_outputs_proto_rawDesc = "" +
 	"\n" +
-	"5catalog/aws/awskinesisfirehose/v1alpha1/outputs.proto\x12+dev.planton.aws.awskinesisfirehose.v1alpha1\"\xc3\x01\n" +
+	"5catalog/aws/awskinesisfirehose/v1alpha1/outputs.proto\x12+dev.planton.aws.awskinesisfirehose.v1alpha1\"\xa4\x01\n" +
 	"\x19AwsKinesisFirehoseOutputs\x12.\n" +
 	"\x13delivery_stream_arn\x18\x01 \x01(\tR\x11deliveryStreamArn\x120\n" +
 	"\x14delivery_stream_name\x18\x02 \x01(\tR\x12deliveryStreamName\x12%\n" +
-	"\x0edestination_id\x18\x03 \x01(\tR\rdestinationId\x12\x1d\n" +
-	"\n" +
-	"version_id\x18\x04 \x01(\tR\tversionIdB\xf1\x02\n" +
+	"\x0edestination_id\x18\x03 \x01(\tR\rdestinationIdB\xf1\x02\n" +
 	"/com.dev.planton.aws.awskinesisfirehose.v1alpha1B\fOutputsProtoP\x01Z_github.com/plantonhq/planton/catalog/aws/awskinesisfirehose/v1alpha1;awskinesisfirehosev1alpha1\xa2\x02\x04DPAA\xaa\x02+Dev.Planton.Aws.Awskinesisfirehose.V1alpha1\xca\x02+Dev\\Planton\\Aws\\Awskinesisfirehose\\V1alpha1\xe2\x027Dev\\Planton\\Aws\\Awskinesisfirehose\\V1alpha1\\GPBMetadata\xea\x02/Dev::Planton::Aws::Awskinesisfirehose::V1alpha1b\x06proto3"
 
 var (

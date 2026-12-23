@@ -22,9 +22,4 @@ message AwsKinesisFirehoseOutputs {
   // UpdateDestination API requires it when modifying destination settings
   // out of band.
   string destination_id = 3;
-
-  // Version of the delivery stream configuration. AWS increments it on
-  // every configuration update; the UpdateDestination API requires the
-  // current version as an optimistic-concurrency token.
-  string version_id = 4;
 }

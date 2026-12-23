@@ -147,7 +147,7 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 | `bootstrap_brokers_sasl_scram` | SASL/SCRAM broker endpoints (port 9096) | Application connection strings with password authentication |
 | `topic_arns` | Map of declared topic name to topic ARN | IAM policies scoping producers and consumers to exactly the contract topics |
 
-Every connectivity surface exports its own bootstrap variant alongside these: `bootstrap_brokers` (plaintext, populated only when plaintext is enabled), the `bootstrap_brokers_public_*` endpoints on a public cluster, and the `bootstrap_brokers_vpc_connectivity_*` endpoints over PrivateLink — pick the one matching how the client reaches the cluster. `zookeeper_connect_string` / `zookeeper_connect_string_tls` are empty on KRaft-mode clusters, and `current_version` / `configuration_arn` track update state rather than feeding downstream wiring.
+Every connectivity surface exports its own bootstrap variant alongside these: `bootstrap_brokers` (plaintext, populated only when plaintext is enabled), the `bootstrap_brokers_public_*` endpoints on a public cluster, and the `bootstrap_brokers_vpc_connectivity_*` endpoints over PrivateLink — pick the one matching how the client reaches the cluster. `zookeeper_connect_string` / `zookeeper_connect_string_tls` are empty on KRaft-mode clusters, and `configuration_arn` records the module-managed configuration rather than feeding downstream wiring.
 
 ## Common Patterns
 

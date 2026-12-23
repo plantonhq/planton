@@ -13,11 +13,6 @@ output "cluster_uuid" {
   value       = aws_msk_cluster.this.cluster_uuid
 }
 
-output "current_version" {
-  description = "Current version of the MSK cluster, required for cluster updates"
-  value       = aws_msk_cluster.this.current_version
-}
-
 output "bootstrap_brokers" {
   description = "Comma-separated plaintext broker endpoints (port 9092); empty when client-broker encryption is TLS-only"
   value       = aws_msk_cluster.this.bootstrap_brokers

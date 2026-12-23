@@ -20,4 +20,4 @@ Module facts worth knowing before editing:
   retries while they drain.
 
 Outputs mirror the Pulumi module key-for-key: `plan_id`, `plan_arn`,
-`plan_version`, `selection_ids` (keyed by selection name).
+`selection_ids` (keyed by selection name).

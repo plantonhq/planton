@@ -653,7 +653,6 @@ Reference an output from another manifest as `valueFrom: {kind: AwsMskCluster, n
 | `status.outputs.cluster_arn` | `string` | cluster_arn is the Amazon Resource Name of the MSK cluster, used in IAM policies, event source mappings, and cross-service references. |
 | `status.outputs.cluster_name` | `string` | cluster_name is the human-readable name of the cluster. |
 | `status.outputs.cluster_uuid` | `string` | cluster_uuid is the unique identifier extracted from the cluster ARN. |
-| `status.outputs.current_version` | `string` | current_version is the cluster version string, required for update operations. This value changes after each successful cluster modification. |
 | `status.outputs.bootstrap_brokers` | `string` | bootstrap_brokers is a comma-separated list of broker endpoints for plaintext connections (port 9092). Empty when client_broker_encryption is "TLS" (plaintext disabled). |
 | `status.outputs.bootstrap_brokers_tls` | `string` | bootstrap_brokers_tls is a comma-separated list of broker endpoints for TLS connections (port 9094). The primary endpoint when client_broker_encryption is "TLS" or "TLS_PLAINTEXT". |
 | `status.outputs.bootstrap_brokers_sasl_iam` | `string` | bootstrap_brokers_sasl_iam is a comma-separated list of broker endpoints for SASL/IAM connections (port 9098). Populated when authentication.sasl_iam_enabled is true. |

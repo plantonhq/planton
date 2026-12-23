@@ -9,4 +9,4 @@ Module facts worth knowing before editing:
 - **The document is a Struct, JSON-encoded here** and diffed semantically as an IAM document.
 - **No tags** — resource policies are untaggable at AWS (mirrored in the Terraform module).
 
-Outputs mirror the Terraform module key-for-key: `policy_id` (name or ARN — also the import ID; an ARN-shaped import selects the resource scope), `policy_scope`, `revision_id`.
+Outputs mirror the Terraform module key-for-key: `policy_id` (name or ARN — also the import ID; an ARN-shaped import selects the resource scope) and `policy_scope`.

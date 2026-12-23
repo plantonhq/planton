@@ -598,7 +598,6 @@ Reference an output from another manifest as `valueFrom: {kind: AwsBackupPlan, n
 |---|---|---|
 | `status.outputs.plan_id` | `string` | The plan's AWS-generated ID (a UUID - also the provider's import ID; the plan's name is NOT its identity at AWS). |
 | `status.outputs.plan_arn` | `string` | The plan's ARN. |
-| `status.outputs.plan_version` | `string` | The plan's version ID (changes on every plan update). |
 | `status.outputs.selection_ids` | `map<string, string>` | AWS-generated selection IDs keyed by selection name (each selection imports as "{plan_id}\|{selection_id}"). |
 
 ## References

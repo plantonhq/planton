@@ -12,8 +12,4 @@ message AwsCloudwatchLogResourcePolicyOutputs {
 
   // The scope AWS recorded: ACCOUNT or RESOURCE.
   string policy_scope = 2;
-
-  // AWS's revision ID after the last apply - the optimistic-concurrency
-  // token guarding the next update.
-  string revision_id = 3;
 }

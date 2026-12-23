@@ -8,11 +8,6 @@ output "plan_arn" {
   value       = aws_backup_plan.this.arn
 }
 
-output "plan_version" {
-  description = "The plan's version ID (changes on every plan update)"
-  value       = aws_backup_plan.this.version
-}
-
 output "selection_ids" {
   description = "AWS-generated selection IDs keyed by selection name (each imports as \"{plan_id}|{selection_id}\")"
   value       = { for name, sel in aws_backup_selection.this : name => sel.id }

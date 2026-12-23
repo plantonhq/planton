@@ -39,7 +39,6 @@ func Resources(ctx *pulumi.Context, iacInput *awsmskclusterv1alpha1.AwsMskCluste
 	ctx.Export(OpClusterArn, createdCluster.Arn)
 	ctx.Export(OpClusterName, createdCluster.ClusterName)
 	ctx.Export(OpClusterUuid, createdCluster.ClusterUuid)
-	ctx.Export(OpCurrentVersion, createdCluster.CurrentVersion)
 	ctx.Export(OpBootstrapBrokers, createdCluster.BootstrapBrokers)
 	ctx.Export(OpBootstrapBrokersTls, createdCluster.BootstrapBrokersTls)
 	ctx.Export(OpBootstrapBrokersSaslIam, createdCluster.BootstrapBrokersSaslIam)

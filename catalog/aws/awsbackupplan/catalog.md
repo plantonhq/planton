@@ -138,7 +138,7 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 | `plan_id` | The plan's AWS-generated UUID — its real identity at AWS and the provider's import ID | Addressing the plan in AWS CLI/API operations and imports |
 | `plan_arn` | The plan's ARN | IAM policies scoping backup administration to specific plans |
 
-`plan_version` (a new ID on every plan update) and `selection_ids` (AWS-generated selection IDs keyed by selection name, importable as `{plan_id}|{selection_id}`) are also exported; they are operational echoes for auditing and import, not composition inputs — no catalog kind references them.
+`selection_ids` (AWS-generated selection IDs keyed by selection name, importable as `{plan_id}|{selection_id}`) is also exported; it is an operational echo for auditing and import, not a composition input — no catalog kind references it.
 
 ## Common Patterns
 

@@ -63,7 +63,6 @@ See `variables.tf` for the complete type definition of `spec`, including all opt
 | `cluster_arn` | ARN of the MSK cluster |
 | `cluster_name` | Cluster name |
 | `cluster_uuid` | UUID extracted from ARN |
-| `current_version` | Cluster version (for updates) |
 | `bootstrap_brokers` | Plaintext broker endpoints (port 9092) |
 | `bootstrap_brokers_tls` | TLS broker endpoints (port 9094) |
 | `bootstrap_brokers_sasl_iam` | SASL/IAM broker endpoints (port 9098) |

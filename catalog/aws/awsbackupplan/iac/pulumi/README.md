@@ -20,4 +20,4 @@ Module facts worth knowing before editing:
   retries while they drain.
 
 Outputs mirror the Terraform module key-for-key: `plan_id`,
-`plan_arn`, `plan_version`, `selection_ids` (keyed by selection name).
+`plan_arn`, `selection_ids` (keyed by selection name).
