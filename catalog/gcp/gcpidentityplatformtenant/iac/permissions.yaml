@@ -35,22 +35,24 @@ spec:
         permissions:
           - firebaseauth.configs.update
           - firebaseauth.configs.get
+          - firebaseauth.configs.getSecret
         provenance: derived
         reach: target
         privilege: ordinary
         condition:
           spec_field_set: default_supported_idps
-        notes: Covers the tenant-scoped IdP config resources default_supported_idps composes. Google authorizes tenant-parented IdP-config CRUD as firebaseauth.configs.update on the tenant parent, the same class as the project level -- verified on the tenant-scoped create method reference (https://cloud.google.com/identity-platform/docs/reference/rest/v2/projects.tenants.defaultSupportedIdpConfigs/create, read 2026-08-22) -- with firebaseauth.configs.get for the reads the provider issues on refresh and import. The OAuth client IDs and secrets these configs carry come from each provider's own developer console -- no GCP permission obtains them.
+        notes: Covers the tenant-scoped IdP config resources default_supported_idps composes. Google authorizes tenant-parented IdP-config CRUD as firebaseauth.configs.update on the tenant parent, the same class as the project level -- verified on the tenant-scoped create method reference (https://cloud.google.com/identity-platform/docs/reference/rest/v2/projects.tenants.defaultSupportedIdpConfigs/create, read 2026-08-22) -- with firebaseauth.configs.get for the reads the provider issues on refresh and import. firebaseauth.configs.getSecret lets the read return the provider's client secret. Without it Google leaves the secret out and every re-plan wants to set it again; measured live 2026-12-22 on the project-level configs (gcpidentityplatformconfig), which Google authorizes the same way. The OAuth client IDs and secrets these configs carry come from each provider's own developer console -- no GCP permission obtains them.
       - purpose: ManageTenantOauthIdpConfigs
         permissions:
           - firebaseauth.configs.update
           - firebaseauth.configs.get
+          - firebaseauth.configs.getSecret
         provenance: derived
         reach: target
         privilege: ordinary
         condition:
           spec_field_set: oauth_idp_configs
-        notes: Covers the tenant-scoped IdP config resources oauth_idp_configs composes. Google authorizes tenant-parented IdP-config CRUD as firebaseauth.configs.update on the tenant parent, the same class as the project level -- verified on the tenant-scoped create method reference (https://cloud.google.com/identity-platform/docs/reference/rest/v2/projects.tenants.defaultSupportedIdpConfigs/create, read 2026-08-22) -- with firebaseauth.configs.get for the reads the provider issues on refresh and import. The OAuth client IDs and secrets these configs carry come from each provider's own developer console -- no GCP permission obtains them.
+        notes: Covers the tenant-scoped IdP config resources oauth_idp_configs composes. Google authorizes tenant-parented IdP-config CRUD as firebaseauth.configs.update on the tenant parent, the same class as the project level -- verified on the tenant-scoped create method reference (https://cloud.google.com/identity-platform/docs/reference/rest/v2/projects.tenants.defaultSupportedIdpConfigs/create, read 2026-08-22) -- with firebaseauth.configs.get for the reads the provider issues on refresh and import. firebaseauth.configs.getSecret lets the read return the provider's client secret. Without it Google leaves the secret out and every re-plan wants to set it again; measured live 2026-12-22 on the project-level configs (gcpidentityplatformconfig), which Google authorizes the same way. The OAuth client IDs and secrets these configs carry come from each provider's own developer console -- no GCP permission obtains them.
       - purpose: ManageTenantInboundSamlConfigs
         permissions:
           - firebaseauth.configs.update

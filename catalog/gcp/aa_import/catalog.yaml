@@ -1231,7 +1231,9 @@ spec:
     - terraform_type: google_vertex_ai_endpoint
       pulumi_type: gcp:vertex/aiEndpoint:AiEndpoint
       id_format: "{location}/{endpoint_name}"
-      config_only_attributes: [deletion_policy, labels, terraform_labels]
+      # region only picks the API host and is never read back. The kind's
+      # modules ignore it, because it is ForceNew.
+      config_only_attributes: [deletion_policy, labels, region, terraform_labels]
     - terraform_type: google_vertex_ai_endpoint_with_model_garden_deployment
       pulumi_type: gcp:vertex/aiEndpointWithModelGardenDeployment:AiEndpointWithModelGardenDeployment
       not_importable_upstream_reason: >-

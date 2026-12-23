@@ -34,6 +34,14 @@ the consumer-side endpoints (forwarding rule + IP) in each listed
 project/network itself. Both PSC lists are mutable, so onboarding a new
 consumer project is an edit, not a rebuild.
 
+## Adopting an endpoint keeps it
+
+Importing a live endpoint plans no replacement. One case needs care:
+to move an ADOPTED endpoint to another `location`, destroy it first and
+deploy the new one after. Google never reports the region the provider
+needs, so after an import the old endpoint would be looked up at the new
+location's address.
+
 ## The numeric-ID reservation trap
 
 Endpoint IDs are numeric and GCP RESERVES a deleted endpoint's ID —

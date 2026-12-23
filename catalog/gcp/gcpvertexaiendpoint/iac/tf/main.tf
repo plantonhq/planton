@@ -96,6 +96,15 @@ resource "google_vertex_ai_endpoint" "this" {
     }
   }
 
+  # An import records no region: the provider never reads it back. Region is
+  # also ForceNew, so without this the first plan after an import replaces the
+  # live endpoint. Ignoring it hides nothing: it always equals location, and a
+  # changed location replaces the endpoint, which is then created with the new
+  # region.
+  lifecycle {
+    ignore_changes = [region]
+  }
+
   depends_on = [
     google_project_service.aiplatform_api,
   ]

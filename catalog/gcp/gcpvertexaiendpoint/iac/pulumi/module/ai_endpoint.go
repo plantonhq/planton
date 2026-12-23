@@ -154,6 +154,12 @@ func aiEndpoint(ctx *pulumi.Context, locals *Locals, gcpProvider *gcp.Provider) 
 
 	createdEndpoint, err := vertex.NewAiEndpoint(ctx, "vertex-ai-endpoint", args,
 		pulumi.Provider(gcpProvider),
+		// An import records no region: the provider never reads it back.
+		// Region is also ForceNew, so without this the first plan after an
+		// import replaces the live endpoint. Ignoring it hides nothing: it
+		// always equals location, and a changed location replaces the
+		// endpoint, which is then created with the new region.
+		pulumi.IgnoreChanges([]string{"region"}),
 		pulumi.DependsOn([]pulumi.Resource{createdAiplatformApi}))
 	if err != nil {
 		return errors.Wrap(err, "failed to create vertex ai endpoint")

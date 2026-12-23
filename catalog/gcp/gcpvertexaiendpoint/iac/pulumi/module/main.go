@@ -10,7 +10,11 @@ import (
 func Resources(ctx *pulumi.Context, iacInput *gcpvertexaiendpointv1alpha1.GcpVertexAiEndpointIacInput) error {
 	locals := initializeLocals(ctx, iacInput)
 
-	gcpProvider, err := pulumigoogleprovider.Get(ctx, iacInput.ProviderConfig, iacInput.Target.GetSpec().GetProjectId().GetValue())
+	// An import knows the endpoint's location but not its region, and the
+	// provider builds the address it calls from the region, so the provider
+	// carries the spec's location (as the Terraform module's does).
+	gcpProvider, err := pulumigoogleprovider.GetInRegion(ctx, iacInput.ProviderConfig,
+		iacInput.Target.GetSpec().GetProjectId().GetValue(), iacInput.Target.GetSpec().GetLocation())
 	if err != nil {
 		return errors.Wrap(err, "failed to setup google provider")
 	}
