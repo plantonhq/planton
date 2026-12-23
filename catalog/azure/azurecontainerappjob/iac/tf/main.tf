@@ -12,8 +12,10 @@ resource "azurerm_container_app_job" "main" {
   replica_timeout_in_seconds = var.spec.replica_timeout_in_seconds
   replica_retry_limit        = var.spec.replica_retry_limit
 
-  # Omitted runs on the environment's serverless Consumption profile.
-  workload_profile_name = var.spec.workload_profile_name
+  # Azure puts a workload that names no profile on the environment's
+  # serverless Consumption profile and reports that name back, so the module
+  # sends it: left out, every later plan would clear it.
+  workload_profile_name = coalesce(var.spec.workload_profile_name, "Consumption")
 
   # The template each execution runs: containers, init containers, and
   # volumes (no scale block -- executions are the scaling unit).

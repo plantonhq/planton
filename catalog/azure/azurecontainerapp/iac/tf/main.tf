@@ -10,8 +10,10 @@ resource "azurerm_container_app" "main" {
   # active at once with traffic splitting (blue-green / canary).
   revision_mode = local.revision_mode
 
-  # Omitted runs on the environment's serverless Consumption profile.
-  workload_profile_name  = var.spec.workload_profile_name
+  # Azure puts a workload that names no profile on the environment's
+  # serverless Consumption profile and reports that name back, so the module
+  # sends it: left out, every later plan would clear it.
+  workload_profile_name  = coalesce(var.spec.workload_profile_name, "Consumption")
   max_inactive_revisions = var.spec.max_inactive_revisions
 
   # The template is the revision unit. Replica bounds and the scaler

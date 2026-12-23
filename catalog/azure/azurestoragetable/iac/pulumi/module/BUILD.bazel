@@ -1,4 +1,4 @@
-load("@rules_go//go:def.bzl", "go_library")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "module",
@@ -6,6 +6,7 @@ go_library(
         "locals.go",
         "main.go",
         "outputs.go",
+        "policy_time.go",
     ],
     importpath = "github.com/plantonhq/planton/catalog/azure/azurestoragetable/iac/pulumi/module",
     visibility = ["//visibility:public"],
@@ -16,4 +17,10 @@ go_library(
         "@com_github_pulumi_pulumi_azure_sdk_v6//go/azure/storage",
         "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
     ],
+)
+
+go_test(
+    name = "module_test",
+    srcs = ["policy_time_test.go"],
+    embed = [":module"],
 )

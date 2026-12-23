@@ -327,7 +327,11 @@ marked failed. 0 means no retries. Omit to use Azure's default (0).
 The workload profile name to run this job on.
 References a profile defined in the Container App Environment.
 
-Omit to use the default Consumption (serverless) profile.
+Omit for the serverless Consumption profile: the deployment then names
+"Consumption" itself, because Azure places the job there and reports that
+name back. Every environment Azure creates today has that profile (checked
+live 2026-12-23). An older environment made without workload profiles may
+refuse the name or show it as a change on every plan.
 
 ### spec.containers
 

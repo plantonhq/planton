@@ -38,10 +38,14 @@ func Resources(ctx *pulumi.Context, iacInput *azurecontainerappjobv1alpha1.Azure
 		jobArgs.ReplicaRetryLimit = pulumi.IntPtr(int(spec.GetReplicaRetryLimit()))
 	}
 
-	// Omitted runs on the environment's serverless Consumption profile.
-	if spec.WorkloadProfileName != "" {
-		jobArgs.WorkloadProfileName = pulumi.StringPtr(spec.WorkloadProfileName)
+	// Azure puts a workload that names no profile on the environment's
+	// serverless Consumption profile and reports that name back, so the
+	// module sends it: left out, every later plan would clear it.
+	workloadProfileName := spec.WorkloadProfileName
+	if workloadProfileName == "" {
+		workloadProfileName = "Consumption"
 	}
+	jobArgs.WorkloadProfileName = pulumi.StringPtr(workloadProfileName)
 
 	// Exactly one trigger (spec-enforced). Each carries parallelism and
 	// the completion count -- documented defaults sent value-or-default

@@ -86,10 +86,25 @@ message AzureStorageTableAclAccessPolicy {
   ];
 
   // When the policy becomes valid, RFC 3339 UTC (e.g.
-  // "2026-07-01T00:00:00Z"). Required on table policies.
-  string start = 2 [(buf.validate.field).required = true];
+  // "2026-07-01T00:00:00Z", with or without a fraction of a second).
+  // Required on table policies.
+  string start = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).cel = {
+      id: "storage_table_acl_start_utc"
+      message: "start must be an RFC 3339 time in UTC, ending in Z (e.g. \"2026-07-01T00:00:00Z\")"
+      expression: "this.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]+)?Z$')"
+    }
+  ];
 
   // When the policy expires, RFC 3339 UTC. Required on table policies
   // -- the expiry is the revocation lever for every SAS anchored here.
-  string expiry = 3 [(buf.validate.field).required = true];
+  string expiry = 3 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).cel = {
+      id: "storage_table_acl_expiry_utc"
+      message: "expiry must be an RFC 3339 time in UTC, ending in Z (e.g. \"2027-07-01T00:00:00Z\")"
+      expression: "this.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]+)?Z$')"
+    }
+  ];
 }

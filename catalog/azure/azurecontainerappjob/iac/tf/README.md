@@ -19,7 +19,7 @@ kind.
 | `spec.containers` | At least one; probes, env, and volume mounts nest inside |
 | Triggers | Exactly ONE of `manual_trigger` / `schedule_trigger` / `event_trigger` (spec-enforced); switching trigger types is ForceNew |
 | `spec.secrets` / `spec.registries` / `spec.identity` | Registry credentials can reference secrets or managed identity |
-| `spec.workload_profile_name` | Absent means the Consumption profile |
+| `spec.workload_profile_name` | Absent sends `Consumption`, the serverless profile Azure uses and reports back |
 
 ## Provider Version
 

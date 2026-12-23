@@ -27,5 +27,5 @@ revokes every token anchored to it.
 | --- | --- | --- |
 | `<storage-account-resource-name>` | The AzureStorageAccount's Planton resource name | Your storage composition |
 | `SharedEntities` | Letter-start 3-63 alphanumerics | Your naming convention |
-| `<window-start-rfc3339>` | Policy validity start, e.g. `2026-07-01T00:00:00Z` | Your sharing agreement |
-| `<window-expiry-rfc3339>` | Policy validity end -- the revocation backstop | Your sharing agreement |
+| `2027-01-01T00:00:00Z` | Policy validity start, in UTC | Your sharing agreement |
+| `2028-01-01T00:00:00Z` | Policy validity end -- the revocation backstop | Your sharing agreement |

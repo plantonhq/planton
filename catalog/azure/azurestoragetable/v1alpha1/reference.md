@@ -136,8 +136,10 @@ query-only consumers, "raud" for full entity access.
 `string` · required
 
 When the policy becomes valid, RFC 3339 UTC (e.g.
-"2026-07-01T00:00:00Z"). Required on table policies.
+"2026-07-01T00:00:00Z", with or without a fraction of a second).
+Required on table policies.
 
+- rule: start must be an RFC 3339 time in UTC, ending in Z (e.g. "2026-07-01T00:00:00Z")
 - rule: {"required":true}
 
 ### spec.acls[].accessPolicies[].expiry
@@ -147,6 +149,7 @@ When the policy becomes valid, RFC 3339 UTC (e.g.
 When the policy expires, RFC 3339 UTC. Required on table policies
 -- the expiry is the revocation lever for every SAS anchored here.
 
+- rule: expiry must be an RFC 3339 time in UTC, ending in Z (e.g. "2027-07-01T00:00:00Z")
 - rule: {"required":true}
 
 ## Outputs

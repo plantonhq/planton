@@ -583,14 +583,12 @@ type AzureContainerAppSpec struct {
 	// The workload profile name to run this app on.
 	// References a profile defined in the Container App Environment.
 	//
-	// Omit to use the default Consumption (serverless) profile.
+	// Omit for the serverless Consumption profile: the deployment then names
+	// "Consumption" itself, because Azure places the app there and reports that
+	// name back. Every environment Azure creates today has that profile (checked
+	// live 2026-12-23). An older environment made without workload profiles may
+	// refuse the name or show it as a change on every plan.
 	// Set to a named profile (e.g., "gpu-pool", "high-memory") for dedicated compute.
-	//
-	// In an environment that has workload profiles, Azure places an app that
-	// names none on the environment's Consumption profile and reports that
-	// name back, so every later plan proposes clearing it: name the profile
-	// ("Consumption") there and plans stay clean. A Consumption-only
-	// environment (no workload profiles) takes no name.
 	WorkloadProfileName string `protobuf:"bytes,5,opt,name=workload_profile_name,json=workloadProfileName,proto3" json:"workload_profile_name,omitempty"`
 	// Maximum number of inactive revisions to retain.
 	// Older inactive revisions beyond this limit are automatically purged.

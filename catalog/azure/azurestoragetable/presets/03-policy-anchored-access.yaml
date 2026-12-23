@@ -20,5 +20,6 @@ spec:
         # r = read/query only -- external consumers can query entities
         # but never add, update, or delete.
         - permissions: r
-          start: "<window-start-rfc3339>"
-          expiry: "<window-expiry-rfc3339>"
+          # Replace both with your own window, in UTC.
+          start: "2027-01-01T00:00:00Z"
+          expiry: "2028-01-01T00:00:00Z"

@@ -180,7 +180,8 @@ type AzureStorageTableAclAccessPolicy struct {
 	// query-only consumers, "raud" for full entity access.
 	Permissions string `protobuf:"bytes,1,opt,name=permissions,proto3" json:"permissions,omitempty"`
 	// When the policy becomes valid, RFC 3339 UTC (e.g.
-	// "2026-07-01T00:00:00Z"). Required on table policies.
+	// "2026-07-01T00:00:00Z", with or without a fraction of a second).
+	// Required on table policies.
 	Start string `protobuf:"bytes,2,opt,name=start,proto3" json:"start,omitempty"`
 	// When the policy expires, RFC 3339 UTC. Required on table policies
 	// -- the expiry is the revocation lever for every SAS anchored here.
@@ -253,12 +254,14 @@ const file_catalog_azure_azurestoragetable_v1alpha1_spec_proto_rawDesc = "" +
 	"\x04acls\x18\x03 \x03(\v2B.dev.planton.azure.azurestoragetable.v1alpha1.AzureStorageTableAclB\b\xbaH\x05\x92\x01\x02\x10\x05R\x04acls\"\xad\x01\n" +
 	"\x14AzureStorageTableAcl\x12\x1c\n" +
 	"\x02id\x18\x01 \x01(\tB\f\xbaH\t\xc8\x01\x01r\x04\x10\x01\x18@R\x02id\x12w\n" +
-	"\x0faccess_policies\x18\x02 \x03(\v2N.dev.planton.azure.azurestoragetable.v1alpha1.AzureStorageTableAclAccessPolicyR\x0eaccessPolicies\"\xb6\x02\n" +
+	"\x0faccess_policies\x18\x02 \x03(\v2N.dev.planton.azure.azurestoragetable.v1alpha1.AzureStorageTableAclAccessPolicyR\x0eaccessPolicies\"\x9a\x06\n" +
 	" AzureStorageTableAclAccessPolicy\x12\xd3\x01\n" +
 	"\vpermissions\x18\x01 \x01(\tB\xb0\x01\xbaH\xac\x01\xba\x01\xa5\x01\n" +
-	"\x1dstorage_table_acl_permissions\x12Zpermissions must be a non-empty combination of r, a, u, d in that order (e.g. \"r\", \"raud\")\x1a(this.matches('^r?a?u?d?$') && this != ''\xc8\x01\x01R\vpermissions\x12\x1c\n" +
-	"\x05start\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x05start\x12\x1e\n" +
-	"\x06expiry\x18\x03 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x06expiryB\xf3\x02\n" +
+	"\x1dstorage_table_acl_permissions\x12Zpermissions must be a non-empty combination of r, a, u, d in that order (e.g. \"r\", \"raud\")\x1a(this.matches('^r?a?u?d?$') && this != ''\xc8\x01\x01R\vpermissions\x12\x8c\x02\n" +
+	"\x05start\x18\x02 \x01(\tB\xf5\x01\xbaH\xf1\x01\xba\x01\xea\x01\n" +
+	"\x1bstorage_table_acl_start_utc\x12Pstart must be an RFC 3339 time in UTC, ending in Z (e.g. \"2026-07-01T00:00:00Z\")\x1aythis.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]+)?Z$')\xc8\x01\x01R\x05start\x12\x90\x02\n" +
+	"\x06expiry\x18\x03 \x01(\tB\xf7\x01\xbaH\xf3\x01\xba\x01\xec\x01\n" +
+	"\x1cstorage_table_acl_expiry_utc\x12Qexpiry must be an RFC 3339 time in UTC, ending in Z (e.g. \"2027-07-01T00:00:00Z\")\x1aythis.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]+)?Z$')\xc8\x01\x01R\x06expiryB\xf3\x02\n" +
 	"0com.dev.planton.azure.azurestoragetable.v1alpha1B\tSpecProtoP\x01Z_github.com/plantonhq/planton/catalog/azure/azurestoragetable/v1alpha1;azurestoragetablev1alpha1\xa2\x02\x04DPAA\xaa\x02,Dev.Planton.Azure.Azurestoragetable.V1alpha1\xca\x02,Dev\\Planton\\Azure\\Azurestoragetable\\V1alpha1\xe2\x028Dev\\Planton\\Azure\\Azurestoragetable\\V1alpha1\\GPBMetadata\xea\x020Dev::Planton::Azure::Azurestoragetable::V1alpha1b\x06proto3"
 
 var (

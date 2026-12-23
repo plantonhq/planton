@@ -34,8 +34,8 @@ resource "azurerm_storage_table" "main" {
         for_each = acl.value.access_policies
         content {
           permissions = access_policy.value.permissions
-          start       = access_policy.value.start
-          expiry      = access_policy.value.expiry
+          start       = local.policy_times[access_policy.value.start]
+          expiry      = local.policy_times[access_policy.value.expiry]
         }
       }
     }

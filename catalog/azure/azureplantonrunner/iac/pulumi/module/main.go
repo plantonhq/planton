@@ -168,7 +168,13 @@ func Resources(ctx *pulumi.Context, iacInput *azureplantonrunnerv1alpha1.AzurePl
 	createdApp, err := containerapp.NewApp(ctx,
 		runnerName,
 		appArgs,
-		pulumi.Provider(azureProvider))
+		pulumi.Provider(azureProvider),
+		// Azure puts an app that names no workload profile on the
+		// environment's Consumption profile and reports that name back; an
+		// environment without profiles reports none. The runner offers no
+		// choice of profile, so whatever Azure reports is right and never a
+		// change to make.
+		pulumi.IgnoreChanges([]string{"workloadProfileName"}))
 	if err != nil {
 		return errors.Wrapf(err, "failed to create Container App %s", runnerName)
 	}

@@ -115,4 +115,12 @@ resource "azurerm_container_app" "runner" {
       }
     }
   }
+
+  # Azure puts an app that names no workload profile on the environment's
+  # Consumption profile and reports that name back; an environment without
+  # profiles reports none. The runner offers no choice of profile, so whatever
+  # Azure reports is right and never a change to make.
+  lifecycle {
+    ignore_changes = [workload_profile_name]
+  }
 }

@@ -56,6 +56,15 @@ var _ = ginkgo.Describe("AzureStorageTableSpec Validation Tests", func() {
 
 	ginkgo.Describe("When valid input is passed", func() {
 
+		ginkgo.It("should accept policy times with a fraction of a second", func() {
+			input := minimalSpec()
+			acl := validAcl("readers")
+			acl.AccessPolicies[0].Start = "2026-07-01T00:00:00.5Z"
+			acl.AccessPolicies[0].Expiry = "2027-07-01T00:00:00.0000000Z"
+			input.Spec.Acls = []*AzureStorageTableAcl{acl}
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
+
 		ginkgo.It("should accept a minimal table", func() {
 			gomega.Expect(protovalidate.Validate(minimalSpec())).To(gomega.BeNil())
 		})
@@ -141,6 +150,21 @@ var _ = ginkgo.Describe("AzureStorageTableSpec Validation Tests", func() {
 			acl.AccessPolicies[0].Expiry = ""
 			input.Spec.Acls = []*AzureStorageTableAcl{acl}
 			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("should reject a policy time that is not RFC 3339 UTC", func() {
+			for _, value := range []string{"2026-07-01", "2026-07-01T00:00:00", "2026-07-01T00:00:00+02:00", "2026-13-01T00:00:00Z", "2026-07-01T24:00:00Z", "2026-07-01 00:00:00Z"} {
+				for _, set := range []func(*AzureStorageTableAclAccessPolicy){
+					func(p *AzureStorageTableAclAccessPolicy) { p.Start = value },
+					func(p *AzureStorageTableAclAccessPolicy) { p.Expiry = value },
+				} {
+					input := minimalSpec()
+					acl := validAcl("readers")
+					set(acl.AccessPolicies[0])
+					input.Spec.Acls = []*AzureStorageTableAcl{acl}
+					gomega.Expect(protovalidate.Validate(input)).To(gomega.MatchError(gomega.ContainSubstring("RFC 3339 time in UTC")), value)
+				}
+			}
 		})
 
 		ginkgo.It("should reject permission letters out of order or unknown", func() {

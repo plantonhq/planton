@@ -18,6 +18,10 @@ The transitions run `Disabled <-> Unlocked -> Locked`. Run production vaults at 
 
 Azure refuses to delete a vault holding protected items, and these modules keep that guard (the engine-level purge switch stays off). The teardown order is: flip protections off (or destroy the protection resources -- which deletes their backup data), wait for soft-deleted items to purge if soft delete holds them, then delete the vault. Budget real time for this in environment teardowns -- soft delete holds backup data for 14 days by default, and a "why won't my resource group delete" investigation usually ends at a vault.
 
+## A destroy can fail after Azure deleted the vault
+
+Sometimes a destroy waits about half an hour and ends with `polling after Delete: context deadline exceeded`, although Azure deleted the vault within a minute or two (measured live). Azure drops the delete's status address together with the vault, and the azurerm provider reads the missing address as "still deleting". Check in the portal that the vault is gone, then run the destroy again: it finds nothing left to delete and finishes in seconds (measured live). A shorter timeout would only make it fail sooner.
+
 ## CMK encryption is a ratchet with three teeth
 
 Once `encryption` is set: it can never be removed, `infrastructureEncryptionEnabled` can never change, and the `sku` freezes. The identity needs wrap/unwrap on the key BEFORE the vault deploys -- with a user-assigned identity you can compose the grant first (that is the reason to prefer it over system-assigned for CMK); with system-assigned there is a bootstrap hop (deploy without encryption, grant, then update). The key reference targets the VERSIONLESS URI by default, so rotation propagates without touching the vault.

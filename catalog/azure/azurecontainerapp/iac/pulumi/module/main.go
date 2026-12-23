@@ -79,10 +79,14 @@ func Resources(ctx *pulumi.Context, iacInput *azurecontainerappv1alpha1.AzureCon
 		Tags:                      pulumi.ToStringMap(locals.AzureTags),
 	}
 
-	// Omitted runs on the environment's serverless Consumption profile.
-	if spec.WorkloadProfileName != "" {
-		appArgs.WorkloadProfileName = pulumi.StringPtr(spec.WorkloadProfileName)
+	// Azure puts a workload that names no profile on the environment's
+	// serverless Consumption profile and reports that name back, so the
+	// module sends it: left out, every later plan would clear it.
+	workloadProfileName := spec.WorkloadProfileName
+	if workloadProfileName == "" {
+		workloadProfileName = "Consumption"
 	}
+	appArgs.WorkloadProfileName = pulumi.StringPtr(workloadProfileName)
 
 	if spec.MaxInactiveRevisions != nil {
 		appArgs.MaxInactiveRevisions = pulumi.IntPtr(int(spec.GetMaxInactiveRevisions()))

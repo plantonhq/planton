@@ -38,7 +38,7 @@ For run-to-completion work (batch, scheduled tasks, queue draining), use `AzureC
 | `secrets[]` | value XOR `key_vault_secret_id` + `identity`; names starting `env-` are the module's, for variables' own secrets |
 | `registries[]` | identity XOR username + `password_secret_name` |
 | `ingress` | requires `traffic_weight`; `exposed_port` only with TCP transport |
-| `workload_profile_name` | Targets an environment workload profile; omit for Consumption |
+| `workload_profile_name` | Targets an environment workload profile; omit for `Consumption` |
 
 ## Outputs
 

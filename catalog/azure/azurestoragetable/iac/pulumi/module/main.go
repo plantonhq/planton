@@ -65,8 +65,8 @@ func Resources(ctx *pulumi.Context, iacInput *azurestoragetablev1alpha1.AzureSto
 			for _, policy := range acl.AccessPolicies {
 				policyArray = append(policyArray, storage.TableAclAccessPolicyArgs{
 					Permissions: pulumi.String(policy.Permissions),
-					Start:       pulumi.String(policy.Start),
-					Expiry:      pulumi.String(policy.Expiry),
+					Start:       pulumi.String(policyTime(policy.Start)),
+					Expiry:      pulumi.String(policyTime(policy.Expiry)),
 				})
 			}
 			aclArray = append(aclArray, storage.TableAclArgs{

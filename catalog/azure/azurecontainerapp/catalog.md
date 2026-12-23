@@ -97,7 +97,7 @@ These are the most important decisions when configuring a Container App. Explore
 
 **Secrets and registries** — Secrets can be plain-text values or Key Vault references (requiring managed identity). Private container registries authenticate via username/password or managed identity. ACR with managed identity eliminates the need for registry passwords.
 
-**Workload profile** — Omit `workloadProfileName` to use the default Consumption (serverless) profile. Set it to a named profile defined in the environment for dedicated compute, GPU access, or guaranteed resources.
+**Workload profile** — Omit `workloadProfileName` to use the serverless `Consumption` profile, which every environment Azure creates today has. Set it to a named profile defined in the environment for dedicated compute, GPU access, or guaranteed resources.
 
 ## Outputs and Dependencies
 

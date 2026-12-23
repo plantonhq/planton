@@ -277,7 +277,11 @@ type AzureContainerAppJobSpec struct {
 	// The workload profile name to run this job on.
 	// References a profile defined in the Container App Environment.
 	//
-	// Omit to use the default Consumption (serverless) profile.
+	// Omit for the serverless Consumption profile: the deployment then names
+	// "Consumption" itself, because Azure places the job there and reports that
+	// name back. Every environment Azure creates today has that profile (checked
+	// live 2026-12-23). An older environment made without workload profiles may
+	// refuse the name or show it as a change on every plan.
 	WorkloadProfileName string `protobuf:"bytes,7,opt,name=workload_profile_name,json=workloadProfileName,proto3" json:"workload_profile_name,omitempty"`
 	// Main containers for the job. At least one container is required.
 	// All containers in a replica run to completion.
